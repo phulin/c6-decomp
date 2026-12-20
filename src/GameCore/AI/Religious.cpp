@@ -9,8 +9,18 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Religion.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "Simulation/Religion/Statistics.hpp"
@@ -19,9 +29,26 @@
 #include "Simulation/Religion/Store.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
+#include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Yields.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/GreatPerson/Activation.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -33,10 +60,160 @@
 #include "Simulation/UnitAiTurns.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <iterator>
 #include <limits>
 #include <map>
+#include <optional>
 #include <stdexcept>
+#include <vector>
 
+namespace {
+
+using namespace GameCore;
+
+int faithYieldIndex() {
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        const auto& yields = Definitions::GetYieldDefinitions();
+        if (yields.GetCount() > 0) return yields.FindIndex("YIELD_FAITH");
+    }
+    return 5;
+}
+
+FixedPoint playerFaithBalance(const Player::Instance* player) {
+    if (!player) return FixedPoint{0};
+    const int id = player->GetID();
+    if (id < 0) return FixedPoint{0};
+    if (const auto* upkeep = player->active_upkeep(); upkeep && upkeep->faith) {
+        const auto& players = upkeep->faith->inputs.world.players;
+        if (static_cast<std::size_t>(id) < players.size())
+            return FixedPoint::FromRaw(players[static_cast<std::size_t>(id)].GetFaithBalance());
+    }
+    if (player->game && player->game->grants) {
+        const auto& players = player->game->grants->faith.players;
+        if (static_cast<std::size_t>(id) < players.size())
+            return FixedPoint::FromRaw(players[static_cast<std::size_t>(id)].GetFaithBalance());
+    }
+    return FixedPoint{0};
+}
+
+FixedPoint playerFaithYield(const Player::Instance* player) {
+    if (!player) return FixedPoint{0};
+    if (const auto* upkeep = player->active_upkeep(); upkeep && upkeep->faith) {
+        return FixedPoint::FromRaw(
+            upkeep->faith->player.GetFaithYield(upkeep->faith->game, upkeep->faith->inputs));
+    }
+    return FixedPoint{0};
+}
+
+int unitReligiousStrength(const Player::Instance* player, const Unit::Instance& unit) {
+    if (!player) return 0;
+    const auto* units = player->GetUnits();
+    if (!units) return 0;
+    if (auto it = units->movement.units.find(unit.GetID()); it != units->movement.units.end())
+        return Unit::Religion::GetReligiousStrength(it->second);
+    return 0;
+}
+
+int unitReligionType(const Player::Instance* player, const Unit::Instance& unit) {
+    if (!player) return Simulation::Religion::none;
+    const auto* units = player->GetUnits();
+    if (!units) return Simulation::Religion::none;
+    if (auto it = units->movement.units.find(unit.GetID()); it != units->movement.units.end())
+        return Unit::Religion::GetReligionType(it->second);
+    return Simulation::Religion::none;
+}
+
+// Mirrors GameCore::Unit::Instance::CanAttack() at Linux XP2 RVA 0x2182390.
+bool unitCanAttack(const Unit::Instance& unit, int religiousStrength) {
+    if (!unit.IsCombat() && religiousStrength <= 0) return false;
+    return !unit.GetCombatModifiers().cannot_attack;
+}
+
+int playerUnitCost(const Player::Instance* player, const City::Instance* hint, int unitIdx) {
+    if (hint && hint->GetBuildQueue().effects.units)
+        return hint->GetBuildQueue().effects.units->player.GetCost(unitIdx);
+    if (player) {
+        if (const auto* cities = player->GetCities()) {
+            for (auto it = cities->Begin(); it != cities->End(); ++it) {
+                if (it->second.GetBuildQueue().effects.units)
+                    return it->second.GetBuildQueue().effects.units->player.GetCost(unitIdx);
+            }
+        }
+    }
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        if (const auto* def = Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitIdx)))
+            return def->GetCost();
+    }
+    return 0;
+}
+
+std::optional<Simulation::CityCommandManager> makeFaithCommandManager(
+    Player::Instance* player, const Simulation::CityPurchase* purchase) {
+    if (!player || !purchase) return std::nullopt;
+    const GameCore::Phase::Processor* turns = nullptr;
+    bool paused = false;
+    if (auto* cityManager = player->GetCityManager(); cityManager && cityManager->operations) {
+        turns = &cityManager->operations->Turns();
+        paused = cityManager->roster().player.world.paused;
+    } else if (player->game) {
+        turns = &player->game->processor;
+    }
+    if (!turns) return std::nullopt;
+    return Simulation::CityCommandManager{*turns, purchase, paused};
+}
+
+} // namespace
+
+namespace GameCore::BOUNDEDKNAPSACK_ALGORITHM {
+
+// Linux XP2 RVA 0x2176dd0
+template <class RandomIt, class WeightFn, class CompareFn>
+RandomIt bounded_knapsack(RandomIt first, RandomIt last, unsigned capacity,
+                         WeightFn getWeight, CompareFn greater) {
+    using MissionaryAssignment = std::iter_value_t<RandomIt>;
+    if (capacity == 0 || first == last) return first;
+    const auto count = static_cast<std::size_t>(last - first);
+    const std::size_t cols = static_cast<std::size_t>(capacity) + 1;
+    struct Cell {
+        MissionaryAssignment total{};
+        bool taken = false;
+    };
+    std::vector<Cell> table((count + 1) * cols);
+    const auto at = [&](std::size_t row, std::size_t col) -> Cell& {
+        return table[row * cols + col];
+    };
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& item = first[static_cast<std::ptrdiff_t>(i)];
+        const unsigned itemWeight = static_cast<unsigned>(getWeight(item));
+        for (std::size_t w = 0; w < cols; ++w) {
+            const Cell& prev = at(i, w);
+            Cell& cur = at(i + 1, w);
+            if (w >= itemWeight) {
+                const MissionaryAssignment candidate = at(i, w - itemWeight).total + item;
+                if (greater(candidate, prev.total)) {
+                    cur.total = candidate;
+                    cur.taken = true;
+                    continue;
+                }
+            }
+            cur.total = prev.total;
+            cur.taken = false;
+        }
+    }
+    std::vector<MissionaryAssignment> chosen;
+    std::size_t remaining = capacity;
+    for (std::size_t i = count; i > 0; --i) {
+        if (at(i, remaining).taken) {
+            const auto& item = first[static_cast<std::ptrdiff_t>(i - 1)];
+            chosen.push_back(item);
+            remaining -= static_cast<std::size_t>(static_cast<unsigned>(getWeight(item)));
+        }
+    }
+    return std::copy(chosen.begin(), chosen.end(), first);
+}
+
+} // namespace GameCore::BOUNDEDKNAPSACK_ALGORITHM
 
 namespace GameCore::AI {
 
@@ -984,375 +1161,88 @@ void Religious::Uninitialize() {
     m_isInitialized.edit() = false;
 }
 
-// XP2 pending 0x21733a0
+// Linux XP2 RVA 0x21733a0
 GameCore::BeliefTypes Religious::ChoosePantheonBelief() const {
-    /* XP2 assembly
-    0x21733a0: push   rbp
-    0x21733a1: push   r15
-    0x21733a3: push   r14
-    0x21733a5: push   r13
-    0x21733a7: push   r12
-    0x21733a9: push   rbx
-    0x21733aa: sub    rsp,0x18
-    0x21733ae: mov    rbp,rdi
-    0x21733b1: mov    rdi,rsp
-    0x21733b4: xor    esi,esi
-    0x21733b6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21733bb: call   1ea46f0 <GameCore::Definitions::GetBeliefDefinitions()@plt>
-    0x21733c0: mov    r14,rax
-    0x21733c3: add    rbp,0x170
-    0x21733ca: mov    rdi,rbp
-    0x21733cd: call   1f51350 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21733d2: mov    rbx,rax
-    0x21733d5: mov    rdi,rbp
-    0x21733d8: call   1ed54f0 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21733dd: mov    r15,rax
-    0x21733e0: mov    ebp,0xffffffff
-    0x21733e5: cmp    rbx,r15
-    0x21733e8: je     217348d
-    0x21733ee: lea    r12,[rsp+0x10]
-    0x21733f3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173400: mov    rdi,rbx
-    0x2173403: call   1e530c0 <GameCore::AI::BeliefAnalysis::GetBelief() const@plt>
-    0x2173408: mov    rdi,r14
-    0x217340b: mov    esi,eax
-    0x217340d: call   1e1f5e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::At(unsigned int) const@plt>
-    0x2173412: mov    rdi,rax
-    0x2173415: call   1f16030 <GameCore::Definition::Belief::GetBeliefClassTypeReference() const@plt>
-    0x217341a: mov    rdi,rax
-    0x217341d: call   1e347d0 <GameCore::Definition::BeliefClass::GetCollectionIndex() const@plt>
-    0x2173422: test   eax,eax
-    0x2173424: jne    2173480
-    0x2173426: mov    rdi,rbx
-    0x2173429: call   1e02c80 <GameCore::AI::BeliefAnalysis::IsTaken() const@plt>
-    0x217342e: test   al,al
-    0x2173430: jne    2173480
-    0x2173432: mov    rdi,r12
-    0x2173435: mov    rsi,rbx
-    0x2173438: call   1e72950 <GameCore::AI::BeliefAnalysis::GetBonus() const@plt>
-    0x217343d: mov    rdi,r12
-    0x2173440: mov    rsi,rsp
-    0x2173443: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2173448: cmp    ebp,0xffffffff
-    0x217344b: je     2173451
-    0x217344d: test   al,al
-    0x217344f: je     2173480
-    0x2173451: mov    rdi,rbx
-    0x2173454: call   1e530c0 <GameCore::AI::BeliefAnalysis::GetBelief() const@plt>
-    0x2173459: mov    ebp,eax
-    0x217345b: lea    r13,[rsp+0x8]
-    0x2173460: mov    rdi,r13
-    0x2173463: mov    rsi,rbx
-    0x2173466: call   1e72950 <GameCore::AI::BeliefAnalysis::GetBonus() const@plt>
-    0x217346b: mov    rdi,rsp
-    0x217346e: mov    rsi,r13
-    0x2173471: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2173476: cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173480: add    rbx,0x30
-    0x2173484: cmp    r15,rbx
-    0x2173487: jne    2173400
-    0x217348d: mov    eax,ebp
-    0x217348f: add    rsp,0x18
-    0x2173493: pop    rbx
-    0x2173494: pop    r12
-    0x2173496: pop    r13
-    0x2173498: pop    r14
-    0x217349a: pop    r15
-    0x217349c: pop    rbp
-    0x217349d: ret
-    */
-    ::xp2::unimplemented(0x21733a0);
+    FixedPoint bestScore{0};
+    BeliefTypes bestBelief{-1};
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return bestBelief;
+    const auto& beliefs = Definitions::GetBeliefDefinitions();
+    for (const auto& analysis : m_beliefAnalyzers.m_value) {
+        const auto* def = beliefs.At(static_cast<unsigned>(analysis.GetBelief()));
+        if (!def) continue;
+        const auto* beliefClass = def->GetBeliefClassTypeReference();
+        if (!beliefClass || beliefClass->GetCollectionIndex() != 0) continue;
+        if (analysis.IsTaken()) continue;
+        if (bestBelief == BeliefTypes{-1} || analysis.GetBonus() > bestScore) {
+            bestBelief = analysis.GetBelief();
+            bestScore = analysis.GetBonus();
+        }
+    }
+    return bestBelief;
 }
 
-// XP2 pending 0x21734a0
-bool Religious::TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes eMilitaryFormation) {
-    /* XP2 assembly
-    0x21734a0: push   rbp
-    0x21734a1: push   r15
-    0x21734a3: push   r14
-    0x21734a5: push   r13
-    0x21734a7: push   r12
-    0x21734a9: push   rbx
-    0x21734aa: sub    rsp,0x48
-    0x21734ae: mov    ebp,edx
-    0x21734b0: mov    r13,rsi
-    0x21734b3: mov    rbx,rdi
-    0x21734b6: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21734bd: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x21734c2: mov    r12,rax
-    0x21734c5: mov    rdi,r12
-    0x21734c8: call   1fa1310 <GameCore::Player::Cities::Begin()@plt>
-    0x21734cd: mov    QWORD PTR [rsp+0x8],rax
-    0x21734d2: mov    rdi,r12
-    0x21734d5: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x21734da: mov    QWORD PTR [rsp+0x28],rax
-    0x21734df: lea    rdi,[rsp+0x8]
-    0x21734e4: lea    rsi,[rsp+0x28]
-    0x21734e9: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x21734ee: test   al,al
-    0x21734f0: je     217369c
-    0x21734f6: mov    QWORD PTR [rsp+0x10],rbx
-    0x21734fb: lea    rax,[rbx+0xd8]
-    0x2173502: mov    QWORD PTR [rsp+0x18],rax
-    0x2173507: lea    r15,[rsp+0x8]
-    0x217350c: lea    rbx,[rsp+0x28]
-    0x2173511: mov    QWORD PTR [rsp+0x20],r13
-    0x2173516: jmp    2173570
-    0x2173518: mov    DWORD PTR [rsp+0x28],0xffffffff
-    0x2173520: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2173525: mov    rsi,rbx
-    0x2173528: call   1e83f40 <FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious>::operator==(GameCore::ReligionTypes const&) const@plt>
-    0x217352d: test   al,al
-    0x217352f: jne    2173674
-    0x2173535: mov    rdi,r15
-    0x2173538: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x217353d: mov    rdi,rax
-    0x2173540: call   1f105c0 <GameCore::City::Instance::GetReligion() const@plt>
-    0x2173545: mov    rdi,rax
-    0x2173548: call   1fb8f20 <GameCore::City::Religion::GetMajorityReligion() const@plt>
-    0x217354d: mov    rcx,QWORD PTR [rsp+0x10]
-    0x2173552: cmp    eax,DWORD PTR [rcx+0xe8]
-    0x2173558: je     21735fe
-    0x217355e: jmp    2173674
-    0x2173563: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173570: test   r13,r13
-    0x2173573: je     2173586
-    0x2173575: mov    rdi,r15
-    0x2173578: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x217357d: cmp    rax,r13
-    0x2173580: jne    2173674
-    0x2173586: mov    rdi,r15
-    0x2173589: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x217358e: mov    rdi,rax
-    0x2173591: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x2173596: mov    rdi,rax
-    0x2173599: call   1e066f0 <GameCore::AI::CityBuild::IsUnderThreat() const@plt>
-    0x217359e: test   al,al
-    0x21735a0: je     21735c1
-    0x21735a2: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21735a7: mov    rdi,rax
-    0x21735aa: mov    esi,ebp
-    0x21735ac: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x21735b1: mov    rdi,rax
-    0x21735b4: call   1f5b350 <GameCore::Definition::Unit::GetCombat() const@plt>
-    0x21735b9: test   eax,eax
-    0x21735bb: je     2173674
-    0x21735c1: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21735c6: mov    rdi,rax
-    0x21735c9: mov    esi,ebp
-    0x21735cb: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x21735d0: mov    rdi,rax
-    0x21735d3: call   1f8a120 <GameCore::Definition::Unit::GetReligiousStrength() const@plt>
-    0x21735d8: test   eax,eax
-    0x21735da: je     21735fe
-    0x21735dc: mov    rdi,r15
-    0x21735df: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x21735e4: mov    rdi,rax
-    0x21735e7: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x21735ec: mov    rdi,rax
-    0x21735ef: mov    esi,ebp
-    0x21735f1: call   1e18dc0 <GameCore::City::Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes) const@plt>
-    0x21735f6: test   al,al
-    0x21735f8: je     2173518
-    0x21735fe: mov    rdi,rbx
-    0x2173601: call   1eeea20 <GameCore::City::Commands::Request::Request()@plt>
-    0x2173606: mov    rdi,r15
-    0x2173609: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x217360e: mov    rdi,rax
-    0x2173611: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2173616: mov    rcx,QWORD PTR [rip+0x199c45b]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x217361d: mov    ecx,DWORD PTR [rcx]
-    0x217361f: xor    esi,esi
-    0x2173621: mov    edi,ebp
-    0x2173623: mov    rdx,rax
-    0x2173626: mov    r8,rbx
-    0x2173629: call   1e0c760 <GameCore::City::Commands::Purchase::MakeRequest(GameCore::UnitTypes, GameCore::MilitaryFormationTypes, GameCore::PlotCoord const&, GameCore::YieldTypes, GameCore::City::Commands::Request*)@plt>
-    0x217362e: test   al,al
-    0x2173630: je     217366c
-    0x2173632: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x2173637: mov    r14,rax
-    0x217363a: mov    rax,QWORD PTR [r14]
-    0x217363d: mov    r13,r12
-    0x2173640: mov    r12,QWORD PTR [rax+0x50]
-    0x2173644: mov    rdi,r15
-    0x2173647: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x217364c: xor    edx,edx
-    0x217364e: xor    r8d,r8d
-    0x2173651: xor    r9d,r9d
-    0x2173654: mov    rdi,r14
-    0x2173657: mov    rsi,rax
-    0x217365a: mov    rcx,rbx
-    0x217365d: call   r12
-    0x2173660: mov    r12,r13
-    0x2173663: mov    r13,QWORD PTR [rsp+0x20]
-    0x2173668: test   al,al
-    0x217366a: jne    21736ad
-    0x217366c: mov    rdi,rbx
-    0x217366f: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x2173674: mov    rdi,r15
-    0x2173677: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x217367c: mov    rdi,r12
-    0x217367f: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x2173684: mov    QWORD PTR [rsp+0x28],rax
-    0x2173689: mov    rdi,r15
-    0x217368c: mov    rsi,rbx
-    0x217368f: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2173694: test   al,al
-    0x2173696: jne    2173570
-    0x217369c: xor    eax,eax
-    0x217369e: add    rsp,0x48
-    0x21736a2: pop    rbx
-    0x21736a3: pop    r12
-    0x21736a5: pop    r13
-    0x21736a7: pop    r14
-    0x21736a9: pop    r15
-    0x21736ab: pop    rbp
-    0x21736ac: ret
-    0x21736ad: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x21736b2: mov    rbx,rax
-    0x21736b5: mov    rax,QWORD PTR [rbx]
-    0x21736b8: mov    rbp,QWORD PTR [rax+0x58]
-    0x21736bc: lea    rdi,[rsp+0x8]
-    0x21736c1: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x21736c6: lea    rcx,[rsp+0x28]
-    0x21736cb: xor    edx,edx
-    0x21736cd: mov    rdi,rbx
-    0x21736d0: mov    rsi,rax
-    0x21736d3: call   rbp
-    0x21736d5: lea    rdi,[rsp+0x28]
-    0x21736da: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x21736df: mov    al,0x1
-    0x21736e1: jmp    217369e
-    0x21736e3: jmp    21736e5
-    0x21736e5: mov    rbx,rax
-    0x21736e8: lea    rdi,[rsp+0x28]
-    0x21736ed: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x21736f2: mov    rdi,rbx
-    0x21736f5: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21734a0);
+// Linux XP2 RVA 0x21734a0
+bool Religious::TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes /*eMilitaryFormation*/) {
+    if (!m_player) return false;
+    auto* cities = m_player->EditCities();
+    if (!cities) return false;
+    const bool hasDefs = Context::Globals::GetContext() && Context::Globals::GetDefinitions();
+    const auto* unitDef = hasDefs ? Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unit)) : nullptr;
+    for (auto it = cities->Begin(); it != cities->End(); ++it) {
+        auto& target = it->second;
+        if (city && &target != city) continue;
+        if (target.HasCityBuildAI() && target.GetCityBuildAI().IsUnderThreat()) {
+            if (!unitDef || unitDef->GetCombat() == 0) continue;
+        }
+        if (unitDef && unitDef->GetReligiousStrength() != 0) {
+            if (!target.GetGold().IsUnitFaithPurchaseEnabled(unit)) {
+                if (m_favoredReligion.m_value == ReligionTypes{-1} ||
+                    target.GetReligion().GetMajorityReligion() != static_cast<int>(m_favoredReligion.m_value)) {
+                    continue;
+                }
+            }
+        }
+        if (!target.HasCityBuildAI()) continue;
+        const auto* purchase = target.GetCityBuildAI().purchase;
+        auto commands = makeFaithCommandManager(m_player, purchase);
+        if (!commands) continue;
+        const int plot = purchase->center >= 0
+            ? purchase->center
+            : (m_player->game && m_player->game->map ? m_player->game->map->GetPlotIndex(target.GetLocation()) : -1);
+        Simulation::PurchaseRequest request;
+        if (commands->MakeUnit(static_cast<int>(unit), 0, plot, Simulation::PurchaseYield::faith, request) &&
+            commands->CanStart(request)) {
+            commands->Start(request);
+            return true;
+        }
+    }
+    return false;
 }
 
-// XP2 pending 0x2173700
+// Linux XP2 RVA 0x2173700
 bool Religious::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
-    /* XP2 assembly
-    0x2173700: push   rbp
-    0x2173701: push   r15
-    0x2173703: push   r14
-    0x2173705: push   r13
-    0x2173707: push   r12
-    0x2173709: push   rbx
-    0x217370a: sub    rsp,0x38
-    0x217370e: mov    r14d,edx
-    0x2173711: mov    r13,rsi
-    0x2173714: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x217371b: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x2173720: mov    r12,rax
-    0x2173723: mov    rdi,r12
-    0x2173726: call   1fa1310 <GameCore::Player::Cities::Begin()@plt>
-    0x217372b: mov    QWORD PTR [rsp+0x8],rax
-    0x2173730: mov    rdi,r12
-    0x2173733: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x2173738: mov    QWORD PTR [rsp+0x18],rax
-    0x217373d: lea    rdi,[rsp+0x8]
-    0x2173742: lea    rsi,[rsp+0x18]
-    0x2173747: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x217374c: test   al,al
-    0x217374e: je     2173840
-    0x2173754: lea    r15,[rsp+0x8]
-    0x2173759: lea    rbp,[rsp+0x18]
-    0x217375e: mov    QWORD PTR [rsp+0x10],r12
-    0x2173763: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173770: test   r13,r13
-    0x2173773: je     2173786
-    0x2173775: mov    rdi,r15
-    0x2173778: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x217377d: cmp    rax,r13
-    0x2173780: jne    2173818
-    0x2173786: mov    rdi,r15
-    0x2173789: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x217378e: mov    rdi,rax
-    0x2173791: call   1f105c0 <GameCore::City::Instance::GetReligion() const@plt>
-    0x2173796: mov    rdi,rax
-    0x2173799: call   1fb8f20 <GameCore::City::Religion::GetMajorityReligion() const@plt>
-    0x217379e: cmp    eax,0xffffffff
-    0x21737a1: je     2173818
-    0x21737a3: mov    rdi,rbp
-    0x21737a6: call   1eeea20 <GameCore::City::Commands::Request::Request()@plt>
-    0x21737ab: mov    rdi,r15
-    0x21737ae: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x21737b3: mov    rdi,rax
-    0x21737b6: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x21737bb: mov    rcx,QWORD PTR [rip+0x199c2b6]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x21737c2: mov    edx,DWORD PTR [rcx]
-    0x21737c4: mov    edi,r14d
-    0x21737c7: mov    rsi,rax
-    0x21737ca: mov    rcx,rbp
-    0x21737cd: call   1e9d8a0 <GameCore::City::Commands::Purchase::MakeRequest(GameCore::BuildingTypes, GameCore::PlotCoord const&, GameCore::YieldTypes, GameCore::City::Commands::Request*)@plt>
-    0x21737d2: test   al,al
-    0x21737d4: je     2173810
-    0x21737d6: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x21737db: mov    rbx,rax
-    0x21737de: mov    rax,QWORD PTR [rbx]
-    0x21737e1: mov    r12d,r14d
-    0x21737e4: mov    r14,QWORD PTR [rax+0x50]
-    0x21737e8: mov    rdi,r15
-    0x21737eb: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x21737f0: xor    edx,edx
-    0x21737f2: xor    r8d,r8d
-    0x21737f5: xor    r9d,r9d
-    0x21737f8: mov    rdi,rbx
-    0x21737fb: mov    rsi,rax
-    0x21737fe: mov    rcx,rbp
-    0x2173801: call   r14
-    0x2173804: mov    r14d,r12d
-    0x2173807: mov    r12,QWORD PTR [rsp+0x10]
-    0x217380c: test   al,al
-    0x217380e: jne    2173851
-    0x2173810: mov    rdi,rbp
-    0x2173813: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x2173818: mov    rdi,r15
-    0x217381b: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x2173820: mov    rdi,r12
-    0x2173823: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x2173828: mov    QWORD PTR [rsp+0x18],rax
-    0x217382d: mov    rdi,r15
-    0x2173830: mov    rsi,rbp
-    0x2173833: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2173838: test   al,al
-    0x217383a: jne    2173770
-    0x2173840: xor    eax,eax
-    0x2173842: add    rsp,0x38
-    0x2173846: pop    rbx
-    0x2173847: pop    r12
-    0x2173849: pop    r13
-    0x217384b: pop    r14
-    0x217384d: pop    r15
-    0x217384f: pop    rbp
-    0x2173850: ret
-    0x2173851: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x2173856: mov    rbx,rax
-    0x2173859: mov    rax,QWORD PTR [rbx]
-    0x217385c: mov    rbp,QWORD PTR [rax+0x58]
-    0x2173860: lea    rdi,[rsp+0x8]
-    0x2173865: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x217386a: lea    rcx,[rsp+0x18]
-    0x217386f: xor    edx,edx
-    0x2173871: mov    rdi,rbx
-    0x2173874: mov    rsi,rax
-    0x2173877: call   rbp
-    0x2173879: lea    rdi,[rsp+0x18]
-    0x217387e: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x2173883: mov    al,0x1
-    0x2173885: jmp    2173842
-    0x2173887: jmp    2173889
-    0x2173889: mov    rbx,rax
-    0x217388c: lea    rdi,[rsp+0x18]
-    0x2173891: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x2173896: mov    rdi,rbx
-    0x2173899: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2173700);
+    if (!m_player) return false;
+    auto* cities = m_player->EditCities();
+    if (!cities) return false;
+    for (auto it = cities->Begin(); it != cities->End(); ++it) {
+        auto& target = it->second;
+        if (city && &target != city) continue;
+        if (target.GetReligion().GetMajorityReligion() == Simulation::Religion::none) continue;
+        if (!target.HasCityBuildAI()) continue;
+        const auto* purchase = target.GetCityBuildAI().purchase;
+        auto commands = makeFaithCommandManager(m_player, purchase);
+        if (!commands) continue;
+        const int plot = purchase->center >= 0
+            ? purchase->center
+            : (m_player->game && m_player->game->map ? m_player->game->map->GetPlotIndex(target.GetLocation()) : -1);
+        Simulation::PurchaseRequest request;
+        if (commands->MakeBuilding(static_cast<int>(building), plot, Simulation::PurchaseYield::faith, request) &&
+            commands->CanStart(request)) {
+            commands->Start(request);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x21738a0
@@ -1430,353 +1320,25 @@ GameCore::PlotCoord Religious::GetBestCityForMissionary(const GameCore::Unit::In
 
 // Linux XP2 RVA 0x2173990
 void Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
-    /* XP2 assembly
-    0x2173990: push   rbp
-    0x2173991: push   r15
-    0x2173993: push   r14
-    0x2173995: push   r13
-    0x2173997: push   r12
-    0x2173999: push   rbx
-    0x217399a: sub    rsp,0x38
-    0x217399e: mov    r15,rdi
-    0x21739a1: cmp    DWORD PTR [r15+0xd0],esi
-    0x21739a8: jne    2173d75
-    0x21739ae: test   dl,dl
-    0x21739b0: je     2173d75
-    0x21739b6: call   1ecc600 <GameCore::Game::Religion::Edit()@plt>
-    0x21739bb: mov    rbx,rax
-    0x21739be: cmp    BYTE PTR [r15+0x100],0x0
-    0x21739c6: je     2173a03
-    0x21739c8: lea    r14,[r15+0xf0]
-    0x21739cf: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21739d6: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21739db: mov    ebp,eax
-    0x21739dd: mov    rdi,r15
-    0x21739e0: call   1ea9440 <GameCore::AI::Religious::ChoosePantheonBelief() const@plt>
-    0x21739e5: mov    rdi,rbx
-    0x21739e8: mov    esi,ebp
-    0x21739ea: mov    edx,eax
-    0x21739ec: call   1fb8bd8 <GameCore::Game::Religion::FoundPantheon(GameCore::PlayerTypes, GameCore::BeliefTypes)@plt>
-    0x21739f1: mov    BYTE PTR [rsp+0x10],0x0
-    0x21739f6: lea    rsi,[rsp+0x10]
-    0x21739fb: mov    rdi,r14
-    0x21739fe: call   1f513b0 <FAutoVariable<bool, GameCore::AI::Religious>::operator=(bool&&)@plt>
-    0x2173a03: mov    QWORD PTR [rsp+0x8],rbx
-    0x2173a08: cmp    BYTE PTR [r15+0x118],0x0
-    0x2173a10: je     2173b09
-    0x2173a16: lea    r13,[r15+0x188]
-    0x2173a1d: mov    rdi,r13
-    0x2173a20: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a25: mov    rbx,rax
-    0x2173a28: mov    rdi,r13
-    0x2173a2b: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a30: mov    rdi,rax
-    0x2173a33: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2173a38: mov    rbp,rax
-    0x2173a3b: mov    rdi,r13
-    0x2173a3e: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a43: mov    rdi,rax
-    0x2173a46: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2173a4b: mov    rdi,rbp
-    0x2173a4e: mov    rsi,rax
-    0x2173a51: mov    rdx,r15
-    0x2173a54: call   2175d00 <GameCore::AI::Control::Handle* std::__1::remove_if<GameCore::AI::Control::Handle*, GameCore::AI::Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)::$_7>(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*, GameCore::AI::Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)::$_7)>
-    0x2173a59: mov    rbp,rax
-    0x2173a5c: mov    rdi,r13
-    0x2173a5f: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a64: mov    rdi,rax
-    0x2173a67: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2173a6c: mov    rdi,rbx
-    0x2173a6f: mov    rsi,rbp
-    0x2173a72: mov    rdx,rax
-    0x2173a75: call   1f02870 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*)@plt>
-    0x2173a7a: mov    rdi,r13
-    0x2173a7d: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a82: mov    rdi,rax
-    0x2173a85: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2173a8a: mov    rbx,rax
-    0x2173a8d: mov    rdi,r13
-    0x2173a90: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173a95: mov    rdi,rax
-    0x2173a98: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2173a9d: mov    rbp,rax
-    0x2173aa0: mov    QWORD PTR [rsp+0x10],r15
-    0x2173aa5: cmp    rbx,rbp
-    0x2173aa8: je     2173ac4
-    0x2173aaa: lea    r14,[rsp+0x10]
-    0x2173aaf: nop
-    0x2173ab0: mov    rdi,r14
-    0x2173ab3: mov    rsi,rbx
-    0x2173ab6: call   2178430 <GameCore::AI::Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)::$_8::operator()(GameCore::AI::Control::Handle&) const>
-    0x2173abb: add    rbx,0x10
-    0x2173abf: cmp    rbp,rbx
-    0x2173ac2: jne    2173ab0
-    0x2173ac4: mov    rdi,r13
-    0x2173ac7: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173acc: mov    rdi,rax
-    0x2173acf: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2173ad4: mov    r12,rax
-    0x2173ad7: mov    rdi,r13
-    0x2173ada: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173adf: mov    rdi,rax
-    0x2173ae2: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2173ae7: mov    rbp,rax
-    0x2173aea: sub    rax,r12
-    0x2173aed: mov    r14,rax
-    0x2173af0: sar    r14,0x4
-    0x2173af4: test   rax,rax
-    0x2173af7: jle    2173b6e
-    0x2173af9: mov    rdi,r14
-    0x2173afc: call   1ee4920 <std::__1::pair<GameCore::AI::Control::Handle*, long> std::__1::get_temporary_buffer<GameCore::AI::Control::Handle>(long)@plt>
-    0x2173b01: mov    rbx,rax
-    0x2173b04: mov    r9,rdx
-    0x2173b07: jmp    2173b73
-    0x2173b09: lea    r14,[r15+0x108]
-    0x2173b10: mov    BYTE PTR [rsp+0x10],0x1
-    0x2173b15: lea    rsi,[rsp+0x10]
-    0x2173b1a: mov    rdi,r14
-    0x2173b1d: call   1f513b0 <FAutoVariable<bool, GameCore::AI::Religious>::operator=(bool&&)@plt>
-    0x2173b22: lea    rbx,[r15+0x170]
-    0x2173b29: mov    rdi,rbx
-    0x2173b2c: call   1f51350 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2173b31: mov    rbp,rax
-    0x2173b34: mov    rdi,rbx
-    0x2173b37: call   1ed54f0 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2173b3c: mov    rbx,rax
-    0x2173b3f: cmp    rbp,rbx
-    0x2173b42: je     2173a16
-    0x2173b48: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2173b50: mov    rdi,rbp
-    0x2173b53: call   1e02c80 <GameCore::AI::BeliefAnalysis::IsTaken() const@plt>
-    0x2173b58: test   al,al
-    0x2173b5a: je     2173ddd
-    0x2173b60: add    rbp,0x30
-    0x2173b64: cmp    rbx,rbp
-    0x2173b67: jne    2173b50
-    0x2173b69: jmp    2173a16
-    0x2173b6e: xor    ebx,ebx
-    0x2173b70: xor    r9d,r9d
-    0x2173b73: lea    rdx,[rsp+0x10]
-    0x2173b78: mov    rdi,r12
-    0x2173b7b: mov    rsi,rbp
-    0x2173b7e: mov    rcx,r14
-    0x2173b81: mov    r8,rbx
-    0x2173b84: call   2178470 <void std::__1::__stable_sort<GameCore::AI::Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)::$_9&, GameCore::AI::Control::Handle*>(GameCore::AI::Control::Handle*, GameCore::AI::Control::Handle*, GameCore::AI::Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)::$_9&, std::__1::iterator_traits<GameCore::AI::Control::Handle*>::difference_type, std::__1::iterator_traits<GameCore::AI::Control::Handle*>::value_type*, long)>
-    0x2173b89: test   rbx,rbx
-    0x2173b8c: mov    r14,QWORD PTR [rsp+0x8]
-    0x2173b91: je     2173b9b
-    0x2173b93: mov    rdi,rbx
-    0x2173b96: call   1e79f60 <operator delete(void*)@plt>
-    0x2173b9b: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173ba2: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2173ba7: test   al,al
-    0x2173ba9: jne    2173bfd
-    0x2173bab: mov    rdi,r13
-    0x2173bae: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173bb3: mov    rbp,rax
-    0x2173bb6: mov    rdi,rbp
-    0x2173bb9: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2173bbe: mov    rbx,rax
-    0x2173bc1: mov    rdi,rbp
-    0x2173bc4: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2173bc9: mov    rbp,rax
-    0x2173bcc: cmp    rbx,rbp
-    0x2173bcf: je     2173bfd
-    0x2173bd1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173be0: mov    rdi,rbx
-    0x2173be3: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2173be8: mov    rcx,QWORD PTR [rax]
-    0x2173beb: mov    rdi,rax
-    0x2173bee: mov    rsi,r15
-    0x2173bf1: call   QWORD PTR [rcx+0x38]
-    0x2173bf4: add    rbx,0x10
-    0x2173bf8: cmp    rbp,rbx
-    0x2173bfb: jne    2173be0
-    0x2173bfd: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173c04: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2173c09: mov    rdi,r14
-    0x2173c0c: mov    esi,eax
-    0x2173c0e: call   1e69810 <GameCore::Game::Religion::GetReligionCreatedByPlayer(GameCore::PlayerTypes)@plt>
-    0x2173c13: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173c1a: test   rax,rax
-    0x2173c1d: je     2173d84
-    0x2173c23: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2173c28: mov    rdi,r14
-    0x2173c2b: mov    esi,eax
-    0x2173c2d: call   1e69810 <GameCore::Game::Religion::GetReligionCreatedByPlayer(GameCore::PlayerTypes)@plt>
-    0x2173c32: lea    rdi,[r15+0xd8]
-    0x2173c39: mov    rsi,rax
-    0x2173c3c: call   1f3e3d0 <void CopyAssignment<GameCore::ReligionTypes, FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious> >(FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious>&, GameCore::ReligionTypes const&)@plt>
-    0x2173c41: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173c48: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x2173c4d: test   al,al
-    0x2173c4f: jne    2173d5d
-    0x2173c55: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173c5c: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2173c61: test   al,al
-    0x2173c63: jne    2173d5d
-    0x2173c69: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173c70: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x2173c75: mov    rbx,rax
-    0x2173c78: mov    rdi,rbx
-    0x2173c7b: call   1f21ba0 <GameCore::Player::Units::begin()@plt>
-    0x2173c80: mov    QWORD PTR [rsp],rax
-    0x2173c84: mov    rdi,rbx
-    0x2173c87: call   1fb4c90 <GameCore::Player::Units::end()@plt>
-    0x2173c8c: mov    QWORD PTR [rsp+0x30],rax
-    0x2173c91: mov    rdi,rsp
-    0x2173c94: lea    rsi,[rsp+0x30]
-    0x2173c99: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2173c9e: test   al,al
-    0x2173ca0: je     2173d5d
-    0x2173ca6: mov    r13,rsp
-    0x2173ca9: lea    r14,[rsp+0x10]
-    0x2173cae: lea    r12,[rsp+0x30]
-    0x2173cb3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2173cc0: mov    rdi,r13
-    0x2173cc3: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x2173cc8: mov    rbx,rax
-    0x2173ccb: mov    rdi,rbx
-    0x2173cce: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x2173cd3: mov    rdi,rax
-    0x2173cd6: call   1fb89d8 <GameCore::Unit::Religion::GetReligiousStrength() const@plt>
-    0x2173cdb: test   eax,eax
-    0x2173cdd: jle    2173d42
-    0x2173cdf: mov    rdi,rbx
-    0x2173ce2: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x2173ce7: mov    rdi,rax
-    0x2173cea: call   1fb8c28 <GameCore::Unit::Religion::GetReligionType() const@plt>
-    0x2173cef: cmp    eax,DWORD PTR [r15+0xe8]
-    0x2173cf6: je     2173d42
-    0x2173cf8: mov    rdi,r14
-    0x2173cfb: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x2173d00: call   1ecaff0 <GameCore::Unit::Commands::Delete::GetCommandType()@plt>
-    0x2173d05: mov    DWORD PTR [rsp+0x10],eax
-    0x2173d09: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2173d0e: mov    rbp,QWORD PTR [rax]
-    0x2173d11: xor    ecx,ecx
-    0x2173d13: xor    r8d,r8d
-    0x2173d16: mov    rdi,rax
-    0x2173d19: mov    rsi,rbx
-    0x2173d1c: mov    rdx,r14
-    0x2173d1f: call   QWORD PTR [rbp+0x50]
-    0x2173d22: test   al,al
-    0x2173d24: je     2173d3a
-    0x2173d26: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2173d2b: mov    rcx,QWORD PTR [rax]
-    0x2173d2e: mov    rdi,rax
-    0x2173d31: mov    rsi,rbx
-    0x2173d34: mov    rdx,r14
-    0x2173d37: call   QWORD PTR [rcx+0x60]
-    0x2173d3a: mov    rdi,r14
-    0x2173d3d: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2173d42: mov    rdi,r13
-    0x2173d45: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x2173d4a: mov    rdi,r13
-    0x2173d4d: mov    rsi,r12
-    0x2173d50: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2173d55: test   al,al
-    0x2173d57: jne    2173cc0
-    0x2173d5d: mov    rdi,r15
-    0x2173d60: call   1e8d550 <GameCore::AI::Religious::CalculateMissionaryMoves()@plt>
-    0x2173d65: mov    rdi,r15
-    0x2173d68: call   1eea450 <GameCore::AI::Religious::PurchaseGreatPeople()@plt>
-    0x2173d6d: mov    rdi,r15
-    0x2173d70: call   1ec22b0 <GameCore::AI::Religious::LogBeliefAnalyzers()@plt>
-    0x2173d75: add    rsp,0x38
-    0x2173d79: pop    rbx
-    0x2173d7a: pop    r12
-    0x2173d7c: pop    r13
-    0x2173d7e: pop    r14
-    0x2173d80: pop    r15
-    0x2173d82: pop    rbp
-    0x2173d83: ret
-    0x2173d84: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x2173d89: mov    rdi,rax
-    0x2173d8c: call   1f58d60 <GameCore::Player::Religion::GainsFounderBeliefOfMajorityReligion() const@plt>
-    0x2173d91: test   al,al
-    0x2173d93: je     2173c41
-    0x2173d99: mov    BYTE PTR [rsp+0x10],0x1
-    0x2173d9e: lea    rdi,[r15+0x120]
-    0x2173da5: lea    rsi,[rsp+0x10]
-    0x2173daa: call   1f513b0 <FAutoVariable<bool, GameCore::AI::Religious>::operator=(bool&&)@plt>
-    0x2173daf: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2173db6: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x2173dbb: mov    rdi,rax
-    0x2173dbe: call   1fb9168 <GameCore::Player::Religion::GetReligionInMajorityOfCities() const@plt>
-    0x2173dc3: mov    DWORD PTR [rsp+0x10],eax
-    0x2173dc7: cmp    eax,0xffffffff
-    0x2173dca: je     2173df4
-    0x2173dcc: lea    rdi,[r15+0xd8]
-    0x2173dd3: lea    rsi,[rsp+0x10]
-    0x2173dd8: jmp    2173c3c
-    0x2173ddd: mov    BYTE PTR [rsp+0x10],0x0
-    0x2173de2: lea    rsi,[rsp+0x10]
-    0x2173de7: mov    rdi,r14
-    0x2173dea: call   1f513b0 <FAutoVariable<bool, GameCore::AI::Religious>::operator=(bool&&)@plt>
-    0x2173def: jmp    2173a16
-    0x2173df4: call   1ee65a0 <GameCore::Game::Religion::Get()@plt>
-    0x2173df9: mov    rbx,rax
-    0x2173dfc: mov    DWORD PTR [rsp],0xffffffff
-    0x2173e03: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2173e08: mov    rdi,rax
-    0x2173e0b: call   1fb95c0 <GameCore::Player::Manager::GetWasEverAliveMajorsCount() const@plt>
-    0x2173e10: cvtsi2ss xmm0,eax
-    0x2173e14: addss  xmm0,xmm0
-    0x2173e18: divss  xmm0,DWORD PTR [rip+0xcb73f4]        # 2e2b214 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x54>
-    0x2173e20: call   1e1c460 <ceilf@plt>
-    0x2173e25: movss  DWORD PTR [rsp+0x8],xmm0
-    0x2173e2b: mov    rdi,rbx
-    0x2173e2e: call   1f3d1f0 <GameCore::Game::Religion::GetReligions() const@plt>
-    0x2173e33: mov    rbp,rax
-    0x2173e36: mov    rdi,rbp
-    0x2173e39: call   1f267e0 <eastl::vector<GameCore::Game::ReligionData, eastl::allocator>::begin() const@plt>
-    0x2173e3e: mov    rbx,rax
-    0x2173e41: mov    rdi,rbp
-    0x2173e44: call   1ebba80 <eastl::vector<GameCore::Game::ReligionData, eastl::allocator>::end() const@plt>
-    0x2173e49: mov    r14,rax
-    0x2173e4c: cmp    rbx,r14
-    0x2173e4f: je     2173e99
-    0x2173e51: cvttss2si r12d,DWORD PTR [rsp+0x8]
-    0x2173e58: xor    ebp,ebp
-    0x2173e5a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2173e60: mov    edi,DWORD PTR [rbx+0x4]
-    0x2173e63: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2173e68: mov    rdi,rax
-    0x2173e6b: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x2173e70: mov    esi,0x1
-    0x2173e75: mov    rdi,rax
-    0x2173e78: call   1fa3f50 <GameCore::Player::Stats::GetNumCitiesFollowingReligion(bool) const@plt>
-    0x2173e7d: cmp    eax,r12d
-    0x2173e80: jl     2173e8d
-    0x2173e82: cmp    eax,ebp
-    0x2173e84: jle    2173e8d
-    0x2173e86: mov    ecx,DWORD PTR [rbx]
-    0x2173e88: mov    DWORD PTR [rsp],ecx
-    0x2173e8b: mov    ebp,eax
-    0x2173e8d: add    rbx,0x90
-    0x2173e94: cmp    r14,rbx
-    0x2173e97: jne    2173e60
-    0x2173e99: cmp    DWORD PTR [rsp],0xffffffff
-    0x2173e9d: je     2173c41
-    0x2173ea3: lea    rdi,[r15+0xd8]
-    0x2173eaa: mov    rsi,rsp
-    0x2173ead: jmp    2173c3c
-    0x2173eb2: mov    rbp,rax
-    0x2173eb5: test   rbx,rbx
-    0x2173eb8: je     2173ed7
-    0x2173eba: mov    rdi,rbx
-    0x2173ebd: call   1e79f60 <operator delete(void*)@plt>
-    0x2173ec2: mov    rdi,rbp
-    0x2173ec5: call   1f76d40 <_Unwind_Resume@plt>
-    0x2173eca: mov    rbp,rax
-    0x2173ecd: lea    rdi,[rsp+0x10]
-    0x2173ed2: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2173ed7: mov    rdi,rbp
-    0x2173eda: call   1f76d40 <_Unwind_Resume@plt>
-    */
     if (priority != m_priority.m_value || !firstActivation) return;
-    // Stock pantheon rotation only queues majors. Their choice is external.
+    if (!m_player) return;
+
+    auto* game = Context::Globals::GetGame();
+    const auto* gameReligion = game && game->components ? Game::Religion::Get(*game->components) : nullptr;
+    const auto* playerGame = m_player->game;
+
+    if (m_mustFoundPantheon.m_value) {
+        const BeliefTypes belief = ChoosePantheonBelief();
+        if (playerGame && playerGame->messages) {
+            if (const auto* ops = playerGame->messages->FindPlayerOperations(m_player->GetID());
+                ops && ops->faith) {
+                const auto& f = *ops->faith;
+                f.game.FoundPantheon(f.player, static_cast<std::uint32_t>(belief), f.world, f.effects);
+            }
+        }
+        m_mustFoundPantheon.edit() = false;
+    }
+
     if (!m_isReligionComplete.m_value) {
         m_isReligionComplete.edit() = true;
         for (const auto& belief : m_beliefAnalyzers.m_value) {
@@ -1786,482 +1348,190 @@ void Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
             }
         }
     }
-    const auto* game = Context::Globals::GetGame();
-    const auto* religion = game && game->components ? Game::Religion::Get(*game->components) : nullptr;
-    if (!religion) return;
-    if (const auto* founded = religion->GetReligionCreatedByPlayer(m_player->GetID())) {
-        m_favoredReligion.edit() = ReligionTypes{founded->type};
+
+    auto& contracts = m_managedContracts.edit();
+    // Linux XP2 RVA 0x21783d0
+    auto removed = std::remove_if(contracts.begin(), contracts.end(),
+        [this](const Control::Handle& handle) {
+            return !handle.get() ||
+                handle->GetProgress() != Simulation::AICities::Progress::CP_ACCEPTED ||
+                !handle->Validate(*this);
+        });
+    while (contracts.end() != removed) {
+        contracts.erase(contracts.end() - 1);
     }
+
+    // Linux XP2 RVA 0x2178430
+    auto update = [this](Control::Handle& handle) {
+        if (handle.get()) handle->Update(*this);
+    };
+    std::for_each(contracts.begin(), contracts.end(), update);
+
+    // Linux XP2 RVA 0x2178640
+    std::stable_sort(contracts.begin(), contracts.end(),
+        [](const Control::Handle& a, const Control::Handle& b) {
+            return a->GetPresentValue() > b->GetPresentValue();
+        });
+
+    const bool isHuman = playerGame && playerGame->GetConfiguration(m_player->GetID()).IsHuman();
+    const bool isBarbarian = playerGame && playerGame->IsBarbarian(m_player->GetID());
+
+    if (!isHuman) {
+        for (auto& handle : contracts) {
+            if (handle.get()) handle->Execute(*this);
+        }
+    }
+
+    if (gameReligion) {
+        if (const auto* founded = gameReligion->GetReligionCreatedByPlayer(m_player->GetID())) {
+            m_favoredReligion.edit() = ReligionTypes{founded->type};
+        } else if (const auto* playerReligion = m_player->GetReligion();
+                   playerReligion && playerReligion->GainsFounderBeliefOfMajorityReligion()) {
+            m_onlyConvertOwnCities.edit() = true;
+            const auto majority = playerReligion->GetReligionInMajorityOfCities(*gameReligion);
+            if (majority != Simulation::Religion::none) {
+                m_favoredReligion.edit() = ReligionTypes{majority};
+            } else {
+                const int everAliveMajors = playerGame ? playerGame->GetWasEverAliveMajorsCount() : 0;
+                const int threshold = static_cast<int>(std::ceil(static_cast<float>(everAliveMajors) * 2.0f / 3.0f));
+                int bestReligion = Simulation::Religion::none;
+                int bestCities = 0;
+                for (const auto& entry : gameReligion->GetReligions()) {
+                    const Player::Instance* founder = Context::Globals::GetGame()
+                        ? &Context::Globals::GetPlayer(PlayerTypes{entry.founder})
+                        : nullptr;
+                    const auto* founderRel = founder ? founder->GetReligion() : nullptr;
+                    if (!founderRel) continue;
+                    const int following = Simulation::Religion::ReligionStats{*founderRel, *gameReligion}
+                        .GetNumCitiesFollowingReligion(true);
+                    if (following >= threshold && following > bestCities) {
+                        bestReligion = entry.type;
+                        bestCities = following;
+                    }
+                }
+                if (bestReligion != Simulation::Religion::none) {
+                    m_favoredReligion.edit() = ReligionTypes{bestReligion};
+                }
+            }
+        }
+    }
+
+    if (!isBarbarian && !isHuman) {
+        if (auto* units = m_player->EditUnits(); units && playerGame && playerGame->commands && playerGame->components) {
+            if (auto* upgrades = Unit::Upgrade::Manager::Edit(*playerGame->components)) {
+                std::vector<Simulation::Movement::Id> toDelete;
+                for (auto it = units->Begin(); it != units->End(); ++it) {
+                    const auto& unit = it->second;
+                    if (unitReligiousStrength(m_player, unit) > 0 &&
+                        unitReligionType(m_player, unit) != static_cast<int>(m_favoredReligion.m_value)) {
+                        toDelete.push_back(unit.GetID());
+                    }
+                }
+                for (const auto unitId : toDelete) {
+                    if (auto* unit = units->FindByID(unitId)) {
+                        auto request = Unit::Commands::Delete::MakeRequest(*playerGame->commands);
+                        Simulation::UnitCommands::TryUpgradeCommand(*upgrades, *unit, request);
+                    }
+                }
+            }
+        }
+    }
+
+    CalculateMissionaryMoves();
+    PurchaseGreatPeople();
 }
 
 // Linux XP2 RVA 0x2173ee0
 bool Religious::DoTurn(GameCore::AI::Control::ControlPriority priority) {
-    /* XP2 assembly
-    0x2173ee0: push   rbp
-    0x2173ee1: push   r15
-    0x2173ee3: push   r14
-    0x2173ee5: push   r13
-    0x2173ee7: push   r12
-    0x2173ee9: push   rbx
-    0x2173eea: sub    rsp,0xa8
-    0x2173ef1: mov    r13,rdi
-    0x2173ef4: cmp    DWORD PTR [r13+0xd0],esi
-    0x2173efb: jne    217463f
-    0x2173f01: lea    rbx,[r13+0x138]
-    0x2173f08: mov    rdi,rbx
-    0x2173f0b: call   1f04a70 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2173f10: mov    esi,0x5
-    0x2173f15: mov    rdi,rax
-    0x2173f18: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2173f1d: xor    esi,esi
-    0x2173f1f: mov    rdi,rax
-    0x2173f22: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x2173f27: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2173f2e: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2173f33: test   al,al
-    0x2173f35: jne    217463f
-    0x2173f3b: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2173f42: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x2173f47: test   al,al
-    0x2173f49: je     217463f
-    0x2173f4f: mov    QWORD PTR [rsp+0x58],rbx
-    0x2173f54: lea    rbx,[r13+0x1b0]
-    0x2173f5b: mov    rdi,rbx
-    0x2173f5e: call   1e8ce10 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::edit()@plt>
-    0x2173f63: mov    rdi,rax
-    0x2173f66: call   1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    0x2173f6b: test   rax,rax
-    0x2173f6e: je     2173f98
-    0x2173f70: mov    rdi,rbx
-    0x2173f73: call   1e8ce10 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::edit()@plt>
-    0x2173f78: mov    rdi,rax
-    0x2173f7b: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2173f80: mov    rdi,rax
-    0x2173f83: call   1e3f170 <GameCore::AI::Control::Contract::CancelContract()@plt>
-    0x2173f88: mov    rdi,rbx
-    0x2173f8b: call   1e8ce10 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::edit()@plt>
-    0x2173f90: mov    rdi,rax
-    0x2173f93: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x2173f98: lea    rdi,[rsp+0x8]
-    0x2173f9d: xor    esi,esi
-    0x2173f9f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2173fa4: call   1eb1b40 <GameCore::Game::HeroesManager::Get()@plt>
-    0x2173fa9: mov    QWORD PTR [rsp+0x48],rax
-    0x2173fae: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2173fb3: mov    r14,rax
-    0x2173fb6: mov    rdi,r14
-    0x2173fb9: call   1f2fb40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::begin() const@plt>
-    0x2173fbe: mov    rbp,rax
-    0x2173fc1: mov    rdi,r14
-    0x2173fc4: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
-    0x2173fc9: mov    QWORD PTR [rsp+0x70],rax
-    0x2173fce: cmp    rbp,rax
-    0x2173fd1: je     217463f
-    0x2173fd7: mov    QWORD PTR [rsp+0x60],rbx
-    0x2173fdc: lea    rax,[r13+0xd8]
-    0x2173fe3: mov    QWORD PTR [rsp+0x68],rax
-    0x2173fe8: mov    r12d,0xffffffff
-    0x2173fee: xor    eax,eax
-    0x2173ff0: mov    QWORD PTR [rsp+0x38],rax
-    0x2173ff5: lea    rbx,[rsp+0x10]
-    0x2173ffa: lea    r14,[rsp+0xa0]
-    0x2174002: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2174010: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2174014: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x2174019: mov    r15d,eax
-    0x217401c: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2174020: call   1f31340 <GameCore::Definition::Unit::GetPseudoYieldReference() const@plt>
-    0x2174025: test   rax,rax
-    0x2174028: mov    DWORD PTR [rsp+0xc],r15d
-    0x217402d: mov    QWORD PTR [rsp+0x40],rbp
-    0x2174032: je     2174280
-    0x2174038: mov    rdi,QWORD PTR [rbp+0x0]
-    0x217403c: call   1f31340 <GameCore::Definition::Unit::GetPseudoYieldReference() const@plt>
-    0x2174041: mov    rdi,rax
-    0x2174044: call   1f413b0 <GameCore::Definition::PseudoYield::GetCollectionIndex() const@plt>
-    0x2174049: mov    rcx,QWORD PTR [rip+0x19a5ec0]        # 3b19f10 <GameCore::PSEUDOYIELD_UNIT_RELIGIOUS-0xe6814>
-    0x2174050: cmp    eax,DWORD PTR [rcx]
-    0x2174052: jne    2174280
-    0x2174058: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x2174060: mov    rdi,QWORD PTR [rsp+0x68]
-    0x2174065: mov    rsi,rbx
-    0x2174068: call   1ec4580 <FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious>::operator!=(GameCore::ReligionTypes const&) const@plt>
-    0x217406d: test   al,al
-    0x217406f: je     2174280
-    0x2174075: mov    rdi,QWORD PTR [r13+0xa0]
-    0x217407c: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x2174081: mov    rdi,rax
-    0x2174084: mov    esi,r15d
-    0x2174087: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x217408c: mov    r15d,eax
-    0x217408f: lea    rbp,[rsp+0x98]
-    0x2174097: mov    rdi,rbp
-    0x217409a: mov    esi,r15d
-    0x217409d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21740a2: mov    rax,QWORD PTR [rip+0x199b9cf]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x21740a9: mov    edx,DWORD PTR [rax]
-    0x21740ab: xor    ecx,ecx
-    0x21740ad: mov    rdi,r14
-    0x21740b0: mov    rsi,rbp
-    0x21740b3: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21740b8: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21740bf: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21740c4: lea    rdi,[rsp+0x30]
-    0x21740c9: mov    rsi,rax
-    0x21740cc: call   1fb9728 <GameCore::Player::Religion::GetFaithBalance() const@plt>
-    0x21740d1: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21740d8: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21740dd: mov    rdi,rax
-    0x21740e0: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x21740e5: mov    rbp,rax
-    0x21740e8: mov    rdi,rbp
-    0x21740eb: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x21740f0: mov    QWORD PTR [rsp+0x10],rax
-    0x21740f5: mov    rdi,rbp
-    0x21740f8: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x21740fd: mov    QWORD PTR [rsp+0x28],rax
-    0x2174102: mov    rdi,rbx
-    0x2174105: lea    rsi,[rsp+0x28]
-    0x217410a: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x217410f: test   al,al
-    0x2174111: je     2174275
-    0x2174117: add    r15d,r15d
-    0x217411a: mov    DWORD PTR [rsp+0x54],r15d
-    0x217411f: jmp    2174160
-    0x2174121: test   bpl,bpl
-    0x2174124: lea    rbx,[rsp+0x10]
-    0x2174129: test   BYTE PTR [rsp+0x38],0x1
-    0x217412e: jne    2174258
-    0x2174134: mov    rax,QWORD PTR [rsp+0x40]
-    0x2174139: mov    rdi,QWORD PTR [rax]
-    0x217413c: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x2174141: mov    r12d,eax
-    0x2174144: lea    rdi,[rsp+0x8]
-    0x2174149: lea    rsi,[rsp+0x20]
-    0x217414e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2174153: jmp    2174258
-    0x2174158: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2174160: mov    rdi,rbx
-    0x2174163: mov    ebp,r12d
-    0x2174166: mov    rbx,r13
-    0x2174169: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x217416e: mov    r12,rax
-    0x2174171: mov    rdi,r12
-    0x2174174: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x2174179: mov    r13,rax
-    0x217417c: mov    rax,QWORD PTR [rsp+0x40]
-    0x2174181: mov    rdi,QWORD PTR [rax]
-    0x2174184: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x2174189: lea    r15,[rsp+0x20]
-    0x217418e: mov    rdi,r15
-    0x2174191: mov    rsi,r13
-    0x2174194: mov    edx,eax
-    0x2174196: call   1fa7fb0 <GameCore::AI::CityBuild::PresentValueOf(GameCore::UnitTypes) const@plt>
-    0x217419b: mov    rdi,r12
-    0x217419e: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x21741a3: sub    rsp,0x8
-    0x21741a7: mov    edx,0x1
-    0x21741ac: mov    ecx,0x0
-    0x21741b1: xor    r8d,r8d
-    0x21741b4: xor    r9d,r9d
-    0x21741b7: mov    rdi,rax
-    0x21741ba: mov    esi,DWORD PTR [rsp+0x14]
-    0x21741be: push   0x0
-    0x21741c0: call   1e3b2a0 <GameCore::City::BuildQueue::CanTrain(GameCore::UnitTypes, bool, Data::TypedVariantMap*, GameCore::MilitaryFormationTypes, bool, bool) const@plt>
-    0x21741c5: add    rsp,0x10
-    0x21741c9: test   al,al
-    0x21741cb: je     21741f0
-    0x21741cd: mov    rdi,r15
-    0x21741d0: mov    rsi,r14
-    0x21741d3: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21741d8: test   al,al
-    0x21741da: mov    r12d,ebp
-    0x21741dd: je     2174200
-    0x21741df: xor    ebp,ebp
-    0x21741e1: mov    r13,rbx
-    0x21741e4: jmp    217422f
-    0x21741e6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21741f0: mov    r13,rbx
-    0x21741f3: mov    r12d,ebp
-    0x21741f6: jmp    2174253
-    0x21741f8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2174200: lea    rbp,[rsp+0x90]
-    0x2174208: mov    rdi,rbp
-    0x217420b: mov    r15d,DWORD PTR [rsp+0x54]
-    0x2174210: mov    esi,r15d
-    0x2174213: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2174218: lea    rdi,[rsp+0x30]
-    0x217421d: mov    rsi,rbp
-    0x2174220: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x2174225: mov    bpl,0x1
-    0x2174228: test   al,al
-    0x217422a: mov    r13,rbx
-    0x217422d: je     2174253
-    0x217422f: lea    rdi,[rsp+0x20]
-    0x2174234: lea    rsi,[rsp+0x8]
-    0x2174239: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x217423e: cmp    r12d,0xffffffff
-    0x2174242: je     2174121
-    0x2174248: test   al,al
-    0x217424a: jne    2174121
-    0x2174250: test   bpl,bpl
-    0x2174253: lea    rbx,[rsp+0x10]
-    0x2174258: mov    rdi,rbx
-    0x217425b: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2174260: mov    rdi,rbx
-    0x2174263: lea    rsi,[rsp+0x28]
-    0x2174268: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x217426d: test   al,al
-    0x217426f: jne    2174160
-    0x2174275: mov    r15d,DWORD PTR [rsp+0xc]
-    0x217427a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2174280: mov    edi,r15d
-    0x2174283: call   1e253f0 <GameCore::Game::HeroesManager::GetUnitHeroClassType(GameCore::UnitTypes)@plt>
-    0x2174288: cmp    eax,0xffffffff
-    0x217428b: je     2174410
-    0x2174291: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174298: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x217429d: mov    rdi,rax
-    0x21742a0: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x21742a5: mov    rbp,rax
-    0x21742a8: mov    rdi,rbp
-    0x21742ab: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x21742b0: mov    QWORD PTR [rsp+0x10],rax
-    0x21742b5: mov    rdi,rbp
-    0x21742b8: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x21742bd: mov    QWORD PTR [rsp+0x28],rax
-    0x21742c2: jmp    21742d8
-    0x21742c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21742d0: mov    rdi,rbx
-    0x21742d3: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21742d8: mov    rdi,rbx
-    0x21742db: lea    rsi,[rsp+0x28]
-    0x21742e0: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21742e5: test   al,al
-    0x21742e7: je     2174410
-    0x21742ed: mov    rdi,rbx
-    0x21742f0: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21742f5: xor    ecx,ecx
-    0x21742f7: xor    r8d,r8d
-    0x21742fa: mov    rdi,QWORD PTR [rsp+0x48]
-    0x21742ff: mov    rsi,rax
-    0x2174302: mov    edx,r15d
-    0x2174305: call   1edb4e0 <GameCore::Game::HeroesManager::CanTrain(GameCore::City::Instance const&, GameCore::UnitTypes, bool, Data::TypedVariantMap*) const@plt>
-    0x217430a: test   al,al
-    0x217430c: je     21742d0
-    0x217430e: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174315: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x217431a: mov    rdi,rax
-    0x217431d: mov    esi,r15d
-    0x2174320: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x2174325: mov    ebp,eax
-    0x2174327: lea    rbx,[rsp+0x88]
-    0x217432f: mov    rdi,rbx
-    0x2174332: mov    esi,ebp
-    0x2174334: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2174339: mov    rax,QWORD PTR [rip+0x199b738]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x2174340: mov    edx,DWORD PTR [rax]
-    0x2174342: xor    ecx,ecx
-    0x2174344: mov    rdi,r14
-    0x2174347: mov    rsi,rbx
-    0x217434a: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x217434f: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174356: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x217435b: lea    r15,[rsp+0x30]
-    0x2174360: mov    rdi,r15
-    0x2174363: mov    rsi,rax
-    0x2174366: call   1fb9728 <GameCore::Player::Religion::GetFaithBalance() const@plt>
-    0x217436b: lea    rbx,[rsp+0x20]
-    0x2174370: mov    rdi,rbx
-    0x2174373: mov    esi,ebp
-    0x2174375: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x217437a: mov    rdi,r15
-    0x217437d: mov    rsi,rbx
-    0x2174380: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x2174385: test   al,al
-    0x2174387: je     21743c0
-    0x2174389: mov    rdi,r14
-    0x217438c: lea    rsi,[rsp+0x8]
-    0x2174391: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2174396: cmp    r12d,0xffffffff
-    0x217439a: je     21743cf
-    0x217439c: test   al,al
-    0x217439e: jne    21743cf
-    0x21743a0: test   BYTE PTR [rsp+0x38],0x1
-    0x21743a5: lea    rbx,[rsp+0x10]
-    0x21743aa: mov    r15d,DWORD PTR [rsp+0xc]
-    0x21743af: jne    21742d0
-    0x21743b5: jmp    21743d9
-    0x21743b7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21743c0: lea    rbx,[rsp+0x10]
-    0x21743c5: mov    r15d,DWORD PTR [rsp+0xc]
-    0x21743ca: jmp    21742d0
-    0x21743cf: lea    rbx,[rsp+0x10]
-    0x21743d4: mov    r15d,DWORD PTR [rsp+0xc]
-    0x21743d9: mov    rax,QWORD PTR [rsp+0x40]
-    0x21743de: mov    rdi,QWORD PTR [rax]
-    0x21743e1: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x21743e6: mov    r12d,eax
-    0x21743e9: lea    rdi,[rsp+0x8]
-    0x21743ee: mov    rsi,r14
-    0x21743f1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21743f6: mov    al,0x1
-    0x21743f8: mov    QWORD PTR [rsp+0x38],rax
-    0x21743fd: jmp    21742d0
-    0x2174402: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2174410: mov    rbp,QWORD PTR [rsp+0x40]
-    0x2174415: add    rbp,0x8
-    0x2174419: cmp    rbp,QWORD PTR [rsp+0x70]
-    0x217441e: jne    2174010
-    0x2174424: cmp    r12d,0xffffffff
-    0x2174428: mov    rbp,QWORD PTR [rsp+0x60]
-    0x217442d: je     217463f
-    0x2174433: mov    DWORD PTR [rsp+0x48],r12d
-    0x2174438: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x217443d: mov    rdi,rax
-    0x2174440: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2174445: mov    rdi,rax
-    0x2174448: call   1ea3c40 <GameCore::AI::GlobalAi::GetControlFactory()@plt>
-    0x217444d: lea    rbx,[rsp+0x10]
-    0x2174452: xor    edx,edx
-    0x2174454: mov    rdi,rbx
-    0x2174457: mov    rsi,rax
-    0x217445a: call   1f5f720 <GameCore::AI::Control::Factory::CreateContract(GameCore::AI::Control::ContractType)@plt>
-    0x217445f: mov    rdi,rbp
-    0x2174462: mov    rsi,rbx
-    0x2174465: call   1e2de20 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::operator=(GameCore::AI::Control::Handle&&)@plt>
-    0x217446a: lea    rdi,[rsp+0x10]
-    0x217446f: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x2174474: mov    rdi,rbp
-    0x2174477: call   1e8ce10 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::edit()@plt>
-    0x217447c: mov    rdi,rax
-    0x217447f: call   1f4d2c0 <GameCore::AI::Control::UnitRequestContract* GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>()@plt>
-    0x2174484: mov    r14,rax
-    0x2174487: mov    rdi,QWORD PTR [r13+0xa0]
-    0x217448e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2174493: mov    r15d,eax
-    0x2174496: mov    rdi,QWORD PTR [r13+0xa0]
-    0x217449d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21744a2: mov    ebx,eax
-    0x21744a4: mov    r12d,DWORD PTR [r13+0xd0]
-    0x21744ab: lea    rdi,[rsp+0x8]
-    0x21744b0: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x21744b5: sub    rsp,0x8
-    0x21744b9: lea    rdi,[rsp+0x18]
-    0x21744be: mov    rsi,r14
-    0x21744c1: mov    r14d,DWORD PTR [rsp+0x50]
-    0x21744c6: mov    edx,r14d
-    0x21744c9: mov    ecx,r15d
-    0x21744cc: mov    rbp,QWORD PTR [rsp+0x68]
-    0x21744d1: mov    r8d,ebx
-    0x21744d4: mov    r9d,r12d
-    0x21744d7: push   0x0
-    0x21744d9: push   0xffffffffffffffff
-    0x21744db: push   rax
-    0x21744dc: call   1e7f0e0 <GameCore::AI::Control::UnitRequestContract::Initialize(GameCore::UnitTypes, GameCore::PlayerTypes, unsigned int, GameCore::AI::Control::ControlPriority, int, unsigned int, bool)@plt>
-    0x21744e1: add    rsp,0x20
-    0x21744e5: mov    rdi,rbp
-    0x21744e8: lea    rsi,[rsp+0x10]
-    0x21744ed: call   1e2de20 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::operator=(GameCore::AI::Control::Handle&&)@plt>
-    0x21744f2: lea    rdi,[rsp+0x10]
-    0x21744f7: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x21744fc: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174503: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x2174508: mov    rbx,rax
-    0x217450b: mov    rdi,rbp
-    0x217450e: call   1e8ce10 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::Religious>::edit()@plt>
-    0x2174513: mov    rdi,rbx
-    0x2174516: mov    rsi,rax
-    0x2174519: call   1e4d8a0 <GameCore::AI::Control::Manager::SubmitContract(GameCore::AI::Control::Handle&)@plt>
-    0x217451e: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174525: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x217452a: mov    rdi,rax
-    0x217452d: mov    esi,r14d
-    0x2174530: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x2174535: mov    r14d,eax
-    0x2174538: mov    r15,QWORD PTR [rip+0x199b539]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x217453f: cmp    DWORD PTR [r15],0x0
-    0x2174543: js     217463f
-    0x2174549: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2174550: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x2174555: lea    rbp,[rsp+0x80]
-    0x217455d: mov    rdi,rbp
-    0x2174560: mov    rsi,rax
-    0x2174563: call   1fb9728 <GameCore::Player::Religion::GetFaithBalance() const@plt>
-    0x2174568: lea    rbx,[rsp+0x10]
-    0x217456d: mov    rdi,rbx
-    0x2174570: mov    esi,r14d
-    0x2174573: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2174578: mov    rdi,rbp
-    0x217457b: mov    rsi,rbx
-    0x217457e: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2174583: test   al,al
-    0x2174585: je     21745bc
-    0x2174587: lea    rbx,[rsp+0x10]
-    0x217458c: movss  xmm0,DWORD PTR [rip+0xc866d0]        # 2dfac64 <_fini+0xc90>
-    0x2174594: mov    rdi,rbx
-    0x2174597: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x217459c: mov    rdi,QWORD PTR [rsp+0x58]
-    0x21745a1: call   1f04a70 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x21745a6: movsxd rsi,DWORD PTR [r15]
-    0x21745a9: mov    rdi,rax
-    0x21745ac: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21745b1: mov    rdi,rax
-    0x21745b4: mov    rsi,rbx
-    0x21745b7: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21745bc: cmp    DWORD PTR [r15],0x0
-    0x21745c0: js     217463f
-    0x21745c2: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21745c9: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21745ce: lea    rbx,[rsp+0x78]
-    0x21745d3: mov    rdi,rbx
-    0x21745d6: mov    rsi,rax
-    0x21745d9: call   1fb9630 <GameCore::Player::Religion::GetFaithYield() const@plt>
-    0x21745de: xorps  xmm0,xmm0
-    0x21745e1: cvtsi2ss xmm0,r14d
-    0x21745e6: mulss  xmm0,DWORD PTR [rip+0xc87d66]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21745ee: lea    rbp,[rsp+0x10]
-    0x21745f3: mov    rdi,rbp
-    0x21745f6: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21745fb: mov    rdi,rbx
-    0x21745fe: mov    rsi,rbp
-    0x2174601: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2174606: test   al,al
-    0x2174608: je     217463f
-    0x217460a: lea    rbx,[rsp+0x10]
-    0x217460f: movss  xmm0,DWORD PTR [rip+0xc8664d]        # 2dfac64 <_fini+0xc90>
-    0x2174617: mov    rdi,rbx
-    0x217461a: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x217461f: mov    rdi,QWORD PTR [rsp+0x58]
-    0x2174624: call   1f04a70 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2174629: movsxd rsi,DWORD PTR [r15]
-    0x217462c: mov    rdi,rax
-    0x217462f: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2174634: mov    rdi,rax
-    0x2174637: mov    rsi,rbx
-    0x217463a: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x217463f: mov    al,0x1
-    0x2174641: add    rsp,0xa8
-    0x2174648: pop    rbx
-    0x2174649: pop    r12
-    0x217464b: pop    r13
-    0x217464d: pop    r14
-    0x217464f: pop    r15
-    0x2174651: pop    rbp
-    0x2174652: ret
-    0x2174653: mov    rbx,rax
-    0x2174656: jmp    217465b
-    0x2174658: mov    rbx,rax
-    0x217465b: lea    rdi,[rsp+0x10]
-    0x2174660: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x2174665: mov    rdi,rbx
-    0x2174668: call   1f76d40 <_Unwind_Resume@plt>
-    */
     if (priority != m_priority.m_value) return true;
     m_yieldPriorityBoost.edit().at(5) = FixedPoint{0};
+    if (!m_player || !m_player->game) return true;
     const auto& slot = m_player->game->GetConfiguration(m_player->GetID());
     if (slot.IsHuman() || !slot.IsMajor()) return true;
-    // Major civilization orders are external.
+
+    if (m_religiousUnitContract.edit().get()) {
+        m_religiousUnitContract.edit()->CancelContract();
+        m_religiousUnitContract.edit().Release();
+    }
+
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return true;
+    const auto& unitDefs = Definitions::GetUnitDefinitions();
+    if (unitDefs.GetCount() == 0) return true;
+
+    auto* game = Context::Globals::GetGame();
+    const auto* heroes = game && game->components ? Game::HeroesManager::Edit(*game->components) : nullptr;
+    const int faithYield = faithYieldIndex();
+    int religiousPseudo = -1;
+    if (game && game->global_ai) religiousPseudo = static_cast<int>(game->GetGlobalAi().indices.PSEUDOYIELD_UNIT_RELIGIOUS);
+    if (religiousPseudo < 0) religiousPseudo = ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_RELIGIOUS");
+
+    UnitTypes bestUnit{-1};
+    FixedPoint bestScore{0};
+    bool bestIsHero = false;
+
+    const auto* cities = m_player->GetCities();
+    for (const auto& def : unitDefs) {
+        if (!def) continue;
+        const int unitIdx = def->GetCollectionIndex();
+        if (const auto* pseudoRef = def->GetPseudoYieldReference();
+            pseudoRef && static_cast<int>(pseudoRef->GetCollectionIndex()) == religiousPseudo &&
+            m_favoredReligion.m_value != ReligionTypes{-1}) {
+            const int cost = playerUnitCost(m_player, nullptr, unitIdx);
+            const FixedPoint normCost = ValueManager::NormalizeYields(FixedPoint{cost}, YieldTypes{faithYield}, nullptr);
+            const FixedPoint balance = playerFaithBalance(m_player);
+            if (cities) {
+                for (auto it = cities->Begin(); it != cities->End(); ++it) {
+                    const auto& city = it->second;
+                    const FixedPoint pv = city.HasCityBuildAI()
+                        ? FixedPoint::FromRaw(city.GetCityBuildAI().UnitValue(unitIdx))
+                        : FixedPoint{0};
+                    if (!city.GetBuildQueue().CanTrain(unitIdx, 0, false, false, true, false)) continue;
+                    if (!(pv > normCost) && !(balance >= FixedPoint{cost * 2})) continue;
+                    if ((bestUnit == UnitTypes{-1} || pv > bestScore) && !bestIsHero) {
+                        bestUnit = UnitTypes{unitIdx};
+                        bestScore = pv;
+                    }
+                }
+            }
+        }
+
+        if (heroes && heroes->GetUnitHeroClassType(unitIdx) != -1 && cities) {
+            for (auto it = cities->Begin(); it != cities->End(); ++it) {
+                const auto& city = it->second;
+                const auto* record = heroes->FindCity(m_player->GetID(), city.GetID());
+                if (!record || !heroes->CanTrain(*record, unitIdx, false, nullptr)) continue;
+                const int cost = playerUnitCost(m_player, &city, unitIdx);
+                const FixedPoint normCost = ValueManager::NormalizeYields(FixedPoint{cost}, YieldTypes{faithYield}, nullptr);
+                const FixedPoint balance = playerFaithBalance(m_player);
+                if (balance >= FixedPoint{cost} &&
+                    (bestUnit == UnitTypes{-1} || normCost > bestScore || !bestIsHero)) {
+                    bestUnit = UnitTypes{unitIdx};
+                    bestScore = normCost;
+                    bestIsHero = true;
+                }
+            }
+        }
+    }
+
+    if (bestUnit != UnitTypes{-1} && game && game->global_ai) {
+        m_religiousUnitContract.edit() = game->GetGlobalAi().GetControlFactory().CreateContract(
+            Control::ContractType::CreateUnit);
+        if (auto* contract = m_religiousUnitContract.edit().As<Control::UnitRequestContract>()) {
+            m_religiousUnitContract.edit() = contract->Initialize(
+                bestUnit, *m_player, static_cast<unsigned>(m_player->GetID()),
+                m_priority.m_value, bestScore.AsInt(), UINT32_MAX, false);
+            m_player->GetAiControlManager().SubmitContract(m_religiousUnitContract.edit());
+        }
+        const int cost = playerUnitCost(m_player, nullptr, static_cast<int>(bestUnit));
+        if (faithYield >= 0 && static_cast<std::size_t>(faithYield) < m_yieldPriorityBoost.m_value.size()) {
+            if (playerFaithBalance(m_player) > FixedPoint{cost}) {
+                m_yieldPriorityBoost.edit()[static_cast<std::size_t>(faithYield)] -= FixedPoint{0.25f};
+            }
+            if (playerFaithYield(m_player) > FixedPoint{static_cast<float>(cost) * 0.5f}) {
+                m_yieldPriorityBoost.edit()[static_cast<std::size_t>(faithYield)] -= FixedPoint{0.25f};
+            }
+        }
+    }
     return true;
 }
 
@@ -3467,425 +2737,201 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
     ::xp2::unimplemented(0x2174cc0);
 }
 
-// XP2 pending 0x21758a0
+// Linux XP2 RVA 0x21758a0
 void Religious::CalculateMissionaryMoves() {
-    /* XP2 assembly
-    0x21758a0: push   rbp
-    0x21758a1: push   r15
-    0x21758a3: push   r14
-    0x21758a5: push   r13
-    0x21758a7: push   r12
-    0x21758a9: push   rbx
-    0x21758aa: sub    rsp,0x198
-    0x21758b1: mov    r15,rdi
-    0x21758b4: lea    rdi,[rsp+0x10]
-    0x21758b9: call   1f691f0 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21758be: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21758c5: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21758ca: mov    rdi,rax
-    0x21758cd: call   1f135f0 <GameCore::Player::Units::GetCount() const@plt>
-    0x21758d2: mov    esi,eax
-    0x21758d4: lea    rdi,[rsp+0x10]
-    0x21758d9: call   1e1ce10 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    0x21758de: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21758e5: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21758ea: mov    rbx,rax
-    0x21758ed: mov    rdi,rbx
-    0x21758f0: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x21758f5: mov    QWORD PTR [rsp+0x28],rax
-    0x21758fa: mov    rdi,rbx
-    0x21758fd: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x2175902: mov    QWORD PTR [rsp],rax
-    0x2175906: lea    rdi,[rsp+0x28]
-    0x217590b: mov    rsi,rsp
-    0x217590e: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2175913: test   al,al
-    0x2175915: je     2175982
-    0x2175917: lea    rbx,[rsp+0x28]
-    0x217591c: lea    r12,[rsp+0x10]
-    0x2175921: lea    r13,[rsp+0x48]
-    0x2175926: mov    rbp,rsp
-    0x2175929: nop    DWORD PTR [rax+0x0]
-    0x2175930: mov    rdi,rbx
-    0x2175933: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x2175938: mov    r14,rax
-    0x217593b: mov    rdi,r14
-    0x217593e: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x2175943: mov    rdi,rax
-    0x2175946: call   1fb89d8 <GameCore::Unit::Religion::GetReligiousStrength() const@plt>
-    0x217594b: test   eax,eax
-    0x217594d: jg     217595b
-    0x217594f: mov    rdi,r14
-    0x2175952: call   1f2d4d0 <GameCore::Unit::Instance::GetActionCharges() const@plt>
-    0x2175957: test   eax,eax
-    0x2175959: jle    217596b
-    0x217595b: mov    QWORD PTR [rsp+0x48],r14
-    0x2175960: mov    rdi,r12
-    0x2175963: mov    rsi,r13
-    0x2175966: call   1f25cc0 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Unit::Instance const*&&)@plt>
-    0x217596b: mov    rdi,rbx
-    0x217596e: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2175973: mov    rdi,rbx
-    0x2175976: mov    rsi,rbp
-    0x2175979: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x217597e: test   al,al
-    0x2175980: jne    2175930
-    0x2175982: lea    rdi,[r15+0x1d0]
-    0x2175989: call   1e3a9d0 <FAutoVariable<Types::Vector<GameCore::AI::CityReligionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x217598e: mov    r12,rax
-    0x2175991: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2175996: mov    r14,rax
-    0x2175999: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21759a0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21759a5: mov    ebp,eax
-    0x21759a7: lea    rbx,[rsp+0x10]
-    0x21759ac: mov    rdi,rbx
-    0x21759af: call   1e95680 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21759b4: mov    DWORD PTR [rsp+0xc],eax
-    0x21759b8: mov    rdi,r12
-    0x21759bb: call   1e524e0 <Types::Vector<GameCore::AI::CityReligionAnalysis, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21759c0: mov    DWORD PTR [rsp+0x8],eax
-    0x21759c4: lea    rdi,[rsp+0xa0]
-    0x21759cc: call   2175c30 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_1, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_1)>
-    0x21759d1: mov    QWORD PTR [rsp+0x50],rbx
-    0x21759d6: mov    QWORD PTR [rsp+0x58],r12
-    0x21759db: mov    DWORD PTR [rsp+0x60],ebp
-    0x21759df: mov    QWORD PTR [rsp+0x68],r14
-    0x21759e4: sub    rsp,0x20
-    0x21759e8: movups xmm0,XMMWORD PTR [rsp+0x70]
-    0x21759ed: movups xmm1,XMMWORD PTR [rsp+0x80]
-    0x21759f5: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x21759fa: movups XMMWORD PTR [rsp],xmm0
-    0x21759fe: lea    rdi,[rsp+0x90]
-    0x2175a06: call   2175c40 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_2, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_2)>
-    0x2175a0b: add    rsp,0x20
-    0x2175a0f: lea    r14,[rsp+0x160]
-    0x2175a17: lea    rbx,[rsp+0x10]
-    0x2175a1c: mov    rdi,r14
-    0x2175a1f: mov    rsi,rbx
-    0x2175a22: call   2175c80 <std::__1::function<unsigned int (unsigned int, unsigned int)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_3, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_3)>
-    0x2175a27: lea    rbp,[rsp+0x130]
-    0x2175a2f: mov    rdi,rbp
-    0x2175a32: mov    rsi,r12
-    0x2175a35: call   2175ca0 <std::__1::function<unsigned int (unsigned int)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_4, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_4)>
-    0x2175a3a: lea    r15,[rsp+0x100]
-    0x2175a42: mov    rdi,r15
-    0x2175a45: mov    rsi,rbx
-    0x2175a48: mov    rdx,r12
-    0x2175a4b: call   2175cc0 <std::__1::function<int (unsigned int, int, int, int)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_5, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_5)>
-    0x2175a50: lea    r13,[rsp+0xd0]
-    0x2175a58: mov    rdi,r13
-    0x2175a5b: mov    rsi,rbx
-    0x2175a5e: call   2175ce0 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::function<GameCore::AI::Religious::CalculateMissionaryMoves()::$_6, void>(GameCore::AI::Religious::CalculateMissionaryMoves()::$_6)>
-    0x2175a63: lea    rdi,[rsp+0x28]
-    0x2175a68: lea    rcx,[rsp+0xa0]
-    0x2175a70: lea    r8,[rsp+0x70]
-    0x2175a75: mov    esi,DWORD PTR [rsp+0xc]
-    0x2175a79: mov    edx,DWORD PTR [rsp+0x8]
-    0x2175a7d: mov    r9,r14
-    0x2175a80: push   0x1
-    0x2175a82: push   r13
-    0x2175a84: push   r15
-    0x2175a86: push   rbp
-    0x2175a87: call   1e75030 <GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(unsigned int, unsigned int, std::__1::function<void (eastl::vector<int, eastl::allocator>&)>, std::__1::function<unsigned int (unsigned int, unsigned int, int)>, std::__1::function<unsigned int (unsigned int, unsigned int)>, std::__1::function<unsigned int (unsigned int)>, std::__1::function<int (unsigned int, int, int, int)>, std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>, unsigned int)@plt>
-    0x2175a8c: add    rsp,0x20
-    0x2175a90: lea    rdi,[rsp+0xd0]
-    0x2175a98: call   1e26890 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::~function()@plt>
-    0x2175a9d: lea    rdi,[rsp+0x100]
-    0x2175aa5: call   1edd2d0 <std::__1::function<int (unsigned int, int, int, int)>::~function()@plt>
-    0x2175aaa: lea    rdi,[rsp+0x130]
-    0x2175ab2: call   1ebd1e0 <std::__1::function<unsigned int (unsigned int)>::~function()@plt>
-    0x2175ab7: lea    rdi,[rsp+0x160]
-    0x2175abf: call   1ea8130 <std::__1::function<unsigned int (unsigned int, unsigned int)>::~function()@plt>
-    0x2175ac4: lea    rdi,[rsp+0x70]
-    0x2175ac9: call   1eebaf0 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::~function()@plt>
-    0x2175ace: lea    rdi,[rsp+0xa0]
-    0x2175ad6: call   1f9f950 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::~function()@plt>
-    0x2175adb: lea    rdi,[rsp+0x28]
-    0x2175ae0: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x2175ae5: test   eax,eax
-    0x2175ae7: je     2175b5f
-    0x2175ae9: xor    ebx,ebx
-    0x2175aeb: lea    r14,[rsp+0x28]
-    0x2175af0: lea    r15,[rsp+0x10]
-    0x2175af5: mov    r13,rsp
-    0x2175af8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2175b00: mov    rdi,r14
-    0x2175b03: mov    esi,ebx
-    0x2175b05: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2175b0a: cmp    DWORD PTR [rax],0x0
-    0x2175b0d: js     2175b4c
-    0x2175b0f: mov    rdi,r14
-    0x2175b12: mov    esi,ebx
-    0x2175b14: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2175b19: movsxd rsi,DWORD PTR [rax]
-    0x2175b1c: mov    rdi,r12
-    0x2175b1f: call   1f0c350 <Types::Vector<GameCore::AI::CityReligionAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2175b24: mov    rbp,rax
-    0x2175b27: mov    rdi,r15
-    0x2175b2a: mov    rsi,rbx
-    0x2175b2d: call   1e45bf0 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2175b32: mov    rdi,QWORD PTR [rax]
-    0x2175b35: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x2175b3a: add    rbp,0x28
-    0x2175b3e: mov    DWORD PTR [rsp],eax
-    0x2175b41: mov    rdi,rbp
-    0x2175b44: mov    rsi,r13
-    0x2175b47: call   1e3cad0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int&&)@plt>
-    0x2175b4c: add    rbx,0x1
-    0x2175b50: mov    rdi,r14
-    0x2175b53: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x2175b58: mov    eax,eax
-    0x2175b5a: cmp    rbx,rax
-    0x2175b5d: jb     2175b00
-    0x2175b5f: lea    rdi,[rsp+0x28]
-    0x2175b64: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2175b69: lea    rdi,[rsp+0x10]
-    0x2175b6e: call   1e76280 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2175b73: add    rsp,0x198
-    0x2175b7a: pop    rbx
-    0x2175b7b: pop    r12
-    0x2175b7d: pop    r13
-    0x2175b7f: pop    r14
-    0x2175b81: pop    r15
-    0x2175b83: pop    rbp
-    0x2175b84: ret
-    0x2175b85: mov    rbx,rax
-    0x2175b88: lea    rdi,[rsp+0xd0]
-    0x2175b90: call   1e26890 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::~function()@plt>
-    0x2175b95: lea    rdi,[rsp+0x100]
-    0x2175b9d: call   1edd2d0 <std::__1::function<int (unsigned int, int, int, int)>::~function()@plt>
-    0x2175ba2: lea    rdi,[rsp+0x130]
-    0x2175baa: call   1ebd1e0 <std::__1::function<unsigned int (unsigned int)>::~function()@plt>
-    0x2175baf: lea    rdi,[rsp+0x160]
-    0x2175bb7: call   1ea8130 <std::__1::function<unsigned int (unsigned int, unsigned int)>::~function()@plt>
-    0x2175bbc: lea    rdi,[rsp+0x70]
-    0x2175bc1: call   1eebaf0 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::~function()@plt>
-    0x2175bc6: jmp    2175bcb
-    0x2175bc8: mov    rbx,rax
-    0x2175bcb: lea    rdi,[rsp+0xa0]
-    0x2175bd3: call   1f9f950 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::~function()@plt>
-    0x2175bd8: jmp    2175c0f
-    0x2175bda: mov    rbx,rax
-    0x2175bdd: jmp    2175c0f
-    0x2175bdf: mov    rbx,rax
-    0x2175be2: jmp    2175c0f
-    0x2175be4: mov    rbx,rax
-    0x2175be7: jmp    2175c0f
-    0x2175be9: mov    rbx,rax
-    0x2175bec: jmp    2175c0f
-    0x2175bee: mov    rbx,rax
-    0x2175bf1: jmp    2175c0f
-    0x2175bf3: mov    rbx,rax
-    0x2175bf6: jmp    2175c0f
-    0x2175bf8: mov    rbx,rax
-    0x2175bfb: jmp    2175c0f
-    0x2175bfd: mov    rbx,rax
-    0x2175c00: jmp    2175c0f
-    0x2175c02: mov    rbx,rax
-    0x2175c05: lea    rdi,[rsp+0x28]
-    0x2175c0a: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2175c0f: lea    rdi,[rsp+0x10]
-    0x2175c14: call   1e76280 <Types::Vector<GameCore::Unit::Instance const*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2175c19: mov    rdi,rbx
-    0x2175c1c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21758a0);
+    if (!m_player) return;
+    const auto* playerUnits = m_player->GetUnits();
+    if (!playerUnits) return;
+
+    ::Types::Vector<const Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> units;
+    units.reserve(playerUnits->GetCount());
+    for (auto it = playerUnits->Begin(); it != playerUnits->End(); ++it) {
+        const auto& unit = it->second;
+        if (unitReligiousStrength(m_player, unit) > 0 || unit.GetActionCharges() > 0) {
+            units.push_back(&unit);
+        }
+    }
+
+    auto& cities = m_conversionInfo.edit();
+    const Map::IInstance* map = m_player->game && m_player->game->map
+        ? m_player->game->map
+        : (Context::Globals::GetContext() ? static_cast<const Map::IInstance*>(Context::Globals::GetMap()) : nullptr);
+    const int ownerId = m_player->GetID();
+
+    using GENERALIZEDASSIGNMENT_ALGORITHM::IntVector;
+    // Linux XP2 RVA 0x2176330
+    auto setup = [](IntVector&) {};
+
+    // Linux XP2 RVA 0x2176440
+    auto profit = [this, &units, &cities, ownerId, map](unsigned unitIdx, unsigned cityIdx, int oldCity) -> unsigned {
+        const auto* unit = units[unitIdx];
+        const auto& city = cities[cityIdx];
+        if (unit->GetActionCharges() > 0) {
+            if (static_cast<int>(city.CityId.GetOwner()) == ownerId) return 0u;
+            const int dist = map ? map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation) : 0;
+            return static_cast<unsigned>(city.ConversionScore.AsInt() - dist);
+        }
+        if (!city.ReachableLocation.IsValid() ||
+            (unit->GetReligion().IsNoForeignSpread() && static_cast<int>(city.CityId.GetPlayer()) != ownerId)) {
+            return 0u;
+        }
+        FixedPoint score = city.ConversionScore;
+        const int relStr = unitReligiousStrength(m_player, *unit);
+        if ((city.CommittedConversionScore + FixedPoint{relStr}) >= city.StrengthNeededForMajority) {
+            score *= FixedPoint{3};
+        }
+        if (oldCity >= 0) {
+            score -= FixedPoint{10};
+        }
+        if (!unitCanAttack(*unit, relStr) && static_cast<int>(city.CityId.GetPlayer()) != ownerId) {
+            score -= FixedPoint{10};
+        }
+        const int dist = map ? map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation) : 0;
+        score -= FixedPoint{dist};
+        score -= FixedPoint{(dist / 15) * 5};
+        return static_cast<unsigned>(score.AsInt());
+    };
+
+    // Linux XP2 RVA 0x2176760
+    auto weight = [this, &units](unsigned unitIdx, unsigned /*cityIdx*/) -> unsigned {
+        return static_cast<unsigned>(unitReligiousStrength(m_player, *units[unitIdx]));
+    };
+
+    // Linux XP2 RVA 0x2176850
+    auto capacity = [&cities](unsigned cityIdx) -> unsigned {
+        const int needed = cities[cityIdx].StrengthNeededForMajority.AsInt();
+        const int cap = needed <= 50 ? 100 : needed * 2;
+        return static_cast<unsigned>(cap < 501 ? cap : 500);
+    };
+
+    // Linux XP2 RVA 0x2176970
+    auto assign = [this, &units, &cities](unsigned unitIdx, int newCity, int oldCity, int /*pass*/) -> int {
+        const FixedPoint strength{unitReligiousStrength(m_player, *units[unitIdx])};
+        if (oldCity >= 0) {
+            cities[static_cast<std::size_t>(oldCity)].CommittedConversionScore -= strength;
+        }
+        cities[static_cast<std::size_t>(newCity)].CommittedConversionScore += strength;
+        return -1;
+    };
+
+    // Linux XP2 RVA 0x2176b80
+    auto singleKnapsack = [&units](IntVector weights, IntVector profits, unsigned cap) -> IntVector {
+        struct MissionaryAssignment {
+            GameCore::IDType unitId;
+            int runningWeight;
+            int runningProfit;
+
+            // Linux XP2 RVA 0x2177310
+            MissionaryAssignment() noexcept : unitId(UINT32_MAX), runningWeight(0), runningProfit(0) {}
+
+            // Linux XP2 RVA 0x2177500
+            MissionaryAssignment operator+(const MissionaryAssignment& rhs) const {
+                MissionaryAssignment sum;
+                sum.runningWeight = runningWeight + rhs.runningWeight;
+                sum.runningProfit = runningProfit + rhs.runningProfit;
+                return sum;
+            }
+
+            // Linux XP2 RVA 0x2177f80
+            bool operator>(const MissionaryAssignment& rhs) const {
+                return runningProfit > rhs.runningProfit;
+            }
+        };
+        Values<MissionaryAssignment> items;
+        items.resize(units.size());
+        for (std::size_t i = 0; i < units.size(); ++i) {
+            items[i].unitId = units[i]->GetID();
+            items[i].runningWeight = weights[i];
+            items[i].runningProfit = profits[i];
+        }
+        // Linux XP2 RVA 0x21774e0
+        auto getWeight = [](const MissionaryAssignment& entry) { return entry.runningWeight; };
+        // Linux XP2 RVA 0x2177540
+        auto cmpGreater = [](const MissionaryAssignment& a, const MissionaryAssignment& b) { return a > b; };
+        auto chosenEnd = BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
+            items.begin(), items.end(), cap, getWeight, cmpGreater);
+
+        IntVector result(weights.size(), 0);
+        int rank = 1;
+        for (auto it = items.begin(); it != chosenEnd; ++it) {
+            // Linux XP2 RVA 0x21783b0
+            auto found = std::find_if(units.begin(), units.end(),
+                [id = it->unitId](const Unit::Instance* unit) { return unit->GetID() == id; });
+            if (found != units.end()) {
+                result[static_cast<unsigned>(found - units.begin())] = rank++;
+            }
+        }
+        return result;
+    };
+
+    const IntVector assignments = GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+        static_cast<unsigned>(units.size()), static_cast<unsigned>(cities.size()),
+        setup, profit, weight, capacity, assign, singleKnapsack, 1u);
+
+    for (unsigned i = 0; i < assignments.size(); ++i) {
+        if (assignments[i] >= 0) {
+            cities[static_cast<std::size_t>(assignments[i])].AssignedUnits.push_back(units[i]->GetID());
+        }
+    }
 }
 
-// XP2 pending 0x2175d90
+// Linux XP2 RVA 0x2175d90
 void Religious::PurchaseGreatPeople() {
-    /* XP2 assembly
-    0x2175d90: push   rbp
-    0x2175d91: push   r15
-    0x2175d93: push   r14
-    0x2175d95: push   r13
-    0x2175d97: push   r12
-    0x2175d99: push   rbx
-    0x2175d9a: sub    rsp,0x138
-    0x2175da1: mov    rbx,rdi
-    0x2175da4: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2175dab: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2175db0: test   al,al
-    0x2175db2: jne    2176055
-    0x2175db8: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2175dbd: mov    rbp,rax
-    0x2175dc0: call   1ee6b80 <GameCore::Game::GreatPeople::Get()@plt>
-    0x2175dc5: mov    r13,rax
-    0x2175dc8: mov    rdi,rsp
-    0x2175dcb: mov    esi,0xffffffff
-    0x2175dd0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2175dd5: mov    QWORD PTR [rsp+0x8],rbx
-    0x2175dda: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2175de1: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x2175de6: lea    rdi,[rsp+0x10]
-    0x2175deb: mov    rsi,rax
-    0x2175dee: call   1fb9728 <GameCore::Player::Religion::GetFaithBalance() const@plt>
-    0x2175df3: lea    rdi,[rsp+0x18]
-    0x2175df8: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2175dfd: mov    rdi,rbp
-    0x2175e00: call   1e21bd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::begin() const@plt>
-    0x2175e05: mov    rbx,rax
-    0x2175e08: mov    rdi,rbp
-    0x2175e0b: call   1e37620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::end() const@plt>
-    0x2175e10: mov    r12,rax
-    0x2175e13: cmp    rbx,r12
-    0x2175e16: je     217604b
-    0x2175e1c: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x2175e24: lea    r15,[rsp+0x30]
-    0x2175e29: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2175e2e: xchg   ax,ax
-    0x2175e30: mov    rdi,QWORD PTR [rbx]
-    0x2175e33: call   1e0b030 <GameCore::Definition::GreatPersonClass::GetCollectionIndex() const@plt>
-    0x2175e38: mov    rdi,r13
-    0x2175e3b: mov    esi,eax
-    0x2175e3d: call   1ed34d0 <GameCore::Game::GreatPeople::GetAvailablePersonByClass(GameCore::GreatPersonClassTypes) const@plt>
-    0x2175e42: mov    r14d,eax
-    0x2175e45: cmp    r14d,0xffffffff
-    0x2175e49: je     2175f50
-    0x2175e4f: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2175e56: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2175e5b: mov    rcx,QWORD PTR [rip+0x1999c16]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x2175e62: mov    ecx,DWORD PTR [rcx]
-    0x2175e64: mov    rdi,r13
-    0x2175e67: mov    esi,eax
-    0x2175e69: mov    edx,r14d
-    0x2175e6c: call   1fb96a8 <GameCore::Game::GreatPeople::CanPatronizePerson(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes) const@plt>
-    0x2175e71: test   al,al
-    0x2175e73: je     2175f50
-    0x2175e79: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2175e80: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2175e85: mov    rcx,QWORD PTR [rip+0x1999bec]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x2175e8c: mov    ecx,DWORD PTR [rcx]
-    0x2175e8e: mov    rdi,r13
-    0x2175e91: mov    esi,eax
-    0x2175e93: mov    edx,r14d
-    0x2175e96: call   1fb8ac0 <GameCore::Game::GreatPeople::GetPatronizeCost(GameCore::PlayerTypes, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes) const@plt>
-    0x2175e9b: lea    rdi,[rsp+0xc8]
-    0x2175ea3: mov    esi,eax
-    0x2175ea5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2175eaa: xor    esi,esi
-    0x2175eac: mov    rbp,r15
-    0x2175eaf: mov    rdi,rbp
-    0x2175eb2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2175eb7: mov    rdi,rsp
-    0x2175eba: mov    rsi,rbp
-    0x2175ebd: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2175ec2: test   al,al
-    0x2175ec4: jne    2175eda
-    0x2175ec6: lea    rdi,[rsp+0xc8]
-    0x2175ece: mov    rsi,rsp
-    0x2175ed1: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2175ed6: test   al,al
-    0x2175ed8: je     2175f3f
-    0x2175eda: lea    rdi,[rsp+0x10]
-    0x2175edf: lea    rsi,[rsp+0xc8]
-    0x2175ee7: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2175eec: test   al,al
-    0x2175eee: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2175ef3: je     2175f50
-    0x2175ef5: lea    rdi,[rsp+0x18]
-    0x2175efa: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2175eff: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2175f06: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2175f0b: mov    edi,r14d
-    0x2175f0e: mov    esi,eax
-    0x2175f10: lea    rdx,[rsp+0x18]
-    0x2175f15: call   1e5a7f0 <GameCore::Unit::GreatPerson::GetActivationPlots(GameCore::GreatPersonIndividualTypes, GameCore::PlayerTypes, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x2175f1a: lea    rdi,[rsp+0x18]
-    0x2175f1f: call   1f581d0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2175f24: test   eax,eax
-    0x2175f26: je     2175f50
-    0x2175f28: mov    rdi,rsp
-    0x2175f2b: lea    rsi,[rsp+0xc8]
-    0x2175f33: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2175f38: mov    DWORD PTR [rsp+0x4],r14d
-    0x2175f3d: jmp    2175f50
-    0x2175f3f: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2175f44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2175f50: add    rbx,0x8
-    0x2175f54: cmp    r12,rbx
-    0x2175f57: jne    2175e30
-    0x2175f5d: mov    ebx,DWORD PTR [rsp+0x4]
-    0x2175f61: cmp    ebx,0xffffffff
-    0x2175f64: je     217604b
-    0x2175f6a: lea    rdi,[rsp+0x30]
-    0x2175f6f: call   1fa2790 <GameCore::Player::Operations::Request::Request()@plt>
-    0x2175f74: lea    rdi,[rsp+0x80]
-    0x2175f7c: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x2175f81: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2175f86: lea    rdi,[rsp+0x80]
-    0x2175f8e: mov    esi,0x385fc342
-    0x2175f93: mov    edx,ebx
-    0x2175f95: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x2175f9a: mov    rax,QWORD PTR [rip+0x1999ad7]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x2175fa1: mov    edx,DWORD PTR [rax]
-    0x2175fa3: lea    rdi,[rsp+0x80]
-    0x2175fab: mov    esi,0x2b8aba02
-    0x2175fb0: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x2175fb5: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2175fbc: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2175fc1: lea    rdx,[rsp+0x80]
-    0x2175fc9: lea    rcx,[rsp+0x30]
-    0x2175fce: mov    esi,0xebdeb9f6
-    0x2175fd3: mov    edi,eax
-    0x2175fd5: call   1f8f820 <GameCore::Player::Operations::Manager::MakeRequest(GameCore::PlayerTypes, GameCore::Player::Operations::Types::TypeHash, Data::TypedVariantVectorMap const&, GameCore::Player::Operations::Request*)@plt>
-    0x2175fda: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2175fe1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2175fe6: lea    rsi,[rsp+0x30]
-    0x2175feb: xor    edx,edx
-    0x2175fed: xor    ecx,ecx
-    0x2175fef: mov    edi,eax
-    0x2175ff1: call   1ed2590 <GameCore::Player::Operations::Manager::CanStart(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&, bool, Data::TypedVariantMap*)@plt>
-    0x2175ff6: test   al,al
-    0x2175ff8: je     2176034
-    0x2175ffa: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2176001: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2176006: lea    rdi,[rsp+0xc8]
-    0x217600e: lea    rdx,[rsp+0x30]
-    0x2176013: mov    esi,eax
-    0x2176015: call   1eb60f0 <GameCore::Messages::PlayerOperation::PlayerOperation(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&)@plt>
-    0x217601a: lea    rdi,[rsp+0xc8]
-    0x2176022: call   1e56fe0 <GameCore::Messages::PlayerOperation::Execute() const@plt>
-    0x2176027: lea    rdi,[rsp+0xc8]
-    0x217602f: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2176034: lea    rdi,[rsp+0x80]
-    0x217603c: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2176041: lea    rdi,[rsp+0x30]
-    0x2176046: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x217604b: lea    rdi,[rsp+0x18]
-    0x2176050: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2176055: add    rsp,0x138
-    0x217605c: pop    rbx
-    0x217605d: pop    r12
-    0x217605f: pop    r13
-    0x2176061: pop    r14
-    0x2176063: pop    r15
-    0x2176065: pop    rbp
-    0x2176066: ret
-    0x2176067: mov    rbx,rax
-    0x217606a: lea    rdi,[rsp+0xc8]
-    0x2176072: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2176077: jmp    2176085
-    0x2176079: jmp    2176082
-    0x217607b: mov    rbx,rax
-    0x217607e: jmp    2176092
-    0x2176080: jmp    21760a2
-    0x2176082: mov    rbx,rax
-    0x2176085: lea    rdi,[rsp+0x80]
-    0x217608d: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2176092: lea    rdi,[rsp+0x30]
-    0x2176097: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x217609c: jmp    21760a5
-    0x217609e: jmp    21760a2
-    0x21760a0: jmp    21760a2
-    0x21760a2: mov    rbx,rax
-    0x21760a5: lea    rdi,[rsp+0x18]
-    0x21760aa: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21760af: mov    rdi,rbx
-    0x21760b2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2175d90);
+    if (!m_player || !m_player->game) return;
+    if (m_player->game->GetConfiguration(m_player->GetID()).IsHuman()) return;
+
+    const auto* components = m_player->game->components;
+    const auto* people = components ? Game::GreatPeople::Get(*components) : nullptr;
+    const auto* points = m_player->GetGreatPeoplePoints();
+    if (!people || !points) return;
+
+    const int faithYield = faithYieldIndex();
+    const FixedPoint balance = playerFaithBalance(m_player);
+    const auto* activation = m_player->game->commands ? m_player->game->commands->worlds.great_people : nullptr;
+
+    FixedPoint bestCost{-1};
+    int bestPerson = -1;
+    std::vector<std::uint32_t> plots;
+
+    const auto evaluateClass = [&](int classIdx) {
+        const int person = people->GetAvailablePersonByClass(classIdx);
+        if (person == -1) return;
+        if (!people->CanPatronizePerson(*points, person, faithYield)) return;
+        const FixedPoint cost{people->GetPatronizeCost(*points, person, faithYield)};
+        if (!(bestCost < FixedPoint{0}) && !(cost < bestCost)) return;
+        if (!(balance > cost)) return;
+        plots.clear();
+        if (activation) activation->GetActivationPlots(person, m_player->GetID(), plots);
+        if (plots.empty()) return;
+        bestCost = cost;
+        bestPerson = person;
+    };
+
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions() &&
+        Definitions::GetGreatPersonClassDefinitions().GetCount() > 0) {
+        for (const auto& def : Definitions::GetGreatPersonClassDefinitions()) {
+            if (def) evaluateClass(def->GetCollectionIndex());
+        }
+    } else {
+        for (std::size_t c = 0; c < people->classes.size(); ++c) {
+            evaluateClass(static_cast<int>(c));
+        }
+    }
+
+    if (bestPerson == -1 || !m_player->game->messages) return;
+    const auto* ops = m_player->game->messages->FindPlayerOperations(m_player->GetID());
+    if (!ops) return;
+
+    namespace pops = Simulation::PlayerOperations;
+    Player::Operations::Request request;
+    pops::Parameters params{
+        {pops::Key::individual, static_cast<pops::Hash>(bestPerson), {}, true},
+        {pops::Key::yield, static_cast<pops::Hash>(faithYield), {}, true},
+    };
+    if (ops->MakeRequest(pops::Operation::patronize_great_person, params, request) &&
+        ops->CanStart(request, false)) {
+        Messages::PlayerOperation{m_player->GetID(), request}.Execute(*ops);
+    }
 }
 
 // XP2 pending 0x21760c0
