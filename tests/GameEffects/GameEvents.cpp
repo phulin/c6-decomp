@@ -411,6 +411,8 @@ void registration() {
     auto& s = f.game.GetSignals();
     auto& player = f.game.players[0];
     player.ever_alive = true;
+    f.processor.players[1].valid = true;
+    f.game.players[1].id = 1;
     GameEventHandler::Movement moved;
     GameCore::Game::GreatPeople people;
     people.individuals = {{0, 0}};
@@ -554,12 +556,37 @@ void registration() {
         hut.ApplyGoodyHut(nullptr, &plot, 9);
         offPlot();
         f.grants.entry = nullptr;
+
+        const auto previous = f.trace;
+        const auto city_owner = f.objects.MakeObject(&f.city);
+        const auto city_modifiers = f.count(city_owner);
+        s.belief_added_to_pantheon.Emit(-1, 7, 5);
+        s.improvement_constructed.Emit(nullptr, GameCore::ImprovementInitializationParameters{6});
+        s.district_destroyed.Emit(nullptr);
+        s.city_destroyed.Emit(nullptr);
+        relations.effects.alliance_declared.Emit(0, -1, 4);
+        check(f.trace == previous, "invalid event does not attach new effects");
+        check(f.count(city_owner) == city_modifiers, "invalid event leaves existing city modifiers unchanged");
+        s.belief_added_to_pantheon.Emit(0, 7, 5);
+        f.objects.rules[{ev::Source::improvement, 6}] = {65, {"A"}};
+        s.improvement_constructed.Emit(&f.p, GameCore::ImprovementInitializationParameters{6});
+        auto improvement = ev::MakeObject(f.objects, GameEffects::ImprovementReference(f.cities, &f.p, 6));
+        f.objects.rules[{ev::Source::district, 5}] = {66, {"C"}};
+        s.district_constructed.Emit(&f.district, true);
+        auto district = f.objects.MakeObject(f.district.native);
+        check(f.count(f.objects.MakeObject(5, 0, 7)) == 1 && f.count(improvement) == 1 && f.count(district) == 1,
+              "converted references attach modifiers to the right owners");
+        s.district_destroyed.Emit(&f.district);
+        check(!f.count(district) && f.count(improvement) == 1, "district destruction preserves improvement");
+        s.city_destroyed.Emit(&f.city);
+        check(!f.count(improvement) && !f.count(f.objects.MakeObject(&f.city)), "city destruction removes linked modifiers");
     }
     subscriptions(false);
     s.game_started.Emit();
     s.unit_hut_effect.Emit(&f.unit, GoodyHutTypes{16});
     s.plot_hut_effect.Emit(site, GoodyHutTypes{16});
-    check(f.trace == "MDCEFADEAGAGAGMUP" && f.gameplay.calls == 4, "teardown prevents later dispatch and RNG");
+    s.belief_added_to_religion.Emit(0, 2, 5);
+    check(f.trace == "MDCEFADEAGAGAGMUPEAC" && f.gameplay.calls == 4, "teardown prevents later dispatch and RNG");
 }
 } // namespace
 

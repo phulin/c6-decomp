@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x239e030	GameEffects::Collections::EmergencyUnits::OnUnitDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
 0x239e160	GameEffects::Collections::PlayerAlliances::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
 0x239e180	GameEffects::Collections::PlayerAlliances::GetItems	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239e340	Simulation::Modifiers::Collections::MakeAllianceReference	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
+0x239e340	GameEffects::MakeAllianceReference	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	-
 0x239e370	GameEffects::Collections::PlayerAlliances::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
 0x240b020	GameEffects::Collections::AllianceCities::OnInitialize lambda built	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
 0x240b120	GameEffects::Collections::AllianceCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-

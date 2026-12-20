@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -164,6 +166,12 @@ bool Unit::IsFixedLocation() const { return false; }
 namespace GameEffects {
 
 // Linux XP2 RVA 0x242ea20
+ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance* plot,
+                                                  const GameCore::ImprovementInitializationParameters& parameters) {
+    if (!plot) return {};
+    return Create(plot->terrain.world.build.game, &plot->plot, parameters);
+}
+
 ImprovementReference ImprovementReference::Create(const GameCore::City::Placement& game, const GameCore::Map::IInstance::Plot* plot,
                                                   const GameCore::ImprovementInitializationParameters& parameters) {
     return ImprovementReference(game, plot, parameters.type);

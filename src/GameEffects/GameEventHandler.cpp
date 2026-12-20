@@ -29,7 +29,7 @@ const District* Location(const City& city, Id building) {
 }
 
 template<class Make>
-void Attach(GameplayEvents& events, Source source, Id type, Make make, bool allow_once = true) {
+void Attach(GameEffects::GameEventHandler& events, Source source, Id type, Make make, bool allow_once = true) {
     const auto it = events.objects.rules.find({source, type});
     if (it == events.objects.rules.end()) return;
     // Materialize the query result before activating the first modifier.
@@ -47,7 +47,7 @@ void Attach(GameplayEvents& events, Source source, Id type, Make make, bool allo
 }
 
 template<class Match>
-void DestroyMatching(GameplayEvents& events, Match match) {
+void DestroyMatching(GameEffects::GameEventHandler& events, Match match) {
     const auto snapshot = events.objects.pool.GetObjects();
     for (const auto& [_, weak] : snapshot) {
         if (const auto object = weak.lock(); object && match(object)) events.system.ObjectDestroyed(object);
@@ -60,6 +60,57 @@ void DestroyMatching(GameplayEvents& events, Match match) {
 } // namespace Simulation::Modifiers::Events
 
 namespace GameEffects {
+
+using Simulation::Modifiers::Events::Attach;
+using Simulation::Modifiers::Events::DestroyMatching;
+using Simulation::Modifiers::Events::Source;
+using Simulation::Modifiers::Events::CityInterface;
+
+// Linux XP2 RVA 0x23dfe50
+void GameEventHandler::OnBeliefAddedToReligion_AttachGameEffects(const BeliefReference& ref) {
+    const auto& [type, owner] = ref;
+    const auto& [founder, faith] = owner;
+    const int belief = int(type), player = int(founder), religion = int(faith);
+    if (belief == -1 || player == -1 || religion == -1) return;
+    Attach(*this, Source::belief, belief, [&] { return objects.MakeObject(belief, player, religion); });
+}
+
+// Linux XP2 RVA 0x23e0120
+void GameEventHandler::OnBeliefChosenForPantheon_AttachGameEffects(const BeliefReference& ref) {
+    const auto& [type, owner] = ref;
+    const auto& [founder, faith] = owner;
+    const int belief = int(type), player = int(founder), religion = int(faith);
+    if (belief == -1 || player == -1 || religion == -1) return;
+    Attach(*this, Source::belief, belief, [&] { return objects.MakeObject(belief, player, religion); });
+}
+
+// Linux XP2 RVA 0x23e13b0
+void GameEventHandler::OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref) {
+    if (ref.plot == -1 || ref.type == -1) return;
+    Attach(*this, Source::improvement, ref.type, [&] { return MakeObject(objects, ref); });
+}
+
+// Linux XP2 RVA 0x23e1d90
+void GameEventHandler::OnCityDestroyed_DetachGameEffects(const CityReference& city) {
+    if (!city) return;
+    DestroyMatching(*this, [&](const Simulation::Modifiers::Object& object) {
+        if (const auto* owner = dynamic_cast<const GameEffects::Objects::City*>(object.get()))
+            return owner->GetCityComponentId() == city->GetComponentID();
+        if (const auto* district = dynamic_cast<const GameEffects::Objects::District*>(object.get()))
+            return district->GetCityComponentId() == city->GetComponentID();
+        if (const auto* improvement = dynamic_cast<const GameEffects::Objects::Improvement*>(object.get()))
+            return improvement->GetCityComponentId() == city->GetComponentID();
+        const auto* owner = dynamic_cast<const CityInterface*>(object.get());
+        return owner && owner->GetCityComponentId() == city->GetComponentID();
+    });
+}
+
+// Linux XP2 RVA 0x23e2330
+void GameEventHandler::OnDistrictDestroyed_DetachGameEffects(const DistrictReference& district) {
+    if (!district) return;
+    const auto primary = objects.MakeObject(district);
+    DestroyMatching(*this, [&](const Simulation::Modifiers::Object& object) { return object->GetPrimaryObject() == primary; });
+}
 
 GameEventHandler::GameEventHandler(Simulation::Modifiers::Events::Objects& objects, ModifierSystem& system)
     : objects(objects), system(system) {}
@@ -213,18 +264,6 @@ void GameplayEvents::OnUnitPromotionRevoked_DetachGameEffects(const Unit* subjec
     if (subject && type != -1) system.ObjectDestroyed(objects.MakePromotion(subject, type));
 }
 
-// Linux XP2 RVA 0x23dfe50
-void GameplayEvents::OnBeliefAddedToReligion_AttachGameEffects(Id belief, Id player, Id religion) {
-    if (belief == -1 || player == -1 || religion == -1) return;
-    Attach(*this, Source::belief, belief, [&] { return objects.MakeObject(belief, player, religion); });
-}
-
-// Linux XP2 RVA 0x23e0120
-void GameplayEvents::OnBeliefChosenForPantheon_AttachGameEffects(Id belief, Id player, Id religion) {
-    if (belief == -1 || player == -1 || religion == -1) return;
-    Attach(*this, Source::belief, belief, [&] { return objects.MakeObject(belief, player, religion); });
-}
-
 // Linux XP2 RVA 0x23e03f0
 void GameplayEvents::OnBuildingConstructed_AttachGameEffects(const City* city, Id type, Id, bool newly_built) {
     if (!city || type == -1) return;
@@ -267,12 +306,6 @@ void GameplayEvents::OnDistrictPillaged_DetachGameEffects(const District* distri
     if (district) system.ClearModifiers(objects.MakeObject(district));
 }
 
-// Linux XP2 RVA 0x23e13b0
-void GameplayEvents::OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref) {
-    if (ref.plot == -1 || ref.type == -1) return;
-    Attach(*this, Source::improvement, ref.type, [&] { return MakeObject(objects, ref); });
-}
-
 // Linux XP2 RVA 0x23e1ab0
 void GameplayEvents::OnImprovementRepaired_AttachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type) {
     const GameEffects::ImprovementReference ref(objects.world, plot, type);
@@ -292,28 +325,6 @@ void GameplayEvents::OnImprovementPillaged_DetatchGameEffects(const GameCore::Ma
     const GameEffects::ImprovementReference ref(objects.world, plot, type);
     if (ref.plot == -1 || ref.type == -1) return;
     system.ClearModifiers(MakeObject(objects, ref));
-}
-
-// Linux XP2 RVA 0x23e1d90
-void GameplayEvents::OnCityDestroyed_DetachGameEffects(const City* city) {
-    if (!city) return;
-    DestroyMatching(*this, [&](const Object& object) {
-        if (const auto* owner = dynamic_cast<const GameEffects::Objects::City*>(object.get()))
-            return owner->GetCityComponentId() == city->GetComponentID();
-        if (const auto* district = dynamic_cast<const GameEffects::Objects::District*>(object.get()))
-            return district->GetCityComponentId() == city->GetComponentID();
-        if (const auto* improvement = dynamic_cast<const GameEffects::Objects::Improvement*>(object.get()))
-            return improvement->GetCityComponentId() == city->GetComponentID();
-        const auto* owner = dynamic_cast<const CityInterface*>(object.get());
-        return owner && owner->GetCityComponentId() == city->GetComponentID();
-    });
-}
-
-// Linux XP2 RVA 0x23e2330
-void GameplayEvents::OnDistrictDestroyed_DetachGameEffects(const District* district) {
-    if (!district) return;
-    const auto primary = objects.MakeObject(district);
-    DestroyMatching(*this, [&](const Object& object) { return object->GetPrimaryObject() == primary; });
 }
 
 // Linux XP2 RVA 0x23e3ea0

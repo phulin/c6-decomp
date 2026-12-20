@@ -2,8 +2,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/GameEventHandler.hpp"
-#include "GameEffects/PlotGoodyHutReference.hpp"
-#include "GameEffects/UnitGoodyHutReference.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects {
 
@@ -45,24 +44,10 @@ CityReference MakeCityReference(GameCore::City::Instance* city) { return city; }
 // Linux XP2 RVA 0x242ec10
 DistrictReference MakeDistrictReference(GameCore::District::Instance* district) { return district; }
 
-// Linux XP2 RVA 0x242f2e0
-template<> std::function<void(GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>
-Slot(GameEventHandler* object, void (GameEventHandler::*method)(const UnitGoodyHutReference&),
-     UnitGoodyHutReference (*convert)(GameCore::Unit::Instance*, GameCore::GoodyHutTypes), const char*) {
-    // Linux XP2 RVA 0x2628e70
-    return [object, method, convert](GameCore::Unit::Instance* unit, GameCore::GoodyHutTypes type) {
-        (object->*method)(convert(unit, type));
-    };
-}
-
-// Linux XP2 RVA 0x242f3c0
-template<> std::function<void(const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes)>
-Slot(GameEventHandler* object, void (GameEventHandler::*method)(const PlotGoodyHutReference&),
-     PlotGoodyHutReference (*convert)(const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes), const char*) {
-    // Linux XP2 RVA 0x2629210
-    return [object, method, convert](const GameCore::Map::Plot::Instance* plot, GameCore::GoodyHutTypes type) {
-        (object->*method)(convert(plot, type));
-    };
+// Linux XP2 RVA 0x239e340
+AllianceReference MakeAllianceReference(const GameCore::Player::Instance* first,
+        const GameCore::Player::Instance* second, GameCore::AllianceTypes type) {
+    return {GameCore::PlayerTypes(first->GetID()), GameCore::PlayerTypes(second->GetID()), type};
 }
 
 } // namespace GameEffects

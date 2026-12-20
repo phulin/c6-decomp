@@ -31,12 +31,12 @@ std::optional<Id> ResolvePlayerID(const Object& object) {
 }
 
 namespace {
-std::optional<WorkerCityID> ResolveCityID(const Object& object) {
+std::optional<GameCore::Player::ComponentID> ResolveCityID(const Object& object) {
     const auto* interface = object ? dynamic_cast<const Events::CityInterface*>(object.get()) : nullptr;
     if (!interface) return {};
     const auto component = interface->GetCityComponentId();
     if (!component.IsValid()) return {};
-    return WorkerCityID{int(component.GetOwner()), component.GetID()};
+    return component;
 }
 
 bool Ready(const District& district) {
@@ -64,7 +64,7 @@ const Player* Roster::OwnerPlayer(const Object& owner) const {
 
 const City* Roster::LiveCity(const Object& owner) const {
     const auto id = ResolveCityID(owner);
-    return id ? city(*id) : nullptr;
+    return id ? city({int(id->GetOwner()), id->GetID()}) : nullptr;
 }
 
 }
@@ -303,7 +303,6 @@ bool OwnerCity::GetItems(Simulation::Modifiers::Objects& out) {
 
 // Linux XP2 RVA 0x2340c90
 bool OwnerCity::OnInitialize() {
-    Disconnect();
     if (auto* objects = data_.team_objects) {
         IModifierObject* object = GetOwner().get();
         const auto* owner = object ? object->QueryInterface<ICityInterface>() : nullptr;
@@ -311,7 +310,7 @@ bool OwnerCity::OnInitialize() {
         cached_ = objects->MakeObject(owner->GetCity());
         return bool(cached_);
     }
-    const auto* city = LiveCity();
+    const auto* city = data_.LiveCity(GetOwner());
     if (!city) return false;
     cached_ = city->object;
     return bool(cached_);
@@ -483,16 +482,22 @@ bool CityDistricts::OnInitialize() {
     Disconnect();
     const auto id = Simulation::Modifiers::Collections::ResolveCityID(GetOwner());
     if (!id) return false;
-    m_OnDistrictBuiltEventHandle = data_.constructed.SubscribeHandle(
-        // Linux XP2 RVA 0x240c080
-        [this, owner = *id](const Simulation::Modifiers::Collections::District& row, bool) {
-            if (row.city == owner && Simulation::Modifiers::Collections::Ready(row)) AddItem(row.object);
-        });
-    m_OnDistrictDestroyedEventHandle = data_.district_destroyed.SubscribeHandle(
-        // Linux XP2 RVA 0x240c220
-        [this, owner = *id](const Simulation::Modifiers::Collections::District& row) {
-            if (row.city == owner) RemoveItem(row.object);
-        });
+    using Component = GameCore::Player::ComponentID;
+    using District = Simulation::Modifiers::Collections::District;
+    // The component has a copy constructor but no move constructor. Moving
+    // either closure therefore copies the entire captured component too.
+    // Linux XP2 RVA 0x239b630 0x240c050 0x240c080
+    auto built = [this, owner = *id](const District& row, bool) {
+        const Component city{GameCore::PlayerTypes(row.city.owner), row.city.id, Component::CITY};
+        if (city == owner && Simulation::Modifiers::Collections::Ready(row)) AddItem(row.object);
+    };
+    m_OnDistrictBuiltEventHandle = data_.constructed.SubscribeHandle(std::move(built));
+    // Linux XP2 RVA 0x239b690 0x240c1f0 0x240c220
+    auto destroyed = [this, owner = *id](const District& row) {
+        const Component city{GameCore::PlayerTypes(row.city.owner), row.city.id, Component::CITY};
+        if (city == owner) RemoveItem(row.object);
+    };
+    m_OnDistrictDestroyedEventHandle = data_.district_destroyed.SubscribeHandle(std::move(destroyed));
     return true;
 }
 
@@ -954,48 +959,13 @@ void OwnerCity::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.ContextInterface<GameEffects::ICityInterface>();
 }
 
-// XP2 pending 0x2430d20
-// XP2 pending 0x2430d50
-void OwnerCity::Destruct() {
-    /* XP2 assembly
-    0x2430d20: push   rbx
-    0x2430d21: mov    rbx,rdi
-    0x2430d24: mov    rax,QWORD PTR [rip+0x16eae8d]        # 3b1bbb8 <vtable for GameEffects::Collections::OwnerCity+0xe2710>
-    0x2430d2b: add    rax,0x10
-    0x2430d2f: mov    QWORD PTR [rbx],rax
-    0x2430d32: lea    rdi,[rbx+0x58]
-    0x2430d36: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2430d3b: mov    rdi,rbx
-    0x2430d3e: pop    rbx
-    0x2430d3f: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    */
-    /* XP2 assembly
-    0x2430d50: push   rbx
-    0x2430d51: mov    rbx,rdi
-    0x2430d54: call   1f05990 <GameEffects::Collections::OwnerCity::~OwnerCity()@plt>
-    0x2430d59: mov    rdi,rbx
-    0x2430d5c: pop    rbx
-    0x2430d5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430d20);
-}
+// Linux XP2 RVA 0x2430d20
+// Linux XP2 RVA 0x2430d50
+OwnerCity::~OwnerCity() = default;
 
-// XP2 pending 0x2460600
-void OwnerCity::Construct() {
-    /* XP2 assembly
-    0x2460600: push   rbx
-    0x2460601: mov    rbx,rdi
-    0x2460604: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x2460609: mov    rax,QWORD PTR [rip+0x16bb5a8]        # 3b1bbb8 <vtable for GameEffects::Collections::OwnerCity+0xe2710>
-    0x2460610: add    rax,0x10
-    0x2460614: mov    QWORD PTR [rbx],rax
-    0x2460617: xorps  xmm0,xmm0
-    0x246061a: movups XMMWORD PTR [rbx+0x58],xmm0
-    0x246061e: pop    rbx
-    0x246061f: ret
-    */
-    ::xp2::unimplemented(0x2460600);
-}
+// Linux XP2 RVA 0x2460600
+OwnerCity::OwnerCity(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
+
 
 // Linux XP2 RVA 0x256b930
 PlayerBuiltCities::PlayerBuiltCities(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}

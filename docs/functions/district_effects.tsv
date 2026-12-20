@@ -22,5 +22,5 @@ rva	implementation	test	status	limits
 0x24030f0	GameEffects::Requirements::PlayerHasImprovement::OnInitialize destruction callback	tests/GameEffects/Objects/EffectOwners.cpp player_improvement	implemented	XP2 uses previous owner as improvement type and ignores the actual removed type.
 0x2403210	GameEffects::Requirements::PlayerHasImprovement::OnInitialize pillage and repair callback	tests/GameEffects/Objects/EffectOwners.cpp player_improvement	implemented	Test emits both game signals against changed live plots.
 0x24208a0	GameEffects::ArgumentProcessor::GetCivicIndex	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Exact first match in names supplied in collection index order.
-0x242ea20	GameEffects::ImprovementReference::Create	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	Bound city world resolves live plot ownership.
+0x242ea20	GameEffects::ImprovementReference::Create	tests/GameEffects/GameEvents.cpp registration	implemented	Bound city world resolves live plot ownership.
 0x2525e80	GameCore::ImprovementInitializationParameters::ImprovementInitializationParameters	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	Type-only overload.

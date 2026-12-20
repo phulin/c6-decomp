@@ -21,7 +21,6 @@ void ForParticipants(const Roster& data, const GameCore::Emergency::Instance& ev
 }
 }
 
-// Linux XP2 RVA 0x239e340
 AllianceReference MakeAllianceReference(const Player& a, const Player& b, Id type) {
     return {a.id, b.id, type};
 }
