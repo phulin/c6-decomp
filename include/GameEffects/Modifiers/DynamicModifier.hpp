@@ -182,8 +182,8 @@ private:
 public:
     // XP2 declaration 0x2327210
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
 };
 
 struct Owner final : SimpleCollection {
@@ -206,6 +206,7 @@ namespace Simulation::Modifiers {
 struct Effect {
     std::function<void(Id)> activate, deactivate, before_update, after_update;
     std::function<bool(const Object&, Id)> apply, remove;
+    GameEffects::ModifierEffectReference instance{};
 };
 using Resolve = std::function<Set(const Object&, const Object&, const std::string&)>;
 using Definition = std::shared_ptr<const GameEffects::SimpleModifierDefinition>;
@@ -307,12 +308,8 @@ public:
     void CheckIntegrity() const;
     // XP2 declaration 0x2334270
     void PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x23343d0
-    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const;
-    // XP2 declaration 0x23344e0
-    // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, std::__1::string & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const override;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const override;
 };
 
 } // namespace GameEffects::Modifiers
@@ -346,6 +343,7 @@ struct EffectFactory {
     std::uint32_t type;
     std::function<std::optional<Effect>(const Definition&, const Object&)> create;
     std::function<Id(const Definition&)> validate;
+    std::shared_ptr<GameEffects::IModifierEffectFactory> native{};
 };
 
 }
@@ -369,7 +367,6 @@ struct DynamicModifierFactory : GameEffects::IModifierFactory {
     std::function<void(const Simulation::Modifiers::Definition&)> extend_arguments;
 
 public:
-    // XP2 declaration 0x23280c0
     bool ExtendArguments(GameEffects::ModifierDefinitionReference & definition) const;
 };
 
@@ -464,8 +461,6 @@ private:
     Simulation::Modifiers::Id next_ = 1;
 
 public:
-    // XP2 declaration 0x232ffd0
-    // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
     static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
@@ -477,7 +472,6 @@ namespace GameEffects::Objects {
 
 class ModifierObject::LookupKeyHasher {
 public:
-    // XP2 declaration 0x2336110
     size_t operator()(const LookupKey& k) const;
 };
 

@@ -5,6 +5,7 @@ namespace Simulation::Modifiers {
 EffectFactory BindEffectFactory(GameEffects::Instance& game,
                                        const std::shared_ptr<GameEffects::IModifierEffectFactory>& factory) {
     EffectFactory binding;
+    binding.native = factory;
     binding.type = factory->GetTypeId();
     binding.create = [&game, factory](const Definition& definition, const Object& owner) -> std::optional<Effect> {
         if (!definition) return {};

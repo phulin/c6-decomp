@@ -568,6 +568,14 @@ void WarningAndBinding() {
     Check(result.code == 0 && result.modifier && result.modifier == system.GetModifier(89) &&
           f.Stamp(89) == 10 && f.sessions.open.empty() && f.board.GetDiplomaticModifierFrom(1, -1, 89) == -256,
           "insufficient favor stamps even without a request");
+    GameEffects::ModifierReference live = system.GetModifier(89);
+    auto& provider = f.effects.GetMetaDataProvider();
+    GameCore::FixedPoint score;
+    std::string text = "unchanged";
+    Check(provider.GetValue(live, "DiplomaticValue", f.subject, score) && score.GetRaw() == -256 &&
+          !provider.GetValue(live, "DiplomaticValue", score) && score.GetRaw() == -256 &&
+          !provider.GetValue(live, "DiplomaticValue", f.subject, text) && text == "unchanged",
+          "active instance ID reaches the live diplomacy effect through metadata provider");
     result.modifier->Deactivate();
     Check(!f.board.GetDiplomaticModifierFrom(1, -1, 89), "manager dispatches removal");
     f.p[0].favor = 5;

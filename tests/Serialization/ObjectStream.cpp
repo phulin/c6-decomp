@@ -26,6 +26,11 @@
 #include "Serialization/MessageStream.hpp"
 #include "GameEffects/Serialization/Functions.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Serialization/ModifierStream.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
+
 #include <sstream>
 
 namespace {
@@ -127,6 +132,46 @@ void governor_object() {
 void register_leaf(GameEffects::RequirementSystem& system, const std::string& name) {
     system.leaf_types[4].create = [] { return std::make_shared<GameEffects::Requirements::ConstRequirement>(); };
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(name, 4));
+}
+
+void dynamic_archive() {
+    Streams f;
+    f.game.player_to_index[0] = 0;
+    GameEffects::Instance effects{f.objects.pool};
+    auto& system = effects.GetModifierSystem();
+    Modifiers::ModifierRegistry registry;
+    using Native = GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>;
+    Modifiers::BindFactory(registry, effects, std::make_shared<Native>());
+    registry.rows.push_back({system.GetLibrary().owner_type, registry.effects.front()->type, 42});
+    system.Initialize(registry);
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->id = "loaded";
+    definition->type = 42;
+    GameEffects::ModifierObjectReference owner = f.objects.MakeObject(&f.game.players[0]);
+    GameCore::Game::Instance game;
+    game.effects = &effects;
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
+    FAutoArchiveHeader header{999, "DynamicModifier"};
+    auto restore = [&](int id) {
+        std::stringstream bytes;
+        Serialization::OStream out{.bytes=bytes, .definitions=f.defs, .yields={}, .objects=&f.codec};
+        out << id << true << true << false << owner << GameEffects::ModifierDefinitionReference(definition)
+            << 2u << GameEffects::ModifierObjectReference{} << owner;
+        bytes << '!';
+        Serialization::IStream in{.bytes=bytes, .definitions=f.defs, .yields={}, .objects=&f.codec};
+        auto* archive = GameEffects::ModifierSystem::CreateDynamicModifier(header, in);
+        check(bytes.get() == '!', "archive consumes seven logical fields");
+        return archive;
+    };
+    auto* archive = restore(71);
+    auto live = system.GetModifier(71);
+    check(live && archive == &live->GetAutoArchive() && live->GetOwner() == owner &&
+          live->GetDefinition()->GetId() == "loaded" && live->IsActivated() && live->WasActivated() &&
+          live->GetSubjects().size() == 1 && live->GetSubjects().front() == owner &&
+          header.GetID() == 999, "reattach through loaded ID and drop null subject");
+    definition->type = 43;
+    check(!restore(72) && !system.GetModifier(72), "unregistered modifier type rejects archive");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 
 void effects_envelope() {
@@ -469,6 +514,7 @@ int main(int argc, char** argv) {
     }
     governor_object();
     object_pool();
+    dynamic_archive();
     effects_envelope();
     component_streams();
     catalogs();

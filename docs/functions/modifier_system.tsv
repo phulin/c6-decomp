@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x232f070	GameEffects::ModifierSystem::GetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
 0x232f080	GameEffects::ModifierSystem::SetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
 0x232f090	GameEffects::ModifierSystem::GetLibrary	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x232f0a0	GameEffects::ModifierSystem::AddModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	Bound argument extension callback
+0x232f0a0	GameEffects::ModifierSystem::AddModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	Bound extension callback and native effect defaults via 0x23280c0. Retain the immutable input when no defaults are added.
 0x232f1e0	GameEffects::ModifierSystem::GetModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x232f250	GameEffects::ModifierSystem::GetDynamicModifierDetails	tests/GameEffects/ModifierSystem.cpp factories	implemented	Owner type ID supplied by library
 0x232f2d0	GameEffects::ModifierSystem::AttachModifier	tests/GameEffects/ModifierSystem.cpp rejected, attachment	implemented	-

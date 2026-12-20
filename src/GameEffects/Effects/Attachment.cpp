@@ -180,7 +180,8 @@ Effect BindEffect(const GameEffects::ModifierEffectReference& effect) {
         [effect](Id id) { effect->BeforeUpdate(id); },
         [effect](Id id) { effect->AfterUpdate(id); },
         [effect](const Object& subject, Id id) { return effect->Apply(subject, id); },
-        [effect](const Object& subject, Id id) { return effect->Remove(subject, id); }
+        [effect](const Object& subject, Id id) { return effect->Remove(subject, id); },
+        effect
     };
 }
 
