@@ -161,7 +161,6 @@ public:
     bool IsInitialized() const;
     Database::IDatabaseConnection1 * GetConfigurationDatabase();
     Database::IDatabaseConnection1 * GetGameplayDatabase();
-    // XP2 declaration 0x290c940
     bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;
     // XP2 declaration 0x290c980
     bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;

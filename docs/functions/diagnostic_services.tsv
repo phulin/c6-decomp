@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x23273c0	GameEffects::DatabaseWriter::DatabaseWriter	tests/GameCore/Stopwatch.cpp	implemented	Host supplies the database connection and prepared statements.
+0x23273c0	GameEffects::DatabaseWriter::DatabaseWriter	tests/GameEffects/DatabaseWriter.cpp CheckWriter	implemented	Borrows IDatabaseConnection1 and prepares all three queries independently. SQLite 3.18.0 checks include an absent table.
 0x2b5cb20	GameCore::Stopwatch::SetMessage	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
 0x2b5cb30	GameCore::Stopwatch::SetData0	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
 0x2d328e0	GameCore::DatabaseLogger::DatabaseLogger	tests/GameCore/Stopwatch.cpp	implemented	Host supplies file registration and enabling.

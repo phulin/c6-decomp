@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Validation.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -31,7 +32,6 @@
 
 namespace Simulation::Modifiers {
 
-// Linux XP2 RVA 0x233d5b0
 Validation::Validation(GameEffects::Instance& instance) : owner(instance) {}
 
 namespace {
@@ -241,7 +241,9 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
 void Instance::Initialize() {
     if (bindings_.initialize_logging) bindings_.initialize_logging();
     Simulation::Modifiers::Validation validation(*this);
+    Validation checks(*this);
     pool_.ClearObjects();
+    checks.PreInit_Database_CheckDynamicModifiers();
     if (bindings_.before_load) bindings_.before_load(validation);
     auto& registry = bindings_.modifiers;
     if (Simulation::Modifiers::GameplayDatabase()) {
@@ -285,6 +287,7 @@ void Instance::Initialize() {
         requirements_.set_types[any] = [] { return std::make_shared<RequirementSets::TestAny>(); };
     requirements_.Initialize();
     database_.Initialize();
+    checks.PostInit_CheckCachedModifierDefinitions();
     if (bindings_.after_load) bindings_.after_load(validation);
 }
 

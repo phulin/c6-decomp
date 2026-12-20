@@ -28,7 +28,7 @@ rva	implementation	test	status	limits
 0x2336380	GameEffects::RequirementLibrary::GetRequirementSetFactoryByType	tests/GameEffects/Factories.cpp CheckLibrary	implemented	Index global registry hashes in order, then search owned factories. Simulator callback bindings live separately on RequirementSystem.
 0x233b720	GameEffects::SimpleRequirementDefinition::Matches	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	Uses concrete gameplay definitions. Compares ordered arguments and metadata except ID.
 0x233b940	GameEffects::TextProvider::TextProvider	tests/GameEffects/Instance.cpp main	implemented	-
-0x233d5b0	Simulation::Modifiers::Validation::Validation	tests/GameEffects/Instance.cpp main	implemented	-
+0x233d5b0	GameEffects::Validation::Validation	tests/GameEffects/Validation.cpp CheckValidation	implemented	Borrows the game effects instance. The simulator uses its pool for reference checks.
 0x23cab80	GameEffects::DatabaseUtility::DatabaseUtility	tests/GameEffects/Instance.cpp main	implemented	-
 0x23cab90	GameEffects::DatabaseUtility::PopulateModifierDefinitions	tests/GameEffects/Instance.cpp catalog	implemented	SQL at 0x2ea1b8c and 0x2ea1c84. Positive stack limits narrow to 16 bits. Diagnostic logging omitted.
 0x23cb230	GameEffects::DatabaseUtility::PopulateRequirementDefinitions	tests/GameEffects/Instance.cpp catalog	implemented	SQL at 0x2ea1cdd and 0x2ea1dac. Register matching definitions together in encounter order. Duplicate and count logging omitted.

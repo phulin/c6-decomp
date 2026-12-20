@@ -6370,7 +6370,6 @@ int main(int argc, char** argv) try {
 // XP2 test 0x290c200 Instance::~Instance
 // XP2 test 0x290c310 Instance::~Instance
 // XP2 test 0x290c5d0 Instance::UnRegisterAutoArchiveTypes
-// XP2 test 0x290c940 Instance::InitializeDatabase
 // XP2 test 0x290c980 Instance::ValidateDatabase
 // XP2 test 0x290cd10 Instance::GetWorldBuilder
 // XP2 test 0x290cd40 Instance::RestoreVisualState

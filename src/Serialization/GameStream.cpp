@@ -1,6 +1,7 @@
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/DatabaseWriter.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Serialization/CongressStream.hpp"
 #include "GameCore/Trade/Manager.hpp"
@@ -1815,29 +1816,11 @@ Database::IDatabaseConnection1 * Instance::GetGameplayDatabase() {
     return m_pGameplayDatabase.get();
 }
 
-// XP2 pending 0x290c940
-bool Instance::InitializeDatabase(Database::IDatabaseConnection1 * db) const {
-    /* XP2 assembly
-    0x290c940: push   rbx
-    0x290c941: sub    rsp,0x20
-    0x290c945: mov    rbx,rsp
-    0x290c948: mov    rdi,rbx
-    0x290c94b: call   1f49fd0 <GameEffects::DatabaseWriter::DatabaseWriter(Database::IDatabaseConnection1*)@plt>
-    0x290c950: mov    rdi,rbx
-    0x290c953: call   1e4ba40 <GameEffects::DatabaseWriter::Write()@plt>
-    0x290c958: mov    rdi,rsp
-    0x290c95b: call   1f3d4e0 <GameEffects::DatabaseWriter::~DatabaseWriter()@plt>
-    0x290c960: mov    al,0x1
-    0x290c962: add    rsp,0x20
-    0x290c966: pop    rbx
-    0x290c967: ret
-    0x290c968: mov    rbx,rax
-    0x290c96b: mov    rdi,rsp
-    0x290c96e: call   1f3d4e0 <GameEffects::DatabaseWriter::~DatabaseWriter()@plt>
-    0x290c973: mov    rdi,rbx
-    0x290c976: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x290c940);
+// Linux XP2 RVA 0x290c940
+bool Instance::InitializeDatabase(Database::IDatabaseConnection1* db) const {
+    GameEffects::DatabaseWriter writer(db);
+    writer.Write();
+    return true;
 }
 
 // XP2 pending 0x290c980
