@@ -15249,6 +15249,162 @@ void districtScoreModifiers() {
     f.cities.terrain_builder = nullptr;
 }
 
+// Continue the last opening with stock-city-state-builder-components.1XsZWk
+// and stock-city-state-builder-arbitration.3lbwstxk. Only the selected plot
+// is projected, translated from (52,21) onto the fixture's first ring.
+void archivedGenevaBuilder(Fixture& f, MinorCityCenter& center, UnitDefinitions& defs, GameCore::Definition::Unit& worker) {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    using GameCore::Utilities::MakeHash;
+    namespace bt = GameCore::AI::BehaviorTree;
+    auto& owner = f.game.players[0];
+    auto& city = f.ai();
+    auto& global = defs.catalog.global_ai;
+    auto& units = f.roster.grants;
+    auto& builder = center.builder;
+    f.turns.turn = 2;
+    f.control.BeginTurn();
+    check(f.control.DispatchOffTurn(), "Geneva second off-turn");
+    owner.roster = &f.roster;
+    owner.ai_control = &f.control;
+    f.control.initialized = true;
+    f.config.slots[0].status = 1;
+
+    const int workerIndex = worker.GetCollectionIndex();
+    center.strategy.unitPriorityBoosts().assign(GetUnitDefinitions().GetCount(), 0);
+    f.manager.units.emplace_back();
+    f.costs.build_units.push_back(workerIndex);
+    units.build_units = f.costs.build_units;
+    f.grants.types[workerIndex].hash = worker.GetUnitTypeHash();
+    f.grants.types[workerIndex].build_charges = worker.m_BuildCharges;
+    f.techs.unit_techs.resize(GetUnitDefinitions().GetCount());
+    f.culture.unit_civics.resize(GetUnitDefinitions().GetCount());
+    // An empty catalog counts as 100% complete for harvest escalation.
+    f.techs.definitions.emplace_back();
+    f.culture.definitions.emplace_back();
+    f.techs.improvement_techs.resize(1);
+    f.culture.improvement_civics.resize(1);
+
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 3);
+    GameCore::Definition::Improvement_ValidBuildUnit valid;
+    valid.SetUnitReference(&worker);
+    valid.SetIsConsumesCharge(true);
+    GameCore::Definition::Improvement_YieldChange food;
+    food.SetYieldReference(GetYieldDefinitions().At(0));
+    food.SetYieldChange(1);
+    auto& farm = defs.append(GetImprovementDefinitions());
+    farm.m_ImprovementTypeHash = MakeHash("IMPROVEMENT_FARM");
+    farm.m_ValidBuildUnits.push_back(&valid);
+    farm.m_YieldChanges.push_back(&food);
+    farm.m_Housing = 1;
+    farm.m_TilesRequired = 2;
+    global.m_improvementModifiers.emplace_back();
+    auto& woods = defs.append(GetFeatureDefinitions());
+    woods.SetFeatureType("FEATURE_FOREST");
+    woods.SetIsRemovable(true);
+    woods.SetAppeal(1);
+    GameCore::Definition::Feature_Remove removal;
+    removal.SetYieldReference(GetYieldDefinitions().At(1));
+    removal.SetYield(20);
+    woods.removal_yields.push_back(&removal);
+    GameCore::Definition::Feature_YieldChange production;
+    production.SetYieldReference(GetYieldDefinitions().At(1));
+    production.SetYieldChange(1);
+    woods.yield_changes.push_back(&production);
+
+    const auto& site = *FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.record, 1);
+    auto& tile = f.rules.plots.at(site.index);
+    tile.owner = 0;
+    tile.city_id = first;
+    tile.feature = 0;
+    tile.terrain = 3;
+    f.defs.terrains.emplace_back().SetTerrainType("TERRAIN_PLAINS");
+    f.defs.features.resize(1);
+    f.cities.features[0].removable = true;
+    f.defs.improvements = {{farm.m_ImprovementTypeHash, {{0, 1}}}};
+    builder.definitions[0] = {};
+    builder.definitions[0].buildable = true;
+    builder.definitions[0].units.push_back({workerIndex});
+    builder.definitions[0].terrains.push_back({tile.terrain});
+    builder.players[0].allowed.insert(0);
+    builder.players[0].trainable.insert(workerIndex);
+    center.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, site.index, true);
+    city.InitializePlotAnalyzers();
+    const GameCore::Map::Plot::Instance plot{center.map.GetTerrainBuilder(), site};
+    const auto rate = center.strategy.GetPlayerDiscount();
+    const int horizon = global.GetHorizon(ValueHorizon::STANDARD);
+    AiMapChanges changes;
+    constexpr GameCore::ImprovementTypes type{0};
+    check(ValueManager::Value(type, rate, 0, horizon, &plot, f.record, changes).raw == 42314,
+          "Geneva Farm gross");
+    check(ValueManager::HarvestFeatureValue(GameCore::FeatureTypes{0}, rate, &plot, 0, horizon, owner).raw == -9554,
+          "Geneva Woods removal");
+    const auto charges = worker.m_BuildCharges + units.GetExtraBuildCharges(GameCore::UnitTypes{workerIndex});
+    const auto charge = f.costs.GetCost(workerIndex) / charges;
+    check(ValueManager::DiscountFixedAmount(FixedPoint{charge}, rate, 0).raw == 4096, "Geneva charge");
+    city.evaluators.at(1).Execute(0);
+    city.AnalyzeTerrain();
+    check(city.ImprovementValue(0, &site) == 28664 && city.GetBestImprovementToMake() == 0 &&
+          city.GetBestLocationFor(0, -1, false) == &site, "Geneva net Farm bid");
+
+    Test::BehaviorTreeGame active(&global);
+    active.game.effects = defs.active.effects;
+    auto preferences = std::move(defs.catalog.context.m_pGameplayDatabase);
+    global.Initialize();
+    defs.catalog.context.m_pGameplayDatabase = std::move(preferences);
+    Test::CampAttackRules rules(false, false, Test::cityTreeRules);
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    bt::Manager manager;
+    manager.grants = &f.grants;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    city.focus = f.focus;
+    setCityEvent(city, 3, "Build City Improvement");
+    city.DoTurnActivate(city.priority(), false, f.gameplay);
+    auto* tree = manager.FindById(city.eventTrees()[3]);
+    check(tree && tree->nodeCount() == 29, "Geneva stock improvement tree");
+    check(f.queue.GetSize() == 1 && f.queue.Front()->item == building &&
+          city.defaultBuildValue().raw == 11383 && city.contracts().empty(), "Geneva queue before tree update");
+    check(tree->Update(Control::ControlPriority{2}), "Geneva improvement tree update");
+    const auto* value = tree->editDefinitions()[1].Data.get<bt::DecodeTriggerData>().OutputPresentValue.Get();
+    check(value && *value == 111 && city.contracts().size() == 1, "Geneva decoded request");
+    auto request = city.contracts().front();
+    check(request.As<Control::UnitRequestContract>() &&
+          request.As<Control::UnitRequestContract>()->GetUnit() == GameCore::UnitTypes{workerIndex} &&
+          request->GetPresentValue().raw == 28416 && request->GetProgress() == Progress::CP_ACCEPTED &&
+          f.queue.IsEmpty() && city.defaultBuildValue().raw == 11383, "Geneva Builder displaces Monument");
+
+    // Resume after the recorded unsuccessful purchase. A -50% fixture modifier
+    // projects the captured 640 Q8 base from five Production. Only the total
+    // and the unit multiplier were observed.
+    f.turns.turn = 3;
+    check(f.queue.IsEmpty(), "Geneva turn three boundary");
+    f.control.BeginTurn();
+    check(f.control.DispatchOffTurn(), "Geneva third off-turn");
+    f.record.yields->effects[1].modifier_percent = -50;
+    f.queue.overflow_q8 = 640;
+    for (auto& modifier : f.queue.unit_modifiers) modifier.production_q8 = 512;
+    const int output = city.yields->GetProductionYield(0x15d11e18u);
+    check(output == 640 && owner.GetTargets().GetKnowledgeBase().GetNumKnownUnits(
+              GameCore::PlayerTypes{0}, GameCore::UnitTypes{1}) == 2, "Geneva production and known Warriors");
+    for (const int unit : {1, 2})
+        check(f.queue.GetTurnsLeft({Kind::unit, unit}, {.cost = f.queue.GetUnitProductionCost(unit, 0)}, output) == 5,
+              "Geneva five-turn military estimate");
+    city.evaluators.front().Execute(0);
+    int score = 0;
+    check(city.UnitValue(2) == 7442 && city.GetBestUnit(score, true, false) == 1 && score == 9554 &&
+          !city.ProjectValue(0), "Geneva Warrior beats Slinger");
+    city.QueueNextBuild();
+    check(request->GetProgress() == Progress::CP_IN_PROGRESS && city.workingContract().get() == request.get() &&
+          city.defaultBuildValue().raw == 28416, "Geneva contract starts");
+    f.turns.turn = 4;
+    check(f.queue.GetSize() == 1 && f.queue.Front()->item == ProductionItem{Kind::unit, workerIndex} &&
+          !f.queue.GetCurrentBuildProgress(), "Geneva turn four Builder order");
+    owner.behavior_trees = nullptr;
+}
+
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
 // Only these five owners have planner_delay_call records for all four bids.
 void archivedOpeningProduction() {
@@ -15272,14 +15428,14 @@ void archivedOpeningProduction() {
     constexpr Opening openings[] = {
         {"Preslav", 1, 1, 231, 256, 256, 10834, 6, 1536, {34, 45, 39, 67}, {0, 7889, 6860, 9261},
          {0, 2945, 3974, 3109}, 22, 3974, slinger, 3974},
-        {"Geneva", 1, 3, 692, 256, 256, 10834, 22, 5632, {12, 15, 13, 23}, {0, 3541, 3072, 5083},
-         {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
         {"Brussels", 1, 4, 922, 256, 256, 10834, 28, 7168, {9, 12, 10, 17}, {0, 2816, 2346, 3474},
          {0, 8018, 8488, 14528}, 22, 8488, building, 14528},
         {"Nazca", 1, 2, 461, 256, 256, 10834, 16, 4096, {17, 23, 20, 34}, {0, 5083, 4425, 6485},
          {0, 5751, 6409, 8445}, 22, 6409, building, 8445},
         {"Kumasi", 2, 2, 461, 199, 199, 8414, 16, 4096, {17, 23, 20, 34}, {0, 5083, 3437, 6485},
          {0, 5751, 4977, 8445}, 21, 5751, building, 8445},
+        {"Geneva", 1, 3, 692, 256, 256, 10834, 22, 5632, {12, 15, 13, 23}, {0, 3541, 3072, 5083},
+         {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
     };
 
     // Stock gameplay.sqlite definition projection. The AI registry has neither
@@ -15333,7 +15489,14 @@ void archivedOpeningProduction() {
     addUnit("UNIT_SCOUT", "PROMOTION_CLASS_RECON", 30, 3, 10, 0, 0, true).SetPseudoYieldReference(&explorer);
     addUnit("UNIT_WARRIOR", "PROMOTION_CLASS_MELEE", 40, 2, 20, 0, 0, true);
     addUnit("UNIT_SLINGER", "PROMOTION_CLASS_RANGED", 35, 2, 5, 15, 1, false);
-    defs.modifiers.resize(3);
+    auto& worker = defs.append(GetUnitDefinitions(), [](auto& row) {
+        row.SetUnitType("UNIT_BUILDER");
+        row.SetDomain("DOMAIN_LAND");
+        row.SetIsCanTrain(true);
+        row.SetCost(50);
+        row.SetBuildCharges(3);
+    });
+    defs.modifiers.resize(GetUnitDefinitions().GetCount());
     auto& global = defs.catalog.global_ai;
     global.m_defaultAiDiscount = 2;
     global.m_valueHorizons[unsigned(ValueHorizon::STANDARD)] = 100;
@@ -15659,6 +15822,7 @@ void archivedOpeningProduction() {
                city.defaultBuildValue().raw == row.orderScore, "queue order and score");
         expect(!f.queue.GetCurrentBuildProgress() && f.steps.empty(), "no production credit or city activation");
         expect(!f.gameplay.calls && f.gameplay.GetSeed() == seed, "unexpected gameplay draw");
+        if (std::string_view(row.city) == "Geneva") archivedGenevaBuilder(f, center, defs, worker);
         f.game.components = nullptr;
         owner.external_targets = nullptr;
     }
