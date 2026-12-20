@@ -7,6 +7,7 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "GameCore/City/Commands/Destroy.hpp"
+#include "GameCore/City/Commands/NameCity.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -211,7 +212,7 @@ void Manager::RegisterXP2() {
     RegisterDestroy();
     Register({0x28a1a8d9}); // WMDStrike
     RegisterSwapTileOwner();
-    Register({0xd79111d4}); // NameCity
+    NameCity::Register(*this);
 }
 
 const Manager& Manager::XP2() {

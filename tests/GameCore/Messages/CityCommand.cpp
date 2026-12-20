@@ -1,3 +1,4 @@
+#include "GameCore/City/Commands/NameCity.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
@@ -545,6 +546,76 @@ void queued_purchase() {
     f.unchanged_rng();
 }
 
+void name_city() {
+    Fixture f;
+    constexpr auto hash = CityCommand::name_city;
+    const auto* handler = dynamic_cast<const commands::NameCity*>(handlers.GetHandlerFromHash(hash));
+    check(handler && handler->GetType() == 7 && handler->UpdatesEndTurnBlockingState(), "name registration");
+    auto shared = handler->MakeParameters();
+    auto* params = handler->EditParameters(shared.get());
+    check(params && params == handler->GetParameters(shared.get()) && !handler->EditParameters(nullptr) &&
+        !handler->GetParameters(nullptr) && std::get<String::BasicU8>(params->Decode(nullptr)) == "",
+        "name defaults and shared identity");
+    Arguments args{{key::modifiers, UINT32_MAX}, {key::flags, 11}};
+    args.fields.SetVariant(key::name, "Ålesund");
+    check(params->Read(args.fields) && params->Read(::Data::TypedVariantMap{}) &&
+        std::get<String::BasicU8>(params->Decode(nullptr)) == "Ålesund", "absent name keeps value");
+    ::Data::TypedVariantMap scalar;
+    scalar.SetVariant(key::name, 123);
+    check(params->Read(scalar) && std::get<String::BasicU8>(params->Decode(nullptr)) == "",
+        "scalar has no string buffer");
+
+    f.city.name = "Ålesund";
+    auto add = [&](Id owner, Hash id, const char* name) {
+        f.cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
+            f.grants.State(owner).religion).first->second.name = name;
+    };
+    add(0, 3, "Ålesund 1");
+    add(0, 1, "Ålesund 2");
+    add(1, 3, "Ålesund 3");
+    f.cities.dispatch = [&](FoundCity::Step step, auto* city, auto*, Id) {
+        check(step == FoundCity::Step::renamed && city == &f.city && city->name == "Ålesund 3", "rename signal");
+        f.order += 'S';
+    };
+    f.cities.city_report = [&](Hash event, Target target) {
+        check(event == 0xd4820ab3 && target == actor, "rename report");
+        f.order += 'R';
+    };
+    f.live.context = [&](GameCore::City::Instance& city) {
+        CityCommandContext ctx{f.transfers, city};
+        ctx.center_district = {0, 73};
+        ctx.report_command = [&](WorkerCityID id, WorkerCityID site, Hash command, Id value) {
+            check(id == f.city.key && site == WorkerCityID{0, 73} && command == hash && !value, "base report");
+            f.order += 'C';
+        };
+        return ctx;
+    };
+    check(f.api.CanStart(actor, hash, args) && f.order.empty(), "can name without mutation");
+    f.api.Request(actor, hash, args);
+    check(f.sent.size() == 1 && f.sent.front().request.parameters->modifiers == UINT32_MAX,
+        "name broadcast and unsigned modifiers");
+    std::stringstream wire;
+    f.sent.front().PutInBufferBody(wire);
+    check(wire.str().size() == 36 && wire.str()[16] == 1 && wire.str()[24] == 8 &&
+        wire.str().substr(28) == "Ålesund", "version and counted UTF8 bytes");
+    GameCore::Messages::CityCommand restored;
+    restored.SetFromBufferBody(wire, handlers);
+    check(restored.request.type == 7 && restored.request.flags == 11 &&
+        restored.request.parameters->modifiers == UINT32_MAX, "name request round trip");
+    f.transfers.paused = true;
+    check(!f.api.CanStart(actor, hash, args) && f.api.CanStart(actor, hash, args, true), "pause gates execution");
+    restored.Execute(f.live);
+    check(f.city.name == "Ålesund" && f.order.empty(), "paused delivery rejected");
+    f.transfers.paused = false;
+    restored.Execute(f.live);
+    check(f.city.name == "Ålesund 3" && f.order == "SRCBB", "own-city collisions then reports and blockers");
+    f.order.clear();
+    restored.request.parameters.reset();
+    restored.Execute(f.live);
+    check(f.city.name == "Ålesund 3" && f.order == "BB", "null payload skips base start");
+    f.unchanged_rng();
+}
+
 void routing() {
     Fixture f;
     GameCore::City::Commands::Manager custom;
@@ -592,6 +663,7 @@ int main() {
         archived_keep();
         citizen_commands();
         queued_purchase();
+        name_city();
         routing();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

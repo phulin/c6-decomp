@@ -2,12 +2,13 @@ rva	implementation	test	status	limits
 0x2704f30	GameCore::City::Commands::Manager::RegisterPurchase	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x2704f60	GameCore::City::Commands::XP2::Purchase::Create	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
 0x2704fd0	GameCore::City::Commands::XP2::Purchase::Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
-0x2705d00	GameCore::City::Commands::BaseHandler::~BaseHandler	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Non-deleting base teardown. Abstract deleting trap retained separately.
+0x2705d00	GameCore::City::Commands::BaseHandler::~BaseHandler	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Non-deleting base teardown. The abstract deleting entry is unreachable.
 0x2705d10	GameCore::City::Commands::XP2::Purchase::~Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
 0x2705d30	GameCore::City::Commands::BaseHandler::GetHash	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x2819290	GameCore::City::Commands::BaseHandler::Register	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x28192a0	Simulation::CityCommandContext::BaseStart	tests/GameCore/City/Commands/Manager.cpp focus	implemented	Live local owner, supplied district IDs and report subscriber.
 0x2819460	GameCore::City::Commands::BaseHandler::GetType	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
+0x2819470	GameCore::City::Commands::BaseHandler::~BaseHandler	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Unreachable ud2 abstract deleting slot. Concrete handlers use compiler-generated virtual deletion.
 0x2819480	GameCore::City::Commands::Manager::RegisterSetFocus	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x28194b0	GameCore::City::Commands::SetFocus::Create	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Host allocation. Registry owns the new handler.
 0x28194f0	GameCore::City::Commands::SetFocus::SetFocus	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Base type starts unregistered. Constructor sets the command hash.
@@ -56,6 +57,22 @@ rva	implementation	test	status	limits
 0x281b230	Simulation::CityCommandManager::CanStart	tests/GameCore/City/Commands/Manager.cpp registration, recorded_citizen, swaps, tests/GameCore/City/Gold.cpp CheckDispatch, tests/GameCore/City/Transfer.cpp rebellion	implemented	Supplied pause flag and decoded parameters. Unsupported slots reject.
 0x281b3e0	GameCore::City::Commands::Manager::Register	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x281b4d0	GameCore::City::Commands::Manager::Manager	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
+0x281c2f0	GameCore::City::Commands::NameCity::Register	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Explicit game registry. XP2 installs slot 7 after SwapTileOwner.
+0x281c320	GameCore::City::Commands::NameCity::Create	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Host allocator, registry owns the handler.
+0x281c360	GameCore::City::Commands::NameCity::NameCity	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Unregistered type and hash 0xd79111d4.
+0x281c380	GameCore::City::Commands::NameCity::ClassParameters::Write	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Message stream version 1 at 0x2f17e40, unsigned modifiers, counted UTF-8 bytes.
+0x281c3c0	GameCore::City::Commands::NameCity::ClassParameters::Read	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Consumes version without gating. Uses the shared message string reader.
+0x281c400	GameCore::City::Commands::NameCity::ClassParameters::Read	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Typed map key 0xd98081f5. Missing leaves the prior name. Expects a terminated char buffer for arrays.
+0x281c490	GameCore::City::Commands::NameCity::CanStart	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Unconditional. Manager validates turn and resolved city.
+0x281c4a0	GameCore::City::Commands::NameCity::Start	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Decoded BasicU8, live owner roster including self, restart on each collision (%s %d at 0x2f17e32). Placement SetName and local BaseStart hooks. The simulator requires a resolved city and does not dispatch a null-city base report.
+0x281c690	GameCore::City::Commands::NameCity::MakeParameters	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Shared ownership via host allocator. Decoded commands copy the string.
+0x281c750	GameCore::City::Commands::NameCity::ClassParameters::ClassParameters	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Default shared parameters and empty BasicU8.
+0x281c800	GameCore::City::Commands::NameCity::~NameCity	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Compiler-generated virtual deletion through BaseHandler.
+0x281c820	GameCore::City::Commands::NameCity::UpdatesEndTurnBlockingState	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Handler and message both refresh blocking.
+0x281c830	GameCore::City::Commands::NameCity::EditParameters	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Null-preserving cast, assumes matching parameter class.
+0x281c840	GameCore::City::Commands::NameCity::GetParameters	tests/GameCore/Messages/CityCommand.cpp name_city	implemented	Null-preserving cast, assumes matching parameter class.
+0x281c850	GameCore::City::Commands::NameCity::ClassParameters::~ClassParameters	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	RAII releases BasicU8 before base destruction.
+0x281c880	GameCore::City::Commands::NameCity::ClassParameters::~ClassParameters	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Compiler-generated deletion after final shared owner.
 0x281c900	GameCore::City::Commands::Purchase::Register	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Explicit registry. XP2 initialization registers only the XP2 purchase variant.
 0x281c930	GameCore::City::Commands::Purchase::Create	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
 0x281c970	GameCore::City::Commands::Purchase::Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.

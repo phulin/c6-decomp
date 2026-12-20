@@ -56,7 +56,7 @@ struct CityCommand {
     using Hash = std::uint32_t;
     static constexpr Hash purchase = 0x58dbb288, range_attack = 0x8abcccc1,
         set_focus = 0x8d20552a, manage_citizen = 0x2b759233,
-        destroy = 0x7b72d9ea, swap_tile_owner = 0xb894d3b7;
+        destroy = 0x7b72d9ea, swap_tile_owner = 0xb894d3b7, name_city = 0xd79111d4;
     struct Focus {
         Hash mode;
         std::int32_t yield;
@@ -68,7 +68,7 @@ struct CityCommand {
     };
     std::int32_t type = -1;
     // A single integer is a Destroy directive.
-    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t, PlotCoord>;
+    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t, PlotCoord, String::BasicU8>;
     Payload parameters{};
     std::int32_t flags = 0;
     Hash modifiers = 0;

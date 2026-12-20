@@ -1,3 +1,4 @@
+#include "GameCore/City/Commands/NameCity.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -170,6 +171,8 @@ void handler_lifetimes() {
     check_handler<GameCore::City::Commands::SetFocus>(CityCommand::set_focus, 2);
     check_handler<GameCore::City::Commands::ManageCitizen>(CityCommand::manage_citizen, 3);
     check_handler<commands::XP1::Destroy>(CityCommand::destroy, 4);
+    static_assert(std::is_abstract_v<commands::BaseHandler>);
+    check_handler<commands::NameCity>(CityCommand::name_city, 7);
     check_handler<GameCore::City::Commands::SwapTileOwner>(CityCommand::swap_tile_owner, 6);
 
     Fixture f;

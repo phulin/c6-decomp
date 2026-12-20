@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Messages/BaseMessage.hpp"
+#include "Data/TypedVariant.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -17,13 +18,17 @@ namespace Simulation::CityCommandRequests {
 using Hash = CityCommand::Hash;
 using Id = std::int32_t;
 using Target = GameCore::Player::ComponentID;
-using Arguments = std::map<Hash, Hash>;
+// Preserve the scalar command keys and carry non-scalar fields through the same request.
+struct Arguments : std::map<Hash, Hash> {
+    using std::map<Hash, Hash>::map;
+    ::Data::TypedVariantMap fields{};
+};
 
 namespace Key {
 inline constexpr Hash flags = 0xc65a8ea6, modifiers = 0x97b20a17, directive = 0x7d835547,
     x = 0x53777b05, y = 0x4a6c4a44, yield = 0x2b8aba02, enabled = 0xd6fcf3e4,
     citizen = 0x3e129982, plot = 0xd17440ae, swap = 0xe40e23e4, building = 0xb5361112,
-    unit = 0x8ec26d13, district = 0x5fae19ef, formation = 0x7ec3eadf;
+    unit = 0x8ec26d13, district = 0x5fae19ef, formation = 0x7ec3eadf, name = 0xd98081f5;
 }
 
 // Ordered type hashes and the live unit collection. Find accepts indices too.
