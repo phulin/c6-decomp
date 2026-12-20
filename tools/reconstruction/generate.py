@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from free_functions import add_functions
 from render import render, enum_decl, infer_access
 from templates import canonicalize
 from strings import refine
@@ -325,8 +326,9 @@ class Tree:
             if owner in self.nodes:
                 self.analyze(owner, r)
 
-    def emit(self, out):
+    def emit(self, out, free=()):
         self.build()
+        add_functions(self, free, IDENT, header, qualify)
         unknown = set().union(*self.dependencies.values()) - self.nodes.keys()
         if unknown:
             raise ValueError("missing complete declarations for " + str(sorted(unknown)))
@@ -385,7 +387,11 @@ def generate(source, out):
     functions = rows(source, "functions") if (source / "functions.jsonl").exists() else []
     tree = Tree(records, rows(source, "enums"), aliases, incomplete,
                 functions, problems, Path(__file__).with_name("host"))
-    index = tree.emit(out)
+    if not (source / "free-functions.jsonl").exists():
+        raise SystemExit("Refresh DWARF with tools/classes.py --reconstruction for free functions")
+    free = rows(source, "free-functions")
+    index = tree.emit(out, free)
+    jsonlines(out / "free-functions.jsonl", free)
     coverage = []
     markers = defaultdict(set)
     for row in index:
@@ -415,7 +421,9 @@ def generate(source, out):
                for a, paths in sorted(expected.items()) if not paths.issubset(markers.get(a, ()))]
     jsonlines(out / "missing-markers.jsonl", missing)
     jsonlines(out / "coverage.jsonl", coverage)
-    summary = dict(records=len(raw), headers=len(index), mapped=sum(bool(r["header"]) for r in coverage),
+    summary = dict(free_declared=sum(bool(f["header"]) for f in free),
+                   free_omitted=sum(bool(f["reason"]) for f in free),
+                   records=len(raw), headers=len(index), mapped=sum(bool(r["header"]) for r in coverage),
                    unmapped=sum(r["reason"] == "unmapped" for r in coverage),
                    issues=len(problems), marker_rvas=len(markers), missing_markers=len(missing))
     write(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")

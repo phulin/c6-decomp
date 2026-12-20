@@ -169,6 +169,7 @@ struct ClassIndex {
     std::set<string> namespaces{"GameCore", "GameEffects", "Hex"};
     std::map<string, vector<Die>> records;
     std::map<string, Die> enums, aliases, functions;
+    std::map<string, Member> freeFunctions;
     bool reconstruction = false;
     std::unordered_map<uint64_t, vector<Die>> definitions;
     std::unordered_map<string, std::set<uint64_t>> symbols;
@@ -186,6 +187,17 @@ struct ClassIndex {
             }
             if (spec != d && !kind(spec.getParent()).empty())
                 definitions[spec.getOffset()].push_back(d);
+            if (reconstruction && (spec.getParent().getTag() == DW_TAG_namespace ||
+                                   spec.getParent().getTag() == DW_TAG_compile_unit) &&
+                spec.find(DW_AT_external) && !spec.find(DW_AT_artificial)) {
+                auto link = linkage(spec);
+                if (link.empty()) link = linkage(d);
+                if (!link.empty()) {
+                    auto &f = freeFunctions[link];
+                    if (!f.declaration) f.declaration = spec;
+                    if (spec != d || !d.find(DW_AT_declaration)) f.definitions.push_back(d);
+                }
+            }
             return;
         }
         auto tag = d.getTag();
@@ -221,7 +233,7 @@ struct ClassIndex {
         for (auto child : d.children()) visit(child);
     }
 
-    Object method(const Member &m, Object out) const;
+    Object subprogram(const Member &m, Object out) const;
     void templateArgument(Die d, StringRef expression, Object &out);
     void emit(const string &name, const vector<Die> &units, raw_ostream &stream);
 };
@@ -235,10 +247,11 @@ vector<string> argumentNames(Die d) {
     return names;
 }
 
-Object ClassIndex::method(const Member &m, Object out) const {
+Object ClassIndex::subprogram(const Member &m, Object out) const {
     auto d = m.declaration;
     auto name = nameOf(d);
-    out["kind"] = "method";
+    const bool isMember = !kind(d.getParent()).empty();
+    out["kind"] = isMember ? "method" : "function";
     std::set<string> links;
     std::set<uint64_t> addresses;
     Array definitionsOut;
@@ -316,7 +329,7 @@ Object ClassIndex::method(const Member &m, Object out) const {
         params.push_back(Object{{"name", arg}, {"type", render(type)}});
     }
     out["params"] = std::move(params);
-    out["static"] = isStatic;
+    if (isMember) out["static"] = isStatic;
     out["const"] = isConst;
     out["volatile"] = isVolatile;
     auto virt = toUnsigned(d.find(DW_AT_virtuality)).value_or(0);
@@ -345,10 +358,10 @@ Object ClassIndex::method(const Member &m, Object out) const {
     if (d.find(DW_AT_rvalue_reference)) signature += " &&";
     auto owner = nameOf(d.getParent());
     auto base = owner.substr(0, owner.find('<'));
-    bool special = name == base || name == "~" + base || name == owner || name == "~" + owner;
+    bool special = isMember && (name == base || name == "~" + base || name == owner || name == "~" + owner);
     out["type"] = special ? "" : render(typeOf(d));
     if (!special && !conversion) signature = render(typeOf(d), signature);
-    if (isStatic) signature = "static " + signature;
+    if (isStatic && isMember) signature = "static " + signature;
     if (virt) signature = "virtual " + signature;
     if (virt == DW_VIRTUALITY_pure_virtual) signature += " = 0";
     out["decl"] = signature + ";";
@@ -483,7 +496,7 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
             break;
         }
         case DW_TAG_subprogram:
-            out = method(child, std::move(out));
+            out = subprogram(child, std::move(out));
             break;
         case DW_TAG_typedef:
             out["kind"] = "typedef";
@@ -535,13 +548,14 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
 
 int main(int argc, char **argv) {
     ClassIndex index;
-    string enumPath, incompletePath, aliasPath, functionPath;
+    string enumPath, incompletePath, aliasPath, functionPath, freePath;
     for (int i = 2; i < argc; i += 2) {
         auto option = StringRef(argv[i]);
         if (i + 1 == argc) return 1;
         if (option == "--namespace") index.namespaces.insert(argv[i + 1]);
         else if (option == "--incomplete") incompletePath = argv[i + 1];
         else if (option == "--enums") enumPath = argv[i + 1];
+        else if (option == "--free-functions") freePath = argv[i + 1];
         else if (option == "--functions") functionPath = argv[i + 1];
         else if (option == "--reconstruction") {
             index.reconstruction = true;
@@ -550,7 +564,7 @@ int main(int argc, char **argv) {
     }
     if (argc < 2) {
         errs() << "usage: class_types libGameCore_XP2.so [--namespace NAME] [--enums PATH] "
-                  "[--incomplete PATH] [--reconstruction ALIASES] [--functions PATH]\n";
+                  "[--incomplete PATH] [--reconstruction ALIASES] [--functions PATH] [--free-functions PATH]\n";
         return 1;
     }
     ExitOnError check;
@@ -627,6 +641,29 @@ int main(int argc, char **argv) {
             Object out{{"name", name}, {"short_name", parts.second}, {"kind", "function"},
                        {"namespace", parts.first}, {"type", render(typeOf(d))},
                        {"decl", render(d, parts.second) + ";"}, {"evidence", "template_argument"}};
+            stream << json::Value(std::move(out)) << '\n';
+        }
+    }
+    if (!freePath.empty()) {
+        std::error_code error;
+        raw_fd_ostream stream(freePath, error);
+        if (error) {
+            errs() << freePath << ": " << error.message() << '\n';
+            return 1;
+        }
+        for (auto &[link, member] : index.freeFunctions) {
+            auto d = member.declaration;
+            auto out = index.subprogram(member, Object{});
+            for (auto child : d.children())
+                if (child.getTag() == DW_TAG_template_type_parameter ||
+                    child.getTag() == DW_TAG_template_value_parameter ||
+                    child.getTag() == DW_TAG_GNU_template_parameter_pack)
+                    out["template"] = true;
+            out["name"] = qualifiedType(d);
+            out["short_name"] = nameOf(d);
+            out["namespace"] = qualified(d.getParent());
+            out["file"] = source(d);
+            out["line"] = d.getDeclLine();
             stream << json::Value(std::move(out)) << '\n';
         }
     }
