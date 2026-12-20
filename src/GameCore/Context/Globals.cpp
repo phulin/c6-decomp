@@ -179,7 +179,7 @@ const GameCore::Map::Player::Visibility::Instance & Globals::GetLocalObserverVis
     return GetMap()->GetPlayerVisibility(int(GetLocalObserver()));
 }
 
-// XP2 pending 0x290ba80
+// Linux XP2 RVA 0x290ba80
 void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
     /* XP2 assembly
     0x290ba80: push   r15
@@ -232,7 +232,11 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
     0x290bb22: pop    r15
     0x290bb24: ret
     */
-    xp2::unimplemented(0x290ba80);
+    if (pkInterface) xp2::unimplemented(0x290ba80);
+    // The simulator borrows these interfaces from its host.
+    ms_pkEngineUtility = nullptr;
+    ms_pkScriptSystem = nullptr;
+    ms_pkLoggingManager = nullptr;
 }
 
 // Linux XP2 RVA 0x290bb30

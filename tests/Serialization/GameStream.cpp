@@ -2959,7 +2959,24 @@ void tuner_lifetime() {
 void context_lifetime() {
     using GameCore::Context::Globals;
     InstanceHost f;
-    GameCore::XP2::Context::Instance context{f.stream};
+    struct Session : GameCore::XP2::Context::Instance {
+        using Instance::Instance;
+        unsigned tutorials = 0;
+        GameCore::Tutorial::Instance* CreateTutorial() override {
+            using namespace GameCore::AI::BehaviorTree;
+            auto& owner = *GetGame()->components;
+            const auto trees = archiveFactories.at("BehaviorTree");
+            check(Globals::GetParameters() == &GetGame()->GetParameters() &&
+                  owner.GetComponentCount() == 34 && owner.behavior_tree_factory_index == 30 &&
+                  owner.GetComponentByIndex(30) == &Factory::Get() &&
+                  trees.create == static_cast<decltype(trees.create)>(Manager::CreateBehaviorTree) &&
+                  trees.destroy == Manager::DestroyBehaviorTree &&
+                  archiveFactories.size() == 10 && !GetTutorial(),
+                  "XP2 behavior factory and archive callbacks precede tutorial creation");
+            ++tutorials;
+            return Instance::CreateTutorial();
+        }
+    } context{f.stream};
     context.Initialize({}, std::make_unique<EmptyGameplayDatabase>());
     context.resolve = world_factory;
     context.resolve_map = Test::MapFactory;
@@ -2967,6 +2984,7 @@ void context_lifetime() {
         check(context.GetGame() && context.GetGame() == Globals::GetGame() && !Globals::GetParameters() &&
               context.GetStream().game.components == context.GetGame()->components &&
               context.GetGame()->components->rules, "publish game and rules before XP2 registrations");
+        if (name == "BehaviorTreeFactory") return GameCore::Game::CreateComponentFunc{};
         return Test::GameFactory(name);
     };
     f.config.sync_seed = 813;
@@ -3069,7 +3087,7 @@ void context_lifetime() {
     const auto drawn = rng(game.gameplay);
     auto previous = game.signals;
     context.StartupGame();
-    check(context.GetTutorial() == tutorial && &context.GetTuner() == tuner &&
+    check(context.tutorials == 1 && context.GetTutorial() == tutorial && &context.GetTuner() == tuner &&
           &context.GetWorldBuilder() == builder, "catalog refresh preserves managers");
     check(context.GetGame() == owner && game.signals == previous && rng(game.gameplay) == drawn &&
           game.capability_manager == context.GetCapabilities(), "catalog replacement keeps the live game");
@@ -3106,10 +3124,13 @@ void context_lifetime() {
     const GameCore::Cache::Player::Instance* slots[]{&cached};
     GameCore::Cache::Player::Manager cache{slots};
     stream.cached_players = &cache;
+    GameCore::Cache::Player::Manager rebound{slots};
     const auto callback = stream.run;
     stream.run = [&](S step) {
-        if (step == S::unsubscribe_lua)
+        if (step == S::unsubscribe_lua) {
             check(!cache.IsInitialized() && !cache.GetPlayer(0), "cache detached before game shutdown");
+            stream.cached_players = &rebound;
+        }
         if (step == S::unsubscribe_lua)
             observed = builder->GetID() == Types::GUID{} && builder->IsMod() && builder->IsAdvancedMode() &&
                        context.GetTutorial() == tutorial && GameCore::WorldBuilder::Manager::ms_pkInstance == builder &&
@@ -3120,11 +3141,19 @@ void context_lifetime() {
     context.ShutdownGame();
     check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance &&
           context.archiveFactories.contains("DynamicModifier"), "shutdown keeps factories until uninitialize");
-    check(observed && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+    check(observed && !rebound.IsInitialized() && !rebound.GetPlayer(0) && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
           !Globals::GetParameters() && !context.GetDefinitions() && !f.deal_context.registered &&
           &context.GetStream() == &f.stream && !f.game.initialized && rng(f.gameplay) == host_rng,
           "game teardown runs before rules and globals are released");
     context.ShutdownGame();
+    context.resolve_game = [](std::string_view) -> GameCore::Game::CreateComponentFunc { throw Rejected{}; };
+    try {
+        context.StartupGame();
+        throw std::runtime_error("expected rejected restart");
+    } catch (Rejected) {}
+    check(context.archiveFactories.size() == 10 && !context.GetGame() && context.tutorials == 1,
+          "failed restart retains the previous registry");
+    context.resolve_game = factories;
     context.StartupGame();
     auto& fresh = context.GetStream().game;
     f.Attach(*OwnedState(fresh));
@@ -3136,7 +3165,23 @@ void context_lifetime() {
     check(f.config.GetRootValues().values.at(42).AsInt() == 12, "context assigns the source configuration");
     fresh.InitializeGame();
     previous = fresh.signals;
+    GameCore::Cache::Player::Instance current{fresh.processor, 0, false};
+    const GameCore::Cache::Player::Instance* currentSlots[]{&current};
+    GameCore::Cache::Player::Manager direct{currentSlots};
+    auto& restarted = context.GetStream();
+    restarted.cached_players = &direct;
+    Test::ScriptHost scripts;
+    bool directObserved = false;
+    restarted.run = [&](S step) {
+        if (step == S::unsubscribe_lua)
+            directObserved = !context.IsInitialized() && !direct.IsInitialized() && !direct.GetPlayer(0) &&
+                !context.GetTutorial() && !fresh.components->rules && Globals::GetGame() &&
+                Globals::GetScriptSystem() == &scripts && context.archiveFactories.size() == 10;
+        callback(step);
+    };
     context.Uninitialize();
+    check(directObserved && context.tutorials == 2 && !Globals::GetScriptSystem(),
+          "direct release clears cache and rules before game callbacks and host interfaces last");
     check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance,
           "direct uninitialize releases both managers");
     check(context.archiveFactories.empty() && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
