@@ -373,6 +373,20 @@ void check_view(T& row, Query* query) {
     check(row.definition_properties && row.definition_properties->GetProperty(test_key).AsInt() == 42);
 }
 
+template<class T>
+void check_owned(T& row, Query* query, void (T::*set)(const char*)) {
+    check(std::string_view(row.GetTypeName()) == "ROW");
+    auto other = std::make_unique<T>();
+    ((*other).*set)("ROW");
+    row.ResolveProperties(query);
+    check(!other->FindProperty(test_key));
+    other->ResolveProperties(query);
+    std::unique_ptr<IProperties> owner = std::move(other);
+    check(owner->GetProperty(test_key).AsInt() == 42 && owner->FindProperty(test_key) != row.FindProperty(test_key));
+    owner.reset();
+    check(row.GetProperty(test_key).AsInt() == 42);
+}
+
 void check_rows(Query* query) {
     Adjacency_YieldChange{}.ResolveProperties(nullptr);
     Adjacent_AppealYieldChange{}.ResolveProperties(nullptr);
@@ -537,7 +551,7 @@ void check_rows(Query* query) {
         GovernorCannotAssign row{};
         row.SetGovernorType("ROW");
         check(row.hash == row_hash);
-        check_view(row, query);
+        check_owned(row, query, &GovernorCannotAssign::SetGovernorType);
         row.SetGovernorType(nullptr);
         check(!*row.GetTypeName() && row.hash == 0);
     }
@@ -711,7 +725,7 @@ void check_rows(Query* query) {
         ScoringLineItem row{};
         row.SetLineItemType("ROW");
         check(row.line_item_type_hash == row_hash);
-        check_view(row, query);
+        check_owned(row, query, &ScoringLineItem::SetLineItemType);
         row.SetLineItemType(nullptr);
         check(!*row.GetTypeName() && row.line_item_type_hash == 0);
     }

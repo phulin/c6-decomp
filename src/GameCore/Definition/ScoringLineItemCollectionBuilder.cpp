@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217320
 ScoringLineItem* ScoringLineItemCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = ScoringLineItem::Create();
+    auto row = std::make_unique<ScoringLineItem>();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsBuildings(query->GetBool(1));
     row->SetCategory(query->GetText(2));

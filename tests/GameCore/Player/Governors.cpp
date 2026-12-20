@@ -637,10 +637,13 @@ void TestAssignmentReasons() {
     check(!by_hash.GetDefinition(f.r) && m.CanAssignGovernor(&by_hash,&f.sites[0]),
           "assignment finds hash even when ordinal lookup fails");
     check(!m.CanEarnPromotion(&by_hash, 7), "promotion requires an ordinal even when assignment accepts a hash");
-    const GameCore::Definition::GovernorCannotAssign block{1001, true};
+    GameCore::Definition::GovernorCannotAssign unrelated, block, allowed;
+    unrelated.hash = 1000;
+    unrelated.SetIsCannotAssign(true);
+    block.hash = allowed.hash = 1001;
+    block.SetIsCannotAssign(true);
     check(block.GetGovernorTypeHash() == 1001 && block.IsCannotAssign(), "restriction row");
-    f.r.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{1000,true}, block,
-                            GameCore::Definition::GovernorCannotAssign{1001,false}};
+    f.r.assignment_rules = {nullptr, &unrelated, &block, &allowed};
     constexpr Hash reason = 0x87150719;
     AssignmentReasons out{{1,"keep"}};
     f.sites[3].revealed = false;
@@ -650,7 +653,7 @@ void TestAssignmentReasons() {
           !m.CanAssignGovernor(nullptr, &f.sites[3], &out) &&
           !m.CanAssignGovernor(&g, nullptr, &out) && !m.CanAssignGovernor(1, minor, &out) &&
           !out.contains(reason), "early rejections leave output untouched");
-    f.r.assignment_rules[2].reset();
+    f.r.assignment_rules[2] = nullptr;
     g.neutralized = 1;
     check(!m.CanAssignGovernor(1, minor, &out) && !out.contains(reason), "neutralized precedes reveal");
     g.neutralized = 0;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Player/Stats/Score.hpp"
@@ -12,8 +13,16 @@ namespace Simulation::CityTransfer { struct World; }
 
 namespace GameCore::Definition {
 
-struct ScoringLineItem : Simulation::Score::LineItem {
-    Simulation::Victory::Id priority;
+struct ScoringLineItem : IProperties, Simulation::Score::LineItem {
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
+    std::uint32_t line_item_type_hash{};
+    Simulation::Victory::Id priority{};
+    std::string category{};
+    std::string m_LineItemType{};
+    std::string name{};
+
+    explicit ScoringLineItem(Simulation::Score::LineItem item, Simulation::Victory::Id priority);
     [[nodiscard]] Simulation::Victory::Id GetTieBreakerPriority() const;
 
 public:
@@ -21,7 +30,7 @@ public:
     void SetLineItemType(const char * lineItemType);
     void SetName(const char* value);
     // XP2 declaration 0x226de60
-    static std::unique_ptr<ScoringLineItem> Create();
+    ScoringLineItem();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsBuildings(bool value);
     void SetIsCities(bool value);
@@ -45,22 +54,14 @@ public:
     void SetIsWonders(bool value);
     // XP2 declaration 0x22802c0
     // XP2 declaration 0x2280300
-    ~ScoringLineItem();
+    ~ScoringLineItem() override;
     void SetCollectionIndex(std::uint32_t value);
     std::uint32_t GetTypeHash() const;
-    std::string m_LineItemType{};
-    std::uint32_t line_item_type_hash{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::ScoringCategory* category_reference{};
     void SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference);
-
-    std::int32_t database_row_id{};
-    std::string category{};
-    std::string name{};
-    std::uint32_t collection_index{};
 };
 
 } // namespace GameCore::Definition

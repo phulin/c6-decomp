@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb780
 GovernorCannotAssign* GovernorCannotAssignCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = GovernorCannotAssign::Create();
+    auto row = std::make_unique<GovernorCannotAssign>();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsCannotAssign(query->GetBool(1));
     row->SetGovernorType(query->GetText(2));

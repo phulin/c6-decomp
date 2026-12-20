@@ -235,13 +235,16 @@ void selection() {
     m.OnGovernorEstablished(&g,&f.site);
     check(!effects.Find(g), "no owner when all definitions are absent");
     m.OnGovernorRemovedFromCity(&g,&f.site);
-    f.rules.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{0,true},
-                                GameCore::Definition::GovernorCannotAssign{0x81234567,false}};
+    GameCore::Definition::GovernorCannotAssign unrelated, allowed, blocked;
+    unrelated.SetIsCannotAssign(true);
+    allowed.hash = blocked.hash = 0x81234567;
+    blocked.SetIsCannotAssign(true);
+    f.rules.assignment_rules = {nullptr, &unrelated, &allowed};
     effects.system.AddModifierDefinition(ignore);
     effects.system.AddModifierDefinition(titles);
     m.OnGovernorPromoted(&g,1);
     check(!effects.Find(g), "false matching rule and true unrelated rule");
-    f.rules.assignment_rules.push_back(GameCore::Definition::GovernorCannotAssign{0x81234567,true});
+    f.rules.assignment_rules.push_back(&blocked);
     m.OnGovernorPromoted(&g,1);
     check(effects.Find(g) && effects.Find(g)->GetInstanceId() == first + 2 &&
           g.ignore_pressure == 1 && !g.per_title, "removal makes owner even without prior attachments");

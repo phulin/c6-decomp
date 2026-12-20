@@ -462,7 +462,10 @@ void teams() {
     f.yields.plots.at(f.neighbor(0)->index).owner = 1;
     f.events.turn_started.Emit(2);
     check(!territory->IsMet(), "equal scores use lowest team");
-    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario1}, 1}, {{Score::scenario2}, 4}};
+    using GameCore::Definition::ScoringLineItem;
+    const ScoringLineItem items[] = {
+        ScoringLineItem{{Score::scenario1}, 1},
+        ScoringLineItem{{Score::scenario2}, 4}};
     f.teams.tie_breakers = items;
     f.inputs[1].scenario1 = 5;
     f.inputs[2].scenario2 = 1;
@@ -546,7 +549,10 @@ void highest() {
     f.scores[1]->cached_score = 1;
     f.events.player_turn_start.Emit(3);
     check(zero->IsMet(), "any player start, tied score lowest ID");
-    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario1}, 1}, {{Score::scenario2}, 4}};
+    using GameCore::Definition::ScoringLineItem;
+    const ScoringLineItem items[] = {
+        ScoringLineItem{{Score::scenario1}, 1},
+        ScoringLineItem{{Score::scenario2}, 4}};
     f.teams.tie_breakers = items;
     f.inputs[0].scenario1 = 8;
     f.inputs[2].scenario2 = 1;

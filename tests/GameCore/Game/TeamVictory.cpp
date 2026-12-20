@@ -71,9 +71,12 @@ void team_scores() {
         f.game.players[id].upkeep = &live;
     }
     auto& signals = f.game.GetSignals();
-    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario2}, 1}, {{Score::scenario1}, 5}};
+    using GameCore::Definition::ScoringLineItem;
+    const ScoringLineItem items[] = {
+        ScoringLineItem{{Score::scenario2}, 1},
+        ScoringLineItem{{Score::scenario1}, 5}};
     w.tie_breakers = items;
-    GameCore::Definition::ScoringLineItem item{{Score::cities}, -42};
+    ScoringLineItem item{{Score::cities}, -42};
     check(item.GetTieBreakerPriority() == -42 && items[1].GetTieBreakerPriority() == 5,
           "line priority is a signed definition field");
     bool rejected = false;
