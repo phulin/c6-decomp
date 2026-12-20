@@ -1646,95 +1646,21 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     }
 }
 
-// XP2 pending 0x20b2a90
+// Linux XP2 RVA 0x20b2a90
 void Espionage::NoteCapturedSpy(const GameCore::Player::CityID & cityId, GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x20b2a90: push   rbp
-    0x20b2a91: push   r15
-    0x20b2a93: push   r14
-    0x20b2a95: push   r13
-    0x20b2a97: push   r12
-    0x20b2a99: push   rbx
-    0x20b2a9a: sub    rsp,0x18
-    0x20b2a9e: mov    r15,rsi
-    0x20b2aa1: mov    rbp,rdi
-    0x20b2aa4: lea    rbx,[rbp+0x130]
-    0x20b2aab: mov    rdi,rbx
-    0x20b2aae: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20b2ab3: test   eax,eax
-    0x20b2ab5: je     20b2b57
-    0x20b2abb: lea    r12,[rbp+0x148]
-    0x20b2ac2: mov    QWORD PTR [rsp+0x10],rbp
-    0x20b2ac7: lea    r13,[rbp+0x170]
-    0x20b2ace: xor    ebp,ebp
-    0x20b2ad0: xor    r14d,r14d
-    0x20b2ad3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20b2ae0: mov    rdi,rbx
-    0x20b2ae3: mov    rsi,rbp
-    0x20b2ae6: call   1f06730 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x20b2aeb: mov    rdi,rax
-    0x20b2aee: mov    rsi,r15
-    0x20b2af1: call   1f814a0 <GameCore::Player::ComponentID::operator==(GameCore::Player::ComponentID const&) const@plt>
-    0x20b2af6: test   al,al
-    0x20b2af8: je     20b2b39
-    0x20b2afa: mov    rdi,r12
-    0x20b2afd: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2b02: mov    rdi,rax
-    0x20b2b05: mov    rsi,rbp
-    0x20b2b08: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20b2b0d: add    DWORD PTR [rax],0x1
-    0x20b2b10: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x20b2b15: mov    rdi,rax
-    0x20b2b18: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x20b2b1d: mov    r14d,eax
-    0x20b2b20: mov    rdi,r13
-    0x20b2b23: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2b28: mov    rdi,rax
-    0x20b2b2b: mov    rsi,rbp
-    0x20b2b2e: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20b2b33: mov    DWORD PTR [rax],r14d
-    0x20b2b36: mov    r14b,0x1
-    0x20b2b39: add    rbp,0x1
-    0x20b2b3d: mov    rdi,rbx
-    0x20b2b40: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20b2b45: mov    eax,eax
-    0x20b2b47: cmp    rbp,rax
-    0x20b2b4a: jb     20b2ae0
-    0x20b2b4c: test   r14b,0x1
-    0x20b2b50: mov    rbp,QWORD PTR [rsp+0x10]
-    0x20b2b55: jne    20b2bbf
-    0x20b2b57: lea    rdi,[rbp+0x120]
-    0x20b2b5e: call   1f89720 <FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2b63: mov    rdi,rax
-    0x20b2b66: mov    rsi,r15
-    0x20b2b69: call   1e5d130 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Player::CityID const&)@plt>
-    0x20b2b6e: lea    rdi,[rbp+0x148]
-    0x20b2b75: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2b7a: mov    DWORD PTR [rsp+0xc],0x1
-    0x20b2b82: lea    rsi,[rsp+0xc]
-    0x20b2b87: mov    rdi,rax
-    0x20b2b8a: call   1e4e1f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::push_back(int&&)@plt>
-    0x20b2b8f: add    rbp,0x170
-    0x20b2b96: mov    rdi,rbp
-    0x20b2b99: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2b9e: mov    rbx,rax
-    0x20b2ba1: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x20b2ba6: mov    rdi,rax
-    0x20b2ba9: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x20b2bae: mov    DWORD PTR [rsp+0x8],eax
-    0x20b2bb2: lea    rsi,[rsp+0x8]
-    0x20b2bb7: mov    rdi,rbx
-    0x20b2bba: call   1e4e1f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::push_back(int&&)@plt>
-    0x20b2bbf: add    rsp,0x18
-    0x20b2bc3: pop    rbx
-    0x20b2bc4: pop    r12
-    0x20b2bc6: pop    r13
-    0x20b2bc8: pop    r14
-    0x20b2bca: pop    r15
-    0x20b2bcc: pop    rbp
-    0x20b2bcd: ret
-    */
-    xp2::unimplemented(0x20b2a90);
+    bool found = false;
+    const auto& cities = m_citySpyMemoryCityId.m_value;
+    for (unsigned i = 0; i < cities.size(); ++i) {
+        if (!(cities.at(i) == cityId)) continue;
+        auto& captures = m_citySpyMemoryCaptures.edit()[i];
+        captures = int(unsigned(captures) + 1);
+        m_citySpyMemoryTurn.edit()[i] = m_player->game->GetCurrentGameTurn();
+        found = true;
+    }
+    if (found) return;
+    m_citySpyMemoryCityId.edit().push_back(cityId);
+    m_citySpyMemoryCaptures.edit().push_back(1);
+    m_citySpyMemoryTurn.edit().push_back(m_player->game->GetCurrentGameTurn());
 }
 
 // Linux XP2 RVA 0x20b2bd0

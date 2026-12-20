@@ -158,6 +158,13 @@ void aiRecords(Simulation::Test::ConstructionFixture& world, GameCore::Definitio
     GreatWorkCollectionAnalysis works;
     const auto work = words(4, 0x10011, 5, -1, hash, true, 0x10011, 6, -1, 0x10011, 7,
                             17, 2, 1, hash, 9, 2, 15, 16, false);
+    read(works, work);
+    GreatWorkCollectionAnalysis copy(works);
+    GreatWorkCollectionAnalysis moved(std::move(works));
+    check(write(moved) == work && write(copy) == work, "collection copy and move preserve both work lists");
+    read(moved, words(4, 0x10011, 5, -1, hash, false, 0x10011, 6, -1, 0x10011, 7,
+                      -1, -1, 1, hash, 0, 0, true));
+    check(write(copy) == work, "collection copy owns independent work lists");
     verify(works, work);
     rejects(works, words(3) + work.substr(4));
     auto yield = std::make_unique<Yield>();

@@ -1,5 +1,7 @@
 #include "GameCore/AI/RockBandAnalyzer.hpp"
 
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -46,7 +48,9 @@ void collectVenues(RockBandAnalysis::Rows& rows, const Map::Instance& map, int o
             if (!tile.IsDistrictPillaged() && yields.IsWonderComplete(tile))
                 value += FixedPoint{tourism->GetTourismBombValueWonders()};
         }
-        const int district = tile.GetDistrictType();
+        const auto* districts = city->GetDistricts().production;
+        const auto* placed = districts ? districts->GetDistrictAt(static_cast<int>(index)) : nullptr;
+        const int district = placed ? placed->GetType() : -1;
         const int improvement = tile.GetImprovementType();
         const auto location = map.GetPlotXY(index);
         const bool park = parks && parks->IsNationalPark(location);

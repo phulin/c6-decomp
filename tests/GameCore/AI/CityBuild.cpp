@@ -44,6 +44,9 @@
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/SavingType.hpp"
 #include "Serialization/CityBuildStream.hpp"
@@ -2822,10 +2825,84 @@ void rockBandDestinations() {
     band.citizen_name = -1;
     job.Execute(2);
     check(rows[0].BestUnit() == UINT32_MAX && rows[1].BestUnit() == UINT32_MAX, "unnamed band cannot play");
+    f.defs.districts.push_back({GameCore::Utilities::MakeHash("DISTRICT_THEATER")});
+    py::DistrictState venue{1, false};
+    DistrictWork district{venue, a};
+    GameCore::City::Districts zoning{f.zone_player, f.rules, {&district}};
+    other.queue.effects.districts = &zoning;
+    f.rules.plots.at(b).district = &venue;
+    job.Execute(2);
+    check(rows[0].District() == GameCore::DistrictTypes{1} && rows[1].District() == GameCore::DistrictTypes{-1},
+          "venue uses the owning city's district at the plot, including unfinished districts");
+    other.queue.effects.districts = nullptr;
+    f.rules.plots.at(b).district = nullptr;
     f.config.slots[1].level = Religion::minor_level;
     job.Execute(2);
     check(rows.empty() && !f.gameplay.calls, "minor destination rejected without drawing gameplay RNG");
     f.game.operation_worlds = nullptr;
+}
+
+void cultureEmergencies() {
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    Fixture f;
+    UnitDefinitions definitions(f.game);
+    definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
+    definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
+    auto& discussion = definitions.append(GetDiscussionDefinitions());
+    definitions.append(GetEmergencyAllianceDefinitions(), [](auto& row) { row.SetEmergencyType("NO_EXPANSION"); });
+    definitions.append(GetEmergencyAllianceDefinitions(), [](auto& row) { row.SetEmergencyType("TEST_EMERGENCY"); });
+    auto& expansion = definitions.append(GetEmergencyAlliance_XP2Definitions(), [](auto& row) {
+        row.SetEmergencyType("TEST_EMERGENCY");
+    });
+    expansion.m_DiscussionCollectionReference.push_back(&discussion);
+    GameCore::Definition::CongressAiChange ignored, change;
+    ignored.SetPseudoYieldReference(nullptr);
+    change.SetPseudoYieldReference(GetPseudoYieldDefinitions().At(1));
+    change.SetValue(-3);
+    discussion.m_AiChangeCollectionReference.push_back(&ignored);
+    discussion.m_AiChangeCollectionReference.push_back(&change);
+
+    Simulation::Emergency::Events events;
+    GameCore::Congress::Manager congress;
+    GameCore::Diplomacy::Manager diplomacy;
+    Components::Context parent;
+    Components::Game components(parent, {});
+    auto owned = std::make_unique<GameCore::Emergency::Manager>(congress, diplomacy);
+    auto& manager = *owned;
+    manager.definitions[1].hostile = false;
+    manager.Initialize(&events);
+    components.AddComponent(std::move(owned), "EmergencyManager");
+    components.emergency_index = 0;
+    f.game.components = &components;
+    auto& instance = manager.add(2, 1);
+    instance.start = 17;
+    f.config.slots[0].level = init::barbarian;
+    f.config.slots[0].SetAsAI();
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    GameCore::AI::CultureAi culture;
+    player.culture_ai = &culture;
+    culture.Initialize(&player);
+    auto& congressField = GameCore::AI::ImprovementTimingTest::cultureArchive(culture).variables.at(8);
+    using Preferences = ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>;
+    const auto& congressPreferences = *static_cast<const Preferences*>(congressField.value);
+    congressField.dirty = false;
+    culture.EditFavoredDiscussions()[0] = -1;
+    events.started.Emit(2, 1, 17);
+    culture.EditFavoredDiscussions()[0] = 1;
+    events.started.Emit(2, 0, 17);
+    check(!congressField.dirty, "disfavored discussions and missing XP2 emergency rows leave preferences untouched");
+    manager.ApplyEmergency(&instance);
+    check(congressField.dirty && congressPreferences.at(1) == FixedPoint{-3}, "one signed change per favored emergency");
+    manager.RemoveEmergency(&instance, true, 19);
+    check(congressPreferences.at(1) == FixedPoint{0}, "ending the emergency reverses the change");
+    culture.Uninitialize();
+    check(events.started.Empty() && events.ended.Empty() && !f.gameplay.calls,
+          "culture releases both emergency listeners without random draws");
+    player.culture_ai = nullptr;
+    f.game.components = nullptr;
 }
 
 void cultureTurns() {
@@ -19212,6 +19289,21 @@ void aiHelperAccessors() {
           espionage.GetBaseScoreFor(GameCore::AI::EspionageAct{10}) == GameCore::FixedPoint{25},
           "EspionageCityAnalysis::GetBaseScoreFor indexes action scores");
 
+    const GameCore::Player::CityID replacement{GameCore::PlayerTypes{2}, 88u};
+    espionage.Initialize(replacement, 7);
+    check(espionage.GetCity() == replacement && espionage.end() - espionage.begin() == 11 &&
+          std::all_of(espionage.begin(), espionage.end(), [](auto score) { return score == GameCore::FixedPoint{-9999}; }),
+          "city analysis replaces the target and resets all action scores to INVALID_PV");
+    std::stringstream encoded, expected;
+    Serialization::OStream out{encoded, values, {}};
+    out << espionage;
+    Write(expected, 3);
+    Write(expected, replacement);
+    Write(expected, 11u);
+    for (int i = 0; i < 11; ++i) Write(expected, GameCore::FixedPoint{-9999}.raw);
+    Write(expected, 7);
+    check(encoded.str() == expected.str(), "city analysis preserves the new capture count after the scores");
+
     // Control::SetStartTurnTime (0x1fc94a0)
     const auto before1 = std::chrono::steady_clock::now();
     GameCore::AI::Control::SetStartTurnTime();
@@ -19268,6 +19360,7 @@ int main(int argc, char** argv) {
     rockBandDestinations();
     globalModifierLists();
     resolutionScores();
+    cultureEmergencies();
     cultureTurns();
     greatWorkPlanning();
     culturePoliciesAndGreatWorks();

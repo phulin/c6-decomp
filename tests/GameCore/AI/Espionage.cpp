@@ -10,7 +10,6 @@
 #include <utility>
 
 // XP2 test 0x20b1dd0 Espionage::GetBestOpFor
-// XP2 test 0x20b2a90 Espionage::NoteCapturedSpy
 // XP2 test 0x20b2c70 Espionage::DoOffTurn
 
 namespace {
@@ -81,6 +80,18 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
     check(ids.size() == 2 && captures.size() == 2 && turns.size() == 2 && ids[0].GetID() == 10 &&
           captures[0] == 20 && turns[0] == cutoff && turns[1] == cutoff + 1,
           "consecutive expired entries removed in lockstep and the horizon boundary retained");
+    const Player::CityID target{PlayerTypes{1}, 10u};
+    ai.NoteCapturedSpy(target, PlayerTypes{2});
+    check(ids.size() == 3 && ids[2] == target && captures[2] == 1 && turns[2] == game.GetCurrentGameTurn(),
+          "matching city number under another owner appends a capture");
+    ids.push_back(target);
+    captures.push_back(4);
+    turns.push_back(cutoff);
+    archive.variables[2].dirty = false;
+    ai.NoteCapturedSpy(target, PlayerTypes{3});
+    check(!archive.variables[2].dirty && captures.size() == 4 && captures[0] == 20 &&
+          captures[2] == 2 && captures[3] == 5 && turns[3] == game.GetCurrentGameTurn(),
+          "capture refreshes every matching city regardless of reporting player");
     check(draws == game.gameplay.GetCallCount(), "no spy promotion or assignment draw for the minor");
     check(ai.GetOwner() == PlayerTypes{0} && &std::as_const(minor).GetEspionageAI() == &ai &&
           &std::as_const(manager).GetEspionageAi(PlayerTypes{0}) == &ai &&

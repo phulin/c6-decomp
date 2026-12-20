@@ -64,36 +64,11 @@ AutoVariableString EspionageCityAnalysis::toString() const {
 // Linux XP2 RVA 0x20b00a0
 EspionageCityAnalysis::EspionageCityAnalysis() = default;
 
-// XP2 pending 0x20b00e0
+// Linux XP2 RVA 0x20b00e0
 void EspionageCityAnalysis::Initialize(GameCore::Player::CityID cityId, int numCaptures) {
-    /* XP2 assembly
-    0x20b00e0: push   rbp
-    0x20b00e1: push   r15
-    0x20b00e3: push   r14
-    0x20b00e5: push   r12
-    0x20b00e7: push   rbx
-    0x20b00e8: mov    r14d,edx
-    0x20b00eb: mov    r15,rdi
-    0x20b00ee: call   1f62e60 <GameCore::Player::CityID::operator=(GameCore::Player::CityID const&)@plt>
-    0x20b00f3: lea    rbp,[r15+0x8]
-    0x20b00f7: mov    ebx,0x2c
-    0x20b00fc: mov    r12,QWORD PTR [rip+0x1a5c285]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x20b0103: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20b0110: mov    rdi,rbp
-    0x20b0113: mov    rsi,r12
-    0x20b0116: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20b011b: add    rbp,0x4
-    0x20b011f: add    rbx,0xfffffffffffffffc
-    0x20b0123: jne    20b0110
-    0x20b0125: mov    DWORD PTR [r15+0x34],r14d
-    0x20b0129: pop    rbx
-    0x20b012a: pop    r12
-    0x20b012c: pop    r14
-    0x20b012e: pop    r15
-    0x20b0130: pop    rbp
-    0x20b0131: ret
-    */
-    xp2::unimplemented(0x20b00e0);
+    m_cityId = cityId;
+    for (auto& value : m_actionValues) value = FixedPoint{-9999};
+    m_numCaptures = numCaptures;
 }
 
 // Linux XP2 RVA 0x20b3da0
@@ -106,22 +81,14 @@ GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI::Espion
     return m_actionValues[static_cast<int>(action)];
 }
 
-// XP2 pending 0x20b42d0
+// Linux XP2 RVA 0x20b42d0
 GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::begin() const {
-    /* XP2 assembly
-    0x20b42d0: lea    rax,[rdi+0x8]
-    0x20b42d4: ret
-    */
-    xp2::unimplemented(0x20b42d0);
+    return std::begin(m_actionValues);
 }
 
-// XP2 pending 0x20b42e0
+// Linux XP2 RVA 0x20b42e0
 GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::end() const {
-    /* XP2 assembly
-    0x20b42e0: lea    rax,[rdi+0x34]
-    0x20b42e4: ret
-    */
-    xp2::unimplemented(0x20b42e0);
+    return std::end(m_actionValues);
 }
 
 // Linux XP2 RVA 0x20b6680

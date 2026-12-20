@@ -10,6 +10,11 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -1068,6 +1073,17 @@ void CultureAi::InitializeLists() {
             });
         } else {
             m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &CultureAi::DoOffTurn));
+        }
+        auto* components = player->game->components;
+        if (auto* manager = components ? Emergency::Manager::Edit(*components) : nullptr;
+            manager && manager->events) {
+            auto listen = [this](auto& signal, auto callback) {
+                return signal.SubscribeHandle([this, callback](int target, int type, int turn) {
+                    (this->*callback)(PlayerTypes{target}, EmergencyTypes{type}, turn);
+                });
+            };
+            m_emergencyStarted = listen(manager->events->started, &CultureAi::OnEmergencyStarts);
+            m_emergencyEnded = listen(manager->events->ended, &CultureAi::OnEmergencyEnds);
         }
     }
     m_boostManager.edit().Initialize(player, 3);
@@ -4813,204 +4829,33 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(GameCore::AI::ShouldC
     return shouldContinue();
 }
 
-// XP2 pending 0x2030df0
-void CultureAi::OnEmergencyStarts(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn) {
-    /* XP2 assembly
-    0x2030df0: push   rbp
-    0x2030df1: push   r15
-    0x2030df3: push   r14
-    0x2030df5: push   r13
-    0x2030df7: push   r12
-    0x2030df9: push   rbx
-    0x2030dfa: sub    rsp,0x18
-    0x2030dfe: mov    ebx,edx
-    0x2030e00: mov    QWORD PTR [rsp],rdi
-    0x2030e04: call   1f1b9a0 <GameCore::Definitions::GetEmergencyAllianceDefinitions()@plt>
-    0x2030e09: mov    rdi,rax
-    0x2030e0c: mov    esi,ebx
-    0x2030e0e: call   1e71cf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::At(unsigned int) const@plt>
-    0x2030e13: mov    rbx,rax
-    0x2030e16: call   1e32a90 <GameCore::Definitions::GetEmergencyAlliance_XP2Definitions()@plt>
-    0x2030e1b: mov    rbp,rax
-    0x2030e1e: mov    rdi,rbx
-    0x2030e21: call   1e325c0 <GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const@plt>
-    0x2030e26: mov    rdi,rbp
-    0x2030e29: mov    esi,eax
-    0x2030e2b: call   1efb480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::Find(unsigned int) const@plt>
-    0x2030e30: test   rax,rax
-    0x2030e33: je     2030f3a
-    0x2030e39: mov    rdi,rax
-    0x2030e3c: call   1eaf360 <GameCore::Definition::EmergencyAlliance_XP2::GetDiscussionCollectionReference() const@plt>
-    0x2030e41: mov    rbp,rax
-    0x2030e44: mov    rdi,rbp
-    0x2030e47: call   1e05250 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>::begin() const@plt>
-    0x2030e4c: mov    rbx,rax
-    0x2030e4f: mov    rdi,rbp
-    0x2030e52: call   1f8dd10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>::end() const@plt>
-    0x2030e57: mov    QWORD PTR [rsp+0x8],rax
-    0x2030e5c: cmp    rbx,rax
-    0x2030e5f: je     2030f3a
-    0x2030e65: mov    rax,QWORD PTR [rsp]
-    0x2030e69: lea    r12,[rax+0x298]
-    0x2030e70: lea    r13,[rsp+0x10]
-    0x2030e75: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2030e80: mov    rdi,QWORD PTR [rbx]
-    0x2030e83: call   1ecab70 <GameCore::Definition::Discussion::GetCollectionIndex() const@plt>
-    0x2030e88: mov    rdi,QWORD PTR [rsp]
-    0x2030e8c: mov    esi,eax
-    0x2030e8e: call   1e8e170 <GameCore::AI::CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes) const@plt>
-    0x2030e93: test   al,al
-    0x2030e95: je     2030f2b
-    0x2030e9b: mov    rdi,QWORD PTR [rbx]
-    0x2030e9e: call   1e77ff0 <GameCore::Definition::Discussion::GetAiChangeCollectionReference() const@plt>
-    0x2030ea3: mov    r14,rax
-    0x2030ea6: mov    rdi,r14
-    0x2030ea9: call   1f99c30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::begin() const@plt>
-    0x2030eae: mov    rbp,rax
-    0x2030eb1: mov    rdi,r14
-    0x2030eb4: call   1f92f70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::end() const@plt>
-    0x2030eb9: mov    r14,rax
-    0x2030ebc: cmp    rbp,r14
-    0x2030ebf: je     2030f2b
-    0x2030ec1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2030ed0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2030ed4: call   1f35170 <GameCore::Definition::CongressAiChange::GetPseudoYieldReference() const@plt>
-    0x2030ed9: test   rax,rax
-    0x2030edc: je     2030f22
-    0x2030ede: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2030ee2: call   1e03720 <GameCore::Definition::CongressAiChange::GetValue() const@plt>
-    0x2030ee7: mov    rdi,r13
-    0x2030eea: mov    esi,eax
-    0x2030eec: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2030ef1: mov    rdi,r12
-    0x2030ef4: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x2030ef9: mov    r15,rax
-    0x2030efc: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2030f00: call   1f35170 <GameCore::Definition::CongressAiChange::GetPseudoYieldReference() const@plt>
-    0x2030f05: mov    rdi,rax
-    0x2030f08: call   1f413b0 <GameCore::Definition::PseudoYield::GetCollectionIndex() const@plt>
-    0x2030f0d: mov    esi,eax
-    0x2030f0f: mov    rdi,r15
-    0x2030f12: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2030f17: mov    rdi,rax
-    0x2030f1a: mov    rsi,r13
-    0x2030f1d: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2030f22: add    rbp,0x8
-    0x2030f26: cmp    r14,rbp
-    0x2030f29: jne    2030ed0
-    0x2030f2b: add    rbx,0x8
-    0x2030f2f: cmp    rbx,QWORD PTR [rsp+0x8]
-    0x2030f34: jne    2030e80
-    0x2030f3a: add    rsp,0x18
-    0x2030f3e: pop    rbx
-    0x2030f3f: pop    r12
-    0x2030f41: pop    r13
-    0x2030f43: pop    r14
-    0x2030f45: pop    r15
-    0x2030f47: pop    rbp
-    0x2030f48: ret
-    */
-    xp2::unimplemented(0x2030df0);
+namespace {
+void forEachEmergencyPreference(const CultureAi& culture, EmergencyTypes emergency, auto apply) {
+    const auto* base = Definitions::GetEmergencyAllianceDefinitions().At(static_cast<unsigned>(emergency));
+    const auto* expansion = Definitions::GetEmergencyAlliance_XP2Definitions().Find(base->GetEmergencyTypeHash());
+    if (!expansion) return;
+    for (const auto* discussion : expansion->GetDiscussionCollectionReference()) {
+        if (!culture.IsDiscussionFavored(static_cast<DiscussionTypes>(discussion->GetCollectionIndex()))) continue;
+        for (const auto* change : discussion->GetAiChangeCollectionReference()) {
+            if (const auto* yield = change->GetPseudoYieldReference())
+                apply(yield->GetCollectionIndex(), FixedPoint{change->GetValue()});
+        }
+    }
+}
 }
 
-// XP2 pending 0x2030f50
+// Linux XP2 RVA 0x2030df0
+void CultureAi::OnEmergencyStarts(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn) {
+    forEachEmergencyPreference(*this, emergency, [this](unsigned index, FixedPoint value) {
+        m_congressPseudoYieldPreferences.edit()[index] += value;
+    });
+}
+
+// Linux XP2 RVA 0x2030f50
 void CultureAi::OnEmergencyEnds(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn) {
-    /* XP2 assembly
-    0x2030f50: push   rbp
-    0x2030f51: push   r15
-    0x2030f53: push   r14
-    0x2030f55: push   r13
-    0x2030f57: push   r12
-    0x2030f59: push   rbx
-    0x2030f5a: sub    rsp,0x18
-    0x2030f5e: mov    ebx,edx
-    0x2030f60: mov    QWORD PTR [rsp],rdi
-    0x2030f64: call   1f1b9a0 <GameCore::Definitions::GetEmergencyAllianceDefinitions()@plt>
-    0x2030f69: mov    rdi,rax
-    0x2030f6c: mov    esi,ebx
-    0x2030f6e: call   1e71cf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::At(unsigned int) const@plt>
-    0x2030f73: mov    rbx,rax
-    0x2030f76: call   1e32a90 <GameCore::Definitions::GetEmergencyAlliance_XP2Definitions()@plt>
-    0x2030f7b: mov    rbp,rax
-    0x2030f7e: mov    rdi,rbx
-    0x2030f81: call   1e325c0 <GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const@plt>
-    0x2030f86: mov    rdi,rbp
-    0x2030f89: mov    esi,eax
-    0x2030f8b: call   1efb480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::Find(unsigned int) const@plt>
-    0x2030f90: test   rax,rax
-    0x2030f93: je     203109a
-    0x2030f99: mov    rdi,rax
-    0x2030f9c: call   1eaf360 <GameCore::Definition::EmergencyAlliance_XP2::GetDiscussionCollectionReference() const@plt>
-    0x2030fa1: mov    rbp,rax
-    0x2030fa4: mov    rdi,rbp
-    0x2030fa7: call   1e05250 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>::begin() const@plt>
-    0x2030fac: mov    rbx,rax
-    0x2030faf: mov    rdi,rbp
-    0x2030fb2: call   1f8dd10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>::end() const@plt>
-    0x2030fb7: mov    QWORD PTR [rsp+0x8],rax
-    0x2030fbc: cmp    rbx,rax
-    0x2030fbf: je     203109a
-    0x2030fc5: mov    rax,QWORD PTR [rsp]
-    0x2030fc9: lea    r12,[rax+0x298]
-    0x2030fd0: lea    r13,[rsp+0x10]
-    0x2030fd5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2030fe0: mov    rdi,QWORD PTR [rbx]
-    0x2030fe3: call   1ecab70 <GameCore::Definition::Discussion::GetCollectionIndex() const@plt>
-    0x2030fe8: mov    rdi,QWORD PTR [rsp]
-    0x2030fec: mov    esi,eax
-    0x2030fee: call   1e8e170 <GameCore::AI::CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes) const@plt>
-    0x2030ff3: test   al,al
-    0x2030ff5: je     203108b
-    0x2030ffb: mov    rdi,QWORD PTR [rbx]
-    0x2030ffe: call   1e77ff0 <GameCore::Definition::Discussion::GetAiChangeCollectionReference() const@plt>
-    0x2031003: mov    r14,rax
-    0x2031006: mov    rdi,r14
-    0x2031009: call   1f99c30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::begin() const@plt>
-    0x203100e: mov    rbp,rax
-    0x2031011: mov    rdi,r14
-    0x2031014: call   1f92f70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::end() const@plt>
-    0x2031019: mov    r14,rax
-    0x203101c: cmp    rbp,r14
-    0x203101f: je     203108b
-    0x2031021: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2031030: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2031034: call   1f35170 <GameCore::Definition::CongressAiChange::GetPseudoYieldReference() const@plt>
-    0x2031039: test   rax,rax
-    0x203103c: je     2031082
-    0x203103e: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2031042: call   1e03720 <GameCore::Definition::CongressAiChange::GetValue() const@plt>
-    0x2031047: mov    rdi,r13
-    0x203104a: mov    esi,eax
-    0x203104c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2031051: mov    rdi,r12
-    0x2031054: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x2031059: mov    r15,rax
-    0x203105c: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2031060: call   1f35170 <GameCore::Definition::CongressAiChange::GetPseudoYieldReference() const@plt>
-    0x2031065: mov    rdi,rax
-    0x2031068: call   1f413b0 <GameCore::Definition::PseudoYield::GetCollectionIndex() const@plt>
-    0x203106d: mov    esi,eax
-    0x203106f: mov    rdi,r15
-    0x2031072: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2031077: mov    rdi,rax
-    0x203107a: mov    rsi,r13
-    0x203107d: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x2031082: add    rbp,0x8
-    0x2031086: cmp    r14,rbp
-    0x2031089: jne    2031030
-    0x203108b: add    rbx,0x8
-    0x203108f: cmp    rbx,QWORD PTR [rsp+0x8]
-    0x2031094: jne    2030fe0
-    0x203109a: add    rsp,0x18
-    0x203109e: pop    rbx
-    0x203109f: pop    r12
-    0x20310a1: pop    r13
-    0x20310a3: pop    r14
-    0x20310a5: pop    r15
-    0x20310a7: pop    rbp
-    0x20310a8: ret
-    */
-    xp2::unimplemented(0x2030f50);
+    forEachEmergencyPreference(*this, emergency, [this](unsigned index, FixedPoint value) {
+        m_congressPseudoYieldPreferences.edit()[index] -= value;
+    });
 }
 
 // Linux XP2 RVA 0x20310b0
