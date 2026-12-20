@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustRiverDistrictProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustRiverDistrictProduction::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2353ed0
 void AdjustRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353ee0
+bool AdjustRiverDistrictProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2353f60
+bool AdjustRiverDistrictProduction::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeRiverDistrictProductionModifier(m_ProductionModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353f80
+bool AdjustRiverDistrictProduction::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeRiverDistrictProductionModifier(static_cast<int>(0u - m_ProductionModifier));
+    return true;
+}
 
 } // namespace GameEffects::Effects

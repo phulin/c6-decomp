@@ -1,3 +1,5 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/CityAdjustBuildingFeatureYieldChange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -30,6 +32,29 @@ void CityAdjustBuildingFeatureYieldChange::GetTypeInfo(GameEffects::TypeInfo & i
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x235e9f0
+bool CityAdjustBuildingFeatureYieldChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eFeatureType = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_eYieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235eae0
+bool CityAdjustBuildingFeatureYieldChange::Apply(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeYieldChangeFromFeature(m_eFeatureType, m_eYieldType, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235eb10
+bool CityAdjustBuildingFeatureYieldChange::Remove(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeYieldChangeFromFeature(m_eFeatureType, m_eYieldType, static_cast<int>(0u - m_iAmount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

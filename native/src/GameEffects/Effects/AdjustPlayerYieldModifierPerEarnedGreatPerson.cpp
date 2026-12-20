@@ -1,3 +1,6 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerYieldModifierPerEarnedGreatPerson.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +22,26 @@ const char * AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() { retu
 
 // Linux XP2 RVA 0x2352b00
 void AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352b10
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2352bd0
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeYieldModifierPerEarnedGreatPerson(m_Yield, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352c20
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeYieldModifierPerEarnedGreatPerson(m_Yield, GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustWonderEraProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,17 @@ const char * AdjustWonderEraProduction::GetTypeName() { return "EFFECT_ADJUST_WO
 
 // Linux XP2 RVA 0x235c710
 void AdjustWonderEraProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235c720
+bool AdjustWonderEraProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_bIsWonder = args.GetBooleanValue("IsWonder", false);
+    m_StartEra = static_cast<int>(
+        args.GetDefinitionIndex("StartEra", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    m_EndEra = static_cast<int>(
+        args.GetDefinitionIndex("EndEra", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DisableGrievanceDecay.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -31,6 +32,18 @@ void DisableGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo & info) {
 bool DisableGrievanceDecay::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Disable = args.GetBooleanValue("Disable", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc7c0
+bool DisableGrievanceDecay::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetGrievanceDecayDisabled(m_Disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc7e0
+bool DisableGrievanceDecay::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetGrievanceDecayDisabled(!m_Disable);
     return true;
 }
 

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustRockBandLevelNationalPark.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +16,24 @@ const char * AdjustRockBandLevelNationalPark::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23d68b0
 void AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d68c0
+bool AdjustRockBandLevelNationalPark::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6940
+bool AdjustRockBandLevelNationalPark::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelNationalPark(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6960
+bool AdjustRockBandLevelNationalPark::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelNationalPark(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

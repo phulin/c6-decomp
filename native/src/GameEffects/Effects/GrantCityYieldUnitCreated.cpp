@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantCityYieldUnitCreated.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,26 @@ const char * GrantCityYieldUnitCreated::GetTypeName() { return "EFFECT_GRANT_CIT
 
 // Linux XP2 RVA 0x2369f80
 void GrantCityYieldUnitCreated::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369f90
+bool GrantCityYieldUnitCreated::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_UnitProductionPercent = args.GetNumericValue("UnitProductionPercent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236a050
+bool GrantCityYieldUnitCreated::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldPerUnitComplete(m_Yield, m_UnitProductionPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x236a070
+bool GrantCityYieldUnitCreated::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldPerUnitComplete(m_Yield, static_cast<int>(0u - m_UnitProductionPercent));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustMultiplyTreasury.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -21,5 +22,21 @@ const char * AdjustMultiplyTreasury::GetTypeName() { return "EFFECT_ADJUST_MULTI
 
 // Linux XP2 RVA 0x234dc30
 void AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234dc40
+bool AdjustMultiplyTreasury::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234dd10
+bool AdjustMultiplyTreasury::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x234dcd0
+bool AdjustMultiplyTreasury::Apply(GameEffects::PlayerReference object) {
+    object->EditTreasury().MultiplyGoldBalance(m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

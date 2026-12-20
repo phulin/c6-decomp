@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerAdjustFeatureRequiredForSpecialtyDistricts.hpp"
 #include "FixedPointT.hpp"
@@ -42,6 +43,18 @@ bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(const GameEffe
     ArgumentProcessor args(parameters);
     m_eFeatureType = GameCore::FeatureTypes(
         args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x236ff50
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply(GameEffects::PlayerReference object) {
+    object->EditDistricts().AddFeatureRequiredForSpecialtyDistricts(m_eFeatureType);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ff70
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove(GameEffects::PlayerReference object) {
+    object->EditDistricts().RemoveFeatureRequiredForSpecialtyDistricts(m_eFeatureType);
     return true;
 }
 

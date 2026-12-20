@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityAmenitiesFromReligion.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustCityAmenitiesFromReligion::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23461f0
 void AdjustCityAmenitiesFromReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2346200
+bool AdjustCityAmenitiesFromReligion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2346280
+bool AdjustCityAmenitiesFromReligion::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromReligion(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23462a0
+bool AdjustCityAmenitiesFromReligion::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromReligion(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

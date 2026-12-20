@@ -19,4 +19,7 @@ const char * GrantCityLoyalty::GetTypeName() { return "EFFECT_GRANT_CITY_LOYALTY
 // Linux XP2 RVA 0x23ae0f0
 void GrantCityLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23ae1d0
+bool GrantCityLoyalty::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

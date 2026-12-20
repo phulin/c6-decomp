@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerSuzerainFavorByBonusType.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -26,5 +27,14 @@ const char * AdjustPlayerSuzerainFavorByBonusType::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23d51a0
 void AdjustPlayerSuzerainFavorByBonusType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d51b0
+bool AdjustPlayerSuzerainFavorByBonusType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eMinorCivType = GameCore::MinorCivBonusTypes(args.GetDefinitionIndex(
+        "MinorCivBonusType", GameCore::Definitions::GetMinorCivBonusDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

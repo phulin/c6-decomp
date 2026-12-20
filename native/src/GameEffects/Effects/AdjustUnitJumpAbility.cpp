@@ -1,3 +1,6 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitJumpAbility.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -14,5 +17,24 @@ const char * AdjustUnitJumpAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_J
 
 // Linux XP2 RVA 0x23d8220
 void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8230
+bool AdjustUnitJumpAbility::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iJumpRange = args.GetNumericValue("Range", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d82b0
+bool AdjustUnitJumpAbility::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetJumpRange(m_iJumpRange);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d82d0
+bool AdjustUnitJumpAbility::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetJumpRange(!m_iJumpRange);
+    return true;
+}
 
 } // namespace GameEffects::Effects

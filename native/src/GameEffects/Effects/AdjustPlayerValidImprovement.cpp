@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidImprovement.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,17 @@ const char * AdjustPlayerValidImprovement::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x2352160
 void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352170
+bool AdjustPlayerValidImprovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    std::array<unsigned int, 32> indices;
+    const auto end = args.GetDefinitionIndices("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), indices);
+    m_Improvements.clear();
+    m_Improvements.reserve(indices.size());
+    for (auto it = indices.begin(); it != end; ++it)
+        m_Improvements.push_back(GameCore::ImprovementTypes(*it));
+    return true;
+}
 
 } // namespace GameEffects::Effects

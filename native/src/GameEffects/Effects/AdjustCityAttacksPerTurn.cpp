@@ -17,4 +17,11 @@ const char * AdjustCityAttacksPerTurn::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23a2a90
 void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a2aa0
+bool AdjustCityAttacksPerTurn::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/Power.hpp"
 #include "GameEffects/Effects/AdjustModifiedFreePowerInCity.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +28,24 @@ const char * AdjustModifiedFreePowerInCity::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23d1dd0
 void AdjustModifiedFreePowerInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d1de0
+bool AdjustModifiedFreePowerInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1e60
+bool AdjustModifiedFreePowerInCity::Apply(GameEffects::CityReference object) {
+    object->EditPower().ChangeModifiedFreePower(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1e80
+bool AdjustModifiedFreePowerInCity::Remove(GameEffects::CityReference object) {
+    object->EditPower().ChangeModifiedFreePower(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

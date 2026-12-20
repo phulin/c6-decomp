@@ -1,3 +1,4 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameEffects/Effects/AdjustDisablePatronage.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -17,5 +18,17 @@ const char * AdjustDisablePatronage::GetTypeName() { return "EFFECT_ADJUST_DISAB
 
 // Linux XP2 RVA 0x23a4820
 void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a48d0
+bool AdjustDisablePatronage::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetNoPatronageWith(m_Yield, m_bDisable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a48f0
+bool AdjustDisablePatronage::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetNoPatronageWith(m_Yield, !m_bDisable);
+    return true;
+}
 
 } // namespace GameEffects::Effects

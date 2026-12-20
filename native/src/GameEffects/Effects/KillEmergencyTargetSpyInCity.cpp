@@ -31,4 +31,7 @@ bool KillEmergencyTargetSpyInCity::Initialize(const GameEffects::EffectParameter
     return true;
 }
 
+// Linux XP2 RVA 0x23aec60
+bool KillEmergencyTargetSpyInCity::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

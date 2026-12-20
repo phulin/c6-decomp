@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -20,5 +21,17 @@ const char * AdjustPlayerWMDCount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 
 // Linux XP2 RVA 0x23523e0
 void AdjustPlayerWMDCount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23523f0
+bool AdjustPlayerWMDCount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eType = GameCore::WMDTypes(args.GetDefinitionIndex(
+        "Type", GameCore::Definitions::GetWMDDefinitions(), UINT32_MAX));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2352500
+bool AdjustPlayerWMDCount::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

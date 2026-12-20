@@ -36,4 +36,12 @@ const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::Player
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_THIRD_PARTY_WARMONGER";
 }
 
+// Linux XP2 RVA 0x23dc480
+bool DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_LowerLimit = args.GetNumericValue("LowerLimit", -40).AsInt();
+    m_PercentOfGrievanceDelta = args.GetNumericValue("PercentOfGrievancesDelta", 30).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

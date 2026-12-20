@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustGrievanceDecay.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -25,6 +26,25 @@ void AdjustGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x23d1510
+bool AdjustGrievanceDecay::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1590
+bool AdjustGrievanceDecay::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeGrievanceDecayModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d15b0
+bool AdjustGrievanceDecay::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeGrievanceDecayModifier(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

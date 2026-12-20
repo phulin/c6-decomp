@@ -13,4 +13,16 @@ const char * AdjustCultureBombConvertsCity::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x2349dc0
 void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2349e40
+bool AdjustCultureBombConvertsCity::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().SetCultureBombConvertsCity(m_bConvertsCity);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349e60
+bool AdjustCultureBombConvertsCity::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().SetCultureBombConvertsCity(!m_bConvertsCity);
+    return true;
+}
+
 } // namespace GameEffects::Effects

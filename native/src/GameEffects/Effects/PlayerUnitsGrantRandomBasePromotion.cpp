@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerUnitsGrantRandomBasePromotion.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -30,6 +32,15 @@ bool PlayerUnitsGrantRandomBasePromotion::Initialize(const GameEffects::EffectPa
     ArgumentProcessor args(parameters);
     m_eUnitType = GameCore::UnitTypes(
         args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2370f00
+bool PlayerUnitsGrantRandomBasePromotion::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x2370ee0
+bool PlayerUnitsGrantRandomBasePromotion::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().AddRandomBasePromotion(m_eUnitType);
     return true;
 }
 

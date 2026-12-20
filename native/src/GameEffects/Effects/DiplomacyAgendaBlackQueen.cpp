@@ -27,4 +27,13 @@ const char * DiplomacyAgendaBlackQueen::GetEffectNameTextKey(GameCore::PlayerTyp
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BLACK_QUEEN";
 }
 
+// Linux XP2 RVA 0x2360bd0
+bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopEspionagePercentage = args.GetNumericValue("TopEspionagePercentage", 25).AsInt() * 0.01f;
+    m_TopEspionageBonus = args.GetNumericValue("TopEspionageBonus", 8).AsInt();
+    m_SpyStrengthMultiplier = args.GetNumericValue("SpyStrengthMultiplier", 10).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

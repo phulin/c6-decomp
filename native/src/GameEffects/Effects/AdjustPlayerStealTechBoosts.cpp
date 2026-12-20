@@ -1,3 +1,5 @@
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerStealTechBoosts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +21,24 @@ const char * AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23501b0
 void AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23501c0
+bool AdjustPlayerStealTechBoosts::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2350240
+bool AdjustPlayerStealTechBoosts::Apply(GameEffects::PlayerReference object) {
+    object->EditEspionage().ChangeExtraStealTechBoosts(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350260
+bool AdjustPlayerStealTechBoosts::Remove(GameEffects::PlayerReference object) {
+    object->EditEspionage().ChangeExtraStealTechBoosts(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

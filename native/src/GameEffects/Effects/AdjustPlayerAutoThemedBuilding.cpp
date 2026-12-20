@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerAutoThemedBuilding.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -35,6 +37,12 @@ bool AdjustPlayerAutoThemedBuilding::Initialize(const GameEffects::EffectParamet
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
     ArgumentProcessor args(parameters);
     m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234e260
+bool AdjustPlayerAutoThemedBuilding::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().SetAutoThemedBuilding(GameCore::BuildingTypes(-1));
     return true;
 }
 

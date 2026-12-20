@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustDisableSettling.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -28,6 +30,18 @@ void AdjustDisableSettling::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustDisableSettling::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bDisable = args.GetBooleanValue("Disabled", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a49b0
+bool AdjustDisableSettling::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().SetSettlingDisabled(m_bDisable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a49d0
+bool AdjustDisableSettling::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().SetSettlingDisabled(!m_bDisable);
     return true;
 }
 

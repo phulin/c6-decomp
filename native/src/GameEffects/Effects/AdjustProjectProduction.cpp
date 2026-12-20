@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustProjectProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,14 @@ const char * AdjustProjectProduction::GetTypeName() { return "EFFECT_ADJUST_PROJ
 
 // Linux XP2 RVA 0x23a84e0
 void AdjustProjectProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a84f0
+bool AdjustProjectProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProjectType = GameCore::ProjectTypes(
+        args.GetDefinitionIndex("ProjectType", GameCore::Definitions::GetProjectDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

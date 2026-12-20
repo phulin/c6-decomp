@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityFreePower.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,14 @@ const char * AdjustCityFreePower::GetTypeName() { return "EFFECT_ADJUST_CITY_FRE
 
 // Linux XP2 RVA 0x23ceac0
 void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cead0
+bool AdjustCityFreePower::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    const auto source = args.GetStringValue("SourceType", "");
+    m_SourceType = GameCore::Definition::Utility::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(source.c_str()));
+    return true;
+}
 
 } // namespace GameEffects::Effects

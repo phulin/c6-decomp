@@ -33,4 +33,7 @@ void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x235ed80
+bool CityGrantHero::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

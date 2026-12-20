@@ -33,4 +33,12 @@ bool DiplomacyAgendaMagnificences::Remove(const GameEffects::PlayerReference &, 
     return true;
 }
 
+// Linux XP2 RVA 0x23636b0
+bool DiplomacyAgendaMagnificences::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_maxNetValue = args.GetNumericValue("MaxNetValue", 3).AsInt();
+    m_adjustPerResource = args.GetNumericValue("AdjustPerResource", 3).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustTraitAmenity.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustTraitAmenity::GetTypeName() { return "EFFECT_ADJUST_TRAIT_AME
 
 // Linux XP2 RVA 0x23a8f40
 void AdjustTraitAmenity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a8f50
+bool AdjustTraitAmenity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8fd0
+bool AdjustTraitAmenity::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromTraits(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8ff0
+bool AdjustTraitAmenity::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromTraits(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

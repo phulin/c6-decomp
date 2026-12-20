@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantFreeEnvoysHere.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -23,5 +24,15 @@ const char * GrantFreeEnvoysHere::GetTypeName() { return "EFFECT_GRANT_FREE_ENVO
 
 // Linux XP2 RVA 0x236a9a0
 void GrantFreeEnvoysHere::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236a9b0
+bool GrantFreeEnvoysHere::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236ab20
+bool GrantFreeEnvoysHere::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

@@ -28,4 +28,16 @@ bool AdjustCityAllowedIncomingRegionalStacking::Initialize(const GameEffects::Ef
     return true;
 }
 
+// Linux XP2 RVA 0x23a28a0
+bool AdjustCityAllowedIncomingRegionalStacking::Apply(GameEffects::CityReference object) {
+    object->ChangeAllowIncomingRegionalStackingCount(m_eYield, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a28c0
+bool AdjustCityAllowedIncomingRegionalStacking::Remove(GameEffects::CityReference object) {
+    object->ChangeAllowIncomingRegionalStackingCount(m_eYield, -1);
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustGreatWorkObjectTourismModifier.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +27,25 @@ const char * AdjustGreatWorkObjectTourismModifier::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23d13c0
 void AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d13d0
+bool AdjustGreatWorkObjectTourismModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_greatWorkObjectType = GameCore::GreatWorkObjectTypes(args.GetDefinitionIndex("GreatWorkObjectType", GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), -1));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1490
+bool AdjustGreatWorkObjectTourismModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeGreatWorkObjectTourismModifier(m_greatWorkObjectType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d14b0
+bool AdjustGreatWorkObjectTourismModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeGreatWorkObjectTourismModifier(m_greatWorkObjectType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

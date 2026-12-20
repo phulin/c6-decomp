@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGameSameReligion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,6 +31,18 @@ void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::T
 // Linux XP2 RVA 0x2356f10
 bool AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356f30
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeEnableWallAttackWholeGameSameReligion(1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356f50
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeEnableWallAttackWholeGameSameReligion(-1);
     return true;
 }
 

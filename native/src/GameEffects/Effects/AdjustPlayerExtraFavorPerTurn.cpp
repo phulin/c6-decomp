@@ -27,4 +27,11 @@ const char * AdjustPlayerExtraFavorPerTurn::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23d3720
 void AdjustPlayerExtraFavorPerTurn::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d3730
+bool AdjustPlayerExtraFavorPerTurn::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

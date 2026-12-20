@@ -17,4 +17,23 @@ const char * AdjustPlayerHealingFromDispersal::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x23d3c70
 void AdjustPlayerHealingFromDispersal::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d3c80
+bool AdjustPlayerHealingFromDispersal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3d20
+bool AdjustPlayerHealingFromDispersal::Remove(GameEffects::PlayerReference object) {
+    object->ChangeHealingFromDispersal(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3d00
+bool AdjustPlayerHealingFromDispersal::Apply(GameEffects::PlayerReference object) {
+    object->ChangeHealingFromDispersal(m_Amount);
+    return false;
+}
+
 } // namespace GameEffects::Effects

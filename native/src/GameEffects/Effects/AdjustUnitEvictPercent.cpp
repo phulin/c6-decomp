@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitEvictPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustUnitEvictPercent::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x2357300
 void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357310
+bool AdjustUnitEvictPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2357390
+bool AdjustUnitEvictPercent::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeEvictPercent(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23573b0
+bool AdjustUnitEvictPercent::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeEvictPercent(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

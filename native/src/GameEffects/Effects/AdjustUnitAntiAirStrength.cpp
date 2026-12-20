@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitAntiAirStrength.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitAntiAirStrength::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x23d77c0
 void AdjustUnitAntiAirStrength::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d77d0
+bool AdjustUnitAntiAirStrength::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7850
+bool AdjustUnitAntiAirStrength::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeAntiAirStrengthModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7870
+bool AdjustUnitAntiAirStrength::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeAntiAirStrengthModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

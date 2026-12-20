@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustSpyEstablishTime.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,25 @@ const char * AdjustSpyEstablishTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x2354260
 void AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2354270
+bool AdjustSpyEstablishTime::Initialize(const GameEffects::EffectParameters & parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iReductionPercent = args.GetNumericValue("ReductionPercent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2354310
+bool AdjustSpyEstablishTime::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeEstablishInCityTimeReduction(m_iReductionPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354330
+bool AdjustSpyEstablishTime::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeEstablishInCityTimeReduction(static_cast<int>(0u - m_iReductionPercent));
+    return true;
+}
 
 } // namespace GameEffects::Effects

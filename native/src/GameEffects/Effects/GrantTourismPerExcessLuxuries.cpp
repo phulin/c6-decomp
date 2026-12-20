@@ -21,4 +21,14 @@ const char * GrantTourismPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT
 // Linux XP2 RVA 0x236d710
 void GrantTourismPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236d720
+bool GrantTourismPerExcessLuxuries::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236d8c0
+bool GrantTourismPerExcessLuxuries::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

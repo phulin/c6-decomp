@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustYieldPerTourismBomb.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +17,25 @@ const char * AdjustYieldPerTourismBomb::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x23d89b0
 void AdjustYieldPerTourismBomb::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d89c0
+bool AdjustYieldPerTourismBomb::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eYieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8a80
+bool AdjustYieldPerTourismBomb::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedYieldPerTourismBomb(m_eYieldType, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8aa0
+bool AdjustYieldPerTourismBomb::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedYieldPerTourismBomb(m_eYieldType, static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

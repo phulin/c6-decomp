@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBuildingProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,26 @@ const char * AdjustBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_BUI
 
 // Linux XP2 RVA 0x2344f90
 void AdjustBuildingProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2344fa0
+bool AdjustBuildingProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
+
+    std::array<unsigned int, 32> buildings;
+    const auto end = args.GetDefinitionIndices("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), buildings);
+    m_Buildings.clear();
+    m_Buildings.reserve(buildings.size());
+    for (auto it = buildings.begin(); it != end; ++it)
+        m_Buildings.push_back(GameCore::BuildingTypes(*it));
+
+    std::array<unsigned int, 32> districts;
+    const auto last = args.GetDefinitionIndices("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), districts);
+    m_Districts.clear();
+    m_Districts.reserve(districts.size());
+    for (auto it = districts.begin(); it != last; ++it)
+        m_Districts.push_back(GameCore::DistrictTypes(*it));
+    return true;
+}
 
 } // namespace GameEffects::Effects

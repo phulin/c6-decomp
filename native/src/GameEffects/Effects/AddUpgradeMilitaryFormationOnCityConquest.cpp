@@ -1,3 +1,4 @@
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +12,22 @@ const char * AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23a14b0
 void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a14c0
+bool AddUpgradeMilitaryFormationOnCityConquest::Initialize(const GameEffects::EffectParameters & parameters) {
+    return true;
+}
+
+// Linux XP2 RVA 0x23a14d0
+bool AddUpgradeMilitaryFormationOnCityConquest::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeUpgradeMilitaryFormationOnCityConquestCount(1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a14f0
+bool AddUpgradeMilitaryFormationOnCityConquest::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeUpgradeMilitaryFormationOnCityConquestCount(-1);
+    return true;
+}
 
 } // namespace GameEffects::Effects

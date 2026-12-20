@@ -35,4 +35,16 @@ bool AdjustDistrictAddNavalUnit::Initialize(const GameEffects::EffectParameters 
     return true;
 }
 
+// Linux XP2 RVA 0x23cfc70
+bool AdjustDistrictAddNavalUnit::Apply(GameEffects::PlayerReference object) {
+    object->SetDistrictAddNavalUnits(m_eDistrict);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cfc90
+bool AdjustDistrictAddNavalUnit::Remove(GameEffects::PlayerReference object) {
+    object->RemoveDistrictAddNavalUnits(m_eDistrict);
+    return true;
+}
+
 } // namespace GameEffects::Effects

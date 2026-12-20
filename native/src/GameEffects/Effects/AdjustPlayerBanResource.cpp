@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanResource.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -29,6 +31,18 @@ bool AdjustPlayerBanResource::Initialize(const GameEffects::EffectParameters & p
     ArgumentProcessor args(parameters);
     m_Resource = GameCore::ResourceTypes(
         args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2b90
+bool AdjustPlayerBanResource::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeBannedResource(m_Resource, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2bb0
+bool AdjustPlayerBanResource::Remove(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeBannedResource(m_Resource, -1);
     return true;
 }
 

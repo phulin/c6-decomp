@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityEntertainment.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +28,24 @@ const char * AdjustCityEntertainment::GetTypeName() { return "EFFECT_ADJUST_CITY
 
 // Linux XP2 RVA 0x23ce610
 void AdjustCityEntertainment::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce620
+bool AdjustCityEntertainment::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce6a0
+bool AdjustCityEntertainment::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromEntertainmentModified(m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23ce6c0
+bool AdjustCityEntertainment::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromEntertainmentModified(static_cast<int>(0u - m_Amount));
+    return false;
+}
 
 } // namespace GameEffects::Effects

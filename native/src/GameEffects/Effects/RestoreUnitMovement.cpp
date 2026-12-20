@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/RestoreUnitMovement.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,5 +30,14 @@ const char * RestoreUnitMovement::GetTypeName() {
 
 // Linux XP2 RVA 0x23710a0
 void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23710b0
+bool RestoreUnitMovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    b_MovementOnly = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("MovementOnly", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371160
+bool RestoreUnitMovement::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

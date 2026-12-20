@@ -33,4 +33,14 @@ bool DiplomacyAgendaTrieuDefender::Remove(const GameEffects::PlayerReference & o
     return true;
 }
 
+// Linux XP2 RVA 0x2364e60
+bool DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_maxBonus = args.GetNumericValue("MaxBonus", 8).AsInt();
+    m_maxPenalty = args.GetNumericValue("MaxPenalty", 12).AsInt();
+    m_incrementPeace = args.GetNumericValue("IncrementPeace", 10).AsInt();
+    m_incrementWar = args.GetNumericValue("IncrementWar", 5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

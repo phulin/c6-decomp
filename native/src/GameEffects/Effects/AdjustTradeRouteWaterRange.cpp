@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteWaterRange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -26,5 +27,21 @@ const char * AdjustTradeRouteWaterRange::GetTypeName() { return "EFFECT_ADJUST_T
 
 // Linux XP2 RVA 0x23549b0
 void AdjustTradeRouteWaterRange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23549c0
+bool AdjustTradeRouteWaterRange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2354a40
+bool AdjustTradeRouteWaterRange::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeExtraWaterRangeRefuel(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354a60
+bool AdjustTradeRouteWaterRange::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

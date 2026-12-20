@@ -25,4 +25,14 @@ const char * AdjustUnitExperienceLevel::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x23574a0
 void AdjustUnitExperienceLevel::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23574b0
+bool AdjustUnitExperienceLevel::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2357580
+bool AdjustUnitExperienceLevel::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

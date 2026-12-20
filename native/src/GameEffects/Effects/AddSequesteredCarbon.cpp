@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AddSequesteredCarbon.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -49,5 +50,15 @@ const char * AddSequesteredCarbon::GetTypeName() { return "EFFECT_ADD_PLAYER_SEQ
 
 // Linux XP2 RVA 0x23ccbe0
 void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ccbf0
+bool AddSequesteredCarbon::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cccb0
+bool AddSequesteredCarbon::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

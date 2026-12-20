@@ -1,3 +1,7 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustExtraUnitCopy.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -49,5 +53,44 @@ const char * AdjustExtraUnitCopy::GetTypeName() { return "EFFECT_ADJUST_EXTRA_UN
 
 // Linux XP2 RVA 0x234b8a0
 void AdjustExtraUnitCopy::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234b8b0
+bool AdjustExtraUnitCopy::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Unit = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234ba00
+bool AdjustExtraUnitCopy::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeExtraUnitCopy(m_Unit, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bab0
+bool AdjustExtraUnitCopy::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeExtraUnitCopy(m_Unit, static_cast<int>(0u - m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234ba20
+bool AdjustExtraUnitCopy::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeExtraUnitCopy(m_Unit, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bad0
+bool AdjustExtraUnitCopy::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeExtraUnitCopy(m_Unit, static_cast<int>(0u - m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234bb00
+bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x234bb10
+bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
 } // namespace GameEffects::Effects

@@ -19,4 +19,13 @@ const char * AdjustAllUnitsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_A
 // Linux XP2 RVA 0x23cd4a0
 void AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cd4b0
+bool AdjustAllUnitsPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitDomain = args.GetStringValue("UnitDomain", "");
+    m_bCivilian = args.GetBooleanValue("IncludeCivilian", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

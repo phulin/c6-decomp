@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteTourismModifier.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +26,24 @@ const char * AdjustPlayerTradeRouteTourismModifier::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2351400
 void AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351410
+bool AdjustPlayerTradeRouteTourismModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2351490
+bool AdjustPlayerTradeRouteTourismModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeExtraTradeRouteTourismModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23514b0
+bool AdjustPlayerTradeRouteTourismModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeExtraTradeRouteTourismModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

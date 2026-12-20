@@ -1,3 +1,4 @@
+#include "GameCore/City/Power.hpp"
 #include "GameEffects/Effects/AdjustCityRequiredPower.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustCityRequiredPower::GetTypeName() { return "EFFECT_ADJUST_CITY
 
 // Linux XP2 RVA 0x23cf2b0
 void AdjustCityRequiredPower::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cf2c0
+bool AdjustCityRequiredPower::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf340
+bool AdjustCityRequiredPower::Apply(GameEffects::CityReference object) {
+    object->EditPower().ChangeRequiredPowerFromModifiers(GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf380
+bool AdjustCityRequiredPower::Remove(GameEffects::CityReference object) {
+    object->EditPower().ChangeRequiredPowerFromModifiers(GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

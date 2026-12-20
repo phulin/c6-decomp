@@ -20,4 +20,7 @@ const char * GrantYieldPerResourceTypeInCity::GetTypeName() { return "EFFECT_GRA
 // Linux XP2 RVA 0x236f4d0
 void GrantYieldPerResourceTypeInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236f670
+bool GrantYieldPerResourceTypeInCity::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

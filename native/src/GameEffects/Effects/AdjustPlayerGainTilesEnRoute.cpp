@@ -14,4 +14,16 @@ const char * AdjustPlayerGainTilesEnRoute::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a75f0
 void AdjustPlayerGainTilesEnRoute::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a7680
+bool AdjustPlayerGainTilesEnRoute::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().SetGainTilesEnRouteRadius(i_GainTileRadius);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a76a0
+bool AdjustPlayerGainTilesEnRoute::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().SetGainTilesEnRouteRadius(static_cast<int>(0u - i_GainTileRadius));
+    return true;
+}
+
 } // namespace GameEffects::Effects

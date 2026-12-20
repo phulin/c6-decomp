@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustAnyoneCondemnsFavor.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -20,5 +21,14 @@ const char * AdjustAnyoneCondemnsFavor::GetTypeName() { return "EFFECT_ADJUST_RE
 
 // Linux XP2 RVA 0x23cd9b0
 void AdjustAnyoneCondemnsFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cd9c0
+bool AdjustAnyoneCondemnsFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 1).AsInt();
+    m_eReligion = static_cast<GameCore::ReligionTypes>(
+        args.GetDefinitionIndex("ReligionType", GameCore::Definitions::GetReligionDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

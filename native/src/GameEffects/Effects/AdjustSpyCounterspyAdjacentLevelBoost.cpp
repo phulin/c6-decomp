@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustSpyCounterspyAdjacentLevelBoost.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,25 @@ const char * AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x23d6c30
 void AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d6c40
+bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(const GameEffects::EffectParameters & parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6ce0
+bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeCounterSpyAdjacentLevelBoost(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6d00
+bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeCounterSpyAdjacentLevelBoost(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

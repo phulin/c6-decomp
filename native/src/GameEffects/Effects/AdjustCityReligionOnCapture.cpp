@@ -31,4 +31,7 @@ bool AdjustCityReligionOnCapture::Initialize(const GameEffects::EffectParameters
     return true;
 }
 
+// Linux XP2 RVA 0x2347b10
+bool AdjustCityReligionOnCapture::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

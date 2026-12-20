@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantInfluenceToken.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -29,5 +30,15 @@ void GrantInfluenceToken::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("int")
         .IsRequired();
 }
+
+// Linux XP2 RVA 0x236ba50
+bool GrantInfluenceToken::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236baf0
+bool GrantInfluenceToken::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

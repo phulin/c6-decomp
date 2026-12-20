@@ -1,3 +1,6 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerYieldModifierPerTributary.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +18,26 @@ const char * AdjustPlayerYieldModifierPerTributary::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2352c80
 void AdjustPlayerYieldModifierPerTributary::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352c90
+bool AdjustPlayerYieldModifierPerTributary::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2352d50
+bool AdjustPlayerYieldModifierPerTributary::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeYieldModifierPerTributary(m_Yield, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352da0
+bool AdjustPlayerYieldModifierPerTributary::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeYieldModifierPerTributary(m_Yield, GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

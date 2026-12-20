@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustAllGreatWorksYieldsModifier.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +26,24 @@ const char * AdjustAllGreatWorksYieldsModifier::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x23cd3c0
 void AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cd3d0
+bool AdjustAllGreatWorksYieldsModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd450
+bool AdjustAllGreatWorksYieldsModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeAllGreatWorksYieldReplacement(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd470
+bool AdjustAllGreatWorksYieldsModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeAllGreatWorksYieldReplacement(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

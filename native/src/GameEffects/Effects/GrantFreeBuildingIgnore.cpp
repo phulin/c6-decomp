@@ -47,4 +47,7 @@ bool GrantFreeBuildingIgnore::Initialize(const GameEffects::EffectParameters & p
     return true;
 }
 
+// Linux XP2 RVA 0x236a400
+bool GrantFreeBuildingIgnore::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

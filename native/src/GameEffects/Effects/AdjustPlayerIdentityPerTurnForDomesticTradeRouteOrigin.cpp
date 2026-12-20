@@ -1,3 +1,5 @@
+#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -13,5 +15,24 @@ const char * AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName
 
 // Linux XP2 RVA 0x23a77b0
 void AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a77c0
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a7850
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPerTurnForTradeRouteOrigin(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a7890
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPerTurnForTradeRouteOrigin(-m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

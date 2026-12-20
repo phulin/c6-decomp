@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts.hpp"
 #include "GameEffects/Effects/AdjustCityExtraDistricts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustCityExtraDistricts::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x23468b0
 void AdjustCityExtraDistricts::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23468c0
+bool AdjustCityExtraDistricts::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2346940
+bool AdjustCityExtraDistricts::Apply(GameEffects::CityReference object) {
+    object->EditDistricts().ChangeExtraDistricts(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346960
+bool AdjustCityExtraDistricts::Remove(GameEffects::CityReference object) {
+    object->EditDistricts().ChangeExtraDistricts(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

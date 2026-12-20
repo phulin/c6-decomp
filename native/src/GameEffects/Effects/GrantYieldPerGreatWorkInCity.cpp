@@ -30,4 +30,7 @@ const char * GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_
 // Linux XP2 RVA 0x236f2f0
 void GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236f4a0
+bool GrantYieldPerGreatWorkInCity::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

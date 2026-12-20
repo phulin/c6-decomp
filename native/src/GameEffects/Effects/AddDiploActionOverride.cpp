@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AddDiploActionOverride.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -47,5 +48,14 @@ bool AddDiploActionOverride::Initialize(const GameEffects::EffectParameters & pa
         args.GetDefinitionIndex("TechnologyType", GameCore::Definitions::GetTechnologyDefinitions(), UINT32_MAX));
     return true;
 }
+
+// Linux XP2 RVA 0x23a0af0
+bool AddDiploActionOverride::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().AddDiploActionPrereqOverride(m_eAction, m_eCivic, m_eTech);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a0b20
+bool AddDiploActionOverride::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

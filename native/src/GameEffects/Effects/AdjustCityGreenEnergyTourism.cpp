@@ -27,4 +27,23 @@ const char * AdjustCityGreenEnergyTourism::GetTypeName() {
 // Linux XP2 RVA 0x23cee50
 void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cee60
+bool AdjustCityGreenEnergyTourism::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ceee0
+bool AdjustCityGreenEnergyTourism::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeTourismFromGreenEnergyModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cef00
+bool AdjustCityGreenEnergyTourism::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeTourismFromGreenEnergyModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

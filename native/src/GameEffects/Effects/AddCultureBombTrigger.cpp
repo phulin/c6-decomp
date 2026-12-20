@@ -40,4 +40,7 @@ bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & par
     return true;
 }
 
+// Linux XP2 RVA 0x2343ba0
+bool AddCultureBombTrigger::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

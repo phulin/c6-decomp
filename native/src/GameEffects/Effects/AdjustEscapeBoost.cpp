@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustEscapeBoost.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,25 @@ const char * AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAP
 
 // Linux XP2 RVA 0x234b5d0
 void AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234b5e0
+bool AdjustEscapeBoost::Initialize(const GameEffects::EffectParameters & parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234b680
+bool AdjustEscapeBoost::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeEscapeBoost(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b6a0
+bool AdjustEscapeBoost::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().ChangeEscapeBoost(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

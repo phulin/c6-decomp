@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustPolicyAmenity.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustPolicyAmenity::GetTypeName() { return "EFFECT_ADJUST_POLICY_A
 
 // Linux XP2 RVA 0x2353330
 void AdjustPolicyAmenity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353340
+bool AdjustPolicyAmenity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23533c0
+bool AdjustPolicyAmenity::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromCivics(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23533e0
+bool AdjustPolicyAmenity::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromCivics(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

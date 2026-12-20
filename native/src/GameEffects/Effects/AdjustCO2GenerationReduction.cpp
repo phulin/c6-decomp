@@ -27,4 +27,16 @@ const char * AdjustCO2GenerationReduction::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23ce300
 void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23ce400
+bool AdjustCO2GenerationReduction::Apply(GameEffects::PlayerReference object) {
+    object->ChangeCO2GenerationReduction(m_ResourceUsageType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce420
+bool AdjustCO2GenerationReduction::Remove(GameEffects::PlayerReference object) {
+    object->ChangeCO2GenerationReduction(m_ResourceUsageType, static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

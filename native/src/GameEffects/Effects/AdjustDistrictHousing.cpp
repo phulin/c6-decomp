@@ -23,4 +23,11 @@ const char * AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRI
 // Linux XP2 RVA 0x234a790
 void AdjustDistrictHousing::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234a7a0
+bool AdjustDistrictHousing::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

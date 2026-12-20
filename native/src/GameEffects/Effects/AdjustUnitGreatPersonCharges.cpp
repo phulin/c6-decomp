@@ -1,3 +1,4 @@
+#include "GameCore/Unit/GreatPerson.hpp"
 #include "GameEffects/Effects/AdjustUnitGreatPersonCharges.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +20,24 @@ const char * AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x2357f90
 void AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357fa0
+bool AdjustUnitGreatPersonCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2358020
+bool AdjustUnitGreatPersonCharges::Apply(GameEffects::UnitReference object) {
+    object->EditGreatPerson().ChangeActionCharges(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358040
+bool AdjustUnitGreatPersonCharges::Remove(GameEffects::UnitReference object) {
+    object->EditGreatPerson().ChangeActionCharges(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

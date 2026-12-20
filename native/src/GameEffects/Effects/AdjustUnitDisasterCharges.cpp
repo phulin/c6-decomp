@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -13,5 +14,13 @@ const char * AdjustUnitDisasterCharges::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x23d7a50
 void AdjustUnitDisasterCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d7960
+bool AdjustUnitDisasterCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

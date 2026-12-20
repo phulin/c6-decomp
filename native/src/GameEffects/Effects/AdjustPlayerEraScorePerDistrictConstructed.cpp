@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() { return 
 // Linux XP2 RVA 0x23a6a10
 void AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a6a20
+bool AdjustPlayerEraScorePerDistrictConstructed::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

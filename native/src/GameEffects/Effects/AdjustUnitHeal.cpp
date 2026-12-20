@@ -20,4 +20,14 @@ const char * AdjustUnitHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEAL"; }
 // Linux XP2 RVA 0x2358070
 void AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2358080
+bool AdjustUnitHeal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2358140
+bool AdjustUnitHeal::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitCannotAttack.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitCannotAttack::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitCannotAttack::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Disable = args.GetBooleanValue("Disable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355b90
+bool AdjustUnitCannotAttack::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCannotAttack(m_Disable);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355bb0
+bool AdjustUnitCannotAttack::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCannotAttack(!m_Disable);
     return true;
 }
 

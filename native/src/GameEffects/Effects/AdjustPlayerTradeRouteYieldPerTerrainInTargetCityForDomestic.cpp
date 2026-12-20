@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,18 @@ const char * AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTy
 
 // Linux XP2 RVA 0x23d5950
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d5960
+bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
+    m_TerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

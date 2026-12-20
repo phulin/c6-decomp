@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteYieldForDomestic.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x2354c10
 void AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2354c20
+bool AdjustTradeRouteYieldForDomestic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Intercontinental = args.GetBooleanValue("Intercontinental", false);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2354d10
+bool AdjustTradeRouteYieldForDomestic::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForDomestic(m_Yield, m_Intercontinental, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x2354d60
+bool AdjustTradeRouteYieldForDomestic::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForDomestic(m_Yield, m_Intercontinental, -m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

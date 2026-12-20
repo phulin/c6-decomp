@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/TreatHolySiteAsHolyCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -34,6 +36,18 @@ void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
 bool TreatHolySiteAsHolyCity::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bValue = args.GetBooleanValue("Value", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af7e0
+bool TreatHolySiteAsHolyCity::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetTreatHolySitesAsHolyCities(m_bValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af800
+bool TreatHolySiteAsHolyCity::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetTreatHolySitesAsHolyCities(!m_bValue);
     return true;
 }
 

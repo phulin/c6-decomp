@@ -21,4 +21,11 @@ const char * GrantPlayerRandomTechnology::GetTypeName() { return "EFFECT_GRANT_P
 // Linux XP2 RVA 0x236bdd0
 void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236bde0
+bool GrantPlayerRandomTechnology::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

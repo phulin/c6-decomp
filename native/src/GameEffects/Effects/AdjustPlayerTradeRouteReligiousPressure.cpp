@@ -26,4 +26,13 @@ const char * AdjustPlayerTradeRouteReligiousPressure::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23d57b0
 void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d57c0
+bool AdjustPlayerTradeRouteReligiousPressure::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

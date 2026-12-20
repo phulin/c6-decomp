@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerUnitUpgradeDiscountPercent.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -16,5 +17,24 @@ const char * AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x2351e90
 void AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351ea0
+bool AdjustPlayerUnitUpgradeDiscountPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2351f20
+bool AdjustPlayerUnitUpgradeDiscountPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeUnitUpgradeDiscountPercent(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2351f40
+bool AdjustPlayerUnitUpgradeDiscountPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeUnitUpgradeDiscountPercent(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRandomTechnologyBoostByEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -32,5 +33,19 @@ void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) 
         .DatabaseKind("KIND_ERA")
         .IsRequired();
 }
+
+// Linux XP2 RVA 0x236ccd0
+bool GrantRandomTechnologyBoostByEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236cdf0
+bool GrantRandomTechnologyBoostByEra::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

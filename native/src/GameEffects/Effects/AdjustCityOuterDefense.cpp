@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityOuterDefense.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityOuterDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x2347260
 void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347270
+bool AdjustCityOuterDefense::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23472f0
+bool AdjustCityOuterDefense::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeOuterDefenseStrengthModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347310
+bool AdjustCityOuterDefense::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeOuterDefenseStrengthModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

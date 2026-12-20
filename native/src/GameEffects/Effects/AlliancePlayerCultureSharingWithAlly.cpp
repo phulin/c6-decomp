@@ -18,4 +18,12 @@ const char * AlliancePlayerCultureSharingWithAlly::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23aa1e0
 void AlliancePlayerCultureSharingWithAlly::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aa1f0
+bool AlliancePlayerCultureSharingWithAlly::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

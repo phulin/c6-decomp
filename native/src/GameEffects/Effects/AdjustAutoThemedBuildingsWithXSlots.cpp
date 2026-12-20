@@ -25,4 +25,12 @@ const char * AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23cdcf0
 void AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cdd00
+bool AdjustAutoThemedBuildingsWithXSlots::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_bIsWonder = args.GetBooleanValue("IsWonder", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

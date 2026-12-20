@@ -30,4 +30,16 @@ bool AdjustCitySettlerConsumePop::Initialize(const GameEffects::EffectParameters
     return true;
 }
 
+// Linux XP2 RVA 0x23a3b00
+bool AdjustCitySettlerConsumePop::Apply(GameEffects::CityReference object) {
+    object->SetSettlerConsumePop(b_Consume);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3b20
+bool AdjustCitySettlerConsumePop::Remove(GameEffects::CityReference object) {
+    object->SetSettlerConsumePop(!b_Consume);
+    return true;
+}
+
 } // namespace GameEffects::Effects

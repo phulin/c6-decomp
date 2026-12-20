@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,15 @@ const char * AdjustPlayerTradeRouteYieldModifier::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23a8010
 void AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a8020
+bool AdjustPlayerTradeRouteYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

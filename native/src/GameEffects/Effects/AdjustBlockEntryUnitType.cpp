@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBlockEntryUnitType.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -38,6 +39,18 @@ bool AdjustBlockEntryUnitType::Initialize(const GameEffects::EffectParameters & 
     ArgumentProcessor args(parameters);
     m_eUnitType = static_cast<GameCore::UnitTypes>(
         args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce140
+bool AdjustBlockEntryUnitType::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetBlockedEntry(m_eUnitType, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce160
+bool AdjustBlockEntryUnitType::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetBlockedEntry(m_eUnitType, false);
     return true;
 }
 

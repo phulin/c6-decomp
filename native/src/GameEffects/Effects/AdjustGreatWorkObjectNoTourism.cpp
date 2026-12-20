@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGreatWorkObjectNoTourism.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -35,6 +37,18 @@ bool AdjustGreatWorkObjectNoTourism::Initialize(const GameEffects::EffectParamet
     ArgumentProcessor args(parameters);
     m_greatWorkObjectType = GameCore::GreatWorkObjectTypes(args.GetDefinitionIndex("GreatWorkObjectType", GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), -1));
     m_noTourism = args.GetBooleanValue("NoTourism", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1360
+bool AdjustGreatWorkObjectNoTourism::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().SetGreatWorkObjectNoTourism(m_greatWorkObjectType, m_noTourism);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1380
+bool AdjustGreatWorkObjectNoTourism::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().SetGreatWorkObjectNoTourism(m_greatWorkObjectType, !m_noTourism);
     return true;
 }
 

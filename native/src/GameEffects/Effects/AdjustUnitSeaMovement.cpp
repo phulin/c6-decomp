@@ -25,4 +25,11 @@ const char * AdjustUnitSeaMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_S
 // Linux XP2 RVA 0x235b110
 void AdjustUnitSeaMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x235b120
+bool AdjustUnitSeaMovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

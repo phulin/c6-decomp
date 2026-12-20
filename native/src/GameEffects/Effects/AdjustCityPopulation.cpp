@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustCityPopulation.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -20,5 +21,24 @@ const char * AdjustCityPopulation::GetTypeName() { return "EFFECT_ADJUST_CITY_PO
 
 // Linux XP2 RVA 0x2347340
 void AdjustCityPopulation::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347350
+bool AdjustCityPopulation::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23473d0
+bool AdjustCityPopulation::Apply(GameEffects::CityReference object) {
+    object->ChangePopulation(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23473f0
+bool AdjustCityPopulation::Remove(GameEffects::CityReference object) {
+    object->ChangePopulation(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

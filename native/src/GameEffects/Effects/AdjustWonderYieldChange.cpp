@@ -1,3 +1,5 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustWonderYieldChange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +21,26 @@ const char * AdjustWonderYieldChange::GetTypeName() { return "EFFECT_ADJUST_WOND
 
 // Linux XP2 RVA 0x235cca0
 void AdjustWonderYieldChange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235ccb0
+bool AdjustWonderYieldChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType",
+        GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x235cd70
+bool AdjustWonderYieldChange::Apply(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeWonderYieldChange(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235cd90
+bool AdjustWonderYieldChange::Remove(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeWonderYieldChange(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

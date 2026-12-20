@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/TerrainAdjacency.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -42,6 +43,21 @@ void TerrainAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x23af350
+bool TerrainAdjacency::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = args.GetNumericValue("TilesRequired", 1).AsInt();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
 }
 
 } // namespace GameEffects::Effects

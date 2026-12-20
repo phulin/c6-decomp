@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantCityYieldBuildingCreated.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,15 @@ const char * GrantCityYieldBuildingCreated::GetTypeName() { return "EFFECT_GRANT
 
 // Linux XP2 RVA 0x2369df0
 void GrantCityYieldBuildingCreated::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369e00
+bool GrantCityYieldBuildingCreated::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bIncludeWonder = args.GetBooleanValue("IncludeWonder", true);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_BuildingProductionPercent = args.GetNumericValue("BuildingProductionPercent", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityHappinessGreatPerson.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +20,16 @@ const char * AdjustCityHappinessGreatPerson::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x2346ce0
 void AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2346cf0
+bool AdjustCityHappinessGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eHappiness = GameCore::HappinessTypes(
+        args.GetDefinitionIndex("HappinessType", GameCore::Definitions::GetHappinessDefinitions(), -1));
+    m_eGreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

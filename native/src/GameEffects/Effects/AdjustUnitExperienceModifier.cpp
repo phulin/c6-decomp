@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitExperienceModifier.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +20,24 @@ const char * AdjustUnitExperienceModifier::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23575b0
 void AdjustUnitExperienceModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23575c0
+bool AdjustUnitExperienceModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2357640
+bool AdjustUnitExperienceModifier::Apply(GameEffects::UnitReference object) {
+    object->EditExperience().ChangeGeneralExperienceModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357660
+bool AdjustUnitExperienceModifier::Remove(GameEffects::UnitReference object) {
+    object->EditExperience().ChangeGeneralExperienceModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

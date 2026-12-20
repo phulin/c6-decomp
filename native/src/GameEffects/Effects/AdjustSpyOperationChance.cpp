@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustSpyOperationChance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,27 @@ const char * AdjustSpyOperationChance::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x2354360
 void AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2354370
+bool AdjustSpyOperationChance::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eOperationType = GameCore::UnitOperationTypes(
+        args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
+    m_bOffensive = args.GetBooleanValue("Offensive", true);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2354460
+bool AdjustSpyOperationChance::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().AddEspionageBonus(m_eOperationType, m_bOffensive, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354490
+bool AdjustSpyOperationChance::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().RemoveEspionageBonus(m_eOperationType, m_bOffensive, m_iAmount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

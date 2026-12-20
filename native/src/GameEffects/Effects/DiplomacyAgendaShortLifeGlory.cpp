@@ -32,4 +32,15 @@ bool DiplomacyAgendaShortLifeGlory::Remove(const GameEffects::PlayerReference &,
     return true;
 }
 
+// Linux XP2 RVA 0x23ac390
+bool DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iMajorWarBonus = args.GetNumericValue("MajorWarBonus", 5).AsInt();
+    m_iEachWarDeclaredBonus = args.GetNumericValue("EachWarDeclaredBonus", 1).AsInt();
+    m_iMaxWarDeclaredBonus = args.GetNumericValue("MaxWarDeclaredBonus", 5).AsInt();
+    m_iNotAtWarPenalty = args.GetNumericValue("NotAtWarPenalty", -3).AsInt();
+    m_iSinceWarPenaltyTurns = args.GetNumericValue("SinceWarPenaltyTurns", 20).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

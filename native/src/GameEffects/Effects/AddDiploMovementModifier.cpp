@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AddDiploMovementModifier.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -30,5 +31,14 @@ const char * AddDiploMovementModifier::GetTypeName() { return "EFFECT_ADD_DIPLOM
 
 // Linux XP2 RVA 0x23a0e60
 void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a10e0
+bool AddDiploMovementModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().AddDiplomaticMovementModifier(m_eSource, m_iTurnsActive, m_iExtraMoves);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1110
+bool AddDiploMovementModifier::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

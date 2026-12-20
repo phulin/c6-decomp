@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/GrantAirSlots.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,5 +27,24 @@ const char * GrantAirSlots::GetTypeName() { return "EFFECT_GRANT_AIR_SLOTS"; }
 
 // Linux XP2 RVA 0x23699f0
 void GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369a00
+bool GrantAirSlots::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2369a80
+bool GrantAirSlots::Apply(GameEffects::UnitReference object) {
+    object->ChangeAirSlotModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369aa0
+bool GrantAirSlots::Remove(GameEffects::UnitReference object) {
+    object->ChangeAirSlotModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

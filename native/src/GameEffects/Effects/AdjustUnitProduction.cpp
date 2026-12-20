@@ -50,4 +50,13 @@ const char * AdjustUnitProduction::GetTypeName() { return "EFFECT_ADJUST_UNIT_PR
 // Linux XP2 RVA 0x235a220
 void AdjustUnitProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x235a810
+void AdjustUnitProduction::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {}
+
+// Linux XP2 RVA 0x235a820
+bool AdjustUnitProduction::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x235a830
+bool AdjustUnitProduction::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
 } // namespace GameEffects::Effects

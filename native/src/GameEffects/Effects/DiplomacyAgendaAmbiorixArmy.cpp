@@ -32,4 +32,14 @@ const char * DiplomacyAgendaAmbiorixArmy::GetEffectNameTextKey(GameCore::PlayerT
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY";
 }
 
+// Linux XP2 RVA 0x235fe30
+bool DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_minUnitsNeeded = args.GetNumericValue("MinUnitsNeeded", 5).AsInt();
+    m_deltaUnits = std::max(1, args.GetNumericValue("DeltaUnits", 5).AsInt());
+    m_maxSteps = args.GetNumericValue("MaxSteps", 4).AsInt();
+    m_adjustPerStep = args.GetNumericValue("AdjustPerStep", 4).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

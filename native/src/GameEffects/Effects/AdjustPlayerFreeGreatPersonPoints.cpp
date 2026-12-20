@@ -1,3 +1,5 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerFreeGreatPersonPoints.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -23,6 +25,25 @@ void AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo & info
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x234e7c0
+bool AdjustPlayerFreeGreatPersonPoints::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234e840
+bool AdjustPlayerFreeGreatPersonPoints::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeFreeGreatPersonPoints(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e860
+bool AdjustPlayerFreeGreatPersonPoints::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeFreeGreatPersonPoints(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

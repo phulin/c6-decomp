@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerAdjustFavorFromDelegations.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * PlayerAdjustFavorFromDelegations::GetTypeName() { return "EFFECT_PL
 
 // Linux XP2 RVA 0x23dd4f0
 void PlayerAdjustFavorFromDelegations::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dd500
+bool PlayerAdjustFavorFromDelegations::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd580
+bool PlayerAdjustFavorFromDelegations::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeFavorPerDelegation(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd5a0
+bool PlayerAdjustFavorFromDelegations::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeFavorPerDelegation(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldModifierPerGovernorTitle.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,26 @@ const char * AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23a3ed0
 void AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a3ee0
+bool AdjustCityYieldModifierPerGovernorTitle::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3fb0
+bool AdjustCityYieldModifierPerGovernorTitle::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldModifierPerGovernorTitle(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3ff0
+bool AdjustCityYieldModifierPerGovernorTitle::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldModifierPerGovernorTitle(m_Yield, -m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

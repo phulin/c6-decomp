@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitAttackRange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -20,5 +21,24 @@ const char * AdjustUnitAttackRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_A
 
 // Linux XP2 RVA 0x23554e0
 void AdjustUnitAttackRange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23554f0
+bool AdjustUnitAttackRange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2355570
+bool AdjustUnitAttackRange::Apply(GameEffects::UnitReference object) {
+    object->ChangeAttackRange(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355590
+bool AdjustUnitAttackRange::Remove(GameEffects::UnitReference object) {
+    object->ChangeAttackRange(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

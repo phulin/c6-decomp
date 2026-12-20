@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAlliancePointsForTradeModifier.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerAlliancePointsForTradeModifier::GetTypeName() { return 
 
 // Linux XP2 RVA 0x23a58d0
 void AdjustPlayerAlliancePointsForTradeModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a58e0
+bool AdjustPlayerAlliancePointsForTradeModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_AlliancePoints = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5960
+bool AdjustPlayerAlliancePointsForTradeModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliancePointsForTradeModifier(m_AlliancePoints);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5980
+bool AdjustPlayerAlliancePointsForTradeModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliancePointsForTradeModifier(static_cast<int>(0u - m_AlliancePoints));
+    return true;
+}
 
 } // namespace GameEffects::Effects

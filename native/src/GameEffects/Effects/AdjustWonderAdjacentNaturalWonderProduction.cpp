@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustWonderAdjacentNaturalWonderProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,14 @@ const char * AdjustWonderAdjacentNaturalWonderProduction::GetTypeName() { return
 
 // Linux XP2 RVA 0x23d8870
 void AdjustWonderAdjacentNaturalWonderProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8880
+bool AdjustWonderAdjacentNaturalWonderProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Feature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

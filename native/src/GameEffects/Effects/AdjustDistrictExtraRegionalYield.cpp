@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictExtraRegionalYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustDistrictExtraRegionalYield::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x234a670
 void AdjustDistrictExtraRegionalYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234a680
+bool AdjustDistrictExtraRegionalYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234a740
+bool AdjustDistrictExtraRegionalYield::Apply(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalYield(m_YieldType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a760
+bool AdjustDistrictExtraRegionalYield::Remove(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalYield(m_YieldType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

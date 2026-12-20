@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitFeatureYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,19 @@ const char * GrantUnitFeatureYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YI
 
 // Linux XP2 RVA 0x236dd90
 void GrantUnitFeatureYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236dda0
+bool GrantUnitFeatureYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_FeatureType = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236df90
+bool GrantUnitFeatureYield::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

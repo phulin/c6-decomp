@@ -54,4 +54,7 @@ const char * ExploreEntireMap::GetTypeName() { return "EFFECT_EXPLORE_ENTIRE_MAP
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2369860
+bool ExploreEntireMap::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAlliancePointsForCommonEnemyModifier.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeName() { r
 
 // Linux XP2 RVA 0x23a5710
 void AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a5720
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_AlliancePoints = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a57a0
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliancePointsForCommonEnemyModifier(m_AlliancePoints);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a57c0
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliancePointsForCommonEnemyModifier(static_cast<int>(0u - m_AlliancePoints));
+    return true;
+}
 
 } // namespace GameEffects::Effects

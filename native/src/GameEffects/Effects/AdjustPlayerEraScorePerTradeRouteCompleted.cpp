@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() { return 
 // Linux XP2 RVA 0x23a7390
 void AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a73a0
+bool AdjustPlayerEraScorePerTradeRouteCompleted::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

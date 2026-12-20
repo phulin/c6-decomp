@@ -1,3 +1,4 @@
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitValidTerrain.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -34,6 +35,20 @@ bool AdjustUnitValidTerrain::Initialize(const GameEffects::EffectParameters & pa
         args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
     m_Valid = args.GetBooleanValue("Valid", false);
     return m_Terrain != GameCore::TerrainTypes(-1);
+}
+
+// Linux XP2 RVA 0x23a9ce0
+void AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.Description("Adjusts whether a unit can move into that terraintype.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("TerrainType")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_TERRAIN")
+        .IsRequired();
+    info.Argument("Valid")
+        .Description("Whether or not the terrain type is valid to move into.")
+        .ArgumentType("bool")
+        .DefaultValue("False");
 }
 
 } // namespace GameEffects::Effects

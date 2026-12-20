@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/TooltippedTrackedValue.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -26,6 +27,17 @@ void TooltippedTrackedValue::UpdateTrackedValue(TrackedValue & value, GameCore::
 GameCore::FixedPoint TooltippedTrackedValue::GetChangeAmount() {
     if (!m_Divisor) m_Divisor = 1;
     return GameCore::FixedPoint(m_Amount / m_Divisor);
+}
+
+// Linux XP2 RVA 0x2371690
+bool TooltippedTrackedValue::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Divisor = args.GetNumericValue("Divisor", 1).AsInt();
+    m_Priority = args.GetNumericValue("Priority", 0).AsInt();
+    m_String = args.GetStringValue("Tooltip", "");
+    m_StringHash = GameCore::Utilities::MakeHash(m_String.c_str());
+    return true;
 }
 
 } // namespace GameEffects::Effects

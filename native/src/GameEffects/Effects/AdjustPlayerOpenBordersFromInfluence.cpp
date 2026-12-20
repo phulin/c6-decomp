@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerOpenBordersFromInfluence.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -23,6 +25,18 @@ bool AdjustPlayerOpenBordersFromInfluence::Initialize(const GameEffects::EffectP
     const auto* owner = parameters.Owner ? parameters.Owner->TryQueryInterface<IPlayerInterface>() : nullptr;
     if (!owner) return false;
     m_OwnerID = owner->GetPlayerId();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f630
+bool AdjustPlayerOpenBordersFromInfluence::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().IncrementOpenBordersCount(m_OwnerID);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f650
+bool AdjustPlayerOpenBordersFromInfluence::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().DecrementOpenBordersCount(m_OwnerID);
     return true;
 }
 

@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityAppeal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -13,5 +14,24 @@ const char * AdjustCityAppeal::GetTypeName() { return "EFFECT_ADJUST_CITY_APPEAL
 
 // Linux XP2 RVA 0x23462d0
 void AdjustCityAppeal::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23462e0
+bool AdjustCityAppeal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2346360
+bool AdjustCityAppeal::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeExtraAppeal(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346380
+bool AdjustCityAppeal::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeExtraAppeal(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

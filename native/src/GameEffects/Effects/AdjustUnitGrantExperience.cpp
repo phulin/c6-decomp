@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitGrantExperience.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +26,15 @@ const char * AdjustUnitGrantExperience::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x2357bc0
 void AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357bd0
+bool AdjustUnitGrantExperience::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2357cd0
+bool AdjustUnitGrantExperience::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

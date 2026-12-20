@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustAdjacentLevyCombatBonus.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustAdjacentLevyCombatBonus::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23cd060
 void AdjustAdjacentLevyCombatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cd070
+bool AdjustAdjacentLevyCombatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd0f0
+bool AdjustAdjacentLevyCombatBonus::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeAdjacentLevyCombatModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd110
+bool AdjustAdjacentLevyCombatBonus::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeAdjacentLevyCombatModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -44,4 +44,7 @@ bool AddReligiousUnit::Initialize(const GameEffects::EffectParameters & paramete
     return true;
 }
 
+// Linux XP2 RVA 0x23446d0
+bool AddReligiousUnit::Remove(GameEffects::BeliefReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerAdjustEnvoysNonSpecialty.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +30,24 @@ const char * PlayerAdjustEnvoysNonSpecialty::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x236fdc0
 void PlayerAdjustEnvoysNonSpecialty::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236fdd0
+bool PlayerAdjustEnvoysNonSpecialty::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236fe50
+bool PlayerAdjustEnvoysNonSpecialty::Apply(GameEffects::PlayerReference object) {
+    object->EditDistricts().ChangeEnvoysNonSpecialty(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236fe70
+bool PlayerAdjustEnvoysNonSpecialty::Remove(GameEffects::PlayerReference object) {
+    object->EditDistricts().ChangeEnvoysNonSpecialty(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

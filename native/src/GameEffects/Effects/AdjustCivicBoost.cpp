@@ -37,4 +37,18 @@ const char * AdjustCivicBoost::GetTypeName() { return "EFFECT_ADJUST_CIVIC_BOOST
 // Linux XP2 RVA 0x23499e0
 void AdjustCivicBoost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23499f0
+bool AdjustCivicBoost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2349b90
+bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x2349ba0
+bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
 } // namespace GameEffects::Effects

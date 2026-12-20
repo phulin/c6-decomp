@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitIgnoreRangedVsDistrictPenalty.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeInfo(GameEffects::TypeInfo 
 bool AdjustUnitIgnoreRangedVsDistrictPenalty::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bIgnore = args.GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7fc0
+bool AdjustUnitIgnoreRangedVsDistrictPenalty::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetIgnoreRangedVsDistrictPenalty(m_bIgnore);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7fe0
+bool AdjustUnitIgnoreRangedVsDistrictPenalty::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetIgnoreRangedVsDistrictPenalty(!m_bIgnore);
     return true;
 }
 

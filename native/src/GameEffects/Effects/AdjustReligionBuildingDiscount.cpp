@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustReligionBuildingDiscount.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustReligionBuildingDiscount::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23537b0
 void AdjustReligionBuildingDiscount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23537c0
+bool AdjustReligionBuildingDiscount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDiscount = args.GetNumericValue("Discount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2353840
+bool AdjustReligionBuildingDiscount::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeReligionBuildingDiscount(m_iDiscount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353860
+bool AdjustReligionBuildingDiscount::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeReligionBuildingDiscount(static_cast<int>(0u - m_iDiscount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

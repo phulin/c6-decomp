@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAlwaysFullReligiousTourism.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -29,6 +31,18 @@ void AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo &
 bool AdjustPlayerAlwaysFullReligiousTourism::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bEnable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e120
+bool AdjustPlayerAlwaysFullReligiousTourism::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().SetAlwaysFullReligiousTourism(m_bEnable);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e140
+bool AdjustPlayerAlwaysFullReligiousTourism::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().SetAlwaysFullReligiousTourism(!m_bEnable);
     return true;
 }
 

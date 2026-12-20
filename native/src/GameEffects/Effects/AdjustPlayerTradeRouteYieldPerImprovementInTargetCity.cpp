@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerImprovementInTargetCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,18 @@ const char * AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName(
 
 // Linux XP2 RVA 0x2351670
 void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351680
+bool AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
+    m_ImprovementType = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

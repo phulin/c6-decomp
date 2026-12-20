@@ -14,4 +14,16 @@ const char * AdjustPlayerImmediateTradingPost::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x23a78e0
 void AdjustPlayerImmediateTradingPost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a7970
+bool AdjustPlayerImmediateTradingPost::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeImmediateTradingPost(m_iImmediateTradingPost);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a7990
+bool AdjustPlayerImmediateTradingPost::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeImmediateTradingPost(static_cast<int>(0u - m_iImmediateTradingPost));
+    return true;
+}
+
 } // namespace GameEffects::Effects

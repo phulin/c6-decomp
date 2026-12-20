@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AddDiploYieldModifier.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -30,5 +31,17 @@ const char * AddDiploYieldModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 
 // Linux XP2 RVA 0x23a1140
 void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a1430
+bool AddDiploYieldModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().AddDiplomaticYieldModifier(m_eSource, m_iTurnsActive, m_eYield, m_iYieldModifier, m_bStackWithOtherDiploYieldModifiers);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1460
+bool AddDiploYieldModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().RemoveDiplomaticYieldModifier(m_eSource, m_iTurnsActive, m_eYield, m_iYieldModifier, m_bStackWithOtherDiploYieldModifiers);
+    return true;
+}
 
 } // namespace GameEffects::Effects

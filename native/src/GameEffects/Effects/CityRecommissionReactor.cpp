@@ -32,4 +32,7 @@ bool CityRecommissionReactor::Initialize(const GameEffects::EffectParameters &) 
     return true;
 }
 
+// Linux XP2 RVA 0x23d99f0
+bool CityRecommissionReactor::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

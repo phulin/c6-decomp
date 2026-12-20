@@ -1,3 +1,4 @@
+#include "GameCore/City/Culture.hpp"
 #include "GameEffects/Effects/NoCultureBorderExpansion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -22,6 +23,18 @@ void NoCultureBorderExpansion::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23dd480
 bool NoCultureBorderExpansion::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd4a0
+bool NoCultureBorderExpansion::Apply(GameEffects::CityReference object) {
+    object->EditCulture().SetNoCultureBorderExpansion(true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd4c0
+bool NoCultureBorderExpansion::Remove(GameEffects::CityReference object) {
+    object->EditCulture().SetNoCultureBorderExpansion(false);
     return true;
 }
 

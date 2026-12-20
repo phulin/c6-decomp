@@ -1,3 +1,5 @@
+#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAlwaysLoyalCoastalHomeContinent.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,6 +18,18 @@ void AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeInfo(GameEffects::TypeI
 
 // Linux XP2 RVA 0x23d26d0
 bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize(const GameEffects::EffectParameters &) {
+    return true;
+}
+
+// Linux XP2 RVA 0x23d26e0
+bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeAlwaysLoyalCoastalHomeContinentCount(1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2700
+bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeAlwaysLoyalCoastalHomeContinentCount(-1);
     return true;
 }
 

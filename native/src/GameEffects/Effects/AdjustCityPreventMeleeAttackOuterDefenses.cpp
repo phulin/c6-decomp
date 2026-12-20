@@ -20,4 +20,16 @@ void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInf
 // Linux XP2 RVA 0x23cf270
 bool AdjustCityPreventMeleeAttackOuterDefenses::Initialize(const GameEffects::EffectParameters &) { return true; }
 
+// Linux XP2 RVA 0x23cf280
+bool AdjustCityPreventMeleeAttackOuterDefenses::Apply(GameEffects::CityReference object) {
+    object->SetPreventMeleeAttackOuterDefenses();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf290
+bool AdjustCityPreventMeleeAttackOuterDefenses::Remove(GameEffects::CityReference object) {
+    object->RemovePreventMeleeAttackOuterDefenses();
+    return true;
+}
+
 } // namespace GameEffects::Effects

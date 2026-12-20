@@ -29,4 +29,12 @@ const char * AdjustCityCorpsArmyProduction::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23463b0
 void AdjustCityCorpsArmyProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23463c0
+bool AdjustCityCorpsArmyProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitDomain = args.GetStringValue("UnitDomain", "");
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitBypassWallsPromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -31,6 +32,18 @@ bool AdjustUnitBypassWallsPromotionClass::Initialize(const GameEffects::EffectPa
     ArgumentProcessor args(parameters);
     m_PromotionClass = GameCore::UnitPromotionClassTypes(
         args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7920
+bool AdjustUnitBypassWallsPromotionClass::Apply(GameEffects::UnitReference object) {
+    object->AddBypassWallsPromotionClass(m_PromotionClass);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7940
+bool AdjustUnitBypassWallsPromotionClass::Remove(GameEffects::UnitReference object) {
+    object->RemoveBypassWallsPromotionClass(m_PromotionClass);
     return true;
 }
 

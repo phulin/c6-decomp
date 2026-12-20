@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerUnitProjectPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustPlayerUnitProjectPercent::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a82f0
 void AdjustPlayerUnitProjectPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a8300
+bool AdjustPlayerUnitProjectPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8380
+bool AdjustPlayerUnitProjectPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedProjectPercent(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a83a0
+bool AdjustPlayerUnitProjectPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedProjectPercent(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

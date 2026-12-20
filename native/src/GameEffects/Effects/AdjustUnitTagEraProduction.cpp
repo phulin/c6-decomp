@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitTagEraProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,15 @@ const char * AdjustUnitTagEraProduction::GetTypeName() { return "EFFECT_ADJUST_U
 
 // Linux XP2 RVA 0x235b950
 void AdjustUnitTagEraProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235b960
+bool AdjustUnitTagEraProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ClassTag = args.GetStringValue("UnitPromotionClass", "");
+    m_EraType = GameCore::EraTypes(
+        args.GetDefinitionIndex("EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

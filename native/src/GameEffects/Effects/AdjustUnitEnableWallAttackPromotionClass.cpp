@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackPromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -31,6 +32,18 @@ bool AdjustUnitEnableWallAttackPromotionClass::Initialize(const GameEffects::Eff
     ArgumentProcessor args(parameters);
     m_PromotionClass = GameCore::UnitPromotionClassTypes(
         args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7b80
+bool AdjustUnitEnableWallAttackPromotionClass::Apply(GameEffects::UnitReference object) {
+    object->AddEnableWallAttackPromotionClass(m_PromotionClass);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7ba0
+bool AdjustUnitEnableWallAttackPromotionClass::Remove(GameEffects::UnitReference object) {
+    object->RemoveEnableWallAttackPromotionClass(m_PromotionClass);
     return true;
 }
 

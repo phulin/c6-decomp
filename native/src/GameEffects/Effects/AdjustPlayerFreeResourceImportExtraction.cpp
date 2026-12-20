@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameEffects/Effects/AdjustPlayerFreeResourceImportExtraction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +21,26 @@ const char * AdjustPlayerFreeResourceImportExtraction::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d3a40
 void AdjustPlayerFreeResourceImportExtraction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d3a50
+bool AdjustPlayerFreeResourceImportExtraction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3b10
+bool AdjustPlayerFreeResourceImportExtraction::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeImportResourceExtracted(m_ResourceType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3b30
+bool AdjustPlayerFreeResourceImportExtraction::Remove(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeImportResourceExtracted(m_ResourceType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

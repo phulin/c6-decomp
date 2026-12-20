@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityStateTradeRouteFlatYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustCityStateTradeRouteFlatYield::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2347da0
 void AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347db0
+bool AdjustCityStateTradeRouteFlatYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eYieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2347e70
+bool AdjustCityStateTradeRouteFlatYield::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForCityState(m_eYieldType, GameCore::FixedPoint(m_iAmount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2347ec0
+bool AdjustCityStateTradeRouteFlatYield::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForCityState(m_eYieldType, GameCore::FixedPoint(static_cast<int>(0u - m_iAmount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

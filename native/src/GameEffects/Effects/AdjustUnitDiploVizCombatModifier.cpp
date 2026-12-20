@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitDiploVizCombatModifier.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +12,13 @@ const char * AdjustUnitDiploVizCombatModifier::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a9210
 void AdjustUnitDiploVizCombatModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a9220
+bool AdjustUnitDiploVizCombatModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_bDeltaWithOpponent = args.GetBooleanValue("DeltaWithOpponent", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

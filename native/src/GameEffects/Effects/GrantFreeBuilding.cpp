@@ -48,4 +48,7 @@ bool GrantFreeBuilding::Initialize(const GameEffects::EffectParameters & paramet
     return true;
 }
 
+// Linux XP2 RVA 0x236a2b0
+bool GrantFreeBuilding::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

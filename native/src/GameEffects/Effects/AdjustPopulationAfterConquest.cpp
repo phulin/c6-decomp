@@ -1,3 +1,5 @@
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPopulationAfterConquest.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +24,24 @@ const char * AdjustPopulationAfterConquest::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23d6100
 void AdjustPopulationAfterConquest::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d6110
+bool AdjustPopulationAfterConquest::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6190
+bool AdjustPopulationAfterConquest::Apply(GameEffects::PlayerReference object) {
+    object->EditCities().SetPopulationAfterConquest(m_Percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d61b0
+bool AdjustPopulationAfterConquest::Remove(GameEffects::PlayerReference object) {
+    object->EditCities().SetPopulationAfterConquest(0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

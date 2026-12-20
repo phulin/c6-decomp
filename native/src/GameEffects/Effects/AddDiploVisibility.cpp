@@ -31,4 +31,7 @@ const char * AddDiploVisibility::GetTypeName() { return "EFFECT_ADD_DIPLO_VISIBI
 // Linux XP2 RVA 0x2343bd0
 void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2343d50
+bool AddDiploVisibility::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerSendOutGoldToEmergenciesOfType.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -21,5 +22,17 @@ const char * PlayerSendOutGoldToEmergenciesOfType::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23dd6b0
 void PlayerSendOutGoldToEmergenciesOfType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dd6c0
+bool PlayerSendOutGoldToEmergenciesOfType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_xAmount = args.GetNumericValue("Amount", 0);
+    m_eEmergency = GameCore::EmergencyTypes(args.GetDefinitionHash(
+        "EmergencyType", GameCore::Definitions::GetEmergencyAllianceDefinitions(), UINT64_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd8f0
+bool PlayerSendOutGoldToEmergenciesOfType::Remove(GameEffects::PlayerReference object) { return true; }
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustTourismBombNaturalWonder.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +16,24 @@ const char * AdjustTourismBombNaturalWonder::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23d7290
 void AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d72a0
+bool AdjustTourismBombNaturalWonder::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7320
+bool AdjustTourismBombNaturalWonder::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueNaturalWonder(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7340
+bool AdjustTourismBombNaturalWonder::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueNaturalWonder(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

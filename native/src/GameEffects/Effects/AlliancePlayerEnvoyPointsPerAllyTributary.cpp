@@ -18,4 +18,12 @@ const char * AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeName() { return "
 // Linux XP2 RVA 0x23aa350
 void AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aa360
+bool AlliancePlayerEnvoyPointsPerAllyTributary::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

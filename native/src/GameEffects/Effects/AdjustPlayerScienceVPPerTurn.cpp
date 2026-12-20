@@ -14,4 +14,23 @@ const char * AdjustPlayerScienceVPPerTurn::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d4c70
 void AdjustPlayerScienceVPPerTurn::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d4c80
+bool AdjustPlayerScienceVPPerTurn::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_xAmount = args.GetNumericValue("Amount", 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4d10
+bool AdjustPlayerScienceVPPerTurn::Apply(GameEffects::PlayerReference object) {
+    object->EditStats().ChangeScienceVictoryPointsPerTurn(m_xAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4d50
+bool AdjustPlayerScienceVPPerTurn::Remove(GameEffects::PlayerReference object) {
+    object->EditStats().ChangeScienceVictoryPointsPerTurn(-m_xAmount);
+    return true;
+}
+
 } // namespace GameEffects::Effects

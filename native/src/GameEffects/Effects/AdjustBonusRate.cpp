@@ -1,3 +1,5 @@
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustBonusRate.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -10,5 +12,20 @@ const char * AdjustBonusRate::GetTypeName() { return "EFFECT_ADJUST_BONUS_RATE";
 
 // Linux XP2 RVA 0x23a1ef0
 void AdjustBonusRate::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a1f00
+bool AdjustBonusRate::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iBonusRate = args.GetNumericValue("BonusRate", 0).AsInt();
+    const auto hash = GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", "").c_str());
+    m_eBonus = GameCore::GovernmentBonusTypes(hash);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1ff0
+bool AdjustBonusRate::Apply(GameEffects::PlayerReference object) { return true; }
+
+// Linux XP2 RVA 0x23a2000
+bool AdjustBonusRate::Remove(GameEffects::PlayerReference object) { return true; }
 
 } // namespace GameEffects::Effects

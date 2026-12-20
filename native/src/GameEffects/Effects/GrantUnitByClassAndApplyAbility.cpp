@@ -41,4 +41,7 @@ bool GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParame
     return true;
 }
 
+// Linux XP2 RVA 0x236dd60
+bool GrantUnitByClassAndApplyAbility::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
 } // namespace GameEffects::Effects

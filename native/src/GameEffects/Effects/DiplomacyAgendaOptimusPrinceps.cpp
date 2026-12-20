@@ -29,4 +29,14 @@ const char * DiplomacyAgendaOptimusPrinceps::GetEffectNameTextKey(GameCore::Play
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_OPTIMUS_PRINCEPS";
 }
 
+// Linux XP2 RVA 0x2363d00
+bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopTerritoryPercentage = args.GetNumericValue("TopTerritoryPercentage", 25).AsInt() * 0.01f;
+    m_TopTerritoryBonus = args.GetNumericValue("TopTerritoryBonus", 8).AsInt();
+    m_EquivalentTerritoryPercentage = args.GetNumericValue("EquivalentTerritoryPercentage", 20).AsInt() * 0.01f;
+    m_BetterTerritoryBonus = args.GetNumericValue("BetterTerritoryBonus", 5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

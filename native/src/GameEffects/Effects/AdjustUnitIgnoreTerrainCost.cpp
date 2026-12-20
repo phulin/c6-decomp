@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitIgnoreTerrainCost.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,32 @@ const char * AdjustUnitIgnoreTerrainCost::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x2358c10
 void AdjustUnitIgnoreTerrainCost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2358c20
+bool AdjustUnitIgnoreTerrainCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
+    const auto type = args.GetStringValue("Type", "");
+    m_IsTerrain = m_IsFeature = false;
+    if (type == "ALL") m_Type = -1;
+    else if (type == "FOREST") m_Type = -2;
+    else if (type == "HILLS") m_Type = -3;
+    else {
+        for (const auto& row : GameCore::Definitions::GetTerrainDefinitions()) {
+            if (type != row->GetTerrainType()) continue;
+            m_Type = row->GetCollectionIndex();
+            m_IsTerrain = true;
+            return true;
+        }
+        for (const auto& row : GameCore::Definitions::GetFeatureDefinitions()) {
+            if (type != row->GetFeatureType()) continue;
+            m_Type = row->GetCollectionIndex();
+            m_IsFeature = true;
+            break;
+        }
+        // Unmatched names leave the previous index in place, including sentinels.
+    }
+    return true;
+}
 
 } // namespace GameEffects::Effects

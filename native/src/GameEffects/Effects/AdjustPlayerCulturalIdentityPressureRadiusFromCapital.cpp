@@ -1,3 +1,5 @@
+#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerCulturalIdentityPressureRadiusFromCapital.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -13,5 +15,24 @@ const char * AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName(
 
 // Linux XP2 RVA 0x23a5bb0
 void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a5bc0
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5c40
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeExtraCapitalPressureRadius(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5c60
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove(GameEffects::PlayerReference object) {
+    object->EditCulturalIdentity().ChangeExtraCapitalPressureRadius(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

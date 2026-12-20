@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitForceRetreat.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitForceRetreat::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitForceRetreat::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bForceRetreat = args.GetBooleanValue("ForceRetreat", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23578c0
+bool AdjustUnitForceRetreat::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetForceRetreat(m_bForceRetreat);
+    return true;
+}
+
+// Linux XP2 RVA 0x23578e0
+bool AdjustUnitForceRetreat::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetForceRetreat(!m_bForceRetreat);
     return true;
 }
 

@@ -1,3 +1,5 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBuildingYieldModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +21,28 @@ const char * AdjustBuildingYieldModifier::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23456a0
 void AdjustBuildingYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23456b0
+bool AdjustBuildingYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Building = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType",
+        GameCore::Definitions::GetBuildingDefinitions(), -1));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType",
+        GameCore::Definitions::GetYieldDefinitions(), -1));
+    return int(m_Building) != -1 && int(m_Yield) != -1;
+}
+
+// Linux XP2 RVA 0x23457b0
+bool AdjustBuildingYieldModifier::Apply(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeYieldModifier(m_Building, m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23457e0
+bool AdjustBuildingYieldModifier::Remove(GameEffects::CityReference object) {
+    object->EditBuildings().ChangeYieldModifier(m_Building, m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -33,4 +33,7 @@ bool UnitTransferCityAsGiftAndApplyModifier::Initialize(const GameEffects::Effec
     return true;
 }
 
+// Linux XP2 RVA 0x23723b0
+bool UnitTransferCityAsGiftAndApplyModifier::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

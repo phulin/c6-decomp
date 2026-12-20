@@ -26,4 +26,7 @@ const char * GrantYieldBasedOnCurrentYieldRate::GetTypeName() { return "EFFECT_G
 // Linux XP2 RVA 0x236ed70
 void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236eef0
+bool GrantYieldBasedOnCurrentYieldRate::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerTourism.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -27,6 +29,25 @@ void AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x2350d30
+bool AdjustPlayerTourism::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2350db0
+bool AdjustPlayerTourism::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeTourismModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350dd0
+bool AdjustPlayerTourism::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeTourismModifier(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

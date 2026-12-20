@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitNoReductionForDamage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitNoReductionForDamage::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitNoReductionForDamage::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bNoReduction = args.GetBooleanValue("NoReduction", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359d90
+bool AdjustUnitNoReductionForDamage::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetNoReductionForDamage(m_bNoReduction);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359db0
+bool AdjustUnitNoReductionForDamage::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetNoReductionForDamage(!m_bNoReduction);
     return true;
 }
 

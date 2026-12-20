@@ -20,4 +20,23 @@ const char * AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_
 // Linux XP2 RVA 0x2347b40
 void AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2347b50
+bool AdjustCitySpyBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2347bd0
+bool AdjustCitySpyBonus::Apply(GameEffects::CityReference object) {
+    object->ChangeEspionageDefenseBonus(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347bf0
+bool AdjustCitySpyBonus::Remove(GameEffects::CityReference object) {
+    object->ChangeEspionageDefenseBonus(static_cast<int>(0u - m_iAmount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

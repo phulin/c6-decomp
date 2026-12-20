@@ -20,4 +20,23 @@ const char * AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { re
 // Linux XP2 RVA 0x234ade0
 void AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234adf0
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234ae70
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(GameEffects::DistrictReference object) {
+    object->ChangeWithinOneHexEspionageDefenseBonus(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ae90
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(GameEffects::DistrictReference object) {
+    object->ChangeWithinOneHexEspionageDefenseBonus(static_cast<int>(0u - m_iAmount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

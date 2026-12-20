@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerMaxWarmongerPercent.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerMaxWarmongerPercent::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x234f430
 void AdjustPlayerMaxWarmongerPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f440
+bool AdjustPlayerMaxWarmongerPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_MaxPercent = args.GetNumericValue("MaxPercent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f4c0
+bool AdjustPlayerMaxWarmongerPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetMaxWarmongerPercent(m_MaxPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f4e0
+bool AdjustPlayerMaxWarmongerPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetMaxWarmongerPercent(0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

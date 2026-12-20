@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityTradeRouteYieldForInternational.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustCityTradeRouteYieldForInternational::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23481c0
 void AdjustCityTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23481d0
+bool AdjustCityTradeRouteYieldForInternational::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2348290
+bool AdjustCityTradeRouteYieldForInternational::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForInternational(m_YieldType, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23482e0
+bool AdjustCityTradeRouteYieldForInternational::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeFlatYieldBonusForInternational(m_YieldType, GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

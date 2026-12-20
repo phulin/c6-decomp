@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustSpyCounterspyEntireCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -26,6 +28,18 @@ bool AdjustSpyCounterspyEntireCity::Initialize(const GameEffects::EffectParamete
     (void)GameCore::Definitions::GetUnitOperationDefinitions();
     ArgumentProcessor args(parameters);
     m_bEntireCity = args.GetBooleanValue("EntireCity", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6dc0
+bool AdjustSpyCounterspyEntireCity::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().SetCounterSpyEntireCity(m_bEntireCity);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6de0
+bool AdjustSpyCounterspyEntireCity::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().SetCounterSpyEntireCity(!m_bEntireCity);
     return true;
 }
 

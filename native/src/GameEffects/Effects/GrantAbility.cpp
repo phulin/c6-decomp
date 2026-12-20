@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantAbility.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -30,6 +31,18 @@ bool GrantAbility::Initialize(const GameEffects::EffectParameters & parameters) 
     ArgumentProcessor args(parameters);
     m_Ability = GameCore::UnitAbilityTypes(
         args.GetDefinitionIndex("AbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23699a0
+bool GrantAbility::Apply(GameEffects::UnitReference object) {
+    object->AddAbilityCount(m_Ability);
+    return true;
+}
+
+// Linux XP2 RVA 0x23699c0
+bool GrantAbility::Remove(GameEffects::UnitReference object) {
+    object->RemoveAbilityCount(m_Ability);
     return true;
 }
 

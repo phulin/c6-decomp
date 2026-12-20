@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitPerUnusedMovementCombatBonus.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitPerUnusedMovementCombatBonus::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23d8310
 void AdjustUnitPerUnusedMovementCombatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8320
+bool AdjustUnitPerUnusedMovementCombatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d83a0
+bool AdjustUnitPerUnusedMovementCombatBonus::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangePerUnusedMovementCombatModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d83c0
+bool AdjustUnitPerUnusedMovementCombatBonus::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangePerUnusedMovementCombatModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

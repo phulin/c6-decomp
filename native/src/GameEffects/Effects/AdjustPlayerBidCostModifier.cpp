@@ -27,4 +27,11 @@ const char * AdjustPlayerBidCostModifier::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23d2d10
 void AdjustPlayerBidCostModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d2d20
+bool AdjustPlayerBidCostModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

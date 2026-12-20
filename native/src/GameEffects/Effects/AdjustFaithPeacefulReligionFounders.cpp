@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustFaithPeacefulReligionFounders.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustFaithPeacefulReligionFounders::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x234bf80
 void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234bf90
+bool AdjustFaithPeacefulReligionFounders::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c010
+bool AdjustFaithPeacefulReligionFounders::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithPerPeacefulReligionFounder(m_amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c030
+bool AdjustFaithPeacefulReligionFounders::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithPerPeacefulReligionFounder(static_cast<int>(0u - m_amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

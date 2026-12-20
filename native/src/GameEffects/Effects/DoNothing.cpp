@@ -36,4 +36,7 @@ void DoNothing::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2327d90
 bool DoNothing::Initialize(const GameEffects::EffectParameters &) { return true; }
 
+// Linux XP2 RVA 0x2327da0
+bool DoNothing::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) { return true; }
+
 } // namespace GameEffects::Effects

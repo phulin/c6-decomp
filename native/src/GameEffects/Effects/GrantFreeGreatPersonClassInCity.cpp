@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantFreeGreatPersonClassInCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -24,5 +25,17 @@ const char * GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRA
 
 // Linux XP2 RVA 0x236ab50
 void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236ab60
+bool GrantFreeGreatPersonClassInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236ac80
+bool GrantFreeGreatPersonClassInCity::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects

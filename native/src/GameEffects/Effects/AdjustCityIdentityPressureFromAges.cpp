@@ -14,4 +14,23 @@ const char * AdjustCityIdentityPressureFromAges::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a3380
 void AdjustCityIdentityPressureFromAges::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a3390
+bool AdjustCityIdentityPressureFromAges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3410
+bool AdjustCityIdentityPressureFromAges::Apply(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPressureFromAges(GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3450
+bool AdjustCityIdentityPressureFromAges::Remove(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPressureFromAges(GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
+
 } // namespace GameEffects::Effects

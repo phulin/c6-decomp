@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerEnforceBorders.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -22,6 +23,18 @@ void AdjustPlayerEnforceBorders::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustPlayerEnforceBorders::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bEnable = args.GetBooleanValue("Enable", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e640
+bool AdjustPlayerEnforceBorders::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetCanEnforceBorders(m_bEnable);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e660
+bool AdjustPlayerEnforceBorders::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetCanEnforceBorders(!m_bEnable);
     return true;
 }
 

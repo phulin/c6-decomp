@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustEmbarkedUnitMovement.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +26,24 @@ const char * AdjustEmbarkedUnitMovement::GetTypeName() { return "EFFECT_ADJUST_P
 
 // Linux XP2 RVA 0x234b4f0
 void AdjustEmbarkedUnitMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234b500
+bool AdjustEmbarkedUnitMovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234b580
+bool AdjustEmbarkedUnitMovement::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeEmbarkedMovementModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b5a0
+bool AdjustEmbarkedUnitMovement::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeEmbarkedMovementModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

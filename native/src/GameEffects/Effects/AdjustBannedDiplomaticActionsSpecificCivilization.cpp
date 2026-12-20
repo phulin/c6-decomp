@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBannedDiplomaticActionsSpecificCivilization.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -38,6 +39,18 @@ bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(const GameEff
         args.GetDefinitionIndex("DiplomaticActionType", GameCore::Definitions::GetDiplomaticActionDefinitions(), UINT32_MAX));
     m_CivilizationType = static_cast<GameCore::CivilizationTypes>(
         args.GetDefinitionIndex("CivilizationType", GameCore::Definitions::GetCivilizationDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce040
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().AddBannedDiploActionsSpecificCivilizations(m_DiploAction, m_CivilizationType);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce060
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().RemoveBannedDiploActionsSpecificCivilizations(m_DiploAction, m_CivilizationType);
     return true;
 }
 

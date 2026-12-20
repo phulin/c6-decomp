@@ -26,4 +26,14 @@ const char * AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() { return 
 // Linux XP2 RVA 0x23a8620
 void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a8630
+bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8710
+bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(GameEffects::BeliefReference object) { return false; }
+
 } // namespace GameEffects::Effects

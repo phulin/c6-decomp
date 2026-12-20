@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/ImprovementAdjacency.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,26 @@ const char * ImprovementAdjacency::GetTypeName() { return "EFFECT_IMPROVEMENT_AD
 
 // Linux XP2 RVA 0x236f6a0
 void ImprovementAdjacency::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236f6b0
+bool ImprovementAdjacency::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = args.GetNumericValue("TilesRequired", 1).AsInt();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x236f920
+bool ImprovementAdjacency::Remove(GameEffects::CityReference object) {
+    object->RemoveImprovementAdjacencyBonus(m_District, m_Improvement, m_Yield);
+    return true;
+}
 
 } // namespace GameEffects::Effects

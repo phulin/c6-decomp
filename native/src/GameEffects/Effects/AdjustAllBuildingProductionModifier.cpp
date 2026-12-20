@@ -29,4 +29,12 @@ const char * AdjustAllBuildingProductionModifier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23a16a0
 void AdjustAllBuildingProductionModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a16b0
+bool AdjustAllBuildingProductionModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_bIsWonder = args.GetBooleanValue("IsWonder", true);
+    return true;
+}
+
 } // namespace GameEffects::Effects

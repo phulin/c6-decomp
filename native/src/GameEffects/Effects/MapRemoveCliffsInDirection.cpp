@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -49,5 +50,16 @@ const char * MapRemoveCliffsInDirection::GetTypeName() { return "EFFECT_MAP_REMO
 
 // Linux XP2 RVA 0x236f950
 void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236f960
+bool MapRemoveCliffsInDirection::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iRadius = args.GetNumericValue("Radius", 0).AsInt();
+    m_uiDirectionMask = 0x3f;
+    return true;
+}
+
+// Linux XP2 RVA 0x236fc90
+bool MapRemoveCliffsInDirection::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects

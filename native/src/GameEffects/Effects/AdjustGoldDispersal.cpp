@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGoldDispersal.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -16,5 +17,14 @@ const char * AdjustGoldDispersal::GetTypeName() { return "EFFECT_ADJUST_GOLD_DIS
 
 // Linux XP2 RVA 0x234cd30
 void AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234cd40
+bool AdjustGoldDispersal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("Improvement", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

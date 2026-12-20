@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustPlayerUnitDistrictPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -49,5 +51,24 @@ const char * AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2351db0
 void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351dc0
+bool AdjustPlayerUnitDistrictPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2351e40
+bool AdjustPlayerUnitDistrictPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedDistrictPercent(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2351e60
+bool AdjustPlayerUnitDistrictPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedDistrictPercent(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

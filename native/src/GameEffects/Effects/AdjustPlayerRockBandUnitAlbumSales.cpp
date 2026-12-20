@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerRockBandUnitAlbumSales.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -19,6 +21,25 @@ void AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo & inf
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x23d4a70
+bool AdjustPlayerRockBandUnitAlbumSales::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4af0
+bool AdjustPlayerRockBandUnitAlbumSales::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeRockBandAlbumSalesModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4b10
+bool AdjustPlayerRockBandUnitAlbumSales::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeRockBandAlbumSalesModifier(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

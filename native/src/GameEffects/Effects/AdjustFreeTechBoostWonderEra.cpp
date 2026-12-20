@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/Effects/AdjustFreeTechBoostWonderEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -20,5 +22,24 @@ const char * AdjustFreeTechBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x234c8d0
 void AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234c8e0
+bool AdjustFreeTechBoostWonderEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c960
+bool AdjustFreeTechBoostWonderEra::Apply(GameEffects::PlayerReference object) {
+    object->EditTechs().ChangeFreeTechBoostWonderEra(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c980
+bool AdjustFreeTechBoostWonderEra::Remove(GameEffects::PlayerReference object) {
+    object->EditTechs().ChangeFreeTechBoostWonderEra(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -26,4 +26,11 @@ const char * GovernorAdjustCityTokensGranted::GetTypeName() { return "EFFECT_GOV
 // Linux XP2 RVA 0x23adaf0
 void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23adb00
+bool GovernorAdjustCityTokensGranted::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    iNumTokens = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

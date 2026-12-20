@@ -19,4 +19,11 @@ const char * AdjustAllDistrictsPurchaseCost::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23cd140
 void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cd150
+bool AdjustAllDistrictsPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

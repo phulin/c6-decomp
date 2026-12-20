@@ -52,4 +52,13 @@ bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const GameEffects::Effe
     return true;
 }
 
+// Linux XP2 RVA 0x236c1a0
+bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
+// Linux XP2 RVA 0x236c1d0
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x236c1e0
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerJointWarExperience.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerJointWarExperience::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x234f190
 void AdjustPlayerJointWarExperience::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f1a0
+bool AdjustPlayerJointWarExperience::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Range = args.GetNumericValue("Range", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f220
+bool AdjustPlayerJointWarExperience::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeJointWarExperienceRange(m_Range);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f240
+bool AdjustPlayerJointWarExperience::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeJointWarExperienceRange(static_cast<int>(0u - m_Range));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -25,4 +25,23 @@ const char * AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x234ad00
 void AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234ad10
+bool AdjustDistrictTourismChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234ad90
+bool AdjustDistrictTourismChange::Apply(GameEffects::DistrictReference object) {
+    object->ChangeTourismChange(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234adb0
+bool AdjustDistrictTourismChange::Remove(GameEffects::DistrictReference object) {
+    object->ChangeTourismChange(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

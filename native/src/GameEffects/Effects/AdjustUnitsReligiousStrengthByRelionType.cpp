@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitsReligiousStrengthByRelionType.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -20,5 +21,26 @@ const char * AdjustUnitsReligiousStrengthByRelionType::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d8750
 void AdjustUnitsReligiousStrengthByRelionType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8760
+bool AdjustUnitsReligiousStrengthByRelionType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eReligion = static_cast<GameCore::ReligionTypes>(
+        args.GetDefinitionIndex("ReligionType", GameCore::Definitions::GetReligionDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8820
+bool AdjustUnitsReligiousStrengthByRelionType::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeUnitsReligionStrengthByReligion(m_eReligion, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23d8840
+bool AdjustUnitsReligiousStrengthByRelionType::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeUnitsReligionStrengthByReligion(m_eReligion, static_cast<int>(0u - m_Amount));
+    return false;
+}
 
 } // namespace GameEffects::Effects

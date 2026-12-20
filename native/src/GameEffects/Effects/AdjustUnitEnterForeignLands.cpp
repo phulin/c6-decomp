@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitEnterForeignLands.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitEnterForeignLands::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitEnterForeignLands::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Enter = args.GetBooleanValue("Enter", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23570c0
+bool AdjustUnitEnterForeignLands::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetEnterForeignLands(m_Enter);
+    return true;
+}
+
+// Linux XP2 RVA 0x23570e0
+bool AdjustUnitEnterForeignLands::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetEnterForeignLands(!m_Enter);
     return true;
 }
 

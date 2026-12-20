@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustSpyOperationTime.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,26 @@ const char * AdjustSpyOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x23544d0
 void AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23544e0
+bool AdjustSpyOperationTime::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eOperationType = GameCore::UnitOperationTypes(
+        args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
+    m_iReductionPercent = args.GetNumericValue("ReductionPercent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23545a0
+bool AdjustSpyOperationTime::Apply(GameEffects::UnitReference object) {
+    object->EditEspionage().AddEspionageTimeReduction(m_eOperationType, m_iReductionPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x23545c0
+bool AdjustSpyOperationTime::Remove(GameEffects::UnitReference object) {
+    object->EditEspionage().RemoveEspionageTimeReduction(m_eOperationType, m_iReductionPercent);
+    return true;
+}
 
 } // namespace GameEffects::Effects

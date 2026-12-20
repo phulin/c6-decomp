@@ -26,4 +26,7 @@ const char * GrantCityTradingPost::GetTypeName() { return "EFFECT_GRANT_CITY_TRA
 // Linux XP2 RVA 0x2369d70
 void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2369dc0
+bool GrantCityTradingPost::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

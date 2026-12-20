@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/GrantPlayerFaithFromRemoveFeature.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +32,21 @@ const char * GrantPlayerFaithFromRemoveFeature::GetTypeName() { return "EFFECT_G
 
 // Linux XP2 RVA 0x236bc00
 void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236bc10
+bool GrantPlayerFaithFromRemoveFeature::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236bcb0
+bool GrantPlayerFaithFromRemoveFeature::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x236bc90
+bool GrantPlayerFaithFromRemoveFeature::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithChopModifier(m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

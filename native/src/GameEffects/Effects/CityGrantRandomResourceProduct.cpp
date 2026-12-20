@@ -42,4 +42,7 @@ bool CityGrantRandomResourceProduct::Initialize(const GameEffects::EffectParamet
     return true;
 }
 
+// Linux XP2 RVA 0x235eea0
+bool CityGrantRandomResourceProduct::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

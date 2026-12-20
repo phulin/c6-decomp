@@ -1,3 +1,5 @@
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustPlayerStrengthModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -43,5 +45,29 @@ const char * AdjustPlayerStrengthModifier::GetTypeName() {
 
 // Linux XP2 RVA 0x2350290
 void AdjustPlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23502a0
+bool AdjustPlayerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_pGameEffects = &parameters.GameEffects;
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_ModifierId = parameters.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_StackPercent = args.GetNumericValue("StackPercent", 100).AsInt();
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Scalar = args.GetNumericValue("Scalar", 1);
+    m_Max = args.GetNumericValue("Max", -1).AsInt();
+    m_bInversePlayerScaling = args.GetBooleanValue("InversePlayerScaling", false);
+    if (m_Max == -1) m_Max = INT32_MAX;
+    m_AmountApplied = 0;
+    m_AdvanceStartMultiplier = args.GetNumericValue("AdvancedStartMultiplier", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2350970
+bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x2350980
+bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
 } // namespace GameEffects::Effects

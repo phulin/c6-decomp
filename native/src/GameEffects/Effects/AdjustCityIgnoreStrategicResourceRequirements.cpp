@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +13,24 @@ const char * AdjustCityIgnoreStrategicResourceRequirements::GetTypeName() { retu
 
 // Linux XP2 RVA 0x23a34a0
 void AdjustCityIgnoreStrategicResourceRequirements::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a34b0
+bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3510
+bool AdjustCityIgnoreStrategicResourceRequirements::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetIgnoreStrategicResourceRequirements(m_Ignore);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3530
+bool AdjustCityIgnoreStrategicResourceRequirements::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetIgnoreStrategicResourceRequirements(!m_Ignore);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -25,4 +25,11 @@ const char * GrantImprovementAdjacentYields::GetTypeName() { return "EFFECT_GRAN
 // Linux XP2 RVA 0x23ae200
 void GrantImprovementAdjacentYields::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23ae210
+bool GrantImprovementAdjacentYields::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iScalingFactor = args.GetNumericValue("ScalingFactor", 100).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

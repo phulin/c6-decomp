@@ -36,4 +36,14 @@ const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes) c
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHAEOLOGY";
 }
 
+// Linux XP2 RVA 0x2365e20
+bool DiplomacyArchaeology::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x2365c00
+bool DiplomacyArchaeology::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

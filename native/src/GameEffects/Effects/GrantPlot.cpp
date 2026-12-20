@@ -23,4 +23,7 @@ const char * GrantPlot::GetTypeName() { return "EFFECT_GRANT_PLOT"; }
 // Linux XP2 RVA 0x236c550
 void GrantPlot::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236c600
+bool GrantPlot::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

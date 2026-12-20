@@ -36,4 +36,14 @@ const char * DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes) con
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ESPIONAGE";
 }
 
+// Linux XP2 RVA 0x2366e40
+bool DiplomacyEspionage::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x2366c10
+bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitWithExperience.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -36,5 +37,17 @@ void GrantUnitWithExperience::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("bool")
         .DefaultValue("False");
 }
+
+// Linux XP2 RVA 0x236e960
+bool GrantUnitWithExperience::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Experience = args.GetNumericValue("Experience", 0).AsInt();
+    m_UnitType = GameCore::UnitTypes(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    m_UniqueOverride = args.GetBooleanValue("UniqueOverride", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ebb0
+bool GrantUnitWithExperience::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

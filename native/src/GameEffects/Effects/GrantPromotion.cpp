@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPromotion.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -29,5 +30,20 @@ void GrantPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DatabaseKind("KIND_UNITPROMOTION")
         .IsRequired();
 }
+
+// Linux XP2 RVA 0x236c7c0
+bool GrantPromotion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    std::array<unsigned int, 32> indices;
+    const auto end = args.GetDefinitionIndices("PromotionType", GameCore::Definitions::GetUnitPromotionDefinitions(), indices);
+    m_Promotions.clear();
+    m_Promotions.reserve(indices.size());
+    for (auto it = indices.begin(); it != end; ++it)
+        m_Promotions.push_back(GameCore::UnitPromotionTypes(*it));
+    return true;
+}
+
+// Linux XP2 RVA 0x236c900
+bool GrantPromotion::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

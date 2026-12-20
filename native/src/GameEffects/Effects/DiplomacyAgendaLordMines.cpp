@@ -22,4 +22,14 @@ const char * DiplomacyAgendaLordMines::GetEffectNameTextKey(GameCore::PlayerType
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LORD_OF_MINES";
 }
 
+// Linux XP2 RVA 0x2363300
+bool DiplomacyAgendaLordMines::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 65).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

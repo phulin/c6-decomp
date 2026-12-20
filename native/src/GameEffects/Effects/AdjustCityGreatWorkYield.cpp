@@ -25,4 +25,16 @@ const char * AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x2346990
 void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2346b50
+bool AdjustCityGreatWorkYield::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeGreatWorkYieldModifier(m_eGreatWorkObject, m_eYieldType, m_iYieldChange, m_iScalingFactor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2346b80
+bool AdjustCityGreatWorkYield::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeGreatWorkYieldModifier(m_eGreatWorkObject, m_eYieldType, static_cast<int>(0u - m_iYieldChange), static_cast<int>(0u - m_iScalingFactor));
+    return true;
+}
+
 } // namespace GameEffects::Effects

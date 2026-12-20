@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational:
 
 // Linux XP2 RVA 0x2348c40
 void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2348c50
+bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2348d10
+bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerLocalStrategicResourceForInternational(m_YieldType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2348d60
+bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerLocalStrategicResourceForInternational(m_YieldType, -m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

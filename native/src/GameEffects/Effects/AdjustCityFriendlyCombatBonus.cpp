@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityFriendlyCombatBonus.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityFriendlyCombatBonus::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23ced70
 void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ced80
+bool AdjustCityFriendlyCombatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cee00
+bool AdjustCityFriendlyCombatBonus::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeCityFriendlyCombatBonus(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cee20
+bool AdjustCityFriendlyCombatBonus::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeCityFriendlyCombatBonus(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

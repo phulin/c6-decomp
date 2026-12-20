@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteOriginYieldForSuzerainRoute.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() { 
 
 // Linux XP2 RVA 0x2351280
 void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351290
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2351350
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOriginYieldForSuzerainRoute(m_YieldType, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23513a0
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOriginYieldForSuzerainRoute(m_YieldType, -m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

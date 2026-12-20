@@ -23,4 +23,12 @@ const char * AdjustReligionAmenitiesForMinimumFollowers::GetTypeName() { return 
 // Linux XP2 RVA 0x23d6500
 void AdjustReligionAmenitiesForMinimumFollowers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d6510
+bool AdjustReligionAmenitiesForMinimumFollowers::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amenities = args.GetNumericValue("Amenities", 0).AsInt();
+    m_Followers = args.GetNumericValue("Followers", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

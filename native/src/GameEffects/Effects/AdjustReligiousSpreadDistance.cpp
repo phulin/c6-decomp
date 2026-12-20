@@ -31,4 +31,11 @@ const char * AdjustReligiousSpreadDistance::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x2353ac0
 void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2353ad0
+bool AdjustReligiousSpreadDistance::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDistanceChange = args.GetNumericValue("DistanceChange", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

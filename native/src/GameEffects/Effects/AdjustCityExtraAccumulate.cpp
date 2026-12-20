@@ -1,3 +1,4 @@
+#include "GameCore/City/Resources.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAccumulate.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +19,24 @@ const char * AdjustCityExtraAccumulate::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23ce700
 void AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce710
+bool AdjustCityExtraAccumulate::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce790
+bool AdjustCityExtraAccumulate::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce7b0
+bool AdjustCityExtraAccumulate::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

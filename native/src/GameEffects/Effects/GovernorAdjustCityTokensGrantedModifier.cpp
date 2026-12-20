@@ -26,4 +26,11 @@ const char * GovernorAdjustCityTokensGrantedModifier::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23adc90
 void GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23adca0
+bool GovernorAdjustCityTokensGrantedModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    iPercentageModifier = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

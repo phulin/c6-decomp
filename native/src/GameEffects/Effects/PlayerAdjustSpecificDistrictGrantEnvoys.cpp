@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerAdjustSpecificDistrictGrantEnvoys.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +31,26 @@ const char * PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x2370230
 void PlayerAdjustSpecificDistrictGrantEnvoys::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2370240
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2370300
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Apply(GameEffects::PlayerReference object) {
+    object->EditDistricts().ChangeSpecificDistrictGrantEnvoys(m_District, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370320
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Remove(GameEffects::PlayerReference object) {
+    object->EditDistricts().ChangeSpecificDistrictGrantEnvoys(m_District, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustFollowerYieldModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustFollowerYieldModifier::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x234c3f0
 void AdjustFollowerYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234c400
+bool AdjustFollowerYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c4c0
+bool AdjustFollowerYieldModifier::Apply(GameEffects::CityReference object) {
+    object->ChangeFollowerYieldModifier(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c4e0
+bool AdjustFollowerYieldModifier::Remove(GameEffects::CityReference object) {
+    object->ChangeFollowerYieldModifier(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

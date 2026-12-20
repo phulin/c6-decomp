@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteYieldChange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -35,6 +36,17 @@ void AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x23a89b0
+bool AdjustTradeRouteYieldChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_AffectDestination = args.GetBooleanValue("AffectDestination", false);
+    m_AffectOrigin = args.GetBooleanValue("AffectOrigin", false);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return m_Yield != GameCore::YieldTypes(-1) && (m_AffectDestination || m_AffectOrigin);
 }
 
 } // namespace GameEffects::Effects

@@ -39,4 +39,15 @@ bool DiplomacyAgendaEthiopianHighlands::Remove(const GameEffects::PlayerReferenc
     return true;
 }
 
+// Linux XP2 RVA 0x235f930
+bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_nearHillsPenalty = args.GetNumericValue("NearHillsPenalty", 3).AsInt();
+    m_offHillsBonus = args.GetNumericValue("MinWarLengthTuns", 3).AsInt();
+    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 25).AsInt();
+    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
+    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

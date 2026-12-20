@@ -1,3 +1,4 @@
+#include "GameCore/City/Resources.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAccumulateForStrategicDiversity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +19,24 @@ const char * AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() { ret
 
 // Linux XP2 RVA 0x23ce7e0
 void AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce7f0
+bool AdjustCityExtraAccumulateForStrategicDiversity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce870
+bool AdjustCityExtraAccumulateForStrategicDiversity::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce890
+bool AdjustCityExtraAccumulateForStrategicDiversity::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

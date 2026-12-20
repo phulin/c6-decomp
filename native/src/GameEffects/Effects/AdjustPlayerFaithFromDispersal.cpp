@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustPlayerFaithFromDispersal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustPlayerFaithFromDispersal::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x234e6a0
 void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234e6b0
+bool AdjustPlayerFaithFromDispersal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234e750
+bool AdjustPlayerFaithFromDispersal::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithFromDispersal(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234e730
+bool AdjustPlayerFaithFromDispersal::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithFromDispersal(m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

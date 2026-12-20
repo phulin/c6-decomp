@@ -67,4 +67,7 @@ bool TriggerGameMechanic::Initialize(const GameEffects::EffectParameters & param
     return true;
 }
 
+// Linux XP2 RVA 0x2371bc0
+bool TriggerGameMechanic::Remove(GameEffects::GameReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -23,4 +23,12 @@ const char * AdjustAlliancePlayerStrengthModifier::GetTypeName() {
 // Linux XP2 RVA 0x23a1a50
 void AdjustAlliancePlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a1a60
+bool AdjustAlliancePlayerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -26,4 +26,23 @@ const char * AdjustInquisitionStartCharges::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a5510
 void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a5520
+bool AdjustInquisitionStartCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", -1).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a55b0
+bool AdjustInquisitionStartCharges::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetStartInquisitionCharges(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a55d0
+bool AdjustInquisitionStartCharges::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetStartInquisitionCharges(-1);
+    return true;
+}
+
 } // namespace GameEffects::Effects

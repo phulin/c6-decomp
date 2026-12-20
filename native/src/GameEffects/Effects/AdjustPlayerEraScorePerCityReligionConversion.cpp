@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() { retu
 // Linux XP2 RVA 0x23a61c0
 void AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a61d0
+bool AdjustPlayerEraScorePerCityReligionConversion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

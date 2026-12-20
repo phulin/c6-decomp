@@ -31,4 +31,16 @@ const char * GrantReligiousPressureVersusEmergencyMembers::GetTypeName() { retur
 // Linux XP2 RVA 0x23ae5e0
 void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23ae5f0
+bool GrantReligiousPressureVersusEmergencyMembers::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Range = args.GetNumericValue("Range", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23aea20
+bool GrantReligiousPressureVersusEmergencyMembers::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

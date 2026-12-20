@@ -17,4 +17,11 @@ const char * AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DI
 // Linux XP2 RVA 0x23cfe10
 void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cfe20
+bool AdjustDistrictAttackRange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

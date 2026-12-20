@@ -17,4 +17,23 @@ const char * AdjustPlayerCityTiles::GetTypeName() { return "EFFECT_ADJUST_PLAYER
 // Linux XP2 RVA 0x234e290
 void AdjustPlayerCityTiles::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234e2a0
+bool AdjustPlayerCityTiles::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234e320
+bool AdjustPlayerCityTiles::Apply(GameEffects::PlayerReference object) {
+    object->ChangeNumberOfModifiedCityTiles(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e340
+bool AdjustPlayerCityTiles::Remove(GameEffects::PlayerReference object) {
+    object->ChangeNumberOfModifiedCityTiles(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

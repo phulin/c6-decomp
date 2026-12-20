@@ -29,4 +29,14 @@ const char * DiplomacyAgendaSimonBolivar::GetEffectNameTextKey(GameCore::PlayerT
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SIMON_BOLIVAR";
 }
 
+// Linux XP2 RVA 0x23d9a20
+bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_MinPromotedUnits = args.GetNumericValue("MinPromotedUnits", 5).AsInt();
+    m_PercentageDiffPerStep = args.GetNumericValue("PercentageDifferencePerStep", 10).AsInt() * 0.01f;
+    m_NumSteps = args.GetNumericValue("NumSteps", 4).AsInt();
+    m_ScorePerStep = args.GetNumericValue("ScorePerStep", 3).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

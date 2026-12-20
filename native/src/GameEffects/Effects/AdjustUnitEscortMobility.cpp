@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitEscortMobility.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitEscortMobility::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitEscortMobility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bEscortMobility = args.GetBooleanValue("EscortMobility", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23572a0
+bool AdjustUnitEscortMobility::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetEscortMobility(m_bEscortMobility);
+    return true;
+}
+
+// Linux XP2 RVA 0x23572c0
+bool AdjustUnitEscortMobility::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetEscortMobility(!m_bEscortMobility);
     return true;
 }
 

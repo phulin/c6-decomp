@@ -1,3 +1,4 @@
+#include "GameCore/City/Gold.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/EnableSpecificBuildingFaithPurchase.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -29,6 +30,18 @@ bool EnableSpecificBuildingFaithPurchase::Initialize(const GameEffects::EffectPa
     ArgumentProcessor args(parameters);
     m_eBuilding = GameCore::BuildingTypes(
         args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2369670
+bool EnableSpecificBuildingFaithPurchase::Apply(GameEffects::CityReference object) {
+    object->EditGold().SetBuildingFaithPurchaseEnabled(m_eBuilding, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369690
+bool EnableSpecificBuildingFaithPurchase::Remove(GameEffects::CityReference object) {
+    object->EditGold().SetBuildingFaithPurchaseEnabled(m_eBuilding, false);
     return true;
 }
 

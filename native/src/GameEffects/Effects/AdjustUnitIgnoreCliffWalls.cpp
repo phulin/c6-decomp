@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitIgnoreCliffWalls.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitIgnoreCliffWalls::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitIgnoreCliffWalls::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Ignore = args.GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23588d0
+bool AdjustUnitIgnoreCliffWalls::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreCliffs(m_Ignore);
+    return true;
+}
+
+// Linux XP2 RVA 0x23588f0
+bool AdjustUnitIgnoreCliffWalls::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreCliffs(!m_Ignore);
     return true;
 }
 

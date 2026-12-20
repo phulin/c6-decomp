@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitBarbarianCombat.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitBarbarianCombat::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x23555c0
 void AdjustUnitBarbarianCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23555d0
+bool AdjustUnitBarbarianCombat::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2355650
+bool AdjustUnitBarbarianCombat::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeVersusBarbarian(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355670
+bool AdjustUnitBarbarianCombat::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeVersusBarbarian(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

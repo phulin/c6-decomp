@@ -21,4 +21,11 @@ const char * GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER
 // Linux XP2 RVA 0x236bce0
 void GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236bcf0
+bool GrantPlayerRandomCivic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

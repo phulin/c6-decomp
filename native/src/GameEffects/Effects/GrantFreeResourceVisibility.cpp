@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantFreeResourceVisibility.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -35,6 +37,15 @@ bool GrantFreeResourceVisibility::Initialize(const GameEffects::EffectParameters
     m_ResourceType = GameCore::ResourceTypes(
         args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
+}
+
+// Linux XP2 RVA 0x236afd0
+bool GrantFreeResourceVisibility::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x236afb0
+bool GrantFreeResourceVisibility::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().SetFreeResourceVisibility(m_ResourceType);
+    return false;
 }
 
 } // namespace GameEffects::Effects

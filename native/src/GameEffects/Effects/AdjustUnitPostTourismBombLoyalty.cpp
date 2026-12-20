@@ -1,3 +1,4 @@
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustUnitPostTourismBombLoyalty.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +16,24 @@ const char * AdjustUnitPostTourismBombLoyalty::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23d8670
 void AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8680
+bool AdjustUnitPostTourismBombLoyalty::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8700
+bool AdjustUnitPostTourismBombLoyalty::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangePostTourismBombForeignLoyalty(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8720
+bool AdjustUnitPostTourismBombLoyalty::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangePostTourismBombForeignLoyalty(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

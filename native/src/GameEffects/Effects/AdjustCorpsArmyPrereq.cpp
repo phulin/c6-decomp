@@ -25,4 +25,7 @@ const char * AdjustCorpsArmyPrereq::GetTypeName() { return "EFFECT_ADJUST_CORPS_
 // Linux XP2 RVA 0x2349bc0
 void AdjustCorpsArmyPrereq::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2349d90
+bool AdjustCorpsArmyPrereq::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

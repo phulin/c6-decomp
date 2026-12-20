@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
@@ -42,5 +44,23 @@ void GrantStrengthPerAdjacentUnitType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236d6a0
 bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference &, int) { return true; }
+
+// Linux XP2 RVA 0x236d2b0
+bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    GameEffects::ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = parameters.Definition->GetId();
+    m_iAmountPerType = args.GetNumericValue("Amount", 0).AsInt();
+    m_eUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236d6e0
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x236d6f0
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
 } // namespace GameEffects::Effects

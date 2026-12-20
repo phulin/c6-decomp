@@ -1,3 +1,4 @@
+#include "GameCore/Player/Cities.hpp"
 #include "GameEffects/Effects/AdjustCitiesUrbanDefenses.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCitiesUrbanDefenses::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23458f0
 void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2345900
+bool AdjustCitiesUrbanDefenses::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDefenseValue = args.GetNumericValue("DefenseValue", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2345980
+bool AdjustCitiesUrbanDefenses::Apply(GameEffects::PlayerReference object) {
+    object->EditCities().SetCityUrbanDefenses(m_iDefenseValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x23459a0
+bool AdjustCitiesUrbanDefenses::Remove(GameEffects::PlayerReference object) {
+    object->EditCities().SetCityUrbanDefenses(!m_iDefenseValue);
+    return true;
+}
 
 } // namespace GameEffects::Effects

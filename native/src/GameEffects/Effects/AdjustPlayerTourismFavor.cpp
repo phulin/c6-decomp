@@ -27,4 +27,24 @@ const char * AdjustPlayerTourismFavor::GetTypeName() { return "EFFECT_ADJUST_PLA
 // Linux XP2 RVA 0x23d5520
 void AdjustPlayerTourismFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d5530
+bool AdjustPlayerTourismFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iTourism = args.GetNumericValue("Tourism", 0).AsInt();
+    m_iFavor = args.GetNumericValue("Favor", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5600
+bool AdjustPlayerTourismFavor::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().AddTourismIntoFavor(m_iTourism, m_iFavor);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5620
+bool AdjustPlayerTourismFavor::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().RemoveTourismIntoFavor(m_iTourism, m_iFavor);
+    return true;
+}
+
 } // namespace GameEffects::Effects

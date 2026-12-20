@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/Effects/AdjustDistrictExtraRegionalRange.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustDistrictExtraRegionalRange::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x234a590
 void AdjustDistrictExtraRegionalRange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234a5a0
+bool AdjustDistrictExtraRegionalRange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234a620
+bool AdjustDistrictExtraRegionalRange::Apply(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalRange(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a640
+bool AdjustDistrictExtraRegionalRange::Remove(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalRange(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

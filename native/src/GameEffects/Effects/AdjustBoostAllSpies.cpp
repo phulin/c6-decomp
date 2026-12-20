@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBoostAllSpies.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +20,14 @@ const char * AdjustBoostAllSpies::GetTypeName() { return "EFFECT_ADJUST_UNIT_BOO
 
 // Linux XP2 RVA 0x23ce1a0
 void AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce1b0
+bool AdjustBoostAllSpies::Initialize(const GameEffects::EffectParameters & parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_bDefense = args.GetBooleanValue("Defense", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

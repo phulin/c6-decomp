@@ -36,4 +36,14 @@ const char * DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRADE_RELATIONS";
 }
 
+// Linux XP2 RVA 0x23acfc0
+bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TradeBonus = args.GetNumericValue("TradeBonus", 2).AsInt();
+    m_noTradePenalty = args.GetNumericValue("NoTradePenalty", 0).AsInt();
+    m_applyBonusPerTradeRoute = args.GetBooleanValue("BonusPerRoute", false);
+    m_onlyExamineInboundTrade = args.GetBooleanValue("OnlyInboundTrade", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustNumUnitsSupported.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -20,5 +21,14 @@ const char * AdjustNumUnitsSupported::GetTypeName() { return "EFFECT_ADJUST_NUM_
 
 // Linux XP2 RVA 0x234de20
 void AdjustNumUnitsSupported::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234de30
+bool AdjustNumUnitsSupported::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eBuildingType = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

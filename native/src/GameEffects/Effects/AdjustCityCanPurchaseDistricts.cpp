@@ -33,4 +33,16 @@ bool AdjustCityCanPurchaseDistricts::Initialize(const GameEffects::EffectParamet
     return true;
 }
 
+// Linux XP2 RVA 0x23a2c20
+bool AdjustCityCanPurchaseDistricts::Apply(GameEffects::CityReference object) {
+    object->EditGold().SetCanPurchaseDistricts(b_CanPurchase);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2c40
+bool AdjustCityCanPurchaseDistricts::Remove(GameEffects::CityReference object) {
+    object->EditGold().SetCanPurchaseDistricts(!b_CanPurchase);
+    return true;
+}
+
 } // namespace GameEffects::Effects

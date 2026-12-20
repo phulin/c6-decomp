@@ -18,4 +18,12 @@ const char * AlliancePlayerTourismSharingWithAlly::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23aa920
 void AlliancePlayerTourismSharingWithAlly::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aa930
+bool AlliancePlayerTourismSharingWithAlly::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

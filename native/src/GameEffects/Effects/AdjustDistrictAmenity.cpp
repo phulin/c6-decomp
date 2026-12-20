@@ -23,4 +23,11 @@ const char * AdjustDistrictAmenity::GetTypeName() { return "EFFECT_ADJUST_DISTRI
 // Linux XP2 RVA 0x234a1b0
 void AdjustDistrictAmenity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234a1c0
+bool AdjustDistrictAmenity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

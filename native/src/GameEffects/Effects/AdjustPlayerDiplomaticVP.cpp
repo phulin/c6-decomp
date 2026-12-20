@@ -30,4 +30,7 @@ bool AdjustPlayerDiplomaticVP::Initialize(const GameEffects::EffectParameters & 
     return true;
 }
 
+// Linux XP2 RVA 0x23d3380
+bool AdjustPlayerDiplomaticVP::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/PlayerAdjustYieldFromEmbassies.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -49,5 +52,26 @@ const char * PlayerAdjustYieldFromEmbassies::GetTypeName() { return "EFFECT_PLAY
 
 // Linux XP2 RVA 0x2370470
 void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2370480
+bool PlayerAdjustYieldFromEmbassies::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2370540
+bool PlayerAdjustYieldFromEmbassies::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeYieldPerEmbassy(m_Amount, m_Yield);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370560
+bool PlayerAdjustYieldFromEmbassies::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeYieldPerEmbassy(static_cast<int>(0u - m_Amount), m_Yield);
+    return true;
+}
 
 } // namespace GameEffects::Effects

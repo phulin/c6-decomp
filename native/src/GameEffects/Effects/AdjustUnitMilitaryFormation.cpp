@@ -25,4 +25,7 @@ const char * AdjustUnitMilitaryFormation::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23596f0
 void AdjustUnitMilitaryFormation::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23597d0
+bool AdjustUnitMilitaryFormation::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

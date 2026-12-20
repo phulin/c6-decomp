@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Trade.hpp"
 #include "GameEffects/Effects/AdjustUnitTradeRoutePlunderImmunity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +26,17 @@ const char * AdjustUnitTradeRoutePlunderImmunity::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x235bd20
 void AdjustUnitTradeRoutePlunderImmunity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235bde0
+bool AdjustUnitTradeRoutePlunderImmunity::Apply(GameEffects::UnitReference object) {
+    object->EditTrade().IncrementPlunderImmunity(m_DomainType);
+    return true;
+}
+
+// Linux XP2 RVA 0x235be00
+bool AdjustUnitTradeRoutePlunderImmunity::Remove(GameEffects::UnitReference object) {
+    object->EditTrade().DecrementPlunderImmunity(m_DomainType);
+    return true;
+}
 
 } // namespace GameEffects::Effects

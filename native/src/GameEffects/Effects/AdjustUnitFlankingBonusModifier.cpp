@@ -1,3 +1,4 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitFlankingBonusModifier.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -13,5 +14,24 @@ const char * AdjustUnitFlankingBonusModifier::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2357760
 void AdjustUnitFlankingBonusModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357770
+bool AdjustUnitFlankingBonusModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23577f0
+bool AdjustUnitFlankingBonusModifier::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeFlankingBonusModifier(m_Percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357810
+bool AdjustUnitFlankingBonusModifier::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeFlankingBonusModifier(m_Percent == 0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

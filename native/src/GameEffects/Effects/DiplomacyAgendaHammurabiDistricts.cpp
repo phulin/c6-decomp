@@ -36,4 +36,14 @@ const char * DiplomacyAgendaHammurabiDistricts::GetEffectNameTextKey(GameCore::P
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_HAMMURABI_DISTRICT";
 }
 
+// Linux XP2 RVA 0x23623c0
+bool DiplomacyAgendaHammurabiDistricts::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_bonusForFullCity = args.GetNumericValue("BonusForFullCity", 5).AsInt();
+    m_penaltyForEmptyCity = args.GetNumericValue("PenaltyForEmptyCity", 2).AsInt();
+    m_bonusForGoodSpread = args.GetNumericValue("BonusForGoodSpread", 2).AsInt();
+    m_penaltyForBadSpread = args.GetNumericValue("PenaltyForBadSpread", 8).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

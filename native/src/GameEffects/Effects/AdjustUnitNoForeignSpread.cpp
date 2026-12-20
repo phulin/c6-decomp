@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitNoForeignSpread.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,18 @@ void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitNoForeignSpread::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_NoSpread = args.GetBooleanValue("NoSpread", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359cb0
+bool AdjustUnitNoForeignSpread::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().SetNoForeignSpread(m_NoSpread);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359cd0
+bool AdjustUnitNoForeignSpread::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().SetNoForeignSpread(!m_NoSpread);
     return true;
 }
 

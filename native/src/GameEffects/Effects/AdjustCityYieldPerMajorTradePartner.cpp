@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldPerMajorTradePartner.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,20 @@ const char * AdjustCityYieldPerMajorTradePartner::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23496c0
 void AdjustCityYieldPerMajorTradePartner::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23496d0
+bool AdjustCityYieldPerMajorTradePartner::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349790
+bool AdjustCityYieldPerMajorTradePartner::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerMajorTradePartner(m_YieldType, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

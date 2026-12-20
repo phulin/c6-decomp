@@ -33,4 +33,16 @@ bool AdjustImprovementGoodyHut::Initialize(const GameEffects::EffectParameters &
     return true;
 }
 
+// Linux XP2 RVA 0x234d6f0
+bool AdjustImprovementGoodyHut::Apply(GameEffects::PlayerReference object) {
+    object->SetModifiedGoody(m_Improvement, m_GoodyHutImprovement);
+    return true;
+}
+
+// Linux XP2 RVA 0x234d710
+bool AdjustImprovementGoodyHut::Remove(GameEffects::PlayerReference object) {
+    object->RemoveModifiedGoody(m_Improvement);
+    return true;
+}
+
 } // namespace GameEffects::Effects

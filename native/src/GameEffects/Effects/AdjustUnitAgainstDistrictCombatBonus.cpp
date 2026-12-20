@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitAgainstDistrictCombatBonus.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitAgainstDistrictCombatBonus::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23d76e0
 void AdjustUnitAgainstDistrictCombatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d76f0
+bool AdjustUnitAgainstDistrictCombatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7770
+bool AdjustUnitAgainstDistrictCombatBonus::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeCombatBonusAgainstDistrict(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7790
+bool AdjustUnitAgainstDistrictCombatBonus::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeCombatBonusAgainstDistrict(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

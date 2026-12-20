@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerYieldChange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustPlayerYieldChange::GetTypeName() { return "EFFECT_ADJUST_PLAY
 
 // Linux XP2 RVA 0x2352530
 void AdjustPlayerYieldChange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352540
+bool AdjustPlayerYieldChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352600
+bool AdjustPlayerYieldChange::Apply(GameEffects::PlayerReference object) {
+    object->ChangeYieldRate(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2352620
+bool AdjustPlayerYieldChange::Remove(GameEffects::PlayerReference object) {
+    object->ChangeYieldRate(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

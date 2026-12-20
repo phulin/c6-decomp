@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatUnitCapture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -22,5 +24,17 @@ const char * AdjustUnitCombatUnitCapture::GetTypeName() {
 
 // Linux XP2 RVA 0x23a9020
 void AdjustUnitCombatUnitCapture::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a9030
+bool AdjustUnitCombatUnitCapture::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_pGameEffects = &parameters.GameEffects;
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_ModifierId = parameters.Definition->GetId();
+    m_bCanCapture = args.GetBooleanValue("CanCapture", false);
+    m_eCapturedUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

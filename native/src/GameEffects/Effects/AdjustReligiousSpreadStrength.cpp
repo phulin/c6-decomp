@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustReligiousSpreadStrength.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +26,16 @@ const char * AdjustReligiousSpreadStrength::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2353bf0
 void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353c00
+bool AdjustReligiousSpreadStrength::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& technologies = GameCore::Definitions::GetTechnologyDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iSpreadMultiplier = args.GetNumericValue("SpreadMultiplier", 0).AsInt();
+    m_eSpreadEnhancingTech = static_cast<GameCore::TechTypes>(
+        args.GetDefinitionIndex("EnhancingTechType", technologies, UINT32_MAX));
+    m_iTechEnabledSpreadMultiplier = args.GetNumericValue("TechEnabledSpreadMultiplier", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

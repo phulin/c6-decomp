@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustGovernorAlliancePoints.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * AdjustGovernorAlliancePoints::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d0d80
 void AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d0d90
+bool AdjustGovernorAlliancePoints::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0e10
+bool AdjustGovernorAlliancePoints::Apply(GameEffects::GovernorReference object) {
+    object->ChangeAlliancePoints(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0e30
+bool AdjustGovernorAlliancePoints::Remove(GameEffects::GovernorReference object) {
+    object->ChangeAlliancePoints(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

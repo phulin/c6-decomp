@@ -22,4 +22,12 @@ const char * DiplomacyAgendaZealot::GetEffectNameTextKey(GameCore::PlayerTypes) 
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ZEALOT";
 }
 
+// Linux XP2 RVA 0x2365a50
+bool DiplomacyAgendaZealot::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

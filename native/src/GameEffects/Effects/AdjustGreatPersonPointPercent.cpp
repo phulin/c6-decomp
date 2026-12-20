@@ -1,3 +1,6 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGreatPersonPointPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +22,26 @@ const char * AdjustGreatPersonPointPercent::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x234d1d0
 void AdjustGreatPersonPointPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234d1e0
+bool AdjustGreatPersonPointPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_GreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234d2a0
+bool AdjustGreatPersonPointPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeBonusPointsPerTurnPercent(m_GreatPersonClass, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x234d2c0
+bool AdjustGreatPersonPointPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeBonusPointsPerTurnPercent(m_GreatPersonClass, static_cast<int>(0u - m_Amount));
+    return false;
+}
 
 } // namespace GameEffects::Effects

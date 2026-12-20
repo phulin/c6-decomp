@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCondemnProhibited.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -20,5 +21,14 @@ const char * AdjustCondemnProhibited::GetTypeName() { return "EFFECT_ADJUST_RELI
 
 // Linux XP2 RVA 0x23cfa90
 void AdjustCondemnProhibited::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cfaa0
+bool AdjustCondemnProhibited::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Prohibited = args.GetNumericValue("Prohibited", 1).AsInt() != 0;
+    m_eReligion = static_cast<GameCore::ReligionTypes>(
+        args.GetDefinitionIndex("ReligionType", GameCore::Definitions::GetReligionDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() { return 
 // Linux XP2 RVA 0x23a74c0
 void AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a74d0
+bool AdjustPlayerEraScorePerUnitPromotionEarned::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

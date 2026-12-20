@@ -27,4 +27,11 @@ const char * AdjustPlayerSuzerainFavorMultiplier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d52f0
 void AdjustPlayerSuzerainFavorMultiplier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d5300
+bool AdjustPlayerSuzerainFavorMultiplier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

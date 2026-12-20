@@ -1,3 +1,5 @@
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustCitiesFreshWaterBonus.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +29,18 @@ void AdjustCitiesFreshWaterBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCitiesFreshWaterBonus::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bHasBonus = args.GetBooleanValue("HasBonus", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2345890
+bool AdjustCitiesFreshWaterBonus::Apply(GameEffects::PlayerReference object) {
+    object->EditCities().SetCitiesFreshWaterHousingBonus(m_bHasBonus);
+    return true;
+}
+
+// Linux XP2 RVA 0x23458b0
+bool AdjustCitiesFreshWaterBonus::Remove(GameEffects::PlayerReference object) {
+    object->EditCities().SetCitiesFreshWaterHousingBonus(!m_bHasBonus);
     return true;
 }
 

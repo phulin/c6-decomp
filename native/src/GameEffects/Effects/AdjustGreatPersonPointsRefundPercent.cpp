@@ -1,3 +1,5 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustGreatPersonPointsRefundPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +21,24 @@ const char * AdjustGreatPersonPointsRefundPercent::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x234d470
 void AdjustGreatPersonPointsRefundPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234d480
+bool AdjustGreatPersonPointsRefundPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234d500
+bool AdjustGreatPersonPointsRefundPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangePointsRefundPercent(m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x234d520
+bool AdjustGreatPersonPointsRefundPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangePointsRefundPercent(static_cast<int>(0u - m_Amount));
+    return false;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustTourismBombValueImprovement.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +17,25 @@ const char * AdjustTourismBombValueImprovement::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x23d74e0
 void AdjustTourismBombValueImprovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d74f0
+bool AdjustTourismBombValueImprovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eImprovementType = GameCore::ImprovementTypes(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d75b0
+bool AdjustTourismBombValueImprovement::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueImprovement(m_eImprovementType, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d75d0
+bool AdjustTourismBombValueImprovement::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueImprovement(m_eImprovementType, static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -45,4 +45,14 @@ bool DiplomacyAgendaOpportunist::Remove(const GameEffects::PlayerReference &, in
     return true;
 }
 
+// Linux XP2 RVA 0x2363aa0
+bool DiplomacyAgendaOpportunist::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iRecentSurpriseWarBonus = args.GetNumericValue("RecentSurpriseWarBonus", 15).AsInt();
+    m_iSurpriseWarDegradeTurns = args.GetNumericValue("SurpriseWarDegradeTurns", 3).AsInt();
+    m_iEachSurpriseWarBonus = args.GetNumericValue("EachSurpriseWarBonus", 1).AsInt();
+    m_iNeverSurpriseWarPenalty = args.GetNumericValue("NeverSurpriseWarPenalty", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -36,4 +36,14 @@ const char * DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes) co
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KEPT_PLEDGE";
 }
 
+// Linux XP2 RVA 0x23acac0
+bool DiplomacyKeptPledge::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x23ac970
+bool DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerKeptPledge = args.GetNumericValue("ModifierPerKeptPledge", 4).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects
