@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +13,17 @@ const char * AdjustPlayerValidUnitBuild::GetTypeName() { return "EFFECT_ADJUST_P
 
 // Linux XP2 RVA 0x2352310
 void AdjustPlayerValidUnitBuild::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352390
+bool AdjustPlayerValidUnitBuild::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeFreePass(m_Unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x23523b0
+bool AdjustPlayerValidUnitBuild::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().RemoveFreePass(m_Unit);
+    return true;
+}
 
 } // namespace GameEffects::Effects

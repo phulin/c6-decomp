@@ -28,4 +28,14 @@ const char * DiplomacyAgendaLastVikingKing::GetEffectNameTextKey(GameCore::Playe
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LAST_VIKING_KING";
 }
 
+// Linux XP2 RVA 0x2362df0
+bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopMilitaryPercentage = args.GetNumericValue("TopMilitaryPercentage", 30).AsInt() * 0.01f;
+    m_TopMilitaryBonus = args.GetNumericValue("TopMilitaryBonus", 8).AsInt();
+    m_EquivalentMilitaryPercentage = args.GetNumericValue("EquivalentMilitaryPercentage", 20).AsInt() * 0.01f;
+    m_BetterMilitaryBonus = args.GetNumericValue("BetterMilitaryBonus", 5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

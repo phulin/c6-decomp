@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +27,17 @@ const char * GrantYield::GetTypeName() { return "EFFECT_GRANT_YIELD"; }
 
 // Linux XP2 RVA 0x236ebe0
 void GrantYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236ebf0
+bool GrantYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ScaleWithGameSpeed = args.GetBooleanValue("Scale", false);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236ed40
+bool GrantYield::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

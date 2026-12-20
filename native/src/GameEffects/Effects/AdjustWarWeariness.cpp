@@ -18,4 +18,14 @@ const char * AdjustWarWeariness::GetTypeName() { return "EFFECT_ADJUST_WAR_WEARI
 // Linux XP2 RVA 0x235c450
 void AdjustWarWeariness::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x235c460
+bool AdjustWarWeariness::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnemy = args.GetBooleanValue("Enemy", false);
+    m_bDomestic = args.GetBooleanValue("Domestic", false);
+    m_bOverall = args.GetBooleanValue("Overall", false);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

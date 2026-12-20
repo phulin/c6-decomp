@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustFreeCivicBoostFirstTradingPostEachCiv.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -26,5 +27,24 @@ const char * AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() { return
 
 // Linux XP2 RVA 0x234c600
 void AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234c610
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c690
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFreeCivicBoostFirstTradingPostEachCiv(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c6b0
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeFreeCivicBoostFirstTradingPostEachCiv(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerSuzerainBonusDisabled.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -23,5 +25,17 @@ void AdjustPlayerSuzerainBonusDisabled::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23d5130
 bool AdjustPlayerSuzerainBonusDisabled::Initialize(const GameEffects::EffectParameters &) { return true; }
+
+// Linux XP2 RVA 0x23d5140
+bool AdjustPlayerSuzerainBonusDisabled::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeSuzerainUniqueBonusDisabledCount(1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5160
+bool AdjustPlayerSuzerainBonusDisabled::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeSuzerainUniqueBonusDisabledCount(-1);
+    return true;
+}
 
 } // namespace GameEffects::Effects

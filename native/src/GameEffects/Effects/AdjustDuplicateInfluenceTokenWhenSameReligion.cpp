@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenSameReligion.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +17,24 @@ const char * AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() { retu
 
 // Linux XP2 RVA 0x23a4f70
 void AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a4f80
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5000
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenSameReligion(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5020
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenSameReligion(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

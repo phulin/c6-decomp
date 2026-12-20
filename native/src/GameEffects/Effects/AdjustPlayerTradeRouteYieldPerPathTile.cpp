@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerPathTile.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,20 @@ const char * AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x2351920
 void AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351930
+bool AdjustPlayerTradeRouteYieldPerPathTile::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23519f0
+bool AdjustPlayerTradeRouteYieldPerPathTile::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerPathTile(m_YieldType, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -16,4 +16,11 @@ const char * AdjustPlayerTokenOnFirstMeeting::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x2350ac0
 void AdjustPlayerTokenOnFirstMeeting::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2350ad0
+bool AdjustPlayerTokenOnFirstMeeting::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

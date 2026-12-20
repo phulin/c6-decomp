@@ -23,4 +23,14 @@ const char * DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey(GameCore::Player
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KAITIAKITANGA";
 }
 
+// Linux XP2 RVA 0x23dacc0
+bool DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 60).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 40).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/GovernorAdjustIdentityPerTitle.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * GovernorAdjustIdentityPerTitle::GetTypeName() { return "EFFECT_GOVE
 
 // Linux XP2 RVA 0x23ade30
 void GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ade40
+bool GovernorAdjustIdentityPerTitle::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    iIdentity = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23adec0
+bool GovernorAdjustIdentityPerTitle::Apply(GameEffects::GovernorReference object) {
+    object->ChangeIdentityPerTitle(iIdentity);
+    return true;
+}
+
+// Linux XP2 RVA 0x23adee0
+bool GovernorAdjustIdentityPerTitle::Remove(GameEffects::GovernorReference object) {
+    object->ChangeIdentityPerTitle(static_cast<int>(0u - iIdentity));
+    return true;
+}
 
 } // namespace GameEffects::Effects

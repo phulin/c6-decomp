@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameEffects/Effects/AdjustPlayerFullAccessOneStrategic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,6 +28,18 @@ void AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo & inf
 bool AdjustPlayerFullAccessOneStrategic::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Access = args.GetBooleanValue("Access", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ea30
+bool AdjustPlayerFullAccessOneStrategic::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().SetFullAccessOneStrategic(m_Access);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ea50
+bool AdjustPlayerFullAccessOneStrategic::Remove(GameEffects::PlayerReference object) {
+    object->EditResources().SetFullAccessOneStrategic(!m_Access);
     return true;
 }
 

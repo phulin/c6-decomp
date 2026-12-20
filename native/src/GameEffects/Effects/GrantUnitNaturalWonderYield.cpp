@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitNaturalWonderYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,5 +30,17 @@ const char * GrantUnitNaturalWonderYield::GetTypeName() { return "EFFECT_GRANT_U
 
 // Linux XP2 RVA 0x236e3a0
 void GrantUnitNaturalWonderYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236e3b0
+bool GrantUnitNaturalWonderYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236e570
+bool GrantUnitNaturalWonderYield::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

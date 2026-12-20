@@ -1,3 +1,4 @@
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustRockBandLevelNaturalWonder.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +16,24 @@ const char * AdjustRockBandLevelNaturalWonder::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23d6990
 void AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d69a0
+bool AdjustRockBandLevelNaturalWonder::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6a20
+bool AdjustRockBandLevelNaturalWonder::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelNaturalWonder(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6a40
+bool AdjustRockBandLevelNaturalWonder::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelNaturalWonder(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

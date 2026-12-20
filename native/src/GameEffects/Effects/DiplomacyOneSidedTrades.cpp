@@ -36,4 +36,7 @@ const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ONE_SIDED_TRADES";
 }
 
+// Linux XP2 RVA 0x23678b0
+bool DiplomacyOneSidedTrades::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitTypeUnlimitedPromotionChoices.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -35,6 +37,18 @@ bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(const GameEffects::Effec
     ArgumentProcessor args(parameters);
     m_UnitType = GameCore::UnitTypes(
         args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x236e870
+bool GrantUnitTypeUnlimitedPromotionChoices::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().AddUnlimitedPromotionChoiceUnitType(m_UnitType);
+    return true;
+}
+
+// Linux XP2 RVA 0x236e890
+bool GrantUnitTypeUnlimitedPromotionChoices::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().RemoveUnlimitedPromotionChoiceUnitType(m_UnitType);
     return true;
 }
 

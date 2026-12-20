@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerUnitWonderPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustPlayerUnitWonderPercent::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2351f70
 void AdjustPlayerUnitWonderPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351f80
+bool AdjustPlayerUnitWonderPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2352000
+bool AdjustPlayerUnitWonderPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedWonderPercent(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2352020
+bool AdjustPlayerUnitWonderPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditUnitModifiedWonderPercent(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

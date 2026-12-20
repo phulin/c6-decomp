@@ -23,4 +23,11 @@ const char * AdjustCityGrowth::GetTypeName() { return "EFFECT_ADJUST_CITY_GROWTH
 // Linux XP2 RVA 0x2346bc0
 void AdjustCityGrowth::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2346bd0
+bool AdjustCityGrowth::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

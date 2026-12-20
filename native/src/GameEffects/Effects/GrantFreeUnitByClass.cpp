@@ -40,4 +40,7 @@ bool GrantFreeUnitByClass::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x236b0e0
+bool GrantFreeUnitByClass::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

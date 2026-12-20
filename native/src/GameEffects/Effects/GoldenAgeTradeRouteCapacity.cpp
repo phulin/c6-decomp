@@ -26,4 +26,23 @@ void GoldenAgeTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x23dc970
+bool GoldenAgeTradeRouteCapacity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc9f0
+bool GoldenAgeTradeRouteCapacity::Apply(GameEffects::PlayerReference object) {
+    object->ChangeGoldenAgeAddTradeRoute(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dca10
+bool GoldenAgeTradeRouteCapacity::Remove(GameEffects::PlayerReference object) {
+    object->ChangeGoldenAgeAddTradeRoute(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

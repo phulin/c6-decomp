@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Religion.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustHealCharges.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -12,5 +14,24 @@ const char * AdjustHealCharges::GetTypeName() { return "EFFECT_ADJUST_HEAL_CHARG
 
 // Linux XP2 RVA 0x234d550
 void AdjustHealCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234d560
+bool AdjustHealCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234d5e0
+bool AdjustHealCharges::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeReligiousHealCharges(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234d600
+bool AdjustHealCharges::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeReligiousHealCharges(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

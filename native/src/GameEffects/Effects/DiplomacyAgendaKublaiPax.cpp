@@ -32,4 +32,15 @@ bool DiplomacyAgendaKublaiPax::Remove(const GameEffects::PlayerReference & objec
     return true;
 }
 
+// Linux XP2 RVA 0x2362890
+bool DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_topMilitaryBonus = args.GetNumericValue("MaxBonus", 10).AsInt();
+    m_topThirdMilitaryBonus = args.GetNumericValue("MaxPenalty", 5).AsInt();
+    m_bottomHalfMilitaryPenalty = args.GetNumericValue("MaxPenalty", -5).AsInt();
+    m_gptBonus = args.GetNumericValue("IncrementPeace", 5).AsInt();
+    m_gptPenalty = args.GetNumericValue("IncrementWar", -5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

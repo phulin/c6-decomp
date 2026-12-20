@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldPerDistrict.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustCityYieldPerDistrict::GetTypeName() { return "EFFECT_ADJUST_C
 
 // Linux XP2 RVA 0x23495a0
 void AdjustCityYieldPerDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23495b0
+bool AdjustCityYieldPerDistrict::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349670
+bool AdjustCityYieldPerDistrict::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldPerDistrict(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349690
+bool AdjustCityYieldPerDistrict::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldPerDistrict(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

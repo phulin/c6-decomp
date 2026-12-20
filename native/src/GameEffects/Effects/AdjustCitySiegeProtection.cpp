@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCitySiegeProtection.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -21,6 +22,18 @@ void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCitySiegeProtection::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     b_Protected = args.GetBooleanValue("Protected", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3bc0
+bool AdjustCitySiegeProtection::Apply(GameEffects::CityReference object) {
+    object->EditCombat().SetSiegeProtection(b_Protected);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3be0
+bool AdjustCitySiegeProtection::Remove(GameEffects::CityReference object) {
+    object->EditCombat().SetSiegeProtection(!b_Protected);
     return true;
 }
 

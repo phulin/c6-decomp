@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameEffects/Effects/AdjustPlayerOwnedBonusResourceAmenities.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +20,24 @@ const char * AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x234f7f0
 void AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f800
+bool AdjustPlayerOwnedBonusResourceAmenities::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f880
+bool AdjustPlayerOwnedBonusResourceAmenities::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeExtraAmenitiesPerOwnedBonusResource(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f8a0
+bool AdjustPlayerOwnedBonusResourceAmenities::Remove(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeExtraAmenitiesPerOwnedBonusResource(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

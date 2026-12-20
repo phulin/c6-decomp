@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustWaterHousing.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustWaterHousing::GetTypeName() { return "EFFECT_ADJUST_WATER_HOU
 
 // Linux XP2 RVA 0x235c630
 void AdjustWaterHousing::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235c640
+bool AdjustWaterHousing::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235c6c0
+bool AdjustWaterHousing::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromWaterModifer(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c6e0
+bool AdjustWaterHousing::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromWaterModifer(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

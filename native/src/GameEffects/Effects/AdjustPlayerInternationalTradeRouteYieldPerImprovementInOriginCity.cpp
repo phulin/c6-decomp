@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,28 @@ const char * AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity:
 
 // Linux XP2 RVA 0x234efe0
 void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234eff0
+bool AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ImprovementType = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234f0e0
+bool AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeInternationalYieldPerImprovementAtOrigin(m_YieldType, m_ImprovementType, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234f130
+bool AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeInternationalYieldPerImprovementAtOrigin(m_YieldType, m_ImprovementType, GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

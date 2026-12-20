@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerArmyKilled::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23a5f60
 void AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a5f70
+bool AdjustPlayerEraScorePerArmyKilled::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

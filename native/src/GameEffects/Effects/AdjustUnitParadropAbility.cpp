@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitParadropAbility.hpp"
@@ -25,6 +27,18 @@ namespace GameEffects::Effects {
 bool AdjustUnitParadropAbility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_CanParadrop = args.GetBooleanValue("CanDrop", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9670
+bool AdjustUnitParadropAbility::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetCanParadrop(m_CanParadrop);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9690
+bool AdjustUnitParadropAbility::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetCanParadrop(!m_CanParadrop);
     return true;
 }
 

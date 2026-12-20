@@ -1,3 +1,4 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitSupportBonusModifier.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -13,5 +14,24 @@ const char * AdjustUnitSupportBonusModifier::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x235b860
 void AdjustUnitSupportBonusModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235b870
+bool AdjustUnitSupportBonusModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235b8f0
+bool AdjustUnitSupportBonusModifier::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeSupportBonusModifier(m_Percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b910
+bool AdjustUnitSupportBonusModifier::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeSupportBonusModifier(m_Percent == 0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerReligiousTourismReduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +26,24 @@ const char * AdjustPlayerReligiousTourismReduction::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x234ff80
 void AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234ff90
+bool AdjustPlayerReligiousTourismReduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = args.GetNumericValue("Modifier", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2350010
+bool AdjustPlayerReligiousTourismReduction::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeReligiousTourismReduction(m_iModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350030
+bool AdjustPlayerReligiousTourismReduction::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeReligiousTourismReduction(static_cast<int>(0u - m_iModifier));
+    return true;
+}
 
 } // namespace GameEffects::Effects

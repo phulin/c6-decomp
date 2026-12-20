@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitForeignSpread.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustUnitForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT
 
 // Linux XP2 RVA 0x2357920
 void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357930
+bool AdjustUnitForeignSpread::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23579b0
+bool AdjustUnitForeignSpread::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeForeignSpreadModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23579d0
+bool AdjustUnitForeignSpread::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeForeignSpreadModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

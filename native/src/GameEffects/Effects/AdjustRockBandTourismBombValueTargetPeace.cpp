@@ -1,3 +1,4 @@
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustRockBandTourismBombValueTargetPeace.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +16,24 @@ const char * AdjustRockBandTourismBombValueTargetPeace::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d6a70
 void AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d6a80
+bool AdjustRockBandTourismBombValueTargetPeace::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6b00
+bool AdjustRockBandTourismBombValueTargetPeace::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueTargetPeace(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6b20
+bool AdjustRockBandTourismBombValueTargetPeace::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedTourismBombValueTargetPeace(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

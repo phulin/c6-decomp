@@ -26,4 +26,11 @@ const char * AdjustReligiousCombatLoss::GetTypeName() { return "EFFECT_ADJUST_RE
 // Linux XP2 RVA 0x2353990
 void AdjustReligiousCombatLoss::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23539a0
+bool AdjustReligiousCombatLoss::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iReductionPercent = args.GetNumericValue("ReductionPercent", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

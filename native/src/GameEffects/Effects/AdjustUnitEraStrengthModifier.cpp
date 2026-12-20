@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -16,5 +17,12 @@ const char * AdjustUnitEraStrengthModifier::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2357120
 void AdjustUnitEraStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357130
+bool AdjustUnitEraStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

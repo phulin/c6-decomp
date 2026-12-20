@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligiousCombatBonus.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -20,5 +21,24 @@ const char * AdjustCityReligiousCombatBonus::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a37f0
 void AdjustCityReligiousCombatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a3800
+bool AdjustCityReligiousCombatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3880
+bool AdjustCityReligiousCombatBonus::Apply(GameEffects::CityReference object) {
+    object->EditReligion().ChangeReligiousCombatBonus(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a38a0
+bool AdjustCityReligiousCombatBonus::Remove(GameEffects::CityReference object) {
+    object->EditReligion().ChangeReligiousCombatBonus(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

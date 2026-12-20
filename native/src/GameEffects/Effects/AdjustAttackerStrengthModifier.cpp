@@ -1,3 +1,4 @@
+#include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustAttackerStrengthModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -22,5 +23,15 @@ const char * AdjustAttackerStrengthModifier::GetTypeName() {
 
 // Linux XP2 RVA 0x23a1c50
 void AdjustAttackerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a1c60
+bool AdjustAttackerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_pGameEffects = &parameters.GameEffects;
+    ArgumentProcessor args(parameters);
+    m_ModifierId = parameters.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_StackPercent = args.GetNumericValue("StackPercent", 100).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

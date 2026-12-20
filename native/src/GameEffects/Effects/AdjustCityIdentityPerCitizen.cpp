@@ -14,4 +14,23 @@ const char * AdjustCityIdentityPerCitizen::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a3000
 void AdjustCityIdentityPerCitizen::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a3010
+bool AdjustCityIdentityPerCitizen::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a30a0
+bool AdjustCityIdentityPerCitizen::Apply(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeExtraIdentityPerTurnPerCitizen(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a30e0
+bool AdjustCityIdentityPerCitizen::Remove(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeExtraIdentityPerTurnPerCitizen(-m_Amount);
+    return true;
+}
+
 } // namespace GameEffects::Effects

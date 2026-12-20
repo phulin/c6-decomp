@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRandomCivicBoostByEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -32,5 +33,19 @@ void GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DatabaseKind("KIND_ERA")
         .IsRequired();
 }
+
+// Linux XP2 RVA 0x236c9d0
+bool GrantRandomCivicBoostByEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236caf0
+bool GrantRandomCivicBoostByEra::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

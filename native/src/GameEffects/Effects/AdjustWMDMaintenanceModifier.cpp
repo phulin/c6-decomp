@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustWMDMaintenanceModifier.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -16,5 +17,24 @@ const char * AdjustWMDMaintenanceModifier::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23a9e80
 void AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a9e90
+bool AdjustWMDMaintenanceModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9f10
+bool AdjustWMDMaintenanceModifier::Apply(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeMaintDiscountPerWMDModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9f30
+bool AdjustWMDMaintenanceModifier::Remove(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeMaintDiscountPerWMDModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

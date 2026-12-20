@@ -27,4 +27,14 @@ const char * DiplomacyAgendaQueenNile::GetEffectNameTextKey(GameCore::PlayerType
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_QUEEN_NILE";
 }
 
+// Linux XP2 RVA 0x2364990
+bool DiplomacyAgendaQueenNile::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopMilitaryPercentage = args.GetNumericValue("TopMilitaryPercentage", 25).AsInt() * 0.01f;
+    m_TopMilitaryBonus = args.GetNumericValue("TopMilitaryBonus", 8).AsInt();
+    m_EquivalentMilitaryPercentage = args.GetNumericValue("EquivalentMilitaryPercentage", 20).AsInt() * 0.01f;
+    m_BetterMilitaryBonus = args.GetNumericValue("BetterMilitaryBonus", 5).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

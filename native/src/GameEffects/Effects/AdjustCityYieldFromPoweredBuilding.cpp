@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldFromPoweredBuilding.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustCityYieldFromPoweredBuilding::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23cf5e0
 void AdjustCityYieldFromPoweredBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cf5f0
+bool AdjustCityYieldFromPoweredBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf6b0
+bool AdjustCityYieldFromPoweredBuilding::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldChangesBonusWithPowerModifier(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf6d0
+bool AdjustCityYieldFromPoweredBuilding::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldChangesBonusWithPowerModifier(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

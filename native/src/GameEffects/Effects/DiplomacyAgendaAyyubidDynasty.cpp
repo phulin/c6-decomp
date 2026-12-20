@@ -28,4 +28,13 @@ const char * DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey(GameCore::Playe
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AYYUBID_DYNASTY";
 }
 
+// Linux XP2 RVA 0x2360770
+bool DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_HasBuildingBonus = args.GetNumericValue("HasBuildingBonus", 8).AsInt();
+    m_StartedOtherReligionPenalty = args.GetNumericValue("StartedOtherReligionPenalty", -4).AsInt();
+    m_FightingOurReligionPenalty = args.GetNumericValue("FightingOurReligionPenalty", -8).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

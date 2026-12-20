@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitGreatPeoplePointsPerKillStrength.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +20,26 @@ const char * AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() { return 
 
 // Linux XP2 RVA 0x2357e70
 void AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357e80
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return int(m_GreatPersonClassType) != -1;
+}
+
+// Linux XP2 RVA 0x2357f40
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Apply(GameEffects::UnitReference object) {
+    if (object) object->ChangeBonusPointsPerKillStrength(m_GreatPersonClassType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357f60
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(GameEffects::UnitReference object) {
+    if (object) object->ChangeBonusPointsPerKillStrength(m_GreatPersonClassType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

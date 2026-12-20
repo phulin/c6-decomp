@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGovernmentSlotTypeGrantFavor.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -21,5 +22,14 @@ const char * AdjustGovernmentSlotTypeGrantFavor::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23d0900
 void AdjustGovernmentSlotTypeGrantFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d0910
+bool AdjustGovernmentSlotTypeGrantFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_GovernmentSlotType = GameCore::GovernmentSlotTypes(args.GetDefinitionIndex(
+        "GovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

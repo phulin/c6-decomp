@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitFaithOnDistrictPlunder.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustUnitFaithOnDistrictPlunder::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a9440
 void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a9450
+bool AdjustUnitFaithOnDistrictPlunder::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a94d0
+bool AdjustUnitFaithOnDistrictPlunder::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeDistrictFaithOnPlunder(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a94f0
+bool AdjustUnitFaithOnDistrictPlunder::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeDistrictFaithOnPlunder(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -19,4 +19,23 @@ const char * AdjustCityIdentityPerTurn::GetTypeName() { return "EFFECT_ADJUST_CI
 // Linux XP2 RVA 0x23a3130
 void AdjustCityIdentityPerTurn::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a3140
+bool AdjustCityIdentityPerTurn::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a31c0
+bool AdjustCityIdentityPerTurn::Apply(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3200
+bool AdjustCityIdentityPerTurn::Remove(GameEffects::CityReference object) {
+    object->EditCulturalIdentity().ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
+
 } // namespace GameEffects::Effects

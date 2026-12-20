@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitDamage.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,5 +30,12 @@ const char * AdjustUnitDamage::GetTypeName() {
 
 // Linux XP2 RVA 0x23569b0
 void AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23569c0
+bool AdjustUnitDamage::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args{parameters};
+    m_iDamageAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

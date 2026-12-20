@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityStateTradeRouteDistrictYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustCityStateTradeRouteDistrictYield::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x2347c20
 void AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347c30
+bool AdjustCityStateTradeRouteDistrictYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eYieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2347cf0
+bool AdjustCityStateTradeRouteDistrictYield::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeCityStateDistrictTradeRouteBonus(m_eYieldType, GameCore::FixedPoint(m_iAmount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2347d40
+bool AdjustCityStateTradeRouteDistrictYield::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeCityStateDistrictTradeRouteBonus(m_eYieldType, GameCore::FixedPoint(static_cast<int>(0u - m_iAmount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

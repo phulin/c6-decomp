@@ -1,3 +1,6 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitMovement.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_MOVE
 
 // Linux XP2 RVA 0x23599a0
 void AdjustUnitMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23599b0
+bool AdjustUnitMovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2359a30
+bool AdjustUnitMovement::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().ChangeExtraMoves(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359a50
+bool AdjustUnitMovement::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().ChangeExtraMoves(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -25,4 +25,23 @@ const char * AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23cf500
 void AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cf510
+bool AdjustCityTourismPerFeature::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf590
+bool AdjustCityTourismPerFeature::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeTourismPerFeature(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf5b0
+bool AdjustCityTourismPerFeature::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeTourismPerFeature(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

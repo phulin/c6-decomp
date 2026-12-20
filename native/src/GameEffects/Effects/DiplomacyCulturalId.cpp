@@ -25,4 +25,13 @@ const char * DiplomacyCulturalId::GetEffectNameTextKey(GameCore::PlayerTypes) co
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CULTURAL_ID";
 }
 
+// Linux XP2 RVA 0x23abd80
+bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_netCityGainUpperBound = args.GetNumericValue("CityGainUpperBound", 3).AsInt();
+    m_netCityGainLowerBound = args.GetNumericValue("CityGainLowerBound", 0).AsInt();
+    m_netCityGainMultiplier = args.GetNumericValue("ScorePerCity", 3).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

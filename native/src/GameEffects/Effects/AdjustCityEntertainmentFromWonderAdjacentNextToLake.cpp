@@ -41,4 +41,7 @@ bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize(const GameE
     return m_eBuildingType != GameCore::BuildingTypes(-1);
 }
 
+// Linux XP2 RVA 0x2346880
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

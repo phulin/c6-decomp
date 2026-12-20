@@ -1,3 +1,5 @@
+#include "GameCore/City/Culture.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AddExpendedGreatPersonTiles.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -14,5 +16,24 @@ const char * AddExpendedGreatPersonTiles::GetTypeName() { return "EFFECT_ADD_EXP
 
 // Linux XP2 RVA 0x2343d80
 void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2343d90
+bool AddExpendedGreatPersonTiles::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2343e10
+bool AddExpendedGreatPersonTiles::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeExpendedGreatPersonTiles(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2343e30
+bool AddExpendedGreatPersonTiles::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeExpendedGreatPersonTiles(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

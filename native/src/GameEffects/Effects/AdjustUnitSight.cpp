@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitSight.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,24 @@ const char * AdjustUnitSight::GetTypeName() { return "EFFECT_ADJUST_UNIT_SIGHT";
 
 // Linux XP2 RVA 0x235b490
 void AdjustUnitSight::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235b4a0
+bool AdjustUnitSight::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235b520
+bool AdjustUnitSight::Apply(GameEffects::UnitReference object) {
+    object->ChangeSightRange(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b540
+bool AdjustUnitSight::Remove(GameEffects::UnitReference object) {
+    object->ChangeSightRange(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

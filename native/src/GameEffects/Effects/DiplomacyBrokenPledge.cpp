@@ -36,4 +36,11 @@ const char * DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes) 
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PLEDGE";
 }
 
+// Linux XP2 RVA 0x23ac790
+bool DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

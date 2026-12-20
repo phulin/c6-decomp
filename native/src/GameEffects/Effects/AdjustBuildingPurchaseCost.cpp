@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBuildingPurchaseCost.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -18,5 +19,14 @@ const char * AdjustBuildingPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_B
 
 // Linux XP2 RVA 0x2345410
 void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2345420
+bool AdjustBuildingPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eBuildingType = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

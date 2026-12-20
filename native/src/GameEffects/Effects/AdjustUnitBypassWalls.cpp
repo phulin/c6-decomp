@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitBypassWalls.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -21,6 +23,18 @@ namespace GameEffects::Effects {
 bool AdjustUnitBypassWalls::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355ac0
+bool AdjustUnitBypassWalls::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetBypassWalls(m_Enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355ae0
+bool AdjustUnitBypassWalls::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetBypassWalls(!m_Enable);
     return true;
 }
 

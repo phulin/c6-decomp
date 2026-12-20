@@ -24,4 +24,14 @@ const char * GrantFreeResourceFromUnitPlot::GetTypeName() { return "EFFECT_GRANT
 // Linux XP2 RVA 0x236acb0
 void GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236acc0
+bool GrantFreeResourceFromUnitPlot::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236adc0
+bool GrantFreeResourceFromUnitPlot::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

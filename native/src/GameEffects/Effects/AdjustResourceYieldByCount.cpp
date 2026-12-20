@@ -1,3 +1,5 @@
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustResourceYieldByCount.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +21,26 @@ const char * AdjustResourceYieldByCount::GetTypeName() { return "EFFECT_ADJUST_R
 
 // Linux XP2 RVA 0x2353db0
 void AdjustResourceYieldByCount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353dc0
+bool AdjustResourceYieldByCount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2353e80
+bool AdjustResourceYieldByCount::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeResourceYieldByCount(m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353ea0
+bool AdjustResourceYieldByCount::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeResourceYieldByCount(m_Yield, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/TreatCapitalAsHolyCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -34,6 +36,18 @@ void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo & info) {
 bool TreatCapitalAsHolyCity::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bValue = args.GetBooleanValue("Value", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371a10
+bool TreatCapitalAsHolyCity::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetTreatAllyCapitalAsHolyCity(m_bValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371a30
+bool TreatCapitalAsHolyCity::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetTreatAllyCapitalAsHolyCity(!m_bValue);
     return true;
 }
 

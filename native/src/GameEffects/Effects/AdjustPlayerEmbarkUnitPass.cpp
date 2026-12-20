@@ -1,3 +1,4 @@
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerEmbarkUnitPass.hpp"
 #include "FixedPointT.hpp"
@@ -37,6 +38,18 @@ bool AdjustPlayerEmbarkUnitPass::Initialize(const GameEffects::EffectParameters 
     ArgumentProcessor args(parameters);
     m_Unit = GameCore::UnitTypes(
         args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x234e570
+bool AdjustPlayerEmbarkUnitPass::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().AddEmbarkUnitPass(m_Unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e590
+bool AdjustPlayerEmbarkUnitPass::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().RemoveEmbarkUnitPass(m_Unit);
     return true;
 }
 

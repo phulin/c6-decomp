@@ -30,4 +30,14 @@ const char * DiplomacyAgendaParanoid::GetEffectNameTextKey(GameCore::PlayerTypes
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_PARANOID";
 }
 
+// Linux XP2 RVA 0x23641c0
+bool DiplomacyAgendaParanoid::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_DominantMilitaryPercentage = args.GetNumericValue("DominantMilitaryPercentage", 50).AsInt() * 0.01f;
+    m_NearbyCityRange = args.GetNumericValue("NearbyCityRange", 6).AsInt();
+    m_ParanoiaModifier = args.GetNumericValue("ParanoiaModifier", -6).AsInt();
+    m_NoThreatModifier = args.GetNumericValue("NoThreatModifier", 8).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

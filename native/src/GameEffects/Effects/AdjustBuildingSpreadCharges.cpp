@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustBuildingSpreadCharges.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * AdjustBuildingSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23455c0
 void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23455d0
+bool AdjustBuildingSpreadCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2345650
+bool AdjustBuildingSpreadCharges::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeSpreadCharges(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2345670
+bool AdjustBuildingSpreadCharges::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeSpreadCharges(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteOriginYieldForAllyRoute.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() { retu
 
 // Linux XP2 RVA 0x2351100
 void AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351110
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23511d0
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOriginYieldForAllyRoute(m_YieldType, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x2351220
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOriginYieldForAllyRoute(m_YieldType, -m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

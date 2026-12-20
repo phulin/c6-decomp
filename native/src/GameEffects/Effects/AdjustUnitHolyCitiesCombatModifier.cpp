@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitHolyCitiesCombatModifier.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitHolyCitiesCombatModifier::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2358780
 void AdjustUnitHolyCitiesCombatModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2358790
+bool AdjustUnitHolyCitiesCombatModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2358810
+bool AdjustUnitHolyCitiesCombatModifier::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeNumberHolyCitiesCombatModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358830
+bool AdjustUnitHolyCitiesCombatModifier::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeNumberHolyCitiesCombatModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

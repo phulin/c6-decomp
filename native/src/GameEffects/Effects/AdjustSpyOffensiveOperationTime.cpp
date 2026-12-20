@@ -20,4 +20,11 @@ const char * AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a8730
 void AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a8740
+bool AdjustSpyOffensiveOperationTime::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iReductionPercent = args.GetNumericValue("ReductionPercent", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

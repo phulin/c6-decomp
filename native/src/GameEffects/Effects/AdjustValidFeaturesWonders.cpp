@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -14,5 +15,17 @@ const char * AdjustValidFeaturesWonders::GetTypeName() { return "EFFECT_ADJUST_V
 
 // Linux XP2 RVA 0x235c380
 void AdjustValidFeaturesWonders::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235c400
+bool AdjustValidFeaturesWonders::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetModifierValidFeatureWonders(m_Feature, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c420
+bool AdjustValidFeaturesWonders::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetModifierValidFeatureWonders(m_Feature, false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

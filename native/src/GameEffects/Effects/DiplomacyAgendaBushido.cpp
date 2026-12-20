@@ -29,4 +29,14 @@ const char * DiplomacyAgendaBushido::GetEffectNameTextKey(GameCore::PlayerTypes)
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BUSHIDO";
 }
 
+// Linux XP2 RVA 0x23610e0
+bool DiplomacyAgendaBushido::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopMilitaryPercentage = args.GetNumericValue("TopMilitaryPercentage", 50).AsInt() * 0.01f;
+    m_TopFaithCulturePercentage = args.GetNumericValue("TopFaithCulturePercentage", 50).AsInt() * 0.01f;
+    m_FollowsBushidoBonus = args.GetNumericValue("FollowsBushidoBonus", 8).AsInt();
+    m_IgnoresBushidoPenalty = args.GetNumericValue("IgnoresBushidoPenalty", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitPostCombatHeal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
@@ -14,5 +16,24 @@ const char * AdjustUnitPostCombatHeal::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x235a140
 void AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235a150
+bool AdjustUnitPostCombatHeal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iHealAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235a1d0
+bool AdjustUnitPostCombatHeal::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangePostCombatHeal(m_iHealAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235a1f0
+bool AdjustUnitPostCombatHeal::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangePostCombatHeal(static_cast<int>(0u - m_iHealAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

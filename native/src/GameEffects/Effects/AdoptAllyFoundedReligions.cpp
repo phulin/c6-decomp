@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdoptAllyFoundedReligions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,18 @@ void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdoptAllyFoundedReligions::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bAdopt = args.GetBooleanValue("Adopt", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x235cf50
+bool AdoptAllyFoundedReligions::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetAdoptsAllyFoundedReligions(m_bAdopt);
+    return true;
+}
+
+// Linux XP2 RVA 0x235cf70
+bool AdoptAllyFoundedReligions::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetAdoptsAllyFoundedReligions(!m_bAdopt);
     return true;
 }
 

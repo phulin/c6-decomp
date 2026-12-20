@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAllAlliancesProvideSharedVis.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -19,6 +20,18 @@ void AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo
 bool AdjustPlayerAllAlliancesProvideSharedVis::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bNoPenalties = args.GetBooleanValue("ShareVis", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5a20
+bool AdjustPlayerAllAlliancesProvideSharedVis::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetAlliancesProvideSharedVis(m_bNoPenalties);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5a40
+bool AdjustPlayerAllAlliancesProvideSharedVis::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetAlliancesProvideSharedVis(!m_bNoPenalties);
     return true;
 }
 

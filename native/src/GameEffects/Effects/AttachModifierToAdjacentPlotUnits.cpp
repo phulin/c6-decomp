@@ -23,4 +23,7 @@ void AttachModifierToAdjacentPlotUnits::GetTypeInfo(GameEffects::TypeInfo & info
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x23ab220
+bool AttachModifierToAdjacentPlotUnits::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
 } // namespace GameEffects::Effects

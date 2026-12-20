@@ -34,4 +34,14 @@ const char * GrantFreeCheapestBuilding::GetTypeName() { return "EFFECT_GRANT_CHE
 // Linux XP2 RVA 0x236a430
 void GrantFreeCheapestBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236a440
+bool GrantFreeCheapestBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236a970
+bool GrantFreeCheapestBuilding::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

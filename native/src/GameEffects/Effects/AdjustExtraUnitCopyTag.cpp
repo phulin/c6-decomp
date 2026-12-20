@@ -50,4 +50,18 @@ const char * AdjustExtraUnitCopyTag::GetTypeName() { return "EFFECT_ADJUST_EXTRA
 // Linux XP2 RVA 0x234bb30
 void AdjustExtraUnitCopyTag::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234bb40
+bool AdjustExtraUnitCopyTag::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Tag = args.GetStringValue("Tag", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x234bf50
+bool AdjustExtraUnitCopyTag::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x234bf60
+bool AdjustExtraUnitCopyTag::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
 } // namespace GameEffects::Effects

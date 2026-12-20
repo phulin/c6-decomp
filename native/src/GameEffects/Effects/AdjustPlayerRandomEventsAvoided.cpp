@@ -40,4 +40,16 @@ bool AdjustPlayerRandomEventsAvoided::Initialize(const GameEffects::EffectParame
     return true;
 }
 
+// Linux XP2 RVA 0x23d42b0
+bool AdjustPlayerRandomEventsAvoided::Apply(GameEffects::PlayerReference object) {
+    object->SetAvoidedRandomEvents(m_Event);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d42d0
+bool AdjustPlayerRandomEventsAvoided::Remove(GameEffects::PlayerReference object) {
+    object->RemoveAvoidedRandomEvents(m_Event);
+    return true;
+}
+
 } // namespace GameEffects::Effects

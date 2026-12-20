@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustFreeCivicBoostWonderEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -20,5 +21,24 @@ const char * AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x234c6f0
 void AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234c700
+bool AdjustFreeCivicBoostWonderEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c780
+bool AdjustFreeCivicBoostWonderEra::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeFreeCivicBoostWonderEra(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c7a0
+bool AdjustFreeCivicBoostWonderEra::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeFreeCivicBoostWonderEra(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

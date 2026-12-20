@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitTerrainYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,19 @@ const char * GrantUnitTerrainYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YI
 
 // Linux XP2 RVA 0x236e5a0
 void GrantUnitTerrainYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236e5b0
+bool GrantUnitTerrainYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236e7a0
+bool GrantUnitTerrainYield::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

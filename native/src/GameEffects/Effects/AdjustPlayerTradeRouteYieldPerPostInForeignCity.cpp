@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerPostInForeignCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() { re
 
 // Linux XP2 RVA 0x2351ab0
 void AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2351ac0
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2351b80
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerTradingPostInForeignCity(m_YieldType, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2351bd0
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerTradingPostInForeignCity(m_YieldType, GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

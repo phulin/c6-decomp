@@ -18,4 +18,12 @@ const char * AdjustPlayerOtherGovernmentIntolerance::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x234f680
 void AdjustPlayerOtherGovernmentIntolerance::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234f690
+bool AdjustPlayerOtherGovernmentIntolerance::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iOtherGovernmentIntoleranceMod1 = args.GetNumericValue("IntoleranceMultiplier", 1).AsInt();
+    m_iOtherGovernmentIntoleranceMod2 = args.GetNumericValue("SameEraIntoleranceFlatBonus", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

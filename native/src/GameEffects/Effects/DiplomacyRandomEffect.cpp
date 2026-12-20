@@ -36,4 +36,15 @@ const char * DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes) 
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_RANDOM";
 }
 
+// Linux XP2 RVA 0x23acf30
+bool DiplomacyRandomEffect::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x23acd30
+bool DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_MaxRandomValue = args.GetNumericValue("RandomRange", 3).AsInt();
+    m_DifficultyOffset = args.GetNumericValue("DifficultyOffset", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustMostAdvancedStrategicResourceCount.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +26,15 @@ const char * AdjustMostAdvancedStrategicResourceCount::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d1ec0
 void AdjustMostAdvancedStrategicResourceCount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d1ed0
+bool AdjustMostAdvancedStrategicResourceCount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2180
+bool AdjustMostAdvancedStrategicResourceCount::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

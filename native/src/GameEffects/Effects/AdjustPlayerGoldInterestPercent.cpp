@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerGoldInterestPercent.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -16,5 +17,18 @@ const char * AdjustPlayerGoldInterestPercent::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x234ea90
 void AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234eaa0
+bool AdjustPlayerGoldInterestPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = args.GetNumericValue("Percent", 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x234eb30
+bool AdjustPlayerGoldInterestPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeGoldInterestPercent(m_Percent);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerJointWarPlunder.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerJointWarPlunder::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x234f270
 void AdjustPlayerJointWarPlunder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f280
+bool AdjustPlayerJointWarPlunder::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Multiplier = args.GetNumericValue("Multiplier", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f300
+bool AdjustPlayerJointWarPlunder::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeJointWarPlunderMultiplier(m_Multiplier);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f320
+bool AdjustPlayerJointWarPlunder::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeJointWarPlunderMultiplier(static_cast<int>(0u - m_Multiplier));
+    return true;
+}
 
 } // namespace GameEffects::Effects

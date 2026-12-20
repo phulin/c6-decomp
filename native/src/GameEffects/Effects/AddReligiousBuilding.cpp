@@ -44,4 +44,7 @@ bool AddReligiousBuilding::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x2344470
+bool AddReligiousBuilding::Remove(GameEffects::BeliefReference object) { return false; }
+
 } // namespace GameEffects::Effects

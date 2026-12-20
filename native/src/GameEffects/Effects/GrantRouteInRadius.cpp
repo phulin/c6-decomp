@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRouteInRadius.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,17 @@ const char * GrantRouteInRadius::GetTypeName() { return "EFFECT_GRANT_ROUTE_IN_R
 
 // Linux XP2 RVA 0x23dd180
 void GrantRouteInRadius::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dd190
+bool GrantRouteInRadius::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iRadius = args.GetNumericValue("Radius", 0).AsInt();
+    m_eRoute = GameCore::RouteTypes(
+        args.GetDefinitionIndex("RouteType", GameCore::Definitions::GetRouteDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd450
+bool GrantRouteInRadius::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects

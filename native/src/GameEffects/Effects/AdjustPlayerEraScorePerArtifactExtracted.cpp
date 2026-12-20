@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() { return "E
 // Linux XP2 RVA 0x23a6090
 void AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a60a0
+bool AdjustPlayerEraScorePerArtifactExtracted::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

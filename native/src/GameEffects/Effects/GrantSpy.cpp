@@ -1,3 +1,5 @@
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/GrantSpy.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -22,6 +24,19 @@ void GrantSpy::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x236d1b0
+bool GrantSpy::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236d270
+bool GrantSpy::Remove(GameEffects::PlayerReference object) {
+    object->EditEspionage().ChangeSpyCapacity(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

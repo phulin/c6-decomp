@@ -39,4 +39,7 @@ bool AdjustGreatPersonGuarantee::Initialize(const GameEffects::EffectParameters 
     return true;
 }
 
+// Linux XP2 RVA 0x234d080
+bool AdjustGreatPersonGuarantee::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustTerrainYieldFromAdjacentImprovements.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,30 @@ const char * AdjustTerrainYieldFromAdjacentImprovements::GetTypeName() { return 
 
 // Linux XP2 RVA 0x23d6e20
 void AdjustTerrainYieldFromAdjacentImprovements::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d6e30
+bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6f60
+bool AdjustTerrainYieldFromAdjacentImprovements::Apply(GameEffects::CityReference object) {
+    object->AddCityTerrainModifier(m_Terrain, m_Improvement, m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6f80
+bool AdjustTerrainYieldFromAdjacentImprovements::Remove(GameEffects::CityReference object) {
+    object->RemoveCityTerrainModifier(m_Terrain, m_Improvement, m_Yield, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -14,4 +14,13 @@ const char * AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeName() { return "
 // Linux XP2 RVA 0x23d1700
 void AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d1710
+bool AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_DomesticCities = args.GetBooleanValue("DomesticCities", false);
+    m_ForeignCities = args.GetBooleanValue("ForeignCities", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

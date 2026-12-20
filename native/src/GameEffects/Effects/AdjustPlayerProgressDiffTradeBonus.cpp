@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerProgressDiffTradeBonus.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,24 @@ const char * AdjustPlayerProgressDiffTradeBonus::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x234f9b0
 void AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f9c0
+bool AdjustPlayerProgressDiffTradeBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iTechCivicsPerYield = args.GetNumericValue("TechCivicsPerYield", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234fa40
+bool AdjustPlayerProgressDiffTradeBonus::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldBonusForProgressDifference(m_iTechCivicsPerYield);
+    return true;
+}
+
+// Linux XP2 RVA 0x234fa60
+bool AdjustPlayerProgressDiffTradeBonus::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldBonusForProgressDifference(static_cast<int>(0u - m_iTechCivicsPerYield));
+    return true;
+}
 
 } // namespace GameEffects::Effects

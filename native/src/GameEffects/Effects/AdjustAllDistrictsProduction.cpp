@@ -29,4 +29,12 @@ const char * AdjustAllDistrictsProduction::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2344a00
 void AdjustAllDistrictsProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2344a10
+bool AdjustAllDistrictsProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_NotSpecialty = args.GetBooleanValue("NotSpecialty", false);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

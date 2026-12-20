@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerAddChopYield.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +28,28 @@ const char * AdjustPlayerAddChopYield::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x23d2450
 void AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d2460
+bool AdjustPlayerAddChopYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_eFeature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2550
+bool AdjustPlayerAddChopYield::Apply(GameEffects::PlayerReference object) {
+    object->AddChopFeatureBehavior(m_eFeature, false, m_eYield, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2570
+bool AdjustPlayerAddChopYield::Remove(GameEffects::PlayerReference object) {
+    object->RemoveChopFeatureBehavior(m_eFeature, false, m_eYield);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/Gold.hpp"
 #include "GameEffects/Effects/AdjustPlotPurchaseCost.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -18,5 +19,24 @@ const char * AdjustPlotPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_PLOT_
 
 // Linux XP2 RVA 0x2352e00
 void AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352e10
+bool AdjustPlotPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2352e90
+bool AdjustPlotPurchaseCost::Apply(GameEffects::CityReference object) {
+    object->EditGold().ChangePlotCostModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2352eb0
+bool AdjustPlotPurchaseCost::Remove(GameEffects::CityReference object) {
+    object->EditGold().ChangePlotCostModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

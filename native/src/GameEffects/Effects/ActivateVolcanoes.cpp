@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -14,5 +15,15 @@ const char * ActivateVolcanoes::GetTypeName() { return "EFFECT_ACTIVATE_VOLCANOE
 
 // Linux XP2 RVA 0x23cc690
 void ActivateVolcanoes::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cc6a0
+bool ActivateVolcanoes::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Percentage = args.GetNumericValue("PercentageActive", 100).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cc7d0
+bool ActivateVolcanoes::Remove(GameEffects::GameReference object) { return false; }
 
 } // namespace GameEffects::Effects

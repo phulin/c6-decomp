@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerDistrictCreateYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -36,6 +37,21 @@ void PlayerDistrictCreateYield::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("YieldBasedOnAppeal");
     info.Argument("MustReplaceImprovement");
     info.Argument("ImprovementType");
+}
+
+// Linux XP2 RVA 0x2370bc0
+bool PlayerDistrictCreateYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_DistrictType = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_ImprovementType = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_YieldBasedOnAppeal = args.GetBooleanValue("YieldBasedOnAppeal", false);
+    m_MustReplaceImprovement = args.GetBooleanValue("MustReplaceImprovement", false);
+    return m_Amount != 0 && int(m_Yield) != -1;
 }
 
 } // namespace GameEffects::Effects

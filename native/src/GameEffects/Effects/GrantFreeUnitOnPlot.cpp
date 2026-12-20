@@ -16,4 +16,7 @@ const char * GrantFreeUnitOnPlot::GetTypeName() { return "EFFECT_GRANT_FREE_UNIT
 // Linux XP2 RVA 0x236b540
 void GrantFreeUnitOnPlot::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236b980
+bool GrantFreeUnitOnPlot::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
 } // namespace GameEffects::Effects

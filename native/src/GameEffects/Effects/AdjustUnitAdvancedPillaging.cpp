@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitAdvancedPillaging.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitAdvancedPillaging::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitAdvancedPillaging::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_UseAdvancedPillaging = args.GetBooleanValue("UseAdvancedPillaging", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23552e0
+bool AdjustUnitAdvancedPillaging::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetAdvancedPillaging(m_UseAdvancedPillaging);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355300
+bool AdjustUnitAdvancedPillaging::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetAdvancedPillaging(!m_UseAdvancedPillaging);
     return true;
 }
 

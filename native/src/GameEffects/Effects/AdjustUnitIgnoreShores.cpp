@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitIgnoreShores.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,18 @@ void AdjustUnitIgnoreShores::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitIgnoreShores::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Ignore = args.GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358bb0
+bool AdjustUnitIgnoreShores::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreShores(m_Ignore);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358bd0
+bool AdjustUnitIgnoreShores::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().SetIgnoreShores(!m_Ignore);
     return true;
 }
 

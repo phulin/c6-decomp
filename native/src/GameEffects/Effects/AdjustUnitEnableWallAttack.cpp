@@ -1,3 +1,5 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttack.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -17,6 +19,12 @@ void AdjustUnitEnableWallAttack::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitEnableWallAttack::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356ec0
+bool AdjustUnitEnableWallAttack::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetEnableWallAttack(!m_Enable);
     return true;
 }
 

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitLandVictorySpread.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,18 @@ void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitLandVictorySpread::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bLandVictorySpread = args.GetBooleanValue("LandVictorySpread", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23594e0
+bool AdjustUnitLandVictorySpread::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().AddLandVictorySpread();
+    return true;
+}
+
+// Linux XP2 RVA 0x2359500
+bool AdjustUnitLandVictorySpread::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().RemoveLandVictorySpread();
     return true;
 }
 

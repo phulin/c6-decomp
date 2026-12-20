@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligiousHeal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
@@ -14,5 +15,24 @@ const char * AdjustCityReligiousHeal::GetTypeName() { return "EFFECT_ADJUST_CITY
 
 // Linux XP2 RVA 0x23a38d0
 void AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a38e0
+bool AdjustCityReligiousHeal::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3960
+bool AdjustCityReligiousHeal::Apply(GameEffects::CityReference object) {
+    object->EditReligion().ChangeExtraReligiousHeal(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3980
+bool AdjustCityReligiousHeal::Remove(GameEffects::CityReference object) {
+    object->EditReligion().ChangeExtraReligiousHeal(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

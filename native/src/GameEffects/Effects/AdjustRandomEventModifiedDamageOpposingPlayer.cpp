@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustRandomEventModifiedDamageOpposingPlayer.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,5 +27,26 @@ const char * AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() { retu
 
 // Linux XP2 RVA 0x23d62c0
 void AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d62d0
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Event = GameCore::RandomEventTypes(
+        args.GetDefinitionIndex("RandomEventType", GameCore::Definitions::GetRandomEventDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6390
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Apply(GameEffects::PlayerReference object) {
+    object->ChangeRandomEventModifiedDamageOpposingPlayer(m_Amount, m_Event);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d63b0
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Remove(GameEffects::PlayerReference object) {
+    object->ChangeRandomEventModifiedDamageOpposingPlayer(static_cast<int>(0u - m_Amount), m_Event);
+    return true;
+}
 
 } // namespace GameEffects::Effects

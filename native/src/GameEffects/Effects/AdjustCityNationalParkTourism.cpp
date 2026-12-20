@@ -25,4 +25,23 @@ const char * AdjustCityNationalParkTourism::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23cf010
 void AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cf020
+bool AdjustCityNationalParkTourism::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf0a0
+bool AdjustCityNationalParkTourism::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeNationalParkTourismModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf0c0
+bool AdjustCityNationalParkTourism::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeNationalParkTourismModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustWonderProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustWonderProduction::GetTypeName() { return "EFFECT_ADJUST_WONDE
 
 // Linux XP2 RVA 0x235cbc0
 void AdjustWonderProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235cbd0
+bool AdjustWonderProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235cc50
+bool AdjustWonderProduction::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeWonderProductionModifier(m_amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235cc70
+bool AdjustWonderProduction::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeWonderProductionModifier(static_cast<int>(0u - m_amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

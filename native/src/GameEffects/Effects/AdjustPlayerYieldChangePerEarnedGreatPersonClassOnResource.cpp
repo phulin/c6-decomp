@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +26,30 @@ const char * AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetType
 
 // Linux XP2 RVA 0x2352650
 void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352660
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_GreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX));
+    m_Resource = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2352790
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(m_Yield, m_GreatPersonClass, m_Resource, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23527c0
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(m_Yield, m_GreatPersonClass, m_Resource, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

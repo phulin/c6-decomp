@@ -29,4 +29,12 @@ const char * AdjustUnitDomainProduction::GetTypeName() { return "EFFECT_ADJUST_U
 // Linux XP2 RVA 0x2356ab0
 void AdjustUnitDomainProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2356ac0
+bool AdjustUnitDomainProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Domain = args.GetStringValue("Domain", "");
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

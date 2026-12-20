@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityHousingFromGreatPeople.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustCityHousingFromGreatPeople::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x2346fc0
 void AdjustCityHousingFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2346fd0
+bool AdjustCityHousingFromGreatPeople::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2347050
+bool AdjustCityHousingFromGreatPeople::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromGreatPeopleModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347070
+bool AdjustCityHousingFromGreatPeople::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromGreatPeopleModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

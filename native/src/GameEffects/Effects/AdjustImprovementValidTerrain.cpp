@@ -40,4 +40,16 @@ bool AdjustImprovementValidTerrain::Initialize(const GameEffects::EffectParamete
     return true;
 }
 
+// Linux XP2 RVA 0x23d1ca0
+bool AdjustImprovementValidTerrain::Apply(GameEffects::CityReference object) {
+    object->AddCityValidTerrainImprovement(m_ImprovementType, m_TerrainType);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d1cc0
+bool AdjustImprovementValidTerrain::Remove(GameEffects::CityReference object) {
+    object->RemoveCityValidTerrainImprovement(m_ImprovementType, m_TerrainType);
+    return true;
+}
+
 } // namespace GameEffects::Effects

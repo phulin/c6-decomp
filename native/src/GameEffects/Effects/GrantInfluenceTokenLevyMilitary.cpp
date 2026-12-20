@@ -26,4 +26,20 @@ void GrantInfluenceTokenLevyMilitary::GetTypeInfo(GameEffects::TypeInfo & info) 
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x23dce30
+bool GrantInfluenceTokenLevyMilitary::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23dced0
+bool GrantInfluenceTokenLevyMilitary::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x23dceb0
+bool GrantInfluenceTokenLevyMilitary::Apply(GameEffects::PlayerReference object) {
+    object->ChangeModifiedLevyTokens(m_Amount);
+    return false;
+}
+
 } // namespace GameEffects::Effects

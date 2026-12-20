@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitBuildCharges.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +20,19 @@ const char * AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x23558a0
 void AdjustUnitBuildCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2355690
+bool AdjustUnitBuildCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitTypeIndex = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    if (m_UnitTypeIndex == GameCore::UnitTypes(-1)) {
+        if (const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(0x11d57532))
+            m_UnitTypeIndex = GameCore::UnitTypes(builder->GetCollectionIndex());
+    }
+    return true;
+}
 
 } // namespace GameEffects::Effects

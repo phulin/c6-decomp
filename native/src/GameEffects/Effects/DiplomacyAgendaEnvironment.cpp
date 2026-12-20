@@ -31,4 +31,17 @@ const char * DiplomacyAgendaEnvironment::GetEffectNameTextKey(GameCore::PlayerTy
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ENVIRONMENT";
 }
 
+// Linux XP2 RVA 0x2361c40
+bool DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iPlotFeatureRemovedValue = args.GetNumericValue("PlotFeatureRemovalValue", 1).AsInt();
+    m_iForestPlacedValue = args.GetNumericValue("ForestPlacedValue", 1).AsInt();
+    m_iNationalParkConstructedValue = args.GetNumericValue("NationalParkConstructionValue", 1).AsInt();
+    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 10).AsInt();
+    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
+    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -3).AsInt();
+    m_iScoreAllowancePerEra = args.GetNumericValue("ScoreAllowancePerEra", 2).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

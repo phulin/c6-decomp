@@ -26,4 +26,12 @@ const char * AdjustUnitSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT
 // Linux XP2 RVA 0x235b570
 void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x235b580
+bool AdjustUnitSpreadCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

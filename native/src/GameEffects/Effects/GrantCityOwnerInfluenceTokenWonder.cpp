@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantCityOwnerInfluenceTokenWonder.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -12,5 +13,24 @@ const char * GrantCityOwnerInfluenceTokenWonder::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2369be0
 void GrantCityOwnerInfluenceTokenWonder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369bf0
+bool GrantCityOwnerInfluenceTokenWonder::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Amount = arguments.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2369c70
+bool GrantCityOwnerInfluenceTokenWonder::Apply(GameEffects::CityReference object) {
+    object->ChangeWonderGrantEnvoys(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2369c90
+bool GrantCityOwnerInfluenceTokenWonder::Remove(GameEffects::CityReference object) {
+    object->ChangeWonderGrantEnvoys(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

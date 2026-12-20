@@ -26,4 +26,7 @@ const char * GrantCityRoadToCapital::GetTypeName() { return "EFFECT_GRANT_CITY_R
 // Linux XP2 RVA 0x2369cc0
 void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2369d40
+bool GrantCityRoadToCapital::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

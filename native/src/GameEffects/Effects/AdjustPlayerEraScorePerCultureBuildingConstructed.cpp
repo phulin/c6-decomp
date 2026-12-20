@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() { 
 // Linux XP2 RVA 0x23a6680
 void AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a6690
+bool AdjustPlayerEraScorePerCultureBuildingConstructed::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

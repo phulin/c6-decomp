@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustImprovementAmenity.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustImprovementAmenity::GetTypeName() { return "EFFECT_ADJUST_IMP
 
 // Linux XP2 RVA 0x23a5430
 void AdjustImprovementAmenity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a5440
+bool AdjustImprovementAmenity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a54c0
+bool AdjustImprovementAmenity::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromImprovements(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a54e0
+bool AdjustImprovementAmenity::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromImprovements(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

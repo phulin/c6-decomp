@@ -30,4 +30,16 @@ bool AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize(const GameEffects::Eff
     return true;
 }
 
+// Linux XP2 RVA 0x234af80
+bool AdjustDistrictYieldBasedOnAdjacencyBonus::Apply(GameEffects::DistrictReference object) {
+    object->AddYieldAdjacencyBonusMirror(m_YieldToMirror, m_YieldToGrant);
+    return true;
+}
+
+// Linux XP2 RVA 0x234afa0
+bool AdjustDistrictYieldBasedOnAdjacencyBonus::Remove(GameEffects::DistrictReference object) {
+    object->RemoveYieldAdjacencyBonusMirror(m_YieldToMirror, m_YieldToGrant);
+    return true;
+}
+
 } // namespace GameEffects::Effects

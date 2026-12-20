@@ -23,4 +23,16 @@ const char * AdjustAdditionalPillaging::GetTypeName() { return "EFFECT_ADJUST_AD
 // Linux XP2 RVA 0x23cccd0
 void AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cce50
+bool AdjustAdditionalPillaging::Apply(GameEffects::PlayerReference object) {
+    object->AddAdditionalPillaging(m_PlunderType, m_ImprovementType, m_DistrictType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cce70
+bool AdjustAdditionalPillaging::Remove(GameEffects::PlayerReference object) {
+    object->RemoveAdditionalPillaging(m_PlunderType, m_ImprovementType, m_DistrictType, m_Amount);
+    return true;
+}
+
 } // namespace GameEffects::Effects

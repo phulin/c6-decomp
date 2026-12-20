@@ -31,4 +31,13 @@ void AdjustPlayerPostCombatLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue(nullptr);
 }
 
+// Linux XP2 RVA 0x23a7b80
+bool AdjustPlayerPostCombatLoyalty::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDelta = args.GetNumericValue("Amount", 0).AsInt();
+    m_bAffectLocal = args.GetBooleanValue("AffectLocal", true);
+    m_iAdditionalGoldenAge = args.GetNumericValue("AdditionalGoldenAge", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustNoGreatPersonPoints.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -30,6 +32,18 @@ bool AdjustNoGreatPersonPoints::Initialize(const GameEffects::EffectParameters &
     ArgumentProcessor args(parameters);
     m_GreatPersonClass = GameCore::GreatPersonClassTypes(
         args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2320
+bool AdjustNoGreatPersonPoints::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetGreatPersonClassNoPoints(m_GreatPersonClass, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2340
+bool AdjustNoGreatPersonPoints::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetGreatPersonClassNoPoints(m_GreatPersonClass, false);
     return true;
 }
 

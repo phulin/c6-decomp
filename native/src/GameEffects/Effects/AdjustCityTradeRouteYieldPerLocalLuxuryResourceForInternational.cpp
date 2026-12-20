@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Ge
 
 // Linux XP2 RVA 0x2348ac0
 void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2348ad0
+bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2348b90
+bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerLocalLuxuryResourceForInternational(m_YieldType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2348be0
+bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerLocalLuxuryResourceForInternational(m_YieldType, -m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

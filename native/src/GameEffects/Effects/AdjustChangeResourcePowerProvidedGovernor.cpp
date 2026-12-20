@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustChangeResourcePowerProvidedGovernor.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * AdjustChangeResourcePowerProvidedGovernor::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23ce530
 void AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce540
+bool AdjustChangeResourcePowerProvidedGovernor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce5c0
+bool AdjustChangeResourcePowerProvidedGovernor::Apply(GameEffects::GovernorReference object) {
+    object->ChangeResourcePowerProvidedChange(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce5e0
+bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameEffects::GovernorReference object) {
+    object->ChangeResourcePowerProvidedChange(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

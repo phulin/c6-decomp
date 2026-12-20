@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitExertZoc.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,6 +30,18 @@ void AdjustUnitExertZoc::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitExertZoc::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Exert = args.GetBooleanValue("Exert", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357450
+bool AdjustUnitExertZoc::Apply(GameEffects::UnitReference object) {
+    object->SetExertsZOC(m_Exert);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357470
+bool AdjustUnitExertZoc::Remove(GameEffects::UnitReference object) {
+    object->SetExertsZOC(!m_Exert);
     return true;
 }
 

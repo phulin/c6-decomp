@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityAmenitiesFromGovernors.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a29b0
 void AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a29c0
+bool AdjustCityAmenitiesFromGovernors::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2a40
+bool AdjustCityAmenitiesFromGovernors::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromGovernors(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2a60
+bool AdjustCityAmenitiesFromGovernors::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromGovernors(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

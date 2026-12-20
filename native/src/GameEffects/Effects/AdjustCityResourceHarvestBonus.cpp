@@ -1,3 +1,4 @@
+#include "GameCore/City/Resources.hpp"
 #include "GameEffects/Effects/AdjustCityResourceHarvestBonus.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +19,24 @@ const char * AdjustCityResourceHarvestBonus::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a39b0
 void AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a39c0
+bool AdjustCityResourceHarvestBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3a40
+bool AdjustCityResourceHarvestBonus::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeHarvestBonusModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3a60
+bool AdjustCityResourceHarvestBonus::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeHarvestBonusModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

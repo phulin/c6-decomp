@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustPolicyHousing.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustPolicyHousing::GetTypeName() { return "EFFECT_ADJUST_POLICY_H
 
 // Linux XP2 RVA 0x2353410
 void AdjustPolicyHousing::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353420
+bool AdjustPolicyHousing::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23534a0
+bool AdjustPolicyHousing::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromCivicsModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23534c0
+bool AdjustPolicyHousing::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeHousingFromCivicsModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

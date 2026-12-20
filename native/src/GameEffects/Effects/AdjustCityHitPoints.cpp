@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityHitPoints.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityHitPoints::GetTypeName() { return "EFFECT_ADJUST_CITY_HIT
 
 // Linux XP2 RVA 0x23437f0
 void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2343800
+bool AdjustCityHitPoints::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2343880
+bool AdjustCityHitPoints::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeHitPointsModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23438a0
+bool AdjustCityHitPoints::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeHitPointsModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -29,4 +29,11 @@ const char * AdjustSpaceRaceProjectsProduction::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2354090
 void AdjustSpaceRaceProjectsProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23540a0
+bool AdjustSpaceRaceProjectsProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

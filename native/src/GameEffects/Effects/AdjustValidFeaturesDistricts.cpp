@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesDistricts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -41,6 +42,18 @@ bool AdjustValidFeaturesDistricts::Initialize(const GameEffects::EffectParameter
         args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
     m_Feature = GameCore::FeatureTypes(
         args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x235c330
+bool AdjustValidFeaturesDistricts::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetModifierValidFeatureDistricts(m_District, m_Feature);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c350
+bool AdjustValidFeaturesDistricts::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().RemoveModifierValidFeatureDistricts(m_District, m_Feature);
     return true;
 }
 

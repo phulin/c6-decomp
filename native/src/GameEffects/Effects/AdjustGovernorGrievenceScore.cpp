@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustGovernorGrievenceScore.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,25 @@ const char * AdjustGovernorGrievenceScore::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d0e60
 void AdjustGovernorGrievenceScore::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d0e70
+bool AdjustGovernorGrievenceScore::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Score = args.GetNumericValue("Score", 0).AsInt();
+    m_Turns = args.GetNumericValue("Turns", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0f40
+bool AdjustGovernorGrievenceScore::Apply(GameEffects::GovernorReference object) {
+    object->AddModifiedGrievancePoints(m_Score, m_Turns);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0f60
+bool AdjustGovernorGrievenceScore::Remove(GameEffects::GovernorReference object) {
+    object->RemoveModifiedGrievancePoints(m_Score, m_Turns);
+    return true;
+}
 
 } // namespace GameEffects::Effects

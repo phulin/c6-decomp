@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligionExtraPromotions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +26,24 @@ const char * AdjustCityReligionExtraPromotions::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x2347990
 void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23479a0
+bool AdjustCityReligionExtraPromotions::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2347a20
+bool AdjustCityReligionExtraPromotions::Apply(GameEffects::CityReference object) {
+    object->EditReligion().ChangeNumExtraPromotions(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347a40
+bool AdjustCityReligionExtraPromotions::Remove(GameEffects::CityReference object) {
+    object->EditReligion().ChangeNumExtraPromotions(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityAirDefenseBonus.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityAirDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23a24d0
 void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a24e0
+bool AdjustCityAirDefenseBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2560
+bool AdjustCityAirDefenseBonus::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeAntiAirDefenseBonus(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2580
+bool AdjustCityAirDefenseBonus::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeAntiAirDefenseBonus(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -30,4 +30,7 @@ const char * AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EX
 // Linux XP2 RVA 0x234b6d0
 void AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234b870
+bool AdjustExtraGreatWorkSlots::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -20,4 +20,12 @@ const char * AdjustPlayerSpyBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 // Linux XP2 RVA 0x2350060
 void AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2350070
+bool AdjustPlayerSpyBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bOffense = args.GetBooleanValue("Offense", true);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

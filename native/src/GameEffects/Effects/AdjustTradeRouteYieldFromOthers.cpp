@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteYieldFromOthers.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustTradeRouteYieldFromOthers::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2354f70
 void AdjustTradeRouteYieldFromOthers::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2354f80
+bool AdjustTradeRouteYieldFromOthers::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2355040
+bool AdjustTradeRouteYieldFromOthers::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeFlatYieldBonusFromOthers(m_YieldType, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x2355090
+bool AdjustTradeRouteYieldFromOthers::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeFlatYieldBonusFromOthers(m_YieldType, -m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

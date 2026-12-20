@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitUpgradeGoodyHut.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +26,15 @@ const char * AdjustUnitUpgradeGoodyHut::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x235be30
 void AdjustUnitUpgradeGoodyHut::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235be40
+bool AdjustUnitUpgradeGoodyHut::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235bf10
+bool AdjustUnitUpgradeGoodyHut::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

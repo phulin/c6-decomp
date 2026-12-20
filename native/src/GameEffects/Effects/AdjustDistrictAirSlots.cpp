@@ -27,4 +27,23 @@ const char * AdjustDistrictAirSlots::GetTypeName() { return "EFFECT_ADJUST_PLAYE
 // Linux XP2 RVA 0x234a0d0
 void AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x234a0e0
+bool AdjustDistrictAirSlots::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234a160
+bool AdjustDistrictAirSlots::Apply(GameEffects::DistrictReference object) {
+    object->ChangeAirSlotsModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a180
+bool AdjustDistrictAirSlots::Remove(GameEffects::DistrictReference object) {
+    object->ChangeAirSlotsModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

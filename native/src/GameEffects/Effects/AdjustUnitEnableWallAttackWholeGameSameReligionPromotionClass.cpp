@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -36,6 +38,18 @@ bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize(c
     ArgumentProcessor args(parameters);
     m_PromotionClass = static_cast<GameCore::UnitPromotionClassTypes>(
         args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2357000
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeEnableWallAttackWholeGameSameReligionPromotionClass(1, m_PromotionClass);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357020
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeEnableWallAttackWholeGameSameReligionPromotionClass(-1, m_PromotionClass);
     return true;
 }
 

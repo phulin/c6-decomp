@@ -16,4 +16,11 @@ const char * AdjustPlayerTokenOnTradeRouteStarted::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x2350be0
 void AdjustPlayerTokenOnTradeRouteStarted::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2350bf0
+bool AdjustPlayerTokenOnTradeRouteStarted::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

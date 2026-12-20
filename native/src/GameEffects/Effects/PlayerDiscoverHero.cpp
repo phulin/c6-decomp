@@ -26,4 +26,7 @@ void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x23707d0
+bool PlayerDiscoverHero::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

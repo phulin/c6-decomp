@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/GrantPlayerFaithFromHarvest.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +32,21 @@ const char * GrantPlayerFaithFromHarvest::GetTypeName() { return "EFFECT_GRANT_P
 
 // Linux XP2 RVA 0x236bb20
 void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236bb30
+bool GrantPlayerFaithFromHarvest::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236bbd0
+bool GrantPlayerFaithFromHarvest::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x236bbb0
+bool GrantPlayerFaithFromHarvest::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeFaithHarvestModifier(m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

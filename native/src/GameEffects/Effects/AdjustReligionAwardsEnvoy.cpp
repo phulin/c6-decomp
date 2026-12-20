@@ -33,4 +33,7 @@ bool AdjustReligionAwardsEnvoy::Initialize(const GameEffects::EffectParameters &
     return true;
 }
 
+// Linux XP2 RVA 0x2353790
+bool AdjustReligionAwardsEnvoy::Remove(GameEffects::BeliefReference object) { return false; }
+
 } // namespace GameEffects::Effects

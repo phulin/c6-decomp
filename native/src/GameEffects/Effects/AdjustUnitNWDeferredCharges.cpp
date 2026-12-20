@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitNWDeferredCharges.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +21,24 @@ const char * AdjustUnitNWDeferredCharges::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x2359a80
 void AdjustUnitNWDeferredCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2359a90
+bool AdjustUnitNWDeferredCharges::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2359b10
+bool AdjustUnitNWDeferredCharges::Apply(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeNWDeferredCharges(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359b30
+bool AdjustUnitNWDeferredCharges::Remove(GameEffects::UnitReference object) {
+    object->EditReligion().ChangeNWDeferredCharges(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

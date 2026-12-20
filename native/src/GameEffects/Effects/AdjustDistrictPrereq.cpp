@@ -51,4 +51,7 @@ bool AdjustDistrictPrereq::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x23d01a0
+bool AdjustDistrictPrereq::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustRockBandLevelImprovement.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,5 +17,25 @@ const char * AdjustRockBandLevelImprovement::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23d6790
 void AdjustRockBandLevelImprovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d67a0
+bool AdjustRockBandLevelImprovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eImprovementType = GameCore::ImprovementTypes(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6860
+bool AdjustRockBandLevelImprovement::Apply(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelImprovement(m_eImprovementType, m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6880
+bool AdjustRockBandLevelImprovement::Remove(GameEffects::UnitReference object) {
+    object->EditRockBand().ChangeModifiedRockbandLevelImprovement(m_eImprovementType, static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

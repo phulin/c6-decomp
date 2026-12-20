@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictTourismAdjacencyYieldModifier.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +25,25 @@ const char * AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return
 
 // Linux XP2 RVA 0x234abe0
 void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234abf0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x234acb0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(GameEffects::DistrictReference object) {
+    object->ChangeTourismAdjacencyYieldModifier(m_YieldType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234acd0
+bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(GameEffects::DistrictReference object) {
+    object->ChangeTourismAdjacencyYieldModifier(m_YieldType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

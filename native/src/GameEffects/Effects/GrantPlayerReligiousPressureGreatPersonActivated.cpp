@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/GrantPlayerReligiousPressureGreatPersonActivated.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +27,24 @@ const char * GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() { r
 
 // Linux XP2 RVA 0x236bec0
 void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236bed0
+bool GrantPlayerReligiousPressureGreatPersonActivated::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236bf50
+bool GrantPlayerReligiousPressureGreatPersonActivated::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeReligiousPressurePerGreatPersonActivated(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236bf70
+bool GrantPlayerReligiousPressureGreatPersonActivated::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().ChangeReligiousPressurePerGreatPersonActivated(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

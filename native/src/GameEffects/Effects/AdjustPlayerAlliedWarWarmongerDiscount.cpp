@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerAlliedWarWarmongerDiscount.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -17,5 +18,24 @@ const char * AdjustPlayerAlliedWarWarmongerDiscount::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x234dfd0
 void AdjustPlayerAlliedWarWarmongerDiscount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234dfe0
+bool AdjustPlayerAlliedWarWarmongerDiscount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Discount = args.GetNumericValue("Discount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234e060
+bool AdjustPlayerAlliedWarWarmongerDiscount::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliedWarWarmongerDiscount(m_Discount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e080
+bool AdjustPlayerAlliedWarWarmongerDiscount::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeAlliedWarWarmongerDiscount(static_cast<int>(0u - m_Discount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustImprovementProperty.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,13 @@ const char * AdjustImprovementProperty::GetTypeName() { return "EFFECT_ADJUST_IM
 
 // Linux XP2 RVA 0x234d820
 void AdjustImprovementProperty::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234d830
+bool AdjustImprovementProperty::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    return true;
+}
 
 } // namespace GameEffects::Effects

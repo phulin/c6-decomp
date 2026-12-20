@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustGainsFounderBeliefMajorityReligion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,18 @@ void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo
 bool AdjustGainsFounderBeliefMajorityReligion::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x234cb20
+bool AdjustGainsFounderBeliefMajorityReligion::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetFounderBeliefOfMajorityReligion(m_Enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x234cb40
+bool AdjustGainsFounderBeliefMajorityReligion::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetFounderBeliefOfMajorityReligion(!m_Enable);
     return true;
 }
 

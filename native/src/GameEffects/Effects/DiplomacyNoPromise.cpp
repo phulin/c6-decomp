@@ -36,4 +36,14 @@ const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes) con
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PROMISE";
 }
 
+// Linux XP2 RVA 0x23676a0
+bool DiplomacyNoPromise::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x2367550
+bool DiplomacyNoPromise::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ModifierPerTransgression = args.GetNumericValue("ModifierPerTransgression", -3).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

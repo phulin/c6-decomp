@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldModifierFromFaith.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,25 @@ const char * AdjustCityYieldModifierFromFaith::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x2349480
 void AdjustCityYieldModifierFromFaith::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2349490
+bool AdjustCityYieldModifierFromFaith::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349550
+bool AdjustCityYieldModifierFromFaith::Apply(GameEffects::CityReference object) {
+    object->ChangeYieldModifierFromFaithCity(m_YieldType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349570
+bool AdjustCityYieldModifierFromFaith::Remove(GameEffects::CityReference object) {
+    object->ChangeYieldModifierFromFaithCity(m_YieldType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

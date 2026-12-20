@@ -18,4 +18,12 @@ const char * AlliancePlayerReligiousPressure::GetTypeName() { return "EFFECT_ALL
 // Linux XP2 RVA 0x23aa4c0
 void AlliancePlayerReligiousPressure::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aa4d0
+bool AlliancePlayerReligiousPressure::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -47,4 +47,7 @@ bool AdjustFeaturePrereq::Initialize(const GameEffects::EffectParameters & param
     return true;
 }
 
+// Linux XP2 RVA 0x234c270
+bool AdjustFeaturePrereq::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

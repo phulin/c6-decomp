@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/GrantRandomCivicBoostsOnNewEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -15,5 +16,19 @@ const char * GrantRandomCivicBoostsOnNewEra::GetTypeName() { return "EFFECT_GRAN
 
 // Linux XP2 RVA 0x236cb20
 void GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236cb30
+bool GrantRandomCivicBoostsOnNewEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ApplyImmediately = args.GetBooleanValue("ApplyImmediately", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236cbe0
+bool GrantRandomCivicBoostsOnNewEra::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().SetNumFreeCivicBoostOnNewEra(m_Amount, m_ApplyImmediately);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteCapacity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,24 @@ const char * AdjustTradeRouteCapacity::GetTypeName() { return "EFFECT_ADJUST_TRA
 
 // Linux XP2 RVA 0x23547e0
 void AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23547f0
+bool AdjustTradeRouteCapacity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2354870
+bool AdjustTradeRouteCapacity::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOutgoingRouteCapacity(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354890
+bool AdjustTradeRouteCapacity::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeOutgoingRouteCapacity(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

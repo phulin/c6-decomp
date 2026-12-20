@@ -20,4 +20,23 @@ const char * AdjustCityGreatPersonPointsModifier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23a2e40
 void AdjustCityGreatPersonPointsModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a2e50
+bool AdjustCityGreatPersonPointsModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2ed0
+bool AdjustCityGreatPersonPointsModifier::Apply(GameEffects::CityReference object) {
+    object->ChangeGreatPersonPointBonusPercent(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2ef0
+bool AdjustCityGreatPersonPointsModifier::Remove(GameEffects::CityReference object) {
+    object->ChangeGreatPersonPointBonusPercent(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

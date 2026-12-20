@@ -36,4 +36,7 @@ const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes)
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SETTLED_CITIES";
 }
 
+// Linux XP2 RVA 0x2367c00
+bool DiplomacySettledCities::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
 } // namespace GameEffects::Effects

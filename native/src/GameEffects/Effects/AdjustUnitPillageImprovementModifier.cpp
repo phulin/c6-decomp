@@ -17,4 +17,24 @@ const char * AdjustUnitPillageImprovementModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23a9810
 void AdjustUnitPillageImprovementModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a9820
+bool AdjustUnitPillageImprovementModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    if (m_Amount < 10) m_Amount = static_cast<int>(100u * m_Amount - 100u);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a98b0
+bool AdjustUnitPillageImprovementModifier::Apply(GameEffects::PlayerReference object) {
+    object->ChangePillageImprovementModifiers(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a98d0
+bool AdjustUnitPillageImprovementModifier::Remove(GameEffects::PlayerReference object) {
+    object->ChangePillageImprovementModifiers(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

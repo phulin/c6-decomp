@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerFreeResourceExtracted.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +19,14 @@ const char * GrantPlayerFreeResourceExtracted::GetTypeName() { return "EFFECT_GR
 
 // Linux XP2 RVA 0x23dcf00
 void GrantPlayerFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dcf10
+bool GrantPlayerFreeResourceExtracted::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

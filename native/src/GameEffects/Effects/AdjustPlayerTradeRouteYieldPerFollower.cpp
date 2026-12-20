@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerFollower.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,20 @@ const char * AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23514e0
 void AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23514f0
+bool AdjustPlayerTradeRouteYieldPerFollower::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23515b0
+bool AdjustPlayerTradeRouteYieldPerFollower::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerFollower(m_YieldType, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -25,4 +25,7 @@ bool PurchaseProductionInCity::Initialize(const GameEffects::EffectParameters & 
     return true;
 }
 
+// Linux XP2 RVA 0x2371070
+bool PurchaseProductionInCity::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

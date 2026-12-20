@@ -37,4 +37,7 @@ bool BecomeCitySuzerain::Initialize(const GameEffects::EffectParameters & parame
     return true;
 }
 
+// Linux XP2 RVA 0x235e890
+bool BecomeCitySuzerain::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

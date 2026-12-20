@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldPerTerrainType.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,28 @@ const char * AdjustCityYieldPerTerrainType::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2349850
 void AdjustCityYieldPerTerrainType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2349860
+bool AdjustCityYieldPerTerrainType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349950
+bool AdjustCityYieldPerTerrainType::Apply(GameEffects::CityReference object) {
+    object->AddYieldPerTerrainType(m_Terrain, m_Yield, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349990
+bool AdjustCityYieldPerTerrainType::Remove(GameEffects::CityReference object) {
+    object->RemoveYieldPerTerrainType(m_Terrain, m_Yield, m_Amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

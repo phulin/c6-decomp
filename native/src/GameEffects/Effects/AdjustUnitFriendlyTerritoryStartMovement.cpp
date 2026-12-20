@@ -1,3 +1,6 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitFriendlyTerritoryStartMovement.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitFriendlyTerritoryStartMovement::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x2357ae0
 void AdjustUnitFriendlyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357af0
+bool AdjustUnitFriendlyTerritoryStartMovement::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2357b70
+bool AdjustUnitFriendlyTerritoryStartMovement::Apply(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().ChangeFriendlyTerritoryStartMovement(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357b90
+bool AdjustUnitFriendlyTerritoryStartMovement::Remove(GameEffects::UnitReference object) {
+    object->EditMovementModifiers().ChangeFriendlyTerritoryStartMovement(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

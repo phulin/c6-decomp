@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustInfluencePointsPerTurn.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +17,24 @@ const char * AdjustInfluencePointsPerTurn::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x234db10
 void AdjustInfluencePointsPerTurn::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234db20
+bool AdjustInfluencePointsPerTurn::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234dba0
+bool AdjustInfluencePointsPerTurn::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeBasePointsPerTurn(GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234dbe0
+bool AdjustInfluencePointsPerTurn::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeBasePointsPerTurn(GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

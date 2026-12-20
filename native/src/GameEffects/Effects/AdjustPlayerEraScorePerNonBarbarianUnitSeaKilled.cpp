@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() { r
 // Linux XP2 RVA 0x23a6ed0
 void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a6ee0
+bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

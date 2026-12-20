@@ -16,4 +16,12 @@ const char * AdjustTourismBombRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x23d7370
 void AdjustTourismBombRange::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d7380
+bool AdjustTourismBombRange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = args.GetNumericValue("Modifier", 0).AsInt();
+    m_iRange = args.GetNumericValue("Range", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

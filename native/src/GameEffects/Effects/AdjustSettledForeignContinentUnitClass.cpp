@@ -35,4 +35,16 @@ bool AdjustSettledForeignContinentUnitClass::Initialize(const GameEffects::Effec
     return true;
 }
 
+// Linux XP2 RVA 0x23d6bd0
+bool AdjustSettledForeignContinentUnitClass::Apply(GameEffects::PlayerReference object) {
+    object->SetFoundForeignContinentCityAddUnitClasses(m_eClass);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d6bf0
+bool AdjustSettledForeignContinentUnitClass::Remove(GameEffects::PlayerReference object) {
+    object->RemoveFoundForeignContinentCityAddUnitClasses(m_eClass);
+    return true;
+}
+
 } // namespace GameEffects::Effects

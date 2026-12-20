@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustGrievanceGeneration.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -25,6 +26,25 @@ void AdjustGrievanceGeneration::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x23d1620
+bool AdjustGrievanceGeneration::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d16a0
+bool AdjustGrievanceGeneration::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeGrievanceGenerationModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d16c0
+bool AdjustGrievanceGeneration::Remove(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().ChangeGrievanceGenerationModifier(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 } // namespace GameEffects::Effects

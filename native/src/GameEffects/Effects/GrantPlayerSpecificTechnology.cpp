@@ -34,4 +34,7 @@ bool GrantPlayerSpecificTechnology::Initialize(const GameEffects::EffectParamete
     return true;
 }
 
+// Linux XP2 RVA 0x236c2d0
+bool GrantPlayerSpecificTechnology::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

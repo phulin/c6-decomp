@@ -1,3 +1,5 @@
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldFromForeignTradeRoutesPassingThrough.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,26 @@ const char * AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName() 
 
 // Linux XP2 RVA 0x2349060
 void AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2349070
+bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349130
+bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Apply(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldFromForeignRoutesPassingThrough(m_eYield, GameCore::FixedPoint(m_iAmount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2349180
+bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldFromForeignRoutesPassingThrough(m_eYield, GameCore::FixedPoint(static_cast<int>(0u - m_iAmount)));
+    return true;
+}
 
 } // namespace GameEffects::Effects

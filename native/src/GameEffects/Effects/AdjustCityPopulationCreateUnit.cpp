@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityPopulationCreateUnit.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,25 @@ const char * AdjustCityPopulationCreateUnit::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23cf0f0
 void AdjustCityPopulationCreateUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cf100
+bool AdjustCityPopulationCreateUnit::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitType = GameCore::UnitTypes(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf1c0
+bool AdjustCityPopulationCreateUnit::Apply(GameEffects::CityReference object) {
+    object->ChangePopulationUnitCreated(m_Amount, m_UnitType);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf1e0
+bool AdjustCityPopulationCreateUnit::Remove(GameEffects::CityReference object) {
+    object->ChangePopulationUnitCreated(static_cast<int>(0u - m_Amount), m_UnitType);
+    return true;
+}
 
 } // namespace GameEffects::Effects

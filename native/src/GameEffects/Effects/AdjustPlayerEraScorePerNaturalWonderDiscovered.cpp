@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() { ret
 // Linux XP2 RVA 0x23a6da0
 void AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a6db0
+bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

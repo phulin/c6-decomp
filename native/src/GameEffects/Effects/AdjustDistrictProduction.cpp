@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,14 @@ const char * AdjustDistrictProduction::GetTypeName() { return "EFFECT_ADJUST_DIS
 
 // Linux XP2 RVA 0x234a890
 void AdjustDistrictProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234a8a0
+bool AdjustDistrictProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidBuilding.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -9,5 +11,15 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2352050
 void AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2352060
+bool AdjustPlayerValidBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Building = GameCore::BuildingTypes(args.GetDefinitionIndex(
+        "BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    m_BuildingToReplace = GameCore::BuildingTypes(args.GetDefinitionIndex(
+        "BuildingTypeToReplace", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

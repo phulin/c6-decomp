@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AddReligiousBuildingMultiplier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +33,24 @@ const char * AddReligiousBuildingMultiplier::GetTypeName() { return "EFFECT_ADD_
 
 // Linux XP2 RVA 0x23444a0
 void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23444b0
+bool AddReligiousBuildingMultiplier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iMultiplier = args.GetNumericValue("Multiplier", 0).AsInt();
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_bFounder = args.GetBooleanValue("Founder", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23445a0
+bool AddReligiousBuildingMultiplier::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().AddReligiousBuildingModifier(m_YieldType, m_iMultiplier, m_bFounder);
+    return true;
+}
+
+// Linux XP2 RVA 0x23445d0
+bool AddReligiousBuildingMultiplier::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

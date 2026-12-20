@@ -1,3 +1,4 @@
+#include "GameCore/City/Gold.hpp"
 #include "GameEffects/Effects/AdjustCityGoldFromCitizens.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -18,5 +19,24 @@ const char * AdjustCityGoldFromCitizens::GetTypeName() { return "EFFECT_ADJUST_C
 
 // Linux XP2 RVA 0x23a2d60
 void AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a2d70
+bool AdjustCityGoldFromCitizens::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2df0
+bool AdjustCityGoldFromCitizens::Apply(GameEffects::CityReference object) {
+    object->EditGold().ChangeGoldFromCitizens(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2e10
+bool AdjustCityGoldFromCitizens::Remove(GameEffects::CityReference object) {
+    object->EditGold().ChangeGoldFromCitizens(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

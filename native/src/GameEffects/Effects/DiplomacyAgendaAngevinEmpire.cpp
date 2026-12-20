@@ -26,4 +26,14 @@ const char * DiplomacyAgendaAngevinEmpire::GetEffectNameTextKey(GameCore::Player
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ANGEVIN_EMPIRE";
 }
 
+// Linux XP2 RVA 0x23d9e30
+bool DiplomacyAgendaAngevinEmpire::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_HighPopulationThreshold = args.GetNumericValue("HighPopulationThreshold", 110).AsInt() * 0.01f;
+    m_LowPopulationThreshold = args.GetNumericValue("LowPopulationThreshold", 70).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/NaturalWonderRelic.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -33,6 +35,25 @@ void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x236fce0
+bool NaturalWonderRelic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236fd60
+bool NaturalWonderRelic::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().SetNaturalWonderRelic(m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x236fd80
+bool NaturalWonderRelic::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetNaturalWonderRelic(static_cast<int>(0u - m_Amount));
+    return false;
 }
 
 } // namespace GameEffects::Effects

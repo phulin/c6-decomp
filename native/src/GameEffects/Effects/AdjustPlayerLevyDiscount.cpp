@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerLevyDiscount.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +17,24 @@ const char * AdjustPlayerLevyDiscount::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x234f350
 void AdjustPlayerLevyDiscount::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234f360
+bool AdjustPlayerLevyDiscount::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iPercent = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234f3e0
+bool AdjustPlayerLevyDiscount::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().AddLevyDiscountPercent(m_iPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x234f400
+bool AdjustPlayerLevyDiscount::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().RemoveLevyDiscountPercent(m_iPercent);
+    return true;
+}
 
 } // namespace GameEffects::Effects

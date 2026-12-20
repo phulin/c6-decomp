@@ -1,3 +1,6 @@
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthReductionForDamageModifier.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,5 +14,24 @@ const char * AdjustUnitStrengthReductionForDamageModifier::GetTypeName() { retur
 
 // Linux XP2 RVA 0x235b780
 void AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x235b790
+bool AdjustUnitStrengthReductionForDamageModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235b810
+bool AdjustUnitStrengthReductionForDamageModifier::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeStrengthReductionForDamageModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b830
+bool AdjustUnitStrengthReductionForDamageModifier::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().ChangeStrengthReductionForDamageModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

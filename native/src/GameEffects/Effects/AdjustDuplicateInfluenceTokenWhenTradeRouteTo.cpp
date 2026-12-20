@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenTradeRouteTo.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +17,24 @@ const char * AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() { retu
 
 // Linux XP2 RVA 0x234b410
 void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234b420
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234b4a0
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenTradeRouteTo(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b4c0
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenTradeRouteTo(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

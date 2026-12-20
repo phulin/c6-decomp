@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityYieldPerPopulation.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -19,5 +20,14 @@ const char * AdjustCityYieldPerPopulation::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23a4040
 void AdjustCityYieldPerPopulation::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a4050
+bool AdjustCityYieldPerPopulation::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsFloat();
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType",
+        GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

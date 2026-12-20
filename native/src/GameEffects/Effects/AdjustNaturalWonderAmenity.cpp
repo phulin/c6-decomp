@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustNaturalWonderAmenity.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +28,24 @@ const char * AdjustNaturalWonderAmenity::GetTypeName() { return "EFFECT_ADJUST_N
 
 // Linux XP2 RVA 0x23d21b0
 void AdjustNaturalWonderAmenity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d21c0
+bool AdjustNaturalWonderAmenity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2240
+bool AdjustNaturalWonderAmenity::Apply(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromNaturalWonders(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2260
+bool AdjustNaturalWonderAmenity::Remove(GameEffects::CityReference object) {
+    object->EditGrowth().ChangeAmenitiesFromNaturalWonders(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

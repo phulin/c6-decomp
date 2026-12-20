@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerTargetCitySpyYieldPercent.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +22,26 @@ const char * AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x23509a0
 void AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23509b0
+bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = args.GetNumericValue("Percent", 0).AsInt();
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2350a70
+bool AdjustPlayerTargetCitySpyYieldPercent::Apply(GameEffects::PlayerReference object) {
+    object->EditEspionage().ChangeTargetCitySpyYieldPercent(m_Yield, m_Percent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2350a90
+bool AdjustPlayerTargetCitySpyYieldPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditEspionage().ChangeTargetCitySpyYieldPercent(m_Yield, static_cast<int>(0u - m_Percent));
+    return true;
+}
 
 } // namespace GameEffects::Effects

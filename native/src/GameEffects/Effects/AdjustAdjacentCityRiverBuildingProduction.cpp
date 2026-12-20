@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustAdjacentCityRiverBuildingProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustAdjacentCityRiverBuildingProduction::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23ccea0
 void AdjustAdjacentCityRiverBuildingProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cceb0
+bool AdjustAdjacentCityRiverBuildingProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ccf30
+bool AdjustAdjacentCityRiverBuildingProduction::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeAdjacentCityRiverBuildingProductionModifier(m_ProductionModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ccf50
+bool AdjustAdjacentCityRiverBuildingProduction::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeAdjacentCityRiverBuildingProductionModifier(static_cast<int>(0u - m_ProductionModifier));
+    return true;
+}
 
 } // namespace GameEffects::Effects

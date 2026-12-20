@@ -23,4 +23,7 @@ bool GrantFreeUnitByDomain::Initialize(const GameEffects::EffectParameters & par
     return true;
 }
 
+// Linux XP2 RVA 0x236b360
+bool GrantFreeUnitByDomain::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerSendTradeRouteFavorByBonusType.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -26,5 +27,14 @@ const char * AdjustPlayerSendTradeRouteFavorByBonusType::GetTypeName() { return 
 
 // Linux XP2 RVA 0x23d4ef0
 void AdjustPlayerSendTradeRouteFavorByBonusType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d4f00
+bool AdjustPlayerSendTradeRouteFavorByBonusType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eMinorCivType = GameCore::MinorCivBonusTypes(args.GetDefinitionIndex(
+        "MinorCivBonusType", GameCore::Definitions::GetMinorCivBonusDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

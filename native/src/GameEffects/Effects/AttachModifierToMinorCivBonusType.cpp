@@ -1,3 +1,4 @@
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AttachModifierToMinorCivBonusType.hpp"
@@ -41,6 +42,19 @@ bool AttachModifierToMinorCivBonusType::Initialize(const GameEffects::EffectPara
         args.GetDefinitionIndex("MinorCivBonusType", GameCore::Definitions::GetMinorCivBonusDefinitions(), -1));
     m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
+}
+
+// Linux XP2 RVA 0x23d8fe0
+void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.CommonName("Attach Modifier to MinorCivBonusType");
+    info.Description("Attach a modifier of the specified ID to the players matching the specified MinorCivBonusType.");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Argument("ModifierId")
+        .ArgumentType("text")
+        .IsRequired();
+    info.Argument("MinorCivBonusType")
+        .ArgumentType("int")
+        .IsRequired();
 }
 
 } // namespace GameEffects::Effects

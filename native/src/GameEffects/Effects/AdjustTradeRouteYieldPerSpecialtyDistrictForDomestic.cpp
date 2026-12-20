@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +23,25 @@ const char * AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName()
 
 // Linux XP2 RVA 0x23550f0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2355100
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23551c0
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangePerSpecialtyDistrictYieldBonusForDomestic(m_YieldType, m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x2355210
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangePerSpecialtyDistrictYieldBonusForDomestic(m_YieldType, -m_Amount);
+    return false;
+}
 
 } // namespace GameEffects::Effects

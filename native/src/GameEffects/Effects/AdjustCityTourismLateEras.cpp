@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityTourismLateEras.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +25,25 @@ const char * AdjustCityTourismLateEras::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x2347f20
 void AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347f30
+bool AdjustCityTourismLateEras::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = args.GetNumericValue("Modifier", 0).AsInt();
+    m_eMinEra = GameCore::EraTypes(args.GetDefinitionIndex("MinimumEra", GameCore::Definitions::GetEraDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2347ff0
+bool AdjustCityTourismLateEras::Apply(GameEffects::CityReference object) {
+    object->EditCulture().SetMinEraEnhancedTourismModifier(m_eMinEra, m_iModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x2348010
+bool AdjustCityTourismLateEras::Remove(GameEffects::CityReference object) {
+    object->EditCulture().SetMinEraEnhancedTourismModifier(GameCore::EraTypes(-1), 0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

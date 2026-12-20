@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -13,5 +14,24 @@ const char * AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x23cdb10
 void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23cdb20
+bool AdjustAnyonePlunderFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 1).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cdbb0
+bool AdjustAnyonePlunderFavor::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeAnyonePlunderFavor(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cdbd0
+bool AdjustAnyonePlunderFavor::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeAnyonePlunderFavor(static_cast<int>(0u - m_iAmount));
+    return false;
+}
 
 } // namespace GameEffects::Effects

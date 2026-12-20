@@ -20,4 +20,16 @@ void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo &) 
 // Linux XP2 RVA 0x23cf220
 bool AdjustCityPreventBypassOuterDefenses::Initialize(const GameEffects::EffectParameters &) { return true; }
 
+// Linux XP2 RVA 0x23cf230
+bool AdjustCityPreventBypassOuterDefenses::Apply(GameEffects::CityReference object) {
+    object->SetPreventBypassOuterDefenses();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cf240
+bool AdjustCityPreventBypassOuterDefenses::Remove(GameEffects::CityReference object) {
+    object->RemovePreventBypassOuterDefenses();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Archaeology.hpp"
 #include "GameEffects/Effects/AdjustUnitExtractSeaArtifacts.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -18,6 +19,18 @@ void AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitExtractSeaArtifacts::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Extract = args.GetBooleanValue("Extract", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357700
+bool AdjustUnitExtractSeaArtifacts::Apply(GameEffects::UnitReference object) {
+    object->EditArchaeology().SetCanExtractSeaArtifacts(m_Extract);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357720
+bool AdjustUnitExtractSeaArtifacts::Remove(GameEffects::UnitReference object) {
+    object->EditArchaeology().SetCanExtractSeaArtifacts(!m_Extract);
     return true;
 }
 

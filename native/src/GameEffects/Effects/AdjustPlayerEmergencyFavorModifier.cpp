@@ -27,4 +27,13 @@ const char * AdjustPlayerEmergencyFavorModifier::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d3420
 void AdjustPlayerEmergencyFavorModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d3430
+bool AdjustPlayerEmergencyFavorModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_AffectsMember = args.GetBooleanValue("Member", false);
+    m_AffectsTarget = args.GetBooleanValue("Target", false);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

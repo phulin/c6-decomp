@@ -1,3 +1,5 @@
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantRelic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -29,5 +31,17 @@ void GrantRelic::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("int")
         .IsRequired();
 }
+
+// Linux XP2 RVA 0x236cf60
+bool GrantRelic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    const auto source = args.GetStringValue("RelicSource", "");
+    m_eRelicSource = GameCore::RelicSource(source.empty() ? UINT32_MAX : GameCore::Utilities::MakeHash(source.c_str()));
+    return true;
+}
+
+// Linux XP2 RVA 0x236d150
+bool GrantRelic::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

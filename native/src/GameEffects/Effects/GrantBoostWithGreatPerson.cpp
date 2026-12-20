@@ -1,3 +1,5 @@
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantBoostWithGreatPerson.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -28,6 +30,18 @@ bool GrantBoostWithGreatPerson::Initialize(const GameEffects::EffectParameters &
     m_bOtherPlayers = args.GetBooleanValue("OtherPlayers", true);
     m_eGreatPersonClass = GameCore::GreatPersonClassTypes(
         args.GetDefinitionIndex("GreatPersonClass", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae080
+bool GrantBoostWithGreatPerson::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().AddGreatPersonEarnedBoost(m_eGreatPersonClass, m_bTechBoost, m_bOtherPlayers);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae0b0
+bool GrantBoostWithGreatPerson::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().RemoveGreatPersonEarnedBoost(m_eGreatPersonClass, m_bTechBoost, m_bOtherPlayers);
     return true;
 }
 

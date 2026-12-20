@@ -1,3 +1,4 @@
+#include "GameCore/City/Gold.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/EnableBuildingFaithPurchase.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -29,6 +30,18 @@ bool EnableBuildingFaithPurchase::Initialize(const GameEffects::EffectParameters
     const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
     ArgumentProcessor args(parameters);
     m_eDistrict = GameCore::DistrictTypes(args.GetDefinitionIndex("DistrictType", districts, -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2369590
+bool EnableBuildingFaithPurchase::Apply(GameEffects::CityReference object) {
+    object->EditGold().SetBuildingFaithPurchaseByDistrict(m_eDistrict, true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23695b0
+bool EnableBuildingFaithPurchase::Remove(GameEffects::CityReference object) {
+    object->EditGold().SetBuildingFaithPurchaseByDistrict(m_eDistrict, false);
     return true;
 }
 

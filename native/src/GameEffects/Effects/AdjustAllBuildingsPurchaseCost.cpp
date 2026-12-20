@@ -19,4 +19,11 @@ const char * AdjustAllBuildingsPurchaseCost::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23a17d0
 void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a17e0
+bool AdjustAllBuildingsPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

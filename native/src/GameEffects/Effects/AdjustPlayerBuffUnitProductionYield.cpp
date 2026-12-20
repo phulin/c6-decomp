@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerBuffUnitProductionYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -43,6 +44,15 @@ void AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & in
         .Description("An integer value indicating the cost discount for the specified yield type.")
         .ArgumentType("int")
         .DefaultValue(nullptr);
+}
+
+// Linux XP2 RVA 0x23d2ec0
+bool AdjustPlayerBuffUnitProductionYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eProductionYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
 }
 
 } // namespace GameEffects::Effects

@@ -27,4 +27,12 @@ void AdjustPlayerPostPillageLoyalty::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("true");
 }
 
+// Linux XP2 RVA 0x23a7dd0
+bool AdjustPlayerPostPillageLoyalty::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDelta = args.GetNumericValue("Amount", 0).AsInt();
+    m_bAffectLocal = args.GetBooleanValue("AffectLocal", true);
+    return true;
+}
+
 } // namespace GameEffects::Effects

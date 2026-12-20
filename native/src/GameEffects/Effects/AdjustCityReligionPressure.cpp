@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligionPressure.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +26,24 @@ const char * AdjustCityReligionPressure::GetTypeName() { return "EFFECT_ADJUST_C
 
 // Linux XP2 RVA 0x23a3710
 void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a3720
+bool AdjustCityReligionPressure::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a37a0
+bool AdjustCityReligionPressure::Apply(GameEffects::CityReference object) {
+    object->EditReligion().ChangePressureModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a37c0
+bool AdjustCityReligionPressure::Remove(GameEffects::CityReference object) {
+    object->EditReligion().ChangePressureModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

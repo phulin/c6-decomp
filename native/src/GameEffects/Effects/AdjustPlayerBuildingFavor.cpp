@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerBuildingFavor.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -26,5 +27,14 @@ const char * AdjustPlayerBuildingFavor::GetTypeName() { return "EFFECT_ADJUST_PL
 
 // Linux XP2 RVA 0x23d3020
 void AdjustPlayerBuildingFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d3030
+bool AdjustPlayerBuildingFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex(
+        "BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
+    m_iFavor = args.GetNumericValue("Favor", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

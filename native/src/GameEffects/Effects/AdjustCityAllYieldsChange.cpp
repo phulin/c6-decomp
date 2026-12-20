@@ -20,4 +20,11 @@ const char * AdjustCityAllYieldsChange::GetTypeName() { return "EFFECT_ADJUST_CI
 // Linux XP2 RVA 0x23a25b0
 void AdjustCityAllYieldsChange::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a25c0
+bool AdjustCityAllYieldsChange::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

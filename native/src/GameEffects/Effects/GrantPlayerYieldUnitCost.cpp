@@ -14,4 +14,7 @@ const char * GrantPlayerYieldUnitCost::GetTypeName() { return "EFFECT_GRANT_PLAY
 // Linux XP2 RVA 0x236c300
 void GrantPlayerYieldUnitCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236c530
+bool GrantPlayerYieldUnitCost::Remove(GameEffects::UnitReference object) { return true; }
+
 } // namespace GameEffects::Effects

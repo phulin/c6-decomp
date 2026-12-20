@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23a67b0
 void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a67c0
+bool AdjustPlayerEraScorePerCurrentCivic::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

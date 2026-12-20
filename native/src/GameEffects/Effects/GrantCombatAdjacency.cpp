@@ -29,4 +29,13 @@ bool GrantCombatAdjacency::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x236a110
+bool GrantCombatAdjacency::Apply(GameEffects::PlayerReference object) {
+    object->SetCombatAdjacency(m_Enable);
+    return true;
+}
+
+// Linux XP2 RVA 0x236a130
+bool GrantCombatAdjacency::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

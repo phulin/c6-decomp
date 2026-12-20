@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantYieldPerExcessLuxuries.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,17 @@ const char * GrantYieldPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_Y
 
 // Linux XP2 RVA 0x236ef20
 void GrantYieldPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236ef30
+bool GrantYieldPerExcessLuxuries::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236f060
+bool GrantYieldPerExcessLuxuries::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects

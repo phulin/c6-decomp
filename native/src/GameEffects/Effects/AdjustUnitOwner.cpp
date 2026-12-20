@@ -25,4 +25,15 @@ const char * AdjustUnitOwner::GetTypeName() { return "EFFECT_ADJUST_UNIT_OWNER";
 // Linux XP2 RVA 0x2359ed0
 void AdjustUnitOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2359ee0
+bool AdjustUnitOwner::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto* owner = parameters.Owner ? parameters.Owner->TryQueryInterface<IPlayerInterface>() : nullptr;
+    if (!owner) return false;
+    m_OwnerID = owner->GetPlayerId();
+    return true;
+}
+
+// Linux XP2 RVA 0x2359f50
+bool AdjustUnitOwner::Remove(GameEffects::UnitReference object) { return false; }
+
 } // namespace GameEffects::Effects

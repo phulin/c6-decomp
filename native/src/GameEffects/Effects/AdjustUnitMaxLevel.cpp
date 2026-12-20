@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -12,5 +13,24 @@ const char * AdjustUnitMaxLevel::GetTypeName() { return "EFFECT_ADJUST_CITY_UNIT
 
 // Linux XP2 RVA 0x2359610
 void AdjustUnitMaxLevel::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2359620
+bool AdjustUnitMaxLevel::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Amount = arguments.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23596a0
+bool AdjustUnitMaxLevel::Apply(GameEffects::CityReference object) {
+    object->ChangeMaxUnitLevel(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23596c0
+bool AdjustUnitMaxLevel::Remove(GameEffects::CityReference object) {
+    object->ChangeMaxUnitLevel(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

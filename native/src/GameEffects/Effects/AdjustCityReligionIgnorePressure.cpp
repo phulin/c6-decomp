@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligionIgnorePressure.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +31,18 @@ void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCityReligionIgnorePressure::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bEnable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a36b0
+bool AdjustCityReligionIgnorePressure::Apply(GameEffects::CityReference object) {
+    object->EditReligion().SetReligionIgnorePressure(m_bEnable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a36d0
+bool AdjustCityReligionIgnorePressure::Remove(GameEffects::CityReference object) {
+    object->EditReligion().SetReligionIgnorePressure(!m_bEnable);
     return true;
 }
 

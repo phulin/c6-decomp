@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenRivalGovernment.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -15,5 +17,24 @@ const char * AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() { r
 
 // Linux XP2 RVA 0x234b330
 void AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234b340
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234b3c0
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenRivalGovernment(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234b3e0
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().ChangeDuplicateTokensWhenRivalGovernment(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

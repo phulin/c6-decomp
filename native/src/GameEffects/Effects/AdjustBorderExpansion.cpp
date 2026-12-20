@@ -1,3 +1,4 @@
+#include "GameCore/City/Culture.hpp"
 #include "GameEffects/Effects/AdjustBorderExpansion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -18,5 +19,24 @@ const char * AdjustBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_C
 
 // Linux XP2 RVA 0x2344dd0
 void AdjustBorderExpansion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2344de0
+bool AdjustBorderExpansion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e60
+bool AdjustBorderExpansion::Apply(GameEffects::CityReference object) {
+    object->EditCulture().ChangeBorderExpansionModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e80
+bool AdjustBorderExpansion::Remove(GameEffects::CityReference object) {
+    object->EditCulture().ChangeBorderExpansionModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

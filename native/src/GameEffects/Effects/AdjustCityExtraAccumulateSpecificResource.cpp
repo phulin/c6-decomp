@@ -1,3 +1,5 @@
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAccumulateSpecificResource.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +20,26 @@ const char * AdjustCityExtraAccumulateSpecificResource::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23ce8c0
 void AdjustCityExtraAccumulateSpecificResource::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce8d0
+bool AdjustCityExtraAccumulateSpecificResource::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce990
+bool AdjustCityExtraAccumulateSpecificResource::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationSpecificResourceModifier(m_ResourceType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ce9b0
+bool AdjustCityExtraAccumulateSpecificResource::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAccumulationSpecificResourceModifier(m_ResourceType, static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

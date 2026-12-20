@@ -27,4 +27,15 @@ const char * AddFavor::GetTypeName() { return "EFFECT_ADD_PLAYER_FAVOR"; }
 // Linux XP2 RVA 0x23cc7f0
 void AddFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23cc800
+bool AddFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Owner = parameters.Owner;
+    return true;
+}
+
+// Linux XP2 RVA 0x23cc970
+bool AddFavor::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,7 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AddReligiousBeliefYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +34,28 @@ const char * AddReligiousBeliefYield::GetTypeName() { return "EFFECT_ADD_RELIGIO
 
 // Linux XP2 RVA 0x2344170
 void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2344180
+bool AddReligiousBeliefYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_BeliefYieldType = GameCore::Definition::Utility::NameToBeliefYieldType(
+        static_cast<int>(GameCore::Utilities::MakeHash(args.GetStringValue("BeliefYieldType", "").c_str())));
+    m_DistrictType = static_cast<GameCore::DistrictTypes>(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_iPerXItems = args.GetNumericValue("PerXItems", 0).AsInt();
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x2344340
+bool AddReligiousBeliefYield::Apply(GameEffects::PlayerReference object) {
+    object->EditReligion().AddBeliefYield(m_BeliefYieldType, m_YieldType, m_iAmount, m_iPerXItems, m_DistrictType);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344370
+bool AddReligiousBeliefYield::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects

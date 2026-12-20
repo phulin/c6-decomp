@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
@@ -12,5 +13,13 @@ const char * AdjustPlayerEraScore::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 
 // Linux XP2 RVA 0x23a5c90
 void AdjustPlayerEraScore::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a5ca0
+bool AdjustPlayerEraScore::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_iMinScore = args.GetNumericValue("MinScore", 1).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

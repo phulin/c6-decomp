@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/FeatureAdjacency.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -24,5 +25,20 @@ const char * FeatureAdjacency::GetTypeName() { return "EFFECT_FEATURE_ADJACENCY"
 
 // Linux XP2 RVA 0x23ad700
 void FeatureAdjacency::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ad710
+bool FeatureAdjacency::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = args.GetNumericValue("TilesRequired", 1).AsInt();
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_Feature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

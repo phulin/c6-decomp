@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/Effects/AdjustDistrictExtraRegionalEntertainment.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,5 +23,24 @@ const char * AdjustDistrictExtraRegionalEntertainment::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x234a4b0
 void AdjustDistrictExtraRegionalEntertainment::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234a4c0
+bool AdjustDistrictExtraRegionalEntertainment::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x234a540
+bool AdjustDistrictExtraRegionalEntertainment::Apply(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalEntertainment(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a560
+bool AdjustDistrictExtraRegionalEntertainment::Remove(GameEffects::DistrictReference object) {
+    object->ChangeExtraRegionalEntertainment(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

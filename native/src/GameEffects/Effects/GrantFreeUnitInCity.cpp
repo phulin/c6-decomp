@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantFreeUnitInCity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +27,17 @@ const char * GrantFreeUnitInCity::GetTypeName() { return "EFFECT_GRANT_UNIT_IN_C
 
 // Linux XP2 RVA 0x236b390
 void GrantFreeUnitInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236b3a0
+bool GrantFreeUnitInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_UnitType = GameCore::UnitTypes(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    m_AllowUniqueOverride = args.GetBooleanValue("AllowUniqueOverride", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x236b510
+bool GrantFreeUnitInCity::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects

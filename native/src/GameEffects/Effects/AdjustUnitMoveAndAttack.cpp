@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitMoveAndAttack.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,6 +30,18 @@ void AdjustUnitMoveAndAttack::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitMoveAndAttack::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_CanAttack = args.GetBooleanValue("CanAttack", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359950
+bool AdjustUnitMoveAndAttack::Apply(GameEffects::UnitReference object) {
+    object->SetCanAttackAfterMoving(m_CanAttack);
+    return true;
+}
+
+// Linux XP2 RVA 0x2359970
+bool AdjustUnitMoveAndAttack::Remove(GameEffects::UnitReference object) {
+    object->SetCanAttackAfterMoving(!m_CanAttack);
     return true;
 }
 

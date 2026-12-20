@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/AdjustGainsAllFollowerBeliefs.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,12 @@ void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustGainsAllFollowerBeliefs::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ca70
+bool AdjustGainsAllFollowerBeliefs::Remove(GameEffects::PlayerReference object) {
+    object->EditReligion().SetGainsAllFollowerBeliefs(!m_Enable);
     return true;
 }
 

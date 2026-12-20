@@ -15,4 +15,11 @@ const char * AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() {
 // Linux XP2 RVA 0x23d35f0
 void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d3600
+bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -30,4 +30,17 @@ const char * DiplomacyAgendaArchipelagicState::GetEffectNameTextKey(GameCore::Pl
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHIPELAGIC_STATE";
 }
 
+// Linux XP2 RVA 0x2360120
+bool DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_fAcceptableIslandPercentage = args.GetNumericValue("AcceptableIslandPercentage", 20).AsFloat() * 0.01f;
+    m_iMaxTilesSmallIsland = args.GetNumericValue("MaxTilesSmallIsland", 7).AsInt();
+    m_iMaxTilesMediumIsland = args.GetNumericValue("MaxTilesMediumIsland", 19).AsInt();
+    m_iMaxTilesLargeIsland = args.GetNumericValue("MaxTilesLargeIsland", 37).AsInt();
+    m_iMaxPositiveModifier = args.GetNumericValue("MaxPositiveModifier", 8).AsInt();
+    m_iMaxNegativeModifier = args.GetNumericValue("MaxNegativeModifier", -8).AsInt();
+    m_fAcceptableIslandPercentage = std::max(m_fAcceptableIslandPercentage, GameCore::FixedPoint(0.01f));
+    return true;
+}
+
 } // namespace GameEffects::Effects

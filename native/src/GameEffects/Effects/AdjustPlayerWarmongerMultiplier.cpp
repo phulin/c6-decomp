@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerWarmongerMultiplier.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -22,5 +23,21 @@ const char * AdjustPlayerWarmongerMultiplier::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a83d0
 void AdjustPlayerWarmongerMultiplier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a83e0
+bool AdjustPlayerWarmongerMultiplier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 1).AsFloat();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a84b0
+bool AdjustPlayerWarmongerMultiplier::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x23a8470
+bool AdjustPlayerWarmongerMultiplier::Apply(GameEffects::PlayerReference object) {
+    object->EditDiplomacy().SetWarmongerScalingMultiplier(m_amount);
+    return true;
+}
 
 } // namespace GameEffects::Effects

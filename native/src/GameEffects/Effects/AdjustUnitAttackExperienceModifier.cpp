@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitAttackExperienceModifier.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +20,24 @@ const char * AdjustUnitAttackExperienceModifier::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2355400
 void AdjustUnitAttackExperienceModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2355410
+bool AdjustUnitAttackExperienceModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2355490
+bool AdjustUnitAttackExperienceModifier::Apply(GameEffects::UnitReference object) {
+    object->EditExperience().ChangeAttackingExperienceModifier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23554b0
+bool AdjustUnitAttackExperienceModifier::Remove(GameEffects::UnitReference object) {
+    object->EditExperience().ChangeAttackingExperienceModifier(static_cast<int>(0u - m_iAmount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

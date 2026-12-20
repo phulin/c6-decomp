@@ -22,4 +22,12 @@ const char * DiplomacyAgendaTurtler::GetEffectNameTextKey(GameCore::PlayerTypes)
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TURTLER";
 }
 
+// Linux XP2 RVA 0x23dc010
+bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 4).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -6).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

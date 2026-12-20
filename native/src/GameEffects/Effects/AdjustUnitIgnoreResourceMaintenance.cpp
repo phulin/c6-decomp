@@ -1,3 +1,6 @@
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustUnitIgnoreResourceMaintenance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,6 +28,35 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2358920
 const char * AdjustUnitIgnoreResourceMaintenance::GetTypeName() {
     return "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE";
+}
+
+// Linux XP2 RVA 0x2358930
+void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.CommonName("AdjustUnitIgnoreResourceMaintenance");
+    info.SubjectInterface<GameEffects::IUnitInterface>();
+    info.Description("Game Effect for adjusting a unit's resistance to water damage");
+    info.Argument("Ignore")
+        .Description("When set to true, the unit no longer accrues resource maintenance.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+}
+
+// Linux XP2 RVA 0x23589a0
+bool AdjustUnitIgnoreResourceMaintenance::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_bIgnore = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358a00
+bool AdjustUnitIgnoreResourceMaintenance::Apply(GameEffects::UnitReference object) {
+    object->SetIgnoreResourceMaintenance(m_bIgnore);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358a20
+bool AdjustUnitIgnoreResourceMaintenance::Remove(GameEffects::UnitReference object) {
+    object->SetIgnoreResourceMaintenance(!m_bIgnore);
+    return true;
 }
 
 } // namespace GameEffects::Effects

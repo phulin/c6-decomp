@@ -47,4 +47,14 @@ void AdjustGovernorIdentityPressure::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("false");
 }
 
+// Linux XP2 RVA 0x23a5250
+bool AdjustGovernorIdentityPressure::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_DomesticCities = args.GetBooleanValue("DomesticCities", false);
+    m_ForeignCities = args.GetBooleanValue("ForeignCities", false);
+    m_OncePerCity = args.GetBooleanValue("OncePerCity", false);
+    return true;
+}
+
 } // namespace GameEffects::Effects

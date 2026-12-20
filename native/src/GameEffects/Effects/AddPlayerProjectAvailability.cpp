@@ -36,4 +36,16 @@ bool AddPlayerProjectAvailability::Initialize(const GameEffects::EffectParameter
     return true;
 }
 
+// Linux XP2 RVA 0x2344110
+bool AddPlayerProjectAvailability::Apply(GameEffects::PlayerReference object) {
+    object->AddSpecialAllowedProject(m_ProjectType);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344130
+bool AddPlayerProjectAvailability::Remove(GameEffects::PlayerReference object) {
+    object->RemoveSpecialAllowedProject(m_ProjectType);
+    return true;
+}
+
 } // namespace GameEffects::Effects

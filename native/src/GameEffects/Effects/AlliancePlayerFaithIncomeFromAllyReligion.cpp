@@ -18,4 +18,12 @@ const char * AlliancePlayerFaithIncomeFromAllyReligion::GetTypeName() { return "
 // Linux XP2 RVA 0x23aaa90
 void AlliancePlayerFaithIncomeFromAllyReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aaaa0
+bool AlliancePlayerFaithIncomeFromAllyReligion::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -21,4 +21,7 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2366280
 bool DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(const GameEffects::EffectParameters &) { return true; }
 
+// Linux XP2 RVA 0x23667e0
+bool DiplomacyBaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
 } // namespace GameEffects::Effects

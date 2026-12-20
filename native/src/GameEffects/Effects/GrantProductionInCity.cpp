@@ -34,4 +34,15 @@ const char * GrantProductionInCity::GetTypeName() { return "EFFECT_GRANT_PRODUCT
 // Linux XP2 RVA 0x236c630
 void GrantProductionInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x236c640
+bool GrantProductionInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_KeepOverflow = args.GetBooleanValue("KeepOverflow", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x236c750
+bool GrantProductionInCity::Remove(GameEffects::CityReference object) { return false; }
+
 } // namespace GameEffects::Effects

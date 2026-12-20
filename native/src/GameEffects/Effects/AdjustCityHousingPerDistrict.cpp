@@ -23,4 +23,23 @@ const char * AdjustCityHousingPerDistrict::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a2f20
 void AdjustCityHousingPerDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a2f30
+bool AdjustCityHousingPerDistrict::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2fb0
+bool AdjustCityHousingPerDistrict::Apply(GameEffects::CityReference object) {
+    object->ChangeHousingPerDistrict(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2fd0
+bool AdjustCityHousingPerDistrict::Remove(GameEffects::CityReference object) {
+    object->ChangeHousingPerDistrict(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

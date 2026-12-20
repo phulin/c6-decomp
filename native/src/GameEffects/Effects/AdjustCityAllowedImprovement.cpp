@@ -33,4 +33,16 @@ bool AdjustCityAllowedImprovement::Initialize(const GameEffects::EffectParameter
     return true;
 }
 
+// Linux XP2 RVA 0x23a27d0
+bool AdjustCityAllowedImprovement::Apply(GameEffects::CityReference object) {
+    object->AddCityAllowedImprovement(m_eImprovement);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a27f0
+bool AdjustCityAllowedImprovement::Remove(GameEffects::CityReference object) {
+    object->RemoveCityAllowedImprovement(m_eImprovement);
+    return true;
+}
+
 } // namespace GameEffects::Effects

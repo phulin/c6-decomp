@@ -36,4 +36,7 @@ bool GrantAllTechnologyBoostByEra::Initialize(const GameEffects::EffectParameter
     return true;
 }
 
+// Linux XP2 RVA 0x2369bb0
+bool GrantAllTechnologyBoostByEra::Remove(GameEffects::PlayerReference object) { return false; }
+
 } // namespace GameEffects::Effects

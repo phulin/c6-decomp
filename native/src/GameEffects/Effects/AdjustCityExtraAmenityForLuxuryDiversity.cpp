@@ -1,3 +1,4 @@
+#include "GameCore/City/Resources.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAmenityForLuxuryDiversity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -18,5 +19,24 @@ const char * AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23ce9e0
 void AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce9f0
+bool AdjustCityExtraAmenityForLuxuryDiversity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cea70
+bool AdjustCityExtraAmenityForLuxuryDiversity::Apply(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAmenityModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cea90
+bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(GameEffects::CityReference object) {
+    object->EditResources().ChangeExtraAmenityModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustAllDistrictProductionModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustAllDistrictProductionModifier::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x2344920
 void AdjustAllDistrictProductionModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2344930
+bool AdjustAllDistrictProductionModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23449b0
+bool AdjustAllDistrictProductionModifier::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeDistrictProductionModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23449d0
+bool AdjustAllDistrictProductionModifier::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeDistrictProductionModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictGreatPersonPoints.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -19,5 +20,15 @@ const char * AdjustDistrictGreatPersonPoints::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a4a20
 void AdjustDistrictGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a4a30
+bool AdjustDistrictGreatPersonPoints::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Type = args.GetBooleanValue("Multiplicative", false);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

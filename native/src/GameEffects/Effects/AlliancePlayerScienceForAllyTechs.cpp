@@ -18,4 +18,12 @@ const char * AlliancePlayerScienceForAllyTechs::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23aa7b0
 void AlliancePlayerScienceForAllyTechs::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23aa7c0
+bool AlliancePlayerScienceForAllyTechs::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

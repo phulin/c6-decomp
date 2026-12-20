@@ -31,4 +31,11 @@ const char * DiplomacyAgendaPerpetuallyOnGuard::GetEffectNameTextKey(GameCore::P
     return "LOC_DIPLO_MODIFIER_ON_GUARD_OCCUPY";
 }
 
+// Linux XP2 RVA 0x2364700
+bool DiplomacyAgendaPerpetuallyOnGuard::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_PenaltyPerOccupiedCity = args.GetNumericValue("PenaltyPerOccupiedCity", -2).AsFloat();
+    return true;
+}
+
 } // namespace GameEffects::Effects

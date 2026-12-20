@@ -1,3 +1,6 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustPlayerRandomTechnologyBoostGoodyHut.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +28,22 @@ const char * AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName() { return "
 
 // Linux XP2 RVA 0x234fe00
 void AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234fe10
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eSource = GameCore::BoostSource(args.GetStringValue("Source", "") == "CAPTURED_CITY" ? 7 : 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ff50
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x234ff30
+bool AdjustPlayerRandomTechnologyBoostGoodyHut::Apply(GameEffects::PlayerReference object) {
+    object->EditTechs().GrantRandomBoostGoodyHut(m_Amount, m_eSource);
+    return false;
+}
 
 } // namespace GameEffects::Effects

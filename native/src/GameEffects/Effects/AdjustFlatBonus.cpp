@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustFlatBonus.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -16,5 +17,13 @@ const char * AdjustFlatBonus::GetTypeName() { return "EFFECT_ADJUST_FLAT_BONUS";
 
 // Linux XP2 RVA 0x234c2a0
 void AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x234c2b0
+bool AdjustFlatBonus::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eBonus = GameCore::GovernmentBonusTypes(GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", "").c_str()));
+    return true;
+}
 
 } // namespace GameEffects::Effects

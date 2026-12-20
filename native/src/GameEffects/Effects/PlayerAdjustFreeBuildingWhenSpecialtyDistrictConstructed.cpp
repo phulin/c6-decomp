@@ -1,3 +1,5 @@
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -32,6 +34,18 @@ void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeInfo(GameE
 // Linux XP2 RVA 0x236ffb0
 bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ffd0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Apply(GameEffects::PlayerReference object) {
+    object->EditDistricts().AddFreeBuildingWhenSpecialtyDistrictConstructed();
+    return true;
+}
+
+// Linux XP2 RVA 0x236fff0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Remove(GameEffects::PlayerReference object) {
+    object->EditDistricts().RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
     return true;
 }
 

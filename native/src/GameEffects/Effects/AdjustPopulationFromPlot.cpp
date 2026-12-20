@@ -28,4 +28,15 @@ const char * AdjustPopulationFromPlot::GetTypeName() { return "EFFECT_ADJUST_POP
 // Linux XP2 RVA 0x23534f0
 void AdjustPopulationFromPlot::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2353500
+bool AdjustPopulationFromPlot::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Owner = parameters.Owner;
+    return true;
+}
+
+// Linux XP2 RVA 0x2353680
+bool AdjustPopulationFromPlot::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
 } // namespace GameEffects::Effects

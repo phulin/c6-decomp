@@ -26,4 +26,23 @@ void FoundForeignContinentCityTradeRouteCapacity::GetTypeInfo(GameEffects::TypeI
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x23dc860
+bool FoundForeignContinentCityTradeRouteCapacity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc8e0
+bool FoundForeignContinentCityTradeRouteCapacity::Apply(GameEffects::PlayerReference object) {
+    object->ChangeFoundForeignContinentCityTradeRoute(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc900
+bool FoundForeignContinentCityTradeRouteCapacity::Remove(GameEffects::PlayerReference object) {
+    object->ChangeFoundForeignContinentCityTradeRoute(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

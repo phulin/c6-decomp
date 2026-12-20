@@ -17,4 +17,7 @@ const char * StealPopOnPlotToCreateUnit::GetTypeName() { return "EFFECT_STEAL_PO
 // Linux XP2 RVA 0x2371180
 void StealPopOnPlotToCreateUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2371670
+bool StealPopOnPlotToCreateUnit::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
 } // namespace GameEffects::Effects

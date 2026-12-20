@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustFeatureNoImprovementAppealGovernor.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * AdjustFeatureNoImprovementAppealGovernor::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d03d0
 void AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d03e0
+bool AdjustFeatureNoImprovementAppealGovernor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0460
+bool AdjustFeatureNoImprovementAppealGovernor::Apply(GameEffects::GovernorReference object) {
+    object->ChangeFeatureNoImprovementAppealModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0480
+bool AdjustFeatureNoImprovementAppealGovernor::Remove(GameEffects::GovernorReference object) {
+    object->ChangeFeatureNoImprovementAppealModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

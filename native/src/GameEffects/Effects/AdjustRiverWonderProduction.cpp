@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustRiverWonderProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,24 @@ const char * AdjustRiverWonderProduction::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x2353fb0
 void AdjustRiverWonderProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2353fc0
+bool AdjustRiverWonderProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2354040
+bool AdjustRiverWonderProduction::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeRiverWonderProductionModifier(m_amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354060
+bool AdjustRiverWonderProduction::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeRiverWonderProductionModifier(static_cast<int>(0u - m_amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

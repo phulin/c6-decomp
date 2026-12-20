@@ -26,4 +26,11 @@ const char * AdjustPlayerGovernorPoints::GetTypeName() { return "EFFECT_ADJUST_P
 // Linux XP2 RVA 0x23a76d0
 void AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23a76e0
+bool AdjustPlayerGovernorPoints::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iGovernorPointDelta = args.GetNumericValue("Delta", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

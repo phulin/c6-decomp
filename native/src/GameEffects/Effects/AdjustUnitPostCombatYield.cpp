@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitPostCombatYield.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -43,5 +44,26 @@ const char * AdjustUnitPostCombatYield::GetTypeName() {
 
 // Linux XP2 RVA 0x23d83f0
 void AdjustUnitPostCombatYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d8400
+bool AdjustUnitPostCombatYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_eYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_iPercentDefeatedStrength = args.GetNumericValue("PercentDefeatedStrength", 0).AsInt();
+    m_bOnlyWhenDefeatedEarlierEraUnit = args.GetBooleanValue("OnlyWhenDefeatedEarlierEraUnit", false);
+    m_bReligiousCombat = args.GetBooleanValue("ReligiousCombat", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8600
+bool AdjustUnitPostCombatYield::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
+
+// Linux XP2 RVA 0x23d8640
+bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
+
+// Linux XP2 RVA 0x23d8650
+bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
 } // namespace GameEffects::Effects

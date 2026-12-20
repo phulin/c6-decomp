@@ -26,4 +26,14 @@ const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTy
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_FLAT_EARTHER";
 }
 
+// Linux XP2 RVA 0x23da5e0
+bool DiplomacyAgendaFlatEarther::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_DiploModForCircumnavigation = args.GetNumericValue("DiploModForCircumnavigation", -2).AsInt();
+    m_DiploModPerSpaceport = args.GetNumericValue("DiploModPerSpaceport", -1).AsInt();
+    m_DiploModPerSpaceProject = args.GetNumericValue("DiploModPerSpaceProject", -1).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

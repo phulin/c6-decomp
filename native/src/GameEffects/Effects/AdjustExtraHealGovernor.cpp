@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustExtraHealGovernor.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -25,5 +26,24 @@ const char * AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTR
 
 // Linux XP2 RVA 0x23d02f0
 void AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d0300
+bool AdjustExtraHealGovernor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0380
+bool AdjustExtraHealGovernor::Apply(GameEffects::GovernorReference object) {
+    object->ChangeExtraHeal(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d03a0
+bool AdjustExtraHealGovernor::Remove(GameEffects::GovernorReference object) {
+    object->ChangeExtraHeal(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

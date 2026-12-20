@@ -29,4 +29,23 @@ const char * AdjustCityProductionBuilding::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23474a0
 void AdjustCityProductionBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2347420
+bool AdjustCityProductionBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23474b0
+bool AdjustCityProductionBuilding::Apply(GameEffects::CityReference object) {
+    if (object) object->ChangeBuildingProductionBonus(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23474d0
+bool AdjustCityProductionBuilding::Remove(GameEffects::CityReference object) {
+    if (object) object->ChangeBuildingProductionBonus(static_cast<int>(0u - m_Amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects

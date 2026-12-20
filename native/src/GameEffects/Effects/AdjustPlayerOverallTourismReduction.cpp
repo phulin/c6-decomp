@@ -1,3 +1,5 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerOverallTourismReduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +26,24 @@ const char * AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23d3f00
 void AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d3f10
+bool AdjustPlayerOverallTourismReduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = args.GetNumericValue("Modifier", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3f90
+bool AdjustPlayerOverallTourismReduction::Apply(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeOverallTourismReduction(m_iModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3fb0
+bool AdjustPlayerOverallTourismReduction::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().ChangeOverallTourismReduction(static_cast<int>(0u - m_iModifier));
+    return true;
+}
 
 } // namespace GameEffects::Effects

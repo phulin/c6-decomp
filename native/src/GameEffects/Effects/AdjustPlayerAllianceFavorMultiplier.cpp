@@ -27,4 +27,11 @@ const char * AdjustPlayerAllianceFavorMultiplier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d25b0
 void AdjustPlayerAllianceFavorMultiplier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d25c0
+bool AdjustPlayerAllianceFavorMultiplier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/ChangeUnitOperationAvailable.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -31,6 +32,18 @@ bool ChangeUnitOperationAvailable::Initialize(const GameEffects::EffectParameter
     m_eOperationType = GameCore::UnitOperationTypes(
         args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
     m_bAvailable = args.GetBooleanValue("Available", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d98a0
+bool ChangeUnitOperationAvailable::Apply(GameEffects::UnitReference object) {
+    object->SetOperationDisabled(m_eOperationType, !m_bAvailable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d98c0
+bool ChangeUnitOperationAvailable::Remove(GameEffects::UnitReference object) {
+    object->SetOperationDisabled(m_eOperationType, m_bAvailable);
     return true;
 }
 

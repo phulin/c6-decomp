@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -22,6 +24,12 @@ void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & inf
         .Description("A text value indicating the YieldType to be banned from player use.")
         .ArgumentType("text")
         .DefaultValue("NO_YIELD");
+}
+
+// Linux XP2 RVA 0x23d2cb0
+bool AdjustPlayerBanUnitProductionYield::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().SetBannedProductionYield(m_eProductionYield);
+    return true;
 }
 
 } // namespace GameEffects::Effects

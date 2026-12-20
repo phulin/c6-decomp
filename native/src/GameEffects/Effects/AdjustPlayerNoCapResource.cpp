@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerNoCapResource.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -29,6 +31,18 @@ bool AdjustPlayerNoCapResource::Initialize(const GameEffects::EffectParameters &
     ArgumentProcessor args(parameters);
     m_Resource = GameCore::ResourceTypes(
         args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3eb0
+bool AdjustPlayerNoCapResource::Apply(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeNoCapResource(m_Resource, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d3ed0
+bool AdjustPlayerNoCapResource::Remove(GameEffects::PlayerReference object) {
+    object->EditResources().ChangeNoCapResource(m_Resource, -1);
     return true;
 }
 

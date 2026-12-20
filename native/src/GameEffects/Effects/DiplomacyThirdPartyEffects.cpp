@@ -31,4 +31,17 @@ const char * DiplomacyThirdPartyEffects::GetTypeName() { return "EFFECT_DIPLOMAC
 // Linux XP2 RVA 0x2368270
 void DiplomacyThirdPartyEffects::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23693f0
+bool DiplomacyThirdPartyEffects::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x2368280
+bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_eEfectType = ConvertTPETNameToEnum(args.GetStringValue("EffectType", "NONE").c_str());
+    m_iMaxEffectMagnitude = args.GetNumericValue("MaxEffectMagnitude", 10).AsInt();
+    m_iEffectAmountPerIncident = args.GetNumericValue("AmountPerIncident", 5).AsInt();
+    m_iTurnsForIncidentToFadeOut = args.GetNumericValue("TurnsForIncidentToFadeOut", 30).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

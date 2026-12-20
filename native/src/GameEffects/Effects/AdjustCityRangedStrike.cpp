@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityRangedStrike.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityRangedStrike::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x23478b0
 void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23478c0
+bool AdjustCityRangedStrike::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2347940
+bool AdjustCityRangedStrike::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeRangedStrikeStrengthModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347960
+bool AdjustCityRangedStrike::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeRangedStrikeStrengthModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

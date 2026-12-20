@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/Effects/GrantRandomTechnologyBoostsOnNewEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -15,5 +17,19 @@ const char * GrantRandomTechnologyBoostsOnNewEra::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x236ce20
 void GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236ce30
+bool GrantRandomTechnologyBoostsOnNewEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_ApplyImmediately = args.GetBooleanValue("ApplyImmediately", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236cee0
+bool GrantRandomTechnologyBoostsOnNewEra::Apply(GameEffects::PlayerReference object) {
+    object->EditTechs().SetNumFreeTechBoostOnNewEra(m_Amount, m_ApplyImmediately);
+    return true;
+}
 
 } // namespace GameEffects::Effects

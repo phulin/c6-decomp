@@ -33,4 +33,7 @@ bool AdjustReligionEnableAutoSpread::Initialize(const GameEffects::EffectParamet
     return true;
 }
 
+// Linux XP2 RVA 0x2353970
+bool AdjustReligionEnableAutoSpread::Remove(GameEffects::BeliefReference object) { return false; }
+
 } // namespace GameEffects::Effects

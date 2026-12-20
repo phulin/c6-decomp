@@ -22,4 +22,11 @@ const char * AdjustPlayerGreatPersonFavorModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23d3b60
 void AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23d3b70
+bool AdjustPlayerGreatPersonFavorModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Effects

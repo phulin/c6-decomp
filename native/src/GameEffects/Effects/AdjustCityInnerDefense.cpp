@@ -1,3 +1,4 @@
+#include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityInnerDefense.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,24 @@ const char * AdjustCityInnerDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x2347180
 void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2347190
+bool AdjustCityInnerDefense::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2347210
+bool AdjustCityInnerDefense::Apply(GameEffects::CityReference object) {
+    object->EditCombat().ChangeInnerDefenseStrengthModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2347230
+bool AdjustCityInnerDefense::Remove(GameEffects::CityReference object) {
+    object->EditCombat().ChangeInnerDefenseStrengthModifier(static_cast<int>(0u - m_Amount));
+    return true;
+}
 
 } // namespace GameEffects::Effects

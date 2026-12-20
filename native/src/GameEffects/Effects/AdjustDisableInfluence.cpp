@@ -1,3 +1,5 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustDisableInfluence.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -25,6 +27,18 @@ void AdjustDisableInfluence::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustDisableInfluence::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bDisable = args.GetBooleanValue("Disable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a47b0
+bool AdjustDisableInfluence::Apply(GameEffects::PlayerReference object) {
+    object->EditInfluence().SetNotEarningPoints(m_bDisable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a47d0
+bool AdjustDisableInfluence::Remove(GameEffects::PlayerReference object) {
+    object->EditInfluence().SetNotEarningPoints(!m_bDisable);
     return true;
 }
 

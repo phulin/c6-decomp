@@ -1,3 +1,4 @@
+#include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligionIgnoreCombat.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,6 +26,18 @@ void AdjustCityReligionIgnoreCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCityReligionIgnoreCombat::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bEnable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a35e0
+bool AdjustCityReligionIgnoreCombat::Apply(GameEffects::CityReference object) {
+    object->EditReligion().SetReligionIgnoreCombat(m_bEnable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a3600
+bool AdjustCityReligionIgnoreCombat::Remove(GameEffects::CityReference object) {
+    object->EditReligion().SetReligionIgnoreCombat(!m_bEnable);
     return true;
 }
 
