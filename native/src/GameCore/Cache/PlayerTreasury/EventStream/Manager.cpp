@@ -44,4 +44,33 @@ void Manager::OnTreasuryChangedByCity(uint hEvent, const GameCore::Events::Event
     if (pkEventData->kCity1.IsValid()) PublishUpdate(hEvent, PlayerTypes{pkEventData->kCity1.GetPlayer()});
 }
 
+// Linux XP2 RVA 0x27f1130
+void Manager::RegisterEvents() {
+    Dispatcher::Register(0x20f2116e, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x90fb33e4, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x862d3681, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x77838837, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x44855c91, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd127ff37, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd559f80d, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xb8515a41, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x754cbd1b, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x23f12549, OnTreasuryChangedByWMD, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd8adfd71, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xfa5b1159, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x53f22816, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x10419f1f, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xe808a01e, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xc2f385c0, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x418bc436, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xef1e2348, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xe66012a7, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x6e63a083, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xf16721cf, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd35e571d, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x8953f126, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xc08fc0f9, OnGoodyHutReward, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x486d648e, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+}
+
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

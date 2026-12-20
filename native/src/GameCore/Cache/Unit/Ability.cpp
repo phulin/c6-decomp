@@ -33,4 +33,9 @@ void Ability::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kE
     m_kVariants = kEntry.m_kVariants;
 }
 
+// Linux XP2 RVA 0x27fb0c0
+void Ability::Fill(const GameCore::Unit::Instance * pkUnit, GameCore::UnitAbility::Reflection::Variants1 * pkBuffer) {
+    pkBuffer->m_aAbilities = pkUnit->GetAbilities();
+}
+
 } // namespace GameCore::Cache::Unit

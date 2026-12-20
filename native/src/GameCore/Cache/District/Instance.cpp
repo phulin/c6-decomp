@@ -96,3 +96,22 @@ namespace GameCore::Cache::District {
 Instance::Instance() = default;
 
 } // namespace GameCore::Cache::District
+
+namespace GameCore::Cache::District {
+
+// Linux XP2 RVA 0x2781ff0
+int Instance::GetX() const {
+    return m_kConstants.m_kLocation.x;
+}
+
+// Linux XP2 RVA 0x2782000
+int Instance::GetY() const {
+    return m_kConstants.m_kLocation.y;
+}
+
+// Linux XP2 RVA 0x2715cf0
+GameCore::PlotCoord Instance::GetLocation() const {
+    return m_kConstants.m_kLocation;
+}
+
+} // namespace GameCore::Cache::District

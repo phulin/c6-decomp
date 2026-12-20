@@ -39,3 +39,35 @@ bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2720c40
+void Trade::Initialize(const GameCore::City::Trade * pkCityTrade, bool bInitailizeChildObjects) {
+    m_kValues.m_kVariants.m_bActiveTradingPosts.fill(false);
+    Fill(pkCityTrade, m_kValues);
+}
+
+// Linux XP2 RVA 0x2720de0
+void Trade::Update(const GameCore::City::Trade * pkCityTrade, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCityTrade, m_kValues);
+    Fill(pkCityTrade, m_kValues);
+}
+
+// Linux XP2 RVA 0x2721000
+void Trade::GetOutgoingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
+    kRoutes = m_kValues.m_kOutgoingRoutes;
+}
+
+// Linux XP2 RVA 0x2721020
+void Trade::GetIncomingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
+    kRoutes = m_kValues.m_kIncomingRoutes;
+}
+
+// Linux XP2 RVA 0x2720e10
+void Trade::Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues) {
+    Values scratch;
+    Fill(pkCityTrade, scratch);
+}
+
+} // namespace GameCore::Cache::City

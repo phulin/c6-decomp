@@ -30,4 +30,9 @@ namespace GameCore::Cache::AI {
 // Linux XP2 RVA 0x2708700
 InfluenceMap::~InfluenceMap() = default;
 
+// Linux XP2 RVA 0x2708820
+void InfluenceMap::Update(const GameCore::Cache::AI::InfluenceMap::ShortArray & kArray) {
+    m_influence = kArray;
+}
+
 } // namespace GameCore::Cache::AI

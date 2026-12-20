@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/AI/Diplomatic.hpp"
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
@@ -354,6 +355,18 @@ bool Instance::IsSimultaneousTurns() const {
 // Linux XP2 RVA 0x2c8d250
 bool Instance::NeedsTurnActiveUpdate() const {
     return m_kVariant.m_bNeedsTurnActiveUpdate;
+}
+
+// Linux XP2 RVA 0x27e3260
+bool Instance::CanUnreadyTurn() const {
+    if (!GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return false;
+    return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).CanUnreadyTurn();
+}
+
+// Linux XP2 RVA 0x27e2f00
+void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry & kEventData, bool bUpdateChildObjects) {
+    m_kVariant = kEventData.m_kVariants;
+    m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
 }
 
 } // namespace GameCore::Cache::Player

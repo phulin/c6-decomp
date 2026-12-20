@@ -69,3 +69,17 @@ namespace GameCore::Cache::Player {
 Religion::~Religion() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e58c0
+GameCore::FixedPoint Religion::GetFaithYield() const {
+    return m_FaithYield.Value();
+}
+
+// Linux XP2 RVA 0x27e5900
+GameCore::FixedPoint Religion::GetFaithBalance() const {
+    return m_Variants.m_xFaithBalance;
+}
+
+} // namespace GameCore::Cache::Player

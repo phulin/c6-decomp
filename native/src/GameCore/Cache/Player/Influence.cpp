@@ -86,3 +86,17 @@ namespace GameCore::Cache::Player {
 Influence::~Influence() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27de7a0
+GameCore::FixedPoint Influence::GetPointsEarned() const {
+    return m_Variants.m_xPointsEarned;
+}
+
+// Linux XP2 RVA 0x27de7c0
+GameCore::FixedPoint Influence::GetPointsPerTurn() const {
+    return m_Variants.m_xPointsPerTurn;
+}
+
+} // namespace GameCore::Cache::Player

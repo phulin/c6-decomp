@@ -26,3 +26,14 @@ namespace GameCore::Cache::Player {
 Improvements::~Improvements() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27dca70
+void Improvements::GetImprovementPlots(GameCore::Cache::Player::Improvements::ImprovementLocationArray & kImprovements) const {
+    const auto& plots = m_kValues.m_aiImprovements;
+    for (unsigned int i = 0; i < plots.size(); ++i)
+        kImprovements.push_back(plots[i]);
+}
+
+} // namespace GameCore::Cache::Player

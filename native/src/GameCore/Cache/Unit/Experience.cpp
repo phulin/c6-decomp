@@ -47,3 +47,14 @@ const char * Experience::GetVeteranName() const {
 }
 
 } // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x28015e0
+void Experience::GetPromotions(GameCore::Cache::Unit::Experience::PromotionTypeArray & kPromotions) const {
+    for (unsigned int i = 0; i < m_kValues.m_abHasPromotion.size(); ++i)
+        if (m_kValues.m_abHasPromotion[i])
+            kPromotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
+}
+
+} // namespace GameCore::Cache::Unit

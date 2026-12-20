@@ -42,3 +42,45 @@ int Culture::GetTourism() const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x27153d0
+void Culture::Initialize(const GameCore::City::Culture * pkCityCulture, bool bInitailizeChildObjects) {
+    Fill(pkCityCulture, m_kValues);
+}
+
+// Linux XP2 RVA 0x2715460
+void Culture::Update(const GameCore::City::Culture * pkCityCulture, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCityCulture, m_kValues);
+    Fill(pkCityCulture, m_kValues);
+}
+
+// Linux XP2 RVA 0x2715520
+GameCore::FixedPoint Culture::GetCurrentCulture() const {
+    return m_kValues.m_kVariants.m_xCurrentCulture;
+}
+
+// Linux XP2 RVA 0x2715540
+GameCore::FixedPoint Culture::GetCultureYield() const {
+    return m_kValues.m_kVariants.m_xCultureYield;
+}
+
+// Linux XP2 RVA 0x2715490
+void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues) {
+    Values scratch;
+    Fill(pkCityCulture, scratch);
+}
+
+// Linux XP2 RVA 0x27153e0
+void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cache::City::Culture::Values & kValues) {
+    auto& v = kValues.m_kVariants;
+    v.m_iTurnsUntilExpansion = pkCityCulture->GetTurnsLeft();
+    v.m_xCultureYield = pkCityCulture->GetCultureYield();
+    v.m_xCurrentCulture = pkCityCulture->GetCurrentCityCulture();
+    v.m_iNextPlotCultureCost = pkCityCulture->GetCultureCostNextPlot();
+    v.m_iTourism = pkCityCulture->GetTourism();
+    v.m_iNextPlotToAcquire = pkCityCulture->GetNextPlot();
+}
+
+} // namespace GameCore::Cache::City

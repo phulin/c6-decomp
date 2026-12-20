@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Governor/Instance.hpp"
 #include "GameCore/Cache/Player/Governors.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -57,5 +58,12 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d7810
 Governors::~Governors() = default;
+
+// Linux XP2 RVA 0x27d7e80
+bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator> * pGovernorList) const {
+    const auto& governors = m_kValues.m_aPlayerGovernors;
+    for (auto it = governors.begin(); it != governors.end(); ++it) pGovernorList->push_back(it);
+    return pGovernorList->size() != 0;
+}
 
 } // namespace GameCore::Cache::Player

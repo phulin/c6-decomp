@@ -1,3 +1,10 @@
+#include "GameCore/Definition/ProjectCollection.hpp"
+#include "GameCore/Definition/DistrictCollection.hpp"
+#include "GameCore/Definition/UnitCollection.hpp"
+#include "GameCore/Definition/BuildingCollection.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include <cstring>
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
@@ -212,6 +219,280 @@ int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
     const auto index = static_cast<unsigned>(GameCore::Types::GetIndex(eBuilding));
     const auto& plots = m_kValues.m_aiConstructionLoc;
     return index < plots.size() ? plots[index] : -1;
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x270b290
+void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitProgress;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b2f0
+void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b350
+void BuildQueue::GetUnitsCorpsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCorpsCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b3b0
+void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitArmyCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b410
+void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b470
+void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCorpsResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b4d0
+void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitArmyResourceCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b540
+void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiBuildingProgress;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b5a0
+void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiBuildingCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b610
+void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiDistrictProgress;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b670
+void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiDistrictCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b6e0
+void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiProjectProgress;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b740
+void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiProjectCost;
+    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270ab90
+int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
+    const auto index = GameCore::Types::GetIndex(eUnit);
+    int count = 0;
+    for (uint i = 0; i < GetSize(); ++i) {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ac10
+int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
+    const auto index = GameCore::Types::GetIndex(eBuilding);
+    int count = 0;
+    for (uint i = 0; i < GetSize(); ++i) {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ac90
+int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
+    const auto index = GameCore::Types::GetIndex(eDistrict);
+    int count = 0;
+    for (uint i = 0; i < GetSize(); ++i) {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ad10
+int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
+    const auto index = GameCore::Types::GetIndex(eProject);
+    int count = 0;
+    for (uint i = 0; i < GetSize(); ++i) {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270aef0
+void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, GameCore::Cache::City::BuildQueue::BuildingTypeArray & kBuildings) const {
+    int index = 0;
+    for (short location : m_kValues.m_aiConstructionLoc) {
+        if (location == iPlotIndex) kBuildings.push_back(static_cast<BuildingTypes>(index));
+        ++index;
+    }
+}
+
+// Linux XP2 RVA 0x2709730
+void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, const GameCore::Cache::City::BuildQueue::Values & kValues) {
+    // The release sync pass re-queries the lists and discards the results.
+    const auto locations = pkCityBuildQueue->GetConstructionLocationListSize();
+    ConstructionLocationArray plots;
+    plots.resize(locations);
+    pkCityBuildQueue->GetConstructionLocationList(plots.data(), locations);
+
+    ProductionProgressArray progress;
+    ProductionCostArray cost, corps, army, resource, corpsResource, armyResource;
+    const auto units = pkCityBuildQueue->GetUnitListSize();
+    progress.resize(units);
+    cost.resize(units);
+    pkCityBuildQueue->GetUnitsProgress(progress.data(), units);
+    pkCityBuildQueue->GetUnitsCost(cost.data(), units);
+    // XP2 leaves these two scratch arrays empty, so both calls receive null.
+    pkCityBuildQueue->GetUnitsCorpsCost(corps.data(), units);
+    pkCityBuildQueue->GetUnitsArmyCost(army.data(), units);
+    resource.resize(units);
+    corpsResource.resize(units);
+    armyResource.resize(units);
+    pkCityBuildQueue->GetUnitsResourceCost(resource.data(), units);
+    pkCityBuildQueue->GetUnitsCorpsResourceCost(corpsResource.data(), units);
+    pkCityBuildQueue->GetUnitsArmyResourceCost(armyResource.data(), units);
+
+    const auto buildings = pkCityBuildQueue->GetBuildingListSize();
+    progress.resize(buildings);
+    cost.resize(buildings);
+    pkCityBuildQueue->GetBuildingsProgress(progress.data(), buildings);
+    pkCityBuildQueue->GetBuildingsCost(cost.data(), buildings);
+
+    const auto districts = pkCityBuildQueue->GetDistrictListSize();
+    progress.resize(districts);
+    cost.resize(districts);
+    pkCityBuildQueue->GetDistrictsProgress(progress.data(), districts);
+    pkCityBuildQueue->GetDistrictsCost(cost.data(), districts);
+
+    const auto projects = pkCityBuildQueue->GetProjectListSize();
+    progress.resize(projects);
+    cost.resize(projects);
+    pkCityBuildQueue->GetProjectsProgress(progress.data(), projects);
+    pkCityBuildQueue->GetProjectsCost(cost.data(), projects);
+}
+
+// Linux XP2 RVA 0x2709a90
+void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameCore::Cache::City::BuildQueue::Values & kValues) {
+    kValues.m_iProductionYield = pkCityBuildQueue->GetProductionYield().AsInt();
+    kValues.m_uiCurrentProductionTypeHash = pkCityBuildQueue->GetCurrentProductionTypeHash();
+    kValues.m_uiPreviousProductionTypeHash = pkCityBuildQueue->GetPreviousProductionTypeHash();
+    kValues.m_uiCurrentProductionTypeModifier = pkCityBuildQueue->GetCurrentProductionTypeModifier();
+    kValues.m_eCurrentProductionBuilding = pkCityBuildQueue->GetCurrentProductionBuilding();
+    kValues.m_eCurrentProductionDistrict = pkCityBuildQueue->GetCurrentProductionDistrict();
+    kValues.m_eCurrentProductionUnit = pkCityBuildQueue->GetCurrentProductionUnit();
+    kValues.m_eCurrentProductionProject = pkCityBuildQueue->GetCurrentProductionProject();
+    kValues.m_iCurrentProductionTurnsLeft = pkCityBuildQueue->GetTurnsLeft();
+    kValues.m_iCurrentProductionPercentComplete = kValues.m_iCurrentProductionTurnsLeft < 0
+        ? 100 : pkCityBuildQueue->GetPercentComplete(HashID(pkCityBuildQueue->GetCurrentProductionTypeHash()));
+
+    const auto locations = pkCityBuildQueue->GetConstructionLocationListSize();
+    kValues.m_aiConstructionLoc.resize(locations);
+    pkCityBuildQueue->GetConstructionLocationList(kValues.m_aiConstructionLoc.data(), locations);
+
+    const auto units = pkCityBuildQueue->GetUnitListSize();
+    kValues.m_aiUnitProgress.resize(units);
+    pkCityBuildQueue->GetUnitsProgress(kValues.m_aiUnitProgress.data(), units);
+    kValues.m_aiUnitCost.resize(units);
+    pkCityBuildQueue->GetUnitsCost(kValues.m_aiUnitCost.data(), units);
+    kValues.m_aiUnitCorpsCost.resize(units);
+    pkCityBuildQueue->GetUnitsCorpsCost(kValues.m_aiUnitCorpsCost.data(), units);
+    kValues.m_aiUnitArmyCost.resize(units);
+    pkCityBuildQueue->GetUnitsArmyCost(kValues.m_aiUnitArmyCost.data(), units);
+    kValues.m_aiUnitResourceCost.resize(units);
+    pkCityBuildQueue->GetUnitsResourceCost(kValues.m_aiUnitResourceCost.data(), units);
+    kValues.m_aiUnitCorpsResourceCost.resize(units);
+    pkCityBuildQueue->GetUnitsCorpsResourceCost(kValues.m_aiUnitCorpsResourceCost.data(), units);
+    kValues.m_aiUnitArmyResourceCost.resize(units);
+    pkCityBuildQueue->GetUnitsArmyResourceCost(kValues.m_aiUnitArmyResourceCost.data(), units);
+
+    const auto buildings = pkCityBuildQueue->GetBuildingListSize();
+    kValues.m_aiBuildingProgress.resize(buildings);
+    pkCityBuildQueue->GetBuildingsProgress(kValues.m_aiBuildingProgress.data(), buildings);
+    kValues.m_aiBuildingCost.resize(buildings);
+    pkCityBuildQueue->GetBuildingsCost(kValues.m_aiBuildingCost.data(), buildings);
+
+    const auto districts = pkCityBuildQueue->GetDistrictListSize();
+    kValues.m_aiDistrictProgress.resize(districts);
+    pkCityBuildQueue->GetDistrictsProgress(kValues.m_aiDistrictProgress.data(), districts);
+    kValues.m_aiDistrictCost.resize(districts);
+    pkCityBuildQueue->GetDistrictsCost(kValues.m_aiDistrictCost.data(), districts);
+
+    const auto projects = pkCityBuildQueue->GetProjectListSize();
+    kValues.m_aiProjectProgress.resize(projects);
+    pkCityBuildQueue->GetProjectsProgress(kValues.m_aiProjectProgress.data(), projects);
+    kValues.m_aiProjectCost.resize(projects);
+    pkCityBuildQueue->GetProjectsCost(kValues.m_aiProjectCost.data(), projects);
+
+    kValues.m_kQueue = pkCityBuildQueue->GetQueue();
+}
+
+// Linux XP2 RVA 0x270ad90
+int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
+    if (!eProductionHash.IsHash()) return 0;
+    if (const auto* item = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<BuildingTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<UnitTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<DistrictTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<ProjectTypes>(item->GetCollectionIndex()));
+    return 0;
 }
 
 } // namespace GameCore::Cache::City

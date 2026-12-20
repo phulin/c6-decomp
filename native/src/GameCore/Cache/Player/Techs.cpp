@@ -74,3 +74,31 @@ namespace GameCore::Cache::Player {
 Techs::~Techs() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27a8be0
+GameCore::FixedPoint Techs::GetScienceYield() const {
+    return m_kValues.m_ScienceYield.Value();
+}
+
+// Linux XP2 RVA 0x27a8e50
+GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
+    const auto index = static_cast<unsigned>(eTech);
+    if (index >= m_kValues.m_axResearchProgress.size()) return FixedPointT<8>{-1};
+    return m_kValues.m_axResearchProgress[index];
+}
+
+// Linux XP2 RVA 0x27a8b00
+const GameCore::Cache::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
+    return m_kValues.m_kResearchQueue;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ec5d0
+Techs::Techs(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
+
+} // namespace GameCore::Cache::Player

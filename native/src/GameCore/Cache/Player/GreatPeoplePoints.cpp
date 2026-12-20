@@ -26,3 +26,17 @@ namespace GameCore::Cache::Player {
 GreatPeoplePoints::~GreatPeoplePoints() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27daf40
+GameCore::FixedPoint GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const {
+    return m_Variants.m_axPointsTotal[static_cast<int>(eClass)];
+}
+
+// Linux XP2 RVA 0x27daf60
+GameCore::FixedPoint GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
+    return m_Variants.m_axPointsPerTurn[static_cast<int>(eClass)];
+}
+
+} // namespace GameCore::Cache::Player
