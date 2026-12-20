@@ -64,3 +64,45 @@ void Manager::Reset() {
 }
 
 } // namespace GameCore::Map::Terrain
+
+#include "GameCore/Map/Functions.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2deda20
+const GameCore::Map::Terrain::Manager & Terrain::Manager::Get() {
+    return *static_cast<const Terrain::Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2deda40
+const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Terrain::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2deda60
+const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Terrain::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2deda80
+GameCore::Map::Terrain::Manager & Terrain::Manager::Edit() {
+    return *static_cast<Terrain::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2dedaa0
+GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Terrain::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2dedac0
+GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Terrain::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2df0100
+void Terrain::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    Reset();
+}
+
+} // namespace GameCore::Map

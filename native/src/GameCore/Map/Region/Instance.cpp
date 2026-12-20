@@ -29,3 +29,46 @@ namespace GameCore::Map::Region {
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d029f0
+void Region::Instance::Initialize(GameCore::IDType id) {
+    m_id = id;
+}
+
+// Linux XP2 RVA 0x2d02a10
+void Region::Instance::ChangePlotCount(int delta) {
+    m_plotCount += delta;
+}
+
+// Linux XP2 RVA 0x2127a70
+GameCore::IDType Region::Instance::GetArea() const {
+    return m_area;
+}
+
+// Linux XP2 RVA 0x2d02a20
+void Region::Instance::SetArea(GameCore::IDType area) {
+    m_area = area;
+}
+
+// Linux XP2 RVA 0x2127e90
+GameCore::Map::Region::Instance::const_iterator Region::Instance::begin() const {
+    return m_joinedRegions.begin();
+}
+
+// Linux XP2 RVA 0x2127ea0
+GameCore::Map::Region::Instance::const_iterator Region::Instance::end() const {
+    return m_joinedRegions.end();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d02b60
+GameCore::IDType Region::Instance::GetLink(uint link) const {
+    return m_joinedRegions[link];
+}
+
+} // namespace GameCore::Map

@@ -20,3 +20,36 @@ Chokepoint::Chokepoint() = default;
 Chokepoint::~Chokepoint() = default;
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d02ec0
+void Region::Chokepoint::SetID(GameCore::IDType iID) {
+    m_id = iID;
+}
+
+// Linux XP2 RVA 0x2d063d0
+GameCore::IDType Region::Chokepoint::GetID() const {
+    return m_id;
+}
+
+// Linux XP2 RVA 0x2d06460
+uint Region::Chokepoint::NumRegions() const {
+    return m_joinedAreas.size();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d071d0
+const GameCore::PlotCoord & Region::Chokepoint::GetStart() const {
+    return m_endPoints[0];
+}
+
+// Linux XP2 RVA 0x2d071e0
+const GameCore::PlotCoord & Region::Chokepoint::GetEnd() const {
+    return m_endPoints[1];
+}
+
+} // namespace GameCore::Map

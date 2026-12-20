@@ -1,0 +1,54 @@
+#include "GameCore/Map/Landmass/Container.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ceee10
+const GameCore::Map::Landmass::Instance * Landmass::Container::Get(int iID) const {
+    return m_kLandmasses.Find(iID);
+}
+
+// Linux XP2 RVA 0x2ceee20
+GameCore::Map::Landmass::Instance * Landmass::Container::Get(int iID) {
+    return m_kLandmasses.Find(iID);
+}
+
+// Linux XP2 RVA 0x2ceee60
+void Landmass::Container::Remove(int iID) {
+    m_kLandmasses.Remove(iID);
+}
+
+// Linux XP2 RVA 0x2ceeef0
+void Landmass::Container::Clear() {
+    m_kLandmasses.Clear();
+}
+
+// Linux XP2 RVA 0x2d13520
+const GameCore::Map::Landmass::LandmassArray & Landmass::Container::GetLandmasses() const {
+    return m_kLandmasses;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ceee70
+const GameCore::Map::Landmass::Instance * Landmass::Container::First(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kLandmasses.EndIndex(pIterIdx) : m_kLandmasses.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceee90
+GameCore::Map::Landmass::Instance * Landmass::Container::First(int * pIterIdx, bool bRev) {
+    return bRev ? m_kLandmasses.EndIndex(pIterIdx) : m_kLandmasses.BeginIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceeeb0
+const GameCore::Map::Landmass::Instance * Landmass::Container::Next(int * pIterIdx, bool bRev) const {
+    return bRev ? m_kLandmasses.PrevIndex(pIterIdx) : m_kLandmasses.NextIndex(pIterIdx);
+}
+
+// Linux XP2 RVA 0x2ceeed0
+GameCore::Map::Landmass::Instance * Landmass::Container::Next(int * pIterIdx, bool bRev) {
+    return bRev ? m_kLandmasses.PrevIndex(pIterIdx) : m_kLandmasses.NextIndex(pIterIdx);
+}
+
+} // namespace GameCore::Map

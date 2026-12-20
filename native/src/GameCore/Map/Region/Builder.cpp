@@ -13,3 +13,10 @@ namespace GameCore::Map::Region {
 Builder::~Builder() = default;
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d04550
+Region::Builder::Builder(GameCore::Map::Instance * map) : m_isInitialized(false), m_map(map), m_regionFinder(nullptr) {}
+
+} // namespace GameCore::Map

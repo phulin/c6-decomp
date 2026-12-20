@@ -41,3 +41,24 @@ GameCore::Map::Instance & Edit() {
 void UninitializeUtilities() {}
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x243bb00
+int CoordRange(int iCoord, int iRange, bool bWrap) {
+    if (!bWrap) return iCoord;
+    // XP2 adds the range even for a negative multiple with a zero remainder.
+    if (iCoord < 0) return iCoord % iRange + iRange;
+    return iCoord >= iRange ? iCoord % iRange : iCoord;
+}
+
+// Linux XP2 RVA 0x2167b50
+int WrapCoordDifference(int iDiff, uint uiRange, bool bWrap) {
+    if (!bWrap) return iDiff;
+    const int half = uiRange / 2;
+    if (iDiff > half) return iDiff - uiRange;
+    if (iDiff < -half) return iDiff + uiRange;
+    return iDiff;
+}
+
+} // namespace GameCore::Map

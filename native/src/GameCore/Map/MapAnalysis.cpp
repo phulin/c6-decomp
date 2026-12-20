@@ -13,3 +13,17 @@ namespace GameCore::Map {
 MapAnalysis::MapAnalysis() = default;
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d07170
+const eastl::vector<GameCore::PlotCoord, eastl::allocator> & MapAnalysis::GetChokePoints() {
+    return m_chokePoints;
+}
+
+// Linux XP2 RVA 0x2d063a0
+const eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::allocator> & MapAnalysis::GetChokePointLines() {
+    return m_storedChokePoints;
+}
+
+} // namespace GameCore::Map

@@ -32,3 +32,13 @@ namespace GameCore::Map {
 CityContainer::~CityContainer() = default;
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a41800
+void CityContainer::AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
+
+// Linux XP2 RVA 0x2a41810
+void CityContainer::RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
+
+} // namespace GameCore::Map

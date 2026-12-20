@@ -71,3 +71,57 @@ Instance::Instance() = default;
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ccf700
+GameCore::TerrainClassTypes Territory::Instance::GetPrimaryTerrainClass() const {
+    return m_ePrimaryTerrainClass;
+}
+
+// Linux XP2 RVA 0x2ccf780
+const GameCore::PlotCoord & Territory::Instance::GetCentroid() const {
+    return m_kCentroid;
+}
+
+// Linux XP2 RVA 0x2d042f0
+void Territory::Instance::ChangeCoastalPlotCount(int iChange) {
+    m_iCoastalPlotCount += iChange;
+}
+
+// Linux XP2 RVA 0x2d04300
+void Territory::Instance::ChangeCoastalHillMountainCount(int iChange) {
+    m_iCoastalHillMtnCount += iChange;
+}
+
+// Linux XP2 RVA 0x2d04310
+void Territory::Instance::ChangeRiverEdgeCount(int iChange) {
+    m_iRiverEdgeCount += iChange;
+}
+
+// Linux XP2 RVA 0x2d04320
+void Territory::Instance::ChangeNaturalWonderCount(int iChange) {
+    m_iNaturalWonderCount += iChange;
+}
+
+// Linux XP2 RVA 0x2ccf770
+const GameCore::Map::Territory::Boundaries & Territory::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+
+// Linux XP2 RVA 0x2d04400
+void Territory::Instance::SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries) {
+    m_Boundaries = newBoundaries;
+}
+
+// Linux XP2 RVA 0x2bf1f60
+const Localization::String & Territory::Instance::GetName() const {
+    return m_szName;
+}
+
+// Linux XP2 RVA 0x2d04530
+void Territory::Instance::SetName(const Localization::String & szName) {
+    m_szName = szName;
+}
+
+} // namespace GameCore::Map

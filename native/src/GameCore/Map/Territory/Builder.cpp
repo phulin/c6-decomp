@@ -32,3 +32,58 @@ void Builder::Recalculate() {
 }
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d1a8f0
+void Territory::Builder::Uninitialize() {
+    m_MapGenerationCompleteSignal.Unsubscribe();
+}
+
+} // namespace GameCore::Map
+
+#include "GameCore/Map/Functions.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d1a280
+const GameCore::Map::Territory::Builder & Territory::Builder::Get() {
+    return *static_cast<const Territory::Builder*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2a0
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Territory::Builder*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2c0
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Territory::Builder*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2e0
+GameCore::Map::Territory::Builder & Territory::Builder::Edit() {
+    return *static_cast<Territory::Builder*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a300
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Territory::Builder*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a320
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Territory::Builder*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1bf00
+const GameCore::Map::Instance & Territory::Builder::GetParent() const {
+    return *static_cast<Map::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x2d1bf30
+GameCore::Map::Instance & Territory::Builder::EditParent() {
+    return *static_cast<Map::Instance*>(m_pkParent);
+}
+
+} // namespace GameCore::Map
