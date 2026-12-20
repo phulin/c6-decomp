@@ -1,8 +1,13 @@
 rva	operation	archetype
+0x2976dc0		CoreComponent.CoreComponent
 0x2a42700		CoreComponent.CoreComponent
 0x2a653a0		CoreComponent.CoreComponent
+0x2976de0		CoreComponent.~CoreComponent
+0x2976df0		CoreComponent.~CoreComponent
 0x2a42720		CoreComponent.~CoreComponent
+0x2a42730		CoreComponent.~CoreComponent
 0x2a653c0		CoreComponent.~CoreComponent
+0x2a653d0		CoreComponent.~CoreComponent
 0x2662330		CoreComponentContainer.AddComponent
 0x2a45c70		CoreComponentContainer.AddComponent
 0x26947c0		CoreComponentContainer.ComponentEntry.ComponentEntry

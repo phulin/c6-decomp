@@ -1,3 +1,7 @@
+#include "GameCore/Exports/Player.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Rules/Diplomacy/Functions.hpp"
@@ -71,6 +75,8 @@ struct Recorder final : GameCore::Player::Component::IInstance {
     std::string name;
     Recorder(Log& log, std::string name) : log(log), name(name) { log.push_back("+" + name); }
     ~Recorder() override { log.push_back("-" + name); }
+    void Initialize(GameCore::Player::IInstance* owner) override { parent = owner; Initialize(); }
+    void Reset() override { log.push_back("reset " + name); }
     void Initialize() override { log.push_back("init " + name); }
     void InitializePostLoad() override { log.push_back("load " + name); }
     void Uninitialize() override { log.push_back("end " + name); }
@@ -853,18 +859,79 @@ void manager_storage() {
     check(events.expired(), "detached teardown releases players without entering an expired view");
 }
 
-void player_lifetime() {
-    CorePlayerComponent core;
-    check(!core.parent && core.active, "standalone core starts active without a parent");
+void core_lifetimes() {
+    using GameCoreBase = CoreComponent<GameCore::Game::IInstance>;
+    using MapCoreBase = CoreComponent<GameCore::Map::IInstance>;
+    using PlayerCoreBase = CoreComponent<GameCore::Player::IInstance>;
+    static_assert(std::is_abstract_v<GameCoreBase> && std::is_abstract_v<MapCoreBase> &&
+                  std::is_abstract_v<PlayerCoreBase> &&
+                  std::is_abstract_v<GameCore::Player::Component::IInstance>);
+    static_assert(sizeof(GameCoreBase) == 24 && sizeof(MapCoreBase) == 24 && sizeof(PlayerCoreBase) == 24);
+
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    Map map(game);
+    auto stats = GameCore::Game::Stats::CreateComponent();
+    auto* state = stats.get();
+    std::unique_ptr<GameCoreBase> game_component = std::move(stats);
+    check(!game_component->parent && game_component->active, "game core starts active and unbound");
+    game_component->Initialize(&game);
+    state->killed = 5;
+    game_component->Reset();
+    check(!state->killed && game_component->parent == &game, "game reset retains parent");
+    game_component->Uninitialize();
+    game_component.reset();
+
+    std::unique_ptr<MapCoreBase> feature = std::make_unique<GameCore::Map::Feature::Manager>(&map);
+    check(feature->parent == &map && feature->active, "map core borrows its constructor argument");
+    feature.reset();
+    check(&map.parent == &game, "map outlives its component");
+
     GameCore::Player::Instance owner;
     owner.id = 7;
+    auto governors = std::make_unique<GameCore::Player::Governors>();
+    auto* g = governors.get();
+    std::unique_ptr<PlayerCoreBase> core = std::move(governors);
+    check(!core->parent && core->active, "player core starts active and unbound");
+    g->SetTargetGovernor(3);
+    core->Initialize(&owner);
+    check(g->m_pPlayer.get() == &owner && g->GetTargetGovernor() == -1, "native initialize dispatches reset");
+    g->SetTargetGovernor(2);
+    core->Uninitialize();
+    check(g->GetTargetGovernor() == 2, "governor uninitialize is empty");
+    core->Reset();
+    check(g->GetTargetGovernor() == -1, "virtual reset clears target");
+    core.reset();
+    check(owner.GetID() == 7, "component destruction leaves its borrowed player alive");
+}
+
+void exported_player() {
+    using namespace GameCore;
+    static_assert(std::is_abstract_v<Interfaces::IPlayer1> && sizeof(Interfaces::IPlayer1) == 8);
+    Player::Instance live;
+    live.id = 4;
+    Cache::Player::Instance cached(PlayerTypes{6});
     {
-        GameCore::Player::Component::IInstance component;
-        check(!component.parent && component.active, "player component uses core defaults");
-        component.parent = &owner;
-        component.active = false;
+        Exports::Player current(&live), snapshot(&cached);
+        Interfaces::ICvUnknown* unknown = &snapshot;
+        auto* view = dynamic_cast<Interfaces::IPlayer1*>(unknown);
+        check(view && dynamic_cast<Exports::Player*>(view) == &snapshot &&
+              view->GetID() == PlayerTypes{6} && current.GetID() == PlayerTypes{4},
+              "player interface connects the exported object to its borrowed source");
+        live.id = 9;
+        check(current.GetID() == PlayerTypes{9}, "live export follows current player identity");
     }
-    check(owner.GetID() == 7, "component destruction leaves the borrowed parent alive");
+    check(cached.GetID() == PlayerTypes{6} && live.GetID() == 9, "exports release neither player");
+}
+
+void player_lifetime() {
+    Log released;
+    std::unique_ptr<GameCore::Player::IInstance> player = std::make_unique<GameCore::Player::Instance>();
+    player->AddComponent(new Recorder(released, "one"));
+    player->AddComponent(new Recorder(released, "two"));
+    released.clear();
+    player.reset();
+    check(released == Log{"-two", "-one"}, "deleting player through its interface releases components in reverse");
     PlayerSlot slot;
     check(!slot.Get() && !slot.EditInstance() && !slot.Edit(), "no manager installed");
     Log log;
@@ -1101,6 +1168,8 @@ int main() {
         map_storage();
         archive_lifetime();
         manager_storage();
+        core_lifetimes();
+        exported_player();
         player_lifetime();
         base();
         expansion();

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/AI/PlayerComponent.hpp"
+#include "GameCore/Player/IInstance.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "Simulation/PlotYield/PropertyMap.hpp"
@@ -59,7 +59,10 @@ struct MinorCivBonuses {
 
 namespace GameCore::Player {
 
-struct Instance : Simulation::Initialization::StartingValues {
+struct Instance : IInstance, Simulation::Initialization::StartingValues {
+    Instance() = default;
+    Instance(Instance&&) = default;
+    Instance& operator=(Instance&&) = default;
     [[nodiscard]] bool IsAI(const GameCore::Configuration::Game::Instance&) const;
     bool initialized = false, ever_alive = false;
     Simulation::Initialization::Id difficulty = -1, era = -1;
@@ -313,7 +316,7 @@ public:
     // XP2 declaration 0x2974bb0
     GameCore::Player::NameManager & EditNameManager();
     // XP2 declaration 0x2b2f4a0
-    void Destruct();
+    ~Instance() override;
     void InitializeAiSystems();
     // XP2 declaration 0x2b312f0
     bool RestoreVisualState();

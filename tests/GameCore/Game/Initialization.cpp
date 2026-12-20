@@ -725,6 +725,8 @@ void test_player_lifecycle() {
     std::vector<K> started, ended;
     std::vector<S> connected, disconnected;
     struct Listener final : GameCore::Player::Component::IInstance {
+        void Initialize(GameCore::Player::IInstance* owner) override { parent = owner; }
+        void Reset() override {}
         K kind;
         std::vector<K>& start;
         std::vector<K>& end;
@@ -1103,9 +1105,11 @@ void test_player_components() {
     GameCore::XP2::Game::Instance game(parent, {});
     auto& manager = game.CreatePlayerManager();
     for (const auto* name : {"Bonuses", "Governors", "Congress"}) {
-        manager.RegisterComponent(name, [&, name] {
+        manager.RegisterComponent(name, [&, name]() -> GameCore::Player::Component::IInstance* {
             created.push_back(name);
-            return new GameCore::Player::Component::IInstance;
+            if (std::string_view(name) == "Bonuses") return GameCore::Player::Bonuses::Create();
+            if (std::string_view(name) == "Governors") return GameCore::Player::Governors::Create();
+            return GameCore::Player::Congress::Create();
         });
     }
     manager.RegisterAIComponent("AIGovernors", [&] {
@@ -1130,7 +1134,7 @@ void test_player_components() {
            "player component bounds");
     created.clear();
     expect(g.AllocateInstance(3) == first && created.empty(), "duplicate allocation returns immediately");
-    roster[64].AddComponent(new GameCore::Player::Component::IInstance);
+    roster[64].AddComponent(GameCore::Player::Bonuses::Create());
     g.AllocateInstance(64);
     expect(manager.allocated == 1 && roster[64].GetComponentCount() == 1 &&
            created == std::vector<std::string>{"AIGovernors"}, "scratch skips ordinary count");
@@ -1511,6 +1515,9 @@ void test_player_ownership() {
 void test_component_ownership() {
     Ids order;
     struct Owned final : GameCore::Player::Component::IInstance {
+        void Initialize(GameCore::Player::IInstance* owner) override { parent = owner; }
+        void Reset() override {}
+        void Uninitialize() override {}
         Ids& order;
         Id index;
         Owned(Ids& order, Id index) : order(order), index(index) {}

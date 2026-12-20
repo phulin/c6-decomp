@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2a56710	GameCore::Player::Bonuses::~Bonuses	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	Uninitialize clears the ID before field release and archive detach.
 0x2a56780	GameCore::Player::Bonuses::~Bonuses (deleting)	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	Virtual deletion uses the host allocator.
 0x2a567a0	GameCore::Player::Bonuses::operator=	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	Copies only the tracked vector, preserving the destination player and archive.
-0x2a567c0	GameCore::Player::Bonuses::Initialize	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	Host passes the concrete player by reference because its component slots are separate.
+0x2a567c0	GameCore::Player::Bonuses::Initialize	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	The virtual interface accepts Player::IInstance* and binds the concrete player before Reset.
 0x2a56840	GameCore::Player::Bonuses::Uninitialize	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	-
 0x2a56850	GameCore::Player::Bonuses::Reset	tests/GameCore/Player/Bonuses.cpp lifecycle	implemented	Reads the definition count or an explicit synthetic collection.
 0x2aee680	GameCore::Player::Eras::Uninitialize	tests/GameCore/Game/Eras.cpp TestLifecycle	implemented	-

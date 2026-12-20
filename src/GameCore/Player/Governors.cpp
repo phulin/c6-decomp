@@ -204,8 +204,11 @@ void Governors::sync() {
     }
 }
 
+void Governors::Initialize(Instance& owner) { Initialize(&owner); }
+
 // Linux XP2 RVA 0x2b09920
-void Governors::Initialize(Instance& owner) {
+void Governors::Initialize(GameCore::Player::IInstance* playerInterface) {
+    auto& owner = *static_cast<Instance*>(playerInterface);
     m_pPlayer = &owner;
     if (standalone) player.Initialize(&owner);
     Reset();
@@ -1556,6 +1559,10 @@ namespace Simulation::Governors {
 CityID Site::key() const { return {identity.owner, id}; }
 
 GovernorComponent::GovernorComponent(GameCore::Player::Governors& state) : state(state) {}
+
+void GovernorComponent::Initialize(GameCore::Player::IInstance* owner) { state.Initialize(owner); }
+
+void GovernorComponent::Reset() { state.Reset(); }
 
 void GovernorComponent::InitializePlayer(Int) { state.Initialize(); }
 

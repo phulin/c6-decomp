@@ -22,7 +22,8 @@ The remaining 17 Q8 entry points bring it to 8,023. The map component base,
 map container and shared live entries add 11 addresses. Unit attribute save
 and load add two more, bringing the total to 8,036. The map registry name lookups
 and unit cell resize bring it to 8,039. The formation pool constructor, destructor,
-Add, Remove and AddBlock bring it to 8,044.
+Add, Remove and AddBlock bring it to 8,044. The game CoreComponent constructor,
+base destructor and three abstract deleting destructors bring the total to 8,049.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -34,7 +35,7 @@ Add, Remove and AddBlock bring it to 8,044.
   when refreshing pending blocks.
 * `target/templates/assembly.txt` gives a parameterized example for each of the 270
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 541 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 542 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,

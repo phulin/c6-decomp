@@ -174,9 +174,10 @@ struct Congress : Component::IInstance {
     static Congress* Edit(Simulation::Components::PlayerManager&, Simulation::Congress::Int);
     static Congress* Edit(Simulation::Components::PlayerManager&, Player::IInstance*);
     void Initialize(Simulation::Congress::Int owner, bool participant, unsigned bonuses, unsigned slots);
-    void Initialize(Instance&);
+    void Initialize(Instance& owner);
+    void Initialize(GameCore::Player::IInstance*) override;
     void Uninitialize() override;
-    void Reset();
+    void Reset() override;
     void ResetPlayer() override;
     void ResetTables(unsigned bonuses, unsigned slots);
     void ChangeWantsCongressToMeet(bool value);
@@ -230,6 +231,8 @@ struct PlayerBinding final : GameCore::Player::Component::IInstance {
     GameCore::Congress::Manager& session;
     GameCore::Player::Congress* state = nullptr;
     explicit PlayerBinding(GameCore::Congress::Manager& manager);
+    void Initialize(GameCore::Player::IInstance*) override;
+    void Reset() override;
     void InitializePlayer(Int id) override;
     void Uninitialize() override;
 };

@@ -1,4 +1,6 @@
 #include "GameCore/Exports/Player.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Exports {
 
@@ -23,7 +25,7 @@ void* Player::operator new(size_t bytes) {
     xp2::unimplemented(0x2c8c2d0);
 }
 
-// XP2 pending 0x2c8c2e0
+// Linux XP2 RVA 0x2c8c2e0
 Player::Player(GameCore::Player::Instance * pkPlayer) {
     /* XP2 assembly
     0x2c8c2e0: push   r14
@@ -55,34 +57,17 @@ Player::Player(GameCore::Player::Instance * pkPlayer) {
     0x2c8c339: pop    r14
     0x2c8c33b: ret
     */
-    xp2::unimplemented(0x2c8c2e0);
+    m_pkPlayer = pkPlayer;
+    m_pkCachePlayer = nullptr;
+    m_uiRefCount = 1;
 }
 
-// XP2 pending 0x2c8c340
-Player::Player(const GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x2c8c340: push   r14
-    0x2c8c342: push   rbx
-    0x2c8c343: push   rax
-    0x2c8c344: mov    r14,rsi
-    0x2c8c347: mov    rbx,rdi
-    0x2c8c34a: call   1f38180 <GameCore::Interfaces::IPlayer1::IPlayer1()@plt>
-    0x2c8c34f: mov    rax,QWORD PTR [rip+0xe85c6a]        # 3b11fc0 <vtable for GameCore::Exports::Player+0x23600>
-    0x2c8c356: add    rax,0x10
-    0x2c8c35a: mov    QWORD PTR [rbx],rax
-    0x2c8c35d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8c365: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8c369: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8c370: add    rsp,0x8
-    0x2c8c374: pop    rbx
-    0x2c8c375: pop    r14
-    0x2c8c377: ret
-    */
-    xp2::unimplemented(0x2c8c340);
-}
+// Linux XP2 RVA 0x2c8c340
+Player::Player(const GameCore::Cache::Player::Instance* player)
+    : m_pkPlayer(nullptr), m_pkCachePlayer(player), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8c380
-Player::~Player() {
+// Linux XP2 RVA 0x2c8c380
+Player::~Player() = default;
     /* XP2 assembly
     0x2c8c380: push   rax
     0x2c8c381: mov    rax,QWORD PTR [rip+0xe85c38]        # 3b11fc0 <vtable for GameCore::Exports::Player+0x23600>
@@ -102,8 +87,6 @@ Player::~Player() {
     0x2c8c3b0: mov    rdi,rax
     0x2c8c3b3: call   1fcd1f0 <__clang_call_terminate>
     */
-    xp2::unimplemented(0x2c8c380);
-}
 
 // XP2 pending 0x2c8c3c0
 void * Player::QueryInterface(::Types::GUID guidInterface) {
@@ -274,18 +257,9 @@ GameCore::CivilizationTypes Player::GetCivilization() const {
     xp2::unimplemented(0x2c8c5a0);
 }
 
-// XP2 pending 0x2c8c5c0
+// Linux XP2 RVA 0x2c8c5c0
 GameCore::PlayerTypes Player::GetID() const {
-    /* XP2 assembly
-    0x2c8c5c0: mov    rax,QWORD PTR [rdi+0x8]
-    0x2c8c5c4: test   rax,rax
-    0x2c8c5c7: je     2c8c5d1
-    0x2c8c5c9: mov    rdi,rax
-    0x2c8c5cc: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2c8c5d1: mov    rdi,QWORD PTR [rdi+0x10]
-    0x2c8c5d5: jmp    1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    */
-    xp2::unimplemented(0x2c8c5c0);
+    return m_pkPlayer ? GameCore::PlayerTypes(m_pkPlayer->GetID()) : m_pkCachePlayer->GetID();
 }
 
 // XP2 pending 0x2c8c5e0
