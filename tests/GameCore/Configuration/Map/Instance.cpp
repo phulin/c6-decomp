@@ -69,6 +69,12 @@ void scripts() {
     map.SetScript(static_cast<const char*>(nullptr));
     check(!map.HasScript(), "null script");
     const char16_t wide[] = u"北🌊.Civ6Map";
+    auto& path = map.EditValues()[MakeHash("MAP_IMPORT_FILENAME")];
+    path.type = 6;
+    path.SetBorrowedBuffer(wide, 2, std::size(wide));
+    char filename[64]{};
+    check(map.GetMapImportFilename(filename, sizeof(filename)) &&
+          std::string_view(filename) == "北🌊.Civ6Map", "borrowed UTF-16 import path");
     script.type = 6;
     script.SetValue(2, std::size(wide), {reinterpret_cast<const char*>(wide), sizeof(wide)}, 0);
     check(map.HasScript() && map.GetScript(output, 260) && std::wstring_view(output) == L"北🌊.Civ6Map"

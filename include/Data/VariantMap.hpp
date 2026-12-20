@@ -15,7 +15,7 @@ class VariantVector;
 class TypedVariantVector;
 
 // Data_Variant.h:114 and :234. The pending attribute maps start empty.
-// Array mutation and ownership of nested buffers and containers remain external.
+// Nested untyped containers remain external.
 struct Variant {
     union {
         bool m_bValue;
@@ -35,9 +35,25 @@ class VariantMap : public VariantContainer {
     std::shared_ptr<VariantChangedSignal> changed;       // 0x10
     VariantManager* manager = nullptr;                  // 0x20
     eastl::map<VariantKey, Variant> scalars;             // 0x28
-    eastl::map<VariantKey, ArrayVariant> arrays;         // 0x58
+    // Keep storage with the node. No payload pointer outlives its backing bytes.
+    struct Buffer {
+        ArrayVariant value;
+        std::vector<unsigned char> bytes;
+    };
+    eastl::map<VariantKey, Buffer> arrays;               // 0x58
+
+    void Copy(const VariantMap&);
 
 public:
+    VariantMap() = default;
+    VariantMap(const VariantMap& source) { Copy(source); }
+    VariantMap& operator=(const VariantMap&);
+
+    // Simulator access to the two attribute tables.
+    Variant& Scalar(VariantKey key) { return scalars[key]; }
+    const Variant* FindScalar(VariantKey) const;
+    void SetBuffer(VariantKey, const void*, unsigned width, unsigned count);
+    const ArrayVariant* FindBuffer(VariantKey) const;
     std::uint32_t GetType() const override;
 };
 

@@ -7,9 +7,70 @@
 #include <stdexcept>
 #include <utility>
 
+// Linux XP2 RVA 0x28ead60
+bool IsNullOrEmpty(const char* text) { return !text || !*text; }
+
 namespace Data {
 using Index = std::int32_t;
 using Hash = std::uint32_t;
+
+// Read the native payload representation even when a different union
+// member was written. These conversions do not consult the array flags.
+template<class T>
+static T payload(const ArrayVariant& value) {
+    T result;
+    std::memcpy(&result, &value, sizeof(result));
+    return result;
+}
+
+// Linux XP2 RVA 0x206f160
+ArrayVariant::operator unsigned() const { return payload<unsigned>(*this); }
+
+// Linux XP2 RVA 0x2724920
+ArrayVariant::operator int() const { return payload<int>(*this); }
+
+// Linux XP2 RVA 0x29fc1b0
+ArrayVariant::operator bool() const { return payload<unsigned char>(*this) != 0; }
+
+// Linux XP2 RVA 0x27249d0
+ArrayVariant::operator const char*() const { return payload<const char*>(*this); }
+
+// Linux XP2 RVA 0x2429580
+TypedVariant::TypedVariant() {
+    const VariantType tag;
+    type = static_cast<std::uint16_t>(tag.m_type);
+    modifiers = static_cast<std::uint16_t>(tag.m_modifiers);
+}
+
+// Linux XP2 RVA 0x28eab10
+TypedVariant::operator const char16_t*() const {
+    return IsArray() && GetType() == VariantValueType::dvt_char16
+        ? payload<const char16_t*>(*this) : nullptr;
+}
+
+// Native vector payloads borrow their container. Serialized entries are
+// separate simulator trees and must never be cast to vector objects.
+// Linux XP2 RVA 0x28e5dd0
+TypedVariant::operator const TypedVariantVector*() const {
+    return GetType() == VariantValueType::dvt_TypedVariantVector && !entries
+        ? payload<const TypedVariantVector*>(*this) : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f1c0
+TypedVariant::operator TypedVariantVector*() {
+    return const_cast<TypedVariantVector*>(static_cast<const TypedVariantVector*>(std::as_const(*this)));
+}
+
+// Linux XP2 RVA 0x2911060
+TypedVariant::operator const TypedVariantVectorMap*() const {
+    return GetType() == VariantValueType::dvt_TypedVariantVectorMap && !entries
+        ? payload<const TypedVariantVectorMap*>(*this) : nullptr;
+}
+
+// Linux XP2 RVA 0x2911040
+TypedVariant::operator TypedVariantVectorMap*() {
+    return const_cast<TypedVariantVectorMap*>(static_cast<const TypedVariantVectorMap*>(std::as_const(*this)));
+}
 
 // Linux XP2 RVA 0x206f170
 TypedVariant::TypedVariant(Index value) { Set(value); }
@@ -67,12 +128,12 @@ static bool integral_scalar(const TypedVariant& value) {
 
 // Linux XP2 RVA 0x206f0d0
 Index TypedVariant::AsInt() const {
-    return integral_scalar(*this) ? static_cast<Index>(bits) : 0;
+    return integral_scalar(*this) ? static_cast<Index>(GetValue()) : 0;
 }
 
 // Linux XP2 RVA 0x206f270
 Hash TypedVariant::AsUnsigned() const {
-    return integral_scalar(*this) ? static_cast<Hash>(bits) : 0;
+    return integral_scalar(*this) ? static_cast<Hash>(GetValue()) : 0;
 }
 
 // Linux XP2 RVA 0x28e3e40
@@ -522,6 +583,7 @@ TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, float value
 // Linux Civ6 VA 0x39673c0
 // Nested keyed values use the simulator's ordered map storage.
 TypedVariant::operator const TypedVariantKeyedContainer*() const {
+    if (type == 22 && !entries) return static_cast<const TypedVariantVectorMap*>(*this);
     return type == 10 || type == 22 ? entries.get() : nullptr;
 }
 
