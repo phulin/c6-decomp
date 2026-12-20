@@ -47,6 +47,7 @@ const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnolog
 StartingBoostedTechnology::StartingBoostedTechnology() = default;
 
 // Linux XP2 RVA 0x2280680
+// Linux XP2 RVA 0x22806b0
 StartingBoostedTechnology::~StartingBoostedTechnology() = default;
 
 } // namespace GameCore::Definition

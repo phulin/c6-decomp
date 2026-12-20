@@ -31,6 +31,7 @@ void GovernorPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {
 GovernorPromotionPrereq::GovernorPromotionPrereq() = default;
 
 // Linux XP2 RVA 0x227ca40
+// Linux XP2 RVA 0x227ca70
 GovernorPromotionPrereq::~GovernorPromotionPrereq() = default;
 
 } // namespace GameCore::Definition

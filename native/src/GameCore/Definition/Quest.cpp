@@ -106,6 +106,7 @@ const char * Quest::GetInstanceDescription() const {
 Quest::Quest() = default;
 
 // Linux XP2 RVA 0x227f050
+// Linux XP2 RVA 0x227f0c0
 Quest::~Quest() = default;
 
 } // namespace GameCore::Definition

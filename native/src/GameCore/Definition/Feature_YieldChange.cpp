@@ -66,6 +66,7 @@ void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Feature_YieldChange::Feature_YieldChange() = default;
 
 // Linux XP2 RVA 0x227c040
+// Linux XP2 RVA 0x227c070
 Feature_YieldChange::~Feature_YieldChange() = default;
 
 } // namespace GameCore::Definition

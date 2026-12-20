@@ -100,6 +100,7 @@ const GameCore::Definition::Technology * Improvement_Tourism::GetPrereqTechRefer
 Improvement_Tourism::Improvement_Tourism() = default;
 
 // Linux XP2 RVA 0x227d770
+// Linux XP2 RVA 0x227d7b0
 Improvement_Tourism::~Improvement_Tourism() = default;
 
 } // namespace GameCore::Definition

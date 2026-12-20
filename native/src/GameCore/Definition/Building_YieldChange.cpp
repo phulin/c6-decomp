@@ -55,6 +55,7 @@ void Building_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Building_YieldChange::Building_YieldChange() = default;
 
 // Linux XP2 RVA 0x2279720
+// Linux XP2 RVA 0x2279750
 Building_YieldChange::~Building_YieldChange() = default;
 
 } // namespace GameCore::Definition

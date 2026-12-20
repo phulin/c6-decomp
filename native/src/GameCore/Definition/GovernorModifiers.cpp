@@ -31,6 +31,7 @@ void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GovernorModifiers::GovernorModifiers() = default;
 
 // Linux XP2 RVA 0x227c8a0
+// Linux XP2 RVA 0x227c8d0
 GovernorModifiers::~GovernorModifiers() = default;
 
 } // namespace GameCore::Definition

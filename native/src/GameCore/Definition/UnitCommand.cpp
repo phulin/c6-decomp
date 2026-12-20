@@ -156,6 +156,7 @@ const char * UnitCommand::GetHelp() const { return m_Help ? m_Help.Get().c_str()
 UnitCommand::UnitCommand() = default;
 
 // Linux XP2 RVA 0x2281620
+// Linux XP2 RVA 0x22816b0
 UnitCommand::~UnitCommand() = default;
 
 } // namespace GameCore::Definition

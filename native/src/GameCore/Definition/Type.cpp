@@ -50,6 +50,7 @@ const char * Type::GetTypeName() const {
 Type::Type() = default;
 
 // Linux XP2 RVA 0x2281140
+// Linux XP2 RVA 0x2281170
 Type::~Type() = default;
 
 } // namespace GameCore::Definition

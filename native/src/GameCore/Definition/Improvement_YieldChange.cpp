@@ -57,6 +57,7 @@ void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {
 Improvement_YieldChange::Improvement_YieldChange() = default;
 
 // Linux XP2 RVA 0x227da20
+// Linux XP2 RVA 0x227da50
 Improvement_YieldChange::~Improvement_YieldChange() = default;
 
 } // namespace GameCore::Definition

@@ -60,6 +60,7 @@ void Improvement_ValidResource::ResolveProperties(::Database::IDatabaseQuery1 *)
 Improvement_ValidResource::Improvement_ValidResource() = default;
 
 // Linux XP2 RVA 0x227d920
+// Linux XP2 RVA 0x227d950
 Improvement_ValidResource::~Improvement_ValidResource() = default;
 
 } // namespace GameCore::Definition

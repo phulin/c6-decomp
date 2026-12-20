@@ -51,6 +51,7 @@ void GameSpeed_Duration::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GameSpeed_Duration::GameSpeed_Duration() = default;
 
 // Linux XP2 RVA 0x227c1d0
+// Linux XP2 RVA 0x227c200
 GameSpeed_Duration::~GameSpeed_Duration() = default;
 
 } // namespace GameCore::Definition

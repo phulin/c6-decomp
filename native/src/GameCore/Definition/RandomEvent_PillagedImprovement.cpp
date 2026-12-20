@@ -39,6 +39,7 @@ const char * RandomEvent_PillagedImprovement::GetImprovementType() const { retur
 RandomEvent_PillagedImprovement::RandomEvent_PillagedImprovement() = default;
 
 // Linux XP2 RVA 0x227f820
+// Linux XP2 RVA 0x227f850
 RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement() = default;
 
 } // namespace GameCore::Definition

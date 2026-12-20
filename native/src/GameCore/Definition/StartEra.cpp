@@ -54,6 +54,7 @@ void StartEra::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 StartEra::StartEra() = default;
 
 // Linux XP2 RVA 0x2280590
+// Linux XP2 RVA 0x22805c0
 StartEra::~StartEra() = default;
 
 // Linux XP2 RVA 0x2291af0

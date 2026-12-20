@@ -153,6 +153,7 @@ bool CivilizationLevel::IsCanReceiveInfluence() const { return m_CanReceiveInflu
 CivilizationLevel::CivilizationLevel() = default;
 
 // Linux XP2 RVA 0x227a070
+// Linux XP2 RVA 0x227a0a0
 CivilizationLevel::~CivilizationLevel() = default;
 
 // Linux XP2 RVA 0x2096e30

@@ -36,6 +36,7 @@ void ComplimentModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 ComplimentModifiers::ComplimentModifiers() = default;
 
 // Linux XP2 RVA 0x227a320
+// Linux XP2 RVA 0x227a350
 ComplimentModifiers::~ComplimentModifiers() = default;
 
 } // namespace GameCore::Definition

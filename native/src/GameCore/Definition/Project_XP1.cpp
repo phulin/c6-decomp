@@ -60,6 +60,7 @@ const char * Project_XP1::GetTypeName() const {
 Project_XP1::Project_XP1() = default;
 
 // Linux XP2 RVA 0x227ee00
+// Linux XP2 RVA 0x227ee30
 Project_XP1::~Project_XP1() = default;
 
 } // namespace GameCore::Definition

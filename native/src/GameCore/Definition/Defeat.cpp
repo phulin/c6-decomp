@@ -87,6 +87,7 @@ const char * Defeat::GetRequirementSetId() const { return m_RequirementSetId.c_s
 Defeat::Defeat() = default;
 
 // Linux XP2 RVA 0x227a4d0
+// Linux XP2 RVA 0x227a510
 Defeat::~Defeat() = default;
 
 // Linux XP2 RVA 0x222b690

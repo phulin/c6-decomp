@@ -47,6 +47,7 @@ const GameCore::Definition::Civic * StartingBoostedCivic::GetCivicReference() co
 StartingBoostedCivic::StartingBoostedCivic() = default;
 
 // Linux XP2 RVA 0x2280630
+// Linux XP2 RVA 0x2280660
 StartingBoostedCivic::~StartingBoostedCivic() = default;
 
 } // namespace GameCore::Definition

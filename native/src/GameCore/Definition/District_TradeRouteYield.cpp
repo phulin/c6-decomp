@@ -80,6 +80,7 @@ const GameCore::Definition::District * District_TradeRouteYield::GetDistrictRefe
 District_TradeRouteYield::District_TradeRouteYield() = default;
 
 // Linux XP2 RVA 0x227b280
+// Linux XP2 RVA 0x227b2b0
 District_TradeRouteYield::~District_TradeRouteYield() = default;
 
 } // namespace GameCore::Definition

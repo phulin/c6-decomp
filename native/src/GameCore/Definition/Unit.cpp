@@ -705,6 +705,7 @@ const GameCore::Definition::Civic * Unit::GetObsoleteCivicReference() const { re
 Unit::Unit() = default;
 
 // Linux XP2 RVA 0x22811d0
+// Linux XP2 RVA 0x2281360
 Unit::~Unit() = default;
 
 // Linux XP2 RVA 0x20df1d0

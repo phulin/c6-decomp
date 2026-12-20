@@ -60,6 +60,7 @@ const char * GreatWork_ImprovementType::GetTypeName() const {
 GreatWork_ImprovementType::GreatWork_ImprovementType() = default;
 
 // Linux XP2 RVA 0x227cf90
+// Linux XP2 RVA 0x227cfd0
 GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
 
 } // namespace GameCore::Definition

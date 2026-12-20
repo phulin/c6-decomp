@@ -65,6 +65,7 @@ const char * AllowedMove::GetTypeName() const {
 AllowedMove::AllowedMove() = default;
 
 // Linux XP2 RVA 0x2278650
+// Linux XP2 RVA 0x2278680
 AllowedMove::~AllowedMove() = default;
 
 } // namespace GameCore::Definition

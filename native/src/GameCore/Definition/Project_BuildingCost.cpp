@@ -55,6 +55,7 @@ void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Project_BuildingCost::Project_BuildingCost() = default;
 
 // Linux XP2 RVA 0x227eca0
+// Linux XP2 RVA 0x227ecd0
 Project_BuildingCost::~Project_BuildingCost() = default;
 
 } // namespace GameCore::Definition

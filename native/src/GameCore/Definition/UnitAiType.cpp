@@ -56,6 +56,7 @@ const char * UnitAiType::GetTypeName() const {
 UnitAiType::UnitAiType() = default;
 
 // Linux XP2 RVA 0x2281580
+// Linux XP2 RVA 0x22815b0
 UnitAiType::~UnitAiType() = default;
 
 // Linux XP2 RVA 0x21c1410

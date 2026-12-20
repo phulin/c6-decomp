@@ -36,6 +36,7 @@ void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 CommemorationModifiers::CommemorationModifiers() = default;
 
 // Linux XP2 RVA 0x227a1b0
+// Linux XP2 RVA 0x227a1e0
 CommemorationModifiers::~CommemorationModifiers() = default;
 
 } // namespace GameCore::Definition

@@ -58,6 +58,7 @@ void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 DiplomaticStartState::DiplomaticStartState() = default;
 
 // Linux XP2 RVA 0x227a7e0
+// Linux XP2 RVA 0x227a820
 DiplomaticStartState::~DiplomaticStartState() = default;
 
 } // namespace GameCore::Definition

@@ -107,6 +107,7 @@ const char * EmergencyText::GetExtraRewards() const {
 EmergencyText::EmergencyText() = default;
 
 // Linux XP2 RVA 0x227b6f0
+// Linux XP2 RVA 0x227b750
 EmergencyText::~EmergencyText() = default;
 
 } // namespace GameCore::Definition

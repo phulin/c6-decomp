@@ -50,6 +50,7 @@ const char * SavingType::GetTypeName() const {
 SavingType::SavingType() = default;
 
 // Linux XP2 RVA 0x2280170
+// Linux XP2 RVA 0x22801a0
 SavingType::~SavingType() = default;
 
 } // namespace GameCore::Definition

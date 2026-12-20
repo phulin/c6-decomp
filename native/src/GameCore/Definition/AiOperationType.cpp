@@ -60,6 +60,7 @@ const char * AiOperationType::GetTypeName() const {
 AiOperationType::AiOperationType() = default;
 
 // Linux XP2 RVA 0x22784c0
+// Linux XP2 RVA 0x22784f0
 AiOperationType::~AiOperationType() = default;
 
 } // namespace GameCore::Definition

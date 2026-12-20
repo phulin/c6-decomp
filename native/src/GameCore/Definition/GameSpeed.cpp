@@ -33,6 +33,7 @@ const char * GameSpeed::GetTypeName() const {
 GameSpeed::GameSpeed() = default;
 
 // Linux XP2 RVA 0x227c100
+// Linux XP2 RVA 0x227c150
 GameSpeed::~GameSpeed() = default;
 
 // Linux XP2 RVA 0x2293a80

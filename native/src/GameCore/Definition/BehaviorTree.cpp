@@ -50,6 +50,7 @@ const char * BehaviorTree::GetTreeName() const {
 BehaviorTree::BehaviorTree() = default;
 
 // Linux XP2 RVA 0x2278b40
+// Linux XP2 RVA 0x2278b70
 BehaviorTree::~BehaviorTree() = default;
 
 // Linux XP2 RVA 0x2283fb0

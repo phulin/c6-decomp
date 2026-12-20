@@ -73,6 +73,7 @@ const char * GameSpeed_Scaling::GetTypeName() const {
 GameSpeed_Scaling::GameSpeed_Scaling() = default;
 
 // Linux XP2 RVA 0x227c230
+// Linux XP2 RVA 0x227c270
 GameSpeed_Scaling::~GameSpeed_Scaling() = default;
 
 // Linux XP2 RVA 0x2be59d0

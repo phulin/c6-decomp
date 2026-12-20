@@ -60,6 +60,7 @@ const char * Improvement_MODE::GetTypeName() const {
 Improvement_MODE::Improvement_MODE() = default;
 
 // Linux XP2 RVA 0x227d720
+// Linux XP2 RVA 0x227d750
 Improvement_MODE::~Improvement_MODE() = default;
 
 } // namespace GameCore::Definition

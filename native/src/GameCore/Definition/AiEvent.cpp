@@ -55,6 +55,7 @@ const char * AiEvent::GetEventType() const {
 AiEvent::AiEvent() = default;
 
 // Linux XP2 RVA 0x22783f0
+// Linux XP2 RVA 0x2278420
 AiEvent::~AiEvent() = default;
 
 } // namespace GameCore::Definition

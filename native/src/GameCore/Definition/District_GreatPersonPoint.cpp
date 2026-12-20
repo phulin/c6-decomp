@@ -60,6 +60,7 @@ const GameCore::Definition::District * District_GreatPersonPoint::GetDistrictRef
 District_GreatPersonPoint::District_GreatPersonPoint() = default;
 
 // Linux XP2 RVA 0x227b230
+// Linux XP2 RVA 0x227b260
 District_GreatPersonPoint::~District_GreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

@@ -58,6 +58,7 @@ void Building_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 
 Building_CitizenYieldChange::Building_CitizenYieldChange() = default;
 
 // Linux XP2 RVA 0x22794f0
+// Linux XP2 RVA 0x2279520
 Building_CitizenYieldChange::~Building_CitizenYieldChange() = default;
 
 } // namespace GameCore::Definition

@@ -78,6 +78,7 @@ void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery
 DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() = default;
 
 // Linux XP2 RVA 0x227aa30
+// Linux XP2 RVA 0x227aa70
 DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;
 
 } // namespace GameCore::Definition

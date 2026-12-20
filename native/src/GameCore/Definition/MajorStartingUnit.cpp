@@ -123,6 +123,7 @@ const GameCore::Definition::Difficulty * MajorStartingUnit::GetDifficultyReferen
 MajorStartingUnit::MajorStartingUnit() = default;
 
 // Linux XP2 RVA 0x227dd30
+// Linux XP2 RVA 0x227dd70
 MajorStartingUnit::~MajorStartingUnit() = default;
 
 } // namespace GameCore::Definition

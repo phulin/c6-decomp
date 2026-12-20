@@ -413,6 +413,7 @@ bool District::IsTradeEmbark() const { return m_TradeEmbark; }
 District::District() = default;
 
 // Linux XP2 RVA 0x227ad20
+// Linux XP2 RVA 0x227ae70
 District::~District() = default;
 
 // Linux XP2 RVA 0x21d58e0

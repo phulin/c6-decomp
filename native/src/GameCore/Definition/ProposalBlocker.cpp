@@ -45,6 +45,7 @@ const char * ProposalBlocker::GetTypeName() const {
 ProposalBlocker::ProposalBlocker() = default;
 
 // Linux XP2 RVA 0x227ef50
+// Linux XP2 RVA 0x227ef80
 ProposalBlocker::~ProposalBlocker() = default;
 
 } // namespace GameCore::Definition

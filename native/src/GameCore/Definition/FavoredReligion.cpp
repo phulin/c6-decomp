@@ -39,6 +39,7 @@ void FavoredReligion::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 FavoredReligion::FavoredReligion() = default;
 
 // Linux XP2 RVA 0x227bc40
+// Linux XP2 RVA 0x227bc80
 FavoredReligion::~FavoredReligion() = default;
 
 } // namespace GameCore::Definition

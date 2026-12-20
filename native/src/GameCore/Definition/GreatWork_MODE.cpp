@@ -53,6 +53,7 @@ const char * GreatWork_MODE::GetTypeName() const {
 GreatWork_MODE::GreatWork_MODE() = default;
 
 // Linux XP2 RVA 0x227cff0
+// Linux XP2 RVA 0x227d020
 GreatWork_MODE::~GreatWork_MODE() = default;
 
 } // namespace GameCore::Definition

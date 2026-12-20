@@ -57,6 +57,7 @@ const GameCore::Definition::Yield * Project_YieldConversion::GetYieldReference()
 Project_YieldConversion::Project_YieldConversion() = default;
 
 // Linux XP2 RVA 0x227ef00
+// Linux XP2 RVA 0x227ef30
 Project_YieldConversion::~Project_YieldConversion() = default;
 
 } // namespace GameCore::Definition

@@ -175,6 +175,7 @@ const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMaxDifficultyR
 BarbarianAttackForce::BarbarianAttackForce() = default;
 
 // Linux XP2 RVA 0x22786f0
+// Linux XP2 RVA 0x2278750
 BarbarianAttackForce::~BarbarianAttackForce() = default;
 
 } // namespace GameCore::Definition

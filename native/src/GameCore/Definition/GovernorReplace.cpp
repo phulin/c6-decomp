@@ -51,6 +51,7 @@ const GameCore::Definition::Governor * GovernorReplace::GetBaseGovernorReference
 GovernorReplace::GovernorReplace() = default;
 
 // Linux XP2 RVA 0x227cae0
+// Linux XP2 RVA 0x227cb10
 GovernorReplace::~GovernorReplace() = default;
 
 } // namespace GameCore::Definition

@@ -46,6 +46,7 @@ const GameCore::Definition::NamedRiver * NamedRiverCivilization::GetNamedRiverRe
 NamedRiverCivilization::NamedRiverCivilization() = default;
 
 // Linux XP2 RVA 0x227e540
+// Linux XP2 RVA 0x227e570
 NamedRiverCivilization::~NamedRiverCivilization() = default;
 
 } // namespace GameCore::Definition

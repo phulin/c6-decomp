@@ -128,6 +128,7 @@ const char * Policy::GetName() const {
 Policy::Policy() = default;
 
 // Linux XP2 RVA 0x227e890
+// Linux XP2 RVA 0x227e8f0
 Policy::~Policy() = default;
 
 // Linux XP2 RVA 0x2a80e60

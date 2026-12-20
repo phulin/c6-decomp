@@ -112,6 +112,7 @@ const char * EmergencyGoalText::GetTargetListGoal() const {
 EmergencyGoalText::EmergencyGoalText() = default;
 
 // Linux XP2 RVA 0x227b590
+// Linux XP2 RVA 0x227b5f0
 EmergencyGoalText::~EmergencyGoalText() = default;
 
 } // namespace GameCore::Definition

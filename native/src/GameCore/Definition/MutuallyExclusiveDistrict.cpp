@@ -46,6 +46,7 @@ const GameCore::Definition::District * MutuallyExclusiveDistrict::GetMutuallyExc
 MutuallyExclusiveDistrict::MutuallyExclusiveDistrict() = default;
 
 // Linux XP2 RVA 0x227e1d0
+// Linux XP2 RVA 0x227e200
 MutuallyExclusiveDistrict::~MutuallyExclusiveDistrict() = default;
 
 } // namespace GameCore::Definition

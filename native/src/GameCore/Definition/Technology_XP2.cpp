@@ -60,6 +60,7 @@ const char * Technology_XP2::GetTypeName() const {
 Technology_XP2::Technology_XP2() = default;
 
 // Linux XP2 RVA 0x2280c80
+// Linux XP2 RVA 0x2280cb0
 Technology_XP2::~Technology_XP2() = default;
 
 } // namespace GameCore::Definition

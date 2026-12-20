@@ -40,6 +40,7 @@ const char * Policy_GovernmentExclusive_XP2::GetGovernmentType() const { return 
 Policy_GovernmentExclusive_XP2::Policy_GovernmentExclusive_XP2() = default;
 
 // Linux XP2 RVA 0x227e990
+// Linux XP2 RVA 0x227e9c0
 Policy_GovernmentExclusive_XP2::~Policy_GovernmentExclusive_XP2() = default;
 
 } // namespace GameCore::Definition

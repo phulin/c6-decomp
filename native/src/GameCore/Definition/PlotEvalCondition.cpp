@@ -98,6 +98,7 @@ const char * PlotEvalCondition::GetTypeName() const {
 PlotEvalCondition::PlotEvalCondition() = default;
 
 // Linux XP2 RVA 0x227e820
+// Linux XP2 RVA 0x227e860
 PlotEvalCondition::~PlotEvalCondition() = default;
 
 } // namespace GameCore::Definition

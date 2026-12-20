@@ -69,6 +69,39 @@ def symbols(archive):
     return original, strong.keys(), weak
 
 
+def destructor_pairs(direct, original, strong):
+    # Require a single already tagged definition for the same mangled owner.
+    # Demangled destructor names lose the deleting vs. base distinction.
+    prefix = re.compile(r"(_ZN\w+)D([012])Ev")
+    tags = defaultdict(set)
+    for addr in direct:
+        for name in original.get(addr, ()):
+            m = prefix.fullmatch(name)
+            if m and name in strong:
+                tags[m[1]].add(addr)
+    for addr, names in original.items():
+        if addr in direct:
+            continue
+        owners = {m[1] for name in names if name in strong and (m := prefix.fullmatch(name))}
+        if len(owners) != 1:
+            continue
+        known = tags[next(iter(owners))]
+        if len(known) == 1:
+            yield addr, next(iter(known))
+
+
+def annotate(root, direct, original, strong):
+    changed = {}
+    for addr, tagged in destructor_pairs(direct, original, strong):
+        file = root / direct[tagged]
+        text = changed[file] if file in changed else file.read_text()
+        marker = "// Linux XP2 RVA " + tagged + "\n"
+        if text.count(marker) == 1:
+            changed[file] = text.replace(marker, marker + "// Linux XP2 RVA " + addr + "\n")
+    for file, text in changed.items():
+        file.write_text(text)
+
+
 def register(table, direct, original, strong, install):
     """Keep the compiler manifest limited to actually emitted, unambiguous symbols."""
     rows = {row["rva"]: row for row in records(table)}
@@ -104,12 +137,16 @@ def register(table, direct, original, strong, install):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--register", action="store_true", help="record new strong native symbols in ports.tsv")
+    p.add_argument("--pair-destructors", action="store_true", help="annotate confirmed destructor variants")
     args = p.parse_args()
     base = ROOT / "target/reconstruction"
     out = base / "progress"
     out.mkdir(exist_ok=True)
     direct, shared, operations = sites(ROOT)
     original, strong, weak = symbols(ROOT / "target/cpp/reconstruction/libxp2.a")
+    if args.pair_destructors:
+        annotate(ROOT / "native", direct, original, strong)
+        direct, shared, operations = sites(ROOT)
     added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register)
     print(f"{added} new strong symbols " + ("registered" if args.register else "available"))
     catalog = {}

@@ -105,6 +105,7 @@ const GameCore::Definition::Era * CommemorationType::GetMaximumGameEraReference(
 CommemorationType::CommemorationType() = default;
 
 // Linux XP2 RVA 0x227a220
+// Linux XP2 RVA 0x227a2a0
 CommemorationType::~CommemorationType() = default;
 
 // Linux XP2 RVA 0x228b660

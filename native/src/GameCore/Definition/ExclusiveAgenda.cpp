@@ -43,6 +43,7 @@ void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 ExclusiveAgenda::ExclusiveAgenda() = default;
 
 // Linux XP2 RVA 0x227bbf0
+// Linux XP2 RVA 0x227bc20
 ExclusiveAgenda::~ExclusiveAgenda() = default;
 
 } // namespace GameCore::Definition

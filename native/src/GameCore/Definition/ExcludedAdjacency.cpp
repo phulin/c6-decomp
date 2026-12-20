@@ -46,6 +46,7 @@ const GameCore::Definition::Trait * ExcludedAdjacency::GetTraitReference() const
 ExcludedAdjacency::ExcludedAdjacency() = default;
 
 // Linux XP2 RVA 0x227bb00
+// Linux XP2 RVA 0x227bb30
 ExcludedAdjacency::~ExcludedAdjacency() = default;
 
 } // namespace GameCore::Definition

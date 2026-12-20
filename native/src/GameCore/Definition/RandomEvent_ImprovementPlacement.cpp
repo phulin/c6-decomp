@@ -44,6 +44,7 @@ void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQu
 RandomEvent_ImprovementPlacement::RandomEvent_ImprovementPlacement() = default;
 
 // Linux XP2 RVA 0x227f6d0
+// Linux XP2 RVA 0x227f700
 RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement() = default;
 
 } // namespace GameCore::Definition

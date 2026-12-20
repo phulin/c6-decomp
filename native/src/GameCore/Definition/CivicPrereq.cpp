@@ -46,6 +46,7 @@ const GameCore::Definition::Civic * CivicPrereq::GetPrereqCivicReference() const
 CivicPrereq::CivicPrereq() = default;
 
 // Linux XP2 RVA 0x2279c30
+// Linux XP2 RVA 0x2279c60
 CivicPrereq::~CivicPrereq() = default;
 
 } // namespace GameCore::Definition

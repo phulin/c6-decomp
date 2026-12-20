@@ -46,6 +46,7 @@ const char * GovernorPromotionModifier::GetModifierId() const { return m_Modifie
 GovernorPromotionModifier::GovernorPromotionModifier() = default;
 
 // Linux XP2 RVA 0x227c9f0
+// Linux XP2 RVA 0x227ca20
 GovernorPromotionModifier::~GovernorPromotionModifier() = default;
 
 } // namespace GameCore::Definition

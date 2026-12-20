@@ -43,6 +43,7 @@ const GameCore::Definition::Trait * ExcludedGreatPersonClass::GetTraitReference(
 ExcludedGreatPersonClass::ExcludedGreatPersonClass() = default;
 
 // Linux XP2 RVA 0x227bba0
+// Linux XP2 RVA 0x227bbd0
 ExcludedGreatPersonClass::~ExcludedGreatPersonClass() = default;
 
 } // namespace GameCore::Definition

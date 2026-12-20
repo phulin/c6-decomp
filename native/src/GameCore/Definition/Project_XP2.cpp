@@ -110,6 +110,7 @@ const GameCore::Definition::Building * Project_XP2::GetRequiredBuildingReference
 Project_XP2::Project_XP2() = default;
 
 // Linux XP2 RVA 0x227ee60
+// Linux XP2 RVA 0x227eeb0
 Project_XP2::~Project_XP2() = default;
 
 // Linux XP2 RVA 0x28c0310

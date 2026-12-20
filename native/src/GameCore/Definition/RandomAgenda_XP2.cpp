@@ -66,6 +66,7 @@ const char * RandomAgenda_XP2::GetTypeName() const {
 RandomAgenda_XP2::RandomAgenda_XP2() = default;
 
 // Linux XP2 RVA 0x227f310
+// Linux XP2 RVA 0x227f350
 RandomAgenda_XP2::~RandomAgenda_XP2() = default;
 
 // Linux XP2 RVA 0x229c7b0

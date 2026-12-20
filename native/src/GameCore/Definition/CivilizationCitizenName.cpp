@@ -59,6 +59,7 @@ const char * CivilizationCitizenName::GetCitizenName() const { return m_CitizenN
 CivilizationCitizenName::CivilizationCitizenName() = default;
 
 // Linux XP2 RVA 0x2279fb0
+// Linux XP2 RVA 0x2279fe0
 CivilizationCitizenName::~CivilizationCitizenName() = default;
 
 } // namespace GameCore::Definition

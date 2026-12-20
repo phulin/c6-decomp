@@ -100,6 +100,7 @@ const char * GovernorPromotion::GetName() const {
 GovernorPromotion::GovernorPromotion() = default;
 
 // Linux XP2 RVA 0x227c900
+// Linux XP2 RVA 0x227c950
 GovernorPromotion::~GovernorPromotion() = default;
 
 // Linux XP2 RVA 0x21d5cd0

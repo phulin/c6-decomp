@@ -472,6 +472,7 @@ const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic ? m_Prer
 Improvement::Improvement() = default;
 
 // Linux XP2 RVA 0x227d350
+// Linux XP2 RVA 0x227d480
 Improvement::~Improvement() = default;
 
 // Linux XP2 RVA 0x26b11a0

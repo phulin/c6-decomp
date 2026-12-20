@@ -260,6 +260,7 @@ const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistri
 EmergencyScoreSource::EmergencyScoreSource() = default;
 
 // Linux XP2 RVA 0x227b670
+// Linux XP2 RVA 0x227b6d0
 EmergencyScoreSource::~EmergencyScoreSource() = default;
 
 } // namespace GameCore::Definition

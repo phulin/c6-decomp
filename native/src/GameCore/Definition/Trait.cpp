@@ -78,6 +78,7 @@ const char * Trait::GetName() const { return m_Name ? m_Name.Get().c_str() : nul
 Trait::Trait() = default;
 
 // Linux XP2 RVA 0x2280ee0
+// Linux XP2 RVA 0x2280f20
 Trait::~Trait() = default;
 
 // Linux XP2 RVA 0x2915680

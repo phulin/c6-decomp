@@ -101,6 +101,7 @@ void StrategyCondition::SetStrategyReference(const GameCore::Definition::Strateg
 StrategyCondition::StrategyCondition() = default;
 
 // Linux XP2 RVA 0x2280900
+// Linux XP2 RVA 0x2280940
 StrategyCondition::~StrategyCondition() = default;
 
 } // namespace GameCore::Definition

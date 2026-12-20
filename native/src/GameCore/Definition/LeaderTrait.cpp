@@ -31,6 +31,7 @@ void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 LeaderTrait::LeaderTrait() = default;
 
 // Linux XP2 RVA 0x227dc30
+// Linux XP2 RVA 0x227dc60
 LeaderTrait::~LeaderTrait() = default;
 
 } // namespace GameCore::Definition

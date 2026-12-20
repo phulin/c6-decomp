@@ -51,6 +51,7 @@ void StartBiasFeature::SetFeatureReference(const GameCore::Definition::Feature *
 StartBiasFeature::StartBiasFeature() = default;
 
 // Linux XP2 RVA 0x2280450
+// Linux XP2 RVA 0x2280480
 StartBiasFeature::~StartBiasFeature() = default;
 
 } // namespace GameCore::Definition

@@ -51,6 +51,7 @@ void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain *
 StartBiasTerrain::StartBiasTerrain() = default;
 
 // Linux XP2 RVA 0x2280540
+// Linux XP2 RVA 0x2280570
 StartBiasTerrain::~StartBiasTerrain() = default;
 
 } // namespace GameCore::Definition

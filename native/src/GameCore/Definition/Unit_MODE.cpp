@@ -50,6 +50,7 @@ const char * Unit_MODE::GetTypeName() const {
 Unit_MODE::Unit_MODE() = default;
 
 // Linux XP2 RVA 0x2281ae0
+// Linux XP2 RVA 0x2281b10
 Unit_MODE::~Unit_MODE() = default;
 
 } // namespace GameCore::Definition

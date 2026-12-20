@@ -112,6 +112,7 @@ const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventRefe
 RandomEvent_Damage::RandomEvent_Damage() = default;
 
 // Linux XP2 RVA 0x227f590
+// Linux XP2 RVA 0x227f5c0
 RandomEvent_Damage::~RandomEvent_Damage() = default;
 
 // Linux XP2 RVA 0x2974a80

@@ -31,6 +31,7 @@ void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GovernorPromotionSet::GovernorPromotionSet() = default;
 
 // Linux XP2 RVA 0x227ca90
+// Linux XP2 RVA 0x227cac0
 GovernorPromotionSet::~GovernorPromotionSet() = default;
 
 } // namespace GameCore::Definition

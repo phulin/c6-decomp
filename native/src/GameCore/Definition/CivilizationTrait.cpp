@@ -54,6 +54,7 @@ const char * CivilizationTrait::GetCivilizationType() const {
 CivilizationTrait::CivilizationTrait() = default;
 
 // Linux XP2 RVA 0x227a0f0
+// Linux XP2 RVA 0x227a120
 CivilizationTrait::~CivilizationTrait() = default;
 
 } // namespace GameCore::Definition

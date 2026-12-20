@@ -50,6 +50,7 @@ const char * Season::GetDescription() const {
 Season::Season() = default;
 
 // Linux XP2 RVA 0x2280320
+// Linux XP2 RVA 0x2280350
 Season::~Season() = default;
 
 } // namespace GameCore::Definition

@@ -40,6 +40,7 @@ void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {
 ScenarioSpecificCommand::ScenarioSpecificCommand() = default;
 
 // Linux XP2 RVA 0x22801c0
+// Linux XP2 RVA 0x2280200
 ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;
 
 } // namespace GameCore::Definition

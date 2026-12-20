@@ -46,6 +46,7 @@ const GameCore::Definition::NamedDesert * NamedDesertCivilization::GetNamedDeser
 NamedDesertCivilization::NamedDesertCivilization() = default;
 
 // Linux XP2 RVA 0x227e280
+// Linux XP2 RVA 0x227e2b0
 NamedDesertCivilization::~NamedDesertCivilization() = default;
 
 } // namespace GameCore::Definition

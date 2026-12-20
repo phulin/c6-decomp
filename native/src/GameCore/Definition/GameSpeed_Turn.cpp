@@ -55,6 +55,7 @@ void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GameSpeed_Turn::GameSpeed_Turn() = default;
 
 // Linux XP2 RVA 0x227c2c0
+// Linux XP2 RVA 0x227c2f0
 GameSpeed_Turn::~GameSpeed_Turn() = default;
 
 } // namespace GameCore::Definition

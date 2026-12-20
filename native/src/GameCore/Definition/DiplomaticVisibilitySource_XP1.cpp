@@ -59,6 +59,7 @@ const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
 DiplomaticVisibilitySource_XP1::DiplomaticVisibilitySource_XP1() = default;
 
 // Linux XP2 RVA 0x227ab60
+// Linux XP2 RVA 0x227ab90
 DiplomaticVisibilitySource_XP1::~DiplomaticVisibilitySource_XP1() = default;
 
 } // namespace GameCore::Definition

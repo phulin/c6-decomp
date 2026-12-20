@@ -145,6 +145,7 @@ const char * GreatPersonClass::GetIconString() const {
 GreatPersonClass::GreatPersonClass() = default;
 
 // Linux XP2 RVA 0x227cb90
+// Linux XP2 RVA 0x227cc00
 GreatPersonClass::~GreatPersonClass() = default;
 
 // Linux XP2 RVA 0x2127c60

@@ -41,6 +41,7 @@ const char * MomentDataType::GetTypeName() const {
 MomentDataType::MomentDataType() = default;
 
 // Linux XP2 RVA 0x227e030
+// Linux XP2 RVA 0x227e060
 MomentDataType::~MomentDataType() = default;
 
 // Linux XP2 RVA 0x223f380

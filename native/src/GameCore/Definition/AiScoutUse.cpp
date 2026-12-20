@@ -50,6 +50,7 @@ const char * AiScoutUse::GetTypeName() const {
 AiScoutUse::AiScoutUse() = default;
 
 // Linux XP2 RVA 0x2278510
+// Linux XP2 RVA 0x2278540
 AiScoutUse::~AiScoutUse() = default;
 
 } // namespace GameCore::Definition

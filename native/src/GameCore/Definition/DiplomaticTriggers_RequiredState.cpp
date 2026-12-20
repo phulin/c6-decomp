@@ -40,6 +40,7 @@ void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQu
 DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() = default;
 
 // Linux XP2 RVA 0x227aa90
+// Linux XP2 RVA 0x227aac0
 DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 
 } // namespace GameCore::Definition

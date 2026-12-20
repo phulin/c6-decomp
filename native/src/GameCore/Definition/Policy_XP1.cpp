@@ -97,6 +97,7 @@ const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra ? m
 Policy_XP1::Policy_XP1() = default;
 
 // Linux XP2 RVA 0x227e9e0
+// Linux XP2 RVA 0x227ea20
 Policy_XP1::~Policy_XP1() = default;
 
 } // namespace GameCore::Definition

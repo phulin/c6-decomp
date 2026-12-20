@@ -58,6 +58,7 @@ const char * ResourceCorporation::GetResourceEffectTExt() const {
 ResourceCorporation::ResourceCorporation() = default;
 
 // Linux XP2 RVA 0x227fcc0
+// Linux XP2 RVA 0x227fd00
 ResourceCorporation::~ResourceCorporation() = default;
 
 } // namespace GameCore::Definition

@@ -46,6 +46,7 @@ void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *)
 MutuallyExclusiveBuilding::MutuallyExclusiveBuilding() = default;
 
 // Linux XP2 RVA 0x227e180
+// Linux XP2 RVA 0x227e1b0
 MutuallyExclusiveBuilding::~MutuallyExclusiveBuilding() = default;
 
 } // namespace GameCore::Definition

@@ -102,6 +102,7 @@ void DiplomaticStateTransition::ResolveProperties(::Database::IDatabaseQuery1 *)
 DiplomaticStateTransition::DiplomaticStateTransition() = default;
 
 // Linux XP2 RVA 0x227a980
+// Linux XP2 RVA 0x227a9c0
 DiplomaticStateTransition::~DiplomaticStateTransition() = default;
 
 // Linux XP2 RVA 0x2096b00

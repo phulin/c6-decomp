@@ -79,6 +79,7 @@ void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) 
 Project_GreatPersonPoint::Project_GreatPersonPoint() = default;
 
 // Linux XP2 RVA 0x227ecf0
+// Linux XP2 RVA 0x227ed30
 Project_GreatPersonPoint::~Project_GreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

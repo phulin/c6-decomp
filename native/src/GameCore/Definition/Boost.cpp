@@ -82,6 +82,7 @@ void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Boost::Boost() = default;
 
 // Linux XP2 RVA 0x2278cd0
+// Linux XP2 RVA 0x2278da0
 Boost::~Boost() = default;
 
 // Linux XP2 RVA 0x21eb5a0

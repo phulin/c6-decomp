@@ -59,6 +59,7 @@ void ProjectPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 ProjectPrereq::ProjectPrereq() = default;
 
 // Linux XP2 RVA 0x227ec50
+// Linux XP2 RVA 0x227ec80
 ProjectPrereq::~ProjectPrereq() = default;
 
 } // namespace GameCore::Definition

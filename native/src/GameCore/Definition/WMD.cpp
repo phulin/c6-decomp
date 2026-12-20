@@ -150,6 +150,7 @@ const char * WMD::GetName() const {
 WMD::WMD() = default;
 
 // Linux XP2 RVA 0x2281da0
+// Linux XP2 RVA 0x2281dd0
 WMD::~WMD() = default;
 
 } // namespace GameCore::Definition

@@ -81,6 +81,7 @@ void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victory
 Strategy::Strategy() = default;
 
 // Linux XP2 RVA 0x2280800
+// Linux XP2 RVA 0x2280850
 Strategy::~Strategy() = default;
 
 // Linux XP2 RVA 0x21dd470

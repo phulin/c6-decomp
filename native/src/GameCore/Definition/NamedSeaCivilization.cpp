@@ -46,6 +46,7 @@ const GameCore::Definition::NamedSea * NamedSeaCivilization::GetNamedSeaReferenc
 NamedSeaCivilization::NamedSeaCivilization() = default;
 
 // Linux XP2 RVA 0x227e5f0
+// Linux XP2 RVA 0x227e620
 NamedSeaCivilization::~NamedSeaCivilization() = default;
 
 } // namespace GameCore::Definition

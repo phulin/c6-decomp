@@ -63,6 +63,7 @@ const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str();
 EmergencyBuff::EmergencyBuff() = default;
 
 // Linux XP2 RVA 0x227b530
+// Linux XP2 RVA 0x227b570
 EmergencyBuff::~EmergencyBuff() = default;
 
 } // namespace GameCore::Definition

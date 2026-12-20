@@ -57,6 +57,7 @@ void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Feature_Remove::Feature_Remove() = default;
 
 // Linux XP2 RVA 0x227bf50
+// Linux XP2 RVA 0x227bf80
 Feature_Remove::~Feature_Remove() = default;
 
 } // namespace GameCore::Definition

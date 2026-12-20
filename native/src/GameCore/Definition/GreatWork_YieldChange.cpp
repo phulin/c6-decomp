@@ -53,6 +53,7 @@ void GreatWork_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GreatWork_YieldChange::GreatWork_YieldChange() = default;
 
 // Linux XP2 RVA 0x227d090
+// Linux XP2 RVA 0x227d0c0
 GreatWork_YieldChange::~GreatWork_YieldChange() = default;
 
 } // namespace GameCore::Definition

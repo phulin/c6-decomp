@@ -47,6 +47,7 @@ const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFea
 Improvement_InvalidAdjacentFeature::Improvement_InvalidAdjacentFeature() = default;
 
 // Linux XP2 RVA 0x227d6d0
+// Linux XP2 RVA 0x227d700
 Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature() = default;
 
 } // namespace GameCore::Definition

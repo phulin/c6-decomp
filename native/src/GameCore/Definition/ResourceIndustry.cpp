@@ -56,6 +56,7 @@ const char * ResourceIndustry::GetResourceEffectTExt() const { return m_Resource
 ResourceIndustry::ResourceIndustry() = default;
 
 // Linux XP2 RVA 0x227fd20
+// Linux XP2 RVA 0x227fd60
 ResourceIndustry::~ResourceIndustry() = default;
 
 } // namespace GameCore::Definition

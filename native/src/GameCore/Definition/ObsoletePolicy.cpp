@@ -70,6 +70,7 @@ const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvaila
 ObsoletePolicy::ObsoletePolicy() = default;
 
 // Linux XP2 RVA 0x227e7c0
+// Linux XP2 RVA 0x227e800
 ObsoletePolicy::~ObsoletePolicy() = default;
 
 } // namespace GameCore::Definition

@@ -39,6 +39,7 @@ void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 BarbarianTribeForce::BarbarianTribeForce() = default;
 
 // Linux XP2 RVA 0x22788c0
+// Linux XP2 RVA 0x2278900
 BarbarianTribeForce::~BarbarianTribeForce() = default;
 
 } // namespace GameCore::Definition

@@ -55,6 +55,7 @@ const char * TurnTimer::GetName() const {
 TurnTimer::TurnTimer() = default;
 
 // Linux XP2 RVA 0x22810e0
+// Linux XP2 RVA 0x2281120
 TurnTimer::~TurnTimer() = default;
 
 } // namespace GameCore::Definition

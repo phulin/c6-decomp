@@ -18,6 +18,7 @@
 namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de4d20
+// Linux XP2 RVA 0x2de4dd0
 RiverDataModel::~RiverDataModel() {
     ClearRivers();
 }

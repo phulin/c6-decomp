@@ -48,6 +48,7 @@ const GameCore::Definition::Civic * CivicRandomCost::GetCivicReference() const {
 CivicRandomCost::CivicRandomCost() = default;
 
 // Linux XP2 RVA 0x2279c80
+// Linux XP2 RVA 0x2279cb0
 CivicRandomCost::~CivicRandomCost() = default;
 
 } // namespace GameCore::Definition

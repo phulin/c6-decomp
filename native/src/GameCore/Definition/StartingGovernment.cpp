@@ -57,6 +57,7 @@ const GameCore::Definition::Government * StartingGovernment::GetGovernmentRefere
 StartingGovernment::StartingGovernment() = default;
 
 // Linux XP2 RVA 0x2280780
+// Linux XP2 RVA 0x22807b0
 StartingGovernment::~StartingGovernment() = default;
 
 } // namespace GameCore::Definition

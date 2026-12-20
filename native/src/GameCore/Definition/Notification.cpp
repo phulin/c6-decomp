@@ -167,6 +167,7 @@ const char * Notification::GetSummary() const { return m_Summary ? m_Summary.Get
 Notification::Notification() = default;
 
 // Linux XP2 RVA 0x227e740
+// Linux XP2 RVA 0x227e7a0
 Notification::~Notification() = default;
 
 } // namespace GameCore::Definition

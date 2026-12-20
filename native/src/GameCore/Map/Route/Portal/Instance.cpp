@@ -11,6 +11,7 @@
 namespace GameCore::Map::Route::Portal {
 
 // Linux XP2 RVA 0x2bd1110
+// Linux XP2 RVA 0x2bd1140
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Route::Portal

@@ -22,6 +22,7 @@ void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Government::Government() = default;
 
 // Linux XP2 RVA 0x227c4d0
+// Linux XP2 RVA 0x227c560
 Government::~Government() = default;
 
 // Linux XP2 RVA 0x22884e0

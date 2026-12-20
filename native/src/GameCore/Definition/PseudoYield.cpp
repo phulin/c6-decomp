@@ -60,6 +60,7 @@ const char * PseudoYield::GetTypeName() const {
 PseudoYield::PseudoYield() = default;
 
 // Linux XP2 RVA 0x227f000
+// Linux XP2 RVA 0x227f030
 PseudoYield::~PseudoYield() = default;
 
 } // namespace GameCore::Definition

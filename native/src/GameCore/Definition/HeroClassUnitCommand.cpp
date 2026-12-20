@@ -56,6 +56,7 @@ const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassRefere
 HeroClassUnitCommand::HeroClassUnitCommand() = default;
 
 // Linux XP2 RVA 0x227d280
+// Linux XP2 RVA 0x227d2b0
 HeroClassUnitCommand::~HeroClassUnitCommand() = default;
 
 // Linux XP2 RVA 0x265b350

@@ -139,6 +139,7 @@ const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() con
 SecretSociety::SecretSociety() = default;
 
 // Linux XP2 RVA 0x2280370
+// Linux XP2 RVA 0x22803e0
 SecretSociety::~SecretSociety() = default;
 
 } // namespace GameCore::Definition

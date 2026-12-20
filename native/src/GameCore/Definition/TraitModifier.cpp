@@ -43,6 +43,7 @@ void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 TraitModifier::TraitModifier() = default;
 
 // Linux XP2 RVA 0x2280f70
+// Linux XP2 RVA 0x2280fa0
 TraitModifier::~TraitModifier() = default;
 
 } // namespace GameCore::Definition

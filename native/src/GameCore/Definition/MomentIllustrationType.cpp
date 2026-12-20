@@ -40,6 +40,7 @@ const char * MomentIllustrationType::GetTypeName() const {
 MomentIllustrationType::MomentIllustrationType() = default;
 
 // Linux XP2 RVA 0x227e0e0
+// Linux XP2 RVA 0x227e110
 MomentIllustrationType::~MomentIllustrationType() = default;
 
 } // namespace GameCore::Definition

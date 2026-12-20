@@ -52,6 +52,7 @@ const char * StartEra_XP2::GetTypeName() const {
 StartEra_XP2::StartEra_XP2() = default;
 
 // Linux XP2 RVA 0x22805e0
+// Linux XP2 RVA 0x2280610
 StartEra_XP2::~StartEra_XP2() = default;
 
 } // namespace GameCore::Definition

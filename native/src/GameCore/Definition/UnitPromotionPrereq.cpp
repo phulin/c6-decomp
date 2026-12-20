@@ -46,6 +46,7 @@ const GameCore::Definition::UnitPromotion * UnitPromotionPrereq::GetPrereqUnitPr
 UnitPromotionPrereq::UnitPromotionPrereq() = default;
 
 // Linux XP2 RVA 0x2281940
+// Linux XP2 RVA 0x2281970
 UnitPromotionPrereq::~UnitPromotionPrereq() = default;
 
 } // namespace GameCore::Definition

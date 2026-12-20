@@ -95,6 +95,7 @@ const char * District_XP2::GetTypeName() const {
 District_XP2::District_XP2() = default;
 
 // Linux XP2 RVA 0x227b2d0
+// Linux XP2 RVA 0x227b300
 District_XP2::~District_XP2() = default;
 
 } // namespace GameCore::Definition

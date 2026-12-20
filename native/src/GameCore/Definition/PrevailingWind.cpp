@@ -59,6 +59,7 @@ const char * PrevailingWind::GetDirectionType() const { return m_DirectionType.c
 PrevailingWind::PrevailingWind() = default;
 
 // Linux XP2 RVA 0x227ea40
+// Linux XP2 RVA 0x227ea70
 PrevailingWind::~PrevailingWind() = default;
 
 } // namespace GameCore::Definition

@@ -94,6 +94,7 @@ const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(
 EmergencyReward::EmergencyReward() = default;
 
 // Linux XP2 RVA 0x227b610
+// Linux XP2 RVA 0x227b650
 EmergencyReward::~EmergencyReward() = default;
 
 } // namespace GameCore::Definition

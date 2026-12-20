@@ -100,6 +100,7 @@ const GameCore::Definition::Yield * Adjacent_AppealYieldChange::GetYieldReferenc
 Adjacent_AppealYieldChange::Adjacent_AppealYieldChange() = default;
 
 // Linux XP2 RVA 0x22780f0
+// Linux XP2 RVA 0x2278130
 Adjacent_AppealYieldChange::~Adjacent_AppealYieldChange() = default;
 
 } // namespace GameCore::Definition

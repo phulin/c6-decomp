@@ -55,6 +55,7 @@ const char * UnitAiInfo::GetUnitType() const {
 UnitAiInfo::UnitAiInfo() = default;
 
 // Linux XP2 RVA 0x2281530
+// Linux XP2 RVA 0x2281560
 UnitAiInfo::~UnitAiInfo() = default;
 
 } // namespace GameCore::Definition
