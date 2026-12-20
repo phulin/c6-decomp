@@ -64,4 +64,34 @@ int32 IMapStartPositioner::lGetNumMinorCivStarts(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ccca40
+Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State*, int) {
+    return &Context::Globals::EditMap()->GetStartPositioner();
+}
+
+// Linux XP2 RVA 0x2ccd490
+int32 IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State* L) {
+    const bool waterMap = lua_toboolean(L, 1);
+    lua_pushinteger(L, Context::Globals::EditMap()->GetStartPositioner().GetTotalOceanStartCandidates(waterMap));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccd610
+int32 IMapStartPositioner::lGetOceanStartTile(lua_State* L) {
+    const int index = luaL_checkinteger(L, 1);
+    lua_pushinteger(L, Context::Globals::EditMap()->GetStartPositioner().GetOceanStartTile(index));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccd410
+int32 IMapStartPositioner::lGetPlotFertility(lua_State* L) {
+    const int index = lua_tointeger(L, 1);
+    const auto* plot = Context::Globals::GetMap()->GetPlot(index);
+    const int major = luaL_checkinteger(L, 2);
+    const bool checkOthers = lua_toboolean(L, 3);
+    const auto& starts = Context::Globals::GetMap()->GetStartPositioner();
+    lua_pushinteger(L, starts.GetPlotFertility(plot, major, checkOthers));
+    return 1;
+}
+
 } // namespace GameCore::Lua

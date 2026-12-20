@@ -3,6 +3,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "FixedPointT.inl"
 
 namespace GameCore::Lua {
 
@@ -46,6 +47,44 @@ int32 ICityReligion::lRemoveOtherReligions(lua_State* L) {
     const int percent = lua_tointeger(L, 3);
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 4));
     religion->RemoveOtherReligions(type, percent, player);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca6340
+int32 ICityReligion::lGetMajorityReligion(lua_State* L) {
+    return BasicLuaMethod(L, &City::Religion::GetMajorityReligion);
+}
+
+// Linux XP2 RVA 0x2ca6120
+int32 ICityReligion::lAddOneFollower(lua_State* L) {
+    GetInstance(L, 1, true)->AddOneFollower(ReligionTypes(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca6160
+int32 ICityReligion::lSetAllCityToReligion(lua_State* L) {
+    GetInstance(L, 1, true)->SetAllCityToReligion(ReligionTypes(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca61a0
+int32 ICityReligion::lAddReligiousPressure(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto reason = City::ReligiousFollowerChangeReason(lua_tointeger(L, 2));
+    const auto religion = ReligionTypes(lua_tointeger(L, 3));
+    const int pressure = lua_tointeger(L, 4);
+    const auto player = PlayerTypes(lua_tointeger(L, 5));
+    city->AddReligiousPressure(reason, religion, FixedPointT<8>(pressure), player);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca62a0
+int32 ICityReligion::lRemovePressureOneReligion(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto religion = ReligionTypes(lua_tointeger(L, 2));
+    const int pressure = lua_tointeger(L, 3);
+    const auto player = PlayerTypes(lua_tointeger(L, 4));
+    city->RemovePressureOneReligion(religion, FixedPointT<8>(pressure), player);
     return 0;
 }
 

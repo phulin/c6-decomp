@@ -36,4 +36,9 @@ int32 IBarbarianTribes::lStartOperationWithCityTarget(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Barbarian::Manager::StartOperationWithCityTarget);
 }
 
+// Linux XP2 RVA 0x2ca08c0
+int32 IBarbarianTribes::lCreateTribeOfType(lua_State* L) {
+    return BasicLuaMethod(L, &Barbarian::Manager::CreateTribeOfType);
+}
+
 } // namespace GameCore::Lua

@@ -13,4 +13,10 @@ void IEnums::EnumStart(lua_State* L, const char* enumType) {
     detail::pushGlobalTable(L, enumType);
 }
 
+// Linux XP2 RVA 0x2cb1560
+void IEnums::pRegisterEnum(lua_State* L, const char* enumName, const int enumVal) {
+    lua_pushinteger(L, enumVal);
+    lua_setfield(L, -2, enumName);
+}
+
 } // namespace GameCore::Lua

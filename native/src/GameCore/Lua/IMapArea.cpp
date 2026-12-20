@@ -5,6 +5,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Map/Area/Boundaries.hpp"
 
 namespace GameCore::Lua {
 
@@ -71,6 +72,69 @@ int32 IMapArea::lIsCanyons(lua_State* L) {
 int32 IMapArea::lHasNoFlatCoast(lua_State* L) {
     auto* area = GetInstance(L, 1, true);
     lua_pushboolean(L, area->HasNoFlatCoast());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5010
+int32 IMapArea::lGetID(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5040
+int32 IMapArea::lGetPlotCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetPlotCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5070
+int32 IMapArea::lGetRiverEdgeCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetRiverEdgeCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc51b0
+int32 IMapArea::lGetTotalResources(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalResources());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5230
+int32 IMapArea::lGetTotalImprovements(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalImprovements());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5260
+int32 IMapArea::lGetTotalNaturalWonders(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalNaturalWonders());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5160
+int32 IMapArea::lGetResourceCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetResourceCount(ResourceTypes(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc51e0
+int32 IMapArea::lGetImprovementCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetImprovementCount(ImprovementTypes(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5290
+int32 IMapArea::lGetBoundaries(lua_State* L) {
+    const auto& bounds = GetInstance(L, 1, true)->GetBoundaries();
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, bounds.m_iNorthEdge);
+    lua_setfield(L, -2, "NorthEdge");
+    lua_pushinteger(L, bounds.m_iSouthEdge);
+    lua_setfield(L, -2, "SouthEdge");
+    lua_pushinteger(L, bounds.m_iEastEdge);
+    lua_setfield(L, -2, "EastEdge");
+    lua_pushinteger(L, bounds.m_iWestEdge);
+    lua_setfield(L, -2, "WestEdge");
     return 1;
 }
 

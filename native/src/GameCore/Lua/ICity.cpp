@@ -7,6 +7,11 @@
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 
 namespace GameCore::Lua {
 
@@ -131,6 +136,63 @@ int32 ICity::lSetUnitFaithPurchaseEnabled(lua_State* L) {
     const auto type = static_cast<UnitTypes>(lua_tointeger(L, 2));
     const bool enabled = lua_toboolean(L, 3) != 0;
     city->EditGold().SetUnitFaithPurchaseEnabled(type, enabled);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca2150
+int32 ICity::lGetPopulation(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetPopulation);
+}
+
+// Linux XP2 RVA 0x2ca2160
+int32 ICity::lChangePopulation(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::ChangePopulation);
+}
+
+// Linux XP2 RVA 0x2ca1930
+int32 ICity::lGetID(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    lua_pushinteger(L, city->GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1970
+int32 ICity::lGetX(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    lua_pushinteger(L, city->GetX());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca19b0
+int32 ICity::lGetY(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    lua_pushinteger(L, city->GetY());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1a60
+int32 ICity::lGetOwner(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    lua_pushinteger(L, int(city->GetOwner()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1ef0
+int32 ICity::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
+}
+
+// Linux XP2 RVA 0x2ca1f20
+int32 ICity::lSetProperty(lua_State* L) {
+    auto* instance = GetInstance(L, 1, true);
+    uint key;
+    const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
+        Reporting::Event::Send(Reporting::Event::Type(0x30fbf8d2u), instance->GetComponentID(), int(key));
     return 0;
 }
 

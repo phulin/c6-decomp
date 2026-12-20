@@ -3,6 +3,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -28,6 +29,58 @@ void IUnitAbility::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "HasAbility");
     hks_pushnamedcclosure(L, lGetAbilityCount, 0, "lGetAbilityCount", 0);
     lua_setfield(L, t, "GetAbilityCount");
+}
+
+// Linux XP2 RVA 0x2ce3b50
+int32 IUnitAbility::lCanHaveAbility(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (!unit || lua_gettop(L) < 2) return 0;
+    lua_pushboolean(L, unit->CanHaveAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce3ce0
+int32 IUnitAbility::lAddAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2)
+        unit->AddAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce3d30
+int32 IUnitAbility::lRemoveAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2)
+        unit->RemoveAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce3d80
+int32 IUnitAbility::lChangeAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    bool result = false;
+    if (unit && lua_gettop(L) >= 3) {
+        const auto ability = UnitAbilityTypes(Utility::GetNumberOrHash(L, 2));
+        result = unit->ChangeAbilityCount(ability, lua_tointeger(L, 3));
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce3df0
+int32 IUnitAbility::lHasAbility(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    lua_pushboolean(L, unit && lua_gettop(L) >= 2
+        ? unit->HasAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce3e50
+int32 IUnitAbility::lGetAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    lua_pushinteger(L, unit && lua_gettop(L) >= 2
+        ? unit->GetAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))) : 0);
+    return 1;
 }
 
 } // namespace GameCore::Lua

@@ -3,6 +3,10 @@
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 
 namespace GameCore::Lua {
 
@@ -42,5 +46,70 @@ void IMap::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce9060
 const char * IMap::GetInstanceName() { return "Map"; }
+
+// Linux XP2 RVA 0x2cc3990
+int32 IMap::lGetMapSize(lua_State* L) {
+    lua_pushinteger(L, int(Context::Globals::GetMap()->GetMapSize()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3530
+int32 IMap::lFindWater(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const int range = luaL_checkinteger(L, 2);
+    const bool fresh = lua_toboolean(L, 3);
+    lua_pushboolean(L, Context::Globals::GetMap()->FindWater(plot, range, fresh));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc35a0
+int32 IMap::lFindSecondContinent(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1, true);
+    const int range = luaL_checkinteger(L, 2);
+    lua_pushboolean(L, Context::Globals::GetMap()->FindSecondContinent(plot, range));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3b80
+int32 IMap::lGetPlotXYWithRangeCheck(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int dx = lua_tointeger(L, 3);
+    const int dy = lua_tointeger(L, 4);
+    const int range = lua_tointeger(L, 5);
+    const PlotCoord origin(x, y);
+    const auto* plot = Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(origin, dx, dy, range);
+    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3ed0
+int32 IMap::lGetContinentsInUse(lua_State* L) {
+    const int count = Definitions::GetContinentDefinitions().GetCount();
+    lua_createtable(L, count, 0);
+    int index = 1;
+    for (int i = 0; i < count; ++i) {
+        if (Context::Globals::EditMap()->GetContinentInUse(ContinentTypes(i))) {
+            lua_pushinteger(L, i);
+            lua_rawseti(L, -2, index++);
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3f60
+int32 IMap::lGetContinentPlots(lua_State* L) {
+    const auto continent = ContinentTypes(lua_tointeger(L, 1));
+    const int count = Context::Globals::GetMap()->GetPlotCount();
+    lua_createtable(L, count, 0);
+    int index = 1;
+    for (int i = 0; i < count; ++i) {
+        if (Context::Globals::GetMap()->GetPlot(i)->GetContinentType() == continent) {
+            lua_pushinteger(L, i);
+            lua_rawseti(L, -2, index++);
+        }
+    }
+    return 1;
+}
 
 } // namespace GameCore::Lua

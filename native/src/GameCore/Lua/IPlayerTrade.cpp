@@ -30,4 +30,9 @@ int32 IPlayerTrade::lGetOutgoingRouteCapacity(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Trade::GetOutgoingRouteCapacity);
 }
 
+// Linux XP2 RVA 0x2cdda00
+int32 IPlayerTrade::lCountOutgoingRoutes(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Trade::CountOutgoingRoutes);
+}
+
 } // namespace GameCore::Lua

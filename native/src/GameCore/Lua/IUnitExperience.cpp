@@ -71,4 +71,9 @@ int32 IUnitExperience::lCanPromote(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Unit::Experience::CanPromote);
 }
 
+// Linux XP2 RVA 0x2ce42f0
+int32 IUnitExperience::lChangeStoredPromotions(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::ChangeStoredPromotions);
+}
+
 } // namespace GameCore::Lua

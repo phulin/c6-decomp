@@ -48,4 +48,60 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "UpdateMaxBombardStrengthTrained");
 }
 
+// Linux XP2 RVA 0x2cdc9e0
+int32 IPlayerStats::lGetNumBeliefsInReligion(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Stats::GetNumBeliefsInReligion);
+}
+
+// Linux XP2 RVA 0x2cdc9f0
+int32 IPlayerStats::lUpdateMaxMeleeStrengthTrained(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Stats::UpdateMaxMeleeStrengthTrained);
+}
+
+// Linux XP2 RVA 0x2cdca00
+int32 IPlayerStats::lUpdateMaxRangedStrengthTrained(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Stats::UpdateMaxRangedStrengthTrained);
+}
+
+// Linux XP2 RVA 0x2cdca10
+int32 IPlayerStats::lUpdateMaxBombardStrengthTrained(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Stats::UpdateMaxBombardStrengthTrained);
+}
+
+// Linux XP2 RVA 0x2cdc820
+int32 IPlayerStats::lGetNumCitiesFollowingReligion(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumCitiesFollowingReligion(true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc860
+int32 IPlayerStats::lGetNumFollowers(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumFollowers(true, false));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc8a0
+int32 IPlayerStats::lGetNumForeignCitiesFollowingReligion(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumForeignCitiesFollowingReligion(true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc8e0
+int32 IPlayerStats::lGetNumForeignFollowers(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumForeignFollowers(true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc970
+int32 IPlayerStats::lGetNumCitiesFollowingReligionWithWonder(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumCitiesFollowingReligionWithWonder(true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc920
+int32 IPlayerStats::lGetNumDistrictsFollowingReligion(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumDistrictsFollowingReligion(DistrictTypes(lua_tointeger(L, 2)), true));
+    return 1;
+}
+
 } // namespace GameCore::Lua

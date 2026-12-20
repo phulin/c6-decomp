@@ -61,4 +61,24 @@ int32 IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cddda0
+int32 IPlayerTreasury::lGetGoldYield(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Treasury::GetGoldYield);
+}
+
+// Linux XP2 RVA 0x2cddde0
+int32 IPlayerTreasury::lGetTotalMaintenance(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Treasury::GetTotalMaintenance);
+}
+
+// Linux XP2 RVA 0x2cdde10
+int32 IPlayerTreasury::lGetUnitMaintenance(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Treasury::GetUnitMaintenance);
+}
+
+// Linux XP2 RVA 0x2cdde20
+int32 IPlayerTreasury::lGetWMDMaintenance(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Treasury::GetWMDMaintenance);
+}
+
 } // namespace GameCore::Lua

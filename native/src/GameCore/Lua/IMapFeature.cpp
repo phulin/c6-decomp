@@ -3,6 +3,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Map/Feature/Instance.hpp"
 
 namespace GameCore::Lua {
 
@@ -20,6 +21,18 @@ void IMapFeature::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetDirection");
     hks_pushnamedcclosure(L, lGetPlots, 0, "lGetPlots", 0);
     lua_setfield(L, t, "GetPlots");
+}
+
+// Linux XP2 RVA 0x2cc5d10
+int32 IMapFeature::lGetType(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetFeature().GetType()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5d60
+int32 IMapFeature::lGetDirection(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetFeature().GetDirection()));
+    return 1;
 }
 
 } // namespace GameCore::Lua

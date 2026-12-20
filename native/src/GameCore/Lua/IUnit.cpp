@@ -16,6 +16,21 @@
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Unit/MovementModifiers.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Unit/Hero.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 
 namespace GameCore::Lua {
 
@@ -224,6 +239,350 @@ int32 IUnit::lGetAbility(lua_State* L) {
 // Linux XP2 RVA 0x2ce2050
 int32 IUnit::lGetName(lua_State* L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetName());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2ef0
+int32 IUnit::lChangeMovesRemaining(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
+}
+
+// Linux XP2 RVA 0x2ce2f00
+int32 IUnit::lSetActionCharges(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
+}
+
+// Linux XP2 RVA 0x2ce2f10
+int32 IUnit::lChangeActionCharges(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::ChangeActionCharges);
+}
+
+// Linux XP2 RVA 0x2ce1c70
+int32 IUnit::lGetID(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1ca0
+int32 IUnit::lGetX(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetX());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1cd0
+int32 IUnit::lGetY(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetY());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1d00
+int32 IUnit::lGetType(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetType()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1dc0
+int32 IUnit::lGetOwner(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetOwner()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1df0
+int32 IUnit::lGetOriginalOwner(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetOriginalOwner()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1e20
+int32 IUnit::lGetDamage(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetDamage());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1ed0
+int32 IUnit::lGetMaxDamage(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetMaxDamage());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1f00
+int32 IUnit::lGetMaxMoves(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetMaxMoves());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2080
+int32 IUnit::lGetDomain(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetDomain()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2120
+int32 IUnit::lGetFortifyTurns(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetFortifyTurns());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce21c0
+int32 IUnit::lIsDelayedDeath(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsDelayedDeath());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce21f0
+int32 IUnit::lIsDead(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsDead());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2220
+int32 IUnit::lIsReadyToAutomate(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsReadyToAutomate());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2250
+int32 IUnit::lIsReadyToSelect(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsReadyToSelect());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce22b0
+int32 IUnit::lIsEmbarked(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsEmbarked());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce22e0
+int32 IUnit::lIsHuman(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsHuman());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2310
+int32 IUnit::lHasPendingOperations(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasPendingOperations());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2370
+int32 IUnit::lHasHiddenVisibility(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasHiddenVisibility());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce23a0
+int32 IUnit::lIgnoresZOC(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IgnoresZOC());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2430
+int32 IUnit::lGetRangedCombat(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetRangedCombat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2460
+int32 IUnit::lGetBombardCombat(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetBombardCombat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2490
+int32 IUnit::lGetAntiAirCombat(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetAntiAirCombat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce24c0
+int32 IUnit::lGetRange(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetRange());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2590
+int32 IUnit::lGetAttacksRemaining(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetAttacksRemaining());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce25c0
+int32 IUnit::lGetFormationMaxMoves(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetFormationMaxMoves());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce25f0
+int32 IUnit::lGetBuildCharges(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetBuildCharges());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2620
+int32 IUnit::lGetDisasterCharges(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetDisasterCharges());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2650
+int32 IUnit::lGetParkCharges(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetParkCharges());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2680
+int32 IUnit::lGetActionCharges(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetActionCharges());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce26f0
+int32 IUnit::lGetMilitaryFormation(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetMilitaryFormation()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2760
+int32 IUnit::lGetFormationClass(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetFormationClass()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2790
+int32 IUnit::lGetFormationUnitCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetFormationUnitCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce27c0
+int32 IUnit::lGetFormationID(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetFormationID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1e50
+int32 IUnit::lChangeDamage(lua_State* L) {
+    GetInstance(L, 1, true)->ChangeDamage(lua_tointeger(L, 2));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce1e90
+int32 IUnit::lSetDamage(lua_State* L) {
+    GetInstance(L, 1, true)->SetDamage(lua_tointeger(L, 2));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce20e0
+int32 IUnit::lSetFortifyTurns(lua_State* L) {
+    GetInstance(L, 1, true)->SetFortifyTurns(lua_tointeger(L, 2));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce2720
+int32 IUnit::lSetMilitaryFormation(lua_State* L) {
+    GetInstance(L, 1, true)->SetMilitaryFormation(MilitaryFormationTypes(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce23d0
+int32 IUnit::lGetCombat(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    lua_pushinteger(L, unit->GetCombat(lua_gettop(L) >= 2 && lua_toboolean(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1f70
+int32 IUnit::lGetExtraMoves(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetMovementModifiers().GetExtraMoves());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce26b0
+int32 IUnit::lGetHeroClassType(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetHero().GetClass()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2150
+int32 IUnit::lGetUpgradeCost(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    lua_pushinteger(L, Unit::Upgrade::Manager::Get().GetUpgradeCost(unit));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1d90
+int32 IUnit::lGetLocation(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce1f30
+int32 IUnit::lGetComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2000
+int32 IUnit::lGetMovesRemaining(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetMovesRemaining().AsInt());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce24f0
+int32 IUnit::lGetMovementMovesRemaining(lua_State* L) {
+    lua_pushnumber(L, GetInstance(L, 1, true)->GetMovementMovesRemaining().AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2540
+int32 IUnit::lGetFormationMovesRemaining(lua_State* L) {
+    lua_pushnumber(L, GetInstance(L, 1, true)->GetFormationMovesRemaining().AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2aa0
+int32 IUnit::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
+}
+
+// Linux XP2 RVA 0x2ce20b0
+int32 IUnit::lGetExperience(lua_State* L) {
+    IUnitExperience::Push(L, &GetInstance(L, 1, true)->EditExperience());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2ba0
+int32 IUnit::lGetOperationType(lua_State* L) {
+    const auto& queue = GetInstance(L, 1, true)->GetOperationQueue();
+    lua_pushinteger(L, queue.GetSize() ? int(Types::GetHash(queue.Front()->eOperation)) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2d70
+int32 IUnit::lGetParentID(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    const auto parent = ObjectPairing::Manager::GetInstance().GetParent(unit->GetComponentID());
+    if (!parent.IsValid()) return 0;
+    ::Lua::Details::Push(L, parent);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2b20
+int32 IUnit::lSetProperty(lua_State* L) {
+    auto* instance = GetInstance(L, 1, true);
+    uint key;
+    const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
+        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5u), instance->GetComponentID(), int(key));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce1d30
+int32 IUnit::lGetTypeHash(lua_State* L) {
+    const auto* unit = GetInstance(L, 1, true);
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    lua_pushinteger(L, int(definitions.Find(uint(unit->GetType()))->GetTypeHash()));
     return 1;
 }
 

@@ -98,4 +98,34 @@ int32 IPlayerConfiguration::lGetSlotName(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetSlotName);
 }
 
+// Linux XP2 RVA 0x2cd6e80
+int32 IPlayerConfiguration::lGetCivilizationTypeID(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetCivilizationTypeID);
+}
+
+// Linux XP2 RVA 0x2cd6ec0
+int32 IPlayerConfiguration::lGetCivilizationLevelTypeID(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetCivilizationLevelTypeID);
+}
+
+// Linux XP2 RVA 0x2cd6ee0
+int32 IPlayerConfiguration::lGetLeaderTypeID(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetLeaderTypeID);
+}
+
+// Linux XP2 RVA 0x2cd6f30
+int32 IPlayerConfiguration::lGetPlayerName(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetPlayerName);
+}
+
+// Linux XP2 RVA 0x2cd6f40
+int32 IPlayerConfiguration::lGetHandicapTypeID(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetHandicapTypeID);
+}
+
+// Linux XP2 RVA 0x2cd6f60
+int32 IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
+    return BasicLuaMethod(L, &Configuration::Player::Instance::GetSlotStatus);
+}
+
 } // namespace GameCore::Lua

@@ -6,6 +6,12 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 
 namespace GameCore::Lua {
 
@@ -53,6 +59,79 @@ void IDistrict::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetProperty");
     hks_pushnamedcclosure(L, lSetProperty, 0, "lSetProperty", 0);
     lua_setfield(L, t, "SetProperty");
+}
+
+// Linux XP2 RVA 0x2cabf40
+int32 IDistrict::lGetX(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetX);
+}
+
+// Linux XP2 RVA 0x2cabf50
+int32 IDistrict::lGetY(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetY);
+}
+
+// Linux XP2 RVA 0x2cabf60
+int32 IDistrict::lGetID(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetID);
+}
+
+// Linux XP2 RVA 0x2cabf70
+int32 IDistrict::lIsComplete(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::IsComplete);
+}
+
+// Linux XP2 RVA 0x2cabf80
+int32 IDistrict::lIsPillaged(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::IsPillaged);
+}
+
+// Linux XP2 RVA 0x2cabf90
+int32 IDistrict::lGetOwner(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetOwner);
+}
+
+// Linux XP2 RVA 0x2cabfa0
+int32 IDistrict::lGetType(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetType);
+}
+
+// Linux XP2 RVA 0x2cabfb0
+int32 IDistrict::lGetDamage(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::GetDamage);
+}
+
+// Linux XP2 RVA 0x2cabfc0
+int32 IDistrict::lSetDamage(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::SetDamage);
+}
+
+// Linux XP2 RVA 0x2cabfd0
+int32 IDistrict::lChangeDamage(lua_State* L) {
+    return BasicLuaMethod(L, &District::Instance::ChangeDamage);
+}
+
+// Linux XP2 RVA 0x2cabe80
+int32 IDistrict::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
+}
+
+// Linux XP2 RVA 0x2cabeb0
+int32 IDistrict::lSetProperty(lua_State* L) {
+    auto* instance = GetInstance(L, 1, true);
+    uint key;
+    const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
+        Reporting::Event::Send(Reporting::Event::Type(0x9ef8f3e7u), instance->GetComponentID(), int(key));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cabe00
+int32 IDistrict::lGetCity(lua_State* L) {
+    auto* district = GetInstance(L, 1, true);
+    if (!district) return 0;
+    ICity::Push(L, const_cast<City::Instance*>(district->GetCity()));
+    return 1;
 }
 
 } // namespace GameCore::Lua

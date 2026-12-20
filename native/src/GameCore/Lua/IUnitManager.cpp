@@ -10,6 +10,7 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -80,6 +81,20 @@ int32 IUnitManager::lKill(lua_State* L) {
         const bool delay = lua_toboolean(L, 2) != 0;
         Unit::Manager::Edit().Kill(unit, delay, static_cast<PlayerTypes>(-1));
     }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce4b50
+int32 IUnitManager::lRestoreMovement(lua_State* L) {
+    if (auto* unit = IUnit::GetInstance(L, 1, true))
+        Unit::Manager::Edit().RestoreMovement(unit);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce4b80
+int32 IUnitManager::lRestoreMovementToFormation(lua_State* L) {
+    if (auto* unit = IUnit::GetInstance(L, 1, true))
+        Unit::Manager::Edit().RestoreMovement(unit->EditFormation());
     return 0;
 }
 

@@ -86,4 +86,44 @@ int32 IDeal::lItems(lua_State* L) {
     return 2;
 }
 
+// Linux XP2 RVA 0x2ca9560
+int32 IDeal::lRemoveItemByID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::RemoveItemByID);
+}
+
+// Linux XP2 RVA 0x2ca9570
+int32 IDeal::lSetUnacceptableItem(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItem);
+}
+
+// Linux XP2 RVA 0x2ca9580
+int32 IDeal::lSetUnacceptableItemByID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItemByID);
+}
+
+// Linux XP2 RVA 0x2ca85b0
+int32 IDeal::lGetPlayer1ID(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetPlayer1()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca85e0
+int32 IDeal::lGetPlayer2ID(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetPlayer2()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca8a50
+int32 IDeal::lValidate(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    lua_pushinteger(L, deal ? int(deal->Validate()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca8610
+int32 IDeal::lGetOtherPlayerID(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetOtherPlayer(PlayerTypes(lua_tointeger(L, 2)))));
+    return 1;
+}
+
 } // namespace GameCore::Lua

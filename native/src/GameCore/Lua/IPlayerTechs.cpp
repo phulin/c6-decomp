@@ -91,4 +91,51 @@ int32 IPlayerTechs::lReverseBoost(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Techs::ReverseBoost);
 }
 
+// Linux XP2 RVA 0x2cdd250
+int32 IPlayerTechs::lGetScienceYield(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::GetScienceYield);
+}
+
+// Linux XP2 RVA 0x2cdd260
+int32 IPlayerTechs::lIsResearchingTech(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::IsResearchingTech);
+}
+
+// Linux XP2 RVA 0x2cdd270
+int32 IPlayerTechs::lGetResearchingTech(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::GetResearchingTech);
+}
+
+// Linux XP2 RVA 0x2cdd2c0
+int32 IPlayerTechs::lSetTech(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::SetTech);
+}
+
+// Linux XP2 RVA 0x2cdd2e0
+int32 IPlayerTechs::lTriggerBoost(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::TriggerBoost);
+}
+
+// Linux XP2 RVA 0x2cdd300
+int32 IPlayerTechs::lSetResearchProgress(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::SetResearchProgress);
+}
+
+// Linux XP2 RVA 0x2cdd310
+int32 IPlayerTechs::lChangeCurrentResearchProgress(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Techs::ChangeCurrentResearchProgress);
+}
+
+// Linux XP2 RVA 0x2cdd080
+int32 IPlayerTechs::lGetTurnsLeft(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdd0b0
+int32 IPlayerTechs::lGetTurnsToResearch(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft(TechTypes(lua_tointeger(L, 2))));
+    return 1;
+}
+
 } // namespace GameCore::Lua
