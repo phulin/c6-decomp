@@ -24,7 +24,6 @@ public:
     ~CityReligionAnalysis();
     CityReligionAnalysis(const GameCore::AI::CityReligionAnalysis &);
     CityReligionAnalysis(GameCore::AI::CityReligionAnalysis &&);
-private:
     GameCore::Player::CityID CityId;  // 0x0
     GameCore::PlotCoord Location = GameCore::PlotCoord::Default();  // 0x8
     GameCore::PlotCoord ReachableLocation = GameCore::PlotCoord::Default();  // 0x10

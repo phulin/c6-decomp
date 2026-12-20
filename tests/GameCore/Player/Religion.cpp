@@ -27,6 +27,7 @@
 #include <string>
 
 void CheckReligionInCity();
+void CheckReligiousAiAndContracts();
 
 namespace {
 
@@ -1275,6 +1276,7 @@ int main() {
     static_assert(sizeof(GameCore::City::Religion) == 232);
     try {
         CheckReligionInCity();
+        CheckReligiousAiAndContracts();
         construction();
         game_lifecycle();
         lookup_and_state();

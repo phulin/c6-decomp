@@ -29,6 +29,8 @@ public:
     bool IsTaken() const;
     GameCore::FixedPoint GetBonus() const;
     GameCore::BeliefClassTypes GetBeliefClass() const;
+    void setTaken(bool taken) { m_isTaken = taken; }
+    void setBonus(GameCore::FixedPoint bonus) { m_expectedBonusValue = bonus; }
     // XP2 declaration 0x217a9e0
     GameCore::AI::BeliefAnalysis & operator=(const GameCore::AI::BeliefAnalysis & rhs);
 private:

@@ -48,7 +48,14 @@ private:
     Message::Handle m_turnActivatedSignal, m_doTurnSignal;
 public:
     bool pantheonPending() const;
+    Player::Instance* player() const { return m_player; }
     Values<FixedPointT<8>>& yieldPriorityBoosts();
+    Values<BeliefAnalysis>& beliefAnalyzers() { return m_beliefAnalyzers.edit(); }
+    Values<CityReligionAnalysis>& conversionInfo() { return m_conversionInfo.edit(); }
+    const Values<CityReligionAnalysis>& conversionInfo() const { return m_conversionInfo.m_value; }
+    Values<Control::Handle>& managedContracts() { return m_managedContracts.edit(); }
+    Control::Handle& religiousUnitContract() { return m_religiousUnitContract.edit(); }
+    bool onlyConvertOwnCities() const { return m_onlyConvertOwnCities.m_value; }
     void ChoosePantheon();
     GameCore::ReligionTypes GetFavoredReligion() const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
@@ -60,11 +67,8 @@ public:
     void InitializeSignals();
     void InitializePostLoad();
     void Uninitialize();
-    // XP2 declaration 0x21733a0
     GameCore::BeliefTypes ChoosePantheonBelief() const;
-    // XP2 declaration 0x21734a0
     bool TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes eMilitaryFormation);
-    // XP2 declaration 0x2173700
     bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
     GameCore::PlayerTypes GetOwner() const;
     // XP2 declaration 0x21738b0
@@ -83,9 +87,7 @@ public:
     void OnReligionFounded(GameCore::PlayerTypes founder, GameCore::ReligionTypes religion);
     // XP2 declaration 0x2174cc0
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x21758a0
     void CalculateMissionaryMoves();
-    // XP2 declaration 0x2175d90
     void PurchaseGreatPeople();
     // XP2 declaration 0x21760c0
     void LogBeliefAnalyzers();
