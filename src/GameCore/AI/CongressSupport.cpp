@@ -1,31 +1,32 @@
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/AI/CongressSupport.hpp"
 
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+#include <limits>
+#include <map>
+
 namespace GameCore::AI {
 
-// XP2 pending 0x209c9e0
-CongressSupport::CongressSupport() {
-    /* XP2 assembly
-    0x209c9e0: push   r14
-    0x209c9e2: push   rbx
-    0x209c9e3: push   rax
-    0x209c9e4: mov    rbx,rdi
-    0x209c9e7: lea    rsi,[rip+0xd5e296]        # 2dfac84 <_fini+0xcb0>
-    0x209c9ee: mov    r14,rsp
-    0x209c9f1: mov    rdi,r14
-    0x209c9f4: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x209c9f9: mov    rdi,rbx
-    0x209c9fc: mov    rsi,r14
-    0x209c9ff: call   1f08820 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::hash_map(eastl::allocator const&)@plt>
-    0x209ca04: add    rsp,0x8
-    0x209ca08: pop    rbx
-    0x209ca09: pop    r14
-    0x209ca0b: ret
-    */
-    xp2::unimplemented(0x209c9e0);
-}
+// Linux XP2 RVA 0x209c9e0
+CongressSupport::CongressSupport() = default;
 
-// XP2 pending 0x209ca10
+// Linux XP2 RVA 0x209ca10
 void CongressSupport::Initialize() {
     /* XP2 assembly
     0x209ca10: push   r14
@@ -401,7 +402,15 @@ void CongressSupport::Initialize() {
     0x209d031: mov    rdi,rbx
     0x209d034: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x209ca10);
+    const auto add = [this](const char* name, auto selector) {
+        m_selectorFunctions[Utilities::MakeHash(name)] =
+            [this, selector](const Player::Instance& owner, int option, GameModifierAnalysis& output) {
+                return (this->*selector)(owner, option, output);
+            };
+    };
+    add("GreatPersonClass", &CongressSupport::GreatPersonClass);
+    add("GreatWorkObjects", &CongressSupport::GreatWorkObjectType);
+    add("Policy", &CongressSupport::Policy);
 }
 
 // XP2 pending 0x209d040
@@ -1043,70 +1052,21 @@ bool CongressSupport::Government(const GameCore::Player::Instance & owner, int o
     xp2::unimplemented(0x209d700);
 }
 
-// XP2 pending 0x209d920
-bool CongressSupport::GreatPersonClass(const GameCore::Player::Instance & owner, int option, GameCore::AI::GameModifierAnalysis & output) {
-    /* XP2 assembly
-    0x209d920: push   rbp
-    0x209d921: push   r15
-    0x209d923: push   r14
-    0x209d925: push   r13
-    0x209d927: push   r12
-    0x209d929: push   rbx
-    0x209d92a: sub    rsp,0x18
-    0x209d92e: mov    r15,rsi
-    0x209d931: mov    QWORD PTR [rsp+0x8],rcx
-    0x209d936: mov    DWORD PTR [rcx+0x6c],0xffffffff
-    0x209d93d: mov    rdi,rsp
-    0x209d940: xor    esi,esi
-    0x209d942: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x209d947: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x209d94c: mov    rbp,rax
-    0x209d94f: mov    rdi,rbp
-    0x209d952: call   1e21bd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::begin() const@plt>
-    0x209d957: mov    rbx,rax
-    0x209d95a: mov    rdi,rbp
-    0x209d95d: call   1e37620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::end() const@plt>
-    0x209d962: mov    r12,rax
-    0x209d965: cmp    rbx,r12
-    0x209d968: je     209d9cd
-    0x209d96a: lea    r13,[rsp+0x10]
-    0x209d96f: mov    rbp,rsp
-    0x209d972: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x209d980: mov    rdi,QWORD PTR [rbx]
-    0x209d983: call   1e0b030 <GameCore::Definition::GreatPersonClass::GetCollectionIndex() const@plt>
-    0x209d988: mov    r14d,eax
-    0x209d98b: mov    rdi,r15
-    0x209d98e: call   1f7fe50 <GameCore::Player::Instance::GetGreatPeoplePoints() const@plt>
-    0x209d993: mov    rdi,r13
-    0x209d996: mov    rsi,rax
-    0x209d999: mov    edx,r14d
-    0x209d99c: call   1edc540 <GameCore::Player::GreatPeoplePoints::GetCachedPointsPerTurn(GameCore::GreatPersonClassTypes) const@plt>
-    0x209d9a1: mov    rdi,r13
-    0x209d9a4: mov    rsi,rbp
-    0x209d9a7: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x209d9ac: test   al,al
-    0x209d9ae: je     209d9c4
-    0x209d9b0: mov    rdi,rbp
-    0x209d9b3: mov    rsi,r13
-    0x209d9b6: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x209d9bb: mov    rax,QWORD PTR [rsp+0x8]
-    0x209d9c0: mov    DWORD PTR [rax+0x6c],r14d
-    0x209d9c4: add    rbx,0x8
-    0x209d9c8: cmp    r12,rbx
-    0x209d9cb: jne    209d980
-    0x209d9cd: mov    rax,QWORD PTR [rsp+0x8]
-    0x209d9d2: cmp    DWORD PTR [rax+0x6c],0xffffffff
-    0x209d9d6: setne  al
-    0x209d9d9: add    rsp,0x18
-    0x209d9dd: pop    rbx
-    0x209d9de: pop    r12
-    0x209d9e0: pop    r13
-    0x209d9e2: pop    r14
-    0x209d9e4: pop    r15
-    0x209d9e6: pop    rbp
-    0x209d9e7: ret
-    */
-    xp2::unimplemented(0x209d920);
+// Linux XP2 RVA 0x209d920
+bool CongressSupport::GreatPersonClass(const GameCore::Player::Instance & owner, int, GameCore::AI::GameModifierAnalysis & output) {
+    output.GreatPersonClass = GreatPersonClassTypes{-1};
+    const auto* points = owner.GetGreatPeoplePoints();
+    if (!points) return false;
+    int best = 0;
+    for (const auto& row : Definitions::GetGreatPersonClassDefinitions()) {
+        const int index = row->GetCollectionIndex();
+        const auto rate = points->GetCachedPointsPerTurn(index);
+        if (rate > best) {
+            best = rate;
+            output.GreatPersonClass = GreatPersonClassTypes{index};
+        }
+    }
+    return output.GreatPersonClass != GreatPersonClassTypes{-1};
 }
 
 // XP2 pending 0x209d9f0
@@ -1498,174 +1458,29 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance & ow
     xp2::unimplemented(0x209d9f0);
 }
 
-// XP2 pending 0x209dfc0
+// Linux XP2 RVA 0x209dfc0
 bool CongressSupport::GreatWorkObjectType(const GameCore::Player::Instance & owner, int option, GameCore::AI::GameModifierAnalysis & output) {
-    /* XP2 assembly
-    0x209dfc0: push   rbp
-    0x209dfc1: push   r15
-    0x209dfc3: push   r14
-    0x209dfc5: push   r13
-    0x209dfc7: push   r12
-    0x209dfc9: push   rbx
-    0x209dfca: sub    rsp,0x48
-    0x209dfce: mov    r12,rcx
-    0x209dfd1: mov    r14d,edx
-    0x209dfd4: mov    rbp,rsi
-    0x209dfd7: mov    DWORD PTR [r12+0x30],0xffffffff
-    0x209dfe0: lea    rdi,[rsp+0x30]
-    0x209dfe5: lea    rsi,[rsp+0x10]
-    0x209dfea: call   1ec8510 <std::__1::__tree<std::__1::__value_type<GameCore::GreatWorkObjectTypes, int>, std::__1::__map_value_compare<GameCore::GreatWorkObjectTypes, std::__1::__value_type<GameCore::GreatWorkObjectTypes, int>, std::__1::less<GameCore::GreatWorkObjectTypes>, true>, std::__1::allocator<std::__1::__value_type<GameCore::GreatWorkObjectTypes, int> > >::__tree(std::__1::__map_value_compare<GameCore::GreatWorkObjectTypes, std::__1::__value_type<GameCore::GreatWorkObjectTypes, int>, std::__1::less<GameCore::GreatWorkObjectTypes>, true> const&)@plt>
-    0x209dfef: mov    rdi,rbp
-    0x209dff2: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x209dff7: mov    rbp,rax
-    0x209dffa: mov    rdi,rbp
-    0x209dffd: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x209e002: mov    QWORD PTR [rsp+0x10],rax
-    0x209e007: mov    rdi,rbp
-    0x209e00a: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x209e00f: mov    QWORD PTR [rsp+0x20],rax
-    0x209e014: lea    rdi,[rsp+0x10]
-    0x209e019: lea    rsi,[rsp+0x20]
-    0x209e01e: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x209e023: test   al,al
-    0x209e025: je     209e0e3
-    0x209e02b: lea    rbx,[rsp+0x10]
-    0x209e030: lea    rbp,[rsp+0x30]
-    0x209e035: mov    QWORD PTR [rsp+0x28],r12
-    0x209e03a: mov    DWORD PTR [rsp+0x1c],r14d
-    0x209e03f: mov    r13,rbp
-    0x209e042: mov    rdi,rbx
-    0x209e045: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x209e04a: mov    r15,rax
-    0x209e04d: call   1e72310 <GameCore::Definitions::GetGreatWorkObjectTypeDefinitions()@plt>
-    0x209e052: mov    rbp,rax
-    0x209e055: mov    rdi,rbp
-    0x209e058: call   1e93760 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::begin() const@plt>
-    0x209e05d: mov    r14,rax
-    0x209e060: mov    rdi,rbp
-    0x209e063: call   1e7ad50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::end() const@plt>
-    0x209e068: mov    r12,rax
-    0x209e06b: cmp    r14,r12
-    0x209e06e: mov    rbp,r13
-    0x209e071: je     209e0bc
-    0x209e073: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x209e080: mov    rdi,QWORD PTR [r14]
-    0x209e083: call   1e7abc0 <GameCore::Definition::GreatWorkObjectType::GetCollectionIndex() const@plt>
-    0x209e088: mov    DWORD PTR [rsp+0xc],eax
-    0x209e08c: mov    rdi,r15
-    0x209e08f: call   1f64d60 <GameCore::City::Instance::GetBuildings() const@plt>
-    0x209e094: mov    esi,DWORD PTR [rsp+0xc]
-    0x209e098: mov    rdi,rax
-    0x209e09b: call   1ea78c0 <GameCore::City::Buildings::GetNumGreatWorks(GameCore::GreatWorkObjectTypes) const@plt>
-    0x209e0a0: mov    r13d,eax
-    0x209e0a3: mov    rdi,rbp
-    0x209e0a6: lea    rsi,[rsp+0xc]
-    0x209e0ab: call   1ea5bd0 <std::__1::map<GameCore::GreatWorkObjectTypes, int, std::__1::less<GameCore::GreatWorkObjectTypes>, std::__1::allocator<std::__1::pair<GameCore::GreatWorkObjectTypes const, int> > >::operator[](GameCore::GreatWorkObjectTypes const&)@plt>
-    0x209e0b0: add    DWORD PTR [rax],r13d
-    0x209e0b3: add    r14,0x8
-    0x209e0b7: cmp    r12,r14
-    0x209e0ba: jne    209e080
-    0x209e0bc: mov    rdi,rbx
-    0x209e0bf: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x209e0c4: mov    rdi,rbx
-    0x209e0c7: lea    rsi,[rsp+0x20]
-    0x209e0cc: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x209e0d1: test   al,al
-    0x209e0d3: mov    r14d,DWORD PTR [rsp+0x1c]
-    0x209e0d8: mov    r12,QWORD PTR [rsp+0x28]
-    0x209e0dd: jne    209e03f
-    0x209e0e3: mov    rcx,QWORD PTR [rsp+0x30]
-    0x209e0e8: lea    rax,[rsp+0x38]
-    0x209e0ed: cmp    r14d,0x1
-    0x209e0f1: jne    209e16a
-    0x209e0f3: cmp    rcx,rax
-    0x209e0f6: je     209e1d8
-    0x209e0fc: mov    edx,0xffffffff
-    0x209e101: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x209e110: cmp    DWORD PTR [rcx+0x20],edx
-    0x209e113: jle    209e120
-    0x209e115: mov    edx,DWORD PTR [rcx+0x1c]
-    0x209e118: mov    DWORD PTR [r12+0x30],edx
-    0x209e11d: mov    edx,DWORD PTR [rcx+0x20]
-    0x209e120: mov    rdi,QWORD PTR [rcx+0x8]
-    0x209e124: test   rdi,rdi
-    0x209e127: je     209e140
-    0x209e129: nop    DWORD PTR [rax+0x0]
-    0x209e130: mov    rsi,rdi
-    0x209e133: mov    rdi,QWORD PTR [rsi]
-    0x209e136: test   rdi,rdi
-    0x209e139: jne    209e130
-    0x209e13b: jmp    209e160
-    0x209e13d: nop    DWORD PTR [rax]
-    0x209e140: mov    rsi,QWORD PTR [rcx+0x10]
-    0x209e144: cmp    QWORD PTR [rsi],rcx
-    0x209e147: je     209e160
-    0x209e149: add    rcx,0x10
-    0x209e14d: nop    DWORD PTR [rax]
-    0x209e150: mov    rcx,QWORD PTR [rcx]
-    0x209e153: mov    rsi,QWORD PTR [rcx+0x10]
-    0x209e157: cmp    QWORD PTR [rsi],rcx
-    0x209e15a: lea    rcx,[rcx+0x10]
-    0x209e15e: jne    209e150
-    0x209e160: mov    rcx,rsi
-    0x209e163: cmp    rsi,rax
-    0x209e166: jne    209e110
-    0x209e168: jmp    209e1d8
-    0x209e16a: cmp    rcx,rax
-    0x209e16d: je     209e1d8
-    0x209e16f: mov    edx,0x7fffffff
-    0x209e174: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x209e180: cmp    DWORD PTR [rcx+0x20],edx
-    0x209e183: jge    209e190
-    0x209e185: mov    edx,DWORD PTR [rcx+0x1c]
-    0x209e188: mov    DWORD PTR [r12+0x30],edx
-    0x209e18d: mov    edx,DWORD PTR [rcx+0x20]
-    0x209e190: mov    rdi,QWORD PTR [rcx+0x8]
-    0x209e194: test   rdi,rdi
-    0x209e197: je     209e1b0
-    0x209e199: nop    DWORD PTR [rax+0x0]
-    0x209e1a0: mov    rsi,rdi
-    0x209e1a3: mov    rdi,QWORD PTR [rsi]
-    0x209e1a6: test   rdi,rdi
-    0x209e1a9: jne    209e1a0
-    0x209e1ab: jmp    209e1d0
-    0x209e1ad: nop    DWORD PTR [rax]
-    0x209e1b0: mov    rsi,QWORD PTR [rcx+0x10]
-    0x209e1b4: cmp    QWORD PTR [rsi],rcx
-    0x209e1b7: je     209e1d0
-    0x209e1b9: add    rcx,0x10
-    0x209e1bd: nop    DWORD PTR [rax]
-    0x209e1c0: mov    rcx,QWORD PTR [rcx]
-    0x209e1c3: mov    rsi,QWORD PTR [rcx+0x10]
-    0x209e1c7: cmp    QWORD PTR [rsi],rcx
-    0x209e1ca: lea    rcx,[rcx+0x10]
-    0x209e1ce: jne    209e1c0
-    0x209e1d0: mov    rcx,rsi
-    0x209e1d3: cmp    rsi,rax
-    0x209e1d6: jne    209e180
-    0x209e1d8: cmp    DWORD PTR [r12+0x30],0xffffffff
-    0x209e1de: setne  bl
-    0x209e1e1: lea    rdi,[rsp+0x30]
-    0x209e1e6: call   1e817e0 <std::__1::map<GameCore::GreatWorkObjectTypes, int, std::__1::less<GameCore::GreatWorkObjectTypes>, std::__1::allocator<std::__1::pair<GameCore::GreatWorkObjectTypes const, int> > >::~map()@plt>
-    0x209e1eb: mov    eax,ebx
-    0x209e1ed: add    rsp,0x48
-    0x209e1f1: pop    rbx
-    0x209e1f2: pop    r12
-    0x209e1f4: pop    r13
-    0x209e1f6: pop    r14
-    0x209e1f8: pop    r15
-    0x209e1fa: pop    rbp
-    0x209e1fb: ret
-    0x209e1fc: jmp    209e202
-    0x209e1fe: jmp    209e202
-    0x209e200: jmp    209e202
-    0x209e202: mov    rbx,rax
-    0x209e205: lea    rdi,[rsp+0x30]
-    0x209e20a: call   1e817e0 <std::__1::map<GameCore::GreatWorkObjectTypes, int, std::__1::less<GameCore::GreatWorkObjectTypes>, std::__1::allocator<std::__1::pair<GameCore::GreatWorkObjectTypes const, int> > >::~map()@plt>
-    0x209e20f: mov    rdi,rbx
-    0x209e212: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x209dfc0);
+    output.GreatWorkObject = GreatWorkObjectTypes{-1};
+    const auto* cities = owner.GetCities();
+    if (!cities) return false;
+    const auto* works = civicRules(owner).works;
+    std::map<int, int> counts;
+    for (const auto& [id, city] : cities->GetList()) {
+        const auto* production = city.GetBuildQueue().effects.buildings;
+        const auto* slots = production ? production->great_works : nullptr;
+        for (const auto& row : Definitions::GetGreatWorkObjectTypeDefinitions()) {
+            const int index = row->GetCollectionIndex();
+            counts[index] += slots && works ? slots->GetNumGreatWorks(*works, index) : 0;
+        }
+    }
+    int best = option == 1 ? -1 : std::numeric_limits<int>::max();
+    for (const auto& [index, count] : counts) {
+        if (option == 1 ? count > best : count < best) {
+            best = count;
+            output.GreatWorkObject = GreatWorkObjectTypes{index};
+        }
+    }
+    return output.GreatWorkObject != GreatWorkObjectTypes{-1};
 }
 
 // XP2 pending 0x209e220
@@ -2418,73 +2233,24 @@ bool CongressSupport::PlayerOrDiploLeader(const GameCore::Player::Instance & own
     xp2::unimplemented(0x209eae0);
 }
 
-// XP2 pending 0x209ec30
-bool CongressSupport::Policy(const GameCore::Player::Instance & owner, int option, GameCore::AI::GameModifierAnalysis & output) {
-    /* XP2 assembly
-    0x209ec30: push   rbp
-    0x209ec31: push   r15
-    0x209ec33: push   r14
-    0x209ec35: push   r13
-    0x209ec37: push   r12
-    0x209ec39: push   rbx
-    0x209ec3a: push   rax
-    0x209ec3b: mov    r14,rcx
-    0x209ec3e: mov    r12,rsi
-    0x209ec41: mov    DWORD PTR [r14+0x44],0xffffffff
-    0x209ec49: mov    rdi,r12
-    0x209ec4c: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x209ec51: mov    rdi,rax
-    0x209ec54: call   1fb89b0 <GameCore::Player::Culture::GetNumPolicySlots() const@plt>
-    0x209ec59: test   eax,eax
-    0x209ec5b: jle    209ece7
-    0x209ec61: xor    ebp,ebp
-    0x209ec63: mov    r15d,0xffffffff
-    0x209ec69: nop    DWORD PTR [rax+0x0]
-    0x209ec70: mov    rdi,r12
-    0x209ec73: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x209ec78: mov    rdi,rax
-    0x209ec7b: mov    esi,ebp
-    0x209ec7d: call   1fb8ab0 <GameCore::Player::Culture::GetSlotPolicy(int) const@plt>
-    0x209ec82: mov    r13d,eax
-    0x209ec85: cmp    r13d,0xffffffff
-    0x209ec89: je     209ecd0
-    0x209ec8b: call   1e958b0 <GameCore::Definitions::GetPolicyDefinitions()@plt>
-    0x209ec90: mov    rdi,rax
-    0x209ec93: mov    esi,r13d
-    0x209ec96: call   1e36410 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::At(unsigned int) const@plt>
-    0x209ec9b: mov    rdi,rax
-    0x209ec9e: call   1e57aa0 <GameCore::Definition::Policy::GetPrereqCivicReference() const@plt>
-    0x209eca3: mov    rbx,rax
-    0x209eca6: test   rbx,rbx
-    0x209eca9: je     209ecd0
-    0x209ecab: mov    rdi,rbx
-    0x209ecae: call   1eb87b0 <GameCore::Definition::Civic::GetCost() const@plt>
-    0x209ecb3: cmp    eax,r15d
-    0x209ecb6: jle    209ecd0
-    0x209ecb8: mov    rdi,rbx
-    0x209ecbb: call   1eb87b0 <GameCore::Definition::Civic::GetCost() const@plt>
-    0x209ecc0: mov    r15d,eax
-    0x209ecc3: mov    DWORD PTR [r14+0x44],r13d
-    0x209ecc7: nop    WORD PTR [rax+rax*1+0x0]
-    0x209ecd0: add    ebp,0x1
-    0x209ecd3: mov    rdi,r12
-    0x209ecd6: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x209ecdb: mov    rdi,rax
-    0x209ecde: call   1fb89b0 <GameCore::Player::Culture::GetNumPolicySlots() const@plt>
-    0x209ece3: cmp    ebp,eax
-    0x209ece5: jl     209ec70
-    0x209ece7: cmp    DWORD PTR [r14+0x44],0xffffffff
-    0x209ecec: setne  al
-    0x209ecef: add    rsp,0x8
-    0x209ecf3: pop    rbx
-    0x209ecf4: pop    r12
-    0x209ecf6: pop    r13
-    0x209ecf8: pop    r14
-    0x209ecfa: pop    r15
-    0x209ecfc: pop    rbp
-    0x209ecfd: ret
-    */
-    xp2::unimplemented(0x209ec30);
+// Linux XP2 RVA 0x209ec30
+bool CongressSupport::Policy(const GameCore::Player::Instance & owner, int, GameCore::AI::GameModifierAnalysis & output) {
+    output.Policy = PolicyTypes{-1};
+    const auto* upkeep = owner.active_upkeep();
+    const auto* policies = upkeep ? upkeep->culture_turn.policies : nullptr;
+    if (!policies && owner.GetUnits()) policies = &owner.GetUnits()->policies;
+    if (!policies) return false;
+    int best = -1;
+    for (int i = 0; i < policies->GetNumPolicySlots(); ++i) {
+        const auto index = policies->GetSlotPolicy(i);
+        if (index == -1) continue;
+        const auto* civic = Definitions::GetPolicyDefinitions().At(index)->GetPrereqCivicReference();
+        if (civic && civic->GetCost() > best) {
+            best = civic->GetCost();
+            output.Policy = PolicyTypes{index};
+        }
+    }
+    return output.Policy != PolicyTypes{-1};
 }
 
 // XP2 pending 0x209ed00
@@ -3680,62 +3446,15 @@ bool CongressSupport::UnitPromotionClass(const GameCore::Player::Instance & owne
     xp2::unimplemented(0x209fb50);
 }
 
-// XP2 pending 0x209fdf0
+// Linux XP2 RVA 0x209fdf0
 void CongressSupport::Uninitialize() {
-    /* XP2 assembly
-    0x209fdf0: jmp    1e5aac0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    */
-    xp2::unimplemented(0x209fdf0);
+    m_selectorFunctions.clear();
 }
 
-// XP2 pending 0x209fe00
+// Linux XP2 RVA 0x209fe00
 bool CongressSupport::FindTarget(unsigned int hash, const GameCore::Player::Instance & owner, int option, GameCore::AI::GameModifierAnalysis & output) const {
-    /* XP2 assembly
-    0x209fe00: push   rbp
-    0x209fe01: push   r15
-    0x209fe03: push   r14
-    0x209fe05: push   rbx
-    0x209fe06: sub    rsp,0x38
-    0x209fe0a: mov    r14,r8
-    0x209fe0d: mov    r15d,ecx
-    0x209fe10: mov    rbx,rdx
-    0x209fe13: mov    rbp,rdi
-    0x209fe16: mov    DWORD PTR [rsp+0x4],esi
-    0x209fe1a: lea    rsi,[rsp+0x4]
-    0x209fe1f: call   1e70950 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&) const@plt>
-    0x209fe24: mov    QWORD PTR [rsp+0x28],rax
-    0x209fe29: mov    QWORD PTR [rsp+0x30],rdx
-    0x209fe2e: mov    rdi,rbp
-    0x209fe31: call   1f96870 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end() const@plt>
-    0x209fe36: mov    QWORD PTR [rsp+0x18],rax
-    0x209fe3b: mov    QWORD PTR [rsp+0x20],rdx
-    0x209fe40: lea    rdi,[rsp+0x28]
-    0x209fe45: lea    rsi,[rsp+0x18]
-    0x209fe4a: call   1e941f0 <bool eastl::operator!=<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, false>(eastl::hashtable_iterator_base<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, false> const&, eastl::hashtable_iterator_base<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, false> const&)@plt>
-    0x209fe4f: test   al,al
-    0x209fe51: je     209fe88
-    0x209fe53: lea    rsi,[rsp+0x4]
-    0x209fe58: mov    rdi,rbp
-    0x209fe5b: call   1e70950 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&) const@plt>
-    0x209fe60: mov    QWORD PTR [rsp+0x8],rax
-    0x209fe65: mov    QWORD PTR [rsp+0x10],rdx
-    0x209fe6a: lea    rdi,[rsp+0x8]
-    0x209fe6f: call   1e19dd0 <eastl::hashtable_iterator<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, true, false>::operator->() const@plt>
-    0x209fe74: lea    rdi,[rax+0x10]
-    0x209fe78: mov    rsi,rbx
-    0x209fe7b: mov    edx,r15d
-    0x209fe7e: mov    rcx,r14
-    0x209fe81: call   1f2cdb0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator()(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&) const@plt>
-    0x209fe86: jmp    209fe8a
-    0x209fe88: xor    eax,eax
-    0x209fe8a: add    rsp,0x38
-    0x209fe8e: pop    rbx
-    0x209fe8f: pop    r14
-    0x209fe91: pop    r15
-    0x209fe93: pop    rbp
-    0x209fe94: ret
-    */
-    xp2::unimplemented(0x209fe00);
+    const auto it = m_selectorFunctions.find(hash);
+    return it != m_selectorFunctions.end() && it->second(owner, option, output);
 }
 
 // XP2 pending 0x209fea0
@@ -3853,12 +3572,7 @@ int CongressSupport::GetNumCitiesWithHousingRoom(const GameCore::Player::Instanc
     xp2::unimplemented(0x209ff40);
 }
 
-// XP2 pending 0x21018c0
-CongressSupport::~CongressSupport() {
-    /* XP2 assembly
-    0x21018c0: jmp    1f3c6e0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    */
-    xp2::unimplemented(0x21018c0);
-}
+// Linux XP2 RVA 0x21018c0
+CongressSupport::~CongressSupport() = default;
 
 } // namespace GameCore::AI

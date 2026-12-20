@@ -1235,6 +1235,47 @@ struct CultureLifetimeTest {
     static void run() {
         Player::Instance player;
         player.player_signals = std::make_unique<Player::Signals>();
+        constexpr std::string_view names[] = {
+            "m_doneOffTurn", "m_priority", "m_favoredCivics", "m_favoredPolicies", "m_favoredResolutions",
+            "m_favoredDiscussions", "m_managedContracts", "m_boostManager", "m_congressPseudoYieldPreferences",
+            "m_pseudoYieldPreferences", "m_bestSlotPolicyValues", "m_nationalParkSpots", "m_numNaturalists",
+            "m_mustChangePolicies", "m_greatWorkManager", "m_civicAnalyzers", "m_policyAnalyzers",
+            "m_resolutionAnalyzers", "m_rockbandAnalyzers", "m_govtValues"
+        };
+        struct Observer final : Simulation::ArchiveSync {
+            std::array<std::string_view, std::size(names)> released{};
+            unsigned count = 0;
+            bool detached = false;
+            void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+                if (count < released.size()) released[count++] = field.name;
+            }
+            void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+        } observer;
+        {
+            CultureAi fresh;
+            auto& archive = fresh.m_syncArchive;
+            const auto& fields = archive.variables;
+            Check(archive.owner == &fresh && archive.header.m_typeName == "AI::CultureAi" &&
+                  fields.size() == std::size(names), "culture archive owner and field count");
+            for (unsigned i = 0; i < fields.size(); ++i)
+                Check(fields[i].name == names[i] && fields[i].value && !fields[i].dirty, "ordered clean fields");
+            Check(*static_cast<const Control::ControlPriority*>(fields[1].value) == Control::ControlPriority{2} &&
+                  fields[14].value == &fresh.greatWorkManager() && fields[18].value == &fresh.GetRockBandDestinations(),
+                  "archive borrows live job and results");
+            archive.sync = &observer;
+            player.id = 3;
+            player.ever_alive = true;
+            fresh.m_player = &player;
+            fresh.InitArchive();
+            Check(archive.GetID() == Player::ComponentID{PlayerTypes{3}, 0, Player::ComponentID::AI_CULTURE}.GetBits(),
+                  "participating culture component ID");
+            fresh.Uninitialize();
+            for (unsigned i = 0; i < fields.size(); ++i)
+                Check(fields[i].dirty == (i >= 6 && i != 12 && i != 13), "teardown edits only cleared fields");
+        }
+        Check(observer.detached && observer.count == std::size(names) &&
+              std::equal(std::begin(names), std::end(names), observer.released.rbegin()),
+              "reverse field release precedes culture archive detach");
         CultureAi ai;
         Check(ai.m_player.IsNULL() && !ai.m_changingGovernment, "unbound Culture AI");
         auto& manager = ai.greatWorkManager();
@@ -1276,6 +1317,29 @@ struct CultureLifetimeTest {
         check_job.operator()<PolicyAnalyzer>();
         check_job.operator()<ResolutionAnalyzer>();
         check_job.operator()<RockBandAnalyzer>();
+        auto& rock = ai.m_threadedRockbandAnalyzer;
+        auto& resolutions = ai.m_threadedResolutionAnalyzer;
+        rock.Execute(3);
+        resolutions.Execute(3);
+        Check(rock.m_isUpdated && resolutions.m_isUpdated, "unbound jobs finish without rows");
+        rock.ResetTurn();
+        resolutions.ResetTurn();
+        Check(!rock.m_isUpdated && !resolutions.m_isUpdated, "analysis reset clears both completion flags");
+        RockBandAnalysis::Rows rows;
+        ResolutionAnalysis::Rows votes;
+        auto& row = rows.emplace_back();
+        row.BestUnit() = 73;
+        row.Initialize(PlayerTypes{4}, PlotCoord{3, 6}, Q8::FromRaw(401), DistrictTypes{7}, ImprovementTypes{8}, true);
+        const auto& view = std::as_const(rows)[0];
+        Check(view.BaseValue().raw == 401 && view.Location() == PlotCoord{3, 6} && view.Opponent() == PlayerTypes{4} &&
+              view.IsNationalPark() && view.District() == DistrictTypes{7} && view.Improvement() == ImprovementTypes{8} &&
+              view.BestUnit() == UINT32_MAX && &view.BestUnit() == &row.BestUnit(), "venue initialization resets assignment");
+        rock.Initialize(rows, PlayerTypes{3});
+        resolutions.Initialize(votes);
+        rock.Execute(4);
+        resolutions.Execute(4);
+        Check(rock.m_isUpdated && resolutions.m_isUpdated && rows.empty(),
+              "bound jobs complete and clear stale venues in a detached world");
         std::unique_ptr<Platform::Job> job = std::make_unique<CultureAi_GreatWorks>();
     }
 };
@@ -1316,7 +1380,6 @@ int main() {
 // XP2 test 0x21cd4b0 ValueManager::Value
 // XP2 test 0x21cfab0 ValueManager::Value
 // XP2 test 0x21d0010 ValueManager::Value
-// XP2 test 0x21d0d00 ValueManager::Value
 
 // XP2 test 0x27f82e0 Instance::Update
 // XP2 test 0x27f8300 Instance::SetCachedProperties

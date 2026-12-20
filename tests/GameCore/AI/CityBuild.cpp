@@ -356,6 +356,8 @@ using BoostPredicate = std::function<bool(const Definition::Boost&, const Player
 void checkBoostSupport(Player::Instance&, BoostPredicate (*lookup)(BoostSupportFunctions&, const char*));
 
 struct ImprovementTimingTest {
+    static FAutoArchive& cultureArchive(CultureAi& ai) { return ai.m_syncArchive; }
+
     static void boostTurns(Player::Instance& player, BehaviorTree::Manager& trees, Random& gameplay,
                            unsigned syntheticLeader) {
         // Stock XP2 has only TRAIT_LEADER_MAJOR_CIV in the TechBoosts system.
@@ -2633,6 +2635,76 @@ void capturedCulture(const char* path) {
           "loaded culture listeners disconnect");
 }
 
+void rockBandDestinations() {
+    using namespace GameCore::AI;
+    Fixture f;
+    UnitDefinitions defs(f.game);
+    MinorCityCenter minor(f);
+    f.game.map_instance = &minor.map;
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.roster = &f.roster;
+    f.turns.players[0].valid = f.turns.players[1].valid = true;
+    f.config.slots[1].level = init::major;
+    f.game.players[1].game = &f.game;
+    f.game.players[1].id = 1;
+    f.grants.State(1).culture.staycationers = 1;
+    py::Player opponent{};
+    f.rules.players.slots[1] = {1, &opponent};
+    auto& other = f.cities.players[1].cities.try_emplace(first, WorkerCityID{1, first}, f.roster.grants.religion).first->second;
+    other.buildings.entries.resize(2);
+    f.defs.buildings = {{11}, {22}};
+    const auto a = f.local.center + 1;
+    const auto b = a + 1;
+    auto& visibility = minor.visibility.EditVisibility(0);
+    for (int index : {a, b, b + 1, b + 2}) {
+        auto& tile = f.rules.plots.at(index);
+        tile.owner = 1;
+        tile.city_id = index == b + 2 ? 77 : first;
+        tile.improvement = index;
+        if (index != b + 1) visibility.SetGroupRevealed(Visibility::combined, index, true);
+    }
+    other.buildings.SetBuildingLocation(0, a);
+    other.buildings.SetBuildingLocation(1, b);
+    GameCore::Game::NationalParks parks{minor.builder};
+    GameCore::Unit::Manager lifetime{f.cities};
+    Simulation::CultureOperations::Tourism tourism{parks, lifetime, {}};
+    Simulation::UnitOperations::Worlds worlds;
+    worlds.culture = &tourism;
+    f.game.operation_worlds = &worlds;
+    tourism.buildings = {{11, 10}, {22, 20}};
+    tourism.units[42] = {true, 100};
+    f.grants.types.resize(1);
+    f.grants.types[0].hash = 42;
+    f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{.terrain = 0}; };
+    auto& units = f.roster.grants;
+    auto& band = units.units.try_emplace(1, 0, 0, 1u).first->second;
+    band.operations.location = center;
+    band.citizen_name = 0;
+    units.movement.units[1].domain = 2;
+    RockBandAnalysis::Rows rows;
+    RockBandAnalyzer job;
+    job.Initialize(rows, GameCore::PlayerTypes{0});
+    job.Execute(2);
+    check(rows.size() == 2 && rows[0].BaseValue().raw == 10 * 256 && rows[1].BaseValue().raw == 20 * 256 &&
+          rows[0].BestUnit() == UINT32_MAX && rows[1].BestUnit() == band.GetID(),
+          "in plot order, skip hidden and cityless venues and release the first for a higher score");
+    band.EditRockBand().ChangeModifiedRockbandLevelImprovement(a, 8);
+    job.Execute(2);
+    check(rows[0].BestUnit() == band.GetID() && rows[1].BestUnit() == UINT32_MAX,
+          "distance and improvement level break the base value difference into a tie for the earlier venue");
+    band.EditRockBand().AddConcertPlot(a);
+    job.Execute(2);
+    check(rows[0].BestUnit() == UINT32_MAX && rows[1].BestUnit() == band.GetID(), "previous concert excludes the venue");
+    band.citizen_name = -1;
+    job.Execute(2);
+    check(rows[0].BestUnit() == UINT32_MAX && rows[1].BestUnit() == UINT32_MAX, "unnamed band cannot play");
+    f.config.slots[1].level = Religion::minor_level;
+    job.Execute(2);
+    check(rows.empty() && !f.gameplay.calls, "minor destination rejected without drawing gameplay RNG");
+    f.game.operation_worlds = nullptr;
+}
+
 void cultureTurns() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -2651,10 +2723,16 @@ void cultureTurns() {
     definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
     definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
     definitions.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
+    definitions.addWeight("PSEUDOYIELD_TOURISM", 1);
     auto& warrior = definitions.append(GetUnitDefinitions());
     warrior.SetUnitType("UNIT_WARRIOR");
     warrior.SetIsCanTrain(true);
     warrior.SetCombat(20);
+    definitions.append(GetResolutionDefinitions(), [](auto& row) {
+        row.SetResolutionType("RESOLUTION_WRITING");
+        row.SetAITargetChooser("GreatWorkObjects");
+    });
+    global.InitializeModifierAnalyzers();
     MinorCityCenter city(f);
     for (int cost : {4, 2}) {
         auto& row = definitions.append(GetTechnologyDefinitions());
@@ -2770,11 +2848,102 @@ void cultureTurns() {
     Simulation::Relics::Rules workRules;
     Simulation::Relics::Culture collection{f.gameplay, workRules};
     f.culture.works = &collection;
+    player.roster = &f.roster;
+    auto& preferenceField = ImprovementTimingTest::cultureArchive(culture).variables.at(9);
+    preferenceField.dirty = false;
+    auto& writing = definitions.append(GetGreatWorkObjectTypeDefinitions());
+    definitions.append(GetGreatWorkObjectTypeDefinitions());
+    writing.SetPseudoYieldReference(GetPseudoYieldDefinitions().At(2));
+    auto& work = definitions.append(GetGreatWorkDefinitions());
+    work.SetGreatWorkObjectReference(&writing);
+    auto& writer = definitions.append(GetGreatPersonIndividualDefinitions());
+    writer.m_GreatWorkCollection.push_back(&work);
+    writer.m_GreatWorkCollection.push_back(nullptr);
+    writer.m_GreatWorkCollection.push_back(&work);
+    auto& unit = units.units.try_emplace(1, 0, 0, 1u).first->second;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes{0}, GameCore::GreatPersonClassTypes{0}, 1);
+    definitions.append(GetBuildingDefinitions());
+    workRules.definitions.push_back({0, -1, {}, {}, 0});
+    workRules.buildings.resize(1);
+    collection.works.emplace_back(0, 0, "", 0);
+    collection.works.emplace_back(0, 0, "", 0);
+    Simulation::Relics::Buildings live{f.record.identity, f.record.buildings};
+    f.buildings.great_works = &live;
+    live.works = {{0, {{0, 0}, {0, -1}, {0, 1}}}};
+
+    CongressSupport selectors;
+    GameModifierAnalysis target;
+    const auto hash = GameCore::Utilities::MakeHash("GreatWorkObjects");
+    check(!selectors.FindTarget(hash, player, 1, target), "empty selector table");
+    selectors.Initialize();
+    check(selectors.FindTarget(hash, player, 1, target) && int(target.GreatWorkObject) == 0 &&
+          selectors.FindTarget(hash, player, 2, target) && int(target.GreatWorkObject) == 1 &&
+          !selectors.FindTarget(GameCore::Utilities::MakeHash("GreatPersonClass"), player, 1, target),
+          "most and least common object types include empty categories, no points means no class");
+    {
+        definitions.append(GetGreatPersonClassDefinitions());
+        definitions.append(GetGreatPersonClassDefinitions());
+        people.classes.resize(2);
+        GreatPeople::Player recipient{0, true, true};
+        GameCore::Player::GreatPeoplePoints points{people, &recipient};
+        upkeep.great_people.emplace(points, f.defs.types);
+        const auto classes = GameCore::Utilities::MakeHash("GreatPersonClass");
+        points.SetBonusPointsPerTurn(1, 512);
+        check(selectors.FindTarget(classes, player, 2, target) && int(target.GreatPersonClass) == 1,
+              "great person class uses positive cached rates");
+        points.SetBonusPointsPerTurn(0, 512);
+        check(selectors.FindTarget(classes, player, 1, target) && int(target.GreatPersonClass) == 0,
+              "first class wins a points tie");
+        upkeep.great_people.reset();
+    }
+    selectors.Uninitialize();
+    check(!selectors.FindTarget(hash, player, 1, target), "selector teardown");
+    culture.EditFavoredResolutions()[0] = -1;
+    f.game.map_instance = &city.map;
+    f.config.slots[1].level = init::major;
+    f.turns.players[1].valid = true;
+    py::Player opponent{};
+    f.rules.players.slots[1] = {1, &opponent};
+    const int venue = f.local.center + 1;
+    auto& tile = f.rules.plots.at(venue);
+    tile.owner = 1;
+    tile.city_id = first;
+    tile.improvement = 0;
+    definitions.append(GetImprovementDefinitions(), [](auto& row) { row.SetImprovementType("IMPROVEMENT_VENUE"); });
+    f.cities.players[1].cities.try_emplace(first, WorkerCityID{1, first}, f.roster.grants.religion);
+    city.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, venue, true);
     culture.greatWorkManager().workingGreatWorkValues().push_back(FixedPoint{9});
     upkeep.gold.beliefs_q8 = 9 * 256;
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
-    check(culture.greatWorkManager().workingGreatWorkValues().empty(), "city-state collection job clears stale values");
+    using Preferences = ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>;
+    const auto& preferences = *static_cast<const Preferences*>(preferenceField.value);
+    check(culture.greatWorkManager().workingGreatWorkValues().size() == 2 &&
+          culture.greatWorkManager().workingGreatWorkValues()[0] == FixedPoint{0} &&
+          preferenceField.dirty && preferences[0].raw == -128 && !preferences[1].raw && preferences[2].raw == 128,
+          "city-state collection rebuilds values and applies each object and pseudo yield preference once");
+    const auto& resolutions = *static_cast<const ResolutionAnalysis::Rows*>(
+        ImprovementTimingTest::cultureArchive(culture).variables.at(17).value);
+    check(resolutions.size() == 1 && resolutions[0].BestOption() == 2 && resolutions[0].Value() == FixedPoint{},
+          "synchronous resolution job runs on the off-turn even without a reachable target");
+    culture.EditFavoredResolutions()[0] = 0;
+    ResolutionAnalysis rescore;
+    rescore = resolutions[0];
+    rescore.Execute();
+    check(rescore.BestOption() == 1 && !rescore.Value().raw && resolutions[0].BestOption() == 2,
+          "tied values choose option one and rescoring a copy leaves the archived result unchanged");
+    culture.greatWorkManager().workingGreatWorkValues().clear();
+    const auto& venues = culture.GetRockBandDestinations();
+    check(venues.size() == 1 && venues[0].Location() == f.map.GetPlotXY(venue) &&
+          venues[0].Opponent() == GameCore::PlayerTypes{1} && venues[0].Improvement() == GameCore::ImprovementTypes{0} &&
+          venues[0].BestUnit() == UINT32_MAX && !f.gameplay.calls, "minor submits analysis for a revealed major venue");
+    f.buildings.great_works = nullptr;
+    units.units.erase(1);
+    f.game.map_instance = nullptr;
+    tile.owner = -1;
+    tile.city_id = UINT32_MAX;
+    tile.improvement = -1;
+    f.turns.players[1].valid = false;
     f.culture.works = nullptr;
     check(scheduler.HasOutOfTurnProcessing() && culture.HasAnalyzedCivicTree() &&
           budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree() &&
@@ -2897,12 +3066,24 @@ void cultureTurns() {
         return bytes.str();
     };
     const auto savedCulture = saveCulture();
+    // The resolution loader reads the scores, then Initialize clears them (0x20289e0).
+    const auto encoded = [&](const ResolutionAnalysis& row) {
+        std::ostringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}};
+        out << row;
+        return bytes.str();
+    };
+    auto expectedCulture = savedCulture;
+    const auto scored = encoded(resolutions[0]);
+    rescore.Initialize(GameCore::ResolutionTypes{0}, &player);
+    expectedCulture.replace(expectedCulture.find(scored), scored.size(), encoded(rescore));
     const int handles = request->m_numHandles;
     for (int pass = 0; pass < 2; ++pass) {
         std::istringstream bytes(savedCulture);
         Serialization::IStream in{bytes, f.defs, {}};
         in >> culture;
-        check(bytes.peek() == EOF && saveCulture() == savedCulture && request->m_numHandles == handles - 1 &&
+        check(bytes.peek() == EOF && saveCulture() == expectedCulture && resolutions[0].BestOption() == -1 &&
+              request->m_numHandles == handles - 1 &&
               !culture.HasAnalyzedCivicTree() && !culture.HasAnalyzedPolicyTree() &&
               culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{250} &&
               signals.off_turn_processing.GetSubscriptionCount() == 4 && !f.gameplay.calls,
@@ -3006,7 +3187,12 @@ void cultureTurns() {
           signals.off_turn_processing.GetSubscriptionCount() == 2, "barbarian culture acknowledges while Governors wait");
     scheduler.DoTurn(false, f.gameplay);
     check(!scheduler.HasOutOfTurnProcessing(), "barbarian second poll is idle");
+    warrior.SetParkCharges(1);
+    units.units.try_emplace(2, 0, 0, 2u);
     scheduler.DoTurnActivate(true, f.gameplay);
+    check(culture.HasNaturalist(), "barbarian activation counts park-capable definitions even without remaining charges");
+    units.units.erase(2);
+    warrior.SetParkCharges(0);
     civics.SetCivic(f.culture, 0, true);
     check(civics.queue.empty() && !f.gameplay.calls && !culture.HasAnalyzedPolicyTree() &&
           culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{-1},
@@ -3020,7 +3206,7 @@ void cultureTurns() {
     freeCityInput >> culture;
     scheduler.BeginTurn();
     scheduler.DoTurnActivate(true, f.gameplay);
-    check(civics.queue == std::vector<int>{1} && f.gameplay.calls == 1 && f.gameplay.seed == 12345,
+    check(!culture.HasNaturalist() && civics.queue == std::vector<int>{1} && f.gameplay.calls == 1 && f.gameplay.seed == 12345,
           "Free Cities draw even for one legal fallback");
     civics.queue.clear();
     civics.SetCivic(f.culture, 0, false);
@@ -9626,6 +9812,75 @@ struct YieldModifierRules {
             std::make_shared<Modifiers::DefinitionRef>(definition), analyzer);
     }
 };
+
+void resolutionScores() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.roster = &f.roster;
+    auto& policies = f.roster.grants.policies;
+    policies.current = 0;
+    policies.slots = {{0, -1}, {0, 0}, {0, 1}, {0, 2}};
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open resolution catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(raw, sqlite3_close);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE DistrictModifiers(DistrictType, ModifierId);
+        CREATE TABLE ResolutionEffects(ResolutionType, WhichEffect, ModifierId);
+        INSERT INTO ResolutionEffects VALUES ('RESOLUTION_POLICY','2','GRANT_FAVOR');
+    )", nullptr, nullptr, nullptr), "load resolution option links");
+    YieldModifierRules rules({{"COLLECTION_OWNER", "EFFECT_ADD_PLAYER_FAVOR", "TEST_FAVOR"}});
+    auto& defs = rules.defs;
+    defs.addWeight("PSEUDOYIELD_DIPLOMATIC_FAVOR", 1);
+    for (int cost : {3, 10, 10}) {
+        auto& civic = defs.append(GetCivicDefinitions());
+        civic.SetCost(cost);
+        defs.append(GetPolicyDefinitions()).SetPrereqCivicReference(&civic);
+    }
+    auto& resolution = defs.append(GetResolutionDefinitions(), [](auto& row) {
+        row.SetResolutionType("RESOLUTION_POLICY");
+        row.SetAITargetChooser("Policy");
+    });
+    auto& global = defs.catalog.global_ai;
+    global.Initialize();
+    auto effect = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    effect->id = "GRANT_FAVOR";
+    effect->type = MakeHash("TEST_FAVOR");
+    effect->arguments.emplace_back("Amount", "2");
+    rules.effects->GetModifierSystem().AddModifierDefinition(effect);
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    global.InitializeAnalyzers();
+    GameModifierAnalysis target;
+    check(global.GetCongressResolutionOptionOneModifierAnalyzers().at(0).empty() &&
+          global.GetCongressResolutionOptionTwoModifierAnalyzers().at(0).size() == 1 &&
+          global.GetCongressSupport().FindTarget(resolution.GetAITargetChooserHash(), owner, 2, target) &&
+          int(target.Policy) == 1, "second option uses the first active policy with highest prerequisite cost");
+    CultureAi culture;
+    owner.culture_ai = &culture;
+    culture.EditFavoredResolutions().assign(1, 0);
+    ResolutionAnalysis score;
+    constexpr GameCore::ResolutionTypes id{0};
+    score.Initialize(id, &owner);
+    score.Execute();
+    // DiscountTimedIncomeStream subtracts one installment for turn zero.
+    check(score.BestOption() == 2 && score.Value() == FixedPoint{58} &&
+          ValueManager::Value(id, 0, 0, 0, 30, owner).raw == invalid_value,
+          "two favor over thirty turns beats an empty option, invalid option rejected");
+    culture.EditFavoredResolutions()[0] = 1;
+    score.Execute();
+    check(score.BestOption() == 1 && !score.Value().raw, "explicit preference overrides the higher score");
+    policies.slots.clear();
+    check(!global.GetCongressSupport().FindTarget(resolution.GetAITargetChooserHash(), owner, 2, target) &&
+          int(target.Policy) == -1 && !ValueManager::Value(id, 2, 0, 0, 30, owner).raw &&
+          !f.gameplay.calls && !f.map_random.calls, "no target means no modifier and no random draw");
+    global.Uninitialize();
+    owner.culture_ai = nullptr;
+}
 
 void policyGrowthValues() {
     using namespace GameCore::AI;
@@ -16297,6 +16552,16 @@ void cityDefense() {
         f.game.components = &registry;
         check(culture.GetBestParkSpot() == f.map.GetPlotIndex(4, 2) && culture.GetBestParkTourism() == 8,
               "NPC defense reads the restored park plan and live tourism");
+        definitions.global_ai.m_valueHorizons = {5, 21, 50, 100};
+        GameCore::AI::GrandStrategic strategy;
+        player.grand_strategic_ai = &strategy;
+        f.rules.plots.at(f.map.GetPlotIndex(4, 2)).improvement = 0;
+        culture.DoTurnActivate(Priority{2}, false);
+        check(culture.GetBestParkSpot() == f.map.GetPlotIndex(4, 2), "reactivation retains the restored candidate");
+        culture.DoTurnActivate(Priority{2}, true);
+        check(culture.GetBestParkSpot() == f.map.GetPlotIndex(8, 2), "NPC park refresh follows the empty Congress loop");
+        f.rules.plots.at(f.map.GetPlotIndex(4, 2)).improvement = -1;
+        player.grand_strategic_ai = nullptr;
         f.game.components = nullptr;
     }
     tied.SetAiController(111);
@@ -17867,6 +18132,8 @@ int main(int argc, char** argv) {
     militaryPolicies();
     strategicUnitPolicies();
     cultureRecords();
+    rockBandDestinations();
+    resolutionScores();
     cultureTurns();
     greatWorkPlanning();
     culturePoliciesAndGreatWorks();

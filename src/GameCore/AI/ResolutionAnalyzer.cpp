@@ -10,37 +10,11 @@ void ResolutionAnalyzer::Initialize(ResolutionAnalysis::Rows & analyzers) {
     m_analyzers = &analyzers;
 }
 
-// XP2 pending 0x202b640
-void ResolutionAnalyzer::Execute(const uint32_t nThreadID) {
-    /* XP2 assembly
-    0x202b640: push   r15
-    0x202b642: push   r14
-    0x202b644: push   rbx
-    0x202b645: mov    r14,rdi
-    0x202b648: mov    r15,QWORD PTR [r14+0x28]
-    0x202b64c: test   r15,r15
-    0x202b64f: je     202b681
-    0x202b651: mov    rdi,r15
-    0x202b654: call   1e3d470 <Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x202b659: mov    rbx,rax
-    0x202b65c: mov    rdi,r15
-    0x202b65f: call   1f4fb30 <Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x202b664: mov    r15,rax
-    0x202b667: cmp    rbx,r15
-    0x202b66a: je     202b681
-    0x202b66c: nop    DWORD PTR [rax+0x0]
-    0x202b670: mov    rdi,rbx
-    0x202b673: call   1e2d9c0 <GameCore::AI::ResolutionAnalysis::Execute()@plt>
-    0x202b678: add    rbx,0x20
-    0x202b67c: cmp    r15,rbx
-    0x202b67f: jne    202b670
-    0x202b681: mov    BYTE PTR [r14+0x30],0x1
-    0x202b686: pop    rbx
-    0x202b687: pop    r14
-    0x202b689: pop    r15
-    0x202b68b: ret
-    */
-    xp2::unimplemented(0x202b640);
+// Linux XP2 RVA 0x202b640
+void ResolutionAnalyzer::Execute(const uint32_t) {
+    if (m_analyzers)
+        for (auto& row : *m_analyzers) row.Execute();
+    m_isUpdated = true;
 }
 
 // Linux XP2 RVA 0x2036290
