@@ -121,7 +121,7 @@ void Instance::SetupTargets(const Targets& targets) {
     m_availableTargets.clear();
     if (!targets.GetTargetList().size()) return;
     const auto inRange = [&](const AiTarget& target) {
-        return placement_->map.GetPlotDistance(origin, target.Location) <= limit;
+        return placement_->map().GetPlotDistance(origin, target.Location) <= limit;
     };
     const auto count = std::count_if(targets.begin(), targets.end(), inRange);
     if (!count) return;
@@ -212,7 +212,7 @@ void Instance::DoCombatSimulations() {
             results.SetUnit(Slot::defender, &combat.actor(moving));
             left = unit->health.max_damage - unit->health.damage;
         } else {
-            const auto& site = combat.placement(attacker).plot(district->GetLocation(placement_->map)).district;
+            const auto& site = combat.placement(attacker).plot(district->GetLocation(placement_->map())).district;
             if (!site) continue;
             auto& defender = combat.district(*site);
             results.SetDistrict(Slot::defender, &defender);
@@ -281,14 +281,14 @@ void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& 
     // The capacity check precedes even the duplicate lookup.
     if (!combatOnly && m_availablePlots.size() >= m_availablePlots.capacity()) return;
     const auto* group = formation();
-    if (!group || !group->IsValidLocation(placement_->units, location, 1, nullptr, INT32_MAX, {},
+    if (!group || !group->IsValidLocation(placement_->units(), location, 1, nullptr, INT32_MAX, {},
                                           placement_->Validator())) return;
     if (combatOnly) {
         const auto& plot = placement_->plot(location);
         for (auto& target : std::span(m_availableTargets.data(), m_availableTargets.size())) {
             auto position = location;
             const auto destination = target.TargetLocation;
-            int distance = placement_->map.GetPlotDistance(position, destination);
+            int distance = placement_->map().GetPlotDistance(position, destination);
             const auto type = target.TargetType;
             const bool unitTarget = type >= civilian_ && type <= highPriority_;
             if (!unitTarget && type != combatDistrict_) continue;
@@ -389,13 +389,13 @@ const Simulation::Movement::Unit* occupant(const Simulation::Initialization::Sta
 
 void Instance::bindPlacement(Unit::Instance& unit, Simulation::Initialization::StartingGrants& grants,
                              Rules::Players::Shared::Instance& rules, std::span<const Simulation::Movement::Plot> plots) {
-    if (plots.size() != rules.map.GetPlotCount() || rules.owner != unit.GetOwner() ||
-        &rules.units != &grants.players.at(unit.GetOwner()).movement.units)
+    if (plots.size() != rules.map().GetPlotCount() || rules.owner != unit.GetOwner() ||
+        &rules.units() != &grants.players.at(unit.GetOwner()).movement.units)
         throw std::invalid_argument("planner needs the unit owner's movement roster and one plot per map cell");
     m_unit = &unit;
     grants_ = &grants;
     placement_ = &rules;
-    rules.plot = [&map = rules.map, plots](PlotCoord p) -> const auto& {
+    rules.plot = [&map = rules.map(), plots](PlotCoord p) -> const auto& {
         const auto* tile = map.GetPlot(p);
         if (!tile) throw std::out_of_range("planner movement query outside map");
         return plots[tile->index];
@@ -422,19 +422,19 @@ void Instance::bindUnits(Simulation::Initialization::StartingGrants& grants, Rul
 const Simulation::Movement::Unit& Instance::movementUnit() const {
     if (!grants_ || m_unit->GetOwner() != placement_->owner)
         throw std::logic_error("planner requires the unit owner's placement binding");
-    return placement_->units.at(m_unit->GetID());
+    return placement_->units().at(m_unit->GetID());
 }
 
 const Formation::Instance* Instance::formation() const {
     const auto* result = grants_->players.at(m_unit->GetOwner()).movement.GetFormation(m_unit->GetID());
-    if (result && result != &placement_->formation)
+    if (result && result != &placement_->formation())
         throw std::logic_error("planner placement is bound to a different formation");
     return result;
 }
 
 void Instance::bindSearch(Formation::Movement& pool, const Map::Player::Visibility::Instance& visibility,
                           Simulation::Movement::Parameters parameters) {
-    if (!placement_ || pool.map != &placement_->map || visibility.GetPlayerID() != placement_->owner)
+    if (!placement_ || pool.map != &placement_->map() || visibility.GetPlayerID() != placement_->owner)
         throw std::invalid_argument("planner requires its map's finder pool and owner visibility");
     pool_ = &pool;
     visibility_ = &visibility;
@@ -460,13 +460,13 @@ void Instance::bindFinder(Formation::MovementPathFinder& finder) const {
     q.edge = [this, &rules, &finder](PlotCoord a, PlotCoord b) {
         const auto& from = rules.plot(a);
         const auto& to = rules.plot(b);
-        const auto& group = rules.formation;
+        const auto& group = rules.formation();
         const auto* routes = finder.path.queries.portals;
         const auto* portal = routes ? routes->GetPortalAtPlot(a) : nullptr;
         const Simulation::Terrain::Edges edges{.river_crossings = from.river_crossings};
         return Rules::Movement::Instance{parameters_, finder.path.grid, from, to,
-            group.GetIgnores(rules.units, to.terrain, to.feature), group.CanEmbark(),
-            edges.IsRiverCrossing(rules.map.GetDirectionToPlot(a, b)), portal && portal->HasExitAt(b), {}, &group};
+            group.GetIgnores(rules.units(), to.terrain, to.feature), group.CanEmbark(),
+            edges.IsRiverCrossing(rules.map().GetDirectionToPlot(a, b)), portal && portal->HasExitAt(b), {}, &group};
     };
     auto& reach = finder.reach;
     reach.plot = [&rules](PlotCoord p) { return &rules.plot(p); };
@@ -475,7 +475,7 @@ void Instance::bindFinder(Formation::MovementPathFinder& finder) const {
         return district ? district->GetHitPoints() : std::nullopt;
     };
     reach.is_unit = [this, &rules](PlotCoord p) {
-        return Simulation::Initialization::GetUnitCount(*grants_, *rules.map.GetPlot(p)) > 0;
+        return Simulation::Initialization::GetUnitCount(*grants_, *rules.map().GetPlot(p)) > 0;
     };
     reach.units = [this, entries = std::vector<Simulation::Movement::SearchOccupant>{}]
         (PlotCoord p, int layer) mutable -> std::span<const Simulation::Movement::SearchOccupant> {
@@ -485,7 +485,7 @@ void Instance::bindFinder(Formation::MovementPathFinder& finder) const {
         return entries;
     };
     reach.in_zoc = [&rules](PlotCoord p) {
-        return rules.IsSlowedByZOC(rules.formation.GetLocation(), p, std::nullopt);
+        return rules.IsSlowedByZOC(rules.formation().GetLocation(), p, std::nullopt);
     };
 }
 
@@ -496,7 +496,7 @@ bool Instance::CanReach(const PlotCoord& location, unsigned numTurns, bool moves
     for (unsigned i = 0; i < m_availablePlots.size(); ++i) {
         const auto& move = m_availablePlots.data()[i];
         const auto& plot = move.ReachablePosition;
-        if (distance ? unsigned(placement_->map.GetPlotDistance(plot, location)) != distance
+        if (distance ? unsigned(placement_->map().GetPlotDistance(plot, location)) != distance
                      : plot != location) continue;
         if (move.NumTurns > numTurns || (movesRemain && move.MovesRemaining.raw <= 0)) continue;
         if (distance) {

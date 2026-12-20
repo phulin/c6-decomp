@@ -41,7 +41,7 @@ const GameCore::City::Instance* owning_city(const GameCore::City::Placement& wor
 Id religious_neighbors(const GameCore::Rules::Players::Shared::Instance& rules, const Unit& unit, PlotCoord target, Id percent) {
     Hash count = 0;
     for (Id direction = 0; direction < 6; ++direction) {
-        const auto* adjacent = rules.map.GetAdjacentPlot(target, direction);
+        const auto* adjacent = rules.map().GetAdjacentPlot(target, direction);
         if (!adjacent) continue;
         for (auto* other : rules.occupants(adjacent->location, 3))
             if (other && other != &unit && other->religion == unit.religion) ++count;
@@ -98,7 +98,7 @@ Id ReligiousCombat::GetReligiousTerrainBonus(const GameCore::Rules::Players::Sha
     };
     auto best = faith(plot).value_or(0);
     for (Id direction = 0; direction < 6; ++direction) {
-        if (const auto value = faith(rules.map.GetAdjacentPlot(plot->location, direction)))
+        if (const auto value = faith(rules.map().GetAdjacentPlot(plot->location, direction)))
             best = std::max(best, *value);
     }
     return Id(Hash(bonus) + Hash(best));
@@ -524,8 +524,8 @@ bool Manager::GenerateReligiousUnitVsUnitCombatResults(Results& r, GameCore::Ran
     const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
     const auto& attacker = r.attacker->orders.unit;
     const auto& defender = r.defender->orders.unit;
-    const auto* target = rules.map.GetPlot(r.location);
-    const auto* occupied = rules.map.GetPlot(r.defender->orders.operations.location);
+    const auto* target = rules.map().GetPlot(r.location);
+    const auto* occupied = rules.map().GetPlot(r.defender->orders.operations.location);
     Simulation::Combat::MemberDamage a{{Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(attacker.religious_strength) << 8)}};
     Simulation::Combat::MemberDamage d{{Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(defender.religious_strength) << 8)}};
     r.type = Simulation::RangedOperations::Type::religious;
@@ -670,15 +670,15 @@ void Manager::GenerateMeleeUnitVsUnitCombatResults(Results& r, GameCore::Random*
     const bool civilian = d.formation_class == Simulation::Combat::FormationClass::civilian;
     const auto& rules = placement(*r.attacker);
     auto& units = sight.units;
-    Simulation::Combat::CombatMap live{rules.map, units.occupants, units,
+    Simulation::Combat::CombatMap live{rules.map(), units.occupants, units,
         r.attacker->orders.operations.location, r.defender->orders.operations.location, r.location};
-    const auto* target = rules.map.GetPlot(r.location);
+    const auto* target = rules.map().GetPlot(r.location);
     if (!civilian) emit(Simulation::RangedOperations::Step::propose, r);
     auto context = !civilian && modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{};
     context.pass_results_to_modifiers = !r.execution;
     context.has_target_plot = target != nullptr;
-    context.has_attacker_plot = rules.map.IsPlot(live.attacker);
-    context.has_defender_plot = rules.map.IsPlot(live.defender);
+    context.has_attacker_plot = rules.map().IsPlot(live.attacker);
+    context.has_defender_plot = rules.map().IsPlot(live.defender);
     if (!context.world && context.adjacent_to_attacker.empty() && context.adjacent_to_defender.empty())
         context.world = &live;
     if (auto* service = Simulation::RangedOperations::CombatProposalsFor(*this)) context.proposals = service;
@@ -690,7 +690,7 @@ void Manager::GenerateMeleeUnitVsUnitCombatResults(Results& r, GameCore::Random*
         if (plot_defense) context.plot_defense = plot_defense->GetDefenseModifier(sight.tiles.plots.at(target->index));
         if (context.has_attacker_plot && !context.river_crossing) {
             const Simulation::Terrain::Edges edges{.river_crossings = rules.plot(r.location).river_crossings};
-            context.river_crossing = edges.IsRiverCrossing(rules.map.GetDirectionToPlot(r.location, live.attacker));
+            context.river_crossing = edges.IsRiverCrossing(rules.map().GetDirectionToPlot(r.location, live.attacker));
         }
     }
 

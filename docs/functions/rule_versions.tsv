@@ -1,0 +1,34 @@
+rva	implementation	test	status	limits
+0x26ae230	GameCore::Rules::Espionage::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. Default simulator state has no bound gameplay inputs. Query constructors borrow live references.
+0x26ae6b0	GameCore::Rules::Players::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. Default simulator state has no bound gameplay inputs. Query constructors borrow live references.
+0x2bd3550	GameCore::Rules::Appeal::Instance::Read	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bd3560	GameCore::Rules::Appeal::Instance::Write	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Return only. No version word or payload emitted.
+0x2bd8910	GameCore::Rules::Combat::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bd8920	GameCore::Rules::Combat::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2be26e0	GameCore::Rules::Diplomacy::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2be26f0	GameCore::Rules::Diplomacy::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2be2c80	GameCore::Rules::Districts::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2be2c90	GameCore::Rules::Districts::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2be2e30	GameCore::Rules::Economic::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2be2e40	GameCore::Rules::Economic::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2be6280	GameCore::Rules::Espionage::Instance::IsKindOf	tests/GameCore/Rules/Services.cpp registered_version	implemented	Zero or concrete rule ID.
+0x2be62a0	GameCore::Rules::Espionage::Instance::IsFinalKindOf	tests/GameCore/Rules/Services.cpp registered_version	implemented	Concrete rule ID only.
+0x2be62b0	GameCore::Rules::Espionage::Instance::Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Construct shared base and IInstance, then clear the version. Gameplay inputs remain simulator-bound.
+0x2be62e0	GameCore::Rules::Espionage::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2be62f0	GameCore::Rules::Espionage::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2bea4f0	GameCore::Rules::Espionage::Instance::~Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Deleting destructor. C++ virtual destruction through the owning slot releases ICore and storage.
+0x2bea920	GameCore::Rules::Improvements::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bea930	GameCore::Rules::Improvements::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2bece70	GameCore::Rules::Movement::Instance::IsKindOf	tests/GameCore/Rules/Services.cpp registered_version	implemented	Zero or concrete rule ID.
+0x2bece90	GameCore::Rules::Movement::Instance::IsFinalKindOf	tests/GameCore/Rules/Services.cpp registered_version	implemented	Concrete rule ID only.
+0x2becea0	GameCore::Rules::Movement::Instance::Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Construct shared base and IInstance, then clear the version. Gameplay inputs remain simulator-bound.
+0x2beced0	GameCore::Rules::Movement::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2becee0	GameCore::Rules::Movement::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2beefe0	GameCore::Rules::Movement::Instance::~Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Deleting destructor. C++ virtual destruction through the owning slot releases ICore and storage.
+0x2bf13b0	GameCore::Rules::Players::Instance::Instance	tests/GameCore/Rules/Services.cpp registered_version	implemented	Construct shared base and IInstance, then clear the version. Gameplay inputs remain simulator-bound.
+0x2bf13e0	GameCore::Rules::Players::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bf13f0	GameCore::Rules::Players::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2bf4010	GameCore::Rules::Units::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bf4020	GameCore::Rules::Units::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.
+0x2bf5a60	GameCore::Rules::Yields::Instance::Read	tests/GameCore/Rules/Services.cpp registered_version	implemented	Tail call to unsigned extraction at +8. Reads one version word from the supplied Serialization::IStream.
+0x2bf5a70	GameCore::Rules::Yields::Instance::Write	tests/GameCore/Rules/Services.cpp registered_version	implemented	Return only. No version word or payload emitted.

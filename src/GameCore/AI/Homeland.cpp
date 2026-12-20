@@ -3602,7 +3602,7 @@ bool Homeland::IsValidExplorerEndTurnPlot(const GameCore::Unit::Instance * unit,
     const auto& grants = map.build.game.grants;
     const auto& moving = player.GetUnits()->movement.units.at(unit->GetID());
     const auto* planner = unit->GetAiPlanner();
-    if (!planner || planner->GetUnit() != unit || !planner->placement_ || &planner->placement_->map != &map.grid)
+    if (!planner || planner->GetUnit() != unit || !planner->placement_ || &planner->placement_->map() != &map.grid)
         throw std::logic_error("explorer needs its own placement rules");
     const auto& rules = *planner->placement_;
     const int other = plot->tile().GetOwner();

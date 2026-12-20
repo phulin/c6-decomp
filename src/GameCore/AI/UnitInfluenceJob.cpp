@@ -91,8 +91,13 @@ void UnitInfluenceJob::ExecuteIndex(unsigned int uiIndex) {
         // The occupancy query owns mutable scratch storage. Bind it separately per search.
         const auto& shared = search_->placement;
         Rules::Players::Shared::Instance placement{map, *group, roster.units, unit.GetOwner(),
-            unit.GetLocationLayer(grants.occupants), shared.definitions, shared.players, shared.relations,
-            shared.unlock_embarkation, shared.technologies, shared.civics};
+            unit.GetLocationLayer(grants.occupants)};
+        placement.definitions = shared.definitions;
+        placement.players = shared.players;
+        placement.relations = shared.relations;
+        placement.unlock_embarkation = shared.unlock_embarkation;
+        placement.technologies = shared.technologies;
+        placement.civics = shared.civics;
         placement.clans_active = shared.clans_active;
         placement.bribe_turns = shared.bribe_turns;
         placement.clan_excludes = shared.clan_excludes;

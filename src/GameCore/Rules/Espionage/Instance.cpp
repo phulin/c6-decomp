@@ -1,68 +1,47 @@
 #include "GameCore/Rules/Espionage/Instance.hpp"
+#include "Serialization/Stream.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Rules::Espionage {
 
-// XP2 pending 0x2be6280
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be6280: mov    al,0x1
-    0x2be6282: test   esi,esi
-    0x2be6284: je     2be628e
-    0x2be6286: cmp    esi,0x34668093
-    0x2be628c: jne    2be628f
-    0x2be628e: ret
-    0x2be628f: xor    eax,eax
-    0x2be6291: ret
-    */
-    xp2::unimplemented(0x2be6280);
+// Linux XP2 RVA 0x2be6270
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("ESPIONAGE")));
 }
 
-// XP2 pending 0x2be62a0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be62a0: cmp    esi,0x34668093
-    0x2be62a6: sete   al
-    0x2be62a9: ret
-    */
-    xp2::unimplemented(0x2be62a0);
+// Linux XP2 RVA 0x2be6300
+void Instance::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2be6310
+void Instance::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2be6320
+void Instance::Uninitialize() { ReleaseInstance(); }
+
+// Linux XP2 RVA 0x2bea510
+unsigned int Instance::GetID() const { return 0x34668093; }
+
+// Linux XP2 RVA 0x2be6280
+bool Instance::IsKindOf(unsigned int type) const {
+    return type == 0 || type == 0x34668093;
 }
 
-// XP2 pending 0x2be62b0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2be62b0: push   rbx
-    0x2be62b1: mov    rbx,rdi
-    0x2be62b4: call   1f16b10 <GameCore::Rules::Espionage::Shared::Instance::Instance()@plt>
-    0x2be62b9: mov    rdi,rbx
-    0x2be62bc: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2be62c1: mov    rax,QWORD PTR [rip+0xf228f8]        # 3b08bc0 <vtable for GameCore::Rules::Espionage::Instance+0x25640>
-    0x2be62c8: add    rax,0x10
-    0x2be62cc: mov    QWORD PTR [rbx],rax
-    0x2be62cf: mov    DWORD PTR [rbx+0x8],0x0
-    0x2be62d6: pop    rbx
-    0x2be62d7: ret
-    */
-    xp2::unimplemented(0x2be62b0);
+// Linux XP2 RVA 0x2be62a0
+bool Instance::IsFinalKindOf(unsigned int type) const {
+    return type == 0x34668093;
 }
 
-// XP2 pending 0x2be62e0
-void Instance::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2be62e0: lea    rax,[rdi+0x8]
-    0x2be62e4: mov    rdi,rsi
-    0x2be62e7: mov    rsi,rax
-    0x2be62ea: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    */
-    xp2::unimplemented(0x2be62e0);
+// Linux XP2 RVA 0x2be62b0
+Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2be62e0
+void Instance::Read(Serialization::IStream& stream) {
+    stream >> last_read_version;
 }
 
-// XP2 pending 0x2be62f0
-void Instance::Write(Serialization::OStream & stream) {
-    /* XP2 assembly
-    0x2be62f0: ret
-    */
-    xp2::unimplemented(0x2be62f0);
-}
+// Linux XP2 RVA 0x2be62f0
+void Instance::Write(Serialization::OStream&) {}
 
 // XP2 pending 0x2be6a80
 Localization::String Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText) {
@@ -537,17 +516,7 @@ Localization::String Instance::BuildOperationConfirmationText(GameCore::UnitOper
     xp2::unimplemented(0x2be6a80);
 }
 
-// XP2 pending 0x2bea4f0
-Instance::~Instance() {
-    /* XP2 assembly
-    0x2bea4f0: push   rbx
-    0x2bea4f1: mov    rbx,rdi
-    0x2bea4f4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bea4f9: mov    rdi,rbx
-    0x2bea4fc: pop    rbx
-    0x2bea4fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2bea4f0);
-}
+// Linux XP2 RVA 0x2bea4f0
+Instance::~Instance() = default;
 
 } // namespace GameCore::Rules::Espionage

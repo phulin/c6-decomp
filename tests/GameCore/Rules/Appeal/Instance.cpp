@@ -1,3 +1,4 @@
+#include "GameCore/Rules/Version.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -187,6 +188,7 @@ void lifecycle() {
           live->IsKindOf(0) && !live->IsFinalKindOf(0) && live->IsKindOf(0x997e7b28) &&
           live->IsFinalKindOf(0x997e7b28) && !live->IsKindOf(1) && !live->IsFinalKindOf(1),
           "game-local appeal factory and type");
+    Simulation::Test::CheckRuleVersion(*live, live->last_read_version);
     live->last_read_version = 9;
     registry.CreateRules();
     registry.InitializePostLoad();
@@ -735,6 +737,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2bd3550 Instance::Read
-// XP2 test 0x2bd3560 Instance::Write

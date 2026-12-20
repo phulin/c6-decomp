@@ -483,7 +483,7 @@ MoveServices& require_services(const GameCore::Unit::Operations::Manager& actor)
 }  // namespace
 
 void MoveServices::BindPlacement(const GameCore::Rules::Players::Shared::Instance& rules) {
-    if (!finder || &rules.units != &player.units) {
+    if (!finder || &rules.units() != &player.units) {
         throw std::invalid_argument("placement needs a finder and the same live unit map");
     }
     rules.BindPath(finder->path);

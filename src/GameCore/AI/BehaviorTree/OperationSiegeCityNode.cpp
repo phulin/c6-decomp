@@ -34,7 +34,7 @@ void positionSiegeUnits(Player::Instance& player, const PlotCoord& center, const
                         const Rules::Players::Shared::Instance& rules) {
     using GENERALIZEDASSIGNMENT_ALGORITHM::IntVector;
     std::array<CoverageRecord, 6> ring{};
-    const auto& map = rules.map;
+    const auto& map = rules.map();
     // CoverageRecord::Initialize at 0x26f8260 tests the edges between ring plots.
     for (int j = 0; j < 6; ++j) {
         auto& record = ring[j];
@@ -65,12 +65,12 @@ void positionSiegeUnits(Player::Instance& player, const PlotCoord& center, const
 
     const auto visit = [&](const Unit::Instance& unit, int j, auto apply) {
         apply(ring[j].count);
-        if (!rules.ExertsZOC(rules.units.at(unit.GetID()))) return;
+        if (!rules.ExertsZOC(rules.units().at(unit.GetID()))) return;
         if (ring[j].next) apply(ring[(j + 1) % 6].count);
         if (ring[j].previous) apply(ring[(j + 5) % 6].count);
     };
     const auto reach = [&](const Unit::Instance& unit, int j, unsigned& turns, FixedPointT<8>& left) {
-        return rules.units.at(unit.GetID()).GetDomain() == int(ring[j].domain) &&
+        return rules.units().at(unit.GetID()).GetDomain() == int(ring[j].domain) &&
                unit.GetAiPlanner()->TurnsTo(ring[j].location, turns, left);
     };
     // 0x26f8640 adjusts counts only for same-turn arrivals. A displaced
@@ -209,7 +209,7 @@ void OperationSiegeCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data
     auto& lifetime = formations.lifetime;
     const auto& combat = attack->world;
     const auto& rules = combat.placement(combat.actor(roster.movement.units.at(find(*first)->GetID())));
-    const auto* plot = rules.map.GetPlot(target);
+    const auto* plot = rules.map().GetPlot(target);
     if (!plot) return;
     bool prevented = false;
     if (enemy != -1) {

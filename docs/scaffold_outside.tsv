@@ -284,7 +284,7 @@ rva	disposition	owner	home	evidence
 0x2be5d30	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2be58d0	catalog-lookup closure in enclosing symbol
 0x2be5de0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2be58d0	catalog-lookup closure in enclosing symbol
 0x2be60e0	scaffold	GameCore::Rules::Era::Get()	src/GameCore/Rules/Era/Instance.cpp	Rules_Era.cpp:30 returns class GameCore::Rules::Era::Instance &
-0x2be6270	scaffold	GameCore::Rules::Espionage::Get()	src/GameCore/Unit/Espionage.cpp	Rules_Espionage.cpp:56 returns class GameCore::Rules::Espionage::Instance &
+0x2be6270	scaffold	GameCore::Rules::Espionage::Get()	src/GameCore/Rules/Espionage/Instance.cpp	Rules_Espionage.cpp:56 returns class GameCore::Rules::Espionage::Instance &
 0x2bea8b0	scaffold	GameCore::Rules::Improvements::Get()	src/GameCore/Game/Components.cpp	Rules_Improvement.cpp:60 returns class GameCore::Rules::Improvements::Instance &
 0x2bece60	scaffold	GameCore::Rules::Movement::Get()	src/GameCore/Rules/Placement/Instance.cpp	Rules_Movement.cpp:53 returns class GameCore::Rules::Movement::Instance &
 0x2bef0e0	scaffold	GameCore::Rules::Placement::Get()	src/GameCore/Rules/Placement/Instance.cpp	Rules_Placement.cpp:60 returns class GameCore::Rules::Placement::Instance &

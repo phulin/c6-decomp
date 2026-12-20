@@ -266,7 +266,7 @@ const Patrol::Unit* Patrol::GetBestInterceptor(PlotCoord dest, const Unit* exclu
     scan(center);
     if (best) return best;
     for (Id direction = 0; direction < 6; ++direction) {
-        scan(placement.occupants(placement.map.GetAdjacentPlotLocation(dest, direction), layer));
+        scan(placement.occupants(placement.map().GetAdjacentPlotLocation(dest, direction), layer));
     }
     return best;
 }

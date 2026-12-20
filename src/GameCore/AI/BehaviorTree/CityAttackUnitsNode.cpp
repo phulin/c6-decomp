@@ -137,7 +137,7 @@ void CityAttackUnitsNode::Execute(NodeData& data, BehaviorTree& tree, Manager& m
         auto* source = attackSource(context, *city, *work);
         if (!source) continue;
         const auto& attacks = *context->range_attack;
-        const auto& map = attacks.placement.map;
+        const auto& map = attacks.placement.map();
         const int range = source->GetAttackRange();
         const auto origin = source->location;
         const auto low = targets.resolve("TARGET_LOW_PRIORITY_UNIT");

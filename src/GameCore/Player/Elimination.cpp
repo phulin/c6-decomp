@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -416,42 +417,16 @@ bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID
 // Linux XP2 RVA 0x2bf13a0
 bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bf13b0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bf13b0: push   rbx
-    0x2bf13b1: mov    rbx,rdi
-    0x2bf13b4: call   1eb0dc0 <GameCore::Rules::Players::Shared::Instance::Instance()@plt>
-    0x2bf13b9: mov    rdi,rbx
-    0x2bf13bc: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bf13c1: mov    rax,QWORD PTR [rip+0xf21868]        # 3b12c30 <vtable for GameCore::Rules::Players::Instance+0x2eea0>
-    0x2bf13c8: add    rax,0x10
-    0x2bf13cc: mov    QWORD PTR [rbx],rax
-    0x2bf13cf: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bf13d6: pop    rbx
-    0x2bf13d7: ret
-    */
-    ::xp2::unimplemented(0x2bf13b0);
+// Linux XP2 RVA 0x2bf13b0
+Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2bf13e0
+void Instance::Read(Serialization::IStream& stream) {
+    stream >> last_read_version;
 }
 
-// XP2 pending 0x2bf13e0
-void Instance::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2bf13e0: lea    rax,[rdi+0x8]
-    0x2bf13e4: mov    rdi,rsi
-    0x2bf13e7: mov    rsi,rax
-    0x2bf13ea: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    */
-    ::xp2::unimplemented(0x2bf13e0);
-}
-
-// XP2 pending 0x2bf13f0
-void Instance::Write(Serialization::OStream & stream) {
-    /* XP2 assembly
-    0x2bf13f0: ret
-    */
-    ::xp2::unimplemented(0x2bf13f0);
-}
+// Linux XP2 RVA 0x2bf13f0
+void Instance::Write(Serialization::OStream&) {}
 
 // Linux XP2 RVA 0x2bf1420
 void Instance::Uninitialize() { ReleaseInstance(); }

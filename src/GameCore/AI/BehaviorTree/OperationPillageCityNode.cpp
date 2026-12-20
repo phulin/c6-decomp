@@ -136,7 +136,7 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
                     if (!orders.moves || !orders.moves->placement_rules)
                         throw std::logic_error("operation pillage requires formation placement");
                     const auto& rules = *orders.moves->placement_rules;
-                    reachable = group->IsValidLocation(rules.units, candidate, 0, nullptr,
+                    reachable = group->IsValidLocation(rules.units(), candidate, 0, nullptr,
                                                        INT32_MAX, {}, rules.Validator()) != 0;
                 }
                 if (!reachable) {

@@ -100,23 +100,6 @@ std::int32_t Espionage::GetExtraStealTechBoosts() const { return extra_boosts; }
 
 namespace Simulation::SpyOperations {
 
-// Linux XP2 RVA 0x2be6270
-EspionageRules* EspionageRules::Get(const GameCore::Rules::Manager& rules) {
-    return dynamic_cast<EspionageRules*>(rules.GetRules(GameCore::Utilities::MakeHash("ESPIONAGE")));
-}
-
-// Linux XP2 RVA 0x2be6300
-void EspionageRules::Initialize() { last_read_version = 0; }
-
-// Linux XP2 RVA 0x2be6310
-void EspionageRules::InitializePostLoad() {}
-
-// Linux XP2 RVA 0x2be6320
-void EspionageRules::Uninitialize() { ReleaseInstance(); }
-
-// Linux XP2 RVA 0x2bea510
-Hash EspionageRules::GetID() const { return 0x34668093; }
-
 // Linux XP2 RVA 0x29588b0
 Id Types::GetTypeIndex(Hash value) const {
     if (value < definitions.size()) return Id(value);
@@ -308,8 +291,8 @@ namespace {
 using TeleportOperations::GetOperation;
 using TeleportOperations::IsSpy;
 
-auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement.terrain.builder.game.grants; }
-const auto& plots(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement.terrain.builder.yields; }
+auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement().terrain.builder.game.grants; }
+const auto& plots(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement().terrain.builder.yields; }
 
 const PlotYield::Plot* tile(const GameCore::Rules::Espionage::Shared::Instance& world, PlotCoord p) {
     const auto& rules = plots(world);
@@ -326,7 +309,7 @@ Id plot_owner(const GameCore::Rules::Espionage::Shared::Instance& world, const G
 const GameCore::City::Instance* owning_city(const GameCore::Rules::Espionage::Shared::Instance& world, const PlotYield::Plot* plot) {
     if (!plot) return nullptr;
     const auto id = TeleportOperations::GetOwningCity(*plot);
-    return world.placement.GetCity(int(id.GetOwner()), id.GetID());
+    return world.placement().GetCity(int(id.GetOwner()), id.GetID());
 }
 
 const GameCore::Unit::Instance* listening(const GameCore::Rules::Espionage::Shared::Instance& world, Id player, Id other, bool level) {
@@ -337,14 +320,14 @@ const GameCore::Unit::Instance* listening(const GameCore::Rules::Espionage::Shar
             !IsSpy(state.types.at(unit.type)) || (level && !queue.location.IsValid())) continue;
         const auto* plot = tile(world, queue.location);
         if (!plot || plot->owner != other || !queue.HasPendingOperations()) continue;
-        if (queue.queue.front().runtime_id == GameCore::Unit::Operations::SpyListeningPost::GetOperationType(world.registry))
+        if (queue.queue.front().runtime_id == GameCore::Unit::Operations::SpyListeningPost::GetOperationType(world.registry()))
             return &unit;
     }
     return nullptr;
 }
 
 void visibility(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, Id target) {
-    world.contacts.relations.player(actor.context.owner).RecheckVisibilityOn(target, world.contacts);
+    world.contacts().relations.player(actor.context.owner).RecheckVisibilityOn(target, world.contacts());
 }
 
 void notify(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, Hash type, bool by_location) {
@@ -363,7 +346,7 @@ void notify(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore:
 namespace GameCore::Rules::Espionage::Shared {
 
 void Instance::BindVisibility() const {
-    contacts.spying_level = [this](Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) { return GetSpyingOnLevel(owner, target); };
+    contacts().spying_level = [this](Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) { return GetSpyingOnLevel(owner, target); };
 }
 
 GameCore::Unit::Espionage& Instance::unit(const GameCore::Unit::Operations::Manager& actor) {
@@ -429,9 +412,9 @@ bool Instance::IsCityCenterContaminated(const GameCore::City::Instance* city) co
 
 // Linux XP2 RVA 0x2be6760
 Simulation::SpyOperations::Id Instance::GetTimeToComplete(Simulation::SpyOperations::Hash value, const GameCore::Unit::Operations::Manager& actor) const {
-    const auto* def = types.definitions.Find(value);
+    const auto* def = types().definitions.Find(value);
     if (!def) return 0;
-    auto turns = types.GetTurns(def->GetCollectionIndex());
+    auto turns = types().GetTurns(def->GetCollectionIndex());
     const auto owner = actor.context.owner;
     auto reduction = units.at(owner).at(actor.context.unit_id).GetEspionageTimeReduction(value);
     const auto& state = Simulation::SpyOperations::grants(*this);
@@ -447,7 +430,7 @@ void Instance::JumpToCityCenter(GameCore::Unit::Operations::Manager& actor, Simu
     const auto* plot = Simulation::SpyOperations::tile(*this, actor.operations.location);
     if (!plot) return;
     if (const auto* city = Simulation::SpyOperations::owning_city(*this, plot))
-        placement.SetUnit(actor, city->identity.location, 0, 0);
+        placement().SetUnit(actor, city->identity.location, 0, 0);
     else if (kill) kill(operation, actor);
     else KillSpy(operation, actor, nullptr);
 }
@@ -466,8 +449,8 @@ void Instance::ResetSpyData(GameCore::Unit::Operations::Manager& actor) {
 }
 
 void Instance::BindAllianceDisplacement() {
-    contacts.relations.effects.displace_spies = [this](Simulation::WorkerCityID city, Simulation::SpyOperations::Id visitor) {
-        const auto& source = contacts.relations.sources.at(city.owner);
+    contacts().relations.effects.displace_spies = [this](Simulation::WorkerCityID city, Simulation::SpyOperations::Id visitor) {
+        const auto& source = contacts().relations.sources.at(city.owner);
         DisplaceSpiesOnAlliance(&source.cities->cities.at(city.id), visitor);
     };
 }
@@ -495,7 +478,7 @@ void Instance::DisplacePlayerSpiesFromCity(const GameCore::City::Instance* city,
         ResetSpyData(actor);
         auto& owner = players.at(player);
         if (const auto home = owner.capital()) {
-            placement.SetUnit(actor, *home, 0, 0);
+            placement().SetUnit(actor, *home, 0, 0);
             Simulation::SpyOperations::notify(*this, actor, 0xb89fc9cc, true);
         } else {
             owner.destroy(*unit(actor).spy, true, -1);
@@ -563,7 +546,7 @@ const PlotYield::Plot* eligible_plot(const GameCore::Rules::Espionage::Shared::I
 }
 
 bool allied(const GameCore::Rules::Espionage::Shared::Instance& world, Id player, Id other) {
-    const auto& relations = world.contacts.relations;
+    const auto& relations = world.contacts().relations;
     return relations.player(player).HasAllied(other, relations);
 }
 
@@ -710,10 +693,10 @@ bool SpyGainSources::CanStart(const GameCore::Unit::Operations::Manager& actor, 
     const auto owner = actor.context.owner;
     if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == owner ||
         Simulation::SpyOperations::allied(world, plot->owner, owner) ||
-        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
+        world.contacts().game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
     const auto* city = Simulation::SpyOperations::owning_city(world, plot);
     if (!city || Simulation::SpyOperations::has_sources(world, actor, city) || world.IsCityCenterContaminated(city)) return false;
-    return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry),
+    return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry()),
                                                    city->identity.location);
 }
 
@@ -761,11 +744,11 @@ Simulation::SpyOperations::Id SpyGainSources::GetTimeToComplete(const Manager& a
 // Linux XP2 RVA 0x2dafd50
 void SpyGainSources::ResolveOperation(Manager& actor) const {
     const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::tile(world, actor.operations.location));
-    const auto* def = world.types.definitions.Find(GetHash());
+    const auto* def = world.types().definitions.Find(GetHash());
     actor.SetActivityType(Simulation::SkipTurn::awake);
     if (city && def) {
         auto& player = world.players.at(actor.context.owner);
-        player.AddCityWithSources(city->key, actor.context.turn, world.types.GetTurns(def->index),
+        player.AddCityWithSources(city->key, actor.context.turn, world.types().GetTurns(def->index),
                                   world.duration_multiplier, Simulation::SpyOperations::grants(world).economic);
         Simulation::SpyOperations::notify(world, actor, 0xb0314391, true);
     }
@@ -786,7 +769,7 @@ bool SpyListeningPost::CanStart(const Manager& actor, const Simulation::SkipTurn
     const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
     if (!plot || plot->owner == owner || Simulation::SpyOperations::allied(world, plot->owner, owner)) return false;
-    return !world.IsCityCenterContaminated(world.placement.GetCityAt(*target));
+    return !world.IsCityCenterContaminated(world.placement().GetCityAt(*target));
 }
 
 } // namespace GameCore::Unit::Operations
@@ -799,11 +782,11 @@ bool SpyListeningPost::CanStart(const GameCore::Unit::Operations::Manager& actor
     const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
     if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == owner ||
-        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor ||
+        world.contacts().game.config.slots.at(plot->owner).level == Simulation::Contact::minor ||
         Simulation::SpyOperations::allied(world, plot->owner, owner)) return false;
-    const auto* city = world.placement.GetCityAt(*target);
+    const auto* city = world.placement().GetCityAt(*target);
     if (!city || world.IsCityCenterContaminated(city)) return false;
-    return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry),
+    return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry()),
                                                    city->identity.location);
 }
 
@@ -852,7 +835,7 @@ void SpyListeningPost::ResolveOperation(Manager& actor) const {
     actor.SetActivityType(Simulation::SkipTurn::awake);
     Simulation::SpyOperations::visibility(world, actor, Simulation::SpyOperations::plot_owner(world, actor));
     const auto& xp = world.unit(actor).spy->experience;
-    world.players.at(actor.context.owner).AddSpyMission(world.types, actor.context.turn,
+    world.players.at(actor.context.owner).AddSpyMission(world.types(), actor.context.turn,
         xp.unit.citizen_name, GetHash(), city->key, index, 5, xp.GetLevel(), -1);
 }
 
@@ -1191,7 +1174,7 @@ void Instance::JumpToDistrict(GameCore::Unit::Operations::Manager& actor, Simula
     if (!plot) return;
     const auto* city = Simulation::SpyOperations::owning_city(*this, plot);
     const auto* district = city ? Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true) : nullptr;
-    if (district) placement.SetUnit(actor, district->GetLocation(Simulation::SpyOperations::plots(*this).map), 0, 0);
+    if (district) placement().SetUnit(actor, district->GetLocation(Simulation::SpyOperations::plots(*this).map), 0, 0);
     else if (kill) kill(UINT32_MAX, actor);
     else KillSpy(UINT32_MAX, actor, nullptr);
 }
@@ -1229,7 +1212,7 @@ GameCore::Unit::Espionage* Instance::GetCounterSpy(Simulation::PlotCoord where) 
         if (queue.IsDelayedDeath() || !Simulation::TeleportOperations::IsSpy(roster.types.at(unit.type))) continue;
         const auto* origin = Simulation::SpyOperations::tile(*this, queue.location);
         if (!origin || !queue.HasPendingOperations() ||
-            queue.queue.front().runtime_id != GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry)) continue;
+            queue.queue.front().runtime_id != GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry())) continue;
         auto& state = units.at(plot->owner).at(id);
         if (Simulation::SpyOperations::distance(*this, where, queue.location) < 2 ||
             (state.IsCounterspyEntireCity() && Simulation::TeleportOperations::GetOwningCity(*origin) ==
@@ -1248,10 +1231,10 @@ Simulation::SpyOperations::Id Instance::GetPromotionGlobalDefenseBonus(Simulatio
 Simulation::SpyOperations::Id Instance::ComputeNeededDieRoll(Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor,
         const GameCore::Unit::Espionage* counter, Simulation::PlotCoord where) const {
     const auto* origin = Simulation::SpyOperations::tile(*this, actor.operations.location);
-    const auto* row = types.definitions.Find(operation);
+    const auto* row = types().definitions.Find(operation);
     if (!origin || !row) return 0;
-    const auto mission = types.missions.find(operation);
-    const auto def = mission != types.missions.end() ? mission->second :
+    const auto mission = types().missions.find(operation);
+    const auto def = mission != types().missions.end() ? mission->second :
         Simulation::SpyOperations::DistrictMission{-1, row->GetBaseProbability(), row->GetLevelProbChange(),
                         row->GetEnemyProbChange(), row->GetEnemyLevelProbChange()};
     const auto player = actor.context.owner;
@@ -1320,7 +1303,7 @@ std::array<Simulation::SpyOperations::Id, 6> Instance::GetResultsArray(Simulatio
 // Linux XP2 RVA 0x2be6620
 Simulation::SpyOperations::Id Instance::GetResultProbability(Simulation::SpyOperations::Id result, Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor,
         const GameCore::Unit::Espionage* counter, Simulation::PlotCoord where) const {
-    const auto hash = registry.GetHandlerHash(Simulation::SpyOperations::Id(operation));
+    const auto hash = registry().GetHandlerHash(Simulation::SpyOperations::Id(operation));
     switch (hash) {
     case 0xed72b77d: // Gain Sources
     case 0xc70c4768: // Listening Post
@@ -1432,8 +1415,8 @@ void Instance::AwardCounterYield(const GameCore::Unit::Espionage* spy, Simulatio
 
 // Linux XP2 RVA 0x2aaf220
 void Instance::AddEspionageIncursion(Simulation::SpyOperations::Id target, Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id turn) {
-    if (contacts.relations.IsAtWar(target, player)) return;
-    contacts.relations.player(target).AddIncursionData(player, 0xc298a89c, turn);
+    if (contacts().relations.IsAtWar(target, player)) return;
+    contacts().relations.player(target).AddIncursionData(player, 0xc298a89c, turn);
     if (incursion_signal) incursion_signal(target, player);
 }
 
@@ -1446,7 +1429,7 @@ void Instance::KillSpy(Simulation::SpyOperations::Hash /*operation*/, GameCore::
     const auto target = city ? city->key.owner : owner;
     actor.Send({Simulation::SkipTurn::EventType(0xc1300ee7)});
     const auto where = actor.operations.location;
-    placement.terrain.builder.game.DelayedDestroy(&unit(actor).spy->experience.unit);
+    placement().terrain.builder.game.DelayedDestroy(&unit(actor).spy->experience.unit);
     if (casualty_report) casualty_report(0x8282be20, 0x2abc3323, owner,
                                          counter ? counter->spy->experience.unit.owner : -1, -1);
     Simulation::SpyOperations::notify_at(*this, owner, 0x97fde83a, where);
@@ -1486,8 +1469,8 @@ void Instance::RewardCounterSpy(Simulation::SpyOperations::Hash /*operation*/, S
     ResetSpyData(actor);
     actor.SetActivityType(Simulation::SkipTurn::awake);
     const auto& xp = unit(actor).spy->experience;
-    players.at(actor.context.owner).AddSpyMission(types, actor.context.turn, xp.unit.citizen_name,
-        GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry), city->key, plot->index, 5, xp.GetLevel(), -1);
+    players.at(actor.context.owner).AddSpyMission(types(), actor.context.turn, xp.unit.citizen_name,
+        GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry()), city->key, plot->index, 5, xp.GetLevel(), -1);
     actor.Send({Simulation::SkipTurn::EventType(0xfa75d2aa)});
     Simulation::SpyOperations::notify(*this, actor, 0xdd8850e6, true);
 }
@@ -1503,12 +1486,12 @@ const PlotYield::Plot* foreign_city(const GameCore::Rules::Espionage::Shared::In
     const auto owner = actor.context.owner;
     if (!plot || plot->owner == owner || allied(world, plot->owner, owner)) return nullptr;
     if (xp1 && (GetOperation(actor.operations) != -1 ||
-                world.contacts.game.config.slots.at(plot->owner).level == Contact::minor)) return nullptr;
+                world.contacts().game.config.slots.at(plot->owner).level == Contact::minor)) return nullptr;
     return plot;
 }
 
 Id target_type(const GameCore::Unit::Operations::SpyBaseHandler& handler) {
-    const auto& types = handler.world.types;
+    const auto& types = handler.world.types();
     const auto mission = types.missions.find(handler.GetHash());
     const auto* row = types.definitions.Find(handler.GetHash());
     if (!row) return -1;
@@ -1522,7 +1505,7 @@ bool list_target(const GameCore::Unit::Operations::SpyBaseHandler& handler, cons
     const auto& world = handler.world;
     if (!district) return false;
     if (check_duplicate && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
-            world.registry.GetHandlerIDFromHash(handler.GetHash()), district->GetLocation(plots(world).map)))
+            world.registry().GetHandlerIDFromHash(handler.GetHash()), district->GetLocation(plots(world).map)))
         return false;
     if (world.target_plots) *world.target_plots = {Hash(district->plot)};
     return true;
@@ -1549,7 +1532,7 @@ bool tech_target(const GameCore::Unit::Operations::SpyStealTechBoost& handler, c
     if (techs.GetNumTechsResearched(false) == techs.NumTechs(state.techs)) return false;
     if (visible) return true;
     if (!district_target(handler, actor, owning_city(world, plot), !xp1, xp1)) return false;
-    return (xp1 ? GameCore::Unit::Operations::SpyStealTechBoost::FindBestBoostToSteal(world.registry, owner, plot->owner)
+    return (xp1 ? GameCore::Unit::Operations::SpyStealTechBoost::FindBestBoostToSteal(world.registry(), owner, plot->owner)
                 : handler.BestBoostToSteal(owner, plot->owner)) != -1;
 }
 
@@ -1633,7 +1616,7 @@ void resolve(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore
     if (!state.IsEscapingSpy()) state.SetOperation(UINT32_MAX);
     state.SetOperationEndTurn(0);
     const auto& xp = state.spy->experience;
-    world.players.at(actor.context.owner).AddSpyMission(world.types, actor.context.turn,
+    world.players.at(actor.context.owner).AddSpyMission(world.types(), actor.context.turn,
         xp.unit.citizen_name, operation, city->key, index, result, Id(Hash(xp.GetLevel()) + xp.can_promote), extra);
 }
 
@@ -1677,7 +1660,7 @@ namespace GameCore::Rules::Espionage::Shared {
 
 // Linux XP2 RVA 0x2b315d0
 bool Instance::IsMinor(Simulation::SpyOperations::Id player) const {
-    return contacts.game.config.slots.at(player).level == Simulation::Contact::minor;
+    return contacts().game.config.slots.at(player).level == Simulation::Contact::minor;
 }
 
 } // namespace GameCore::Rules::Espionage::Shared
@@ -1711,7 +1694,7 @@ bool SpyFabricateScandal::CanStart(const GameCore::Unit::Operations::Manager& ac
     const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == actor.context.owner ||
         !world.IsMinor(plot->owner) || !HasEnvoysToRemove(actor, Simulation::SpyOperations::owning_city(world, plot))) return false;
-    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry()), *target);
 }
 
 // Linux XP2 RVA 0x2dbb0e0
@@ -1780,7 +1763,7 @@ SpyFomentUnrest::SpyFomentUnrest(GameCore::Rules::Espionage::Shared::Instance& s
 bool SpyFomentUnrest::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
         std::optional<Simulation::PlotCoord> target, bool) const {
     if (!Simulation::SpyOperations::foreign_city(world, actor, target, true)) return false;
-    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry()), *target);
 }
 
 // Linux XP2 RVA 0x2dbd0f0
@@ -1846,7 +1829,7 @@ bool SpyNeutralizeGovernor::CanStart(const GameCore::Unit::Operations::Manager& 
         std::optional<Simulation::PlotCoord> target, bool) const {
     const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, true));
     if (!GetEnemyGovernor(city) || world.IsCityCenterContaminated(city)) return false;
-    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
+    return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry()), *target);
 }
 
 // Linux XP2 RVA 0x2dbeb80
@@ -2055,7 +2038,7 @@ void SpyFabricateScandal::ResolveOperation(GameCore::Unit::Operations::Manager& 
 // Linux XP2 RVA 0x2dbdca0
 void SpyFomentUnrest::ResolveFomentUnrest(const GameCore::Unit::Operations::Manager& actor, GameCore::City::Instance* city) const {
     if (!city) return;
-    const auto* context = world.placement.terrain.builder.game.identities;
+    const auto* context = world.placement().terrain.builder.game.identities;
     if (!context) throw std::invalid_argument("missing identity context for Foment Unrest");
     const auto& rules = world.city_rules;
     const auto level = Simulation::SpyOperations::Hash(world.unit(actor).spy->experience.GetLevel());
@@ -2068,7 +2051,7 @@ void SpyFomentUnrest::ResolveFomentUnrest(const GameCore::Unit::Operations::Mana
 // Linux XP2 RVA 0x2dbd410
 void SpyFomentUnrest::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
     Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
-        auto& owner = world.placement.terrain.builder.game.players.at(city.key.owner);
+        auto& owner = world.placement().terrain.builder.game.players.at(city.key.owner);
         ResolveFomentUnrest(actor, &owner.cities.at(city.key.id));
         Simulation::SpyOperations::city_success(*this, actor, city, detected, 0x898b452a, 0xf93b5168, {&city.key.owner, 1});
         return -1;
@@ -2156,7 +2139,7 @@ namespace {
 void pillage_buildings(GameCore::Rules::Espionage::Shared::Instance& world, GameCore::Unit::Operations::Manager& actor) {
     const auto* target = current_city(world, actor);
     if (!target) return;
-    auto& city = world.placement.terrain.builder.game.players.at(target->key.owner).cities.at(target->key.id);
+    auto& city = world.placement().terrain.builder.game.players.at(target->key.owner).cities.at(target->key.id);
     const auto* district = district_manager(city).EditDistrictAt(actor.operations.location);
     if (!district) return;
     const auto& damage = damage_rules(world);
@@ -2230,7 +2213,7 @@ bool rocketry_target(const GameCore::Unit::Operations::SpyDisruptRocketry& handl
 }
 
 void pillage_district(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::City::Instance& target, Id type, PlotCoord where) {
-    auto& game = world.placement.terrain.builder.game;
+    auto& game = world.placement().terrain.builder.game;
     auto& city = game.players.at(target.key.owner).cities.at(target.key.id);
     if (district_manager(city).EditDistrictAt(where))
         city.queue.effects.districts->SetPillaged(type, where, true, -1, -1, city.queue);
@@ -2383,9 +2366,9 @@ bool SpyGreatWorkHeist::CanStart(const GameCore::Unit::Operations::Manager& acto
     if (!city || type == -1) return false;
     const auto* district = Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true);
     if (!district || world.IsRequiredDistrictContaminated(city, type) ||
-        world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry),
+        world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry()),
                                              district->GetLocation(Simulation::SpyOperations::plots(world).map)) ||
-        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
+        world.contacts().game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
     if (visible) return true;
     if (world.target_plots) *world.target_plots = {Simulation::SpyOperations::Hash(district->plot)};
     return HasGreatWorkToSteal(actor, city) != -1;
@@ -2558,7 +2541,7 @@ void SpyRecruitPartisans::PillageAllBuildingsInTile(GameCore::Unit::Operations::
 void SpyRecruitPartisans::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
     Simulation::SpyOperations::Id level = 0;
     const auto check_loyalty = [&](const GameCore::City::Instance& city) {
-        const auto* identities = world.placement.terrain.builder.game.identities;
+        const auto* identities = world.placement().terrain.builder.game.identities;
         const auto maximum = identities ? identities->rules.maximum : Simulation::Identity::Rules{}.maximum;
         const auto threshold = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(maximum / 2) * 256);
         level = 2 - (city.key.owner == city.identity.original_owner) + (city.identity.GetLoyalty() < threshold);
@@ -2687,7 +2670,7 @@ Simulation::SpyOperations::Id SpyStealTechBoost::BestBoostToSteal(Simulation::Sp
         if (!other.HasTech(game, id) && !other.HasBoostBeenTriggered(game, id)) continue;
         if (self.HasTech(game, id) || self.HasBoostBeenTriggered(game, id) || game.definitions[id].repeatable)
             continue;
-        if (world.contacts.relations.critical_techs.contains(id)) critical = id;
+        if (world.contacts().relations.critical_techs.contains(id)) critical = id;
         else ordinary = id;
     }
     return critical == -1 ? ordinary : critical;
@@ -2700,7 +2683,7 @@ namespace GameCore::Unit::Operations::XP1 {
 // Linux XP2 RVA 0x2dc1580
 Simulation::SpyOperations::Id SpyStealTechBoost::BestBoostToSteal(Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) const {
     if (owner == -1 || target == -1) return -1;
-    return world.contacts.relations.FindBestTechtoStealFromPlayer(owner, target);
+    return world.contacts().relations.FindBestTechtoStealFromPlayer(owner, target);
 }
 
 } // namespace GameCore::Unit::Operations::XP1
@@ -2717,7 +2700,7 @@ Simulation::SpyOperations::Id SpyStealTechBoost::StealBoosts(Manager& actor) con
     auto& self = state.players.at(owner);
     Simulation::SpyOperations::Id first = -1;
     for (Simulation::SpyOperations::Id i = -1; i < extra; ++i) {
-        const auto tech = FindBestBoostToSteal(world.registry, owner, city->key.owner);
+        const auto tech = FindBestBoostToSteal(world.registry(), owner, city->key.owner);
         if (tech == -1) continue;
         if (i == -1) first = tech;
         self.techs.TriggerBoost(state.techs, tech, 4, self.research_effects);
@@ -2944,13 +2927,13 @@ bool Instance::ArePoliceInPosition(const GameCore::Unit::Operations::Manager& ac
     const auto& defs = Simulation::SpyOperations::plots(*this).defs;
     Simulation::SpyOperations::Id longest = 0;
     for (Simulation::SpyOperations::Id i = 0; i < std::ssize(defs.districts); ++i)
-        longest = std::max(longest, types.GetTravelTime(i));
+        longest = std::max(longest, types().GetTravelTime(i));
     if (!longest) return false;
     const auto view = Simulation::SpyOperations::district_view(*city, Simulation::SpyOperations::district_manager(*city));
     Simulation::World::EventChoices choices;
     for (Simulation::SpyOperations::Id i = 0; i < std::ssize(defs.districts); ++i) {
         if (!view.HasDistrict(defs, i, true, true)) continue;
-        const auto time = types.GetTravelTime(i);
+        const auto time = types().GetTravelTime(i);
         if (time > 0) choices.weights.push_back({i, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(longest) + 1 - time)});
     }
     // The district specialization at 0x2bea460 also draws with an empty list and returns zero.
@@ -3004,7 +2987,7 @@ void Instance::ResolveEscape(GameCore::Unit::Operations::Manager& actor) {
         else CaptureSpy(operation, actor, nullptr);
     } else if (result == 2) {
         AwardLoot(actor);
-        const auto travel = types.GetTravelTime(spy.GetEscapeRoute());
+        const auto travel = types().GetTravelTime(spy.GetEscapeRoute());
         Simulation::SpyOperations::notify_at(*this, owner, 0x18051474, actor.operations.location);
         if (!city) throw std::invalid_argument("spy escape requires an owning city");
         Simulation::SpyOperations::notify_at(*this, city->key.owner, 0x18051474, city->identity.location);
@@ -3073,7 +3056,7 @@ Simulation::SpyOperations::Id Instance::GetTravelTime(const GameCore::Unit::Oper
         const auto& defs = manager.world.defs;
         for (Simulation::SpyOperations::Hash i = 0; i < defs.districts.size(); ++i) {
             if (!view.HasDistrict(defs, i, true, true)) continue;
-            const auto time = types.GetTravelTime(i);
+            const auto time = types().GetTravelTime(i);
             if (time >= 0) turns = std::min(turns, time);
         }
     }
@@ -3083,9 +3066,9 @@ Simulation::SpyOperations::Id Instance::GetTravelTime(const GameCore::Unit::Oper
 // Linux XP2 RVA 0x2be9ab0
 Simulation::SpyOperations::Id Instance::GetEstablishInCityTime(const GameCore::Unit::Operations::Manager* actor, const GameCore::City::Instance* city) const {
     if (!actor || !city || actor->context.owner == city->key.owner) return 0;
-    const auto* def = types.definitions.Find(GameCore::Unit::Operations::SpyTravelNewCity::GetOperationHash());
+    const auto* def = types().definitions.Find(GameCore::Unit::Operations::SpyTravelNewCity::GetOperationHash());
     if (!def) return 0;
-    auto turns = types.GetTurns(def->GetCollectionIndex());
+    auto turns = types().GetTurns(def->GetCollectionIndex());
     const auto& state = units.at(actor->context.owner).at(actor->context.unit_id);
     const auto reduction = std::min(100, state.GetEstablishInCityTimeReduction());
     if (reduction > 0) turns = Simulation::SpyOperations::Id((100u - reduction) * Simulation::SpyOperations::Hash(turns)) / 100;
@@ -3236,16 +3219,16 @@ bool valid_placement(const GameCore::Rules::Espionage::Shared::Instance& world, 
         return actor.moves->placement_rules->IsValidLocation(actor.unit, target, 1) == 1;
     if (actor.moves && actor.moves->validate)
         return actor.moves->validate(actor.unit, target, 1, nullptr, INT32_MAX, {}) == 1;
-    return world.placement.placement(actor).IsValidLocation(actor.unit, target, 1) == 1;
+    return world.placement().placement(actor).IsValidLocation(actor.unit, target, 1) == 1;
 }
 
 bool travel_destination(const GameCore::Unit::Operations::SpyTravelNewCity& handler, const GameCore::Unit::Operations::Manager* actor,
                         PlotCoord target, bool allow_minor) {
     if (!actor || !target.IsValid() || !handler.CanUnitEverTeleport(actor)) return false;
     const auto& world = handler.world;
-    const auto* city = world.placement.GetCityAt(target);
+    const auto* city = world.placement().GetCityAt(target);
     if (!city) return false;
-    const auto& slots = world.contacts.game.config.slots;
+    const auto& slots = world.contacts().game.config.slots;
     const auto& other = slots.at(city->key.owner);
     const bool eligible = other.IsMajor() || (allow_minor && other.level == Contact::minor);
     // These branches return immediately, before comparing locations or validating placement.
@@ -3333,7 +3316,7 @@ bool SpyTravelNewCity::CheckTargets(const Manager& actor, const Simulation::Skip
     std::vector<Simulation::SpyOperations::Hash> targets;
     for (const auto owner : game.lists.alive) {
         for (const auto id : game.players.at(owner).city_order) {
-            const auto* city = world.placement.GetCity(owner, id);
+            const auto* city = world.placement().GetCity(owner, id);
             if (!city) continue;
             const auto* plot = Simulation::SpyOperations::plots(world).map.GetPlot(city->identity.location);
             if (plot && IsValidTeleportDestination(&actor, plot->location)) targets.push_back(plot->index);
@@ -3371,7 +3354,7 @@ void SpyTravelNewCity::Start(Manager& actor, const Node& node, Simulation::SkipT
     if (!params) return;
     const auto dest = params->AsLocation();
     if (!dest.IsValid()) return;
-    const auto* city = world.placement.GetCityAt(dest);
+    const auto* city = world.placement().GetCityAt(dest);
     if (!city) return;
     const auto previous = Simulation::SpyOperations::plot_owner(world, actor);
     const auto travel = world.GetTravelTime(&actor, city);
@@ -3395,7 +3378,7 @@ bool SpyTravelNewCity::TurnStartCheck(Manager* actor) const {
     }
     auto& state = world.unit(*actor);
     if (state.GetOperationEndTurn() > actor->context.turn) return false;
-    world.placement.SetUnit(*actor, state.GetOperationEndDestination(), 0, 0);
+    world.placement().SetUnit(*actor, state.GetOperationEndDestination(), 0, 0);
     Simulation::SpyOperations::end_mission(state);
     state.SetOperationEndDestination(Simulation::Initialization::invalid);
     Simulation::SpyOperations::finish_moves(*actor);
@@ -3410,7 +3393,7 @@ Simulation::SpyOperations::Id SpyTravelNewCity::GetTimeToComplete(const Manager&
 // Linux XP2 RVA 0x2dae3f0
 bool SpyCounterspy::IsValidTeleportDestination(const Manager* actor, Simulation::PlotCoord target) const {
     if (!actor || !target.IsValid()) return false;
-    const auto& districts = world.placement.districts;
+    const auto& districts = world.placement().districts;
     const auto* location = districts.map.GetPlot(target);
     if (!location || Simulation::SpyOperations::Hash(location->index) >= districts.plots.size()) return false;
     const auto* district = districts.GetDistrictAt(target);
@@ -3431,7 +3414,7 @@ bool SpyCounterspy::CheckTargets(const Manager& actor, const Simulation::SkipTur
     const auto dest = params ? params->AsLocation() : Simulation::Initialization::invalid;
     if (dest.IsValid()) return IsValidTeleportDestination(&actor, dest);
     if (!world.target_plots) return false;
-    const auto* city = world.placement.GetCityAt(origin);
+    const auto* city = world.placement().GetCityAt(origin);
     if (!city) return false;
     const auto& manager = Simulation::SpyOperations::district_manager(*city);
     const auto& rules = manager.world;
@@ -3440,7 +3423,7 @@ bool SpyCounterspy::CheckTargets(const Manager& actor, const Simulation::SkipTur
         if (!district || rules.plots.at(district->plot).wonder != -1 || !district->state.complete ||
             manager.IsContaminated(district->GetType())) continue;
         if (expansion && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
-                GameCore::Unit::Operations::XP1::SpyCounterspy::GetOperationType(world.registry), district->GetLocation(rules.map)))
+                GameCore::Unit::Operations::XP1::SpyCounterspy::GetOperationType(world.registry()), district->GetLocation(rules.map)))
             continue;
         if (!rules.defs.districts.at(district->GetType()).internal_only) targets.push_back(district->plot);
     }
@@ -3462,7 +3445,7 @@ namespace GameCore::Unit::Operations::XP1 {
 bool SpyCounterspy::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
         std::optional<Simulation::PlotCoord> origin, bool visible_only) const {
     if (!Simulation::SpyOperations::counter_origin(world, actor, origin, true) ||
-        world.contacts.game.config.slots.at(actor.context.owner).level == Simulation::Contact::minor) return false;
+        world.contacts().game.config.slots.at(actor.context.owner).level == Simulation::Contact::minor) return false;
     return visible_only || CheckTargets(actor, order, *origin, true);
 }
 
@@ -3477,15 +3460,15 @@ void SpyCounterspy::Start(Manager& actor, const Node& node, Simulation::SkipTurn
     const auto dest = params->AsLocation();
     if (!dest.IsValid()) return;
     actor.Send({Simulation::SkipTurn::EventType::started, GetHash()});
-    world.placement.SetUnit(actor, dest, 0, 0);
+    world.placement().SetUnit(actor, dest, 0, 0);
     Simulation::SpyOperations::finish_moves(actor);
-    const auto* def = world.types.definitions.Find(GetHash());
+    const auto* def = world.types().definitions.Find(GetHash());
     if (!def) {
         data.remove = true;
         return;
     }
     const auto turns = Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(world).economic,
-                                                world.types.GetTurns(def->GetCollectionIndex()));
+                                                world.types().GetTurns(def->GetCollectionIndex()));
     auto& state = world.unit(actor);
     state.SetOperation(GetHash());
     state.SetOperationEndTurn(Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(actor.context.turn) + turns));
@@ -3520,7 +3503,7 @@ void SpyCounterspy::ResolveOperation(Manager* actor) const {
     Simulation::SpyOperations::end_mission(state);
     if (city) {
         const auto& xp = state.spy->experience;
-        world.players.at(actor->context.owner).AddSpyMission(world.types, actor->context.turn,
+        world.players.at(actor->context.owner).AddSpyMission(world.types(), actor->context.turn,
             xp.unit.citizen_name, GetHash(), city->key, plot->index, 5, xp.GetLevel(), -1);
     }
 }
@@ -3658,13 +3641,24 @@ bool SpyBreachDam::Deactivate(GameCore::Unit::Operations::Manager& actor, const 
 
 namespace GameCore::Rules::Espionage::Shared {
 
-// XP2 pending 0x26ae230
-void Instance::Construct() {
-    /* XP2 assembly
-    0x26ae230: ret
-    */
-    ::xp2::unimplemented(0x26ae230);
-}
+// Linux XP2 RVA 0x26ae230
+Instance::Instance() = default;
+
+const Simulation::UnitOperations::Registry& Instance::registry() const { return bindings.value().registry; }
+
+const Simulation::SpyOperations::Types& Instance::types() const { return bindings.value().types; }
+
+Simulation::Contact::Manager& Instance::contacts() const { return bindings.value().contacts; }
+
+const Simulation::TeleportOperations::World& Instance::placement() const { return bindings.value().placement; }
+
+Instance::Instance(const Simulation::TeleportOperations::World& placement,
+                   Simulation::Contact::Manager& contacts,
+                   const Simulation::SpyOperations::Types& types,
+                   const Simulation::UnitOperations::Registry& registry,
+                   int dominance_reduction, int duration_multiplier)
+    : bindings(Bindings{placement, contacts, types, registry}),
+      dominance_reduction(dominance_reduction), duration_multiplier(duration_multiplier) {}
 
 } // namespace GameCore::Rules::Espionage::Shared
 
@@ -5095,7 +5089,7 @@ void SpyZombify::SpawnSomeZombies(GameCore::Unit::Operations::Manager* actor) co
     if (!actor) return;
     const auto* city = current_city(world, *actor);
     if (!city) return;
-    const auto* row = world.types.definitions.Find(GetHash());
+    const auto* row = world.types().definitions.Find(GetHash());
     if (!row || !row->definition_properties) return;
     const auto chance = row->definition_properties->GetProperty(0x1e75d8ad).AsInt();
     if (chance <= 0) return;

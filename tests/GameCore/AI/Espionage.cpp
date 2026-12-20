@@ -39,8 +39,8 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
               AI::Espionage::GetUnitOperationOperationType(act) == Op{-1}, "invalid action");
 
     // Collection order in the operation fixture differs from EspionageAct order.
-    for (unsigned i = 0; i < world.types.definitions.size(); ++i)
-        rows.push_back(std::make_unique<Definition::UnitOperation>(*world.types.definitions.At(i)));
+    for (unsigned i = 0; i < world.types().definitions.size(); ++i)
+        rows.push_back(std::make_unique<Definition::UnitOperation>(*world.types().definitions.At(i)));
     constexpr int indices[]{2, 1, 5, 9, 3, 4, 10, 8, 11, 12, 13};
     for (int i = 0; i < 11; ++i)
         check(AI::Espionage::GetUnitOperationType(Act{i}) == Op{indices[i]} &&
@@ -115,7 +115,7 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
     check(ai.Initialize(&game.players[1]) && ai.GetOwner() == PlayerTypes{0} && counts[8] == int(detected),
           "repeated initialization leaves owner and history unchanged");
     auto emit = [&](int i) {
-        const auto hash = world.types.definitions.At(indices[i])->GetOperationTypeHash();
+        const auto hash = world.types().definitions.At(indices[i])->GetOperationTypeHash();
         auto& signal = world.mission_success.at(hash);
         signal.Emit(1, &city, false);
         signal.Emit(1, &city, true);

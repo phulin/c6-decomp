@@ -24,7 +24,7 @@
 namespace Simulation::SpyOperations {
 namespace {
 
-auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement.terrain.builder.game.grants; }
+auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement().terrain.builder.game.grants; }
 
 } // namespace
 } // namespace Simulation::SpyOperations

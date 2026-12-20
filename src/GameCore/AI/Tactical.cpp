@@ -4127,7 +4127,7 @@ bool canMoveForRaid(Unit::Operations::Manager& orders, const PlotCoord& location
     if (!orders.formation || !orders.moves || !orders.moves->placement_rules)
         throw std::logic_error("tactical raid requires formation placement");
     const auto& rules = *orders.moves->placement_rules;
-    return orders.formation->formation.IsValidLocation(rules.units, location, 0, nullptr, INT32_MAX,
+    return orders.formation->formation.IsValidLocation(rules.units(), location, 0, nullptr, INT32_MAX,
                                                        {}, rules.Validator()) != 0;
 }
 } // namespace

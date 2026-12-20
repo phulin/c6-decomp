@@ -98,7 +98,7 @@ bool RangeAttack::CanStart(const Simulation::CityCommandManager& manager, const 
     if (district->Strength() <= 0 || !remaining || district->pillaged || !district->complete) return false;
 
     const auto& attacks = *manager.context->range_attack;
-    const auto& map = attacks.placement.map;
+    const auto& map = attacks.placement.map();
     const auto origin = district->location;
     const auto owner = district->key.owner;
     const auto range = district->GetAttackRange();
@@ -517,7 +517,7 @@ std::vector<Int> Manager::GetJointWarExperiencePartners(Int enemy, Int& range) c
 
 // Linux XP2 RVA 0x28d8050
 void Manager::AwardJointWarExperience(Int player, Int enemy, PlotCoord plot, Int amount) const {
-    const auto& map = placement.map;
+    const auto& map = placement.map();
     Int range = 0;
     const auto partners = GetJointWarExperiencePartners(enemy, range);
     Int best_distance = Add(range, 1);
@@ -542,7 +542,7 @@ void Manager::AwardJointWarExperience(Int player, Int enemy, PlotCoord plot, Int
 void Manager::ResolveRangedDistrictVsUnitCombat(const Results& result) const {
     auto* source = result.district;
     auto* unit = result.unit;
-    const auto& map = placement.map;
+    const auto& map = placement.map();
     if (!source || !unit || (!map.GetPlot(result.location) && !map.GetPlot(unit->operations.location))) return;
     source->ChangeRemainingAttackCount(-1);
     Combat::ChangeDamage(unit->health, result.defender.damage_to, source->key.owner, health);

@@ -1,9 +1,13 @@
 #pragma once
 
 #include "Simulation/Movement/Plot.hpp"
+#include "GameCore/Rules/Movement/Shared/Instance.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 
 #include <cstdint>
 
+namespace GameCore::City { struct Placement; }
+namespace Simulation { struct WorkerCityID; }
 namespace GameCore::Formation { struct Instance; }
 namespace Serialization { class IStream; class OStream; }
 
@@ -49,17 +53,28 @@ struct Values {
 
 namespace GameCore::Rules::Movement {
 
-// One directed edge. Spatial queries and definition lookups are supplied by the caller.
-struct Instance {
-    Simulation::Movement::Parameters parameters;
-    Simulation::Movement::Grid grid;
+struct Instance final : Shared::Instance, IInstance {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    void Initialize() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
+    unsigned int GetID() const override;
+    [[nodiscard]] static Simulation::PlotCoord GetBestRetreatLocation(const GameCore::City::Placement&,
+        const GameCore::Unit::Instance*, Simulation::WorkerCityID excluded);
+
+    // Directed edge inputs for simulator movement queries.
+    Instance(Simulation::Movement::Parameters, Simulation::Movement::Grid, Simulation::Movement::Plot from,
+             Simulation::Movement::Plot to, Simulation::Movement::Ignores, bool embark, bool river, bool portal,
+             Simulation::Movement::Budget, const GameCore::Formation::Instance* = nullptr);
+    Simulation::Movement::Parameters parameters{};
+    Simulation::Movement::Grid grid{};
     Simulation::Movement::Plot from;
     Simulation::Movement::Plot to;
-    Simulation::Movement::Ignores ignore;
-    bool can_embark;
-    bool river_in_direction;
-    bool portal_has_exit;
-    Simulation::Movement::Budget moves;
+    Simulation::Movement::Ignores ignore{};
+    bool can_embark{};
+    bool river_in_direction{};
+    bool portal_has_exit{};
+    Simulation::Movement::Budget moves{};
     const GameCore::Formation::Instance* formation = nullptr;
 
     // Query objects borrow this edge's plots and copy its budget.
@@ -86,18 +101,20 @@ private:
     void CrossShore(Simulation::Movement::Values&) const;
 
 public:
+    unsigned int last_read_version = 0;
+
     // XP2 declaration 0x2bece70
-    bool IsKindOf(unsigned int uiType) const;
+    bool IsKindOf(unsigned int uiType) const override;
     // XP2 declaration 0x2bece90
-    bool IsFinalKindOf(unsigned int uiType) const;
+    bool IsFinalKindOf(unsigned int uiType) const override;
     // XP2 declaration 0x2becea0
-    static void Construct();
+    Instance();
     // XP2 declaration 0x2beced0
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2becee0
     void Write(Serialization::OStream & stream);
     // XP2 declaration 0x2beefe0
-    void Destruct();
+    ~Instance() override;
 };
 
 } // namespace GameCore::Rules::Movement

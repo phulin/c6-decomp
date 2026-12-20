@@ -589,9 +589,9 @@ uint32_t Instance::GetFriendlyUnitsOfTypeCount(const Simulation::Movement::Unit&
 // Linux XP2 RVA 0x2c433f0
 uint32_t Instance::GetFriendlyUnitsOfTypeCount(Simulation::Movement::Occupants list, bool flag) const {
     uint32_t count = 0;
-    for (const auto id : formation.members) {
-        const auto member = units.find(id);
-        if (member != units.end() && !delayed_death(member->second)) {
+    for (const auto id : formation().members) {
+        const auto member = units().find(id);
+        if (member != units().end() && !delayed_death(member->second)) {
             count = std::max(count, GetFriendlyUnitsOfTypeCount(member->second, list, flag));
         }
     }
@@ -662,7 +662,7 @@ bool Instance::HasEnemyUnit(int32_t player, Simulation::Movement::Occupants list
 // Linux XP2 RVA 0x2be1410
 bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::Occupants list) const {
     std::vector<const Simulation::Movement::Unit*> members;
-    if (!group.GetUnits(units, members)) return false;
+    if (!group.GetUnits(units(), members)) return false;
     for (const auto* member : members)
         for (const auto* other : list)
             if (AreRivalUnits(*member, *other)) return true;
@@ -706,7 +706,7 @@ bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulati
     }
     bool found = false;
     std::vector<const Simulation::Movement::Unit*> members;
-    (void)group.GetUnits(units, members);
+    (void)group.GetUnits(units(), members);
     for (const auto* member : members) {
         for (const auto* other : list) {
             if (AreRivalUnits(*member, *other)) {
@@ -844,7 +844,7 @@ bool Instance::HasReligiousDefender(Simulation::Movement::UnitIDs list, int defe
 // Linux XP2 RVA 0x2be1310
 bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::UnitIDs list) const {
     std::vector<const Simulation::Movement::Unit*> members;
-    if (!group.GetUnits(units, members)) return false;
+    if (!group.GetUnits(units(), members)) return false;
     for (const auto* member : members)
         for (const auto& key : list)
             if (const auto* other = Simulation::Movement::resolveUnit(*this, key); other && AreRivalUnits(*member, *other))
@@ -907,7 +907,7 @@ namespace GameCore::Rules::Players::Shared {
 // Linux XP2 RVA 0x2c424c0
 int32_t Instance::IsValidLocation(const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest, uint32_t options,
         Simulation::PlotCoord* result, int32_t range, Simulation::Movement::PlacementFilter filter) const {
-    const Simulation::Movement::Plot* target = map.IsPlot(dest) ? &plot(dest) : nullptr;
+    const Simulation::Movement::Plot* target = map().IsPlot(dest) ? &plot(dest) : nullptr;
     if (target && !(options & 0x20)) {
         const auto& p = *target;
         bool rejected = p.impassable;
@@ -1002,7 +1002,7 @@ namespace GameCore::Rules::Players::Shared {
 // Linux XP2 RVA 0x2bc9990
 bool Instance::IsAdjacentToLand(Simulation::PlotCoord pos) const {
     for (int32_t i = 0; i < 6; ++i) {
-        const auto* neighbor = map.GetAdjacentPlot(pos, i);
+        const auto* neighbor = map().GetAdjacentPlot(pos, i);
         if (neighbor && !plot(neighbor->location).water) {
             return true;
         }
@@ -1013,7 +1013,7 @@ bool Instance::IsAdjacentToLand(Simulation::PlotCoord pos) const {
 // Linux XP2 RVA 0x2bc9a70
 bool Instance::IsAdjacentToShallowWater(Simulation::PlotCoord pos) const {
     for (int32_t i = 0; i < 6; ++i) {
-        const auto* neighbor = map.GetAdjacentPlot(pos, i);
+        const auto* neighbor = map().GetAdjacentPlot(pos, i);
         if (neighbor && plot(neighbor->location).IsShallowWater()) {
             return true;
         }
@@ -1042,24 +1042,24 @@ Simulation::Movement::UnitPlacement Instance::Validator() const {
 }
 
 bool Instance::ShoreAllowed(const Simulation::Movement::Plot& from, const Simulation::Movement::Plot& to, uint32_t options) const {
-    if (from.IsCliffCrossing(map.GetDirectionToPlot(from.location, to.location)) &&
-        !from.city && !to.city && !formation.GetIgnoreCliffs(units)) {
+    if (from.IsCliffCrossing(map().GetDirectionToPlot(from.location, to.location)) &&
+        !from.city && !to.city && !formation().GetIgnoreCliffs(units())) {
         return false;
     }
-    return formation.IsValidLocation(units, to.location, options, nullptr, INT32_MAX, {},
+    return formation().IsValidLocation(units(), to.location, options, nullptr, INT32_MAX, {},
                                      Validator()) == 1;
 }
 
 // Linux XP2 RVA 0x2bedd70
 bool Instance::CanEmbarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_embarked) const {
-    return (!formation.IsEmbarked() || allow_embarked) && plot(to).water && formation.CanEmbark()
+    return (!formation().IsEmbarked() || allow_embarked) && plot(to).water && formation().CanEmbark()
         && IsAdjacentToShallowWater(from) && ShoreAllowed(plot(from), plot(to), 1);
 }
 
 // Linux XP2 RVA 0x2bedeb0
 bool Instance::CanDisembarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_unembarked,
                                 bool allow_naval) const {
-    return formation.CanEmbark() && (formation.IsEmbarked() || allow_unembarked) && plot(from).water
+    return formation().CanEmbark() && (formation().IsEmbarked() || allow_unembarked) && plot(from).water
         && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
 }
 
@@ -1115,7 +1115,7 @@ namespace GameCore::Rules::Players::Shared {
 // Linux XP2 RVA 0x2bed340
 bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
         GameCore::LayeredPlotCoord location, Simulation::PlotCoord final_destination, bool full) const {
-    const auto* dest = map.GetPlot(final_destination.x, final_destination.y);
+    const auto* dest = map().GetPlot(final_destination.x, final_destination.y);
     return IsInEnemyZOC(player, domain, religion, location, dest, full);
 }
 
@@ -1125,14 +1125,14 @@ bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
     const auto to = location.location;
     const auto layer_id = int32_t(location.GetLayerID());
     bool found = false;
-    map.IterateNeighbors(to.x, to.y, 1, [&](const GameCore::Map::IInstance::Plot* tile) {
+    map().IterateNeighbors(to.x, to.y, 1, [&](const GameCore::Map::IInstance::Plot* tile) {
         CheckImprovementZOC(found, player, to, tile->location);
     });
     if (found) return true;
 
     // A later exception can cancel a district or unit found in an earlier direction.
     for (int32_t d = 0; d < 6; ++d) {
-        const auto* adjacent = map.GetAdjacentPlot(to, d);
+        const auto* adjacent = map().GetAdjacentPlot(to, d);
         if (!adjacent) continue;
         const auto pos = adjacent->location;
         const auto& tile = plot(pos);
@@ -1161,14 +1161,14 @@ bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
 // Linux XP2 RVA 0x2949740
 bool Instance::IsSlowedByZOC(Simulation::PlotCoord formation_location, Simulation::PlotCoord to,
                                std::optional<Simulation::PlotCoord> exception) const {
-    if (formation.IgnoresZOC()) return false;
-    const auto domain = formation.GetDomain();
-    const auto religion = formation.GetReligionType(units);
+    if (formation().IgnoresZOC()) return false;
+    const auto domain = formation().GetDomain();
+    const auto religion = formation().GetReligionType(units());
     const auto current_layer = GetLocationLayer(formation_location);
     const GameCore::LayeredPlotCoord destination{to, uint32_t(current_layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, current_layer), false);
     return IsInEnemyZOC(owner, domain, religion, destination,
-                        exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
+                        exception ? map().GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
 // Linux XP2 RVA 0x2949060
@@ -1178,7 +1178,7 @@ bool Instance::IsSlowedByZOC(Simulation::PlotCoord to, std::optional<Simulation:
     const GameCore::LayeredPlotCoord destination{to, uint32_t(cache.layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, cache.layer), false);
     return IsInEnemyZOC(cache.GetOwner(), cache.GetDomainType(), cache.GetReligion(), destination,
-                        exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
+                        exception ? map().GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
 } // namespace GameCore::Rules::Players::Shared
@@ -1204,7 +1204,7 @@ void bind_path_occupancy(const GameCore::Rules::Players::Shared::Instance& rules
         if (p.district && p.district->defensible) {
             out.defensible_district_owner = p.district->owner;
         }
-        out.enemy_unit = rules.HasVisibleEnemyUnit(&rules.formation, rules.occupants(pos, layer),
+        out.enemy_unit = rules.HasVisibleEnemyUnit(&rules.formation(), rules.occupants(pos, layer),
                                                    &out.enemy_obstructs);
         return out;
     };
@@ -1219,7 +1219,7 @@ namespace GameCore::Rules::Players::Shared {
 void Instance::BindPath(Simulation::Movement::PathSearch& search) const {
     auto& q = search.queries;
     BindPath(q);
-    search.map = &map;
+    search.map = &map();
     Simulation::Movement::bind_path_occupancy(*this, q, search.layer);
     q.location_layer = [this](auto pos) { return GetLocationLayer(pos); };
     q.slowed_by_zoc = [this, &search](auto, auto to) {
@@ -1232,7 +1232,7 @@ void Instance::BindPath(Simulation::Movement::PathSearch& search) const {
 
 void Instance::BindPath(Simulation::Movement::PathQueries& q) const {
     q.placement = [this](auto pos, auto options) {
-        return formation.IsValidLocation(units, pos, options, nullptr, INT32_MAX, {}, Validator());
+        return formation().IsValidLocation(units(), pos, options, nullptr, INT32_MAX, {}, Validator());
     };
     Simulation::Movement::bind_path_occupancy(*this, q, layer);
     q.can_embark = [this](auto from, auto to) { return CanEmbarkTo(from, to, true); };
@@ -1248,11 +1248,11 @@ void Instance::BindPath(Simulation::Movement::PathQueries& q) const {
     q.open_borders_from = [this](auto a, auto b) { return HasOpenBordersFrom(a, b); };
     q.enforces_borders = [this](auto player) { return players.at(player).enforces(); };
     q.clans_active = [this] {
-        const auto* grants = Simulation::Movement::formationGrants(formation, units);
+        const auto* grants = Simulation::Movement::formationGrants(formation(), units());
         return grants ? Simulation::ClanBribes::active(*grants) : clans_active;
     };
     q.bribe_turns = [this](auto tribe, auto player) {
-        const auto* grants = Simulation::Movement::formationGrants(formation, units);
+        const auto* grants = Simulation::Movement::formationGrants(formation(), units());
         if (!grants) return bribe_turns(tribe, player).value();
         // PathValid assumes a live tribe and has no unit-type exemption.
         const auto* source = grants->barbarians ? grants->barbarians->GetTribe(tribe) : nullptr;
@@ -1555,8 +1555,8 @@ namespace GameCore::Rules::Players::Shared {
 
 // Linux XP2 RVA 0x293daf0
 int32_t Instance::GetLocationLayer(Simulation::PlotCoord formation_location) const {
-    if (!formation_location.IsValid() || formation.members.empty()) return -1;
-    return unit_layer ? unit_layer(owner, formation.members.front(), formation_location) : layer;
+    if (!formation_location.IsValid() || formation().members.empty()) return -1;
+    return unit_layer ? unit_layer(owner, formation().members.front(), formation_location) : layer;
 }
 
 } // namespace GameCore::Rules::Players::Shared
@@ -3207,7 +3207,7 @@ void Movement::searchWithPlanner(const Instance* group, const AI::Planning::Inst
     f.path.queries.portals = oldQueries.portals;
     planner.bindFinder(f);
     auto& grants = *planner.grants_;
-    const Simulation::Movement::PathFormation input{group, planner.placement_->units, group->GetOwner(),
+    const Simulation::Movement::PathFormation input{group, planner.placement_->units(), group->GetOwner(),
         -1, grants.game.IsHuman(group->GetOwner()), planner.placement_->plot_unit_limit};
     planningSearch(pool, f, input, group->GetLocation(), output, reset, turns, flags);
 }

@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
+#include "Serialization/Stream.hpp"
 
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -34,24 +35,13 @@ bool Instance::IsFinalKindOf(unsigned int type) const {
 // Linux XP2 RVA 0x2bd88e0
 Instance::Instance() : state(0) {}
 
-// XP2 pending 0x2bd8910
-void Instance::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2bd8910: lea    rax,[rdi+0x8]
-    0x2bd8914: mov    rdi,rsi
-    0x2bd8917: mov    rsi,rax
-    0x2bd891a: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    */
-    xp2::unimplemented(0x2bd8910);
+// Linux XP2 RVA 0x2bd8910
+void Instance::Read(Serialization::IStream& stream) {
+    stream >> state;
 }
 
-// XP2 pending 0x2bd8920
-void Instance::Write(Serialization::OStream & stream) {
-    /* XP2 assembly
-    0x2bd8920: ret
-    */
-    xp2::unimplemented(0x2bd8920);
-}
+// Linux XP2 RVA 0x2bd8920
+void Instance::Write(Serialization::OStream&) {}
 
 // Linux XP2 RVA 0x2be0030
 bool Instance::IsBetterAntiAirThan(const Unit::Instance* candidate, const Unit::Instance* existing,

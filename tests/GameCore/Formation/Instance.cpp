@@ -4641,9 +4641,9 @@ void TacticalScenario::tacticalCleanup() {
     GameCore::AI::Planning::Instance otherPlanner;
     otherPlanner.bindPlacement(other.unit, f.grants, otherRules, plots);
     MovementOrders otherOrders{f, other, otherRules, influence};
-    check(&rules.formation != &otherRules.formation &&
-          &a.operations.moves->placement_rules->formation == f.roster.GetFormation(first) &&
-          &other.operations.moves->placement_rules->formation == f.roster.GetFormation(second),
+    check(&rules.formation() != &otherRules.formation() &&
+          &a.operations.moves->placement_rules->formation() == f.roster.GetFormation(first) &&
+          &other.operations.moves->placement_rules->formation() == f.roster.GetFormation(second),
           "blocked actors retain their own live formations");
     UnitOwner::Manager owners{f.lifetime, f.live, f, f, f.military.experience};
     DismissalCommands::State dismissal{owners, {}};
