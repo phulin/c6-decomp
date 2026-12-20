@@ -1,3 +1,5 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -16,10 +18,39 @@
 
 namespace GameCore::Game {
 
+uint SecretSocietyManager::ms_uiComponentIndex = ~0u;
+uint SecretSocietyManager::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x2dcc720
 void SecretSocietyManager::Uninitialize() {
     Reset();
     UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x2dcbd00
+const GameCore::Game::SecretSocietyManager & SecretSocietyManager::Get() {
+    return *static_cast<const SecretSocietyManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2dcbd20
+GameCore::Game::SecretSocietyManager & SecretSocietyManager::Edit() {
+    return *static_cast<SecretSocietyManager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2dcbd40
+void SecretSocietyManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2dcc7a0
+const GameCore::Game::Instance * SecretSocietyManager::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x2dcc7b0
+GameCore::Game::Instance * SecretSocietyManager::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
 }
 
 } // namespace GameCore::Game

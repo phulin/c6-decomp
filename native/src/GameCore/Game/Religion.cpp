@@ -1,3 +1,6 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
@@ -20,6 +23,9 @@
 
 namespace GameCore::Game {
 
+uint Religion::ms_uiComponentIndex = ~0u;
+uint Religion::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x2a170a0
 bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
     const auto& classes = GameCore::Definitions::GetBeliefClassDefinitions();
@@ -28,6 +34,54 @@ bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
     const auto count = GetNumBeliefsOfClass(belief->GetBeliefClassTypeHash(), eReligion);
     const auto index = belief->GetBeliefClassTypeReference()->GetCollectionIndex();
     return count >= classes.At(index)->GetMaxInReligion();
+}
+
+// Linux XP2 RVA 0x2a15c30
+const GameCore::Game::Religion & Religion::Get() {
+    return *static_cast<const Religion*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a15c50
+GameCore::Game::Religion & Religion::Edit() {
+    return *static_cast<Religion*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a15c70
+void Religion::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2a16cf0
+GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTypes eReligion) {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.edit().at(i);
+        if (religion.m_eReligion == eReligion) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a16e00
+const GameCore::Game::ReligionData * Religion::GetReligionCreatedByPlayer(GameCore::PlayerTypes ePlayer) const {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.get().at(i);
+        if (religion.m_eFounder == ePlayer) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a16d90
+const GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTypes eReligion) const {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.get().at(i);
+        if (religion.m_eReligion == eReligion) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20a0df0
+const GameCore::Game::ReligionList & Religion::GetReligions() const {
+    return m_kReligions.get();
 }
 
 } // namespace GameCore::Game

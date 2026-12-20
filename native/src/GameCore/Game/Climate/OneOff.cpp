@@ -21,4 +21,19 @@ GameCore::Game::Climate::OneOff & OneOff::operator=(GameCore::Game::Climate::One
     return *this = rhs;
 }
 
+// Linux XP2 RVA 0x2974dc0
+GameCore::RandomEventTypes OneOff::GetType() const {
+    return m_eEventType;
+}
+
+// Linux XP2 RVA 0x29740e0
+const GameCore::Game::Climate::PlotIndexVector & OneOff::GetPlots() const {
+    return m_vPlots;
+}
+
+// Linux XP2 RVA 0x2974680
+const char * OneOff::GetName() const {
+    return m_szName.c_str();
+}
+
 } // namespace GameCore::Game::Climate

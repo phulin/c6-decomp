@@ -1,3 +1,6 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Techs.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -22,12 +25,31 @@
 
 namespace GameCore::Game {
 
+uint Techs::ms_uiComponentIndex = ~0u;
+uint Techs::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x2a2c8c0
 void Techs::Uninitialize() { ClearTechs(); }
 
 // Linux XP2 RVA 0x2a2d110
 void Techs::Reset() {
     ClearTechs();
+}
+
+// Linux XP2 RVA 0x2a2c3f0
+const GameCore::Game::Techs & Techs::Get() {
+    return *static_cast<const Techs*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a2c410
+GameCore::Game::Techs & Techs::Edit() {
+    return *static_cast<Techs*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a2c430
+void Techs::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 } // namespace GameCore::Game

@@ -1,3 +1,6 @@
+#include "GameCore/DroughtID.hpp"
+#include "GameCore/OneOffID.hpp"
+#include "GameCore/StormID.hpp"
 #include "GameCore/Game/Climate/ClimateDataModel.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +30,21 @@ const GameCore::Game::Climate::ClimateData & ClimateDataModel::GetValues() const
 
 // Linux XP2 RVA 0x2975250
 ClimateDataModel::ClimateDataModel(FAutoArchive &) {}
+
+// Linux XP2 RVA 0x243d5d0
+int ClimateDataModel::GetClimateChangeLevel() const {
+    return ClimateData::GetClimateChangeLevel();
+}
+
+// Linux XP2 RVA 0x2975300
+int ClimateDataModel::GetClimateChangeFromRealism() const {
+    return ClimateData::GetClimateChangeFromRealism();
+}
+
+// Linux XP2 RVA 0x2c87e20
+int ClimateDataModel::GetClimateChangeFromTemperature() const {
+    return ClimateData::GetClimateChangeFromTemperature();
+}
 
 } // namespace GameCore::Game::Climate
 
