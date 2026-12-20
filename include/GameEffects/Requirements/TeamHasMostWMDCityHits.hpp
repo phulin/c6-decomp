@@ -6,35 +6,24 @@
 
 namespace GameEffects::Requirements {
 
-class TeamHasMostWMDCityHits : public GameEffects::Requirements::SimpleRequirement {
+class TeamHasMostWMDCityHits : public SimpleRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2395270
-    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;
-protected:
-    // XP2 declaration 0x2395430
-    bool CheckWMDHitCount(int & subjectHits, GameEffects::Requirements::TeamListPtrVec & tiedPlayers) const;
-    // XP2 declaration 0x23955c0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    ~TeamHasMostWMDCityHits() override;
-protected:
-    // XP2 declaration 0x2395820
-    virtual GameEffects::RequirementState Test();
-    // XP2 declaration 0x23959f0
-    unsigned int CountTeamScore(const GameCore::Player::List * teamMembers) const;
-    // XP2 declaration 0x2395a70
-    GameCore::PlayerTypes FindLowestPlayerID(const GameCore::Player::List * teamMembers) const;
-    // XP2 declaration 0x2395af0
-    unsigned int CountTeamWMDHits(const GameCore::Player::List * teamMembers) const;
-    // XP2 declaration 0x2395b70
-    void OnGameTurnStarted();
-    // XP2 declaration 0x2395b80
-    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance * player);
-public:
-    // XP2 declaration 0x2554450
     TeamHasMostWMDCityHits();
+    ~TeamHasMostWMDCityHits() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo& info);
+    // XP2 declaration 0x2395270
+    void PushTextArguments(LocalizedString& str) const override;
+protected:
+    bool CheckWMDHitCount(int& subjectHits, eastl::vector<const GameCore::Player::List*, eastl::allocator>& tiedTeams) const;
+    bool OnInitialize(const RequirementParameters& parameters) override;
+    RequirementState Test() override;
+    unsigned int CountTeamScore(const GameCore::Player::List* teamMembers) const;
+    GameCore::PlayerTypes FindLowestPlayerID(const GameCore::Player::List* teamMembers) const;
+    unsigned int CountTeamWMDHits(const GameCore::Player::List* teamMembers) const;
+    void OnGameTurnStarted();
+    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance* player);
+
 private:
     GameEffects::ArgumentNumeric m_minHitsRequired;  // 0x88
     GameCore::Message::Handle m_OnGameTurnIncrementedEventHandle;  // 0x90

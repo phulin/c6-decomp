@@ -305,6 +305,7 @@ cpp_checks!(city_command_requests);
 cpp_checks!(city_range_attack);
 cpp_checks!(climate, game_climate);
 cpp_checks!(random_events);
+cpp_checks!(wmd_requirements);
 cpp_checks!(weather);
 cpp_checks!(disaster_damage);
 cpp_checks!(player_effects);

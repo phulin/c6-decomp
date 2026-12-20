@@ -733,6 +733,14 @@ void Stats::ChangeNumPillagedTiles(Simulation::Stats::Int delta) {
 // Linux XP2 RVA 0x2b820a0
 void Stats::ChangeWMDCityHits(Simulation::Stats::Int delta) {
     history.city_hits = Simulation::Stats::add(history.city_hits, delta);
+    const auto* roster = GetPlayer();
+    const auto* owner = congress.m_pPlayer.get();
+    if (!owner && roster && roster->grants && unsigned(congress.id) < 64)
+        owner = roster->grants->game.GetPlayer(congress.id);
+    auto* signals = game_signals;
+    if (!signals && owner && owner->game) signals = owner->game->signals.get();
+    if (!signals && roster && roster->grants) signals = roster->grants->game.signals.get();
+    if (signals && owner) signals->wmd_city_hits_changed.Emit(owner, history.city_hits);
     if (city_hits_changed) city_hits_changed(congress.id, history.city_hits);
 }
 

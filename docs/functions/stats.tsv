@@ -75,7 +75,7 @@ rva	implementation	test	status	limits
 0x2b81d00	GameCore::Player::Stats::GetNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestTraining, TestLifecycle	implemented	Shared starting grants and supplied unit definitions
 0x2b81d40	GameCore::Player::Stats::GetBestUnitOfPromotionClass	tests/GameCore/Player/Stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
 0x2b81ed0	GameCore::Player::Stats::GetBestUnitOfDomain	tests/GameCore/Player/Stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
-0x2b820a0	GameCore::Player::Stats::ChangeWMDCityHits	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b820a0	GameCore::Player::Stats::ChangeWMDCityHits	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Dispatches through live game signals when player and game are bound. See wmd_requirements cityHits.
 0x2b82640	GameCore::Player::Stats::GetNumImprovementsOfType	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
 0x2b828b0	GameCore::Player::Stats::GetNumMyCitiesFollowingSpecificReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires live grant owner and player roster. Missing city manager is empty. Only -1 bypasses lookup.
 0x2b83240	GameCore::Player::Stats::GetNumGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Uses Congress visitor_stats for the live player city list and culture queries.
