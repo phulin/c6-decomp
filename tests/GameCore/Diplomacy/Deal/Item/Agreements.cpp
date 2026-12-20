@@ -78,7 +78,7 @@ void Candidates() {
     legality.state = [](Int, Int) { return 0; };
     for (Int actor : g.alive) {
         sessions.players[actor] = {};
-        actions.players[actor].banned.resize(10);
+        r.player(actor).EditBans().resize(10);
         c.players.at(actor).team = actor;
     }
     const Id kinds[]{A::alliance, A::open_borders, A::defensive_pact, A::research,

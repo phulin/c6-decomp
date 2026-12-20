@@ -9,7 +9,6 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Rules/IInstance.hpp"
-#include "GameCore/City/WarWeariness.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "Simulation/Economic.hpp"
 #include "Simulation/Movement/Relations.hpp"
@@ -97,7 +96,6 @@ struct RelationSources {
 };
 
 struct WearinessDistribution {
-    CityWarWeariness losses{};
     Economic economic{100};
     Int points_per_loss = 0, extra_at_war = 0, extra_nonfounded = 0, extra_founded = 0;
 
@@ -107,7 +105,7 @@ struct WearinessDistribution {
     static bool LargerPeacefulCity(const RelationSources&, Id a, Id b);
     static bool LargerForeignCity(const RelationSources&, Id a, Id b);
     static bool LargerFoundedCity(const RelationSources&, Id a, Id b);
-    void ApplyWarWeariness(const GameCore::Player::Diplomacy&, const RelationSources&);
+    void ApplyWarWeariness(GameCore::Player::Diplomacy&, const RelationSources&);
 };
 
 enum class RelationSignal {

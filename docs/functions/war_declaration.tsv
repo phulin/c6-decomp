@@ -34,9 +34,9 @@ rva	implementation	test	status	limits
 0x2aa7200	Simulation::Diplomacy::WarTypeNeedsDenouncement	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Six exempt types
 0x2aa7240	GameCore::Player::Diplomacy::HasBeenDenouncedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Reverse denouncement
 0x2aa72b0	GameCore::Player::Diplomacy::HasDefensivePact	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Shared relation
-0x2aa72f0	Simulation::Diplomacy::WarPlayer::GetBannedDiploActions	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Loaded collection indices and ban counts
-0x2aa7340	Simulation::Diplomacy::WarPlayer::GetBannedDiploActionsSpecificCivilizations	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Resolved civilization collection index
-0x2aa73f0	Simulation::Diplomacy::WarPlayer::HasCityConvertedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Conversion cache supplied
+0x2aa72f0	GameCore::Player::Diplomacy::GetBannedDiploActions	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Loaded collection indices and ban counts
+0x2aa7340	GameCore::Player::Diplomacy::GetBannedDiploActionsSpecificCivilizations	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Resolved civilization collection index
+0x2aa73f0	GameCore::Player::Diplomacy::HasCityConvertedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Conversion cache supplied
 0x2aa7440	Simulation::Diplomacy::WarContext::IsOccupyingOriginalFriendCity	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Occupation cache and living majors supplied
 0x2aa7510	GameCore::Player::Diplomacy::IsWarOnAlliedCityState	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Supplied living minors and suzerain state
 0x2aa75c0	Simulation::Diplomacy::WarPlayer::GetEraLeadOver	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Resolved chronology indices

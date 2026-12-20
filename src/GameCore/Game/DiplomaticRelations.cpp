@@ -1245,8 +1245,8 @@ bool WearinessDistribution::LargerFoundedCity(const RelationSources& source, Id 
 }
 
 // Linux XP2 RVA 0x2aa2f80
-void WearinessDistribution::ApplyWarWeariness(const GameCore::Player::Diplomacy& owner, const RelationSources& source) {
-    losses.entries.clear();
+void WearinessDistribution::ApplyWarWeariness(GameCore::Player::Diplomacy& owner, const RelationSources& source) {
+    owner.EditAllocatedWeariness().clear();
     if (points_per_loss <= 0) return;
 
     // The two player sorts and four city sorts use the same descending
@@ -1273,7 +1273,7 @@ void WearinessDistribution::ApplyWarWeariness(const GameCore::Player::Diplomacy&
             const Int required = economic.GetAmenitiesNeeded(population(source, city));
             if (required <= 0) continue;
             const Int assigned = std::min(remaining, add(required, extra));
-            losses.entries.push_back({city, assigned});
+            owner.EditAllocatedWeariness().push_back({city, assigned});
             remaining = add(remaining, negate(assigned));
             if (remaining <= 0) break;
         }

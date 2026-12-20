@@ -533,11 +533,9 @@ bool AlliancePlayerTourismSharingWithAlly::Initialize(const EffectParameters& pa
 bool AlliancePlayerTourismSharingWithAlly::Apply(PlayerReference first, PlayerReference second) {
     auto* a = first->EditDiplomacy();
     auto* b = second->EditDiplomacy();
-    auto* firstTourism = a && a->state ? a->state->tourism.at(a->player) : nullptr;
-    auto* secondTourism = b && b->state ? b->state->tourism.at(b->player) : nullptr;
-    if (!firstTourism || !secondTourism) return false;
-    firstTourism->SetAllianceTourismMultiplier(m_Amount);
-    secondTourism->SetAllianceTourismMultiplier(m_Amount);
+    if (!a || !b) return false;
+    a->SetAllianceTourismMultiplier(m_Amount);
+    b->SetAllianceTourismMultiplier(m_Amount);
     return true;
 }
 
@@ -545,11 +543,9 @@ bool AlliancePlayerTourismSharingWithAlly::Apply(PlayerReference first, PlayerRe
 bool AlliancePlayerTourismSharingWithAlly::Remove(PlayerReference first, PlayerReference second) {
     auto* a = first->EditDiplomacy();
     auto* b = second->EditDiplomacy();
-    auto* firstTourism = a && a->state ? a->state->tourism.at(a->player) : nullptr;
-    auto* secondTourism = b && b->state ? b->state->tourism.at(b->player) : nullptr;
-    if (!firstTourism || !secondTourism) return false;
-    firstTourism->SetAllianceTourismMultiplier(0);
-    secondTourism->SetAllianceTourismMultiplier(0);
+    if (!a || !b) return false;
+    a->SetAllianceTourismMultiplier(0);
+    b->SetAllianceTourismMultiplier(0);
     return true;
 }
 

@@ -108,7 +108,7 @@ void Diplomacy::UpdateAvailableCasusBelli(const Simulation::Diplomacy::WarContex
             const auto* rule = Simulation::Diplomacy::definition(Simulation::Diplomacy::diplomatic_action(type), world);
             const bool valid = world.action_valid(player, rule ? rule->index : -1, other,
                                                   false, false, false, nullptr, true);
-            auto& previous = available_casus_belli.at(other)[slot];
+            auto& previous = m_aCasusBelliAvailable.edit().at(other)[slot];
             if (valid && (type == Simulation::Diplomacy::War::reconquest || !world.game.AtWar(player, other)) &&
                 !previous && world.casus_notice)
                 world.casus_notice(0xa31e220b, player, other, type);
@@ -546,26 +546,26 @@ bool Diplomacy::HasDefensivePact(Simulation::Diplomacy::Int other, const GameCor
     return r.IsInDefensivePact(player, other);
 }
 
-} // namespace GameCore::Player
-
-namespace Simulation::Diplomacy {
-
 // Linux XP2 RVA 0x2aa72f0
-bool WarPlayer::GetBannedDiploActions(Id action, const WarContext& world) const {
-    const auto* rule = definition(action, world);
-    return rule && Id(rule->index) < banned.size() && banned[rule->index] > 0;
+bool Diplomacy::GetBannedDiploActions(unsigned action, const Simulation::Diplomacy::WarContext& world) const {
+    const auto* rule = Simulation::Diplomacy::definition(action, world);
+    return rule && unsigned(rule->index) < Bans().size() && Bans()[rule->index] > 0;
 }
 
 // Linux XP2 RVA 0x2aa7340
-bool WarPlayer::GetBannedDiploActionsSpecificCivilizations(Id action, Int civilization,
-                                                           const WarContext& world) const {
-    const auto* rule = definition(action, world);
+bool Diplomacy::GetBannedDiploActionsSpecificCivilizations(unsigned action, int civilization,
+                                                           const Simulation::Diplomacy::WarContext& world) const {
+    const auto* rule = Simulation::Diplomacy::definition(action, world);
     return rule && civilization != -1 &&
-           std::ranges::find(banned_for, std::pair{rule->index, civilization}) != banned_for.end();
+           std::ranges::find(CivilizationBans(), BannedDiploActionsSpecificCivilizations{rule->index, civilization}) != CivilizationBans().end();
 }
 
 // Linux XP2 RVA 0x2aa73f0
-bool WarPlayer::HasCityConvertedBy(Int other) const { return converted_by.at(other); }
+bool Diplomacy::HasCityConvertedBy(int other) const { return ConvertedCities().at(other); }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2aa7440
 bool WarContext::IsOccupyingOriginalFriendCity(Int occupier, Int actor) const {
@@ -664,8 +664,8 @@ bool Diplomacy::CanDeclareWarOn(Simulation::Diplomacy::Int other, Simulation::Di
     if (HasDefensivePact(other, r)) return reject(Reason::pact);
     if (world.minor_action_index < 0 && !opponent.major) return false;
     const auto& actor = world.players.at(player);
-    if (actor.GetBannedDiploActions(action, world) ||
-        actor.GetBannedDiploActionsSpecificCivilizations(action, target.civilization, world)) return false;
+    if (GetBannedDiploActions(action, world) ||
+        GetBannedDiploActionsSpecificCivilizations(action, target.civilization, world)) return false;
 
     Simulation::Diplomacy::Int minimum = scaled(world.peace_minimum);
     if (!skip_cause) {
@@ -679,7 +679,7 @@ bool Diplomacy::CanDeclareWarOn(Simulation::Diplomacy::Int other, Simulation::Di
             minimum = 0;
             break;
         }
-        case Simulation::Diplomacy::War::holy: allowed = actor.HasCityConvertedBy(other); break;
+        case Simulation::Diplomacy::War::holy: allowed = HasCityConvertedBy(other); break;
         case Simulation::Diplomacy::War::reconquest: {
             const auto* occupation = r.sources.at(other).occupation;
             allowed = occupation && occupation->IsOccupyingOriginalCity(player);

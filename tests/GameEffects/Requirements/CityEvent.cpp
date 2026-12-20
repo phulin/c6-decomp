@@ -255,7 +255,7 @@ void conversion() {
     auto disconnect = f.events.converted.Subscribe(
         [&](const PlayerView& actor, const PlayerView& recipient, const WorkerCityID& key) {
             check(&actor == &f.b && &recipient == &f.a && key == f.home.key &&
-                  f.war.players[0].HasCityConvertedBy(1) && !record.broken &&
+                  f.states[0].HasCityConvertedBy(1) && !record.broken &&
                   f.states[0].incursions.empty(), "signal after flag, before incursion and promise");
             called = true;
         });
@@ -279,7 +279,7 @@ void conversion() {
     f.events.converted.Emit(f.b, f.a, f.home.key);
     check(leaf.IsMet(), "only first emergency datum compared");
     f.events.SetHasCityConvertedBy(0, 1, false, f.home.key);
-    check(!leaf.IsMet() && !f.war.players[0].HasCityConvertedBy(1) &&
+    check(!leaf.IsMet() && !f.states[0].HasCityConvertedBy(1) &&
           f.states[0].GetIncursionsSince(1, type, -1) == 1, "clearing still signals without incursion");
     emergency.data_type = 1;
     emergency.data = {f.home.key.id};

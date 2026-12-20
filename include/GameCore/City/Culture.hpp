@@ -132,12 +132,10 @@ struct Player {
     std::span<const City> cities{};
     const Deals::Treaties* treaties = nullptr;
     std::function<const Player*(Int)> valid_player{};
-    Int alliance_percent = 0;
 
     [[nodiscard]] bool HasSlotForGreatWork(Int work, WorkerCityID* city = nullptr,
                                           Int* building = nullptr) const;
     void GetGreatWorksInCity(Hash city, std::vector<Int>& output) const;
-    void SetAllianceTourismMultiplier(Int percent);
     [[nodiscard]] Int GetTourismFromAlliances() const;
     [[nodiscard]] GameAttribute CalculateTourism(bool track) const;
     [[nodiscard]] Int GetTourism() const;

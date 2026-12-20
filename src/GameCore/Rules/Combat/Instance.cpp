@@ -115,7 +115,7 @@ bool Instance::CanAttackPlayer(PlayerTypes attacker, PlayerTypes defender, Comba
         },
         [&](int player, unsigned action) {
             const auto& wars = context(diplomacy(player));
-            return wars.players.at(player).GetBannedDiploActions(action, wars);
+            return diplomacy(player).GetBannedDiploActions(action, wars);
         });
 }
 

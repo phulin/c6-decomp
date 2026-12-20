@@ -700,7 +700,7 @@ void PoliticalAgendas(Game& f, AgendaPlayer& owner, AgendaPlayer& subject, GameC
     DiplomacyAgendaBlackQueen queen;
     GameEffects::ArgumentList spyArgs{{"TopEspionagePercentage", "50"}};
     Check(queen.Initialize(f.Parameters(spyArgs)), "Black Queen");
-    f.p[0].visibility[1] = 2;
+    f.p[0].EditVisibilityLevels()[1] = GameCore::DiplomaticVisibilityTypes(2);
     score(queen, 142, -8, "_BLACK_QUEEN");
     Simulation::PlayerPromotions promotions{f.gameplay, 1, {}, {}};
     bool ready = false, notify = false;
@@ -1234,7 +1234,7 @@ void Simple() {
     Check(!effect.CanSendStatement(other_player, 7), "positive value and negative threshold");
     effect.SetModifierValue(-2);
     effect.Apply(f.other, 7);
-    Check(f.p[0].messages == std::vector<Message>{{false, 1, 0x7a5c1020, true}} &&
+    Check(std::ranges::equal(f.p[0].messages, std::vector<GameCore::Player::MessageData>{{false, 1, 0x7a5c1020, true}}) &&
           f.Stamp(7) == 14, "warning rejected into retry queue before stamp");
     f.game.turn = 18;
     effect.SetModifierValue(-4);
@@ -1358,7 +1358,7 @@ void DiplomaticSamples() {
         return str.base.buffer ? std::string_view(str.base.buffer.get(), str.base.length) : std::string_view{};
     };
     for (int visibility : {0, 1}) {
-        f.p[1].visibility[0] = visibility;
+        f.p[1].EditVisibilityLevels()[0] = GameCore::DiplomaticVisibilityTypes(visibility);
         const auto rows = ai.GetDiplomaticModifiers(other_player);
         Check(rows.size() == 3 && rows[0].first.AsInt() == 3 && rows[1].first.AsInt() == -2 &&
               key(rows[0].second) == "LOC_SAMPLE" && key(rows[1].second) == "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON" &&

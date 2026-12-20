@@ -929,8 +929,8 @@ void player_totals() {
         check(id == 1, "cultural alliance partner");
         return &ally;
     };
-    player.SetAllianceTourismMultiplier(10);
-    check(player.alliance_percent == 10 && !player.GetTourismFromAlliances()
+    diplomacy[0].SetAllianceTourismMultiplier(10);
+    check(diplomacy[0].AllianceTourismMultiplier() == 10 && !player.GetTourismFromAlliances()
           && player.GetTourism() == 7 * 256 && !lookups, "no alliance and delayed own death");
     relations.SetIsAllied(0, 1, 0, 1);
     check(!player.GetTourismFromAlliances(), "wrong alliance");
@@ -943,16 +943,16 @@ void player_totals() {
     f.player.culture.AddTourismIntoFavor(1, 3);
     check(f.player.culture.GetTourismIntoFavorCalculated(player) == 22,
           "conversion preserves fractional alliance tourism");
-    player.SetAllianceTourismMultiplier(-10);
+    diplomacy[0].SetAllianceTourismMultiplier(-10);
     check(player.GetTourismFromAlliances() == -125 && player.GetTourism() == 1668,
           "negative multiplier and signed division");
     lookups = 0;
     f.cities.players.at(0).cities.at(43).EditCulture().ChangeTourismFromGreenEnergyModifier(-100);
     check(!player.GetTourism() && !player.CalculateTourism(false).modifier.Value() && !lookups,
           "zero base bypasses alliance lookup");
-    player.SetAllianceTourismMultiplier(0);
+    diplomacy[0].SetAllianceTourismMultiplier(0);
     check(!player.GetTourismFromAlliances() && !lookups, "zero multiplier");
-    player.SetAllianceTourismMultiplier(20);
+    diplomacy[0].SetAllianceTourismMultiplier(20);
     player.valid_player = [](Int) -> const t::Player* { return nullptr; };
     check(!player.GetTourismFromAlliances() && !f.gameplay.GetCallCount(), "invalid partner, no draws");
 }

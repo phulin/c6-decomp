@@ -37,7 +37,7 @@ void CityEventSignals::Forward(CityTransfer::Step step, const GameCore::City::In
 void CityEventSignals::SetHasCityConvertedBy(Int owner, Int responsible, bool value,
                                             const WorkerCityID& city) {
     auto& wars = promises.world;
-    wars.players.at(owner).converted_by.at(responsible) = value;
+    world.relations.player(owner).EditConvertedCities().at(responsible) = value;
     const auto* actor = players.player(responsible);
     const auto* recipient = players.player(owner);
     if (actor && recipient) converted.Emit(*actor, *recipient, city);
@@ -197,7 +197,7 @@ bool CityConverted::OnInitialize(const Simulation::Requirements::Parameters&) {
 GameEffects::RequirementState CityConverted::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    return context && subject && events_.promises.world.players.at(context->player.id)
+    return context && subject && events_.world.relations.player(context->player.id)
         .HasCityConvertedBy(subject->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 

@@ -10,7 +10,6 @@
 #include <vector>
 
 namespace GameCore::Unit::Operations { struct Manager; }
-namespace Simulation { struct CityWarWeariness; }
 namespace Simulation::FoundCity { struct Player; }
 namespace Simulation::Diplomacy { struct ProposalEffects; }
 
@@ -41,10 +40,8 @@ struct DiplomacyState {
     Contact::Manager& contacts;
     ProposalEffects& proposals;
     GameCore::Player::Diplomacy scratch{};
-    WarPlayer scratch_war{};
     GameCore::AI::Diplomatic scratch_occupation{};
     std::size_t unit_count = 0, yield_count = 6, discussion_count = 0;
-    std::array<CityWarWeariness*, 65> city_weariness{};
     std::array<Tourism::Player*, 65> tourism{};
     Int science = 3, culture = 4, gold = 2;
     Int incursion_distance = 0;

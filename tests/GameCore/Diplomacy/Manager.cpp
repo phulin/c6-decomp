@@ -543,7 +543,7 @@ void TestMessages() {
           p.favor == 10, "warning on exact favor threshold");
     p.SendKudoTo(2, 8, false);
     p.SendWarningTo(2, 9, true);
-    Check(p.messages == std::vector<Message>{{true, 2, 8, false}, {false, 2, 9, true}},
+    Check(std::ranges::equal(p.messages, std::vector<GameCore::Player::MessageData>{{true, 2, 8, false}, {false, 2, 9, true}}),
           "duplicate session queues both retries");
 }
 
@@ -582,7 +582,9 @@ void TestTurn() {
     p.denounced_turn[3] = 3;
     p.DoTurn(5);
     Check(p.HasDenounced(2), "nonpositive cutoff");
-    p.messages = {{true, 1, 10, false}, {false, 1, 11, true}, {true, 2, 12, true}};
+    p.messages.push_back({true, 1, 10, false});
+    p.messages.push_back({false, 1, 11, true});
+    p.messages.push_back({true, 2, 12, true});
     std::string trace;
     p.update_blackboard = [&] { trace += 'B'; p.weariness[1] = 8; };
     p.apply_weariness = [&] {
@@ -631,7 +633,7 @@ void TestTurn() {
     };
     p.DoTurn(8);
     Check(trace == "BW21K" && action_calls == 18 && p.GetDenouncedTurn(3) == 3 && p.HasDenounced(0) &&
-          p.messages == std::vector<Message>{{false, 1, 11, true}} &&
+          std::ranges::equal(p.messages, std::vector<GameCore::Player::MessageData>{{false, 1, 11, true}}) &&
           m.open.front().pending.front()->type == 0x3bde59e3,
           "strict cutoff in major order, retry failures survive to next turn");
     m.AbandonSession(1, -1);

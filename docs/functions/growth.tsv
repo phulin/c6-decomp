@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x28e5c10	Simulation::GrowthRates::FindStartEra	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
 0x2a092b0	Simulation::AmenitySources::ChangeAmenitiesFromNationalParks	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2a41d20	Simulation::GrowthPlots::GetWorkingCity	tests/GameCore/City/Growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
-0x2aaebc0	Simulation::CityWarWeariness::GetCityWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
+0x2aaebc0	GameCore::Player::Diplomacy::GetCityWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
 0x2b2be90	Simulation::GrowthRates::GetGrowthRate	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.
 0x29d4460	Simulation::GrowthRates::At	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
 0x2306600	Simulation::GrowthRates::size	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.

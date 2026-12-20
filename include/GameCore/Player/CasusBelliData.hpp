@@ -12,6 +12,9 @@ public:
     AutoVariableString toString() const;
     // XP2 declaration 0x2acc2f0
     CasusBelliData();
+    bool operator==(const CasusBelliData&) const = default;
+    bool& operator[](unsigned slot);
+    bool operator[](unsigned slot) const;
     bool m_bHolyWar;  // 0x0
     bool m_bReconquestWar;  // 0x1
     bool m_bLiberationWar;  // 0x2

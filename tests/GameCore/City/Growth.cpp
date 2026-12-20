@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "PlotRows.hpp"
@@ -1231,13 +1232,15 @@ void CheckGrowthPlots() {
 void CheckLiveAmenities() {
     using namespace Simulation;
     constexpr std::uint32_t id = 65537;
-    CityWarWeariness weariness{{{id, 4}, {1, 90}, {id, -1}}};
+    GameCore::Player::Diplomacy weariness;
+    for (const auto& row : std::array<GameCore::Player::CityWarWeariness, 3>{{{id, 4}, {1, 90}, {id, -1}}})
+        weariness.EditAllocatedWeariness().push_back(row);
     Check(weariness.GetCityWarWeariness(id) == 3 && !weariness.GetCityWarWeariness(7),
         "signed duplicate rows, full city ID and no matches");
-    weariness.entries.push_back({id, std::numeric_limits<std::int32_t>::max()});
+    weariness.EditAllocatedWeariness().push_back({id, std::numeric_limits<std::int32_t>::max()});
     Check(weariness.GetCityWarWeariness(id) == std::numeric_limits<std::int32_t>::min() + 2,
         "city weariness wraps before subtraction");
-    weariness.entries.pop_back();
+    weariness.EditAllocatedWeariness().resize(3);
 
     const GameCore::Definition::Resource definitions[]{PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 4})};
     GameCore::Player::Resources resources{definitions};
@@ -1267,7 +1270,7 @@ void CheckLiveAmenities() {
     Check(treasury.ApplyBankruptcyPenalties() == 0 && treasury.GetBankruptcyAmenities() == 1,
         "bankruptcy without a disband");
     faith.entries[2].m_iFollowers = 2;
-    weariness.entries.clear();
+    weariness.EditAllocatedWeariness().clear();
     Check(GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities) == 1 &&
           GameCore::City::Growth::GetAmenities(sources, standard) == 6, "allocation plus two faith bonuses less bankruptcy");
     resources.AllocateLuxuries({}, standard);

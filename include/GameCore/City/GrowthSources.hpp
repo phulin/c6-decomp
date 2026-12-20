@@ -2,7 +2,6 @@
 
 #include "GameCore/Map/Improvement/Housing.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/City/WarWeariness.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
 #include <array>
@@ -14,7 +13,7 @@ namespace GameCore::City { struct BuildQueue; struct Buildings; }
 namespace GameCore::Configuration::Game { struct Instance; }
 namespace GameCore::Definition { struct StartEra; }
 
-namespace GameCore::Player { class Resources; class Treasury; }
+namespace GameCore::Player { struct Diplomacy; class Resources; class Treasury; }
 
 namespace GameCore::Map::Plot { struct CityAttributes; }
 namespace GameCore::City { struct Instance; }
@@ -182,7 +181,7 @@ struct AmenitySources : AmenityModifiers {
     const GrowthPlots* area = nullptr;
     std::uint32_t city_id = UINT32_MAX; // Owner's resources and diplomacy use the full ID.
     const GameCore::Player::Resources* resources = nullptr;
-    const CityWarWeariness* diplomacy = nullptr;
+    const GameCore::Player::Diplomacy* diplomacy = nullptr;
     const GameCore::Player::Treasury* treasury = nullptr;
     const GameCore::City::Religion* faith = nullptr;
     std::span<const std::int32_t> religion_types{}; // Definition order for faith.

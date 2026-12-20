@@ -61,4 +61,21 @@ CasusBelliData::CasusBelliData()
       m_bRetributionWar(false),
       m_bIdeologicalWar(false) {}
 
+namespace {
+constexpr bool CasusBelliData::*causes[]{
+    &CasusBelliData::m_bHolyWar,
+    &CasusBelliData::m_bReconquestWar,
+    &CasusBelliData::m_bLiberationWar,
+    &CasusBelliData::m_bProtectorateWar,
+    &CasusBelliData::m_bColonialWar,
+    &CasusBelliData::m_bTerritorialWar,
+    &CasusBelliData::m_bGoldenAgeWar,
+    &CasusBelliData::m_bRetributionWar,
+    &CasusBelliData::m_bIdeologicalWar
+};
+}
+
+bool& CasusBelliData::operator[](unsigned slot) { return this->*causes[slot]; }
+bool CasusBelliData::operator[](unsigned slot) const { return this->*causes[slot]; }
+
 } // namespace GameCore::Player

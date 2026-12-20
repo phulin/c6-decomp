@@ -416,7 +416,7 @@ void TestWearinessDistribution() {
         check(larger(source, 11, 12), "lookup uses live population");
         cities.cities.at(11).city.population = 2;
     }
-    auto& rows = distribution.losses.entries;
+    auto& rows = player.EditAllocatedWeariness();
     rows.push_back({99, 4});
     distribution.ApplyWarWeariness(player, source);
     check(rows.empty(), "nonpositive conversion clears old assignments");
@@ -426,16 +426,16 @@ void TestWearinessDistribution() {
     distribution.extra_founded = 0;
     distribution.ApplyWarWeariness(player, source);
     const auto matches = [&](Id i, Id city, Int amount) {
-        return rows.at(i).city == city && rows.at(i).amount == amount;
+        return rows.at(i).m_cityID == city && rows.at(i).m_iAmenitiesLost == amount;
     };
     check(rows.size() == 6 && matches(0, 12, 5) && matches(1, 11, 3) && matches(2, 13, 2) &&
           matches(3, 15, 3) && matches(4, 10, 3) && matches(5, 17, 2),
           "enemy, peaceful, unrelated foreign, founded. Larger cities first, then roster order");
-    check(!distribution.losses.GetCityWarWeariness(14) && !distribution.losses.GetCityWarWeariness(16) &&
+    check(!player.GetCityWarWeariness(14) && !player.GetCityWarWeariness(16) &&
           player.weariness[2] == 109, "subthreshold founder excluded from pool, no cost for zero population");
     Simulation::AmenitySources amenities;
     amenities.city_id = 12;
-    amenities.diplomacy = &distribution.losses;
+    amenities.diplomacy = &player;
     check(GameCore::City::Growth::GetAmenitiesLostFromWarWeariness(amenities) == 5, "growth reads the distribution");
 
     player.at_war[1] = true;
@@ -677,8 +677,8 @@ void TestAllianceYields() {
     state.tourism[2] = &other;
     auto tourism = create.operator()<GameEffects::Effects::AlliancePlayerTourismSharingWithAlly>("2.99609375");
     check(tourism->Apply(ac, 1) &&
-          tourist.alliance_percent == 2 && other.alliance_percent == 2 && tourism->Remove(ac, 1) &&
-          !tourist.alliance_percent && !other.alliance_percent, "tourism writes to existing player components");
+          a.AllianceTourismMultiplier() == 2 && c.AllianceTourismMultiplier() == 2 && tourism->Remove(ac, 1) &&
+          !a.AllianceTourismMultiplier() && !c.AllianceTourismMultiplier(), "tourism writes to existing player components");
     auto envoys = create.operator()<GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary>("-0.00390625");
     a.SetAllianceEnvoysIncrease(8);
     check(envoys->Apply(ac, 1) &&

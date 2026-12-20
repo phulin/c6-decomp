@@ -1,6 +1,14 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/Player/DiploVisibilityAddition.hpp"
+#include "GameCore/Player/DiploActionPrereqOverride.hpp"
+#include "GameCore/Player/DiplomaticCombatModifier.hpp"
+#include "GameCore/Player/DiplomaticMovementModifier.hpp"
+#include "GameCore/Player/DiplomaticYieldModifier.hpp"
+#include "GameCore/YieldIndexList.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Player/CasusBelliData.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/ParentPtr.hpp"
@@ -48,16 +56,35 @@ struct WarFailure;
 
 } // namespace Simulation::Diplomacy
 
+namespace Types::LinearAlloc {
+template<class T>
+    requires (std::is_same_v<T, GameCore::DiplomaticVisibilityTypes> ||
+              std::is_same_v<T, GameCore::DiplomaticVisibilitySources>)
+struct DefaultInlineStatic<T, 64, Platform::StaticHeapAllocator<1, 0>> {
+    static constexpr unsigned inline_capacity = 64;
+    T* inline_data() {
+        void* storage = m_aInlineBuffer;
+        std::size_t room = sizeof(m_aInlineBuffer);
+        return static_cast<T*>(std::align(16, sizeof(T) * inline_capacity, storage, room));
+    }
+private:
+    unsigned char m_aInlineBuffer[sizeof(T) * inline_capacity + 16];
+};
+} // namespace Types::LinearAlloc
+
 namespace GameCore::Player {
 
 struct Diplomacy {
+    using Discussions = GameCore::IndexList<bool, Definition::DiscussionCollection, &Definitions::GetDiscussionDefinitions>;
+    using HeldMessages = ::Types::Vector<MessageData, ::Types::LinearAlloc::Default<1, 0>>;
+    using BlockedUnits = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
     Diplomacy(Simulation::ArchiveSync* sync = nullptr);
     FAutoArchiveClassContainer<Diplomacy> m_syncArchive;
     GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;
-    FAutoVariable<std::array<int, 64>, Diplomacy> m_diplomaticVisibility{"m_diplomaticVisibility", m_syncArchive};
-    FAutoVariable<std::array<int, 64>, Diplomacy> m_visibilitySource{"m_visibilitySource", m_syncArchive};
+    FAutoVariable<::Types::InlineVector<DiplomaticVisibilityTypes, 64>, Diplomacy> m_diplomaticVisibility{"m_diplomaticVisibility", m_syncArchive};
+    FAutoVariable<::Types::InlineVector<DiplomaticVisibilitySources, 64>, Diplomacy> m_visibilitySource{"m_visibilitySource", m_syncArchive};
     FAutoVariable<std::map<int, std::map<Simulation::Diplomacy::Id, Simulation::Diplomacy::Id>>, Diplomacy> m_GossipReportMap{"m_GossipReportMap", m_syncArchive};
-    FAutoVariable<std::vector<Simulation::Diplomacy::VisibilityAddition>, Diplomacy> m_aDynamicBonuses{"m_aDynamicBonuses", m_syncArchive};
+    FAutoVariable<eastl::vector<DiploVisibilityAddition>, Instance> m_aDynamicBonuses{"m_aDynamicBonuses", m_syncArchive};
     FAutoVariable<std::array<bool, 64>, Diplomacy> m_bHadFriendlyMeeting{"m_bHadFriendlyMeeting", m_syncArchive};
     FAutoVariable<std::array<bool, 64>, Diplomacy> m_bHasDelegation{"m_bHasDelegation", m_syncArchive};
     FAutoVariable<std::array<bool, 64>, Diplomacy> m_bHasEmbassy{"m_bHasEmbassy", m_syncArchive};
@@ -75,8 +102,8 @@ struct Diplomacy {
     FAutoVariable<std::array<int, 64>, Diplomacy> m_iWarWeariness{"m_iWarWeariness", m_syncArchive};
     FAutoVariable<std::array<int, 64>, Diplomacy> m_iWarmongerModifier{"m_iWarmongerModifier", m_syncArchive};
     FAutoVariable<std::array<int, 64>, Diplomacy> m_iEraPlayerMet{"m_iEraPlayerMet", m_syncArchive};
-    FAutoVariable<std::vector<int>, Diplomacy> m_aYieldPerDelegation{"m_aYieldPerDelegation", m_syncArchive};
-    FAutoVariable<std::vector<int>, Diplomacy> m_aYieldPerEmbassy{"m_aYieldPerEmbassy", m_syncArchive};
+    FAutoVariable<YieldIndexList<int>, Diplomacy> m_aYieldPerDelegation{"m_aYieldPerDelegation", m_syncArchive};
+    FAutoVariable<YieldIndexList<int>, Diplomacy> m_aYieldPerEmbassy{"m_aYieldPerEmbassy", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iEnemyWarWearinessMultiplier{"m_iEnemyWarWearinessMultiplier", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iDomesticWarWearinessMultiplier{"m_iDomesticWarWearinessMultiplier", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iOverallWarWearinessMultiplier{"m_iOverallWarWearinessMultiplier", m_syncArchive};
@@ -95,11 +122,11 @@ struct Diplomacy {
     FAutoVariable<bool, Diplomacy> m_bGrievanceDecayDisabled{"m_bGrievanceDecayDisabled", m_syncArchive};
     FAutoVariable<DiplomacyBlackboard, Diplomacy> m_blackboard{"m_blackboard", m_syncArchive};
     FAutoVariable<::Types::Vector<CityWarWeariness, ::Types::LinearAlloc::Default<1, 0>>, Diplomacy> m_aWarWearinessAllocations{"m_aWarWearinessAllocations", m_syncArchive};
-    FAutoVariable<std::array<std::array<bool, 9>, 64>, Diplomacy> m_aCasusBelliAvailable{"m_aCasusBelliAvailable", m_syncArchive};
-    FAutoVariable<std::vector<Simulation::Diplomacy::DiplomaticYieldModifier>, Diplomacy> m_aDiplomaticYieldModifiers{"m_aDiplomaticYieldModifiers", m_syncArchive};
-    FAutoVariable<std::vector<Simulation::Diplomacy::DiplomaticMovementModifier>, Diplomacy> m_aDiplomaticMovementModifiers{"m_aDiplomaticMovementModifiers", m_syncArchive};
-    FAutoVariable<std::vector<Simulation::Diplomacy::DiplomaticCombatModifier>, Diplomacy> m_aDiplomaticCombatModifiers{"m_aDiplomaticCombatModifiers", m_syncArchive};
-    FAutoVariable<std::vector<Simulation::Diplomacy::DiploActionPrereqOverride>, Diplomacy> m_aDiploActionOverrides{"m_aDiploActionOverrides", m_syncArchive};
+    FAutoVariable<std::array<CasusBelliData, 64>, Diplomacy> m_aCasusBelliAvailable{"m_aCasusBelliAvailable", m_syncArchive};
+    FAutoVariable<eastl::vector<DiplomaticYieldModifier>, Diplomacy> m_aDiplomaticYieldModifiers{"m_aDiplomaticYieldModifiers", m_syncArchive};
+    FAutoVariable<eastl::vector<DiplomaticMovementModifier>, Diplomacy> m_aDiplomaticMovementModifiers{"m_aDiplomaticMovementModifiers", m_syncArchive};
+    FAutoVariable<eastl::vector<DiplomaticCombatModifier>, Diplomacy> m_aDiplomaticCombatModifiers{"m_aDiplomaticCombatModifiers", m_syncArchive};
+    FAutoVariable<eastl::vector<DiploActionPrereqOverride>, Diplomacy> m_aDiploActionOverrides{"m_aDiploActionOverrides", m_syncArchive};
     FAutoVariable<eastl::vector<BannedDiploActionsSpecificCivilizations>, Diplomacy> m_aBannedDiploActionsSpecificCivilizations{"m_aBannedDiploActionsSpecificCivilizations", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iTurnLastWarInitiated{"m_iTurnLastWarInitiated", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iTurnLastWarReceived{"m_iTurnLastWarReceived", m_syncArchive};
@@ -111,9 +138,9 @@ struct Diplomacy {
     FAutoVariable<int, Diplomacy> m_iTurnLastCityCaptured{"m_iTurnLastCityCaptured", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iNumWarsDeclared{"m_iNumWarsDeclared", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_iNumSurpriseWarsDeclared{"m_iNumSurpriseWarsDeclared", m_syncArchive};
-    FAutoVariable<std::vector<int>, Diplomacy> m_iAlliancePointsPerPlayer{"m_iAlliancePointsPerPlayer", m_syncArchive, std::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Diplomacy> m_iAlliancePointsPerPlayer{"m_iAlliancePointsPerPlayer", m_syncArchive, eastl::vector<int>(64)};
     FAutoVariable<eastl::vector<int>, Diplomacy> m_aiBannedDiploActions{"m_aiBannedDiploActions", m_syncArchive};
-    FAutoVariable<std::array<std::vector<bool>, 64>, Diplomacy> m_bAvailableCongressDiscussions{"m_bAvailableCongressDiscussions", m_syncArchive};
+    FAutoVariable<std::array<Discussions, 64>, Diplomacy> m_bAvailableCongressDiscussions{"m_bAvailableCongressDiscussions", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_AllianceScienceMultiplier{"m_AllianceScienceMultiplier", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_AllianceTourismMultiplier{"m_AllianceTourismMultiplier", m_syncArchive};
     FAutoVariable<int, Diplomacy> m_AllianceCultureMultiplier{"m_AllianceCultureMultiplier", m_syncArchive};
@@ -140,16 +167,19 @@ struct Diplomacy {
     Message::Handle m_cityCededHandle;
     Message::Handle m_cityReturnedHandle;
     Message::Handle m_playerConnectedHandle;
-    FAutoVariable<std::vector<Simulation::Diplomacy::Message>, Diplomacy> m_heldMessages{"m_heldMessages", m_syncArchive};
+    FAutoVariable<HeldMessages, Diplomacy> m_heldMessages{"m_heldMessages", m_syncArchive};
     FAutoVariable<std::map<int, std::map<Simulation::Diplomacy::Id, PromiseData>>, Diplomacy> m_PromisesMadeMap{"m_PromisesMadeMap", m_syncArchive};
     FAutoVariable<std::map<int, std::map<Simulation::Diplomacy::Id, PromiseData>>, Diplomacy> m_LastPromisesMadeMap{"m_LastPromisesMadeMap", m_syncArchive};
     FAutoVariable<std::map<int, std::map<Simulation::Diplomacy::Id, std::vector<IncursionData>>>, Diplomacy> m_IncursionsMadeMap{"m_IncursionsMadeMap", m_syncArchive};
-    FAutoVariable<std::vector<bool>, Diplomacy> m_abUnitsBlockedEntry{"m_abUnitsBlockedEntry", m_syncArchive};
+    FAutoVariable<BlockedUnits, Diplomacy> m_abUnitsBlockedEntry{"m_abUnitsBlockedEntry", m_syncArchive};
 
-    std::array<int, 64>& visibility = m_diplomaticVisibility.m_value;
-    std::array<int, 64>& visibility_source = m_visibilitySource.m_value;
+    const auto& VisibilityLevels() const { return m_diplomaticVisibility.m_value; }
+    auto& EditVisibilityLevels() { return m_diplomaticVisibility.edit(); }
+    const auto& VisibilitySources() const { return m_visibilitySource.m_value; }
+    auto& EditVisibilitySources() { return m_visibilitySource.edit(); }
     std::map<int, std::map<Simulation::Diplomacy::Id, Simulation::Diplomacy::Id>>& gossip = m_GossipReportMap.m_value;
-    std::vector<Simulation::Diplomacy::VisibilityAddition>& additions = m_aDynamicBonuses.m_value;
+    const auto& DynamicBonuses() const { return m_aDynamicBonuses.m_value; }
+    auto& EditDynamicBonuses() { return m_aDynamicBonuses.edit(); }
     std::array<bool, 64>& friendly_meeting = m_bHadFriendlyMeeting.m_value;
     std::array<bool, 64>& delegation = m_bHasDelegation.m_value;
     std::array<bool, 64>& embassy = m_bHasEmbassy.m_value;
@@ -163,8 +193,10 @@ struct Diplomacy {
     std::array<int, 64>& weariness = m_iWarWeariness.m_value;
     std::array<int, 64>& warmonger_modifiers = m_iWarmongerModifier.m_value;
     std::array<int, 64>& met_era = m_iEraPlayerMet.m_value;
-    std::vector<int>& per_delegation = m_aYieldPerDelegation.m_value;
-    std::vector<int>& per_embassy = m_aYieldPerEmbassy.m_value;
+    const auto& DelegationYields() const { return m_aYieldPerDelegation.m_value.values; }
+    auto& EditDelegationYields() { return m_aYieldPerDelegation.edit().values; }
+    const auto& EmbassyYields() const { return m_aYieldPerEmbassy.m_value.values; }
+    auto& EditEmbassyYields() { return m_aYieldPerEmbassy.edit().values; }
     int& enemy_weariness = m_iEnemyWarWearinessMultiplier.m_value;
     int& domestic_weariness = m_iDomesticWarWearinessMultiplier.m_value;
     int& overall_weariness = m_iOverallWarWearinessMultiplier.m_value;
@@ -181,15 +213,20 @@ struct Diplomacy {
     int& grievance_decay_modifier = m_iGrievanceDecayModifier.m_value;
     bool& grievance_decay_disabled = m_bGrievanceDecayDisabled.m_value;
     DiplomacyBlackboard& blackboard = m_blackboard.m_value;
-    std::array<std::array<bool, 9>, 64>& available_casus_belli = m_aCasusBelliAvailable.m_value;
-    std::vector<Simulation::Diplomacy::DiplomaticYieldModifier>& yield_modifiers = m_aDiplomaticYieldModifiers.m_value;
-    std::vector<Simulation::Diplomacy::DiplomaticMovementModifier>& movement_modifiers = m_aDiplomaticMovementModifiers.m_value;
-    std::vector<Simulation::Diplomacy::DiplomaticCombatModifier>& combat_modifiers = m_aDiplomaticCombatModifiers.m_value;
-    std::vector<Simulation::Diplomacy::DiploActionPrereqOverride>& action_overrides = m_aDiploActionOverrides.m_value;
+    std::array<CasusBelliData, 64>& available_casus_belli = m_aCasusBelliAvailable.m_value;
+    const auto& YieldModifiers() const { return m_aDiplomaticYieldModifiers.m_value; }
+    auto& EditYieldModifiers() { return m_aDiplomaticYieldModifiers.edit(); }
+    const auto& MovementModifiers() const { return m_aDiplomaticMovementModifiers.m_value; }
+    auto& EditMovementModifiers() { return m_aDiplomaticMovementModifiers.edit(); }
+    const auto& CombatModifiers() const { return m_aDiplomaticCombatModifiers.m_value; }
+    auto& EditCombatModifiers() { return m_aDiplomaticCombatModifiers.edit(); }
+    const auto& ActionOverrides() const { return m_aDiploActionOverrides.m_value; }
+    auto& EditActionOverrides() { return m_aDiploActionOverrides.edit(); }
     int& wars_declared = m_iNumWarsDeclared.m_value;
     int& surprise_wars = m_iNumSurpriseWarsDeclared.m_value;
-    std::vector<int>& alliance_points = m_iAlliancePointsPerPlayer.m_value;
-    std::array<std::vector<bool>, 64>& discussions = m_bAvailableCongressDiscussions.m_value;
+    eastl::vector<int>& alliance_points = m_iAlliancePointsPerPlayer.m_value;
+    const auto& CongressDiscussions() const { return m_bAvailableCongressDiscussions.m_value; }
+    auto& EditCongressDiscussions() { return m_bAvailableCongressDiscussions.edit(); }
     int& alliance_science = m_AllianceScienceMultiplier.m_value;
     int& alliance_culture = m_AllianceCultureMultiplier.m_value;
     int& alliance_faith = m_AllianceFaithPerCitizen.m_value;
@@ -198,12 +235,30 @@ struct Diplomacy {
     int& alliance_research_turns = m_AllianceResearchTurns.m_value;
     int& favor_per_delegation = m_iFavorPerDelegation.m_value;
     int& favor_per_embassy = m_iFavorPerEmbassy.m_value;
-    std::vector<Simulation::Diplomacy::Message>& messages = m_heldMessages.m_value;
+    HeldMessages& messages = m_heldMessages.m_value;
     std::map<int, std::map<Simulation::Diplomacy::Id, PromiseData>>& promises = m_PromisesMadeMap.m_value;
     std::map<int, std::map<Simulation::Diplomacy::Id, PromiseData>>& last_promises = m_LastPromisesMadeMap.m_value;
     std::map<int, std::map<Simulation::Diplomacy::Id, std::vector<IncursionData>>>& incursions = m_IncursionsMadeMap.m_value;
-    std::vector<bool>& blocked_entry = m_abUnitsBlockedEntry.m_value;
+    BlockedUnits& blocked_entry = m_abUnitsBlockedEntry.m_value;
 
+    auto& EditAllocatedWeariness() { return m_aWarWearinessAllocations.edit(); }
+    const auto& AllocatedWeariness() const { return m_aWarWearinessAllocations.m_value; }
+    auto& EditBans() { return m_aiBannedDiploActions.edit(); }
+    const auto& Bans() const { return m_aiBannedDiploActions.m_value; }
+    auto& EditCivilizationBans() { return m_aBannedDiploActionsSpecificCivilizations.edit(); }
+    const auto& CivilizationBans() const { return m_aBannedDiploActionsSpecificCivilizations.m_value; }
+    auto& EditConvertedCities() { return m_bConvertedCity.edit(); }
+    const auto& ConvertedCities() const { return m_bConvertedCity.m_value; }
+    auto& EditOccupiedCities() { return m_bOccupiesOriginalCity.edit(); }
+    const auto& OccupiedCities() const { return m_bOccupiesOriginalCity.m_value; }
+    auto& EditCitiesRazed() { return m_iCitiesRazed.edit(); }
+    const auto& CitiesRazed() const { return m_iCitiesRazed.m_value; }
+    auto& EditCitiesLiberated() { return m_iCitiesLiberated.edit(); }
+    const auto& CitiesLiberated() const { return m_iCitiesLiberated.m_value; }
+    auto& EditNoOccupationPenalties() { return m_bNoOccupationPenalties.edit(); }
+    const auto& NoOccupationPenalties() const { return m_bNoOccupationPenalties.m_value; }
+    auto& EditAllianceTourismMultiplier() { return m_AllianceTourismMultiplier.edit(); }
+    const auto& AllianceTourismMultiplier() const { return m_AllianceTourismMultiplier.m_value; }
     Simulation::Diplomacy::Int player = -1;
     GameCore::Diplomacy::Manager* manager = nullptr;
     std::vector<Simulation::Diplomacy::Int> alive_majors{};
@@ -281,6 +336,23 @@ struct Diplomacy {
     void RecheckVisibilityOnAll(const Simulation::Contact::Manager&);
     void RecordVisibilityLevels(GameCore::Game::Gossip::Manager&) const;
 
+    void SetNoOccupationPenalties(bool value);
+    bool IsNoOccupationPenalties() const;
+    bool IsOccupyingOriginalCity(PlayerTypes other) const;
+    void SetOccupyingOriginalCity(PlayerTypes other, bool value);
+    void ChangeNumCitiesLiberated(PlayerTypes other, int delta);
+    int GetNumCitiesLiberated(PlayerTypes other) const;
+    void ChangeNumCitiesRazed(PlayerTypes other, int delta);
+    int GetNumCitiesRazed(PlayerTypes other) const;
+    void ChangeBannedDiploActions(int action, int delta);
+    void AddBannedDiploActionsSpecificCivilizations(int action, int civilization);
+    void RemoveBannedDiploActionsSpecificCivilizations(int action, int civilization);
+    [[nodiscard]] bool HasCityConvertedBy(int other) const;
+    [[nodiscard]] bool GetBannedDiploActions(unsigned action, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] bool GetBannedDiploActionsSpecificCivilizations(unsigned action, int civilization,
+                                                                  const Simulation::Diplomacy::WarContext&) const;
+    void SetAllianceTourismMultiplier(int rate);
+    [[nodiscard]] int GetCityWarWeariness(unsigned city) const noexcept;
     void ChangeAlliedWarWarmongerDiscount(Simulation::Diplomacy::Int delta);
     void ChangeJointWarExperienceRange(Simulation::Diplomacy::Int delta);
     [[nodiscard]] Simulation::Diplomacy::Int GetJointWarExperienceRange() const;

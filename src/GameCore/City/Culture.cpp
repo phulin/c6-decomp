@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -565,15 +566,14 @@ void Player::GetGreatWorksInCity(Hash city, std::vector<Int>& output) const {
     }
 }
 
-// Linux XP2 RVA 0x2429200
-void Player::SetAllianceTourismMultiplier(Int rate) { alliance_percent = rate; }
-
 // Linux XP2 RVA 0x2aab450
 Int Player::GetTourismFromAlliances() const {
     if (!treaties) return 0;
     const auto type = treaties->AllianceIndex(0x40c39831);
     const auto ally = treaties->GetPlayerWithAllianceType(id, type);
-    if (ally == -1 || !alliance_percent) return 0;
+    if (ally == -1) return 0;
+    const int alliance_percent = treaties->relations.player(id).AllianceTourismMultiplier();
+    if (!alliance_percent) return 0;
     const auto factor_q8 = q8(alliance_percent) / 100;
     const auto* player = valid_player ? valid_player(ally) : nullptr;
     if (!player) return 0;

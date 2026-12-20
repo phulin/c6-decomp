@@ -1688,13 +1688,6 @@ const char* DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes)
 namespace Simulation::Diplomacy {
 namespace {
 
-WarPlayer* war_player(GameEffects::PlayerReference player) {
-    auto* diplomacy = player->EditDiplomacy();
-    if (!diplomacy || !diplomacy->state) return nullptr;
-    auto& state = *diplomacy->state;
-    if (diplomacy == &state.scratch) return &state.scratch_war;
-    return &state.proposals.world.players.at(diplomacy->player);
-}
 
 void parse_source(std::string_view name, GameCore::DiplomaticYieldSources& source) {
     static constexpr std::string_view names[] = {
@@ -1871,7 +1864,7 @@ bool AdjustBannedDiplomaticActions::Initialize(const EffectParameters& parameter
 
 // Linux XP2 RVA 0x23cdef0
 bool AdjustBannedDiplomaticActions::Apply(PlayerReference player) {
-    auto* subject = Simulation::Diplomacy::war_player(player);
+    auto* subject = player->EditDiplomacy();
     if (!subject) return false;
     subject->ChangeBannedDiploActions(int(m_DiploAction), m_Banned ? 1 : -1);
     return true;
@@ -1879,7 +1872,7 @@ bool AdjustBannedDiplomaticActions::Apply(PlayerReference player) {
 
 // Linux XP2 RVA 0x23cdf30
 bool AdjustBannedDiplomaticActions::Remove(PlayerReference player) {
-    auto* subject = Simulation::Diplomacy::war_player(player);
+    auto* subject = player->EditDiplomacy();
     if (!subject) return false;
     subject->ChangeBannedDiploActions(int(m_DiploAction), m_Banned ? -1 : 1);
     return true;
@@ -1897,7 +1890,7 @@ bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(const EffectP
 
 // Linux XP2 RVA 0x23ce040
 bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(PlayerReference player) {
-    auto* subject = Simulation::Diplomacy::war_player(player);
+    auto* subject = player->EditDiplomacy();
     if (!subject) return false;
     subject->AddBannedDiploActionsSpecificCivilizations(int(m_DiploAction), int(m_CivilizationType));
     return true;
@@ -1905,7 +1898,7 @@ bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(PlayerReference pl
 
 // Linux XP2 RVA 0x23ce060
 bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(PlayerReference player) {
-    auto* subject = Simulation::Diplomacy::war_player(player);
+    auto* subject = player->EditDiplomacy();
     if (!subject) return false;
     subject->RemoveBannedDiploActionsSpecificCivilizations(int(m_DiploAction), int(m_CivilizationType));
     return true;

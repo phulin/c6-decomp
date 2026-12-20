@@ -203,20 +203,16 @@ void lifecycle() {
     p.delegation[2] = p.blocked_entry[1] = true;
     p.AddDiplomaticCombatModifier(2, 3, 4, false);
     f.wars.rules[0].index = 0;
-    Tourism::Player visitor{0};
-    visitor.SetAllianceTourismMultiplier(21);
-    CityWarWeariness losses;
-    losses.entries.push_back({7, 5});
-    f.state.tourism[0] = &visitor;
-    f.state.city_weariness[0] = &losses;
+    p.SetAllianceTourismMultiplier(21);
+    p.EditAllocatedWeariness().push_back({7, 5});
     f.state.discussion_count = 3;
-    p.discussions[63] = {true, true};
+    p.EditCongressDiscussions()[63].values = {true, true};
     p.Reset(init);
-    check(!visitor.alliance_percent && losses.entries.empty() && p.discussions[0] == std::vector<bool>(3) &&
-          p.discussions[63] == std::vector<bool>(3), "reset clears bound effects and all discussion rows");
+    check(!p.AllianceTourismMultiplier() && p.AllocatedWeariness().empty() && p.CongressDiscussions()[0].values == std::deque<bool>(3) &&
+          p.CongressDiscussions()[63].values == std::deque<bool>(3), "reset clears bound effects and all discussion rows");
     check(f.gameplay.calls == 192 && p.warmonger_scaling_q8 == 256 && p.gossip.empty() &&
-          !p.delegation[2] && !p.blocked_entry[1] && p.blocked_entry.size() == 4 && p.combat_modifiers.empty() &&
-          p.denounced_turn[1] == -1 && f.wars.players[0].banned.size() == 1 && reports == 1, "reset state");
+          !p.delegation[2] && !p.blocked_entry[1] && p.blocked_entry.size() == 4 && p.CombatModifiers().empty() &&
+          p.denounced_turn[1] == -1 && p.Bans().size() == 1 && reports == 1, "reset state");
     p.messages.push_back({});
     p.OnPlayerConnected(1);
     check(!p.messages.empty(), "unrelated connection");
@@ -228,12 +224,12 @@ void lifecycle() {
     f.state.report = {};
     init.scratch = true;
     f.game.scratch_player.scratch = true;
-    f.state.scratch_war.converted_by[1] = true;
-    f.state.scratch_occupation.razed[1] = 2;
-    f.state.scratch_occupation.SetNoOccupationPenalties(true);
+    f.state.scratch.EditConvertedCities()[1] = true;
+    f.state.scratch.EditCitiesRazed()[1] = 2;
+    f.state.scratch.SetNoOccupationPenalties(true);
     f.state.scratch.Initialize(64, f.state, init);
-    check(f.state.scratch_war.banned == std::vector<Int>(1) && !f.state.scratch_war.converted_by[1] &&
-          !f.state.scratch_occupation.razed[1] && !f.state.scratch_occupation.IsNoOccupationPenalties(),
+    check(f.state.scratch.Bans() == eastl::vector<Int>(1) && !f.state.scratch.ConvertedCities()[1] &&
+          !f.state.scratch_occupation.GetNumCitiesRazed(1) && !f.state.scratch_occupation.IsNoOccupationPenalties(),
           "scratch has independent action and occupation state");
     check(f.state.scratch.SubscriptionCount() == 0 && f.gameplay.calls == 192 &&
           &GetPlayer(f.state.scratch) == &f.game.scratch_player, "scratch skips registration and draws");
@@ -342,9 +338,9 @@ void contacts() {
     f.contacts.sources = {{.index = 0, .delegate = true}, {.index = 1, .tech = true}};
     p.delegation[1] = true;
     p.TechResearched(2, 7);
-    check(!p.visibility[1], "foreign technology ignored");
+    check(!p.GetVisibilityOn(1), "foreign technology ignored");
     p.TechResearched(0, 7);
-    check(p.visibility[1] == 1, "recheck all other majors");
+    check(p.GetVisibilityOn(1) == 1, "recheck all other majors");
     Test::PlayerAmountFixture live;
     live.upkeep.diplomacy = &p;
     Test::DiplomacyRow(GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions(),
@@ -352,7 +348,7 @@ void contacts() {
     auto visibility = Test::DiplomacyProduct<GameEffects::Effects::AddDiploVisibility>(live,
         {{"Amount", "2.00390625"}, {"Source", "SOURCE_TECH"}});
     check(visibility->Apply(live.recipient, 0) && !visibility->Remove(live.recipient, 0) &&
-          !visibility->SupportsRemove() && p.visibility[1] == 3 && p.visibility[2] == 2,
+          !visibility->SupportsRemove() && p.GetVisibilityOn(1) == 3 && p.GetVisibilityOn(2) == 2,
           "dynamic visibility recalculated");
     check(NameToDiplomaticSourceType(0x20e42219) == 0 && NameToDiplomaticSourceType(0x29aa130b) == 6 &&
           NameToDiplomaticSourceType(0) == -1, "source type conversion");
@@ -366,7 +362,7 @@ void contacts() {
     p.CivicCulturevated(1, 3);
     check(revoked.empty(), "obsolete civic gates");
     f.game.GetSignals().civic_culturevated.Emit(0, 3);
-    check(revoked == std::vector<Int>{2, 1} && !p.delegation[1] && p.visibility[1] == 2, "civic and order");
+    check(revoked == std::vector<Int>{2, 1} && !p.delegation[1] && p.GetVisibilityOn(1) == 2, "civic and order");
 
     p.promises[1][42] = {};
     p.last_promises[1][42] = {};
@@ -486,10 +482,10 @@ void yields_and_effects() {
     check(yields->Initialize(live.params), "protectorate source");
     live.definition->arguments.front().value = "unknown";
     check(yields->Initialize(live.params) && yields->Apply(live.recipient, 0) &&
-          p.yield_modifiers.back().source == 8, "unknown source retains prior value");
+          int(p.YieldModifiers().back().m_eSource) == 8, "unknown source retains prior value");
     live.definition->arguments.clear();
     check(moves->Initialize(live.params) && moves->Apply(live.recipient, 0) &&
-          p.movement_modifiers.back().source == 1, "default liberation");
+          int(p.MovementModifiers().back().m_eSource) == 1, "default liberation");
 
     // TRAIT_TERRITORIAL_WAR_COMBAT in the pinned XP2 gameplay catalog.
     Modifiers::ModifierRegistry registry;
@@ -718,28 +714,116 @@ void expulsion() {
 } // namespace
 
 static void archive_lifetime() {
-    Simulation::Test::PlayerArchiveFixture sync;
+    using Owner = GameCore::Player::Diplomacy;
     Fixture f;
     for (auto& player : f.players) player.Uninitialize();
     auto& events = f.game.GetSignals();
+    struct Observer : Simulation::Test::PlayerArchiveFixture {
+        decltype(events)& signals;
+        explicit Observer(decltype(events)& game) : signals(game) {}
+        void Release(FAutoArchive& archive, const FAutoArchive::Variable& field) noexcept override {
+            // 0x2aa0a94..0x2aa0b8b releases the five trailing fields before all handles.
+            valid &= signals.player_connected.Empty() == (released >= 5);
+            valid &= signals.players_met.Empty() == (released >= 5);
+            PlayerArchiveFixture::Release(archive, field);
+        }
+    } sync(events);
+    f.wars.rules[42].index = 0;
     {
-        GameCore::Player::Diplomacy contact(&sync);
+        Owner contact(&sync);
         PlayerDiploInitParameters init;
         init.serialization = true;
         contact.Initialize(0, f.state, init);
         contact.source_turn[8] = 27;
-        contact.messages.push_back({});
+        const auto clear_changes = [&] {
+            for (auto& field : contact.m_syncArchive.variables) field.dirty = false;
+        };
+        const auto changed = [&](std::string_view name) {
+            const auto& fields = contact.m_syncArchive.variables;
+            const auto it = std::ranges::find(fields, name, &FAutoArchive::Variable::name);
+            return it != fields.end() && it->dirty;
+        };
+        clear_changes();
+        contact.messages.emplace_back(false, 3, 77, true);
+        contact.ChangeBannedDiploActions(0, 2);
+        contact.AddBannedDiploActionsSpecificCivilizations(0, 3);
+        contact.AddDiploActionPrereqOverride(0, 6, 7);
+        check(changed("m_aiBannedDiploActions") && changed("m_aBannedDiploActionsSpecificCivilizations") &&
+              changed("m_aDiploActionOverrides"), "ban counters, civilization bans and overrides mark archive changes");
+        clear_changes();
+        contact.RemoveBannedDiploActionsSpecificCivilizations(0, 2);
+        check(changed("m_aBannedDiploActionsSpecificCivilizations") && !changed("m_aiBannedDiploActions"),
+              "specific ban rebuild edits only its own field even on a miss");
+        contact.SetAllianceTourismMultiplier(23);
+        contact.EditAllocatedWeariness().push_back({7, 5});
+        contact.ChangeYieldPerDelegation(9, 2);
+        contact.SetVisibilitySource(63, 8);
+        contact.AddDynamicVisibility(1, 8, 3);
+        contact.EditConvertedCities()[3] = true;
+        GameCore::AI::Diplomatic occupation;
+        occupation.relations = &contact;
+        occupation.SetOccupyingOriginalCity(3, true);
+        occupation.ChangeNumCitiesRazed(3, 2);
+        occupation.ChangeNumCitiesLiberated(3, 1);
+        occupation.SetNoOccupationPenalties(true);
+        check(sync.value<std::array<bool, 64>>("m_bOccupiesOriginalCity")[3] &&
+              sync.value<std::array<bool, 64>>("m_bConvertedCity")[3] &&
+              sync.value<std::array<int, 64>>("m_iCitiesRazed")[3] == 2 &&
+              sync.value<std::array<int, 64>>("m_iCitiesLiberated")[3] == 1 &&
+              sync.value<bool>("m_bNoOccupationPenalties"), "occupation and conversion use the registered slots");
+        using Losses = Types::Vector<GameCore::Player::CityWarWeariness, Types::LinearAlloc::Default<1, 0>>;
+        check(sync.value<Losses>("m_aWarWearinessAllocations").at(0).m_iAmenitiesLost == 5 &&
+              sync.value<eastl::vector<int>>("m_aiBannedDiploActions").front() == 2 &&
+              sync.value<int>("m_AllianceTourismMultiplier") == 23 &&
+              sync.value<GameCore::YieldIndexList<int>>("m_aYieldPerDelegation")[2] == 9 &&
+              sync.value<Owner::HeldMessages>("m_heldMessages").at(0).m_messageHash == 77 &&
+              contact.GetVisibilitySource(63) == 8 && contact.VisibilitySources().capacity() == 64 &&
+              contact.GetBannedDiploActionsSpecificCivilizations(42, 3, f.wars),
+              "owned rows survive until reverse archive release");
         check(sync.active->owner == &contact && sync.active->header.m_typeName == "PlayerDiplomacy" &&
               sync.fields.size() == 74 && sync.fields.front().name == "m_diplomaticVisibility" &&
               sync.fields.back().name == "m_abUnitsBlockedEntry" &&
               sync.value<int>("m_iTurnLastProtectorateWarInitiated") == 27 &&
               contact.SubscriptionCount() == 16 && !events.player_connected.Empty(), "all diplomacy handles and fields");
+        check(changed("m_aWarWearinessAllocations") && changed("m_bConvertedCity") &&
+              changed("m_bOccupiesOriginalCity") && changed("m_bNoOccupationPenalties") &&
+              changed("m_iCitiesLiberated") && changed("m_iCitiesRazed") &&
+              changed("m_aYieldPerDelegation") && changed("m_AllianceTourismMultiplier") &&
+              changed("m_aDynamicBonuses") && changed("m_visibilitySource"), "gameplay writes mark the owning fields");
+        clear_changes();
+        const auto other = GameCore::PlayerTypes(3);
+        check(contact.GetNumCitiesLiberated(other) == 1 && contact.GetNumCitiesRazed(other) == 2 &&
+              contact.IsNoOccupationPenalties() && contact.IsOccupyingOriginalCity(other) &&
+              !contact.IsOccupyingOriginalCity(GameCore::PlayerTypes(-1)) && contact.HasCityConvertedBy(3) &&
+              contact.GetBannedDiploActions(42, f.wars) && contact.GetCityWarWeariness(7) == 5 &&
+              std::ranges::none_of(contact.m_syncArchive.variables, &FAutoArchive::Variable::dirty),
+              "occupation, conversion, ban and allocation queries leave the archive clean");
         events.player_connected.Emit(0);
+        check(changed("m_heldMessages"), "connection clears the registered queue");
         check(contact.messages.empty(), "active connection listener clears held messages");
+        contact.messages.emplace_back(true, 1, 88, false);
+        contact.promises[1][2].turn = 12;
+        contact.last_promises[2][3].turn = 17;
+        contact.AddIncursionData(1, 2, 13);
+        contact.IncrementGossipReports(1, 2);
     }
     check(sync.valid && sync.detached && sync.released == 74 && sync.ids.size() == 1 &&
           events.players_met.Empty() && events.player_connected.Empty() && events.city_liberated.Empty() &&
-          events.player_destroyed.Empty() && events.route_ended.Empty(), "diplomacy removes listeners on destruction");
+          events.player_destroyed.Empty() && events.route_ended.Empty() && events.route_started.Empty() &&
+          events.tech_researched.Empty() && events.civic_culturevated.Empty() && events.player_turn_start.Empty() &&
+          events.city_built.Empty() && events.nuke_used.Empty() && events.city_occupied.Empty() &&
+          events.last_occupied.Empty() && events.city_ceded.Empty() && events.city_razed.Empty() &&
+          events.city_returned.Empty(), "diplomacy removes all sixteen listeners on destruction");
+    Simulation::Test::PlayerArchiveFixture rejected;
+    rejected.reject = 73;
+    try {
+        Owner incomplete(&rejected);
+    } catch (const std::runtime_error&) {
+        check(rejected.valid && rejected.released == 73 && rejected.detached,
+              "failed final registration unwinds only the preceding fields");
+        return;
+    }
+    check(false, "final registration should fail");
 }
 
 int main() try {

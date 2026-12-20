@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/BoundedKnapsack.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -1556,13 +1557,13 @@ std::int32_t Growth::GetAmenitiesFromReligion(const Simulation::AmenitySources& 
 
 } // namespace GameCore::City
 
-namespace Simulation {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aaebc0
-std::int32_t CityWarWeariness::GetCityWarWeariness(std::uint32_t city) const noexcept {
+std::int32_t Diplomacy::GetCityWarWeariness(std::uint32_t city) const noexcept {
     std::int32_t total = 0;
-    for (const auto& row : entries) {
-        if (row.city == city) total = AddPoints(total, row.amount);
+    for (const auto& row : AllocatedWeariness()) {
+        if (row.m_cityID == city) total = Simulation::AddPoints(total, row.m_iAmenitiesLost);
     }
     return total;
 }

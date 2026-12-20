@@ -2623,7 +2623,9 @@ void militaryPolicies() {
     check(!score(2) && !score(3), "destroyed walls disable both Bastions bonuses");
 
     constexpr Id second = first + 1;
-    CityWarWeariness weariness{{{first, 1}, {first, 3}, {second, 50}}};
+    GameCore::Player::Diplomacy weariness;
+    for (const auto& row : std::array<GameCore::Player::CityWarWeariness, 3>{{{first, 1}, {first, 3}, {second, 50}}})
+        weariness.EditAllocatedWeariness().push_back(row);
     auto& amenities = f.record.growth.amenities;
     amenities.city_id = first;
     amenities.diplomacy = &weariness;
@@ -2633,7 +2635,7 @@ void militaryPolicies() {
           direct(4, {{"Amount", "-25"}, {"Domestic", "1"}}) == 20 &&
           direct(4, {{"Amount", "-25"}, {"Domestic", "1"}, {"Enemy", "1"}}) == 50,
           "Martial Law sums only matching city rows and halves only a single local flag");
-    weariness.entries.clear();
+    weariness.EditAllocatedWeariness().clear();
     check(!score(4), "current weariness replaces the previous turn's value");
 
     Movement::Relations wars{2, {-1}};

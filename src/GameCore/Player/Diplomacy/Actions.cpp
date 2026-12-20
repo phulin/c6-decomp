@@ -267,46 +267,39 @@ void Diplomacy::OnPlayerTurnStart(Simulation::Diplomacy::Int actor, Simulation::
 
 // Linux XP2 RVA 0x2aaf7c0
 void Diplomacy::AddDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int civic, Simulation::Diplomacy::Int tech) {
-    action_overrides.push_back({action, civic, tech});
+    m_aDiploActionOverrides.edit().push_back({AI::DiplomaticActions(action), CivicTypes(civic), TechTypes(tech)});
 }
 
 // Linux XP2 RVA 0x2aa8680
 bool Diplomacy::GetDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int& civic, Simulation::Diplomacy::Int& tech) const {
-    for (const auto& entry : action_overrides) {
-        if (entry.action != action) continue;
-        civic = entry.civic;
-        tech = entry.tech;
+    for (const auto& entry : m_aDiploActionOverrides.m_value) {
+        if (int(entry.m_eDiploAction) != action) continue;
+        civic = int(entry.m_eCivicType);
+        tech = int(entry.m_eTechType);
         return true;
     }
     return false;
 }
 
-} // namespace GameCore::Player
-
-
-
-namespace Simulation::Diplomacy {
-
 // Linux XP2 RVA 0x242b0a0
-void WarPlayer::ChangeBannedDiploActions(Int action, Int delta) {
-    auto& count = banned.at(Id(action));
-    count = Int(Id(count) + Id(delta));
+void Diplomacy::ChangeBannedDiploActions(int action, int delta) {
+    auto& count = m_aiBannedDiploActions.edit().at(unsigned(action));
+    count = int(unsigned(count) + unsigned(delta));
 }
-
-}
-
-
-
-namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2aaf7f0
-void WarPlayer::AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization) {
-    banned_for.emplace_back(action, civilization);
+void Diplomacy::AddBannedDiploActionsSpecificCivilizations(int action, int civilization) {
+    m_aBannedDiploActionsSpecificCivilizations.edit().emplace_back(action, civilization);
 }
 
 // Linux XP2 RVA 0x2aaf820
-void WarPlayer::RemoveBannedDiploActionsSpecificCivilizations(Int action, Int civilization) {
-    std::erase(banned_for, std::pair{action, civilization});
+void Diplomacy::RemoveBannedDiploActionsSpecificCivilizations(int action, int civilization) {
+    const auto original = CivilizationBans();
+    auto& rows = m_aBannedDiploActionsSpecificCivilizations.edit();
+    rows.clear();
+    const BannedDiploActionsSpecificCivilizations match{action, civilization};
+    for (const auto& row : original)
+        if (row != match) rows.push_back(row);
 }
 
 }
@@ -489,7 +482,7 @@ bool Diplomacy::IsDiplomaticActionValid(Simulation::Diplomacy::Id action, Simula
     }
     const auto& actor = world.players.at(player);
     const auto& opponent = world.players.at(target);
-    if (rule.converted_city && !actor.HasCityConvertedBy(target)) return false;
+    if (rule.converted_city && !HasCityConvertedBy(target)) return false;
     if (rule.occupied_city) {
         const auto* occupation = relations.sources.at(target).occupation;
         if (!occupation || !occupation->IsOccupyingOriginalCity(player)) return false;
@@ -500,8 +493,8 @@ bool Diplomacy::IsDiplomaticActionValid(Simulation::Diplomacy::Id action, Simula
     if (rule.adjacent_empires && !world.AreAdjacentEmpires(player, target)) return false;
     if (rule.golden_commemoration != -1 &&
         !world.HasGoldenAgeWithCommemorationType(player, rule.golden_commemoration)) return false;
-    if (actor.GetBannedDiploActions(hash, world) ||
-        actor.GetBannedDiploActionsSpecificCivilizations(hash, opponent.civilization, world)) return false;
+    if (GetBannedDiploActions(hash, world) ||
+        GetBannedDiploActionsSpecificCivilizations(hash, opponent.civilization, world)) return false;
 
     const Simulation::Diplomacy::Id type = Simulation::Diplomacy::IncursionPromise(hash);
     if (type != UINT32_MAX) {
