@@ -177,6 +177,7 @@ struct InfluenceMapTest {
     static constexpr auto district = [](const InfluenceMap& map, const auto& d) { return map.ShouldIgnoreDistrict(d); };
 };
 struct HomelandExplorerTest {
+    static const auto& fields(const Homeland& ai) { return ai.m_syncArchive.variables; }
     static auto archive(const Homeland& ai) { return ai.m_syncArchive.GetID(); }
     static constexpr auto valid = Homeland::IsValidExplorerEndTurnPlot;
     static constexpr auto revealed = Homeland::ExpectedNumRevealedTiles;
@@ -5852,8 +5853,13 @@ void promotionMoves(Test::DefinitionContext& definitions) {
           "terrain analysis exceeds the level floor");
     scout.operations.unit.remaining_q8 = 256;
     scoutXp.can_promote = true;
-    check(run() && scoutXp.HasPromotion(3) && !scoutXp.HasPromotion(4) && scout.unit.HasProcessedTurn() &&
-          !f.gameplay.calls, "Ranger precedes Alpine on tied live terrain scores");
+    roster.manager.SetProcessedTurn(id, false);
+    xp.Reset();
+    xp.can_promote = true;
+    a.operations.unit.remaining_q8 = 0;
+    check(run() && xp.can_promote && !unit.HasProcessedTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
+          scoutXp.HasPromotion(3) && !scoutXp.HasPromotion(4) && scout.unit.HasProcessedTurn() &&
+          !f.gameplay.calls, "rejected promotion leaves the first unit available while the scout chooses Ranger over tied Alpine");
 
     auto& catalog = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
     auto& weights = const_cast<GameCore::Definition::PseudoYieldCollection&>(
@@ -6117,6 +6123,15 @@ void homelandMoves() {
     }
     AI::Homeland homeland;
     AI::InitializeIndices();
+    const auto& fields = AI::HomelandExplorerTest::fields(homeland);
+    check(fields.size() == 4 && fields[0].name == "m_controlId" && fields[1].name == "m_priority" &&
+          fields[2].name == "m_additionalPriority" && fields[3].name == "m_prioritizedMoves" &&
+          *static_cast<const unsigned*>(fields[0].value) == UINT32_MAX &&
+          *static_cast<const Priority*>(fields[1].value) == Priority{0} &&
+          *static_cast<const Priority*>(fields[2].value) == Priority{-1} &&
+          fields[3].value == &homeland.priorities() &&
+          std::none_of(fields.begin(), fields.end(), [](const auto& field) { return field.dirty; }),
+          "Homeland registers four clean fields in native order");
     auto bind = [&](int safety, int end) {
         homeland.bindTurn(player, 27, std::array{5, safety, end, -1});
     };
@@ -6133,6 +6148,9 @@ void homelandMoves() {
     check(run() && unit.GetAiController() == UINT32_MAX, "major orders remain external");
     slot.level = Religion::minor_level;
     homeland.DoTurnActivate(Priority{0}, true);
+    check(fields[0].dirty && !fields[1].dirty && fields[2].dirty && fields[3].dirty &&
+          *static_cast<const unsigned*>(fields[0].value) == 27,
+          "activation updates the bound archive without changing base priority");
     check(homeland.DoTurn(Priority{3}) && unit.GetAiController() == UINT32_MAX, "unmatched priority");
     f.grants.types[0].trader = true;
     check(run() && homeland.remainingUnits().empty(), "trader not recruited");
