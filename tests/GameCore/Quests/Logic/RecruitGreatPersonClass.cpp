@@ -1,4 +1,4 @@
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
 
-// XP2 test 0x2c96a50 RecruitGreatPersonClass::GetName
-// XP2 test 0x2c96b40 RecruitGreatPersonClass::GetDescription
+// RecruitGreatPersonClass::GetName is exercised in Manager.cpp by TestQuestText.
+// RecruitGreatPersonClass::GetDescription is exercised in Manager.cpp by TestQuestText.

@@ -12,9 +12,7 @@ public:
     ~TriggerTechBoost() override;
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c99710
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
-    // XP2 declaration 0x2c99800
     void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
 private:
     friend struct QuestLifetimeTest;

@@ -1,5 +1,5 @@
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 
-// XP2 test 0x2c94d50 BaseQuest::GetName
-// XP2 test 0x2c94df0 BaseQuest::GetDescription
-// XP2 test 0x2c94e90 BaseQuest::GetReward
+// BaseQuest::GetName is exercised in Manager.cpp by TestQuestText.
+// BaseQuest::GetDescription is exercised in Manager.cpp by TestQuestText.
+// BaseQuest::GetReward is exercised in Manager.cpp by TestQuestText.
