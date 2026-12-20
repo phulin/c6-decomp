@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -50,6 +51,7 @@ const Data::TypedVariantMap & IInstance::GetDynamicProperties() const {
 }
 
 // Linux XP2 RVA 0x288cdc0
+// Linux XP2 RVA 0x288ce30
 IInstance::~IInstance() = default;
 
 // Linux XP2 RVA 0x288ce90

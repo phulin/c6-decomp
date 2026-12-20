@@ -110,6 +110,7 @@ bool IInstance::Initialize(UnitTypes eUnitType) {
 }
 
 // Linux XP2 RVA 0x2c1c590
+// Linux XP2 RVA 0x2c1c630
 IInstance::~IInstance() = default;
 
 // Linux XP2 RVA 0x2c1c790

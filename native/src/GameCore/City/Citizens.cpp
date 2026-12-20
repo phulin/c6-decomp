@@ -1,4 +1,5 @@
 #include "GameCore/City/CityHexspace.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/City/Citizens.hpp"
 

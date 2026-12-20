@@ -85,6 +85,7 @@ void Manager::Reset() {
 }
 
 // Linux XP2 RVA 0x26aee30
+// Linux XP2 RVA 0x26aee40
 Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x26afd90
