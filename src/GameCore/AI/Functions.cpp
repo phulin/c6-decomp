@@ -261,11 +261,7 @@ GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner, co
         const auto* known = owner.GetTargets().GetKnowledgeBase().GetKnownCity(
             Player::CityID(PlayerTypes{id.GetOwner()}, id.GetID()));
         if (!known) return FixedPoint(0);
-        const auto& cities = owner.GetCities()->GetList();
-        const auto* production = cities.empty() ? nullptr : cities.begin()->second.GetBuildQueue().effects.buildings;
-        const auto& definitions = game.map_instance->GetImprovementBuilder().yields.defs;
-        return definitions.CityValue(*known, &owner, production ? production->definitions :
-            std::span<const Simulation::BuildingDefinition>{}, owner.roster->player.world.pressure);
+        return ValueManager::CityValue(*known, &owner);
     };
 
     FixedPoint value(0);

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Unit_MODE.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -1488,6 +1489,15 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
               "stateless rebind clears previous payload and no set leaves the subject hash unchanged");
         active.effects = nullptr;
         f.record.growth.amenities.civics = saved;
+        ValueManager::ModList pending;
+        pending.emplace_back().ModifierId = "REBOUND";
+        GameModifierAnalysis nested;
+        nested.AnalysisDepth = 3;
+        check(!ValueManager::ModifierValue(nested, pending, changes).raw && nested.AnalysisDepth == 3,
+              "the depth limit skips even an unresolved modifier without changing caller state");
+        nested.AnalysisDepth = 2;
+        check(ValueManager::ModifierValue(nested, pending, changes).raw == invalid_value,
+              "a shallow lookup still requires the active catalog");
         ModifierAnalyzer owned;
         owned.EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;
         bool refused = false;
@@ -4506,6 +4516,52 @@ void valueManagerUnlocks() {
         check(!bid(-1) && !ignore, "active untargeted emergency");
         event.end = -1;
         check(bid(-1) == 50 && !ignore, "pending untargeted emergency");
+
+        rule.trigger = 0;
+        auto& enemy = f.game.players[1];
+        enemy.game = &f.game;
+        enemy.id = 1;
+        f.game.turn_state(1).valid = true;
+        GameCore::Player::Resources stock1{Simulation::Economic{100}, {}};
+        PlayerUpkeep enemyUpkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock1};
+        GameCore::Player::Stats enemyStats{units.treasury, congress};
+        enemyUpkeep.stats = &enemyStats;
+        enemy.upkeep = &enemyUpkeep;
+        event.target = 1;
+        check(bid(1) == 1000 && !ignore, "zero target strength ends the third-party calculation");
+        enemyStats.history.military = 1;
+        GameCore::Player::Diplomacy relations;
+        relations.player = 0;
+        upkeep.diplomacy = &relations;
+        stats.history.observations.known_wmd[1] = 1;
+        check(bid(1) == -1000 && !ignore, "unsupported by allies against an armed third party");
+        stats.history.observations.known_wmd[1] = 0;
+        Targets targets;
+        targets.EditKnowledgeBase().game = &f.game;
+        owner.external_targets = &targets;
+        Diplomatic advisor;
+        advisor.Initialize(&owner);
+        owner.m_pkDiplomaticAi = &advisor;
+        check(bid(1) == -5000 && !ignore, "pending hostile emergency halves a negative war bid");
+        relations.at_war[1] = true;
+        check(!bid(1) && !ignore, "ongoing war clamps the negative contribution before adding threats");
+        relations.at_war[1] = false;
+        rule.hostile = false;
+        event.end = 5;
+        check(!bid(1) && !ignore, "active nonhostile emergency omits the war bid");
+        rule.hostile = true;
+        event.data_type = 0;
+        event.data = {unsigned(f.local.center)};
+        targets.EditKnowledgeBase().m_playerArmies[0].Initialize();
+        GameCore::Emergency::Manager::Edit(registry)->city_at = [&](unsigned plot) {
+            return plot == unsigned(f.local.center) ? &f.record : nullptr;
+        };
+        check(bid(1) == 10 && ignore, "an owned emergency city overrides the negative war bid");
+
+        owner.m_pkDiplomaticAi = nullptr;
+        owner.external_targets = nullptr;
+        upkeep.diplomacy = nullptr;
+        enemy.upkeep = nullptr;
         upkeep.stats = nullptr;
         f.game.components = nullptr;
     }
@@ -5105,7 +5161,83 @@ void traderValues() {
     scout.SetIsFoundCity(true);
     check(scoutValue() == 9 * 256 && !f.gameplay.calls, "a founder adds whole progress after the income stream");
     scout.SetIsFoundCity(false);
+    auto& religious = definitions.addWeight("PSEUDOYIELD_UNIT_RELIGIOUS", 2);
+    scout.SetPseudoYieldReference(&religious);
+    scout.SetReligiousStrength(150);
+    scout.SetSpreadCharges(3);
+    eras.ChangePlayerEraScorePerCityReligionConversion(0, 2);
+    definitions.catalog.processor.players[0].valid = true;
+    definitions.catalog.game.players[0].id = 0;
+    definitions.catalog.global_ai.GetReligiousManager().OnPlayerIntroduced(GameCore::PlayerTypes{0});
+    owner.GetReligiousAI().SetFavoredReligion(GameCore::ReligionTypes{1});
+    check(!scoutValue(), "wrong majority clears religious income");
+    f.record.faith.SetMajorityReligion(1);
+    check(scoutValue() == 18 * 256, "spread charges and conversion score multiply religious strength before weighting");
+    {
+        GameCore::Player::Congress congress;
+        GameCore::Player::Stats stats{units.treasury, congress};
+        Combat::MeleeUnit melee;
+        Simulation::Stats::Unit group[]{{melee, 1, 2}, {melee, 1, 2}, {melee, 1, 2}, {melee, 1, 2}, {melee, 1, 2}};
+        for (int i = 0; i < 4; ++i) group[i].spread_charges = 1;
+        group[4].heal_charges = 1;
+        stats.units = group;
+        units.statistics = &stats;
+        scout.SetSpreadCharges(0);
+        scout.SetReligiousHealCharges(2);
+        check(scoutValue() == 24 * 256, "one healer per four spreaders doubles the healing charges");
+        group[3].spread_charges = 0;
+        check(scoutValue() == 6 * 256, "one healer per three spreaders retains base strength");
+        group[2].spread_charges = 0;
+        check(!scoutValue(), "one healer per two spreaders clears strength");
+        scout.SetReligiousHealCharges(0);
+        scout.SetSpreadCharges(3);
+        units.statistics = nullptr;
+    }
+    scout.SetReligionEvictPercent(50);
+    check(scoutValue() == 19 * 256, "foreign followers add evict percent after era scaling");
+    scout.SetIsEvangelizeBelief(true);
+    f.faith.players[0].pantheon = 0;
+    check(scoutValue() == 38 * 256, "evangelization replaces eviction when beliefs are incomplete");
+    scout.SetIsEvangelizeBelief(false);
+    scout.SetReligionEvictPercent(0);
+    scout.SetIsRequiresInquisition(true);
+    check(!scoutValue(), "inquisition has not launched");
+    scout.SetIsRequiresInquisition(false);
+    definitions.addWeight("PSEUDOYIELD_TOURISM", 0.25f);
+    definitions.append(GetUnit_MODEDefinitions(), [&](auto& row) {
+        row.SetUnitType(scout.GetUnitType());
+        row.SetActionCharges(2);
+    });
+    check(scoutValue() == 118 * 256 && !f.gameplay.calls, "mode tourism is added before the religious weight");
     scout.SetPseudoYieldReference(&explorer);
+    CultureAi parks;
+    owner.culture_ai = &parks;
+    scout.SetParkCharges(1);
+    check(scoutValue() == 5 * 256, "no reserved park site retains the ordinary unit bid");
+    owner.game = &f.game;
+    f.game.map_instance = &city.map;
+    parks.Initialize(&owner);
+    definitions.addWeight("PSEUDOYIELD_HAPPINESS", 1);
+    f.record.growth.amenities.civics = destination.growth.amenities.civics = 1;
+    for (PlotCoord tile : {PlotCoord{4, 2}, {3, 3}, {4, 3}, {4, 4}}) {
+        auto& plot = f.rules.plots.at(f.map.GetPlotIndex(tile));
+        plot.owner = 0;
+        plot.city_id = first;
+        plot.appeal = 2;
+    }
+    registry.national_parks_index = registry.GetComponentCount();
+    registry.AddComponent(GameCore::Game::NationalParks::CreateComponent(city.builder), "GameNationalParks");
+    parks.RefreshParkSpots(*GameCore::Game::NationalParks::Get(registry));
+    check(parks.GetBestParkTourism() == 8 && scoutValue() == 8 * 256,
+          "the park owner receives two amenities and the other city receives one after stream weighting");
+    scout.SetPseudoYieldReference(&religious);
+    check(scoutValue() == 125 * 256 && !f.gameplay.calls,
+          "park tourism is weighted before the stream and amenities are added afterwards without RNG");
+    scout.SetPseudoYieldReference(&explorer);
+    parks.Uninitialize();
+    f.game.map_instance = nullptr;
+    scout.SetParkCharges(0);
+    owner.culture_ai = nullptr;
     f.game.components = nullptr;
     check(scoutValue() == invalid_value, "missing era component invalidates the explorer estimate");
 }
@@ -16679,13 +16811,45 @@ void captureValues() {
     check(score(true) == 104 * 256, "first cached city wins and keeps its observed population");
     cities.clear();
     cities.push_back(target);
+    check(ValueManager::CityValue(target, &owner).raw == 104 * 256,
+          "live city valuation reads the observation independently of capture defenses");
     constexpr int normal = (104 - 6 - 6) * 256 + 384;
     check(score() == normal && ValueManager::CityCaptureValue(key, 99, owner, false, true).raw == normal,
           "garrison and district attack are separate, discount unused, fractional war score last");
     check(war().raw == normal / 2, "one known city contributes half its discounted capture value");
+    {
+        auto& units = f.roster.grants;
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+        PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+        GameCore::Player::Diplomacy relations;
+        relations.player = 0;
+        upkeep.diplomacy = &relations;
+        f.roster.manager.upkeep = &upkeep;
+        const auto level = f.config.slots[1].level;
+        f.config.slots[1].level = init::major;
+        f.game.lists.majors = {1, 2};
+        f.game.lists.minors = {3};
+        relations.at_war[1] = relations.at_war[2] = relations.at_war[3] = true;
+        check(war().raw == normal / 4 * 204 / 256,
+              "exclude the target before applying major and minor war penalties to the city share");
+        f.game.lists.majors.clear();
+        f.game.lists.minors.clear();
+        f.config.slots[1].level = level;
+        f.roster.manager.upkeep = nullptr;
+    }
     ours.history.observations.known_wmd[1] = 1;
     check(war().raw == normal / 2 - 10000 * 256, "observed opposing stockpile penalizes an unarmed player");
+    UnitDefinitions::append(GameCore::Definitions::GetWMDDefinitions(),
+        [](auto& row) { row.SetWeaponType("WMD_TEST"); });
+    GameCore::Player::WMDs arsenal(&owner);
+    arsenal.Reset();
+    owner.m_pkWMDs = &arsenal;
+    arsenal.SetWeaponCount(GameCore::WMDTypes{0}, 1);
+    check(!war().raw, "a live deterrent removes the unarmed penalty but caps the war value at zero");
     ours.history.observations.known_wmd[1] = 0;
+    check(war().raw == normal / 2, "without an opposing weapon the positive war value survives");
+    owner.m_pkWMDs = nullptr;
     ours.history.military = 20;
     theirs.history.military = 30;
     check(ValueManager::WarCost(0, 0, owner, opponentId) == GameCore::FixedPoint{-20},

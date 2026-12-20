@@ -3171,11 +3171,7 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(const GameCore::Diplomacy
         if (outgoing ? cityOwner != owner : item.GetSubType() == 1) return {};
         const bool occupied = outgoing && known->IsOccupied();
         if (outgoing && !occupied && !isEmergency) return invalid;
-        const auto& cities = m_pPlayer->GetCities()->GetList();
-        const auto* production = cities.empty() ? nullptr : cities.begin()->second.GetBuildQueue().effects.buildings;
-        const auto& definitions = m_pPlayer->game->map_instance->GetImprovementBuilder().yields.defs;
-        auto value = definitions.CityValue(*known, m_pPlayer, production ? production->definitions :
-            std::span<const Simulation::BuildingDefinition>{}, m_pPlayer->roster->player.world.pressure);
+        auto value = ValueManager::CityValue(*known, m_pPlayer);
         if (!outgoing) return value;
         if (!occupied) return -(value * FixedPoint{10});
         value = std::max(value, FixedPoint{});
