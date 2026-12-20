@@ -208,6 +208,7 @@ void Instance::InitializeCityAttributes() {
 namespace GameCore::Cache::Map::Plot {
 
 // Linux XP2 RVA 0x27f7e20
+// Linux XP2 RVA 0x27f7e50
 Instance::~Instance() {
     delete m_pkCachedProperties;
 }

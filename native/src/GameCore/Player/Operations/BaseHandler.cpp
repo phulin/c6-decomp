@@ -20,6 +20,7 @@ void GameCore::Player::Operations::BaseHandler::Start() {
 namespace GameCore::Player::Operations {
 
 // Linux XP2 RVA 0x26a4d70
+// Linux XP2 RVA 0x2b56080
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x2b55fc0
