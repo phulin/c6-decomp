@@ -1,7 +1,16 @@
 #include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Interfaces/ScriptSystem.hpp"
+#include <stdexcept>
 
-// XP2 test 0x2171670 Handle::get
-// XP2 test 0x21de280 Handle::operator->
-// XP2 test 0x2d3e750 Handle::Handle
-// XP2 test 0x2d3e780 Handle::Handle
-// XP2 test 0x2d3e7b0 Handle::~Handle
+void checkArgsHandle(GameCore::Interfaces::IScriptSystemArgs1* expected) {
+    using GameCore::Lua::Args::Handle;
+    static_assert(sizeof(Handle) == sizeof(void*));
+    {
+        Handle args;
+        if (args.get() != expected || args.operator->() != expected)
+            throw std::logic_error("default argument allocation");
+        if (expected) args->Push(-8);
+    }
+    Handle reserved(0xfedcba98u);
+    if (reserved.get() != expected) throw std::logic_error("reserved argument allocation");
+}

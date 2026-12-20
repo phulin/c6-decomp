@@ -101,7 +101,15 @@ void exercise() {
     setDef->id = "gate";
     setDef->type = 12;
     setDef->members = {"eligible"};
-    rules.leaf_types[11] = {[] { return std::make_shared<GameEffects::Requirements::ConstRequirement>(); }, {}};
+    struct NestedRequirement final : GameEffects::Requirements::ConstRequirement {
+        std::vector<GameEffects::RequirementReference> children;
+        std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> sets;
+        std::vector<GameEffects::RequirementReference> GetInnerRequirements() const override { return children; }
+        std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> GetInnerRequirementSets() const override {
+            return sets;
+        }
+    };
+    rules.leaf_types[11] = {[] { return std::make_shared<NestedRequirement>(); }, {}};
     rules.set_types[12] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
     rules.AddRequirementDefinition(leafDef);
     rules.AddRequirementSetDefinition(setDef);
@@ -178,10 +186,23 @@ void exercise() {
     mod->OnCollectionItemAddedOrRemoved(unit, true);
     auto unitSet = mod->GetTrackedObjectRequirementSet(unit);
     check(unitSet && unitSet != set, "independent tracked subject requirement");
+    auto& nested = dynamic_cast<NestedRequirement&>(*leaf);
+    nested.children = unitSet->GetRequirements();
+    nested.sets = {unitSet, nullptr, set};
+    number("child", nested.children.at(0)->GetInstanceId());
     number("unit", unit->GetInstanceId());
     number("unitSet", unitSet->GetInstanceId());
     number("first", mod->GetTrackedObjects().front()->GetInstanceId());
     run(L, R"(
+        local nested = g.GetRequirementInnerRequirementSets(r)
+        assert(#nested == 2 and nested[1] == unitSet and nested[2] == s)
+        assert(g.GetRequirementInnerRequirements(r)[1] == child)
+        none(g.GetRequirementInnerRequirements(-99))
+        none(g.GetRequirementInnerRequirementSets(-99))
+        none(g.GetRequirementSetInnerRequirements(-99))
+        assert(g.GetRequirementSubject(-99) == 0 and g.GetRequirementSetSubject(-99) == 0)
+        assert(g.GetRequirementSetContext(-99) == 0)
+        none(g.GetRequirementSetState(-99))
         local objects = g.GetModifierTrackedObjects(id)
         assert(#objects == 2 and objects[1] == first and objects[2] ~= first)
         assert(g.GetModifierTrackedOjectRequirementSet(id, unit) == unitSet)
@@ -189,6 +210,8 @@ void exercise() {
         assert(g.GetRequirementSetState(unitSet) == "NotMet")
         assert(g.GetModifierSubjectCount(id) == 1)
     )");
+    nested.sets.clear();
+    nested.children.clear();
     mod->OnCollectionItemAddedOrRemoved(unit, false);
     run(L, "none(g.GetModifierTrackedOjectRequirementSet(id, unit))");
     sqlite3* raw = nullptr;

@@ -1,5 +1,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 #include <iterator>
 
@@ -171,7 +173,8 @@ void Manager::CheckStateChange(GameCore::Phase::Processor& game, const Simulatio
     pending_change = false;
     if (pending_state == active) return;
 
-    if (pending_state) {
+    const bool starting = pending_state;
+    if (starting) {
         if (game.local_player != -1) {
             game.SetAsAI(game.local_player, hooks);
         } else {
@@ -186,7 +189,12 @@ void Manager::CheckStateChange(GameCore::Phase::Processor& game, const Simulatio
     } else if (game.local_observer == -1) {
         game.SetLocalObserverTo(observe_as == -1 ? 1000 : observe_as, hooks);
     }
-    if (hooks.script) hooks.script(pending_state);
+    if (auto* scripts = Context::Globals::GetScriptSystem(); scripts && Context::Globals::GetEngineUtility()) {
+        Lua::Utility::SendLuaEvent(scripts, Interfaces::IScriptSystem1::EventTarget::UI,
+                                   starting ? "AutoPlayStart" : "AutoPlayEnd", nullptr);
+    } else if (hooks.script) {
+        hooks.script(pending_state);
+    }
     // The script can change the request. XP2 reads the pending flag again.
     active = pending_state;
     if (active && turns == 0) {

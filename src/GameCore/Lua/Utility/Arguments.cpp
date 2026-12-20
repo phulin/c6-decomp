@@ -33,7 +33,7 @@ template<> Simulation::PlotCoord Get<Simulation::PlotCoord>(lua_State* L, int in
         return Simulation::PlotCoord::FromXY(0, 0);
     auto field = [&](const char* name) {
         lua_getfield(L, index, name);
-        const int result = Get<int>(L, -1);
+        const int result = Value(L, -1);
         lua_settop(L, -2);
         return result;
     };

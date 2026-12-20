@@ -20,11 +20,17 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/Messages/OrderRoundtrip.hpp"
 
 #include <stdexcept>
 #include <sstream>
 #include "Serialization/Stream.hpp"
+
+void checkArgsHandle(GameCore::Interfaces::IScriptSystemArgs1*);
+void checkLuaUtility(GameCore::Interfaces::IScriptSystem1&);
+void checkGameSignals(const std::vector<std::string>&, const std::vector<int>&,
+                      const std::string&, GameCore::Unit::Operations::Manager&);
 
 namespace {
 namespace ops = Simulation::SkipTurn;
@@ -87,11 +93,54 @@ struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScript
         player_map = nullptr;
         return this;
     }
+    api::IScriptSystemArgs1* CreateArgs(unsigned int reserve) override {
+        check(reserve == 0xfedcba98u, "unsigned reservation");
+        trace += 'R';
+        return CreateArgs();
+    }
+    bool CallProcessor(const char* name, api::IScriptSystemArgs1* args, Data::TypedVariantMap& map) override {
+        check(!held && live && args == this && std::string_view(name) == "Targets" &&
+              map.FindVariant(1), "processor arguments");
+        trace += 'P';
+        map.SetVariant(2, 11);
+        return false;
+    }
+    bool CallTestAll(const char* name, api::IScriptSystemArgs1* args, bool& value) override {
+        check(!held && live && args == this, "test all arguments");
+        trace += 'A';
+        if (std::string_view(name) == "Gate") {
+            check(value, "preserve incoming value");
+            value = false;
+            return true;
+        }
+        check(std::string_view(name) == "CanStartOperation" && !value, "operation test");
+        value = returned;
+        return called;
+    }
+    bool CallTestAny(const char* name, api::IScriptSystemArgs1* args, bool& value) override {
+        check(!held && !args && !value && std::string_view(name) == "AutoPlayEndTurn", "test any arguments");
+        trace += 'T';
+        value = true;
+        return false;
+    }
+    bool SendLuaEvent(EventTarget target, const char* name, api::IScriptSystemArgs1* args) override {
+        if (target == EventTarget::UI) {
+            check(!held && !args, "autoplay sends no arguments");
+            calls.emplace_back(name);
+            if (during) during();
+            return false;
+        }
+        check(!held && live && args == this && target == EventTarget::ALL &&
+              std::string_view(name) == "Changed", "forward event target");
+        trace += 'S';
+        return true;
+    }
     void DestroyArgs(api::IScriptSystemArgs1* args) override {
         check(live && args == this, "destroy the same arguments once");
         trace += 'D';
         live = false;
     }
+    void Push(bool value) override { numbers.push_back(value); trace += 'B'; }
     void Push(int number) override { numbers.push_back(number); trace += 'I'; }
     void Push(const po::Parameters& map) override { player_map = &map; trace += 'P'; }
     void Push(const lua::Parameters& map) override { unit_map = &map; trace += 'U'; }
@@ -99,6 +148,8 @@ struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScript
     void ReleaseGameCoreLock() override { check(held, "release"); trace += '-'; held = false; }
     void GetGameCoreLock() override { check(!held, "reacquire"); trace += '+'; held = true; }
     bool CallHook(const char* name, api::IScriptSystemArgs1* args, bool& value) override {
+        if (std::string_view(name) == "OnGameTurnStarted") check(numbers == std::vector<int>{-2}, "signed turn bits");
+        if (std::string_view(name) == "OnGameTurnEnded") check(numbers == std::vector<int>{9}, "ending turn");
         check(live && args == this && !value, "hook arguments and initial value");
         trace += 'H';
         calls.emplace_back(name);
@@ -242,6 +293,61 @@ struct Fixture : Host, ops::Effects {
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
 };
+
+void scriptBoundary() {
+    struct Services : GameCore::Context::Globals {
+        using Globals::ms_pkEngineUtility;
+        using Globals::ms_pkScriptSystem;
+    };
+    checkArgsHandle(nullptr);
+    Fixture f;
+    Services::ms_pkEngineUtility = &f;
+    Services::ms_pkScriptSystem = &f;
+    checkArgsHandle(&f);
+    check(f.trace == "CIDRCD" && !f.live, "release both argument lists");
+    f.trace.clear();
+    checkLuaUtility(f);
+    check(f.trace == "C?-P+?-A+?-T+?-S+D" && f.held, "release around each host call");
+    f.trace.clear();
+    f.held = false;
+    checkLuaUtility(f);
+    check(f.trace == "C?P?A?T?SD" && !f.held, "no lock acquired");
+    f.trace.clear();
+    f.held = true;
+    checkGameSignals(f.calls, f.numbers, f.trace, f.manager);
+    check(f.trace.starts_with("CI?-H+DCI?-H+D") && f.held && !f.live,
+          "turn signal order and argument lifetime");
+    f.trace.clear();
+    f.context.unit_human = false;
+    check(!f.manager.CanStart(true, true) && f.trace == "CIII?-A+D" &&
+          f.numbers == std::vector<int>{f.record.owner, static_cast<int>(f.record.id), 5},
+          "operation rejected by script after owner, unit and runtime ID");
+    f.called = false;
+    check(f.manager.CanStart(true, true), "missing listener cannot veto");
+    f.called = true;
+    f.returned = true;
+    check(f.manager.CanStart(true, true), "explicit script approval");
+    auto world = std::make_unique<Simulation::Test::DefinitionContext>();
+    auto& game = world->processor;
+    game.local_player = -1;
+    game.autoplay.turns = -1;
+    game.autoplay.SetActive(true);
+    f.during = [&] {
+        check(!game.autoplay.active && f.calls.back() == "AutoPlayStart", "notify before activation");
+    };
+    game.autoplay.CheckStateChange(game, world->autoplay_effects);
+    check(game.autoplay.active, "dispatch failure cannot cancel start");
+    game.autoplay.EndTurn(*world);
+    check(game.autoplay.pending_change && !game.autoplay.pending_state, "test output stops autoplay");
+    f.during = [&] {
+        check(game.autoplay.active && f.calls.back() == "AutoPlayEnd", "notify before deactivation");
+    };
+    game.autoplay.CheckStateChange(game, world->autoplay_effects);
+    check(!game.autoplay.active && f.held, "restore lock on autoplay stop");
+    f.during = {};
+    Services::ms_pkScriptSystem = nullptr;
+    Services::ms_pkEngineUtility = nullptr;
+}
 
 void registered_streams() {
     using Command = GameCore::Unit::Commands::ExecuteScript;
@@ -583,6 +689,7 @@ void operation() {
 
 int main() {
     utility();
+    scriptBoundary();
     player();
     player_order();
     registered_streams();

@@ -1,5 +1,6 @@
 # These translation units rely on file-local declarations.
 set_source_files_properties(
+    src/Lua/Table.cpp
     src/Serialization/DiplomaticStream.cpp
     src/Serialization/EconomicAIStream.cpp
     src/Serialization/GameQuestStream.cpp

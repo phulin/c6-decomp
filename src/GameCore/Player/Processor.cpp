@@ -53,6 +53,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 
 #include "GameCore/Game/Religion.hpp"
@@ -1435,9 +1436,13 @@ void Manager::EndTurn(Simulation::TurnEffects& effects) {
             SetActive(false);
             turns = 0;
         }
-        if (effects.TestAutoPlayEndTurn()) {
-            SetActive(false);
+        bool stop = false;
+        if (auto* scripts = Context::Globals::GetScriptSystem(); scripts && Context::Globals::GetEngineUtility()) {
+            Lua::Utility::CallTestAny(scripts, "AutoPlayEndTurn", nullptr, stop);
+        } else {
+            stop = effects.TestAutoPlayEndTurn();
         }
+        if (stop) SetActive(false);
     }
     end_turn_signaled = true;
 }
