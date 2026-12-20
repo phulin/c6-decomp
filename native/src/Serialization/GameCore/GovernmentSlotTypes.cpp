@@ -1,0 +1,21 @@
+#include "GameCore/GovernmentSlotTypes.hpp"
+#include "Serialization/Array.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c9ac00
+OStream& operator<<(OStream& stream, const GameCore::GovernmentSlotTypes& value) {
+    const int raw = static_cast<int>(value);
+    stream << raw;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2c9ac30
+IStream& operator>>(IStream& stream, GameCore::GovernmentSlotTypes& value) {
+    int raw;
+    stream >> raw;
+    value = static_cast<GameCore::GovernmentSlotTypes>(raw);
+    return stream;
+}
+
+} // namespace Serialization

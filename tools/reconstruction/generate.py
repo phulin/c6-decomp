@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from free_functions import add_functions
+from free_functions import add_functions, stream_friends
 from instantiate import member_signatures
 from render import render, enum_decl, infer_access
 from templates import canonicalize
@@ -353,9 +353,10 @@ class Tree:
             if owner in self.nodes:
                 self.analyze(owner, r)
 
-    def emit(self, out, free=()):
+    def emit(self, out, free=(), stream_access=()):
         self.build()
         add_functions(self, free, IDENT, header, qualify)
+        stream_friends(self, free, stream_access)
         unknown = set().union(*self.dependencies.values()) - self.nodes.keys()
         if unknown:
             raise ValueError("missing complete declarations for " + str(sorted(unknown)))
@@ -417,7 +418,8 @@ def generate(source, out):
     if not (source / "free-functions.jsonl").exists():
         raise SystemExit("Refresh DWARF with tools/classes.py --reconstruction for free functions")
     free = rows(source, "free-functions")
-    index = tree.emit(out, free)
+    access = Path(__file__).with_name("stream_friends.tsv").read_text().splitlines()
+    index = tree.emit(out, free, access)
     jsonlines(out / "member-instances.jsonl", member_signatures(raw))
     jsonlines(out / "free-functions.jsonl", free)
     coverage = []
