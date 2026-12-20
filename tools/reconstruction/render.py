@@ -79,6 +79,8 @@ def _infer_method(record, group, problems):
     # The XP2 allocator and map command wrappers have repeated parameters
     # named args, with both lvalue and rvalue reference instantiations.
     pack = (base == "construct" and record["name"].split("<")[0] == "GameEffects::Memory::Allocator")
+    vector_pack = record["name"] == "Types::Vector" and base == "emplace_back"
+    pack |= vector_pack
     pack |= record["name"] == "TrackedValue" and base in ("AddStep", "PushArguments") and any(
         p["name"] == "args" for m in group for p in m.get("params", ())
     )
@@ -90,6 +92,18 @@ def _infer_method(record, group, problems):
         name = member["name"]
         args = _arguments(name)
         decl = member["decl"].replace(name, base, 1)
+        if record["name"] == "GameCore::Lua::MethodWrapper" and base == "BasicLuaMethod":
+            # Match by position even when several method arguments coincide.
+            types = [_argument_type(a) if _argument_type(a) in decl else a for a in args]
+            returns_void = ", void (InstanceType::*" in decl
+            result = "void" if returns_void else types[0]
+            params = types if returns_void else types[1:]
+            concrete = result + " (InstanceType::* func)(" + ", ".join(params) + ")"
+            decl = decl.replace("*(InstanceType::*", "* (InstanceType::*")
+            if concrete in decl:
+                variables = [f"MethodT{i}" for i in range(len(args))]
+                result = "void" if returns_void else variables.pop(0)
+                decl = decl.replace(concrete, result + " (InstanceType::* func)(" + ", ".join(variables) + ")")
         if base == record["short_name"].split("<")[0]:
             decl = re.sub(r"^\w+ (?=" + re.escape(base) + r"\()", "", decl)
             if re.fullmatch("FastDelegate[0-9]+", base) and len(args) == 2:
@@ -130,8 +144,9 @@ def _infer_method(record, group, problems):
                 params = fixed + sep
             else:
                 params = ""
-            decl = prefix + base + "(" + params + "MethodArgs &&... args);"
-            args = [] if base == "AddStep" else args[:1]
+            label = "constructionParameters" if vector_pack else "args"
+            decl = prefix + base + "(" + params + "MethodArgs &&... " + label + ");"
+            args = [] if vector_pack or base == "AddStep" else args[:1]
         if member["kind"] == "typedef":
             args = ["String::BasicT<String::BasicStringAlloc, ASCII>" if a == "String::Basic" else a for a in args]
         rows.append(([_argument_type(a) if _argument_type(a) in decl else a for a in args], decl))
@@ -197,6 +212,9 @@ def _methods(record, members, problems):
         name = member["name"]
         if re.match(r"^(?!operator<)(?:\w+|operator(?:\(\)|\[\]|=|>>))<", name):
             key = (name.split("<")[0], member.get("file"), member.get("line"), member["access"])
+            if record["name"] == "Lua::Details::ToLuaAnalog" and key[0] == "Convert":
+                # The const char * specialization repeats the same function template.
+                key = (key[0], key[1], None, key[3])
             groups.setdefault(key, []).append(member)
         else:
             yield _method(member), [member]

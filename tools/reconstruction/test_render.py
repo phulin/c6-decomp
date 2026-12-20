@@ -86,6 +86,28 @@ public:
         self.assertEqual(result.count("XP2 declaration"), 2)
         self.assertFalse(self.problems)
 
+    def test_lua_method_argument_positions(self):
+        name = "BasicLuaMethod<int, int, int>"
+        root = record("GameCore::Lua::MethodWrapper",
+                      member("method", name, f"static int32 {name}(lua_State * L, "
+                             "int (InstanceType::* func)(int, int) const);", line=44),
+                      member("method", name, f"static int32 {name}(lua_State * L, "
+                             "void (InstanceType::* func)(int, int, int));", line=94))
+        result = self.draw(root)
+        self.assertIn("MethodT0 (InstanceType::* func)(MethodT1, MethodT2) const", result)
+        self.assertIn("void (InstanceType::* func)(MethodT0, MethodT1, MethodT2)", result)
+
+    def test_vector_forwarding_pack(self):
+        root = record("Types::Vector",
+                      member("method", "emplace_back<int &>",
+                             "unsigned int emplace_back<int &>(int & constructionParameters);", rva=1),
+                      member("method", "emplace_back<int, bool &>", "unsigned int emplace_back<int, bool &>"
+                             "(int && constructionParameters, bool & constructionParameters);", rva=2))
+        result = self.draw(root)
+        self.assertIn("template<class... MethodArgs>", result)
+        self.assertIn("unsigned int emplace_back(MethodArgs &&... constructionParameters);", result)
+        self.assertEqual(result.count("XP2 declaration"), 2)
+
     def test_template_ctor(self):
         root = record("A", member("method", "A<int>", "void A<int>(const Box<int> & other);"))
         self.assertIn("A(const Box<MethodT0> & other);", self.draw(root))
