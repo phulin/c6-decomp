@@ -32,7 +32,11 @@ HeroNavalGoldRaid::HeroNavalGoldRaid(HeroCommands& state)
 // Linux XP2 RVA 0x2d88070
 bool HeroNavalGoldRaid::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
     if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    return targets(*this, actor, command, preview, results, 1);
+    // Linux XP2 RVA 0x2d88a30
+    auto collect = [this, &actor](const HeroPlot* plot, std::vector<int>& plots) {
+        if (plot && PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
+    };
+    return targets(*this, actor, command, preview, results, 1, collect);
 }
 
 // Linux XP2 RVA 0x2d88310
@@ -56,7 +60,9 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
 
 // Linux XP2 RVA 0x2d88480
 void HeroNavalGoldRaid::Start(Actor& actor, const Command& command) {
-    const auto at = target(command);
+    const auto* parameters = GetParameters(command.parameters);
+    if (!parameters) return;
+    const auto at = parameters->target;
     if (!at.IsValid() || !units().game.map) return;
     auto& hero = actor.unit;
     auto& grid = units().occupants;
@@ -125,7 +131,7 @@ Localization::String HeroNavalGoldRaid::GetCommandHelpText(GameCore::PlayerTypes
 
 // Linux XP2 RVA 0x2d88840
 std::shared_ptr<Simulation::UnitCommands::Parameters> HeroNavalGoldRaid::MakeParameters() const {
-    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
+    return std::make_shared<ClassParameters>();
 }
 
 // XP2 pending 0x2d888d0
@@ -171,22 +177,14 @@ bool HeroNavalGoldRaid::MakeRequests(const GameCore::PlotCoord & kLocation, Game
     xp2::unimplemented(0x2d888d0);
 }
 
-// XP2 pending 0x2d88a80
-const HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d88a80: mov    rax,QWORD PTR [rdi]
-    0x2d88a83: ret
-    */
-    xp2::unimplemented(0x2d88a80);
+// Linux XP2 RVA 0x2d88a80
+const HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::GetParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<const ClassParameters*>(parameters.get());
 }
 
-// XP2 pending 0x2d88a90
-HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d88a90: mov    rax,QWORD PTR [rdi]
-    0x2d88a93: ret
-    */
-    xp2::unimplemented(0x2d88a90);
+// Linux XP2 RVA 0x2d88a90
+HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
 }
 
 // Linux XP2 RVA 0x2d88aa0

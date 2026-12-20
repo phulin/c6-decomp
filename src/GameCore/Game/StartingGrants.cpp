@@ -1348,7 +1348,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     unit.EditRockBand().Reset();
     unit.EditTrade().Reset();
     unit.health.ranged_modifier = 0;
-    GameCore::Unit::Hero{&unit}.Reset();
+    unit.EditHero().Reset();
     if (component) component(UnitComponent::reset, unit);
     unit.disabled_operations.reset();
     if (operation_definitions) {
@@ -1428,7 +1428,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     unit.religion.Initialize(unit, moving, type);
     unit.EditRockBand().Initialize(&unit);
     if (component) component(UnitComponent::rock_band, unit);
-    GameCore::Unit::Hero{}.Initialize(unit);
+    unit.EditHero().Initialize(unit);
     if (component) component(UnitComponent::hero, unit);
     if (type.archaeologist) {
         unit.EditArchaeology().Initialize(unit.id);
@@ -1452,7 +1452,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     const auto hero_class = hero_manager ? hero_manager->GetUnitHeroClassType(unit.type)
         : hero == hero_types.end() ? -1 : static_cast<Id>(hero - hero_types.begin());
     if (hero_class != -1) {
-        if (hero_manager) GameCore::Unit::Hero{&unit}.Set(hero_class, *hero_manager);
+        if (hero_manager) unit.EditHero().Set(hero_class, *hero_manager);
         else {
             unit.hero_class = hero_class;
             unit.health.hero = true;
@@ -1631,6 +1631,7 @@ FAutoArchive& Instance::BindArchiveFields() {
         bound->Register("m_eAIType", &ai_type);
         bound->Register("m_aiController", &controller);
         bound->Register("m_iBarbarianTribeIndex", &barbarian_tribe);
+        bound->Register("m_kHero", &GetHero());
         fields = std::move(bound);
     }
     return *fields;
@@ -1670,7 +1671,7 @@ const GameCore::AI::Planning::Instance* Instance::GetAiPlanner() const {
 
 // Linux XP2 RVA 0x265af30
 bool Instance::IsHero() const {
-    return Hero(const_cast<Instance*>(this)).IsHero();
+    return GetHero().IsHero();
 }
 
 // Linux XP2 RVA 0x26d74f0

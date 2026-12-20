@@ -211,8 +211,6 @@ int main() {
 
 // XP2 test 0x2c2cbc0 AttackRangeModifiers::toString
 
-// XP2 test 0x265ae30 Instance::GetHero
-// XP2 test 0x265ae50 Instance::EditHero
 // XP2 test 0x2c26a70 Instance::~Instance
 // XP2 test 0x2c26a90 Instance::IsKindOf
 // XP2 test 0x2c26aa0 Instance::IsFinalKindOf

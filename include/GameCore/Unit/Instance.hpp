@@ -179,7 +179,9 @@ struct Instance {
         // borrow addresses in the final slot and must never follow a copy.
         struct Fields {
             std::unique_ptr<FAutoArchive> bound;
-            Fields() = default;
+            mutable std::unique_ptr<Hero> hero;
+            Fields();
+            ~Fields();
             Fields(const Fields&);
             Fields& operator=(const Fields&);
         } fields;

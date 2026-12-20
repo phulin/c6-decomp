@@ -6,9 +6,9 @@
 #include "GameCore/Game/HeroesManager.hpp"
 
 namespace GameCore::Unit::Commands {
-template<class Handler>
+template<class Handler, class Visitor>
 bool HeroBaseHandler::targets(const Handler& handler, const Actor& actor, const Command& command,
-                              bool preview, Values* results, int range) const {
+                              bool preview, Values* results, int range, Visitor visit) const {
     const auto* map = units().game.map;
     if (!map) return false;
     const auto origin = actor.unit.GetLocation();
@@ -20,7 +20,7 @@ bool HeroBaseHandler::targets(const Handler& handler, const Actor& actor, const 
     } else if (range >= 0) {
         std::vector<int> plots;
         map->IterateNeighbors(origin.x, origin.y, range, [&](const auto* plot) {
-            if (handler.PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
+            visit(plot, plots);
         });
         if (!plots.empty()) {
             if (results) results->arrays[0x7341ab55] = std::move(plots);

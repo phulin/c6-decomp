@@ -440,7 +440,11 @@ void Heroes::RebuildHeroDiscoveryOrder() {
         order.push_back({hero, weight});
     }
     // The native insertion-sort range covers up to 28 entries, including stock classes.
-    std::ranges::stable_sort(order, std::greater{}, &Simulation::Heroes::Weight::weight);
+    // Linux XP2 RVA 0x269e450
+    auto heavier = [](const Simulation::Heroes::Weight& lhs, const Simulation::Heroes::Weight& rhs) {
+        return lhs.weight > rhs.weight;
+    };
+    std::ranges::stable_sort(order, heavier);
 }
 
 } // namespace GameCore::Player
@@ -451,7 +455,7 @@ namespace GameCore::Game {
 void HeroesManager::ValidatePlayerHeroDiscoveryOrders(bool force) {
     for (Simulation::Heroes::Int id : Simulation::Heroes::game(*this).GetAliveMajorIDs()) {
         const auto it = players.find(id);
-        if (it != players.end() && (force || it->second.order.empty()))
+        if (it != players.end() && (force || it->second.GetDiscoveryOrder().empty()))
             it->second.RebuildHeroDiscoveryOrder();
     }
 }
@@ -576,14 +580,14 @@ void Hero::Reset() {
         *value = {-1, {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY}};
         return;
     }
-    unit->hero_class = -1;
-    unit->hero_origin = {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
-    unit->health.hero = false;
+    storage->hero_class = -1;
+    storage->hero_origin = {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
+    storage->health.hero = false;
 }
 
 // Linux XP2 RVA 0x2c1bc60
 void Hero::Initialize(Simulation::Heroes::Unit& parent) {
-    unit = &parent;
+    unit = storage = &parent;
     value.reset();
     Reset();
 }
@@ -594,7 +598,7 @@ bool Hero::IsHero() const {
 }
 
 Simulation::Heroes::Int Hero::GetClass() const {
-    return value ? value->hero : unit->hero_class;
+    return value ? value->hero : storage->hero_class;
 }
 
 // Linux XP2 RVA 0x2c1bca0
@@ -602,8 +606,8 @@ void Hero::Set(Simulation::Heroes::Int hero, const GameCore::Game::HeroesManager
     if (!unit) return;
     if (value) value->hero = hero;
     else {
-        unit->hero_class = hero;
-        unit->health.hero = IsHero();
+        storage->hero_class = hero;
+        storage->health.hero = IsHero();
     }
     if (hero == -1) return;
     const auto charges = manager.GetHeroClassBaseCharges(hero);
@@ -612,14 +616,14 @@ void Hero::Set(Simulation::Heroes::Int hero, const GameCore::Game::HeroesManager
 
 // Linux XP2 RVA 0x265af90
 GameCore::Player::ComponentID Hero::GetOriginCityID() const {
-    return value ? value->origin : unit->hero_origin;
+    return value ? value->origin : storage->hero_origin;
 }
 
 // Linux XP2 RVA 0x2c1bd90
 void Hero::SetOriginCityID(GameCore::Player::ComponentID city) {
     if (!city.IsValid()) return;
     if (value) value->origin = city;
-    else unit->hero_origin = city;
+    else storage->hero_origin = city;
 }
 
 } // namespace GameCore::Unit
@@ -778,10 +782,10 @@ void HeroesManager::ApplyHeroClassProgression(Simulation::Heroes::Unit* unit, co
 
 // Linux XP2 RVA 0x26567c0
 void HeroesManager::OnUnitInitialized(Simulation::Heroes::Unit* unit, Simulation::Heroes::CityRecord* city) {
-    if (!unit || !GameCore::Unit::Hero{unit}.IsHero() || !classes.contains(unit->hero_class)) return;
+    if (!unit || !unit->GetHero().IsHero() || !classes.contains(unit->hero_class)) return;
     const auto hero = unit->hero_class;
     if (!city || !Simulation::Heroes::game(*this).IsMajor(unit->owner) || unit->type == -1) return;
-    GameCore::Unit::Hero{unit}.SetOriginCityID(city->GetComponentID());
+    unit->EditHero().SetOriginCityID(city->GetComponentID());
     if (city->gold.IsUnitFaithPurchaseEnabled(unit->type))
         city->gold.SetUnitFaithPurchaseEnabled(unit->type, false);
 
@@ -913,7 +917,7 @@ void HeroesManager::CreateHeroAntiquitySite(Simulation::Heroes::Int player, Simu
 // Low-lifespan notices and logging are presentation only.
 // Linux XP2 RVA 0x2656d80
 void HeroesManager::OnUnitPropertyChanged(Simulation::Heroes::Unit* unit, std::uint32_t key) const {
-    if (!unit || !GameCore::Unit::Hero{unit}.IsHero() || key != Simulation::Heroes::lifespan) return;
+    if (!unit || !unit->GetHero().IsHero() || key != Simulation::Heroes::lifespan) return;
     const auto& properties = unit->GetDynamicProperties();
     const auto it = properties.find(Simulation::Heroes::lifespan);
     if (it != properties.end() && it->second.AsInt() == 0)
@@ -930,8 +934,8 @@ void HeroesManager::OnCombatOcurred(const GameCore::Combat::Results& result) con
     auto* hero = &source->xp.state.unit;
     auto* other = &target->xp.state.unit;
     auto slot = Simulation::RangedOperations::Slot::defender;
-    if (!GameCore::Unit::Hero{hero}.IsHero()) {
-        if (!GameCore::Unit::Hero{other}.IsHero()) return;
+    if (!hero->GetHero().IsHero()) {
+        if (!other->GetHero().IsHero()) return;
         std::swap(hero, other);
         slot = Simulation::RangedOperations::Slot::attacker;
     }
@@ -953,7 +957,7 @@ void HeroesManager::OnCombatOcurred(const GameCore::Combat::Results& result) con
 // Linux XP2 RVA 0x2656bb0
 void HeroesManager::OnUnitDestroyed(Simulation::Heroes::Unit* unit) {
     if (!unit) return;
-    const GameCore::Unit::Hero live{unit};
+    const auto& live = unit->GetHero();
     if (!live.IsHero() || unit->type == -1) return;
     const auto type = unit->type, owner = unit->owner;
     const auto location = unit->operations.location;
@@ -1072,6 +1076,7 @@ void HeroesManager::SubscribeToSignals() {
     });
     listen(s.unit_property_changed, [this](Simulation::Heroes::Unit* unit, auto key) { OnUnitPropertyChanged(unit, key); });
     listen(s.encounter_unit, [this](Simulation::Heroes::Int player, Simulation::Heroes::Int type) { OnEncounterUnit(player, type); });
+    // Linux XP2 RVA 0x2659fc0
     listen(s.gave_influence_token, [this](Simulation::Heroes::Int from, Simulation::Heroes::Int to, Simulation::Heroes::Int count, Simulation::Heroes::Int, bool) {
         auto& state = Simulation::Heroes::game(*this);
         if (Simulation::Heroes::contains(state.players, from) && Simulation::Heroes::contains(state.players, to))
@@ -1181,7 +1186,7 @@ static void change_lifespan(GameCore::Player::Heroes& player, Int delta, const C
     auto& roster = manager.world->cities.grants;
     if (!roster.players.contains(player.id)) return;
     for (auto& unit : roster.players.at(player.id).units.Native()) {
-        if (!GameCore::Unit::Hero{&unit}.IsHero()) continue;
+        if (!unit.GetHero().IsHero()) continue;
         if (city) {
             const auto hero = manager.GetUnitHeroClassType(unit.type);
             if (hero == -1 || manager.GetHeroOriginCityID(hero) != city->GetComponentID()) continue;
@@ -2296,18 +2301,12 @@ AutoVariableString HeroClaimData::toString() const {
     ::xp2::unimplemented(0x269df60);
 }
 
-// XP2 pending 0x265b010
-GameCore::Player::HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
-    /* XP2 assembly
-    0x265b010: push   rbx
-    0x265b011: mov    rbx,rdi
-    0x265b014: add    rsi,0x158
-    0x265b01b: call   1f3cd00 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::vector(eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator> const&)@plt>
-    0x265b020: mov    rax,rbx
-    0x265b023: pop    rbx
-    0x265b024: ret
-    */
-    ::xp2::unimplemented(0x265b010);
+// Linux XP2 RVA 0x265b010
+HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
+    HeroDiscoveryWeightArray snapshot;
+    snapshot.reserve(order.size());
+    for (const auto& row : order) snapshot.push_back({HeroClassTypes(row.hero), row.weight});
+    return snapshot;
 }
 
 // Linux XP2 RVA 0x269b610
@@ -2732,52 +2731,28 @@ AutoVariableString Hero::toString() const {
     ::xp2::unimplemented(0x2c1bd40);
 }
 
-// XP2 pending 0x2c2d5d0
-GameCore::Unit::Hero & Hero::Assign(const GameCore::Unit::Hero &) {
-    /* XP2 assembly
-    0x2c2d5d0: push   r14
-    0x2c2d5d2: push   rbx
-    0x2c2d5d3: push   rax
-    0x2c2d5d4: mov    rbx,rsi
-    0x2c2d5d7: mov    r14,rdi
-    0x2c2d5da: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c2d5df: mov    eax,DWORD PTR [rbx+0x8]
-    0x2c2d5e2: mov    DWORD PTR [r14+0x8],eax
-    0x2c2d5e6: lea    rdi,[r14+0x10]
-    0x2c2d5ea: add    rbx,0x10
-    0x2c2d5ee: mov    rsi,rbx
-    0x2c2d5f1: call   1f62e60 <GameCore::Player::CityID::operator=(GameCore::Player::CityID const&)@plt>
-    0x2c2d5f6: mov    rax,r14
-    0x2c2d5f9: add    rsp,0x8
-    0x2c2d5fd: pop    rbx
-    0x2c2d5fe: pop    r14
-    0x2c2d600: ret
-    */
-    ::xp2::unimplemented(0x2c2d5d0);
+// Linux XP2 RVA 0x2c2d5d0
+Hero& Hero::operator=(const Hero& source) {
+    AssignValue(source);
+    return *this;
 }
 
-// XP2 pending 0x2c40820
-GameCore::Unit::Hero & Hero::Assign(GameCore::Unit::Hero &&) {
-    /* XP2 assembly
-    0x2c40820: push   r14
-    0x2c40822: push   rbx
-    0x2c40823: push   rax
-    0x2c40824: mov    rbx,rsi
-    0x2c40827: mov    r14,rdi
-    0x2c4082a: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c4082f: mov    eax,DWORD PTR [rbx+0x8]
-    0x2c40832: mov    DWORD PTR [r14+0x8],eax
-    0x2c40836: lea    rdi,[r14+0x10]
-    0x2c4083a: add    rbx,0x10
-    0x2c4083e: mov    rsi,rbx
-    0x2c40841: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x2c40846: mov    rax,r14
-    0x2c40849: add    rsp,0x8
-    0x2c4084d: pop    rbx
-    0x2c4084e: pop    r14
-    0x2c40850: ret
-    */
-    ::xp2::unimplemented(0x2c40820);
+void Hero::AssignValue(const Hero& source) {
+    unit = source.unit;
+    const Value next{source.GetClass(), source.GetOriginCityID()};
+    if (value) {
+        *value = next;
+    } else {
+        storage->hero_class = next.hero;
+        storage->hero_origin = next.origin;
+        storage->health.hero = next.hero != -1;
+    }
+}
+
+// Linux XP2 RVA 0x2c40820
+Hero& Hero::operator=(Hero&& source) {
+    AssignValue(source);
+    return *this;
 }
 
 } // namespace GameCore::Unit
@@ -2796,6 +2771,6 @@ HeroClaimData::HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::I
 
 namespace GameCore::Unit {
 
-Hero::Hero(Simulation::Heroes::Unit* parent) : unit(parent) {}
+Hero::Hero(Simulation::Heroes::Unit* parent) : unit(parent), storage(parent) {}
 
 } // namespace GameCore::Unit

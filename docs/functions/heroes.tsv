@@ -1,7 +1,9 @@
 rva	implementation	test	status	limits
 0x2422690	Simulation::Combat::MeleeUnit::ChangeCombatStrengthModifier	tests/GameCore/Game/HeroesManager.cpp test_hero	implemented	-
 0x24226a0	Simulation::Combat::MeleeUnit::ChangeRangedStrengthModifier	tests/GameCore/Game/HeroesManager.cpp test_hero	implemented	Turn and hero views share the live unit combat counter.
+0x24245a0	GameCore::Player::HeroDiscoverySourceData::HeroDiscoverySourceData	tests/GameCore/Game/HeroesManager.cpp test_influence	implemented	Default source 0 and source ID -1 from the packed store. Shared discovery and report payload.
 0x24245b0	GameCore::Player::Instance::EditHeroes	tests/GameCore/Game/HeroesManager.cpp test_lifecycle, test_claims	implemented	Borrowed m_pkHeroes at +0x770. Standalone access requires a bound component.
+0x24245c0	GameCore::Player::HeroDiscoverySourceData::~HeroDiscoverySourceData	tests/GameCore/Game/HeroesManager.cpp test_influence	implemented	No owned resources.
 0x2654b60	GameCore::Game::HeroesManager::Get	tests/GameCore/Game/HeroesManager.cpp test_placement	implemented	Active game registry by component index. Missing or mistyped slots raise a host error.
 0x2654c20	GameCore::Game::HeroesManager::CreateComponent	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Host supplies identity context. C++ allocation replaces platform heap metadata.
 0x2654c90	GameCore::Game::HeroesManager::HeroesManager	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Threshold 10 and hut hash before Initialize. Empty archive vectors and disconnected handles. Sync internals and native base layout omitted.
@@ -56,13 +58,17 @@ rva	implementation	test	status	limits
 0x2659a30	GameCore::Game::HeroesManager::CanAdvanceProject	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	External claim decision gate, resolved domain
 0x2659b00	GameCore::Game::HeroesManager::CalculateLoyaltyChangePerTurn	tests/GameCore/Game/HeroesManager.cpp test_hero	implemented	Resolved integer properties and valid locations
 0x2659bf0	GameCore::Game::HeroesManager::GetHeroClassBaseCharges	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	Unit mode action charges supplied by type
+0x2659fc0	GameCore::Game::HeroesManager::SubscribeToSignals lambda	tests/GameCore/Game/HeroesManager.cpp test_influence	implemented	Game_HeroesManager.cpp:342. Resolve signal IDs through the roster and forward both players and the count. Final player and bool ignored.
 0x265a0a0	GameCore::Game::HeroesManager::ConsiderAntiquitySite	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	Closure using live tile state
 0x265a690	GameCore::Player::Instance::GetHeroes	tests/GameCore/Game/HeroesManager.cpp test_lifecycle, test_placement, tests/Serialization/PlayerHeroesStream.cpp player_body	implemented	Reads the same player component at +0x770. Standalone access requires a bound component.
+0x265ae30	GameCore::Unit::Instance::GetHero	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Unit_Instance.h:849. Persistent view of the archive field, rebound on slot copy.
 0x265ae40	GameCore::Unit::Hero::IsHero	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	-
+0x265ae50	GameCore::Unit::Instance::EditHero	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Unit_Instance.h:848. Marks the same hero field dirty via the logical unit archive.
 0x265af40	GameCore::Unit::Hero::Hero	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Death snapshot copies parent, class and origin by value from persistent roster view.
 0x265af90	GameCore::Unit::Hero::GetOriginCityID	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	-
 0x265afb0	GameCore::Unit::Hero::~Hero	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Borrowed unit pointer requires no release.
 0x265afc0	Simulation::Heroes::Hero::GetClass	tests/GameCore/Game/HeroesManager.cpp test_hero	implemented	-
+0x265b010	GameCore::Player::Heroes::GetDiscoveryOrder	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Copy the complete ordered class and weight array by value from simulation storage.
 0x265b2c0	GameCore::Unit::Hero::GetUnit	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Borrowed roster parent.
 0x269b610	GameCore::Player::Heroes::Heroes	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Parent from player grants at +0x98. The host binds the reverse player pointer at construction. Empty vectors before Reset. Archive synchronization metadata omitted.
 0x269b910	GameCore::Player::Heroes::~Heroes	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	C++ container teardown, release of subscriptions and removal of the borrowed player binding.
@@ -94,6 +100,7 @@ rva	implementation	test	status	limits
 0x269da70	GameCore::Player::Heroes::OnPlayerPropertyChanged	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster.
 0x269dc40	GameCore::Player::Heroes::OnCityPropertyChanged	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster.
 0x269de80	GameCore::Player::Heroes::OnBuildingConstructed	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269e450	GameCore::Player::Heroes::RebuildHeroDiscoveryOrder lambda	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Player_Heroes.cpp:484. Strict signed descending weight only. Equal weights preserve insertion order in the stock range.
 0x269edc0	GameCore::Game::HeroesManager::IsHeroClassValid	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Collection indices
 0x2887fa0	GameCore::City::Gold::SetUnitFaithPurchaseEnabled	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	Resolved unit index
 0x2c1bbe0	GameCore::Unit::Hero::Hero	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Null parent, reset class and city before binding to persistent roster storage.
@@ -105,3 +112,5 @@ rva	implementation	test	status	limits
 0x265a670	GameCore::Game::HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	Default destruction of scalar fields.
 0x265a680	GameCore::Game::HeroesManager::HeroTrackingData::HeroTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims, tests/Serialization/GameStream.cpp heroes_societies	implemented	Invalid class and claimant and zero counters from 0x2ef1040.
 0x265a700	GameCore::Game::HeroesManager::HeroTrackingData::~HeroTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	Default destruction of scalar fields.
+0x2c2d5d0	GameCore::Unit::Hero::operator=(const Hero&)	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	ParentPtr assignment at 0x28e1610 copies the parent. Copy class and city into destination storage independently of that parent.
+0x2c40820	GameCore::Unit::Hero::operator=(Hero&&)	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Same parent and class copy as lvalue assignment. City ID has scalar value semantics.

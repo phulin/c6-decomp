@@ -29,7 +29,11 @@ HeroRestoreUnitMoves::HeroRestoreUnitMoves(HeroCommands& state)
 bool HeroRestoreUnitMoves::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
     if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
     if (!actor.unit.GetLocation().IsValid()) return false;
-    return targets(*this, actor, command, preview, results, m_iRange);
+    // Linux XP2 RVA 0x2d89d10
+    auto collect = [this, &actor](const HeroPlot* plot, std::vector<int>& plots) {
+        if (plot && PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
+    };
+    return targets(*this, actor, command, preview, results, m_iRange, collect);
 }
 
 // Linux XP2 RVA 0x2d89810
@@ -49,7 +53,9 @@ bool HeroRestoreUnitMoves::PlotHasValidTarget(const Actor& actor, const HeroPlot
 
 // Linux XP2 RVA 0x2d89910
 void HeroRestoreUnitMoves::Start(Actor& actor, const Command& command) {
-    const auto at = target(command);
+    const auto* parameters = GetParameters(command.parameters);
+    if (!parameters) return;
+    const auto at = parameters->target;
     if (!at.IsValid() || !units().game.map) return;
     auto& hero = actor.unit;
     auto& grid = units().occupants;
@@ -65,7 +71,7 @@ void HeroRestoreUnitMoves::Start(Actor& actor, const Command& command) {
 
 // Linux XP2 RVA 0x2d89b20
 std::shared_ptr<Simulation::UnitCommands::Parameters> HeroRestoreUnitMoves::MakeParameters() const {
-    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
+    return std::make_shared<ClassParameters>();
 }
 
 // XP2 pending 0x2d89bb0
@@ -111,22 +117,14 @@ bool HeroRestoreUnitMoves::MakeRequests(const GameCore::PlotCoord & kLocation, G
     xp2::unimplemented(0x2d89bb0);
 }
 
-// XP2 pending 0x2d89d60
-const HeroRestoreUnitMoves::ClassParameters * HeroRestoreUnitMoves::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d89d60: mov    rax,QWORD PTR [rdi]
-    0x2d89d63: ret
-    */
-    xp2::unimplemented(0x2d89d60);
+// Linux XP2 RVA 0x2d89d60
+const HeroRestoreUnitMoves::ClassParameters* HeroRestoreUnitMoves::GetParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<const ClassParameters*>(parameters.get());
 }
 
-// XP2 pending 0x2d89d70
-HeroRestoreUnitMoves::ClassParameters * HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d89d70: mov    rax,QWORD PTR [rdi]
-    0x2d89d73: ret
-    */
-    xp2::unimplemented(0x2d89d70);
+// Linux XP2 RVA 0x2d89d70
+HeroRestoreUnitMoves::ClassParameters* HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
 }
 
 // Linux XP2 RVA 0x2d89d80

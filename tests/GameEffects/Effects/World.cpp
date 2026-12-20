@@ -168,7 +168,7 @@ void hero_effects() {
     auto exact = discover->create(definition({{"HeroClassType", "HEROCLASS_ANANSI"}, {"RandomHero", "false"}}), f.world);
     std::vector<int> learned;
     manager.discovered_report = [&](int, int hero, auto source) {
-        check(source.type == 1, "project discovery source");
+        check(int(source.eSource) == 1, "project discovery source");
         learned.push_back(hero);
     };
     check(tales && exact && tales->apply(f.player, 1) && heroes.IsHeroDiscovered(1) &&

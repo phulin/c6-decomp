@@ -1,3 +1,7 @@
+#include "GameCore/Unit/Commands/HeroKillWeakerUnit.hpp"
+#include "GameCore/Unit/Commands/HeroNavalGoldRaid.hpp"
+#include "GameCore/Unit/Commands/HeroRestoreUnitMoves.hpp"
+#include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -143,8 +147,25 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     void UnitHealed(const Combat::MeleeUnit&, int, int) override {}
 };
 
+template<class Handler>
+void check_location(Fixture& fixture, Hash hash) {
+    auto* handler = dynamic_cast<Handler*>(fixture.registry.GetHandlerFromHash(hash));
+    check(handler && !Handler::GetParameters({}) && !Handler::EditParameters({}), "registered handler and empty payload");
+    auto payload = handler->MakeParameters();
+    auto* editable = Handler::EditParameters(payload);
+    check(editable && editable == dynamic_cast<typename Handler::ClassParameters*>(payload.get()), "typed payload");
+    editable->SetAsLocation({3, 4});
+    const auto* read = Handler::GetParameters(payload);
+    check(read == editable && editable->target == PlotCoord{3, 4} &&
+          payload.use_count() == 1, "location accessor borrows the same payload");
+}
+
 void lifecycle() {
     Fixture f;
+    check_location<GameCore::Unit::Commands::HeroKillWeakerUnit>(f, kill);
+    check_location<GameCore::Unit::Commands::HeroNavalGoldRaid>(f, raid);
+    check_location<GameCore::Unit::Commands::HeroRestoreUnitMoves>(f, restore);
+    check_location<GameCore::Unit::Commands::HeroTransformUnit>(f, transform);
     auto& h = *f.hero;
     check(!f.heroes.CanStartCommand(kill, nullptr, ops::awake) &&
           !f.heroes.CanStartCommand(kill, &h, 0), "human activity gate");
@@ -263,7 +284,7 @@ void combat_targets() {
     auto& ship = f.add(1, plot);
     f.moving(ship).domain = 0;
     auto& soldier = f.add(1, plot);
-    check(!f.order(kill, plot), "peace blocks weaker targets");
+    check(!f.order(kill) && !f.order(raid) && !f.order(kill, plot), "peace blocks weaker targets");
     f.relations.war_types[0] = 0;
     uc::Values results;
     check(f.order(kill, nullptr, false, false, &results) &&
@@ -276,6 +297,9 @@ void combat_targets() {
     check(!f.order(kill, plot), "one use per turn");
     ++f.processor.turn;
     check(f.order(kill, plot), "next turn");
+    results = {};
+    check(f.order(raid, nullptr, false, false, &results) && results.arrays.at(0x7341ab55) ==
+          std::vector<int>{plot->index}, "naval search");
     check(f.order(raid, plot, true) && ship.health.damage == 50 &&
           f.grants.players.at(0).treasury.GetGoldBalance() == 200 * 256, "naval raid yield and damage");
 }
@@ -300,13 +324,19 @@ void allies() {
     auto& moving = f.moving(friend_unit);
     moving.remaining_q8 = moving.attacks_remaining = 0;
     f.hero->action_charges = 0;
+    uc::Values results;
+    check(f.order(restore, nullptr, false, false, &results) && results.arrays.at(0x7341ab55) ==
+          std::vector<int>{target->index}, "restore search");
     check(f.order(restore, target, true) && moving.remaining_q8 == 512 && moving.attacks_remaining == 1 &&
-          !f.hero->action_charges && !f.order(restore, target), "restoration resets attacks without charges");
+          !f.hero->action_charges && !f.order(restore, target) && !f.order(restore), "restoration resets attacks without charges");
     f.hero->action_charges = 2;
     friend_unit.health.damage = 25;
     friend_unit.hero_class = 0;
-    check(!f.order(transform, target), "another hero cannot be transformed");
+    check(!f.order(transform) && !f.order(transform, target), "another hero cannot be transformed");
     friend_unit.hero_class = -1;
+    results = {};
+    check(f.order(transform, nullptr, false, false, &results) && results.arrays.at(0x7341ab55) ==
+          std::vector<int>{target->index}, "transform search");
     check(f.order(transform, target, true), "questing knight transformation");
     const auto ids = f.grants.occupants.GetUnits(target->location);
     check(ids.size() == 1, "replaced unit on the same plot");

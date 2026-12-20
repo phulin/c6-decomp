@@ -293,11 +293,30 @@ void test_construction() {
     check(!child.GetUnit() && !child.IsHero() &&
           child.GetOriginCityID() == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::CITY}, "unbound unit hero");
     auto& unit = *f.grants.State(0).CreateAt(3);
+    const auto& view = unit.GetHero();
+    check(!view.IsHero() && view.GetUnit() == &unit, "initial roster binding");
+    auto& field = unit.BindArchiveFields().variables.back();
+    check(field.value == &view && !field.dirty, "reading does not edit hero");
+    check(&unit.EditHero() == &view && field.dirty, "edit marks the same field");
     child.Initialize(unit);
     child.Set(2, f.m);
     child.SetOriginCityID(f.city.GetComponentID());
     const GameCore::Unit::Hero copy(child);
+    GameCore::Unit::Hero assigned;
+    check(&(assigned = view) == &assigned && assigned.GetUnit() == &unit, "copy assignment returns destination");
     child.Reset();
+    check(assigned.IsHero() && assigned.GetOriginCityID() == f.city.GetComponentID(),
+          "assignment snapshots roster fields");
+    auto& dest = unit.EditHero();
+    check(&(dest = std::move(assigned)) == &dest && dest.GetClass() == 2 && unit.health.hero &&
+          unit.hero_origin == f.city.GetComponentID() && assigned.GetClass() == 2, "move into roster");
+    dest = dest;
+    check(dest.GetClass() == 2 && dest.GetUnit() == &unit, "hero self assignment");
+    dest = GameCore::Unit::Hero{};
+    check(!dest.GetUnit() && !dest.IsHero(), "clear parent and class by assignment");
+    dest.Initialize(unit);
+    const auto clone = unit;
+    check(clone.GetHero().GetUnit() == &clone && &clone.GetHero() != &view, "copied slot has its own binding");
     check(copy.GetUnit() == &unit && copy.GetClass() == 2 && copy.IsHero() &&
           copy.GetOriginCityID() == f.city.GetComponentID() && !child.IsHero() &&
           !unit.health.hero && !unit.hero_origin.IsValid(), "copy retains parent and owns class and city");
@@ -453,6 +472,8 @@ void test_lifecycle() {
 void test_influence() {
     Fixture f;
     auto& p = f.owner;
+    const GameCore::Player::HeroDiscoverySourceData source;
+    check(int(source.eSource) == 0 && source.iSourceID == -1, "default discovery source");
     auto& s = f.game.GetSignals();
     GameCore::Game::DiplomaticRelations diplomacy{3};
     Influence::EnvoyOrders orders{diplomacy};
@@ -469,7 +490,7 @@ void test_influence() {
     s.gave_influence_token.Emit(0, 2, 0, -1, false);
     check(!f.gameplay.calls && p.InfluenceCityStateAttemptDiscoverHero(nullptr, true) == -1,
           "reject absent target or no tokens");
-    s.gave_influence_token.Emit(0, 2, 3, -1, false);
+    s.gave_influence_token.Emit(0, 2, 3, 1, true);
     check(f.gameplay.calls == 1 && p.influence_chance[2] == 10 && sources.empty(),
           "one failed roll per grant, independent of count");
     levy.suzerain = 0;
@@ -542,6 +563,11 @@ void test_order() {
     check(p.order == std::vector<Heroes::Weight>{{1,101},{0,95},{2,0},{3,0}} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 2524885223u, "weights and ordered zero tail");
     m.ValidatePlayerHeroDiscoveryOrders(false);
+    auto snapshot = p.GetDiscoveryOrder();
+    check(snapshot.size() == 4 && int(snapshot[0].m_eHeroClass) == 1 && snapshot[0].m_iWeight == 101 &&
+          int(snapshot[2].m_eHeroClass) == 2 && int(snapshot[3].m_eHeroClass) == 3, "ordered discovery snapshot");
+    snapshot[0].m_iWeight = -10;
+    check(p.GetDiscoveryOrder()[0].m_iWeight == 101, "independent weight storage");
     check(f.gameplay.calls == 3 && f.other_player.order.front() == Heroes::Weight{1,93},
           "only missing order rebuilt");
     m.valid[2] = true;
@@ -562,7 +588,7 @@ void test_order() {
     m.OnDistrictConstructed(-1);
     m.enabled = false;
     p.RebuildHeroDiscoveryOrder();
-    check(p.order.empty() && f.gameplay.calls == 18, "disabled rebuild clears before return");
+    check(p.GetDiscoveryOrder().empty() && f.gameplay.calls == 18, "disabled rebuild clears before return");
     m.Reset(4);
     p.hut_chance = p.suzerain_count[63] = p.influence_chance[4] = 9;
     p.Reset();
@@ -672,7 +698,7 @@ void test_discovery_signals() {
     player.circumnavigated = true;
     f.plot.feature = f.plot.continent = 1;
     std::vector<int> events;
-    m.discovered_report = [&](int, int, auto source) { events.push_back(source.type); };
+    m.discovered_report = [&](int, int, auto source) { events.push_back(int(source.eSource)); };
     sight.ViewPlotContents(0, f.p->index, -1, true, Visibility::State::visible, Visibility::no_source);
     auto& unit = *f.grants.State(0).CreateAt(2);
     unit.type = 3;
@@ -944,11 +970,8 @@ int main() {
 
 // XP2 test 0x269df60 HeroClaimData::toString
 
-// XP2 test 0x265b010 Heroes::GetDiscoveryOrder
 // XP2 test 0x269c3c0 Heroes::DiscoveryOrderToString
 // XP2 test 0x269cad0 Heroes::AIAttemptDiscoverHero
 // XP2 test 0x269d7f0 Heroes::CanAIClaimHeroNow
 
 // XP2 test 0x2c1bd40 Hero::toString
-// XP2 test 0x2c2d5d0 Hero::operator=
-// XP2 test 0x2c40820 Hero::operator=

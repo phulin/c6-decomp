@@ -30,7 +30,11 @@ HeroKillWeakerUnit::HeroKillWeakerUnit(HeroCommands& state)
 bool HeroKillWeakerUnit::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
     if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
     if (!actor.unit.GetLocation().IsValid()) return false;
-    return targets(*this, actor, command, preview, results, m_iRange);
+    // Linux XP2 RVA 0x2d87e70
+    auto collect = [this, &actor](const HeroPlot* plot, std::vector<int>& plots) {
+        if (plot && PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
+    };
+    return targets(*this, actor, command, preview, results, m_iRange, collect);
 }
 
 // Linux XP2 RVA 0x2d87850
@@ -52,7 +56,9 @@ bool HeroKillWeakerUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& 
 
 // Linux XP2 RVA 0x2d879e0
 void HeroKillWeakerUnit::Start(Actor& actor, const Command& command) {
-    const auto at = target(command);
+    const auto* parameters = GetParameters(command.parameters);
+    if (!parameters) return;
+    const auto at = parameters->target;
     if (!at.IsValid() || !units().game.map) return;
     auto& hero = actor.unit;
     auto& grid = units().occupants;
@@ -79,7 +85,7 @@ void HeroKillWeakerUnit::Start(Actor& actor, const Command& command) {
 
 // Linux XP2 RVA 0x2d87c80
 std::shared_ptr<Simulation::UnitCommands::Parameters> HeroKillWeakerUnit::MakeParameters() const {
-    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
+    return std::make_shared<ClassParameters>();
 }
 
 // XP2 pending 0x2d87d10
@@ -125,22 +131,14 @@ bool HeroKillWeakerUnit::MakeRequests(const GameCore::PlotCoord & kLocation, Gam
     xp2::unimplemented(0x2d87d10);
 }
 
-// XP2 pending 0x2d87ec0
-const HeroKillWeakerUnit::ClassParameters * HeroKillWeakerUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d87ec0: mov    rax,QWORD PTR [rdi]
-    0x2d87ec3: ret
-    */
-    xp2::unimplemented(0x2d87ec0);
+// Linux XP2 RVA 0x2d87ec0
+const HeroKillWeakerUnit::ClassParameters* HeroKillWeakerUnit::GetParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<const ClassParameters*>(parameters.get());
 }
 
-// XP2 pending 0x2d87ed0
-HeroKillWeakerUnit::ClassParameters * HeroKillWeakerUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d87ed0: mov    rax,QWORD PTR [rdi]
-    0x2d87ed3: ret
-    */
-    xp2::unimplemented(0x2d87ed0);
+// Linux XP2 RVA 0x2d87ed0
+HeroKillWeakerUnit::ClassParameters* HeroKillWeakerUnit::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
 }
 
 // Linux XP2 RVA 0x2d87ee0

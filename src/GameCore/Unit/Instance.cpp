@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Player/Stats.hpp"
@@ -11,10 +12,13 @@
 
 namespace GameCore::Unit {
 
+Instance::Archive::Fields::Fields() = default;
+Instance::Archive::Fields::~Fields() = default;
 Instance::Archive::Fields::Fields(const Fields&) {}
 
 Instance::Archive::Fields& Instance::Archive::Fields::operator=(const Fields&) {
     bound.reset();
+    hero.reset();
     return *this;
 }
 
@@ -315,22 +319,17 @@ AutoVariableString AttackRangeModifiers::toString() const {
     ::xp2::unimplemented(0x2c2cbc0);
 }
 
-// XP2 pending 0x265ae30
-const GameCore::Unit::Hero & Instance::GetHero() const {
-    /* XP2 assembly
-    0x265ae30: lea    rax,[rdi+0xce8]
-    0x265ae37: ret
-    */
-    ::xp2::unimplemented(0x265ae30);
+// Linux XP2 RVA 0x265ae30
+const Hero& Instance::GetHero() const {
+    auto& hero = archive.fields.hero;
+    if (!hero) hero = std::make_unique<Hero>(const_cast<Instance*>(this));
+    return *hero;
 }
 
-// XP2 pending 0x265ae50
-GameCore::Unit::Hero & Instance::EditHero() {
-    /* XP2 assembly
-    0x265ae50: add    rdi,0xcd8
-    0x265ae57: jmp    1f94a20 <FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>::edit()@plt>
-    */
-    ::xp2::unimplemented(0x265ae50);
+// Linux XP2 RVA 0x265ae50
+Hero& Instance::EditHero() {
+    MarkEdited(&GetHero());
+    return *archive.fields.hero;
 }
 
 // XP2 pending 0x2c26a70
