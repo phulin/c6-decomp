@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -28,5 +29,241 @@ namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c15fe0
 Espionage::~Espionage() = default;
+
+// Linux XP2 RVA 0x2421040
+void Espionage::ChangeEscapeBoost(int iDelta) {
+    m_iEscapeBoost += iDelta;
+}
+
+// Linux XP2 RVA 0x24223c0
+void Espionage::ChangeEstablishInCityTimeReduction(int iDelta) {
+    m_iEstablishInCityTimeReduction += iDelta;
+}
+
+// Linux XP2 RVA 0x242b1f0
+void Espionage::ChangeBoostAllSpies(int iDelta) {
+    m_iBoostAllSpies += iDelta;
+}
+
+// Linux XP2 RVA 0x242b200
+void Espionage::ChangeNerfAllEnemySpies(int iDelta) {
+    m_iNerfAllEnemySpies += iDelta;
+}
+
+// Linux XP2 RVA 0x242cc80
+void Espionage::ChangeCounterSpyAdjacentLevelBoost(int iDelta) {
+    m_iCounterSpyAdjacentLevelBoost += iDelta;
+}
+
+// Linux XP2 RVA 0x242cca0
+void Espionage::SetCounterSpyEntireCity(bool bNewValue) {
+    m_bCounterSpyEntireCity = bNewValue;
+}
+
+// Linux XP2 RVA 0x27048d0
+PlotCoord Espionage::GetOperationEndDestination() const {
+    return m_kOperationEndDestination;
+}
+
+// Linux XP2 RVA 0x27048f0
+int Espionage::GetOperationEndTurn() const {
+    return m_iOperationEndTurn;
+}
+
+// Linux XP2 RVA 0x2704940
+bool Espionage::IsEscapingSpy() const {
+    return m_bEscaping;
+}
+
+// Linux XP2 RVA 0x2af4a30
+int Espionage::GetBoostAllSpies() const {
+    return m_iBoostAllSpies;
+}
+
+// Linux XP2 RVA 0x2af4a40
+int Espionage::GetNerfAllEnemySpies() const {
+    return m_iNerfAllEnemySpies;
+}
+
+// Linux XP2 RVA 0x2b59760
+void Espionage::SetEscapeRoute(DistrictTypes eDistrict) {
+    m_eEscapeRoute = eDistrict;
+}
+
+// Linux XP2 RVA 0x2bea160
+bool Espionage::IsCounterspyEntireCity() const {
+    return m_bCounterSpyEntireCity;
+}
+
+// Linux XP2 RVA 0x2bea2a0
+void Espionage::SetIsEscaping(bool bNewValue) {
+    m_bEscaping = bNewValue;
+}
+
+// Linux XP2 RVA 0x2bea2b0
+DistrictTypes Espionage::GetEscapeRoute() const {
+    return m_eEscapeRoute;
+}
+
+// Linux XP2 RVA 0x2bea2c0
+int Espionage::GetSiphonedGold() const {
+    return m_iSiphonedGold;
+}
+
+// Linux XP2 RVA 0x2bea2d0
+int Espionage::GetStolenBoost() const {
+    return static_cast<int>(m_eStolenBoost);
+}
+
+// Linux XP2 RVA 0x2bea2e0
+GreatWorkListIndex Espionage::GetStolenGreatWork() const {
+    return m_iStolenGreatWorkIndex;
+}
+
+// Linux XP2 RVA 0x2bea2f0
+void Espionage::ChangeSiphonedGold(int iDelta) {
+    m_iSiphonedGold += iDelta;
+}
+
+// Linux XP2 RVA 0x2bea300
+void Espionage::SetStolenBoost(TechTypes eTech) {
+    m_eStolenBoost = eTech;
+}
+
+// Linux XP2 RVA 0x2bea310
+void Espionage::SetStolenGreatWork(GreatWorkListIndex iIndex) {
+    m_iStolenGreatWorkIndex = iIndex;
+}
+
+// Linux XP2 RVA 0x2bea320
+void Espionage::SetOperationEndTurn(int iNewValue) {
+    m_iOperationEndTurn = iNewValue;
+}
+
+// Linux XP2 RVA 0x2bea330
+void Espionage::SetOperationEndDestination(PlotCoord kNewValue) {
+    m_kOperationEndDestination = kNewValue;
+}
+
+// Linux XP2 RVA 0x2bea390
+int Espionage::GetCounterSpyAdjacentLevelBoost() const {
+    return m_iCounterSpyAdjacentLevelBoost;
+}
+
+// Linux XP2 RVA 0x2bea410
+int Espionage::GetEscapeBoost() const {
+    return m_iEscapeBoost;
+}
+
+// Linux XP2 RVA 0x2bea440
+int Espionage::GetEstablishInCityTimeReduction() const {
+    return m_iEstablishInCityTimeReduction;
+}
+
+// Linux XP2 RVA 0x2c16000
+void Espionage::Initialize(Instance* pUnit) {
+    m_pUnit = pUnit;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2c160b0
+void Espionage::SetOperation(UnitOperationTypes eOperation) {
+    m_eOperation = Types::GetIndex(eOperation);
+}
+
+// Linux XP2 RVA 0x2c15f80
+Espionage::Espionage() = default;
+
+// Linux XP2 RVA 0x2c16040
+void Espionage::Reset() {
+    m_aEspionageBonuses.clear();
+    m_aEspionageTimeReductions.clear();
+    m_eOperation = UnitOperationTypes::NO_OPERATION;
+    m_iOperationEndTurn = 0;
+    m_kOperationEndDestination = PlotCoord(PlotCoord::INVALID_COORD, PlotCoord::INVALID_COORD);
+    m_bCounterSpyEntireCity = m_bEscaping = false;
+    m_iEstablishInCityTimeReduction = m_iEscapeBoost = 0;
+    m_iBoostAllSpies = m_iNerfAllEnemySpies = 0;
+    m_iVisibilityReductionAllCities = m_iCounterSpyAdjacentLevelBoost = 0;
+    m_eEscapeRoute = DistrictTypes::NO_DISTRICT;
+    m_eStolenBoost = TechTypes::NO_TECH;
+    m_iSiphonedGold = 0;
+    m_iStolenGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+}
+
+// Linux XP2 RVA 0x2c160c0
+void Espionage::AddEspionageBonus(UnitOperationTypes eOperation, bool bOffensive, int iAmount) {
+    const auto operation = Types::GetIndex(eOperation);
+    for (auto& bonus : m_aEspionageBonuses) {
+        if (bonus.m_eOperationType == operation && bonus.m_bOffensive == bOffensive) {
+            bonus.m_iAmount += iAmount;
+            return;
+        }
+    }
+    const EspionageBonus entry{operation, bOffensive, iAmount};
+    m_aEspionageBonuses.push_back(entry);
+}
+
+// Linux XP2 RVA 0x2c16140
+void Espionage::RemoveEspionageBonus(UnitOperationTypes eOperation, bool bOffensive, int iAmount) {
+    const auto operation = Types::GetIndex(eOperation);
+    EspionageBonusList previous;
+    previous = m_aEspionageBonuses;
+    m_aEspionageBonuses.clear();
+    for (auto bonus : previous) {
+        if (bonus.m_eOperationType == operation && bonus.m_bOffensive == bOffensive) {
+            bonus.m_iAmount -= iAmount;
+            if (!bonus.m_iAmount) continue;
+        }
+        m_aEspionageBonuses.push_back(bonus);
+    }
+}
+
+// Linux XP2 RVA 0x2c16240
+int Espionage::GetEspionageBonus(UnitOperationTypes eOperation, bool bOffensive) const {
+    const auto operation = Types::GetIndex(eOperation);
+    for (const auto& bonus : m_aEspionageBonuses) {
+        if (bonus.m_eOperationType == operation && bonus.m_bOffensive == bOffensive) return bonus.m_iAmount;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c162c0
+void Espionage::AddEspionageTimeReduction(UnitOperationTypes eOperation, int iReductionPercent) {
+    const auto operation = Types::GetIndex(eOperation);
+    for (auto& entry : m_aEspionageTimeReductions) {
+        if (entry.m_eOperationType == operation) {
+            entry.m_iReductionPercent += iReductionPercent;
+            return;
+        }
+    }
+    const EspionageTimeReduction entry{operation, iReductionPercent};
+    m_aEspionageTimeReductions.push_back(entry);
+}
+
+// Linux XP2 RVA 0x2c16340
+void Espionage::RemoveEspionageTimeReduction(UnitOperationTypes eOperation, int iReductionPercent) {
+    const auto operation = Types::GetIndex(eOperation);
+    EspionageTimeReductionList previous;
+    previous = m_aEspionageTimeReductions;
+    m_aEspionageTimeReductions.clear();
+    for (auto entry : previous) {
+        if (entry.m_eOperationType == operation) {
+            entry.m_iReductionPercent -= iReductionPercent;
+            if (!entry.m_iReductionPercent) continue;
+        }
+        m_aEspionageTimeReductions.push_back(entry);
+    }
+}
+
+// Linux XP2 RVA 0x2c16420
+int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
+    const auto operation = Types::GetIndex(eOperation);
+    // XP2 advances on equality at 0x2c16475.
+    for (const auto& entry : m_aEspionageTimeReductions) {
+        if (entry.m_eOperationType != operation) return entry.m_iReductionPercent;
+    }
+    return 0;
+}
 
 } // namespace GameCore::Unit

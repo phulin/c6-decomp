@@ -18,4 +18,7 @@ namespace GameCore::Unit::Sight {
 // Linux XP2 RVA 0x2c38670
 PlotEntry::PlotEntry() = default;
 
+// Linux XP2 RVA 0x2c482c0
+PlotEntry::PlotEntry(uint uiIndex, int iRing) : m_uiIndex(uiIndex), m_iRing(iRing) {}
+
 } // namespace GameCore::Unit::Sight
