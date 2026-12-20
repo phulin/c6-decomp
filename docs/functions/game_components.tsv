@@ -17,9 +17,9 @@ rva	implementation	test	status	limits
 0x2662330	CoreComponentContainer<GameCore::Game::Component::IInstance>::AddComponent	tests/GameCore/Game/Components.cpp game_container	implemented	255-byte live name, full hash and transferred component ownership.
 0x2662420	GameCore::Game::Instance::ComponentEntry::ComponentEntry	tests/GameCore/Game/Components.cpp game_registry_entries	implemented	Default constructs BasicA and an empty typed function. XP2 leaves the scalar ID unwritten until registration.
 0x2662440	GameCore::Game::Instance::ComponentEntry::~ComponentEntry	tests/GameCore/Game/Components.cpp game_registry_entries	implemented	Reverse member destruction releases the function before the BasicA name. Uses host std::function storage.
-0x2667740	Simulation::Initialization::MapInitializedSignal::Subscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
+0x2667740	GameCore::Message::SignalBase::ProtoSignal::Subscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	The SignalLink address is the handle ID, including for an empty callback.
 0x2667810	CoreComponentContainer<GameCore::Game::Component::IInstance>::GetComponentCount	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x268e9d0	Simulation::Initialization::MapInitializedSignal::Unsubscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	Nonempty handles must belong to this signal. The receiver clears the pair before releasing the link.
+0x268e9d0	GameCore::Message::SignalBase::ProtoSignal::Unsubscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	Clear the handle before releasing its link. Active captures survive until the last traversal releases it.
 0x26947c0	CoreComponentContainer<GameCore::Game::Component::IInstance>::ComponentEntry::ComponentEntry	tests/GameCore/Game/Components.cpp game_container	implemented	Starts with a null owner and an empty fixed buffer.
 0x2694810	CoreComponentContainer<GameCore::Game::Component::IInstance>::ComponentEntry::~ComponentEntry	tests/GameCore/Game/Components.cpp game_container	implemented	Unique ownership deletes the component through its virtual destructor.
 0x26949b0	CoreComponentContainer<GameCore::Game::Component::IInstance>::ComponentEntry::ComponentEntry	tests/GameCore/Game/Components.cpp game_container	implemented	Transfers ownership and copies the hash and fixed name buffer.
@@ -41,7 +41,7 @@ rva	implementation	test	status	limits
 0x2a44630	GameCore::Map::IInstance::ReadComponents	tests/GameCore/Game/Components.cpp base	implemented	Passes the live map registry to the component reader.
 0x2a44660	GameCore::Map::IInstance::WriteComponents	tests/GameCore/Game/Components.cpp base	implemented	Passes the live map registry to the component writer.
 0x2a488e0	Simulation::Components::Map::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Registers Route. A live map provides area and improvement lookups. A registry without a bound map can construct the component but needs a concrete world for initialization.
-0x2a492b0	Simulation::Initialization::MapInitializedSignal::Dispatch	tests/GameCore/Map/Instance.cpp map_signal	implemented	Live iteration with the void collector. C++ list storage pins links during dispatch.
+0x2a492b0	GameCore::Message::SignalBase::ProtoSignal::Dispatch	tests/GameCore/Map/Instance.cpp map_signal	implemented	The void collector continues through the live ring, reading each successor after invocation.
 0x2b1c650	GameCore::Player::IInstance::GetComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
 0x2b1c670	GameCore::Player::IInstance::EditComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
 0x2b1c690	GameCore::Player::IInstance::GetComponentCount	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-

@@ -165,7 +165,7 @@ void game_signal_teardown() {
     auto detach = signals->anarchy_begins.Subscribe(listener(1));
     auto map = signals->map_initialized.Subscribe(listener(2));
     // Leave the link owned by the signal without retaining a handle past its lifetime.
-    check(map.clear() && signals->map_initialized.count == 1, "map channel retains its listener");
+    check(map.clear() && signals->map_initialized.GetSubscriptionCount() == 1, "map channel retains its listener");
     signals->great_work_removed.Subscribe(listener(3));
     auto early = signals->game_started.Subscribe(listener(4));
     early();
@@ -186,7 +186,7 @@ void lifecycle() {
           GameCore::Player::Signals{}.project_advanced.Empty(), "local signal storage is independent");
     release();
     GameCore::Game::Signals fresh;
-    check(!fresh.map_initialized.count && fresh.game_started.Empty() && fresh.unit_created.Empty() &&
+    check(!fresh.map_initialized.GetSubscriptionCount() && fresh.game_started.Empty() && fresh.unit_created.Empty() &&
           fresh.tech_researched.Empty() && fresh.great_work_removed.Empty(), "empty game channels");
     check(fresh.anarchy_begins.Empty() && fresh.barbarian_tribe_hired.Empty() &&
           fresh.deal_item_reneged.Empty() && fresh.check_new_faith_purchases.Empty() &&

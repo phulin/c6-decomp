@@ -281,7 +281,26 @@ def adapters(root):
     return result
 
 
+def check_proto_signal(groups):
+    """Match the shared template and the three map entries to their native owner."""
+    owner = 'GameCore::Message::SignalBase::ProtoSignal'
+    expected = {a: owner + '::' + method.partition('(')[0]
+                for (family, method, _), rows in groups.items() if family == 'ProtoSignal'
+                for a in rows}
+    records = {r['rva']: r['implementation']
+               for name in ('template_methods.tsv', 'game_components.tsv')
+               for r in read_tsv(ROOT / 'docs/functions' / name)
+               if r['implementation'].startswith(owner + '::')}
+    require(len(expected) == 2255 and records == expected, 'ProtoSignal method records differ from XP2')
+    module = owner.replace('::', '/')
+    inventory = {r['rva'] for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv')
+                 if r['module'] == module}
+    require(inventory == expected.keys() - {'0x2667740', '0x268e9d0', '0x2a492b0'},
+            'ProtoSignal scaffold module differs from XP2')
+
+
 def review(groups, write):
+    check_proto_signal(groups)
     folder = ROOT / 'docs/templates/core'
     if write:
         folder.mkdir(parents=True, exist_ok=True)

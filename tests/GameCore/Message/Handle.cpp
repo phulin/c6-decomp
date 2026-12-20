@@ -80,6 +80,39 @@ void nested_dispatch() {
     check(calls == 4 && signal.GetSubscriptionCount() == 1, "only the replacement was removed");
 }
 
+void signal_lifetime() {
+    using namespace GameCore::Message::SignalBase;
+    using Base = ProtoSignal<void(int&), CollectorDefault<void>>;
+    static_assert(std::is_base_of_v<Base, Signal<void(int&)>>);
+    static_assert(std::is_base_of_v<CollectorInvocation<CollectorDefault<void>, void(int&)>, Base>);
+    static_assert(std::is_same_v<decltype(&Base::Dispatch), void (Base::*)(int&)>);
+    static_assert(!std::is_move_constructible_v<Base> && !std::is_copy_constructible_v<Base>);
+
+    std::vector<int> released;
+    auto token = [&](int id) {
+        return std::shared_ptr<int>(new int(id), [&](int* p) {
+            released.push_back(*p);
+            delete p;
+        });
+    };
+    {
+        Base signal([t = token(0)](int& x) { ++x; });
+        Handle current;
+        current = signal.Subscribe([&, t = token(1)](int& x) {
+            check(current.Unsubscribe() && !signal.GetSubscriptionCount(), "remove active registration");
+            signal.Dispatch(x);
+            check(released.empty() && *t == 1, "captures survive nested dispatch after disconnect");
+        });
+        int value = 0;
+        signal.Dispatch(value);
+        check(value == 2 && released == std::vector<int>{1}, "active capture released on return");
+        signal.Subscribe([t = token(2)](int&) {}).clear();
+        signal.Subscribe([t = token(3)](int&) {}).clear();
+        check(signal.GetSubscriptionCount() == 2, "clear relinquishes only the handle");
+    }
+    check(released == std::vector<int>{1, 2, 3, 0}, "unlink in ring order before the initial callback");
+}
+
 void player_signal_lifetime() {
     std::vector<int> released;
     auto token = [&](int id) {
@@ -103,5 +136,6 @@ void player_signal_lifetime() {
 int main() {
     message_handles();
     nested_dispatch();
+    signal_lifetime();
     player_signal_lifetime();
 }

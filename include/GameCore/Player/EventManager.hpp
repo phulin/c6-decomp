@@ -4,7 +4,7 @@
 #include "XP2/Types.hpp"
 
 #include "Simulation/Initialization/Types.hpp"
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Signal.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
@@ -326,7 +326,7 @@ struct Signals {
     Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> society_joined;
     Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> society_left;
 
-    Simulation::Initialization::MapInitializedSignal map_initialized;
+    GameCore::Message::Signal<void(GameCore::Map::Instance*)> map_initialized;
     Signal<Simulation::Initialization::Id> player_connected;
     Signal<Simulation::Initialization::Id> player_disconnected;
     Signal<Simulation::Initialization::Id, bool&> initialize_visual_state;

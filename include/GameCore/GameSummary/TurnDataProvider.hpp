@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/GameSummary/IDataProvider.hpp"
 
