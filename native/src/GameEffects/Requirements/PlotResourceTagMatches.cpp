@@ -31,4 +31,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238f690
 void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238f680
+const char* PlotResourceTagMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

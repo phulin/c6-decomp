@@ -36,4 +36,16 @@ void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x238d190
+// Linux XP2 RVA 0x238d210
+PlotFeatureTypeMatches::~PlotFeatureTypeMatches() {
+    m_FeaturePlacedEventHandle.Unsubscribe();
+    m_FeatureRemovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238cf90
+const char* PlotFeatureTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

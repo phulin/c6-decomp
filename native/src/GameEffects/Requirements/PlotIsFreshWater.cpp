@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238e740
 void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e730
+const char* PlotIsFreshWater::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_FRESH_WATER";
+}
+
 } // namespace GameEffects::Requirements

@@ -26,4 +26,11 @@ const char * PlayerFinishedResearch::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x237eab0
 void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237ec80
+// Linux XP2 RVA 0x237ed00
+PlayerFinishedResearch::~PlayerFinishedResearch() {
+    m_OnTechnologyResearchedHandle.Unsubscribe();
+    m_OnCivicCulturevatedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

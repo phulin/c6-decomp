@@ -15,4 +15,15 @@ void PlayerMeetsScoreThreshold::OnGameTurnIncremented() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x2387870
+// Linux XP2 RVA 0x23878d0
+PlayerMeetsScoreThreshold::~PlayerMeetsScoreThreshold() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2387680
+const char* PlayerMeetsScoreThreshold::GetTypeName() {
+    return "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD";
+}
+
 } // namespace GameEffects::Requirements

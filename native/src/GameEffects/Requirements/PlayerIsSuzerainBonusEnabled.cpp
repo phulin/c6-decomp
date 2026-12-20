@@ -19,4 +19,10 @@ const char * PlayerIsSuzerainBonusEnabled::GetTypeName() { return "REQUIREMENT_P
 // Linux XP2 RVA 0x23f3c60
 void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23f3d20
+// Linux XP2 RVA 0x23f3d80
+PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

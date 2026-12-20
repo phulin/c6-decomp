@@ -23,4 +23,10 @@ const char * CityHasXPopulation::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_
 // Linux XP2 RVA 0x23b2840
 void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b2980
+// Linux XP2 RVA 0x23b29e0
+CityHasXPopulation::~CityHasXPopulation() {
+    m_OnCityPopulationChangedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

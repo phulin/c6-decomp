@@ -23,4 +23,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c7c00
 void PlotNearbyFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c7e90
+// Linux XP2 RVA 0x23c7f00
+PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c7bf0
+const char* PlotNearbyFriendlyUnitTagMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

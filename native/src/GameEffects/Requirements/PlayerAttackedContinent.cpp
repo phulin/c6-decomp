@@ -8,6 +8,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -16,5 +18,20 @@ const char * PlayerAttackedContinent::GetTypeName() { return "REQUIREMENT_PLAYER
 
 // Linux XP2 RVA 0x23b7f20
 void PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b7fe0
+// Linux XP2 RVA 0x23b8040
+PlayerAttackedContinent::~PlayerAttackedContinent() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b81d0
+void PlayerAttackedContinent::OnWarDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b,
+    GameCore::WarTypes) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

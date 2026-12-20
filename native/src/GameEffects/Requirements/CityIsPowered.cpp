@@ -14,6 +14,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,5 +26,26 @@ const char * CityIsPowered::GetTypeName() { return "REQUIREMENT_CITY_IS_POWERED"
 
 // Linux XP2 RVA 0x23f2110
 void CityIsPowered::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f21d0
+// Linux XP2 RVA 0x23f2230
+CityIsPowered::~CityIsPowered() {
+    m_OnCityPowerChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f22a0
+void CityIsPowered::OnCityPowerChanged(const GameCore::City::Instance * city, bool) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f2250
+RequirementState CityIsPowered::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    return subject && subject->GetPower().IsFullyPowered()
+        ? RequirementState::Met : RequirementState::NotMet;
+}
 
 } // namespace GameEffects::Requirements

@@ -19,10 +19,34 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c9ea0
 void UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c9f80
+// Linux XP2 RVA 0x23c9fe0
+UnitInEmergencyTargetTerritory::~UnitInEmergencyTargetTerritory() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c9e90
+const char* UnitInEmergencyTargetTerritory::GetTypeName() {
+    return "REQUIREMENT_UNIT_IN_EMERGENCY_TARGET_TERRITORY";
+}
+
+// Linux XP2 RVA 0x23ca130
+void UnitInEmergencyTargetTerritory::OnUnitMoved(
+    GameCore::Unit::Instance * pUnit,
+    const GameCore::PlotCoord &,
+    const GameCore::PlotCoord &) {
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

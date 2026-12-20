@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238e800
 void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e7f0
+const char* PlotIsOwnerCapitalContinent::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_OWNER_CAPITAL_CONTINENT";
+}
+
 } // namespace GameEffects::Requirements

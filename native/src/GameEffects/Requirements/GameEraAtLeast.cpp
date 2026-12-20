@@ -27,4 +27,15 @@ GameEffects::RequirementState GameEraAtLeast::Test() {
     return IsEraReached() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x237a240
+// Linux XP2 RVA 0x237a2a0
+GameEraAtLeast::~GameEraAtLeast() {
+    m_OnPlayerChangeEraEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2379ff0
+const char* GameEraAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_ERA_ATLEAST";
+}
+
 } // namespace GameEffects::Requirements

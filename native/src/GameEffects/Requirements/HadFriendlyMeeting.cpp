@@ -12,4 +12,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237aad0
 void HadFriendlyMeeting::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237ab90
+// Linux XP2 RVA 0x237abf0
+HadFriendlyMeeting::~HadFriendlyMeeting() {
+    m_OnPlayersMetHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237aac0
+const char* HadFriendlyMeeting::GetTypeName() {
+    return "REQUIREMENT_HAD_FRIENDLY_MEETING";
+}
+
 } // namespace GameEffects::Requirements

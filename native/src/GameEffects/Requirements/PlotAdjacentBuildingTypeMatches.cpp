@@ -37,4 +37,17 @@ void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) 
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x238a0d0
+// Linux XP2 RVA 0x238a180
+PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
+    m_BuildingConstructedEventHandle.Unsubscribe();
+    m_BuildingDestroyedEventHandle.Unsubscribe();
+    m_BuildingPillagedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2389e60
+const char* PlotAdjacentBuildingTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_BUILDING_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

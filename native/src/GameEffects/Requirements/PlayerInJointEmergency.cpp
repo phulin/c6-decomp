@@ -17,4 +17,11 @@ const char * PlayerInJointEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x23f3720
 void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23f38a0
+// Linux XP2 RVA 0x23f3920
+PlayerInJointEmergency::~PlayerInJointEmergency() {
+    m_OnEmergencyStartHandle.Unsubscribe();
+    m_OnEmergencyEndHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

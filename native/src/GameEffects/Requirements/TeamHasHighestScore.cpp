@@ -19,4 +19,12 @@ void TeamHasHighestScore::OnGameTurnIncremented() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x2393470
+// Linux XP2 RVA 0x2393520
+TeamHasHighestScore::~TeamHasHighestScore() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+    m_OnGameTurnStartedEventHandle.Unsubscribe();
+    m_OnGameTurnEndedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

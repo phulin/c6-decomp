@@ -24,4 +24,10 @@ const char * CityHasNationalPark::GetTypeName() { return "REQUIREMENT_CITY_HAS_N
 // Linux XP2 RVA 0x23765a0
 void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2376660
+// Linux XP2 RVA 0x23766c0
+CityHasNationalPark::~CityHasNationalPark() {
+    m_OnNationalParkBuiltHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

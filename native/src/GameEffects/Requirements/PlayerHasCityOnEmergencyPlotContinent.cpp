@@ -8,6 +8,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -16,5 +18,17 @@ const char * PlayerHasCityOnEmergencyPlotContinent::GetTypeName() { return "REQU
 
 // Linux XP2 RVA 0x23bc800
 void PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bc8c0
+// Linux XP2 RVA 0x23bc920
+PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bcaa0
+void PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

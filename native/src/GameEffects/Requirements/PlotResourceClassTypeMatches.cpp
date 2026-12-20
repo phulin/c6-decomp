@@ -25,10 +25,29 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238f250
 void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x238f520
+// Linux XP2 RVA 0x238f590
+PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches() {
+    m_ResourceHarvestedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238f240
+const char* PlotResourceClassTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238f630
+void PlotResourceClassTypeMatches::OnResourceChangedConst(const GameCore::Map::Plot::Instance * plot) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
 
 } // namespace GameEffects::Requirements

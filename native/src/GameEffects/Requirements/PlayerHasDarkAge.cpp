@@ -26,4 +26,10 @@ const char * PlayerHasDarkAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DA
 // Linux XP2 RVA 0x23bcb00
 void PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bcbc0
+// Linux XP2 RVA 0x23bcc20
+PlayerHasDarkAge::~PlayerHasDarkAge() {
+    m_OnPlayerDarkAgeChanged.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

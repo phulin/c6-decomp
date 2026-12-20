@@ -3,6 +3,9 @@
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 
 // Linux XP2 RVA 0x233a5c0
 int GameEffects::Requirements::ConstRequirement::GetInstanceId() const {
@@ -49,6 +52,91 @@ GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::Requirement
     case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
     default: return GameEffects::RequirementState::NotMet;
     }
+}
+
+// Linux XP2 RVA 0x233aa10
+bool ConstRequirement::OnInitialize(const GameEffects::RequirementParameters &) {
+    return true;
+}
+
+// Linux XP2 RVA 0x233a400
+ConstRequirement::ConstRequirement()
+    : m_Id(-1), m_OnStateChanged({}), m_State(RequirementState::NotMet) {}
+
+// Linux XP2 RVA 0x2430ba0
+// Linux XP2 RVA 0x2436f40
+ConstRequirement::~ConstRequirement() = default;
+
+// Linux XP2 RVA 0x233a4c0
+bool ConstRequirement::Initialize(const RequirementParameters& parameters) {
+    m_Definition = parameters.Definition;
+    m_Context = parameters.Context;
+    m_Subject = parameters.Subject;
+    return OnInitialize(parameters);
+}
+
+// Linux XP2 RVA 0x233a5e0
+const RequirementDefinitionReference& ConstRequirement::GetDefinition() const {
+    return m_Definition;
+}
+
+// Linux XP2 RVA 0x233a5f0
+const ModifierObjectReference& ConstRequirement::GetContext() const {
+    return m_Context;
+}
+
+// Linux XP2 RVA 0x233a600
+const ModifierObjectReference& ConstRequirement::GetSubject() const {
+    return m_Subject;
+}
+
+// Linux XP2 RVA 0x233a6b0
+IRequirement::OnStateChangedEvent& ConstRequirement::GetOnStateChanged() {
+    return m_OnStateChanged;
+}
+
+// Linux XP2 RVA 0x233a610
+RequirementState ConstRequirement::GetState() {
+    return m_State;
+}
+
+// Linux XP2 RVA 0x233a620
+void ConstRequirement::ForceState(RequirementState state) {
+    m_State = state;
+}
+
+// Linux XP2 RVA 0x233a630
+bool ConstRequirement::IsMet() const {
+    return m_State == RequirementState::Met || m_State == RequirementState::AlwaysMet;
+}
+
+// Linux XP2 RVA 0x233a6c0
+RequirementReferenceList ConstRequirement::GetInnerRequirements() const {
+    return RequirementReferenceList(0);
+}
+
+// Linux XP2 RVA 0x233a6d0
+RequirementSetReferenceList ConstRequirement::GetInnerRequirementSets() const {
+    return RequirementSetReferenceList(0);
+}
+
+// Linux XP2 RVA 0x233a6e0
+bool ConstRequirement::References(const ModifierObjectReference& object) const {
+    if (!object) return false;
+    if (m_Context && m_Context->GetInstanceId() == object->GetInstanceId()) return true;
+    if (m_Subject && m_Subject->GetInstanceId() == object->GetInstanceId()) return true;
+    for (const auto& inner : GetInnerRequirements()) {
+        if (inner->References(object)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x233a9e0
+void ConstRequirement::PushTextArguments(LocalizedString&) const {}
+
+// Linux XP2 RVA 0x2338cd0
+void ConstRequirement::SetState(RequirementState state) {
+    m_State = m_Definition->IsInverse() ? Inverse(state) : state;
 }
 
 } // namespace GameEffects::Requirements

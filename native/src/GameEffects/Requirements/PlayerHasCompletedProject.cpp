@@ -26,4 +26,10 @@ const char * PlayerHasCompletedProject::GetTypeName() { return "REQUIREMENT_PLAY
 // Linux XP2 RVA 0x2380ed0
 void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2381090
+// Linux XP2 RVA 0x23810f0
+PlayerHasCompletedProject::~PlayerHasCompletedProject() {
+    m_OnProjectAdvancedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

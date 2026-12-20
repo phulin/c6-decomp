@@ -16,4 +16,15 @@ void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2382a60
 void PlayerHasGoldenHordeVictory::OnGameTurnStarted() { Invalidate(); }
 
+// Linux XP2 RVA 0x2382680
+// Linux XP2 RVA 0x23826e0
+PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2381f80
+const char* PlayerHasGoldenHordeVictory::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY";
+}
+
 } // namespace GameEffects::Requirements

@@ -18,12 +18,22 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b6ce0
 const char * OpponentWasKilled::GetTypeName() {
     return "REQUIREMENT_OPPONENT_WAS_KILLED";
+}
+
+// Linux XP2 RVA 0x23b6cf0
+void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("PlayerIsVictorious");
+    info.Description("Is the player in the context the victor in the provided combat results?");
+    info.ContextInterface<GameEffects::IPlayerInterface>();
+    info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
 } // namespace GameEffects::Requirements

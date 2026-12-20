@@ -17,4 +17,10 @@ void NeverMet::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("This requirement is always going to be marked as 'never met'.  It's useful for debugging.");
 }
 
+// Linux XP2 RVA 0x233aa90
+bool NeverMet::OnInitialize(const GameEffects::RequirementParameters &) {
+    SetState(RequirementState::NeverMet);
+    return true;
+}
+
 } // namespace GameEffects::Requirements

@@ -33,4 +33,9 @@ const char * PlotIsCoastalLand::GetTypeName() { return "REQUIREMENT_PLOT_IS_COAS
 // Linux XP2 RVA 0x238e700
 void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e710
+RequirementState PlotIsCoastalLand::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot->IsCoastalLand(-1) ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

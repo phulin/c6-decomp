@@ -19,4 +19,10 @@ const char * CultureBombed::GetTypeName() { return "REQUIREMENT_CULTURE_BOMBED";
 // Linux XP2 RVA 0x2378180
 void CultureBombed::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2378240
+// Linux XP2 RVA 0x23782a0
+CultureBombed::~CultureBombed() {
+    m_OnCultureBombedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

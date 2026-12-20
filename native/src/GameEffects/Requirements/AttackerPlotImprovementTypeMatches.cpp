@@ -19,10 +19,33 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2374650
 void AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23747f0
+// Linux XP2 RVA 0x2374870
+AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches() {
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2374640
+const char* AttackerPlotImprovementTypeMatches::GetTypeName() {
+    return "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23748c0
+void AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
+    const GameCore::Map::Plot::Instance * plot,
+    GameCore::ImprovementTypes) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* subject = view ? view->GetPlot() : nullptr;
+    if (subject && subject->GetIndex() == plot->GetIndex()) SetState(true);
+}
 
 } // namespace GameEffects::Requirements

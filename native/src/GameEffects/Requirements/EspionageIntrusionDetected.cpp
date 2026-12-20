@@ -18,4 +18,15 @@ GameEffects::RequirementState EspionageIntrusionDetected::Test() {
     return GameEffects::RequirementState::Met;
 }
 
+// Linux XP2 RVA 0x2379aa0
+// Linux XP2 RVA 0x2379b00
+EspionageIntrusionDetected::~EspionageIntrusionDetected() {
+    m_OnEspionageDetectedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23799d0
+const char* EspionageIntrusionDetected::GetTypeName() {
+    return "REQUIREMENT_ESPIONAGE_DETECTED";
+}
+
 } // namespace GameEffects::Requirements

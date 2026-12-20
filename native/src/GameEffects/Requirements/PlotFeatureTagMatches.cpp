@@ -36,4 +36,16 @@ void PlotFeatureTagMatches::OnFeaturePlacedOrRemoved() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x238ce70
+// Linux XP2 RVA 0x238cf00
+PlotFeatureTagMatches::~PlotFeatureTagMatches() {
+    m_FeaturePlacedEventHandle.Unsubscribe();
+    m_FeatureRemovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238cc50
+const char* PlotFeatureTagMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_FEATURE_TAG_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

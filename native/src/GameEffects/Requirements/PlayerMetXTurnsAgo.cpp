@@ -19,4 +19,11 @@ const char * PlayerMetXTurnsAgo::GetTypeName() { return "REQUIREMENT_PLAYER_MET_
 // Linux XP2 RVA 0x2387a80
 void PlayerMetXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2387c60
+// Linux XP2 RVA 0x2387ce0
+PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo() {
+    m_OnHasMetEventHandle.Unsubscribe();
+    m_TurnStartedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

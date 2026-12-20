@@ -23,4 +23,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2390460
 void PlotUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2390600
+// Linux XP2 RVA 0x2390660
+PlotUnitTypeMatches::~PlotUnitTypeMatches() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2390450
+const char* PlotUnitTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

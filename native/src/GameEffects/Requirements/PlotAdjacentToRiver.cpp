@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238c300
 void PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238c2f0
+const char* PlotAdjacentToRiver::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_TO_RIVER";
+}
+
 } // namespace GameEffects::Requirements

@@ -12,4 +12,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2378740
 void DefensivePact::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2378860
+// Linux XP2 RVA 0x23788e0
+DefensivePact::~DefensivePact() {
+    m_OnEstablishedEventHandle.Unsubscribe();
+    m_OnEndedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2378730
+const char* DefensivePact::GetTypeName() {
+    return "REQUIREMENT_DEFENSIVE_PACT";
+}
+
 } // namespace GameEffects::Requirements

@@ -34,4 +34,13 @@ void CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("true");
 }
 
+// Linux XP2 RVA 0x23b2e60
+// Linux XP2 RVA 0x23b2f30
+CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
+    m_OnDistrictConstructedHandle.Unsubscribe();
+    m_OnDistrictDestroyedHandle.Unsubscribe();
+    m_OnDistrictPillagedHandle.Unsubscribe();
+    m_OnDistrictRepairedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

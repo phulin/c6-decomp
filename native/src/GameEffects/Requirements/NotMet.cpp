@@ -14,4 +14,10 @@ void NotMet::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("This requirement is always going to be marked as 'not met'.  It's useful for debugging.");
 }
 
+// Linux XP2 RVA 0x233aad0
+bool NotMet::OnInitialize(const RequirementParameters&) {
+    SetState(RequirementState::NotMet);
+    return true;
+}
+
 } // namespace GameEffects::Requirements

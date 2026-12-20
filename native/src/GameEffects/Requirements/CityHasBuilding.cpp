@@ -14,6 +14,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,5 +26,20 @@ const char * CityHasBuilding::GetTypeName() { return "REQUIREMENT_CITY_HAS_BUILD
 
 // Linux XP2 RVA 0x23753e0
 void CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2375620
+// Linux XP2 RVA 0x23756d0
+CityHasBuilding::~CityHasBuilding() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+    m_OnBuildingPillagedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2375790
+void CityHasBuilding::OnBuildingChanged(const GameCore::City::Instance * city, const GameCore::BuildingTypes) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

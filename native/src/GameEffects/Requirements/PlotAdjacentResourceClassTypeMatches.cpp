@@ -31,4 +31,20 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238b990
 void PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238bb40
+// Linux XP2 RVA 0x238bbb0
+PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
+    m_ResourceChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238b980
+const char* PlotAdjacentResourceClassTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238bc40
+void PlotAdjacentResourceClassTypeMatches::OnResourceHarvested(GameCore::ResourceTypes) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

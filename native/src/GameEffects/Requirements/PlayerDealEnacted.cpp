@@ -20,4 +20,15 @@ void PlayerDealEnacted::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237d220
 GameEffects::RequirementState PlayerDealEnacted::Test() { return GameEffects::RequirementState::Met; }
 
+// Linux XP2 RVA 0x237d1a0
+// Linux XP2 RVA 0x237d200
+PlayerDealEnacted::~PlayerDealEnacted() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237d0d0
+const char* PlayerDealEnacted::GetTypeName() {
+    return "REQUIREMENT_PLAYER_DEAL_ENACTED";
+}
+
 } // namespace GameEffects::Requirements

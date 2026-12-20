@@ -19,4 +19,10 @@ const char * PlayerHasMet::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_MET"; 
 // Linux XP2 RVA 0x2383590
 void PlayerHasMet::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2383650
+// Linux XP2 RVA 0x23836b0
+PlayerHasMet::~PlayerHasMet() {
+    m_OnHasMetEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

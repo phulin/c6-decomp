@@ -17,4 +17,17 @@ const char * PlayerHasDesiredLuxury::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x23811c0
 void PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2381640
+// Linux XP2 RVA 0x23817b0
+PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury() {
+    m_OnImprovementConstructedHandle.Unsubscribe();
+    m_OnImprovementDestroyedHandle.Unsubscribe();
+    m_OnImprovementPillagedHandle.Unsubscribe();
+    m_OnImprovementRepairedHandle.Unsubscribe();
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnTradeDealEnacted.Unsubscribe();
+    m_OnTradeDealExpired.Unsubscribe();
+    m_OnTradeDealReneged.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

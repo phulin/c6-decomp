@@ -14,4 +14,10 @@ void Met::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("This requirement is always going to be marked as 'met'.  It's useful for debugging.");
 }
 
+// Linux XP2 RVA 0x233aa50
+bool Met::OnInitialize(const RequirementParameters&) {
+    SetState(RequirementState::Met);
+    return true;
+}
+
 } // namespace GameEffects::Requirements

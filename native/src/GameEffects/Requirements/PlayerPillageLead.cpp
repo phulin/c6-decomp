@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,5 +25,17 @@ const char * PlayerPillageLead::GetTypeName() { return "REQUIREMENT_PLAYER_PILLA
 
 // Linux XP2 RVA 0x23c27e0
 void PlayerPillageLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c2980
+// Linux XP2 RVA 0x23c29e0
+PlayerPillageLead::~PlayerPillageLead() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c2ad0
+void PlayerPillageLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

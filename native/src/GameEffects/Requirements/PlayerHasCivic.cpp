@@ -26,4 +26,10 @@ const char * PlayerHasCivic::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CIVI
 // Linux XP2 RVA 0x237fca0
 void PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2380150
+// Linux XP2 RVA 0x23801b0
+PlayerHasCivic::~PlayerHasCivic() {
+    m_OnCivicCompletedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

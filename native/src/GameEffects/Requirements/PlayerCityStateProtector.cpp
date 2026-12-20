@@ -10,6 +10,8 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -18,5 +20,17 @@ const char * PlayerCityStateProtector::GetTypeName() { return "REQUIREMENT_PLAYE
 
 // Linux XP2 RVA 0x237c370
 void PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237c560
+// Linux XP2 RVA 0x237c5c0
+PlayerCityStateProtector::~PlayerCityStateProtector() {
+    m_OnTurnStartedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237c6a0
+void PlayerCityStateProtector::OnTurnStarted(const GameEffects::PlayerReference player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

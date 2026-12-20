@@ -19,4 +19,15 @@ void PlayerTurnStarted::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23893f0
 GameEffects::RequirementState PlayerTurnStarted::Test() { return GameEffects::RequirementState::Met; }
 
+// Linux XP2 RVA 0x2389370
+// Linux XP2 RVA 0x23893d0
+PlayerTurnStarted::~PlayerTurnStarted() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23892a0
+const char* PlayerTurnStarted::GetTypeName() {
+    return "REQUIREMENT_PLAYER_TURN_STARTED";
+}
+
 } // namespace GameEffects::Requirements

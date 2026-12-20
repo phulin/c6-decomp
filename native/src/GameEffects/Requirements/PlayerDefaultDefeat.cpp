@@ -36,4 +36,11 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("UNIT_SETTLER");
 }
 
+// Linux XP2 RVA 0x237d770
+// Linux XP2 RVA 0x237d7f0
+PlayerDefaultDefeat::~PlayerDefaultDefeat() {
+    m_OnCityDestroyedEventHandle.Unsubscribe();
+    m_OnUnitDestroyedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

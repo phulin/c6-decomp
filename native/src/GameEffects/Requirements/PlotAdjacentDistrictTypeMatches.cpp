@@ -31,4 +31,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c4770
 void PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c4910
+// Linux XP2 RVA 0x23c4990
+PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
+    m_DistrictBuiltEventHandle.Unsubscribe();
+    m_DistrictDestroyedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c4760
+const char* PlotAdjacentDistrictTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

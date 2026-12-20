@@ -25,10 +25,42 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2641530
 void PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2641a90
+// Linux XP2 RVA 0x2641bc0
+PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches() {
+    m_ResourceHarvestedHandle.Unsubscribe();
+    m_TileResourceVisibilityChangedEventHandle.Unsubscribe();
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2641520
+const char* PlotImprovedResourceClassTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x2641d50
+void PlotImprovedResourceClassTypeMatches::OnResourceChangedConst(const GameCore::Map::Plot::Instance * plot) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
+
+// Linux XP2 RVA 0x2641da0
+void PlotImprovedResourceClassTypeMatches::OnImprovementConstructedOrDestroyed(
+    const GameCore::Map::Plot::Instance * plot,
+    GameCore::ImprovementTypes) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
 
 } // namespace GameEffects::Requirements

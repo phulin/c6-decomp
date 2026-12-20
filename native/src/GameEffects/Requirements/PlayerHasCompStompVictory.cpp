@@ -17,4 +17,16 @@ void PlayerHasCompStompVictory::OnGameTurnStarted() { Invalidate(); }
 // Linux XP2 RVA 0x2380dd0
 void PlayerHasCompStompVictory::OnCityConquered() { Invalidate(); }
 
+// Linux XP2 RVA 0x2380800
+// Linux XP2 RVA 0x2380880
+PlayerHasCompStompVictory::~PlayerHasCompStompVictory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+    m_OnCityConqueredEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2380450
+const char* PlayerHasCompStompVictory::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_COMP_STOMP_VICTORY";
+}
+
 } // namespace GameEffects::Requirements

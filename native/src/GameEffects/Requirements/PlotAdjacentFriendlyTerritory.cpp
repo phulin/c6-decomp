@@ -22,4 +22,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c4af0
 void PlotAdjacentFriendlyTerritory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c4a60
+// Linux XP2 RVA 0x23c4ac0
+PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory() {
+    m_PlotAnnexedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c4ae0
+const char* PlotAdjacentFriendlyTerritory::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_TERRITORY";
+}
+
 } // namespace GameEffects::Requirements

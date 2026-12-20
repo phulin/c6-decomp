@@ -19,4 +19,11 @@ const char * PlayerAtWarWithNeighbor::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x23b7b90
 void PlayerAtWarWithNeighbor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b7ce0
+// Linux XP2 RVA 0x23b7d60
+PlayerAtWarWithNeighbor::~PlayerAtWarWithNeighbor() {
+    m_onWarDeclaredHandle.Unsubscribe();
+    m_onPeaceDeclaredHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

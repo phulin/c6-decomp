@@ -26,4 +26,10 @@ const char * PlayerHasTechnology::GetTypeName() { return "REQUIREMENT_PLAYER_HAS
 // Linux XP2 RVA 0x2385380
 void PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2385850
+// Linux XP2 RVA 0x23858b0
+PlayerHasTechnology::~PlayerHasTechnology() {
+    m_OnTechnologyResearchedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -19,4 +19,11 @@ const char * PlayerIsAtWar::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_WAR
 // Linux XP2 RVA 0x23bf010
 void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bf1a0
+// Linux XP2 RVA 0x23bf220
+PlayerIsAtWar::~PlayerIsAtWar() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

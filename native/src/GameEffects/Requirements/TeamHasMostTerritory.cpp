@@ -14,4 +14,15 @@ void TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2395240
 void TeamHasMostTerritory::OnGameTurnStarted() { Invalidate(); }
 
+// Linux XP2 RVA 0x2394e00
+// Linux XP2 RVA 0x2394e60
+TeamHasMostTerritory::~TeamHasMostTerritory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2394ba0
+const char* TeamHasMostTerritory::GetTypeName() {
+    return "REQUIREMENT_TEAM_HAS_MOST_TERRITORY";
+}
+
 } // namespace GameEffects::Requirements

@@ -14,6 +14,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,5 +26,30 @@ const char * CityHasBuildingTier::GetTypeName() { return "REQUIREMENT_CITY_HAS_G
 
 // Linux XP2 RVA 0x23f1d10
 void CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f1ef0
+// Linux XP2 RVA 0x23f1f70
+CityHasBuildingTier::~CityHasBuildingTier() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f2000
+void CityHasBuildingTier::OnBuildingConstructed(
+    const GameCore::City::Instance * city,
+    const GameCore::BuildingTypes) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f2080
+void CityHasBuildingTier::OnBuildingDestroyed(
+    const GameCore::City::Instance * city,
+    const GameCore::BuildingTypes) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

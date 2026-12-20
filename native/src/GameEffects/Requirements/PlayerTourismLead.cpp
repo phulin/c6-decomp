@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,5 +25,17 @@ const char * PlayerTourismLead::GetTypeName() { return "REQUIREMENT_PLAYER_TOURI
 
 // Linux XP2 RVA 0x23c34b0
 void PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c3650
+// Linux XP2 RVA 0x23c36b0
+PlayerTourismLead::~PlayerTourismLead() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c37d0
+void PlayerTourismLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

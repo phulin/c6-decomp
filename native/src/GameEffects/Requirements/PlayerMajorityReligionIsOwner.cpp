@@ -18,4 +18,10 @@ const char * PlayerMajorityReligionIsOwner::GetTypeName() { return "REQUIREMENT_
 // Linux XP2 RVA 0x23873f0
 void PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23874b0
+// Linux XP2 RVA 0x2387510
+PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

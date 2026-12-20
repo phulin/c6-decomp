@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c7bb0
 void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c7ba0
+const char* PlotIsMountain::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_MOUNTAIN";
+}
+
 } // namespace GameEffects::Requirements

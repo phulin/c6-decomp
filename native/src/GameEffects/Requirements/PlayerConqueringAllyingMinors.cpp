@@ -10,6 +10,8 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -18,5 +20,39 @@ const char * PlayerConqueringAllyingMinors::GetTypeName() { return "REQUIREMENT_
 
 // Linux XP2 RVA 0x23b8f70
 void PlayerConqueringAllyingMinors::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b9150
+// Linux XP2 RVA 0x23b9200
+PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerGaveInfluenceToken.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b9340
+void PlayerConqueringAllyingMinors::OnWarDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b,
+    GameCore::WarTypes) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b9390
+void PlayerConqueringAllyingMinors::OnPeaceDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b93e0
+void PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference &,
+    int) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

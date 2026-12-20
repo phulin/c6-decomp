@@ -26,4 +26,10 @@ const char * PlayerHasSameGovernment::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x2385130
 void PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23851f0
+// Linux XP2 RVA 0x2385250
+PlayerHasSameGovernment::~PlayerHasSameGovernment() {
+    m_OnGovernmentChangedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

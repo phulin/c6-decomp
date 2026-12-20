@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,5 +25,17 @@ const char * PlayerYieldLead::GetTypeName() { return "REQUIREMENT_PLAYER_YIELD_L
 
 // Linux XP2 RVA 0x2389a40
 void PlayerYieldLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2389c10
+// Linux XP2 RVA 0x2389c70
+PlayerYieldLead::~PlayerYieldLead() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2389e10
+void PlayerYieldLead::OnTurnStart(const GameCore::Player::Instance * player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

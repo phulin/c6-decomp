@@ -18,4 +18,15 @@ const char * PlayerFoundedNoReligion::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x23baf00
 void PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bafc0
+// Linux XP2 RVA 0x23bb020
+PlayerFoundedNoReligion::~PlayerFoundedNoReligion() {
+    m_OnReligionFoundedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bb090
+void PlayerFoundedNoReligion::OnReligionFounded(GameCore::PlayerTypes, GameCore::ReligionTypes) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

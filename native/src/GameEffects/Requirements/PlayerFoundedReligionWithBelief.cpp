@@ -18,4 +18,10 @@ const char * PlayerFoundedReligionWithBelief::GetTypeName() { return "REQUIREMEN
 // Linux XP2 RVA 0x237f1e0
 void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237f300
+// Linux XP2 RVA 0x237f360
+PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief() {
+    m_OnBeliefAddedToReligion.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

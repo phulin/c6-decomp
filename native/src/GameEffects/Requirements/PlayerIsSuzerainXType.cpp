@@ -19,4 +19,15 @@ const char * PlayerIsSuzerainXType::GetTypeName() { return "REQUIREMENT_PLAYER_I
 // Linux XP2 RVA 0x23c0b10
 void PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c0c90
+// Linux XP2 RVA 0x23c0d00
+PlayerIsSuzerainXType::~PlayerIsSuzerainXType() {
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c0e50
+void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(const GameEffects::PlayerReference &, const GameEffects::PlayerReference &) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

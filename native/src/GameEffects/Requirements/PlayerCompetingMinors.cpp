@@ -10,6 +10,8 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -18,5 +20,20 @@ const char * PlayerCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_C
 
 // Linux XP2 RVA 0x23b8c30
 void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b8d70
+// Linux XP2 RVA 0x23b8dd0
+PlayerCompetingMinors::~PlayerCompetingMinors() {
+    m_OnPlayerGaveInfluenceToken.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b8f20
+void PlayerCompetingMinors::OnPlayerGaveInfluenceToken(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference &,
+    int) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

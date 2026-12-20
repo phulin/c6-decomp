@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238bc60
 void PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238bc50
+const char* PlotAdjacentToCoast::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_TO_COAST";
+}
+
 } // namespace GameEffects::Requirements

@@ -18,12 +18,29 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b6220
 const char * OpponentEraAgeMatches::GetTypeName() {
     return "REQUIREMENT_OPPONENT_ERA_AGE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23b6230
+void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.CommonName("OpponentEraAgeMatches");
+    info.Description("Checks whether the opponent is in a Golden or Dark age (or neither)");
+    info.Argument("Type")
+        .Description("Type of Age: GOLDEN, DARK, NONE")
+        .ArgumentType("text")
+        .DefaultValue("NONE")
+        .IsRequired();
+    info.ContextInterface<GameEffects::IPlayerInterface>();
+    info.SubjectInterface<GameEffects::IProposedCombatInterface>();
+    info.SubjectInterface<GameEffects::IGameInterface>();
 }
 
 } // namespace GameEffects::Requirements

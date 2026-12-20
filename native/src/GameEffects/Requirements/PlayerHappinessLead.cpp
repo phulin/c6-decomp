@@ -24,4 +24,14 @@ const char * PlayerHappinessLead::GetTypeName() { return "REQUIREMENT_PLAYER_HAP
 // Linux XP2 RVA 0x23bb430
 void PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bb7f0
+// Linux XP2 RVA 0x23bb8e0
+PlayerHappinessLead::~PlayerHappinessLead() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+    m_OnBuildingPillagedHandle.Unsubscribe();
+    m_OnDistrictConstructedHandle.Unsubscribe();
+    m_OnDistrictDestroyedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -31,4 +31,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238fc80
 void PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238fbf0
+// Linux XP2 RVA 0x238fc50
+PlotResourceVisible::~PlotResourceVisible() {
+    m_TileResourceVisibilityChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238fc70
+const char* PlotResourceVisible::GetTypeName() {
+    return "REQUIREMENT_PLOT_RESOURCE_VISIBLE";
+}
+
 } // namespace GameEffects::Requirements

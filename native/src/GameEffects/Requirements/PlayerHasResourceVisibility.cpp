@@ -7,6 +7,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -15,5 +17,19 @@ const char * PlayerHasResourceVisibility::GetTypeName() { return "REQUIREMENT_PL
 
 // Linux XP2 RVA 0x2384ee0
 void PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385000
+// Linux XP2 RVA 0x2385060
+PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
+    m_OnPlayerResourceVisibilityChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23850d0
+void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
+    const GameEffects::PlayerReference & a,
+    GameCore::ResourceTypes b) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context == a && m_ResourceType == b) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

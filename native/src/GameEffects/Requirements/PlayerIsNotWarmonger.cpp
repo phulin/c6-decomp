@@ -15,4 +15,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2386830
 void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2386a10
+// Linux XP2 RVA 0x2386a70
+PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2386820
+const char* PlayerIsNotWarmonger::GetTypeName() {
+    return "REQUIREMENT_PLAYER_IS_NOT_WARMONGER";
+}
+
 } // namespace GameEffects::Requirements

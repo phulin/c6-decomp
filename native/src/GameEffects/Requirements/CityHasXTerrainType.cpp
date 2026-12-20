@@ -23,4 +23,11 @@ const char * CityHasXTerrainType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X
 // Linux XP2 RVA 0x23b3080
 void CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b32c0
+// Linux XP2 RVA 0x23b3340
+CityHasXTerrainType::~CityHasXTerrainType() {
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements
