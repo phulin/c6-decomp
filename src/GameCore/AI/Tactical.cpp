@@ -1,3 +1,4 @@
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -123,163 +124,12 @@ bool Tactical::boundTo(const Player::Instance& player) const {
 }
 
 // Linux XP2 RVA 0x2195820
-Tactical::Tactical() {
-    /* XP2 assembly
-    0x2195820: push   rbp
-    0x2195821: push   r15
-    0x2195823: push   r14
-    0x2195825: push   r13
-    0x2195827: push   r12
-    0x2195829: push   rbx
-    0x219582a: sub    rsp,0x58
-    0x219582e: mov    rbx,rdi
-    0x2195831: lea    rsi,[rip+0xc9a0a0]        # 2e2f8d8 <typeinfo name for GameCore::AI::SiteEvaluationJob+0x28>
-    0x2195838: lea    rdi,[rsp+0x10]
-    0x219583d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2195842: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x2195847: lea    rdx,[rsp+0x10]
-    0x219584c: mov    rdi,rbx
-    0x219584f: mov    rsi,rbx
-    0x2195852: mov    rcx,rax
-    0x2195855: call   1f2a850 <FAutoArchiveClassContainer<GameCore::AI::Tactical>::FAutoArchiveClassContainer(GameCore::AI::Tactical&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x219585a: lea    rdi,[rsp+0x10]
-    0x219585f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2195864: mov    BYTE PTR [rbx+0x98],0x0
-    0x219586b: mov    QWORD PTR [rbx+0xa0],0x0
-    0x2195876: lea    rsi,[rip+0xc94a51]        # 2e2a2ce <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0xae>
-    0x219587d: lea    rdi,[rsp+0x10]
-    0x2195882: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2195887: lea    r14,[rbx+0xa8]
-    0x219588e: lea    rsi,[rsp+0x10]
-    0x2195893: mov    rdi,r14
-    0x2195896: mov    rdx,rbx
-    0x2195899: call   1ea01a0 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x219589e: lea    rdi,[rsp+0x10]
-    0x21958a3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21958a8: lea    rsi,[rip+0xc949fe]        # 2e2a2ad <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0x8d>
-    0x21958af: lea    rdi,[rsp+0x10]
-    0x21958b4: mov    QWORD PTR [rsp+0x50],r14
-    0x21958b9: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21958be: lea    r15,[rbx+0xe8]
-    0x21958c5: lea    rcx,[rip+0xc9a304]        # 2e2fbd0 <GameCore::INVALID_ID>
-    0x21958cc: lea    rsi,[rsp+0x10]
-    0x21958d1: xor    r8d,r8d
-    0x21958d4: mov    rdi,r15
-    0x21958d7: mov    rdx,rbx
-    0x21958da: call   1e0cdb0 <FAutoVariable<unsigned int, GameCore::AI::Tactical>::FAutoVariable(AutoVariableString const&, FAutoArchive&, unsigned int const&, bool)@plt>
-    0x21958df: lea    rdi,[rsp+0x10]
-    0x21958e4: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21958e9: lea    rdi,[rbx+0x100]
-    0x21958f0: mov    rsi,rbx
-    0x21958f3: call   1fb7050 <GameCore::AI::TacticalAiControlCallbacks::TacticalAiControlCallbacks(GameCore::AI::Tactical*)@plt>
-    0x21958f8: lea    rsi,[rip+0xc99fe6]        # 2e2f8e5 <typeinfo name for GameCore::AI::SiteEvaluationJob+0x35>
-    0x21958ff: lea    rdi,[rsp+0x10]
-    0x2195904: mov    QWORD PTR [rsp+0x48],r15
-    0x2195909: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x219590e: lea    r12,[rbx+0x110]
-    0x2195915: mov    DWORD PTR [rsp+0x34],0x1
-    0x219591d: lea    rsi,[rsp+0x10]
-    0x2195922: lea    rcx,[rsp+0x34]
-    0x2195927: xor    r8d,r8d
-    0x219592a: mov    rdi,r12
-    0x219592d: mov    rdx,rbx
-    0x2195930: call   1f6fdd0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::ControlPriority&&, bool)@plt>
-    0x2195935: lea    rdi,[rsp+0x10]
-    0x219593a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x219593f: lea    rbp,[rbx+0x128]
-    0x2195946: mov    rdi,rbp
-    0x2195949: mov    QWORD PTR [rsp+0x40],r12
-    0x219594e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2195953: lea    r13,[rbx+0x138]
-    0x219595a: mov    rdi,r13
-    0x219595d: mov    QWORD PTR [rsp+0x38],rbp
-    0x2195962: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2195967: lea    r14,[rbx+0x148]
-    0x219596e: mov    rdi,r14
-    0x2195971: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2195976: lea    r15,[rbx+0x158]
-    0x219597d: mov    rdi,r15
-    0x2195980: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2195985: lea    r12,[rbx+0x168]
-    0x219598c: mov    rdi,r12
-    0x219598f: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2195994: lea    rbp,[rbx+0x180]
-    0x219599b: mov    rdi,rbp
-    0x219599e: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21959a3: lea    rdi,[rbx+0x198]
-    0x21959aa: call   1eb2400 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21959af: add    rsp,0x58
-    0x21959b3: pop    rbx
-    0x21959b4: pop    r12
-    0x21959b6: pop    r13
-    0x21959b8: pop    r14
-    0x21959ba: pop    r15
-    0x21959bc: pop    rbp
-    0x21959bd: ret
-    0x21959be: mov    QWORD PTR [rsp+0x8],rax
-    0x21959c3: mov    rdi,rbp
-    0x21959c6: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21959cb: jmp    21959d2
-    0x21959cd: mov    QWORD PTR [rsp+0x8],rax
-    0x21959d2: mov    rdi,r12
-    0x21959d5: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21959da: jmp    21959e1
-    0x21959dc: mov    QWORD PTR [rsp+0x8],rax
-    0x21959e1: mov    rdi,r15
-    0x21959e4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21959e9: jmp    21959f0
-    0x21959eb: mov    QWORD PTR [rsp+0x8],rax
-    0x21959f0: mov    rdi,r14
-    0x21959f3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21959f8: jmp    21959ff
-    0x21959fa: mov    QWORD PTR [rsp+0x8],rax
-    0x21959ff: mov    rdi,r13
-    0x2195a02: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195a07: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2195a0c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195a11: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2195a16: call   1ea4900 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195a1b: mov    rdi,QWORD PTR [rsp+0x48]
-    0x2195a20: call   1e9f880 <FAutoVariable<unsigned int, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195a25: mov    rdi,QWORD PTR [rsp+0x50]
-    0x2195a2a: call   1e4f1a0 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>::~FAutoVariable()@plt>
-    0x2195a2f: mov    rdi,rbx
-    0x2195a32: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2195a37: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2195a3c: call   1f76d40 <_Unwind_Resume@plt>
-    0x2195a41: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a46: jmp    2195a07
-    0x2195a48: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a4d: jmp    2195a11
-    0x2195a4f: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a54: lea    rdi,[rsp+0x10]
-    0x2195a59: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2195a5e: jmp    2195a1b
-    0x2195a60: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a65: jmp    2195a1b
-    0x2195a67: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a6c: lea    rdi,[rsp+0x10]
-    0x2195a71: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2195a76: jmp    2195a25
-    0x2195a78: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a7d: jmp    2195a25
-    0x2195a7f: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a84: lea    rdi,[rsp+0x10]
-    0x2195a89: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2195a8e: jmp    2195a2f
-    0x2195a90: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a95: jmp    2195a2f
-    0x2195a97: mov    QWORD PTR [rsp+0x8],rax
-    0x2195a9c: lea    rdi,[rsp+0x10]
-    0x2195aa1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2195aa6: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2195aab: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    m_Initialized = false;
-    m_pPlayer = nullptr;
-    m_controlId.m_value = UINT32_MAX;
-    m_controlPriority.m_value = Control::ControlPriority{1};
-}
+Tactical::Tactical()
+    : m_syncArchive(*this, "AI::Tactical", Simulation::Components::CurrentArchiveSync()),
+      m_Initialized(false), m_pPlayer(nullptr),
+      m_prioritizedMoves("m_prioritizedMoves", m_syncArchive),
+      m_controlId("m_controlId", m_syncArchive, UINT32_MAX),
+      m_controlPriority("m_controlPriority", m_syncArchive, Control::ControlPriority{1}) {}
 
 // Linux XP2 RVA 0x2195ab0
 Tactical::~Tactical() {
@@ -452,282 +302,43 @@ void Tactical::RecruitUnits() {
 
 // Linux XP2 RVA 0x2196510
 void Tactical::AssignMoves() {
-    /* XP2 assembly
-    0x2196510: push   rbp
-    0x2196511: push   r15
-    0x2196513: push   r14
-    0x2196515: push   r13
-    0x2196517: push   r12
-    0x2196519: push   rbx
-    0x219651a: sub    rsp,0x28
-    0x219651e: mov    QWORD PTR [rsp+0x8],rdi
-    0x2196523: lea    rbp,[rdi+0xb8]
-    0x219652a: mov    rdi,rbp
-    0x219652d: call   1e47140 <GameCore::AI::MoveList::begin() const@plt>
-    0x2196532: mov    rbx,rax
-    0x2196535: mov    QWORD PTR [rsp+0x20],rbp
-    0x219653a: mov    rdi,rbp
-    0x219653d: call   1e17af0 <GameCore::AI::MoveList::end() const@plt>
-    0x2196542: cmp    rbx,rax
-    0x2196545: je     219690c
-    0x219654b: mov    rax,QWORD PTR [rsp+0x8]
-    0x2196550: lea    rcx,[rax+0x198]
-    0x2196557: mov    QWORD PTR [rsp+0x18],rcx
-    0x219655c: lea    r14,[rax+0x180]
-    0x2196563: lea    rbp,[rax+0x168]
-    0x219656a: mov    QWORD PTR [rsp+0x10],r14
-    0x219656f: jmp    21967c0
-    0x2196574: mov    rcx,QWORD PTR [rip+0x198226d]        # 3b187e8 <GameCore::AI::MOVE_CHASE_TARGET-0xe8048>
-    0x219657b: cmp    eax,DWORD PTR [rcx]
-    0x219657d: jne    219658e
-    0x219657f: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196584: call   1f3a130 <GameCore::AI::Tactical::PlotChaseTargetMoves()@plt>
-    0x2196589: jmp    2196873
-    0x219658e: mov    rcx,QWORD PTR [rip+0x1972cc3]        # 3b09258 <GameCore::AI::MOVE_COASTAL_RAID-0xf7610>
-    0x2196595: cmp    eax,DWORD PTR [rcx]
-    0x2196597: jne    21965a8
-    0x2196599: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219659e: call   1f13870 <GameCore::AI::Tactical::PlotCoastalRaids()@plt>
-    0x21965a3: jmp    2196873
-    0x21965a8: mov    rcx,QWORD PTR [rip+0x197f659]        # 3b15c08 <GameCore::AI::MOVE_DEFEND_CAMP-0xeac18>
-    0x21965af: cmp    eax,DWORD PTR [rcx]
-    0x21965b1: jne    21965c2
-    0x21965b3: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21965b8: call   1ea1720 <GameCore::AI::Tactical::PlotCampDefenseMoves()@plt>
-    0x21965bd: jmp    2196873
-    0x21965c2: mov    rcx,QWORD PTR [rip+0x198123f]        # 3b17808 <GameCore::AI::MOVE_GATHER_GOODY_HUT-0xe903c>
-    0x21965c9: cmp    eax,DWORD PTR [rcx]
-    0x21965cb: jne    21965dc
-    0x21965cd: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21965d2: call   1e13dc0 <GameCore::AI::Tactical::PlotGoodyHutMoves()@plt>
-    0x21965d7: jmp    2196873
-    0x21965dc: mov    rcx,QWORD PTR [rip+0x197d7e5]        # 3b13dc8 <GameCore::AI::MOVE_HEAL-0xeca60>
-    0x21965e3: cmp    eax,DWORD PTR [rcx]
-    0x21965e5: jne    21965f6
-    0x21965e7: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21965ec: call   1f01130 <GameCore::AI::Tactical::PlotHealMoves()@plt>
-    0x21965f1: jmp    2196873
-    0x21965f6: mov    rcx,QWORD PTR [rip+0x1987c1b]        # 3b1e218 <GameCore::AI::MOVE_MAKE_MILITARY_FORMATION-0xe2614>
-    0x21965fd: cmp    eax,DWORD PTR [rcx]
-    0x21965ff: jne    2196610
-    0x2196601: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196606: call   1eb2ce0 <GameCore::AI::Tactical::PlotMakeFormationMoves()@plt>
-    0x219660b: jmp    2196873
-    0x2196610: mov    rcx,QWORD PTR [rip+0x1983e19]        # 3b1a430 <GameCore::AI::MOVE_PILLAGE_IMPROVEMENT-0xe6408>
-    0x2196617: cmp    eax,DWORD PTR [rcx]
-    0x2196619: jne    2196624
-    0x219661b: mov    rax,QWORD PTR [rip+0x1970386]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x2196622: jmp    2196636
-    0x2196624: mov    rcx,QWORD PTR [rip+0x196f8dd]        # 3b05f08 <GameCore::AI::MOVE_PILLAGE_DISTRICT-0xfa934>
-    0x219662b: cmp    eax,DWORD PTR [rcx]
-    0x219662d: jne    2196647
-    0x219662f: mov    rax,QWORD PTR [rip+0x1974732]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x2196636: mov    esi,DWORD PTR [rax]
-    0x2196638: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219663d: call   1e8e010 <GameCore::AI::Tactical::PlotPillageMoves(GameCore::AI::AiTargetType)@plt>
-    0x2196642: jmp    2196873
-    0x2196647: mov    rcx,QWORD PTR [rip+0x1974a7a]        # 3b0b0c8 <GameCore::AI::MOVE_PLUNDER_TRADER-0xf5778>
-    0x219664e: cmp    eax,DWORD PTR [rcx]
-    0x2196650: jne    2196661
-    0x2196652: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196657: call   1e55ac0 <GameCore::AI::Tactical::PlotPlunderTrader()@plt>
-    0x219665c: jmp    2196873
-    0x2196661: mov    rcx,QWORD PTR [rip+0x197c1a8]        # 3b12810 <GameCore::AI::MOVE_PROMOTE_UNIT-0xee03c>
-    0x2196668: cmp    eax,DWORD PTR [rcx]
-    0x219666a: jne    219667b
-    0x219666c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196671: call   1f71220 <GameCore::AI::Tactical::PlotPromotionMoves()@plt>
-    0x2196676: jmp    2196873
-    0x219667b: mov    rcx,QWORD PTR [rip+0x198224e]        # 3b188d0 <GameCore::AI::MOVE_TO_SAFETY-0xe7f24>
-    0x2196682: cmp    eax,DWORD PTR [rcx]
-    0x2196684: jne    2196695
-    0x2196686: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219668b: call   1e8dbe0 <GameCore::AI::Tactical::PlotMoveToSafety()@plt>
-    0x2196690: jmp    2196873
-    0x2196695: mov    rcx,QWORD PTR [rip+0x197768c]        # 3b0dd28 <GameCore::AI::MOVE_WANDER-0xf2b0c>
-    0x219669c: cmp    eax,DWORD PTR [rcx]
-    0x219669e: jne    21966af
-    0x21966a0: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21966a5: call   1e69720 <GameCore::AI::Tactical::PlotWanderMoves()@plt>
-    0x21966aa: jmp    2196873
-    0x21966af: mov    rcx,QWORD PTR [rip+0x197eed2]        # 3b15588 <GameCore::AI::MOVE_WANDER_NEAR_CAMP-0xeb2d0>
-    0x21966b6: cmp    eax,DWORD PTR [rcx]
-    0x21966b8: jne    21966c9
-    0x21966ba: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21966bf: call   1e968f0 <GameCore::AI::Tactical::PlotWanderNearCampMoves()@plt>
-    0x21966c4: jmp    2196873
-    0x21966c9: mov    rcx,QWORD PTR [rip+0x197d800]        # 3b13ed0 <GameCore::AI::MOVE_WANDER_NEAR_CITY-0xec994>
-    0x21966d0: cmp    eax,DWORD PTR [rcx]
-    0x21966d2: jne    21966e3
-    0x21966d4: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21966d9: call   1e5a6d0 <GameCore::AI::Tactical::PlotWanderNearCityMoves()@plt>
-    0x21966de: jmp    2196873
-    0x21966e3: mov    rcx,QWORD PTR [rip+0x197eb1e]        # 3b15208 <GameCore::AI::MOVE_ATTACK_ENEMY_DISTRICT-0xeb608>
-    0x21966ea: cmp    eax,DWORD PTR [rcx]
-    0x21966ec: jne    21966fd
-    0x21966ee: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21966f3: call   1f3d4d0 <GameCore::AI::Tactical::PlotAttackDistrictMoves()@plt>
-    0x21966f8: jmp    2196873
-    0x21966fd: mov    rcx,QWORD PTR [rip+0x19753f4]        # 3b0baf8 <GameCore::AI::MOVE_AIR_ASSAULT-0xf4d7c>
-    0x2196704: cmp    eax,DWORD PTR [rcx]
-    0x2196706: jne    2196717
-    0x2196708: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219670d: call   1f046f0 <GameCore::AI::Tactical::PlotAirAssaultMoves()@plt>
-    0x2196712: jmp    2196873
-    0x2196717: mov    rcx,QWORD PTR [rip+0x1983c8a]        # 3b1a3a8 <GameCore::AI::MOVE_AIR_DEPLOY-0xe64c8>
-    0x219671e: cmp    eax,DWORD PTR [rcx]
-    0x2196720: jne    2196731
-    0x2196722: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196727: call   1eb21e0 <GameCore::AI::Tactical::PlotAirDeployMoves()@plt>
-    0x219672c: jmp    2196873
-    0x2196731: mov    rcx,QWORD PTR [rip+0x197cea0]        # 3b135d8 <GameCore::AI::MOVE_AIR_REBASE-0xed2a0>
-    0x2196738: cmp    eax,DWORD PTR [rcx]
-    0x219673a: jne    219674b
-    0x219673c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196741: call   1e19500 <GameCore::AI::Tactical::PlotAirRebaseMoves()@plt>
-    0x2196746: jmp    2196873
-    0x219674b: mov    rcx,QWORD PTR [rip+0x19799c6]        # 3b10118 <GameCore::AI::MOVE_ATTACK_LEADER_FORMATION-0xf06fc>
-    0x2196752: cmp    eax,DWORD PTR [rcx]
-    0x2196754: jne    2196765
-    0x2196756: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219675b: call   1e60ae0 <GameCore::AI::Tactical::PlotLeaderFormationMoves()@plt>
-    0x2196760: jmp    2196873
-    0x2196765: mov    rcx,QWORD PTR [rip+0x198a0f4]        # 3b20860 <GameCore::AI::MOVE_ATTACK_SUPPORT_FORMATION-0xdffb8>
-    0x219676c: cmp    eax,DWORD PTR [rcx]
-    0x219676e: jne    219677f
-    0x2196770: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196775: call   1f6bd40 <GameCore::AI::Tactical::PlotSupportFormationMoves()@plt>
-    0x219677a: jmp    2196873
-    0x219677f: mov    rcx,QWORD PTR [rip+0x19790e2]        # 3b0f868 <GameCore::AI::MOVE_BARBARIAN_RAMPAGE-0xf1014>
-    0x2196786: cmp    eax,DWORD PTR [rcx]
-    0x2196788: jne    2196799
-    0x219678a: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219678f: call   1eeeb40 <GameCore::AI::Tactical::PlotBarbarianRampageMoves()@plt>
-    0x2196794: jmp    2196873
-    0x2196799: mov    rcx,QWORD PTR [rip+0x1982090]        # 3b18830 <GameCore::AI::MOVE_ZOMBIE_HORDE-0xe8050>
-    0x21967a0: cmp    eax,DWORD PTR [rcx]
-    0x21967a2: jne    2196873
-    0x21967a8: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21967ad: call   1f28130 <GameCore::AI::Tactical::PlotZombieHordeMoves()@plt>
-    0x21967b2: jmp    2196873
-    0x21967b7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21967c0: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21967c5: call   1edace0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21967ca: mov    rdi,r14
-    0x21967cd: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21967d2: mov    rdi,rbx
-    0x21967d5: call   1f04c30 <GameCore::AI::Move::GetType() const@plt>
-    0x21967da: mov    rcx,QWORD PTR [rip+0x197bad7]        # 3b122b8 <GameCore::AI::MOVE_ATTACK_CAMP-0xee56c>
-    0x21967e1: cmp    eax,DWORD PTR [rcx]
-    0x21967e3: jne    2196800
-    0x21967e5: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21967ea: call   1ee5050 <GameCore::AI::Tactical::PlotBarbarianCampMoves()@plt>
-    0x21967ef: jmp    2196873
-    0x21967f4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2196800: mov    rcx,QWORD PTR [rip+0x1989799]        # 3b1ffa0 <GameCore::AI::MOVE_ATTACK_CIVILIANS-0xe086c>
-    0x2196807: cmp    eax,DWORD PTR [rcx]
-    0x2196809: jne    2196820
-    0x219680b: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2196810: call   1fa4ee0 <GameCore::AI::Tactical::PlotCivilianAttackMoves()@plt>
-    0x2196815: jmp    2196873
-    0x2196817: nop    WORD PTR [rax+rax*1+0x0]
-    0x2196820: mov    rcx,QWORD PTR [rip+0x1987311]        # 3b1db38 <GameCore::AI::MOVE_ATTACK_HIGH_PRIORITY-0xe2cc8>
-    0x2196827: cmp    eax,DWORD PTR [rcx]
-    0x2196829: jne    219683b
-    0x219682b: mov    rax,QWORD PTR [rip+0x196fb16]        # 3b06348 <GameCore::AI::TARGET_HIGH_PRIORITY_UNIT-0xfa57c>
-    0x2196832: mov    esi,DWORD PTR [rax]
-    0x2196834: mov    edx,0x1
-    0x2196839: jmp    2196869
-    0x219683b: mov    rcx,QWORD PTR [rip+0x197c866]        # 3b130a8 <GameCore::AI::MOVE_ATTACK_MEDIUM_PRIORITY-0xed75c>
-    0x2196842: cmp    eax,DWORD PTR [rcx]
-    0x2196844: jne    219684f
-    0x2196846: mov    rax,QWORD PTR [rip+0x1985ed3]        # 3b1c720 <GameCore::AI::TARGET_MEDIUM_PRIORITY_UNIT-0xe41a0>
-    0x219684d: jmp    2196865
-    0x219684f: mov    rcx,QWORD PTR [rip+0x197f1ea]        # 3b15a40 <GameCore::AI::MOVE_ATTACK_LOW_PRIORITY-0xeadc8>
-    0x2196856: cmp    eax,DWORD PTR [rcx]
-    0x2196858: jne    2196574
-    0x219685e: mov    rax,QWORD PTR [rip+0x1989813]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x2196865: mov    esi,DWORD PTR [rax]
-    0x2196867: xor    edx,edx
-    0x2196869: mov    rdi,QWORD PTR [rsp+0x8]
-    0x219686e: call   1e84790 <GameCore::AI::Tactical::PlotAttackUnitMoves(GameCore::AI::AiTargetType, bool)@plt>
-    0x2196873: mov    rdi,r14
-    0x2196876: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x219687b: mov    r12,rax
-    0x219687e: mov    rdi,r14
-    0x2196881: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2196886: mov    r14,rax
-    0x2196889: cmp    r12,r14
-    0x219688c: jne    2196899
-    0x219688e: jmp    21968f0
-    0x2196890: add    r12,0x4
-    0x2196894: cmp    r12,r14
-    0x2196897: je     21968f0
-    0x2196899: mov    r13d,DWORD PTR [r12]
-    0x219689d: mov    rdi,rbp
-    0x21968a0: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21968a5: mov    r15,rax
-    0x21968a8: mov    rdi,rbp
-    0x21968ab: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21968b0: cmp    r15,rax
-    0x21968b3: je     21968ce
-    0x21968b5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21968c0: cmp    DWORD PTR [r15],r13d
-    0x21968c3: je     21968ce
-    0x21968c5: add    r15,0x4
-    0x21968c9: cmp    rax,r15
-    0x21968cc: jne    21968c0
-    0x21968ce: mov    rdi,rbp
-    0x21968d1: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21968d6: cmp    r15,rax
-    0x21968d9: je     2196890
-    0x21968db: mov    rdi,rbp
-    0x21968de: mov    rsi,r15
-    0x21968e1: call   1ebf5c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::erase(unsigned int*)@plt>
-    0x21968e6: jmp    2196890
-    0x21968e8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21968f0: add    rbx,0x8
-    0x21968f4: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21968f9: call   1e17af0 <GameCore::AI::MoveList::end() const@plt>
-    0x21968fe: cmp    rbx,rax
-    0x2196901: mov    r14,QWORD PTR [rsp+0x10]
-    0x2196906: jne    21967c0
-    0x219690c: add    rsp,0x28
-    0x2196910: pop    rbx
-    0x2196911: pop    r12
-    0x2196913: pop    r13
-    0x2196915: pop    r14
-    0x2196917: pop    r15
-    0x2196919: pop    rbp
-    0x219691a: ret
-    */
     if (priorities().begin() == priorities().end()) return;
     const auto& indices = GlobalAi::Get().indices;
     for (const auto& move : priorities()) {
         m_UnitsForMove.clear();
         m_usedUnits.clear();
         const auto type = move.GetType();
-        if (type == MoveType{-1}) continue;
-        if (type == indices.MOVE_BARBARIAN_RAMPAGE) PlotBarbarianRampageMoves();
-        else if (type == indices.MOVE_ZOMBIE_HORDE) PlotZombieHordeMoves();
+        // In stock XP2 only the optional zombie move can match a disabled
+        // entry. Reduced catalogs may also omit earlier move definitions.
+        if (type == MoveType{-1}) {
+            if (type == indices.MOVE_ZOMBIE_HORDE) PlotZombieHordeMoves();
+        } else if (type == indices.MOVE_ATTACK_CAMP) PlotBarbarianCampMoves();
+        else if (type == indices.MOVE_ATTACK_CIVILIANS) PlotCivilianAttackMoves();
         else if (type == indices.MOVE_ATTACK_HIGH_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT"), true);
         else if (type == indices.MOVE_ATTACK_MEDIUM_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_MEDIUM_PRIORITY_UNIT"), false);
         else if (type == indices.MOVE_ATTACK_LOW_PRIORITY) PlotAttackUnitMoves(m_pPlayer->GetTargets().resolve("TARGET_LOW_PRIORITY_UNIT"), false);
-        else if (type == indices.MOVE_ATTACK_CIVILIANS) PlotCivilianAttackMoves();
-        else if (type == indices.MOVE_COASTAL_RAID) PlotCoastalRaids();
         else if (type == indices.MOVE_CHASE_TARGET) PlotChaseTargetMoves();
+        else if (type == indices.MOVE_COASTAL_RAID) PlotCoastalRaids();
         else if (type == indices.MOVE_DEFEND_CAMP) PlotCampDefenseMoves();
-        else if (type == indices.MOVE_ATTACK_SUPPORT_FORMATION) PlotSupportFormationMoves();
-        else if (type == indices.MOVE_MAKE_MILITARY_FORMATION) PlotMakeFormationMoves();
+        else if (type == indices.MOVE_GATHER_GOODY_HUT) PlotGoodyHutMoves();
         else if (type == indices.MOVE_HEAL) PlotHealMoves();
-        else if (type == indices.MOVE_PROMOTE_UNIT) PlotPromotionMoves();
-        else if (type == indices.MOVE_TO_SAFETY) PlotMoveToSafety();
+        else if (type == indices.MOVE_MAKE_MILITARY_FORMATION) PlotMakeFormationMoves();
         else if (type == indices.MOVE_PILLAGE_IMPROVEMENT) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_IMPROVEMENT"));
         else if (type == indices.MOVE_PILLAGE_DISTRICT) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_PASSIVE_DISTRICT"));
         else if (type == indices.MOVE_PLUNDER_TRADER) PlotPlunderTrader();
+        else if (type == indices.MOVE_PROMOTE_UNIT) PlotPromotionMoves();
+        else if (type == indices.MOVE_TO_SAFETY) PlotMoveToSafety();
+        else if (type == indices.MOVE_WANDER) PlotWanderMoves();
         else if (type == indices.MOVE_WANDER_NEAR_CAMP) PlotWanderNearCampMoves();
         else if (type == indices.MOVE_WANDER_NEAR_CITY) PlotWanderNearCityMoves();
-        // Other tactical orders still require their native plotting functions.
+        else if (type == indices.MOVE_ATTACK_ENEMY_DISTRICT) PlotAttackDistrictMoves();
+        else if (type == indices.MOVE_AIR_ASSAULT) PlotAirAssaultMoves();
+        else if (type == indices.MOVE_AIR_DEPLOY) PlotAirDeployMoves();
+        else if (type == indices.MOVE_AIR_REBASE) PlotAirRebaseMoves();
+        else if (type == indices.MOVE_ATTACK_LEADER_FORMATION) PlotLeaderFormationMoves();
+        else if (type == indices.MOVE_ATTACK_SUPPORT_FORMATION) PlotSupportFormationMoves();
+        else if (type == indices.MOVE_BARBARIAN_RAMPAGE) PlotBarbarianRampageMoves();
+        else if (type == indices.MOVE_ZOMBIE_HORDE) PlotZombieHordeMoves();
         for (const auto id : m_usedUnits) {
             auto found = std::find(m_CurrentTurnUnits.begin(), m_CurrentTurnUnits.end(), id);
             if (found != m_CurrentTurnUnits.end()) m_CurrentTurnUnits.erase(found);

@@ -8,5 +8,3 @@
 // XP2 test 0x214d0e0 Military::SetScriptedOperationReady
 // XP2 test 0x214d100 Military::AddUnitToScriptedOperation
 // XP2 test 0x214d150 Military::ScriptForceUpdateTargets
-// XP2 test 0x214d170 Military::CreateOperation
-// XP2 test 0x214d200 Military::DestroyOperation

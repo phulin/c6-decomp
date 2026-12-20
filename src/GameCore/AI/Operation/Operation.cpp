@@ -1,3 +1,4 @@
+#include "Serialization/MessageStream.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -466,6 +467,37 @@ void Operation::InitializeTeamDefs() {
 Operation::Operation()
     : m_syncArchive(*this, "AI::Operation", Simulation::Components::CurrentArchiveSync()) {
     m_syncArchive.variables[2].onDeltaDesync = &Operation::SyncTeamDefs;
+    // The host supplies registered fields in order, without the version or
+    // player prefix of the ordinary Operation save record.
+    m_syncArchive.loadFields = [](void* owner, Serialization::IStream& stream) {
+        using Simulation::MessageStream::Read;
+        auto& op = *static_cast<Operation*>(owner);
+        auto& in = stream.bytes;
+        stream >> op.m_opDefinition.m_value;
+        Read(in, op.m_controlId.m_value);
+        unsigned count;
+        Read(in, count);
+        auto& teams = op.m_teams.m_value;
+        teams.clear();
+        for (unsigned i = 0; i < count; ++i) stream >> teams.emplace_back();
+        stream >> op.m_target.m_value;
+        Read(in, op.m_rallyPoint.m_value);
+        Read(in, op.m_blockedTurns.m_value);
+        stream >> op.m_backupTarget.m_value;
+        Read(in, op.m_forceTargetSwitch.m_value);
+        Read(in, op.m_opStrength.m_value);
+        Read(in, op.m_targetStrength.m_value);
+        Read(in, op.m_currentCombatStrength.m_value);
+        Read(in, op.m_forceReady.m_value);
+        Read(in, op.m_warReady.m_value);
+        Read(in, op.m_isEmergency.m_value);
+        Read(in, op.m_treeControlId.m_value);
+        unsigned tree;
+        Read(in, tree);
+        if (tree != UINT32_MAX && (!op.m_player || !op.m_player->behavior_trees))
+            throw std::invalid_argument("operation archive requires a tree manager");
+        op.m_treeManagerId.m_value = tree;
+    };
 }
 
 // Linux XP2 RVA 0x2162060

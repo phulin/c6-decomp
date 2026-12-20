@@ -189,9 +189,12 @@ void Military::InitializeLists(const GameCore::Player::Instance * player) {
     m_turnActivateSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
         DoTurnActivate(Control::ControlPriority{priority}, first);
     });
-    // InitializeLists lambda at 0x214d580 clears the per-turn guard.
-    m_startNewTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+    // Linux XP2 RVA 0x214d580
+    const auto resetAnalysis = [this](const Control::ControlPriority&) {
         m_doneOffTurn = false;
+    };
+    m_startNewTurnSignal = signals.start_new_turn.Subscribe([resetAnalysis](Control::ControlPriority priority) {
+        resetAnalysis(priority);
         return true; // std::function wrapper at 0x214d53a
     });
     m_offturnProcessingSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &Military::UpdateOffTurn));
@@ -211,83 +214,6 @@ void Military::InitializeLists(const GameCore::Player::Instance * player) {
 
 // Linux XP2 RVA 0x2146360
 void Military::InitArchive() {
-    /* XP2 assembly
-    0x2146360: push   r14
-    0x2146362: push   rbx
-    0x2146363: push   rax
-    0x2146364: mov    rbx,rdi
-    0x2146367: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214636e: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x2146373: test   al,al
-    0x2146375: je     21463a7
-    0x2146377: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214637e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2146383: mov    r14,rsp
-    0x2146386: xor    edx,edx
-    0x2146388: mov    ecx,0x37
-    0x214638d: mov    rdi,r14
-    0x2146390: mov    esi,eax
-    0x2146392: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2146397: mov    rdi,r14
-    0x214639a: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x214639f: mov    rdi,rbx
-    0x21463a2: mov    rsi,rax
-    0x21463a5: jmp    21463af
-    0x21463a7: mov    esi,0xffffffff
-    0x21463ac: mov    rdi,rbx
-    0x21463af: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x21463b4: mov    rdi,rbx
-    0x21463b7: call   1f2dd40 <FAutoArchive::getHeader()@plt>
-    0x21463bc: mov    esi,0x4
-    0x21463c1: mov    rdi,rax
-    0x21463c4: call   1f89570 <FAutoArchiveHeader::SetPriority(unsigned char)@plt>
-    0x21463c9: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x21463ce: mov    rbx,QWORD PTR [rax]
-    0x21463d1: lea    rdx,[rip+0xce522c]        # 2e2b604 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x444>
-    0x21463d8: lea    r8,[rip+0xce5048]        # 2e2b427 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x267>
-    0x21463df: mov    esi,0xad8594cc
-    0x21463e4: xor    ecx,ecx
-    0x21463e6: mov    rdi,rax
-    0x21463e9: call   QWORD PTR [rbx+0x40]
-    0x21463ec: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x21463f1: mov    rbx,rax
-    0x21463f4: mov    rax,QWORD PTR [rbx]
-    0x21463f7: mov    r14,QWORD PTR [rax+0x28]
-    0x21463fb: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2146400: mov    rcx,QWORD PTR [rax]
-    0x2146403: mov    esi,0x10b39140
-    0x2146408: mov    rdi,rax
-    0x214640b: call   QWORD PTR [rcx+0x20]
-    0x214640e: movzx  edx,al
-    0x2146411: mov    esi,0xad8594cc
-    0x2146416: mov    rdi,rbx
-    0x2146419: call   r14
-    0x214641c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2146421: mov    rbx,QWORD PTR [rax]
-    0x2146424: lea    rdx,[rip+0xce5219]        # 2e2b644 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x484>
-    0x214642b: lea    r8,[rip+0xce5079]        # 2e2b4ab <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x2eb>
-    0x2146432: mov    esi,0x54e4b54b
-    0x2146437: xor    ecx,ecx
-    0x2146439: mov    rdi,rax
-    0x214643c: call   QWORD PTR [rbx+0x40]
-    0x214643f: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2146444: mov    rbx,rax
-    0x2146447: mov    rax,QWORD PTR [rbx]
-    0x214644a: mov    r14,QWORD PTR [rax+0x28]
-    0x214644e: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2146453: mov    rcx,QWORD PTR [rax]
-    0x2146456: mov    esi,0x54e4b54b
-    0x214645b: mov    rdi,rax
-    0x214645e: call   QWORD PTR [rcx+0x20]
-    0x2146461: movzx  edx,al
-    0x2146464: mov    esi,0x54e4b54b
-    0x2146469: mov    rdi,rbx
-    0x214646c: call   r14
-    0x214646f: add    rsp,0x8
-    0x2146473: pop    rbx
-    0x2146474: pop    r14
-    0x2146476: ret
-    */
     if (m_player->IsParticipant()) {
         Player::ComponentID component;
         component.Set(PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_MILITARY);
@@ -1181,11 +1107,6 @@ void Military::AnalyzeForces() {
 // Linux XP2 RVA 0x214b9a0
 void Military::AnalyzeDefenses() {
     using Type = MilitaryDefense::DefenseType;
-    const auto find = [&](Type type, IDType id) {
-        return std::find_if(m_civDefense.begin(), m_civDefense.end(), [&](const MilitaryDefense& row) {
-            return row.IsType(type) && row.GetId() == id;
-        });
-    };
     const auto* cities = m_player->GetCities();
     for (auto itCity = cities->Begin(); itCity != cities->End(); ++itCity) {
         const auto& city = itCity->second;
@@ -1194,7 +1115,12 @@ void Military::AnalyzeDefenses() {
         if (!districts) throw std::logic_error("missing city defense districts");
         if (districts->GetNumDistricts(false, false, false, false, false) > 3) ++needed;
         if (!needed) continue;
-        auto it = find(Type::CITY, city.GetID());
+        const auto id = city.GetID();
+        // Linux XP2 RVA 0x214d430
+        const auto matchesCity = [&id](const MilitaryDefense& row) {
+            return row.IsType(Type::CITY) && row.GetId() == id;
+        };
+        auto it = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
         if (it == m_civDefense.end()) {
             m_civDefense.emplace_back().Initialize(&city);
             it = std::prev(m_civDefense.end());
@@ -1207,7 +1133,11 @@ void Military::AnalyzeDefenses() {
         const auto* region = regions.Get(int(id));
         if (!region) continue;
         for (auto link : *region) {
-            if (find(Type::CHOKE, link) != m_civDefense.end()) continue;
+            // Linux XP2 RVA 0x214d470
+            const auto matchesLink = [&link](const MilitaryDefense& row) {
+                return row.IsType(Type::CHOKE) && row.GetId() == link;
+            };
+            if (std::any_of(m_civDefense.begin(), m_civDefense.end(), matchesLink)) continue;
             auto& row = m_civDefense.emplace_back();
             row.Initialize(m_player, link);
             row.SetNeededDefenders(0);
@@ -2434,94 +2364,43 @@ void Military::ScriptForceUpdateTargets() {
     xp2::unimplemented(0x214d150);
 }
 
-// XP2 pending 0x214d170
-::FAutoArchive * Military::CreateOperation(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x214d170: push   r15
-    0x214d172: push   r14
-    0x214d174: push   rbx
-    0x214d175: sub    rsp,0x10
-    0x214d179: mov    r14,rsi
-    0x214d17c: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x214d181: lea    r15,[rsp+0x8]
-    0x214d186: mov    rdi,r15
-    0x214d189: mov    rsi,rax
-    0x214d18c: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x214d191: mov    rdi,r15
-    0x214d194: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x214d199: mov    edi,eax
-    0x214d19b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x214d1a0: mov    rdi,rax
-    0x214d1a3: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x214d1a8: lea    rbx,[rax+0x1c0]
-    0x214d1af: mov    rdi,r15
-    0x214d1b2: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x214d1b7: mov    rdi,rbx
-    0x214d1ba: mov    esi,eax
-    0x214d1bc: call   1e3c5a0 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::AddAt(unsigned int)@plt>
-    0x214d1c1: mov    rbx,rax
-    0x214d1c4: test   rbx,rbx
-    0x214d1c7: je     214d1ee
-    0x214d1c9: mov    rdi,rbx
-    0x214d1cc: call   1fab9c0 <GameCore::AI::Operation::Operation::GetAutoArchive()@plt>
-    0x214d1d1: mov    rdi,rax
-    0x214d1d4: mov    rsi,r14
-    0x214d1d7: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x214d1dc: mov    rdi,rbx
-    0x214d1df: call   1f4ca70 <GameCore::AI::Operation::Operation::InitializeTeamDefs()@plt>
-    0x214d1e4: mov    rdi,rbx
-    0x214d1e7: call   1fab9c0 <GameCore::AI::Operation::Operation::GetAutoArchive()@plt>
-    0x214d1ec: jmp    214d1f0
-    0x214d1ee: xor    eax,eax
-    0x214d1f0: add    rsp,0x10
-    0x214d1f4: pop    rbx
-    0x214d1f5: pop    r14
-    0x214d1f7: pop    r15
-    0x214d1f9: ret
-    */
-    xp2::unimplemented(0x214d170);
+// Linux XP2 RVA 0x214d170
+FAutoArchive* Military::CreateOperation(FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData) {
+    const Player::ComponentID key{archiveHeader.GetID()};
+    if (unsigned(key.GetPlayer()) > Simulation::Initialization::Initializer::scratch_id ||
+        key.GetID() == UINT32_MAX) return nullptr;
+    auto& player = Context::Globals::GetPlayer(key.GetPlayer());
+    if (!player.military_ai) return nullptr;
+    auto& pool = player.GetMilitaryAI().m_activeOperations;
+    auto* operation = pool.AddAt(key.GetID());
+    if (!operation) return nullptr;
+    try {
+        operation->m_player = &player;
+        auto& archive = operation->GetAutoArchive();
+        archive.load(archiveData);
+        const auto id = operation->GetControlId();
+        if (id == UINT32_MAX || pool.Slot(id) != pool.Slot(key.GetID()))
+            throw std::invalid_argument("operation archive slot mismatch");
+        archive.SetID(Player::ComponentID{key.GetPlayer(), id, Player::ComponentID::AI_OPERATION}.GetBits());
+        operation->InitializeTeamDefs();
+        return &operation->GetAutoArchive();
+    } catch (...) {
+        // A partial definition can invalidate team references on a reused slot.
+        pool.Remove(key.GetID());
+        throw;
+    }
 }
 
-// XP2 pending 0x214d200
-bool Military::DestroyOperation(::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x214d200: push   r14
-    0x214d202: push   rbx
-    0x214d203: push   rax
-    0x214d204: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x214d209: mov    r14,rsp
-    0x214d20c: mov    rdi,r14
-    0x214d20f: mov    rsi,rax
-    0x214d212: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x214d217: mov    rdi,r14
-    0x214d21a: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x214d21f: mov    edi,eax
-    0x214d221: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x214d226: mov    rdi,rax
-    0x214d229: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x214d22e: mov    rbx,rax
-    0x214d231: add    rbx,0x1c0
-    0x214d238: mov    rdi,r14
-    0x214d23b: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x214d240: mov    rdi,rbx
-    0x214d243: mov    esi,eax
-    0x214d245: call   1ed03b0 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::Find(unsigned int) const@plt>
-    0x214d24a: test   rax,rax
-    0x214d24d: je     214d265
-    0x214d24f: mov    rdi,rsp
-    0x214d252: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x214d257: mov    rdi,rbx
-    0x214d25a: mov    esi,eax
-    0x214d25c: call   1e05320 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::Remove(unsigned int)@plt>
-    0x214d261: mov    al,0x1
-    0x214d263: jmp    214d267
-    0x214d265: xor    eax,eax
-    0x214d267: add    rsp,0x8
-    0x214d26b: pop    rbx
-    0x214d26c: pop    r14
-    0x214d26e: ret
-    */
-    xp2::unimplemented(0x214d200);
+// Linux XP2 RVA 0x214d200
+bool Military::DestroyOperation(FAutoArchiveHeader& destroyArchive) {
+    const Player::ComponentID key{destroyArchive.GetID()};
+    if (unsigned(key.GetPlayer()) > Simulation::Initialization::Initializer::scratch_id) return false;
+    auto& player = Context::Globals::GetPlayer(key.GetPlayer());
+    if (!player.military_ai) return false;
+    auto& pool = player.GetMilitaryAI().m_activeOperations;
+    if (!pool.Find(key.GetID())) return false;
+    pool.Remove(key.GetID());
+    return true;
 }
 
 // Linux XP2 RVA 0x214d2b0

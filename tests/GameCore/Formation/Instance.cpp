@@ -158,6 +158,7 @@ using GameCore::PlayerTypes;
 
 namespace GameCore::AI {
 struct TacticalTurnTest {
+    static void assign(Tactical& ai) { ai.AssignMoves(); }
     static const Map::Plot::Instance* horde(Tactical& ai) {
         ai.m_UnitsForMove.clear();
         ai.PlotZombieHordeMoves();
@@ -3569,7 +3570,7 @@ struct TacticalScenario {
         unit.SetAiPlanner(&planner);
     }
 
-    void zombieHorde();
+    void zombieHorde(GameCore::AI::GlobalAi&);
     void formationTurn();
     void militaryFormations();
     void supportFormations();
@@ -3582,7 +3583,7 @@ struct TacticalScenario {
     void tacticalCleanup();
 };
 
-void TacticalScenario::zombieHorde() {
+void TacticalScenario::zombieHorde(GameCore::AI::GlobalAi& global) {
     namespace AI = GameCore::AI;
     GameCore::Definition::TargetTypeCollection types;
     for (auto name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN_UNIT",
@@ -3672,6 +3673,19 @@ void TacticalScenario::zombieHorde() {
     roster.manager.SetProcessedTurn(other.unit.GetID(), false);
     tactical.bindTurn(player, {other.unit.GetID()});
     check(!Probe::horde(tactical) && !other.unit.HasProcessedTurn(), "actor requires the actual AI role");
+    // A disabled row can still match the optional move when its index is
+    // absent. Keep the unit role present to make dispatch observable.
+    list.clear();
+    tactical.bindTurn(player, {id});
+    roster.manager.SetProcessedTurn(id, false);
+    auto& priorities = const_cast<AI::MoveList&>(tactical.priorities());
+    std::fill(priorities.begin(), priorities.end(), AI::Move{});
+    Probe::assign(tactical);
+    check(!unit.HasProcessedTurn(), "disabled moves skip the configured horde");
+    global.indices.MOVE_ZOMBIE_HORDE = AI::MoveType{-1};
+    Probe::assign(tactical);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id},
+          "missing horde index matches disabled rows without invoking missing camp or hut moves");
     check(f.gameplay.GetCallCount() == calls && f.gameplay.GetSeed() == seed, "horde decisions use no gameplay draws");
     tactical.Uninitialize();
     unit.SetAiPlanner(nullptr);
@@ -3734,7 +3748,7 @@ void zombieMode() {
         row->_ResolveProperties(properties.get(), row->GetUnitType());
         roster[0].clan_excluded = false;
         check(clans.IsClanExcludeUnitType(npc, 0), "live zombie property overrides the scenario copy");
-        scenario->zombieHorde();
+        scenario->zombieHorde(definitions.global_ai);
     }
     definitions.global_ai.Uninitialize();
 }
