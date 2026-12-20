@@ -5,7 +5,7 @@ import re
 from class_assembly import read_tsv
 from handler_assembly import DELETE, SLOTS, check_plt, check_slots, symbol
 from inventory import ROOT, digest, require
-from requirement_lifetimes import constructor, vtable
+from requirement_lifetimes import constructor, member_calls, vtable
 from row_lifetimes import TYPES
 from special_members import Native, compile_probe, objdump, relocated_body
 
@@ -31,7 +31,7 @@ def compile_lifetimes(owners):
         require(owner == PREFIX + name, owner)
         source += f"static_assert(std::is_convertible_v<{name}*, PlotRequirement*>);\n"
         members = re.findall(rf"^{name}::~?{name}\(.*?(?: = default;|{{}}|^}})$", text, re.M | re.S)
-        require(len(members) == 1 + (name in FACTORIES or name == BASE), name)
+        require(len(members) == 2, name)
         source += "\n".join(members) + "\n"
         if name in FACTORIES:
             source += f'static_assert(sizeof({name}) == sizeof({BASE}));\n'
@@ -101,7 +101,7 @@ def check():
     base_cleanup = code[symbol(PREFIX + BASE, "D2")]
     require(relocated_body(base_cleanup, {symbol("Simulation::Requirements::PlotBindings", "D2"): 16,
                                           symbol("GameEffects::Requirements::PlotRequirement", "D2"): 25})
-            == bytes.fromhex("534889fb4881c7f8000000e8000000004889df5be900000000"), BASE)
+            == bytes.fromhex("534889fb4881c718010000e8000000004889df5be900000000"), BASE)
     with native.image.open("rb") as image:
         for address, impl in records.items():
             owner = methods[address]["owner"]
@@ -116,7 +116,7 @@ def check():
             if method == name:
                 require(native.raw[address] == [(symbol(owner, "C2"), 25)], address)
                 if name == BASE:
-                    # Query capture and the host's default range differ from XP2.
+                    # The host zeroes the range here, XP2 in the shared allocation.
                     body = code[symbol(target, "C2")[:-1] + ARGUMENTS]
                     fields = [(m["name"], m["offset"]) for m in types[owner]["members"]
                               if m.get("type") == "uint8_t"]
@@ -125,7 +125,7 @@ def check():
                             f"# {got[vtable(owner)]:x} " in native.body(address)[3] and
                             "PlotRequirementC2EN10Simulation6Appeal11PlotQueriesE" in body[12][1] and
                             vtable(target) in body[18][1] and
-                            body[21][1] == "mov WORD PTR [rbx+0x158],0x101", address)
+                            body[21][1] == "mov WORD PTR [rbx+0x178],0x0", address)
                     continue
                 require(types[owner]["size"] == 168 and types[base]["size"] == 168, address)
                 check_factory(native, owner, name, imports)
@@ -147,21 +147,22 @@ def check():
             if name == BASE or name in FACTORIES:
                 require(code[symbol(target, "D1")] == base_cleanup, address)
             elif address == complete:
-                # Partial bodies use simulator disconnect closures, in DWARF handle order.
+                # Compare each receiver, including reverse member destruction.
                 handles = [m["offset"] for m in types[owner]["members"]
                            if m.get("type") == "GameCore::Message::Handle"]
-                body = native.body(address)
                 strings = [m["offset"] for m in types[owner]["members"] if m.get("type") == "std::__1::string"]
-                stop = next(i for i, ins in enumerate(body) if ins.startswith("jmp "))
-                offsets = [int(m[1], 16) for line in body[:stop]
-                           if (m := re.match(r"lea \w+,\[\w+\+(0x\w+)\]", line))]
-                calls = [line.split()[1] for line in body[:stop] if line.startswith("call ")]
-                require(offsets == handles + strings and calls == ["1f63960"] * len(handles) +
-                        ["1f26280"] * len(strings) + ["1fb9748"] * len(handles) and
-                        body[stop].startswith("jmp 1fa4eb0 "), address)
-                calls = [ins for _, ins in code[symbol(target, "D2")] if "R_X86_64_PLT32" in ins]
-                cleanup = "DisconnectFeature" if name == "PlotAdjacentFeatureTypeMatches" else "PlotSubscriptions5Clear"
-                require(cleanup in calls[0] and any(symbol(PREFIX + BASE, "D2") in s for s in calls[1:]), address)
+                offsets = handles + strings + handles[::-1]
+                native_calls = ["1f63960"] * len(handles) + ["1f26280"] * len(strings) + ["1fb9748"] * len(handles)
+                require(list(member_calls(native.body(address))) ==
+                        list(zip(native_calls, offsets)) + [("1fa4eb0", 0)], address)
+                body = [ins for _, ins in code[symbol(target, "D2")]]
+                calls = [ins.split("PLT32 ")[1].split("-0x4")[0] for ins in body if "PLT32 " in ins]
+                expected = (["Handle11UnsubscribeEv"] * len(handles) + ["basic_string"] * len(strings)
+                            + ["HandleD1Ev"] * len(handles) + [symbol(PREFIX + BASE, "D2")])
+                receivers = [offset for _, offset in member_calls(body)]
+                shift = receivers[0] - handles[0]  # PlotBindings and host base layout
+                require(receivers == [x + shift for x in offsets] + [0] and
+                        all(part in call for part, call in zip(expected, calls[:len(expected)], strict=True)), address)
                 continue
             require(address == deleting, address)
             body = code[symbol(target, "D0")]
@@ -178,7 +179,7 @@ def check():
                     relocated_body(body, {symbol(target, "D1"): plt - pc, "_ZdlPv": DELETE - pc})
                     == image.read(18), address)
         check_plt(native, image, imports)
-    print(f"Verified {len(records)} adjacent plot lifetime records including seven partial bodies")
+    print(f"Verified {len(records)} adjacent plot lifetime records including six ordered handle teardowns")
 
 
 if __name__ == "__main__":

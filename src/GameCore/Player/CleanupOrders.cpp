@@ -7,6 +7,14 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
+#include "Simulation/Components/Game.hpp"
+
 #include <stdexcept>
 
 namespace Simulation::CleanupOrders {
@@ -126,41 +134,62 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238d670
 bool PlotHasFallout::OnInitialize(const Simulation::Requirements::Parameters&) {
-    stop_changed = subscribe_changed([this](Simulation::PlotCoord p, Simulation::CleanupOrders::Id turns, Simulation::CleanupOrders::Id prevents) {
-        OnFalloutChanged(p, turns, prevents);
-    });
-    stop_moved = subscribe_moved([this](const GameCore::Unit::Instance& actor, Simulation::PlotCoord from, Simulation::PlotCoord to) {
-        OnUnitMoved(actor, from, to);
-    });
+    auto* game = GameCore::Context::Globals::GetGame();
+    if (!game || !game->effects) return false;
+    auto& signals = game->effects->GetSignals();
+    m_OnFalloutChangedHandle.Unsubscribe();
+    m_OnUnitMovedEventHandle.Unsubscribe();
+    m_OnFalloutChangedHandle = signals.fallout_changed.SubscribeHandle(
+        // Linux XP2 RVA 0x2406830
+        [this](GameCore::PlotCoord location, int turns, int prevents) {
+            OnFalloutChanged(location, turns, prevents);
+        });
+    m_OnUnitMovedEventHandle = signals.unit_moved.SubscribeHandle(
+        // Linux XP2 RVA 0x2406930
+        [this](GameCore::Unit::Instance* actor, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+            OnUnitMoved(actor, from, to);
+        });
     return true;
 }
 
 // Linux XP2 RVA 0x238d7b0
 // Linux XP2 RVA 0x238d830
 PlotHasFallout::~PlotHasFallout() {
-    if (stop_changed) stop_changed();
-    if (stop_moved) stop_moved();
+    m_OnFalloutChangedHandle.Unsubscribe();
+    m_OnUnitMovedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238d850
 GameEffects::RequirementState PlotHasFallout::Test() {
-    const auto* subject = plot(GetSubject());
-    if (!subject) return GameEffects::RequirementState::NotMet;
-    const auto* fallout = game(GetContext());
-    return fallout && fallout->HasFallout(subject->index) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    const auto subject = std::const_pointer_cast<IModifierObject>(GetSubject());
+    const auto* plot = subject ? subject->TryQueryInterface<IPlotInterface>() : nullptr;
+    if (!plot) return RequirementState::NotMet;
+    const auto context = std::const_pointer_cast<IModifierObject>(GetContext());
+    const auto* view = context ? context->QueryInterface<IGameInterface>() : nullptr;
+    if (!view) return RequirementState::NotMet;
+    const auto index = plot->GetPlotIndex();
+    const auto* game = view->GetGame();
+    const auto* fallout = game && game->components ? GameCore::Game::Fallout::Manager::Get(*game->components) : nullptr;
+    return fallout && fallout->HasFallout(index) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238d8d0
 void PlotHasFallout::OnFalloutChanged(Simulation::PlotCoord location, Simulation::CleanupOrders::Id, Simulation::CleanupOrders::Id) {
-    const auto* subject = plot(GetSubject());
-    if (subject && subject->location == location) Invalidate();
+    const auto subject = std::const_pointer_cast<IModifierObject>(GetSubject());
+    const auto* plot = subject ? subject->TryQueryInterface<IPlotInterface>() : nullptr;
+    if (plot && plot->GetPlotLocation() == location) Invalidate();
 }
 
 // Linux XP2 RVA 0x238d930
-void PlotHasFallout::OnUnitMoved(const GameCore::Unit::Instance& moved, Simulation::PlotCoord, Simulation::PlotCoord) {
-    const GameCore::Player::ComponentID id{GameCore::PlayerTypes(moved.owner), moved.id, GameCore::Player::ComponentID::UNIT};
-    if (unit(GetContext()) == id) Invalidate();
-    if (unit(GetSubject()) == id) Invalidate();
+void PlotHasFallout::OnUnitMoved(GameCore::Unit::Instance* moved, const Simulation::PlotCoord&, const Simulation::PlotCoord&) {
+    if (!moved) return;
+    const auto refresh = [this, moved](const Simulation::Requirements::Object& object) {
+        const auto target = std::const_pointer_cast<IModifierObject>(object);
+        const auto* unit = target ? target->TryQueryInterface<IUnitInterface>() : nullptr;
+        if (unit && unit->GetUnitComponentId() == Simulation::UnitLifetime::GetComponentID(*moved)) Invalidate();
+    };
+    refresh(GetContext());
+    refresh(GetSubject());
 }
 
 } // namespace GameEffects::Requirements

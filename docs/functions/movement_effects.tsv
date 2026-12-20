@@ -56,8 +56,8 @@ rva	implementation	test	status	limits
 0x23ccac0	GameEffects::Effects::AddMountainPortal::Remove	tests/GameEffects/Effects/Movement.cpp portals	implemented	Queries the plot interface and uses the active map route manager.
 0x23fcac0	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::MatchesTerrain	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
 0x23fcb30	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::MatchesFeature	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
-0x2419a70	GameEffects::Effects::AddAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
-0x2419bc0	GameEffects::Effects::RemoveAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2419a70	GameEffects::Effects::AddMountainPortal::Apply $_566 operator()	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2419bc0	GameEffects::Effects::AddMountainPortal::Remove $_567 operator()	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
 0x2422b60	GameCore::Definition::Feature::IsForest	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
 0x24b0680	GameEffects::Effects::AdjustUnitAttackAndMove::AdjustUnitAttackAndMove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x24b7cf0	GameEffects::Effects::AdjustUnitExertZoc::AdjustUnitExertZoc	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
@@ -74,3 +74,7 @@ rva	implementation	test	status	limits
 0x24cab60	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::AdjustUnitTradeRoutePlunderImmunity	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x2596e50	GameEffects::Effects::AdjustUnitValidTerrain::AdjustUnitValidTerrain	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x26afb70	Simulation::Movement::SetHiddenVisibility	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Initialized player visibility for placed units. Report hook omits the constant false first-placement field.
+0x23cca70	GameEffects::Effects::AddMountainPortal::Apply $_566 copy	tests/GameEffects/Effects/Movement.cpp portals	implemented	Capture the source coordinate by value. Both constructors copy PlotCoord.
+0x2419a50	GameEffects::Effects::AddMountainPortal::Apply $_566 move	tests/GameEffects/Effects/Movement.cpp portals	implemented	Capture the source coordinate by value. Both constructors copy PlotCoord.
+0x23ccb80	GameEffects::Effects::AddMountainPortal::Remove $_567 copy	tests/GameEffects/Effects/Movement.cpp portals	implemented	Capture the source coordinate by value. Both constructors copy PlotCoord.
+0x2419ba0	GameEffects::Effects::AddMountainPortal::Remove $_567 move	tests/GameEffects/Effects/Movement.cpp portals	implemented	Capture the source coordinate by value. Both constructors copy PlotCoord.

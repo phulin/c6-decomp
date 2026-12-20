@@ -6,6 +6,14 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "UnitOwnerFixture.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
+
 #include <iostream>
 
 namespace {
@@ -277,77 +285,65 @@ void work() {
 }
 
 void requirement() {
-    namespace req = Requirements;
+    using GameCore::Context::Globals;
+    using Fallout = GameCore::Game::Fallout::Manager;
+    using Leaf = GameEffects::Requirements::PlotHasFallout;
     Game f;
-    GameEffects::Requirements::PlotHasFallout::Moved moved;
-    const auto context = std::make_shared<req::ModifierObject>(1);
-    const auto subject = std::make_shared<req::ModifierObject>(2);
-    const req::Parameters parameters{std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
-    const GameCore::Map::IInstance::Plot* current = nullptr;
-    const GameCore::Game::Fallout::Manager* game = nullptr;
-    unsigned tests = 0;
-    std::string subscriptions;
-    std::vector<GameEffects::RequirementState> states;
+    f.game.players[0].id = 0;
+    f.game.player_to_index[0] = 0;
+    Simulation::Test::CheckFreshRequirement(Leaf{});
+    Components::Context context;
+    Components::Game components{context, {}, f.config, f.map_rng, f};
+    components.state->game.signals = f.game.signals;
+    Fallout::RegisterComponent(components, "FalloutManager", [&] {
+        return Fallout::CreateComponent(f.map, f.game).release();
+    });
+    components.AddComponent(Fallout::CreateComponent(f.map, f.game), "FalloutManager");
+    auto& fallout = *Fallout::Edit(components);
+    fallout.Initialize(&components);
+    fallout.OnMapInitialized();
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects(objects.pool);
+    components.effects = &effects;
+    struct Restore {
+        GameCore::Game::Instance* previous;
+        ~Restore() { Globals::ms_pkCurrentGame = previous; }
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &components)};
+    auto& signals = effects.GetSignals();
+    auto& system = effects.GetRequirementSystem();
+    const auto subject = objects.MakeObject(&f.unit);
+    const auto player = objects.MakeObject(&f.game.players[0]);
+    const auto* name = Leaf::GetTypeName();
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        name, GameCore::Utilities::MakeHash(name)));
     {
-        GameEffects::Requirements::PlotHasFallout leaf;
-        Simulation::Test::CheckFreshRequirement(leaf);
-        leaf.plot = [&](const req::Object& object) {
-            check(object == subject, "read plot from subject");
-            return current;
-        };
-        leaf.game = [&](const req::Object& object) {
-            check(object == context, "read game from context");
-            ++tests;
-            return game;
-        };
-        leaf.unit = [&](const req::Object&) { return GameCore::Player::ComponentID{GameCore::PlayerTypes(0), f.unit.id, GameCore::Player::ComponentID::UNIT}; };
-        leaf.subscribe_changed = [&](GameEffects::Requirements::PlotHasFallout::Changed callback) {
-            subscriptions += "+c";
-            f.fallout.signal = callback;
-            return [&] { subscriptions += "-c"; f.fallout.signal = {}; };
-        };
-        leaf.subscribe_moved = [&](GameEffects::Requirements::PlotHasFallout::Moved callback) {
-            subscriptions += "+m";
-            moved = callback;
-            return [&] { subscriptions += "-m"; moved = {}; };
-        };
-        {
-            GameEffects::Requirements::PlotHasFallout direct;
-            direct.subscribe_changed = leaf.subscribe_changed;
-            direct.subscribe_moved = leaf.subscribe_moved;
-            check(direct.OnInitialize(parameters) && subscriptions == "+c+m", "subscribe in order");
-        }
-        check(leaf.Initialize(parameters) && !leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet && !tests,
-              "missing plot skips context");
-        leaf.GetOnStateChanged().Subscribe([&](auto*, auto, auto after) { states.push_back(after); });
-        current = f.map.GetPlot(center);
-        check(leaf.Test() == GameEffects::RequirementState::NotMet, "missing game");
-        game = &f.fallout;
-        tests = 0;
-        leaf.OnFalloutChanged(other, 8, 0);
-        check(!tests, "unrelated fallout");
-        leaf.OnFalloutChanged(center, 12, 0);
-        check(tests == 1 && !leaf.IsMet(), "change rechecks live state regardless of supplied timer");
-        f.fallout.AddFallout(f.index, 5);
-        check(leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met, "active fallout");
-        ops::StartData data;
-        GameCore::Unit::Operations::ClearContamination(f.cleanup).Start(f.manager, {}, data);
-        check(!leaf.IsMet(), "manual cleanup invalidates requirement");
-        f.fallout.AddFallout(f.next, 1);
-        current = f.map.GetPlot(other);
-        tests = 0;
-        const Unit foreign{1, 0, f.unit.id};
-        leaf.OnUnitMoved(foreign, center, other);
-        check(!tests && !leaf.IsMet(), "owner participates in unit identity");
-        leaf.OnUnitMoved(f.unit, center, other);
-        check(tests == 2 && leaf.IsMet(), "both unit interfaces invalidate independently");
-        moved(f.unit, other, center);
-        check(tests == 4, "movement subscription");
-        f.fallout.UpdateFallout();
-        check(!leaf.IsMet() && states == std::vector<GameEffects::RequirementState>{GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet, GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet},
+        auto missing = system.GetRequirement(subject, player, name);
+        auto leaf = system.GetRequirement(subject, subject, name);
+        check(missing && !missing->IsMet() && std::dynamic_pointer_cast<Leaf>(leaf) && !leaf->IsMet() &&
+              !signals.fallout_changed.Empty() && !signals.unit_moved.Empty(), "registered fallout and movement listeners");
+        std::vector<GameEffects::RequirementState> states;
+        leaf->GetOnStateChanged().Subscribe([&](auto*, auto, auto after) { states.push_back(after); });
+        signals.fallout_changed.Emit(center, 12, 0);
+        check(!leaf->IsMet(), "recheck live fallout regardless of supplied timer");
+        fallout.AddFallout(f.index, 5);
+        check(leaf->IsMet() && !missing->IsMet(), "active fallout requires a subject plot");
+        fallout.RemoveFallout(f.index);
+        check(!leaf->IsMet(), "cleanup invalidates requirement");
+        fallout.AddFallout(f.next, 1);
+        f.unit.operations.location = other;
+        Unit foreign{1, 0, f.unit.id};
+        signals.unit_moved.Emit(&foreign, center, other);
+        signals.fallout_changed.Emit(center, 0, 0);
+        check(!leaf->IsMet(), "ignore unrelated plot and same unit id under another owner");
+        signals.unit_moved.Emit(&f.unit, center, other);
+        check(leaf->IsMet(), "movement rechecks the live subject location");
+        fallout.UpdateFallout();
+        check(!leaf->IsMet() && states == std::vector<GameEffects::RequirementState>{
+              GameEffects::Met, GameEffects::NotMet, GameEffects::Met, GameEffects::NotMet},
               "expiry and unchanged state notifications");
     }
-    check(!f.fallout.signal && !moved && subscriptions == "+c+m-c-m+c+m-c-m", "release both signal handles");
+    check(signals.fallout_changed.Empty() && signals.unit_moved.Empty(), "release both signal handles");
+    fallout.Uninitialize();
     f.unchanged_rng();
 }
 

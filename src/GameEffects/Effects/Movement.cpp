@@ -463,25 +463,6 @@ bool AdjustUnitSight::Remove(UnitReference unit) {
     return true;
 }
 
-namespace {
-
-// Linux XP2 RVA 0x2419a70
-void AddAt(const GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Route::Manager& routes,
-           Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) {
-    const auto& tile = tiles.plots.at(plot.index);
-    if (!Simulation::Stats::IsMountain(tile) && !tile.IsWater(tiles.defs))
-        routes.AddPortalAtPlot(plot.GetLocation(), source);
-}
-
-// Linux XP2 RVA 0x2419bc0
-void RemoveAt(const GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Route::Manager& routes,
-           Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) {
-    if (!Simulation::Stats::IsMountain(tiles.plots.at(plot.index)))
-        routes.RemovePortalAtPlot(plot.GetLocation(), source);
-}
-
-} // namespace
-
 // Linux XP2 RVA 0x23cc9b0
 bool AddMountainPortal::Apply(const ModifierObjectReference& object, int) {
     const auto* plot = object ? object->QueryInterface<IPlotInterface>() : nullptr;
@@ -489,11 +470,21 @@ bool AddMountainPortal::Apply(const ModifierObjectReference& object, int) {
     const auto source = plot->GetPlotLocation();
     const auto* map = GameCore::Context::Globals::GetMap();
     if (!map) return false;
-    auto* routes = GameCore::Map::Route::Manager::Edit(map->game);
-    if (!routes) return false;
-    map->grid.IterateNeighbors(plot->GetPlotLocation(), 1, [&](const auto* tile) {
-        AddAt(map->GetImprovementYields(), *routes, source, *tile);
-    });
+    // Linux XP2 RVA 0x23cca70
+    // Linux XP2 RVA 0x2419a50
+    // Linux XP2 RVA 0x2419a70
+    auto visit = [source](const GameCore::Map::IInstance::Plot* plot) {
+        const auto* live = GameCore::Context::Globals::GetMap();
+        if (!live) return;
+        const auto& tiles = live->GetImprovementYields();
+        const auto& tile = tiles.plots.at(plot->index);
+        if (Simulation::Stats::IsMountain(tile) || tile.IsWater(tiles.defs)) return;
+        if (auto* routes = GameCore::Map::Route::Manager::Edit(live->game))
+            routes->AddPortalAtPlot(plot->GetLocation(), source);
+    };
+    const auto center = plot->GetPlotLocation();
+    auto callback = visit;
+    map->grid.IterateNeighbors(center, 1, std::move(callback));
     return false;
 }
 
@@ -504,11 +495,21 @@ bool AddMountainPortal::Remove(const ModifierObjectReference& object, int) {
     const auto source = plot->GetPlotLocation();
     const auto* map = GameCore::Context::Globals::GetMap();
     if (!map) return false;
-    auto* routes = GameCore::Map::Route::Manager::Edit(map->game);
-    if (!routes) return false;
-    map->grid.IterateNeighbors(plot->GetPlotLocation(), 1, [&](const auto* tile) {
-        RemoveAt(map->GetImprovementYields(), *routes, source, *tile);
-    });
+    // Linux XP2 RVA 0x23ccb80
+    // Linux XP2 RVA 0x2419ba0
+    // Linux XP2 RVA 0x2419bc0
+    auto visit = [source](const GameCore::Map::IInstance::Plot* plot) {
+        const auto* live = GameCore::Context::Globals::GetMap();
+        if (!live) return;
+        const auto& tiles = live->GetImprovementYields();
+        const auto& tile = tiles.plots.at(plot->index);
+        if (Simulation::Stats::IsMountain(tile)) return;
+        if (auto* routes = GameCore::Map::Route::Manager::Edit(live->game))
+            routes->RemovePortalAtPlot(plot->GetLocation(), source);
+    };
+    const auto center = plot->GetPlotLocation();
+    auto callback = visit;
+    map->grid.IterateNeighbors(center, 1, std::move(callback));
     return false;
 }
 

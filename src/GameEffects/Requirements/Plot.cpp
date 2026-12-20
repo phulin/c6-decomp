@@ -6,6 +6,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
+#include "GameCore/Player/CleanupOrders.hpp"
 #include "GameEffects/Requirements/PlotUnit.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -35,7 +36,8 @@
 
 namespace Simulation::Requirements {
 
-using PhysicalRequirements = NativeRequirements<GameEffects::Requirements::PlotAdjacentToOwner,
+using PhysicalRequirements = NativeRequirements<GameEffects::Requirements::PlotHasFallout,
+    GameEffects::Requirements::PlotAdjacentToOwner,
     GameEffects::Requirements::PlotIsLake,
     GameEffects::Requirements::PlotIsCoastalLand, GameEffects::Requirements::PlotDistrictIsDefended>;
 
@@ -109,6 +111,8 @@ void PlotConditions::RegisterPlotYieldRequirements(GameEffects::RequirementSyste
     };
 
     for (const auto name : {
+        PlotAdjacentTerrainTypeMatches::GetTypeName(), PlotImprovementTagMatches::GetTypeName(),
+        PlotResourceTagMatches::GetTypeName(),
         PlotAdjacentBuildingTypeMatches::GetTypeName(), PlotAdjacentDistrictTypeMatches::GetTypeName(),
         PlotAdjacentFeatureTypeMatches::GetTypeName(), PlotAdjacentImprovementTypeMatches::GetTypeName(),
         PlotAdjacentToCoast::GetTypeName(), PlotAdjacentToRiver::GetTypeName(),
@@ -290,13 +294,28 @@ void PlotNearCapital::OnCapitalCityChanged(Int owner) {
 
 // Linux XP2 RVA 0x23c4c50
 bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    m_eTerrainType = Arguments(p).terrain;
-    events_.Clear();
-    events_.handles.push_back(data_.GetSignals().plot_annexed.Subscribe(
-        [weak = weak_from_this()](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
-            if (auto ptr = weak.lock()) static_cast<PlotAdjacentTerrainTypeMatches&>(*ptr).OnPlotChanged(plot);
-        }));
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_eTerrainType = args.FindArgument("TerrainType")
+        ? Int(args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX))
+        : Arguments(p).terrain;
+    std::weak_ptr<PlotAdjacentTerrainTypeMatches> weak =
+        std::static_pointer_cast<PlotAdjacentTerrainTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x23c4e30
+    // Linux XP2 RVA 0x2417270
+    // Linux XP2 RVA 0x23c4e80
+    // Linux XP2 RVA 0x24172d0
+    auto annexed = [weak](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
+        if (auto self = weak.lock()) self->OnPlotChanged(plot);
+    };
+    m_PlotAnnexedHandle.Unsubscribe();
+    m_PlotAnnexedHandle = data_.GetSignals().plot_annexed.SubscribeHandle(std::move(annexed));
     return true;
+}
+
+// Linux XP2 RVA 0x23c4e90
+// Linux XP2 RVA 0x23c4ef0
+PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
+    m_PlotAnnexedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c4f10
@@ -359,13 +378,24 @@ void PlotAnyAdjacentResource::OnResourceChangedConst(const Plot* plot) {
 
 // Linux XP2 RVA 0x238da00
 bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    m_Tag = Arguments(p).tag;
-    events_.Clear();
-    events_.handles.push_back(data_.GetSignals().improvement_constructed.Subscribe(
-        [this](const Plot* plot, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(plot); }));
-    events_.handles.push_back(data_.GetSignals().improvement_destroyed.Subscribe(
-        [this](const Plot* plot, Int, Int, bool) { OnImprovementConstructedOrDestroyed(plot); }));
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_Tag = args.FindArgument("Tag") ? args.GetStringValue("Tag", "") : Arguments(p).tag;
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementConstructedEventHandle = data_.GetSignals().improvement_constructed.SubscribeHandle(
+        // Linux XP2 RVA 0x2406a10
+        [this](const Plot* plot, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(plot); });
+    m_ImprovementDestroyedEventHandle = data_.GetSignals().improvement_destroyed.SubscribeHandle(
+        // Linux XP2 RVA 0x2406af0
+        [this](const Plot* plot, Int, Int, bool) { OnImprovementConstructedOrDestroyed(plot); });
     return true;
+}
+
+// Linux XP2 RVA 0x238dc30
+// Linux XP2 RVA 0x238dcc0
+PlotImprovementTagMatches::~PlotImprovementTagMatches() {
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238dce0
@@ -439,9 +469,13 @@ bool PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize(const 
         ? Int(args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX))
         : Arguments(p).feature;
     mutable_ = MutableFeature(feature_);
-    WatchFeature(
-        // Linux XP2 RVA 0x2405780
-        [this](const Plot*, Int feature) { OnFeaturePlacedOrRemoved(feature); });
+    m_FeaturePlacedEventHandle.Unsubscribe();
+    m_FeatureRemovedEventHandle.Unsubscribe();
+    auto& signals = data_.GetSignals();
+    // Linux XP2 RVA 0x2405780
+    const auto changed = [this](const Plot*, Int feature) { OnFeaturePlacedOrRemoved(feature); };
+    m_FeaturePlacedEventHandle = signals.feature_placed.SubscribeHandle(changed);
+    m_FeatureRemovedEventHandle = signals.feature_removed.SubscribeHandle(changed);
     return true;
 }
 
@@ -764,19 +798,22 @@ bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(co
     improvement_ = args.FindArgument("ImprovementType")
         ? Int(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX))
         : Arguments(p).improvement;
-    events_.Clear();
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
     // The destruction callback passes the player argument in edx to the type filter.
     auto& signals = data_.GetSignals();
-    events_.handles.push_back(signals.improvement_constructed.Subscribe(
+    m_ImprovementConstructedEventHandle = signals.improvement_constructed.SubscribeHandle(
         // Linux XP2 RVA 0x2405a20
-        [this](const Plot*, const GameCore::ImprovementInitializationParameters& params) { OnImprovementConstructedOrDestroyed(params.type); }));
-    events_.handles.push_back(signals.improvement_destroyed.Subscribe(
+        [this](const Plot*, const GameCore::ImprovementInitializationParameters& params) { OnImprovementConstructedOrDestroyed(params.type); });
+    m_ImprovementDestroyedEventHandle = signals.improvement_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x2405b40
-        [this](const Plot*, Int player, Int, bool) { OnImprovementConstructedOrDestroyed(player); }));
+        [this](const Plot*, Int player, Int, bool) { OnImprovementConstructedOrDestroyed(player); });
     // Linux XP2 RVA 0x2405c60
     const auto changed = [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); };
-    events_.handles.push_back(signals.improvement_pillaged.Subscribe(changed));
-    events_.handles.push_back(signals.improvement_repaired.Subscribe(changed));
+    m_ImprovementPillagedEventHandle = signals.improvement_pillaged.SubscribeHandle(changed);
+    m_ImprovementRepairedEventHandle = signals.improvement_repaired.SubscribeHandle(changed);
     return true;
 }
 
@@ -796,18 +833,18 @@ std::string_view PlotAdjacentResourceClassTypeMatches::GetTypeName() { return "R
 
 // Linux XP2 RVA 0x238b9a0
 bool PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    class_ = Arguments(p).resource_class;
-    events_.Clear();
-    events_.handles.push_back(data_.GetSignals().resource_harvested.Subscribe(
+    m_ResourceClassType = Arguments(p).resource_class;
+    m_ResourceChangedEventHandle.Unsubscribe();
+    m_ResourceChangedEventHandle = data_.GetSignals().resource_harvested.SubscribeHandle(
         // Linux XP2 RVA 0x2405d80
-        [this](const Plot*, Int) { OnResourceHarvested(); }));
+        [this](const Plot*, Int) { OnResourceHarvested(); });
     return true;
 }
 
 // Linux XP2 RVA 0x238bbd0
 GameEffects::RequirementState PlotAdjacentResourceClassTypeMatches::TestAdjacentPlot(const Plot*, const Plot* plot) {
     const auto* row = ResourceAt(plot);
-    return row && row->class_name == class_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    return row && row->class_name == m_ResourceClassType ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238bc40
@@ -939,14 +976,15 @@ std::string_view PlotResourceTagMatches::GetTypeName() { return "REQUIREMENT_PLO
 
 // Linux XP2 RVA 0x238f6a0
 bool PlotResourceTagMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    tag_ = Arguments(p).tag;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_Tag = args.FindArgument("Tag") ? args.GetStringValue("Tag", "") : Arguments(p).tag;
     return true;
 }
 
 // Linux XP2 RVA 0x238f7a0
 GameEffects::RequirementState PlotResourceTagMatches::TestPlot(const Plot* plot) {
     const auto* row = ResourceAt(plot);
-    return row && data_.tags && data_.tags->HasTag(row->hash, tag_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    return row && data_.tags && data_.tags->HasTag(row->hash, m_Tag) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238f800
@@ -1192,15 +1230,17 @@ bool PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize(const
         ? Int(args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX))
         : Arguments(p).building;
     if (building_ == -1) return false;
-    events_.Clear();
+    m_BuildingConstructedEventHandle.Unsubscribe();
+    m_BuildingDestroyedEventHandle.Unsubscribe();
+    m_BuildingPillagedEventHandle.Unsubscribe();
     auto& signals = data_.GetSignals();
     // Linux XP2 RVA 0x24055c0
     const auto change = [this](const GameCore::City::Instance*, Int building, Int, bool) { OnBuildingChanged(building); };
-    events_.handles.push_back(signals.building_constructed.Subscribe(change));
-    events_.handles.push_back(signals.building_destroyed.Subscribe(change));
-    events_.handles.push_back(signals.building_pillage_changed.Subscribe(
+    m_BuildingConstructedEventHandle = signals.building_constructed.SubscribeHandle(change);
+    m_BuildingDestroyedEventHandle = signals.building_destroyed.SubscribeHandle(change);
+    m_BuildingPillagedEventHandle = signals.building_pillage_changed.SubscribeHandle(
         // Linux XP2 RVA 0x24056a0
-        [this](const GameCore::City::Instance*, Int building, bool) { OnBuildingChanged(building); }));
+        [this](const GameCore::City::Instance*, Int building, bool) { OnBuildingChanged(building); });
     return true;
 }
 
@@ -1225,23 +1265,25 @@ std::string_view PlotAdjacentToWonder::GetTypeName() { return "REQUIREMENT_PLOT_
 
 // Linux XP2 RVA 0x238c370
 bool PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    events_.Clear();
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+    m_OnBuildingPillagedHandle.Unsubscribe();
     auto& signals = data_.GetSignals();
-    events_.handles.push_back(signals.building_constructed.Subscribe(
+    m_OnBuildingConstructedHandle = signals.building_constructed.SubscribeHandle(
         // Linux XP2 RVA 0x2405f40
         [this](const GameCore::City::Instance* city, Int building, Int, bool) {
             OnBuildingConstructed(city, GameCore::BuildingTypes(building));
-        }));
-    events_.handles.push_back(signals.building_destroyed.Subscribe(
+        });
+    m_OnBuildingDestroyedHandle = signals.building_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x2406020
         [this](const GameCore::City::Instance* city, Int building, Int, bool) {
             OnBuildingDestroyed(city, GameCore::BuildingTypes(building));
-        }));
-    events_.handles.push_back(signals.building_pillage_changed.Subscribe(
+        });
+    m_OnBuildingPillagedHandle = signals.building_pillage_changed.SubscribeHandle(
         // Linux XP2 RVA 0x2406100
         [this](const GameCore::City::Instance* city, Int building, bool) {
             OnBuildingPillageChanged(city, GameCore::BuildingTypes(building));
-        }));
+        });
     return true;
 }
 
@@ -1288,18 +1330,19 @@ bool PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize(const
     district_ = args.FindArgument("DistrictType")
         ? Int(args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX))
         : Arguments(p).district;
-    events_.Clear();
+    m_DistrictBuiltEventHandle.Unsubscribe();
+    m_DistrictDestroyedEventHandle.Unsubscribe();
     auto& signals = data_.GetSignals();
-    events_.handles.push_back(signals.district_constructed.Subscribe(
+    m_DistrictBuiltEventHandle = signals.district_constructed.SubscribeHandle(
         // Linux XP2 RVA 0x2416f70
         [this](Simulation::DistrictWork* district, bool) {
             if (district) OnDistrictBuiltOrDestroyed(*district);
-        }));
-    events_.handles.push_back(signals.district_destroyed.Subscribe(
+        });
+    m_DistrictDestroyedEventHandle = signals.district_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x2417050
         [this](const Simulation::DistrictWork* district) {
             if (district) OnDistrictBuiltOrDestroyed(*district);
-        }));
+        });
     return true;
 }
 
@@ -1586,18 +1629,7 @@ void PlotWonderEra::OnBuildingPillageChanged(Int owner, Int building) {
 AdjacentPlotRequirement::~AdjacentPlotRequirement() = default;
 
 // Linux XP2 RVA 0x2539b20
-AdjacentPlotRequirement::AdjacentPlotRequirement(Simulation::Requirements::PlotConditions& data) : PlotRequirement(data.subject), Simulation::Requirements::PlotBindings(data) {
-    /* XP2 assembly
-    0x2539b20: push   rbx
-    0x2539b21: mov    rbx,rdi
-    0x2539b24: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2539b29: mov    rax,QWORD PTR [rip+0x15d6dd8]        # 3b10908 <vtable for GameEffects::Requirements::AdjacentPlotRequirement+0xc5c20>
-    0x2539b30: add    rax,0x10
-    0x2539b34: mov    QWORD PTR [rbx],rax
-    0x2539b37: pop    rbx
-    0x2539b38: ret
-    */
-}
+AdjacentPlotRequirement::AdjacentPlotRequirement(Simulation::Requirements::PlotConditions& data) : PlotRequirement(data.subject), Simulation::Requirements::PlotBindings(data) {}
 
 // Linux XP2 RVA 0x2389e70
 void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -1611,51 +1643,9 @@ void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 // Linux XP2 RVA 0x238a180
 // Linux XP2 RVA 0x238a0d0
 PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
-    /* XP2 assembly
-    0x238a0d0: push   r15
-    0x238a0d2: push   r14
-    0x238a0d4: push   r12
-    0x238a0d6: push   rbx
-    0x238a0d7: push   rax
-    0x238a0d8: mov    r12,rdi
-    0x238a0db: mov    rax,QWORD PTR [rip+0x178a0ee]        # 3b141d0 <vtable for GameEffects::Requirements::PlotAdjacentBuildingTypeMatches+0xe6160>
-    0x238a0e2: add    rax,0x10
-    0x238a0e6: mov    QWORD PTR [r12],rax
-    0x238a0ea: lea    r14,[r12+0xa8]
-    0x238a0f2: mov    rdi,r14
-    0x238a0f5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238a0fa: lea    r15,[r12+0xb8]
-    0x238a102: mov    rdi,r15
-    0x238a105: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238a10a: lea    rbx,[r12+0xc8]
-    0x238a112: mov    rdi,rbx
-    0x238a115: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238a11a: mov    rdi,rbx
-    0x238a11d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a122: mov    rdi,r15
-    0x238a125: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a12a: mov    rdi,r14
-    0x238a12d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a132: mov    rdi,r12
-    0x238a135: add    rsp,0x8
-    0x238a139: pop    rbx
-    0x238a13a: pop    r12
-    0x238a13c: pop    r14
-    0x238a13e: pop    r15
-    0x238a140: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238a145: mov    rbx,rax
-    0x238a148: lea    rdi,[r12+0xc8]
-    0x238a150: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a155: lea    rdi,[r12+0xb8]
-    0x238a15d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a162: mov    rdi,r14
-    0x238a165: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a16a: mov    rdi,r12
-    0x238a16d: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238a172: mov    rdi,rbx
-    0x238a175: call   1fcd1f0 <__clang_call_terminate>
-    */
-    events_.Clear();
+    m_BuildingConstructedEventHandle.Unsubscribe();
+    m_BuildingDestroyedEventHandle.Unsubscribe();
+    m_BuildingPillagedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23c4770
@@ -1664,40 +1654,8 @@ void PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23c4990
 // Linux XP2 RVA 0x23c4910
 PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
-    /* XP2 assembly
-    0x23c4910: push   r15
-    0x23c4912: push   r14
-    0x23c4914: push   rbx
-    0x23c4915: mov    r15,rdi
-    0x23c4918: mov    rax,QWORD PTR [rip+0x1755e01]        # 3b1a720 <vtable for GameEffects::Requirements::PlotAdjacentDistrictTypeMatches+0xe5630>
-    0x23c491f: add    rax,0x10
-    0x23c4923: mov    QWORD PTR [r15],rax
-    0x23c4926: lea    r14,[r15+0xa8]
-    0x23c492d: mov    rdi,r14
-    0x23c4930: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c4935: lea    rbx,[r15+0xb8]
-    0x23c493c: mov    rdi,rbx
-    0x23c493f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c4944: mov    rdi,rbx
-    0x23c4947: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c494c: mov    rdi,r14
-    0x23c494f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c4954: mov    rdi,r15
-    0x23c4957: pop    rbx
-    0x23c4958: pop    r14
-    0x23c495a: pop    r15
-    0x23c495c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c4961: mov    rbx,rax
-    0x23c4964: lea    rdi,[r15+0xb8]
-    0x23c496b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c4970: mov    rdi,r14
-    0x23c4973: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c4978: mov    rdi,r15
-    0x23c497b: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c4980: mov    rdi,rbx
-    0x23c4983: call   1fcd1f0 <__clang_call_terminate>
-    */
-    events_.Clear();
+    m_DistrictBuiltEventHandle.Unsubscribe();
+    m_DistrictDestroyedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238a280
@@ -1706,40 +1664,8 @@ void PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x238a4c0
 // Linux XP2 RVA 0x238a440
 PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
-    /* XP2 assembly
-    0x238a440: push   r15
-    0x238a442: push   r14
-    0x238a444: push   rbx
-    0x238a445: mov    r15,rdi
-    0x238a448: mov    rax,QWORD PTR [rip+0x1783859]        # 3b0dca8 <vtable for GameEffects::Requirements::PlotAdjacentFeatureTypeMatches+0xdfb48>
-    0x238a44f: add    rax,0x10
-    0x238a453: mov    QWORD PTR [r15],rax
-    0x238a456: lea    r14,[r15+0xb0]
-    0x238a45d: mov    rdi,r14
-    0x238a460: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238a465: lea    rbx,[r15+0xc0]
-    0x238a46c: mov    rdi,rbx
-    0x238a46f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238a474: mov    rdi,rbx
-    0x238a477: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a47c: mov    rdi,r14
-    0x238a47f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a484: mov    rdi,r15
-    0x238a487: pop    rbx
-    0x238a488: pop    r14
-    0x238a48a: pop    r15
-    0x238a48c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238a491: mov    rbx,rax
-    0x238a494: lea    rdi,[r15+0xc0]
-    0x238a49b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a4a0: mov    rdi,r14
-    0x238a4a3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238a4a8: mov    rdi,r15
-    0x238a4ab: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238a4b0: mov    rdi,rbx
-    0x238a4b3: call   1fcd1f0 <__clang_call_terminate>
-    */
-    DisconnectFeature();
+    m_FeaturePlacedEventHandle.Unsubscribe();
+    m_FeatureRemovedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238b5a0
@@ -1748,58 +1674,10 @@ void PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x238b900
 // Linux XP2 RVA 0x238b830
 PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
-    /* XP2 assembly
-    0x238b830: push   r15
-    0x238b832: push   r14
-    0x238b834: push   r13
-    0x238b836: push   r12
-    0x238b838: push   rbx
-    0x238b839: mov    r13,rdi
-    0x238b83c: mov    rax,QWORD PTR [rip+0x1786605]        # 3b11e48 <vtable for GameEffects::Requirements::PlotAdjacentImprovementTypeMatches+0xe3a58>
-    0x238b843: add    rax,0x10
-    0x238b847: mov    QWORD PTR [r13+0x0],rax
-    0x238b84b: lea    r14,[r13+0xa8]
-    0x238b852: mov    rdi,r14
-    0x238b855: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238b85a: lea    r15,[r13+0xb8]
-    0x238b861: mov    rdi,r15
-    0x238b864: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238b869: lea    r12,[r13+0xc8]
-    0x238b870: mov    rdi,r12
-    0x238b873: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238b878: lea    rbx,[r13+0xd8]
-    0x238b87f: mov    rdi,rbx
-    0x238b882: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238b887: mov    rdi,rbx
-    0x238b88a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b88f: mov    rdi,r12
-    0x238b892: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b897: mov    rdi,r15
-    0x238b89a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b89f: mov    rdi,r14
-    0x238b8a2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b8a7: mov    rdi,r13
-    0x238b8aa: pop    rbx
-    0x238b8ab: pop    r12
-    0x238b8ad: pop    r13
-    0x238b8af: pop    r14
-    0x238b8b1: pop    r15
-    0x238b8b3: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238b8b8: mov    rbx,rax
-    0x238b8bb: lea    rdi,[r13+0xd8]
-    0x238b8c2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b8c7: lea    rdi,[r13+0xc8]
-    0x238b8ce: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b8d3: lea    rdi,[r13+0xb8]
-    0x238b8da: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b8df: mov    rdi,r14
-    0x238b8e2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238b8e7: mov    rdi,r13
-    0x238b8ea: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238b8ef: mov    rdi,rbx
-    0x238b8f2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    events_.Clear();
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238b990
@@ -1808,37 +1686,7 @@ void PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {
 // Linux XP2 RVA 0x238bbb0
 // Linux XP2 RVA 0x238bb40
 PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
-    /* XP2 assembly
-    0x238bb40: push   r15
-    0x238bb42: push   r14
-    0x238bb44: push   rbx
-    0x238bb45: mov    rbx,rdi
-    0x238bb48: mov    rax,QWORD PTR [rip+0x1789d31]        # 3b15880 <vtable for GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches+0xe73a0>
-    0x238bb4f: add    rax,0x10
-    0x238bb53: mov    QWORD PTR [rbx],rax
-    0x238bb56: lea    r14,[rbx+0xa8]
-    0x238bb5d: mov    rdi,r14
-    0x238bb60: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238bb65: lea    rdi,[rbx+0xb8]
-    0x238bb6c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238bb71: mov    rdi,r14
-    0x238bb74: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238bb79: mov    rdi,rbx
-    0x238bb7c: pop    rbx
-    0x238bb7d: pop    r14
-    0x238bb7f: pop    r15
-    0x238bb81: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238bb86: mov    r15,rax
-    0x238bb89: lea    rdi,[rbx+0xb8]
-    0x238bb90: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238bb95: mov    rdi,r14
-    0x238bb98: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238bb9d: mov    rdi,rbx
-    0x238bba0: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238bba5: mov    rdi,r15
-    0x238bba8: call   1fcd1f0 <__clang_call_terminate>
-    */
-    events_.Clear();
+    m_ResourceChangedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238bc60
@@ -1889,51 +1737,9 @@ void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x238c5f0
 // Linux XP2 RVA 0x238c540
 PlotAdjacentToWonder::~PlotAdjacentToWonder() {
-    /* XP2 assembly
-    0x238c540: push   r15
-    0x238c542: push   r14
-    0x238c544: push   r12
-    0x238c546: push   rbx
-    0x238c547: push   rax
-    0x238c548: mov    r12,rdi
-    0x238c54b: mov    rax,QWORD PTR [rip+0x17955c6]        # 3b21b18 <vtable for GameEffects::Requirements::PlotAdjacentToWonder+0xf3478>
-    0x238c552: add    rax,0x10
-    0x238c556: mov    QWORD PTR [r12],rax
-    0x238c55a: lea    r14,[r12+0xa8]
-    0x238c562: mov    rdi,r14
-    0x238c565: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238c56a: lea    r15,[r12+0xb8]
-    0x238c572: mov    rdi,r15
-    0x238c575: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238c57a: lea    rbx,[r12+0xc8]
-    0x238c582: mov    rdi,rbx
-    0x238c585: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238c58a: mov    rdi,rbx
-    0x238c58d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c592: mov    rdi,r15
-    0x238c595: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c59a: mov    rdi,r14
-    0x238c59d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c5a2: mov    rdi,r12
-    0x238c5a5: add    rsp,0x8
-    0x238c5a9: pop    rbx
-    0x238c5aa: pop    r12
-    0x238c5ac: pop    r14
-    0x238c5ae: pop    r15
-    0x238c5b0: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238c5b5: mov    rbx,rax
-    0x238c5b8: lea    rdi,[r12+0xc8]
-    0x238c5c0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c5c5: lea    rdi,[r12+0xb8]
-    0x238c5cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c5d2: mov    rdi,r14
-    0x238c5d5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238c5da: mov    rdi,r12
-    0x238c5dd: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238c5e2: mov    rdi,rbx
-    0x238c5e5: call   1fcd1f0 <__clang_call_terminate>
-    */
-    events_.Clear();
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+    m_OnBuildingPillagedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x238cbf0
@@ -2071,23 +1877,9 @@ void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x238f690
 void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x254a590
-void PlotResourceTagMatches::Construct() {
-    /* XP2 assembly
-    0x254a590: push   rbx
-    0x254a591: mov    rbx,rdi
-    0x254a594: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x254a599: mov    rax,QWORD PTR [rip+0x15d2c18]        # 3b1d1b8 <vtable for GameEffects::Requirements::PlotResourceTagMatches+0xced20>
-    0x254a5a0: add    rax,0x10
-    0x254a5a4: mov    QWORD PTR [rbx],rax
-    0x254a5a7: xorps  xmm0,xmm0
-    0x254a5aa: movups XMMWORD PTR [rbx+0xa0],xmm0
-    0x254a5b1: mov    QWORD PTR [rbx+0xb0],0x0
-    0x254a5bc: pop    rbx
-    0x254a5bd: ret
-    */
-    ::xp2::unimplemented(0x254a590);
-}
+// Linux XP2 RVA 0x254a590
+PlotResourceTagMatches::PlotResourceTagMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data), m_Tag{} {}
 
 // Linux XP2 RVA 0x238f810
 void PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
