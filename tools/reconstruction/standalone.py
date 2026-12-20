@@ -7,6 +7,8 @@ from pathlib import Path
 import shlex
 import subprocess
 
+from eastl_flags import eastl_flags
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -27,9 +29,9 @@ def check(tree, build, jobs):
     if not headers:
         raise SystemExit("No declaration headers found")
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
-    flags = (build / "eastl-probe-flags.txt").read_text().splitlines()
+    flags = eastl_flags(build)
     options = shlex.join([str(wrapper), *flags, "-I" + str(include),
-                          "-DEASTL_NAME_ENABLED=1", "-ferror-limit=0",
+                          "-ferror-limit=0",
                           "-fno-color-diagnostics", "-Wno-pragma-once-outside-header"])
     options = options.replace("$", "$$")
     compiler = os.environ.get("C6_CLANG6_ROOT") or ROOT / "target/clang6/root"

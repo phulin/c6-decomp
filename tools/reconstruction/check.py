@@ -6,6 +6,8 @@ from pathlib import Path
 import shlex
 import subprocess
 
+from eastl_flags import eastl_flags
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -57,8 +59,8 @@ def check(tree, build, ports=None, jobs=3):
         raise SystemExit("Configure the existing target/cpp Debug build first (see AGENTS.md)")
     tree, build = tree.resolve(), build.resolve()
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
-    flags = (build / "eastl-probe-flags.txt").read_text().splitlines()
-    options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"), "-DEASTL_NAME_ENABLED=1",
+    flags = eastl_flags(build)
+    options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"),
                           "-ferror-limit=0", "-fno-color-diagnostics", "-x", "c++"])
     manifest = build / "reconstruction.ninja"
     src = tree / "include/XP2.hpp"

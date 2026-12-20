@@ -337,6 +337,8 @@ class Tree:
         common = ["#pragma once", ""]
         common += [f"#include <{h}>" for h in STANDARD]
         common += [f"#include <EASTL/{h}.h>" for h in EASTL]
+        write(dest / "EastlHashes.hpp", Path(__file__).with_name("EastlHashes.hpp").read_text())
+        common.append('#include "EastlHashes.hpp"')
         write(dest / "Libraries.hpp", "\n".join(common) + "\n")
         index = []
         for name, o in sorted(self.nodes.items()):

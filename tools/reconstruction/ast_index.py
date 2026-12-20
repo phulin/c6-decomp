@@ -26,6 +26,8 @@ import shlex
 import subprocess
 import sys
 
+from eastl_flags import INCLUDE as EASTL_INCLUDE, eastl_flags
+
 P, I, U, S = ct.c_void_p, ct.c_int, ct.c_uint, ct.c_char_p
 
 
@@ -412,11 +414,11 @@ def main():
     directories = [r.resolve() for r in a.include]
     if a.umbrella:
         directories.append(a.umbrella.resolve().parent)
-        flags = ['-x', 'c++', '-std=c++17', '-DEASTL_NAME_ENABLED=1']
+        flags = ['-x', 'c++', '-std=c++17']
         flags.append('-I' + str(a.umbrella.resolve().parent))
         eastl = Path('target/cpp/eastl-probe-flags.txt')
-        if eastl.is_file():
-            flags.extend(eastl.read_text().splitlines())
+        if eastl.is_file() and EASTL_INCLUDE.is_dir():
+            flags.extend(eastl_flags(eastl.parent))
         root = Path(os.environ.get('C6_CLANG6_ROOT', 'target/clang6/root')).resolve()
         if root.exists() or 'C6_CLANG6_ROOT' in os.environ:
             libcxx = root / 'usr/include/c++/v1'
