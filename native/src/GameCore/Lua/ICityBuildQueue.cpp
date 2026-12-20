@@ -3,6 +3,8 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::Lua {
 
@@ -52,6 +54,16 @@ void ICityBuildQueue::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "FinishProgress");
     hks_pushnamedcclosure(L, lCheckActiveProduction, 0, "lCheckActiveProduction", 0);
     lua_setfield(L, t, "CheckActiveProduction");
+}
+
+// Linux XP2 RVA 0x2ca3880
+int32 ICityBuildQueue::lCreateDistrict(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    const auto district = DistrictTypes(lua_tointeger(L, 2));
+    PlotCoord location;
+    Utility::GetPlotLocation(L, &location, 3, 0, nullptr);
+    lua_pushboolean(L, queue->CreateDistrict(district, location, 100));
+    return 1;
 }
 
 } // namespace GameCore::Lua

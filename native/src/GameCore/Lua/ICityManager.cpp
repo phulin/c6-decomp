@@ -7,6 +7,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Lua/Details/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -31,6 +36,70 @@ const char * ICityManager::GetInstanceName() { return "CityManager"; }
 void ICityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityManager>();
     RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x2ca5950
+int32 ICityManager::lGetCity(lua_State* L) {
+    const int top = lua_gettop(L);
+    if (top <= 0) return 0;
+    Player::ComponentID id;
+    if (!::Lua::Details::Get(L, &id, 1) && top == 2) {
+        id.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
+        id.SetID(lua_tointeger(L, 2));
+    }
+    if (!id.IsValid()) return 0;
+    auto* instance = City::CManager::EditCity(id);
+    if (!instance) return 0;
+    ICity::Push(L, instance);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca5a00
+int32 ICityManager::lGetCityAt(lua_State* L) {
+    PlotCoord location;
+    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
+    auto* instance = City::CManager::EditCityAt(location);
+    if (!instance) return 0;
+    ICity::Push(L, instance);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca5c00
+int32 ICityManager::lSetAsCapital(lua_State* L) {
+    if (auto* city = ICity::GetInstance(L, 1, false)) city->SetAsCapital(true);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5c30
+int32 ICityManager::lSetAsOriginalCapital(lua_State* L) {
+    if (auto* city = ICity::GetInstance(L, 1, false)) city->SetAsOriginalCapital(true);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5c60
+int32 ICityManager::lGetDistrict(lua_State* L) {
+    const int top = lua_gettop(L);
+    if (top <= 0) return 0;
+    Player::ComponentID id;
+    if (!::Lua::Details::Get(L, &id, 1) && top == 2) {
+        id.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
+        id.SetID(lua_tointeger(L, 2));
+    }
+    if (!id.IsValid()) return 0;
+    auto* instance = City::CManager::EditDistrict(id);
+    if (!instance) return 0;
+    IDistrict::Push(L, instance);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca5d10
+int32 ICityManager::lGetDistrictAt(lua_State* L) {
+    PlotCoord location;
+    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
+    auto* instance = City::CManager::EditDistrictAt(location);
+    if (!instance) return 0;
+    IDistrict::Push(L, instance);
+    return 1;
 }
 
 } // namespace GameCore::Lua

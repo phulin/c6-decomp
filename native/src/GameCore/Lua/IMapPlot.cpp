@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -19,6 +20,14 @@
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Lua/Details/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameCore::Lua {
 
@@ -341,6 +350,316 @@ int32 IMapPlot::lSharesAdjacentArea(lua_State* L) {
 int32 IMapPlot::lGetNearestLandPlot(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
     Push(L, const_cast<Map::Plot::Instance*>(view->GetNearestLandPlot()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8fc0
+int32 IMapPlot::lSetOwner(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::SetOwner);
+}
+
+// Linux XP2 RVA 0x2cc9560
+int32 IMapPlot::lIsAt(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsAt);
+}
+
+// Linux XP2 RVA 0x2cc9580
+int32 IMapPlot::lGetOwner(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetOwner);
+}
+
+// Linux XP2 RVA 0x2cc9590
+int32 IMapPlot::lIsOwned(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsOwned);
+}
+
+// Linux XP2 RVA 0x2cc95a0
+int32 IMapPlot::lIsFlatlands(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsFlatlands);
+}
+
+// Linux XP2 RVA 0x2cc95b0
+int32 IMapPlot::lIsHills(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsHills);
+}
+
+// Linux XP2 RVA 0x2cc95c0
+int32 IMapPlot::lIsOpenGround(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsOpenGround);
+}
+
+// Linux XP2 RVA 0x2cc95d0
+int32 IMapPlot::lIsRoughGround(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsRoughGround);
+}
+
+// Linux XP2 RVA 0x2cc95e0
+int32 IMapPlot::lIsMountain(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsMountain);
+}
+
+// Linux XP2 RVA 0x2cc95f0
+int32 IMapPlot::lIsCanyon(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsCanyon);
+}
+
+// Linux XP2 RVA 0x2cc9610
+int32 IMapPlot::lIsWater(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsWater);
+}
+
+// Linux XP2 RVA 0x2cc9630
+int32 IMapPlot::lIsLake(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsLake);
+}
+
+// Linux XP2 RVA 0x2cc9650
+int32 IMapPlot::lIsImpassable(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsImpassable);
+}
+
+// Linux XP2 RVA 0x2cc9660
+int32 IMapPlot::lIsNaturalWonder(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsNaturalWonder);
+}
+
+// Linux XP2 RVA 0x2cc9670
+int32 IMapPlot::lIsStartingPlot(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsStartingPlot);
+}
+
+// Linux XP2 RVA 0x2cc9680
+int32 IMapPlot::lGetWorkerCount(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetWorkerCount);
+}
+
+// Linux XP2 RVA 0x2cc9690
+int32 IMapPlot::lIsCity(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsCity);
+}
+
+// Linux XP2 RVA 0x2cc96b0
+int32 IMapPlot::lGetUnitCount(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetUnitCount);
+}
+
+// Linux XP2 RVA 0x2cc96e0
+int32 IMapPlot::lIsRiverConnection(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsRiverConnection);
+}
+
+// Linux XP2 RVA 0x2cc9720
+int32 IMapPlot::lGetRiverEFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetRiverEFlowDirection);
+}
+
+// Linux XP2 RVA 0x2cc9730
+int32 IMapPlot::lGetRiverSEFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetRiverSEFlowDirection);
+}
+
+// Linux XP2 RVA 0x2cc9740
+int32 IMapPlot::lGetRiverSWFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetRiverSWFlowDirection);
+}
+
+// Linux XP2 RVA 0x2cc9750
+int32 IMapPlot::lGetRiverCrossingCount(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetRiverCrossingCount);
+}
+
+// Linux XP2 RVA 0x2cc9760
+int32 IMapPlot::lIsRiverCrossing(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsRiverCrossing);
+}
+
+// Linux XP2 RVA 0x2cc97a0
+int32 IMapPlot::lIsCoastalLand(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsCoastalLand);
+}
+
+// Linux XP2 RVA 0x2cc97b0
+int32 IMapPlot::lGetResourceCount(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetResourceCount);
+}
+
+// Linux XP2 RVA 0x2cc97c0
+int32 IMapPlot::lGetRouteType(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetRouteType);
+}
+
+// Linux XP2 RVA 0x2cc97d0
+int32 IMapPlot::lIsRoute(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsRoute);
+}
+
+// Linux XP2 RVA 0x2cc97e0
+int32 IMapPlot::lIsRoutePillaged(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsRoutePillaged);
+}
+
+// Linux XP2 RVA 0x2cc97f0
+int32 IMapPlot::lHasFeatureBeenAdded(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::HasFeatureBeenAdded);
+}
+
+// Linux XP2 RVA 0x2cc9860
+int32 IMapPlot::lIsAdjacentPlayer(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::IsAdjacentPlayer);
+}
+
+// Linux XP2 RVA 0x2cc9870
+int32 IMapPlot::lGetAppeal(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::GetAppeal);
+}
+
+// Linux XP2 RVA 0x2cc7db0
+int32 IMapPlot::lGetResourceType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetResourceType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7e50
+int32 IMapPlot::lGetFeatureType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetFeatureType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7ed0
+int32 IMapPlot::lGetTerrainType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetTerrainType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7f10
+int32 IMapPlot::lGetTerrainClassType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetTerrainClassType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7f50
+int32 IMapPlot::lGetDistrictType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetCityAttributes().GetDistrictType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8080
+int32 IMapPlot::lGetWonderType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetCityAttributes().GetWonderType()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc80d0
+int32 IMapPlot::lIsWonderComplete(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushboolean(L, plot && plot->GetCityAttributes().IsWonderComplete());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8410
+int32 IMapPlot::lGetContinentType(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushinteger(L, plot ? int(plot->GetContinentType()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8f90
+int32 IMapPlot::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
+}
+
+// Linux XP2 RVA 0x2cc7c30
+int32 IMapPlot::lGetArea(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(plot->GetArea()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7c60
+int32 IMapPlot::lGetAreaID(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    const auto* area = plot->GetArea();
+    lua_pushinteger(L, area ? int(area->GetID()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc83b0
+int32 IMapPlot::lGetNearestLandArea(lua_State* L) {
+    const auto* area = GetInstance(L, 1, true)->GetNearestLandArea();
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8300
+int32 IMapPlot::lIsAdjacentToArea(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    const auto* area = IMapArea::GetInstance(L, 2, true);
+    lua_pushboolean(L, plot->IsAdjacentToArea(area->GetID()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8680
+int32 IMapPlot::lGetAdjacencyYield(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    int result = 0;
+    if (plot && lua_gettop(L) >= 5) {
+        const auto player = PlayerTypes(lua_tointeger(L, 2));
+        const uint city = lua_tointeger(L, 3);
+        const auto district = DistrictTypes(lua_tointeger(L, 4));
+        const auto yield = YieldTypes(lua_tointeger(L, 5));
+        result = plot->GetAdjacencyYield(player, city, district, yield);
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8020
+int32 IMapPlot::lIsInternalOnlyDistrict(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    lua_pushboolean(L, plot && int(plot->GetDistrictType()) != -1 &&
+                       plot->GetCityAttributes().IsInternalOnlyDistrict());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7fa0
+int32 IMapPlot::lGetDistrictID(lua_State* L) {
+    Player::ComponentID id;
+    if (auto* plot = GetInstance(L, 1, true)) id = plot->GetCityAttributes().GetDistrict();
+    lua_pushinteger(L, id.GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7cb0
+int32 IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
+    const auto* from = GetInstance(L, 1, true);
+    const auto* to = GetInstance(L, 2, true);
+    bool crossing = false;
+    if (from && to) {
+        const auto* map = Context::Globals::GetMap();
+        const auto origin = from->GetLocation();
+        const auto destination = to->GetLocation();
+        crossing = from->IsRiverCrossing(map->GetDirectionToPlot(origin, destination));
+    }
+    lua_pushboolean(L, crossing);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7df0
+int32 IMapPlot::lGetResourceTypeHash(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    int hash = -1;
+    if (plot) {
+        const auto type = plot->GetResourceType();
+        if (int(type) != -1)
+            hash = int(Definitions::GetResourceDefinitions().Find(uint(type))->GetTypeHash());
+    }
+    lua_pushinteger(L, hash);
     return 1;
 }
 

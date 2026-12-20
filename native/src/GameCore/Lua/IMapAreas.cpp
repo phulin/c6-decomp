@@ -2,6 +2,9 @@
 #include "GameCore/Lua/IMapArea.hpp"
 #include "GameCore/Map/Area/Container.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameCore::Lua {
 
@@ -17,5 +20,14 @@ void IMapAreas::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce90e0
 const char * IMapAreas::GetInstanceName() { return "Areas"; }
+
+// Linux XP2 RVA 0x2cc57d0
+int32 IMapAreas::lFindBiggestArea(lua_State* L) {
+    const bool water = lua_toboolean(L, 1);
+    const auto* area = Context::Globals::GetMap()->GetAreas().FindBiggestArea(water);
+    if (!area) return 0;
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
+    return 1;
+}
 
 } // namespace GameCore::Lua

@@ -25,6 +25,13 @@
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Lua/Details/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Lua {
 
@@ -265,6 +272,207 @@ int32 IPlayer::lGetEras(lua_State* L) {
     if (!player) return 0;
     IPlayerEras::Push(L, &player->EditEras());
     return 1;
+}
+
+// Linux XP2 RVA 0x2cd2530
+int32 IPlayer::lGetID(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetID()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd25a0
+int32 IPlayer::lGetTeam(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetTeam()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a00
+int32 IPlayer::lIsHuman(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsHuman());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a30
+int32 IPlayer::lIsBarbarian(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsBarbarian());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a60
+int32 IPlayer::lIsTurnActive(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsTurnActive());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2a90
+int32 IPlayer::lIsTurnActiveComplete(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsTurnActiveComplete());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2ac0
+int32 IPlayer::lIsAlive(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsAlive());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2b20
+int32 IPlayer::lIsMajor(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsMajor());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2b50
+int32 IPlayer::lGetScore(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetScore()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2b80
+int32 IPlayer::lGetEra(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetEra()) : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2c90
+int32 IPlayer::lGetScoringScenario1(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetScoringScenario1()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2cc0
+int32 IPlayer::lGetScoringScenario2(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetScoringScenario2()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2cf0
+int32 IPlayer::lGetScoringScenario3(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    lua_pushinteger(L, player ? int(player->GetScoringScenario3()) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2d20
+int32 IPlayer::lChangeScoringScenario1(lua_State* L) {
+    GetPlayerInstance(L)->ChangeScoringScenario1(luaL_optinteger(L, 2, 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2d60
+int32 IPlayer::lChangeScoringScenario2(lua_State* L) {
+    GetPlayerInstance(L)->ChangeScoringScenario2(luaL_optinteger(L, 2, 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2da0
+int32 IPlayer::lChangeScoringScenario3(lua_State* L) {
+    GetPlayerInstance(L)->ChangeScoringScenario3(luaL_optinteger(L, 2, 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2de0
+int32 IPlayer::lSetScoringScenario1(lua_State* L) {
+    if (auto* player = GetPlayerInstance(L)) {
+        const unsigned value = luaL_optinteger(L, 2, 0);
+        player->ChangeScoringScenario1(int(value - unsigned(player->GetScoringScenario1())));
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2e30
+int32 IPlayer::lSetScoringScenario2(lua_State* L) {
+    if (auto* player = GetPlayerInstance(L)) {
+        const unsigned value = luaL_optinteger(L, 2, 0);
+        player->ChangeScoringScenario2(int(value - unsigned(player->GetScoringScenario2())));
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2e80
+int32 IPlayer::lSetScoringScenario3(lua_State* L) {
+    if (auto* player = GetPlayerInstance(L)) {
+        const unsigned value = luaL_optinteger(L, 2, 0);
+        player->ChangeScoringScenario3(int(value - unsigned(player->GetScoringScenario3())));
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd3130
+Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
+    if (!Player::Manager::GetInstance().IsInitialized()) return nullptr;
+    const auto* ref = GetInstance(L, 1, true);
+    if (!ref) return nullptr;
+    const auto id = ref->m_id;
+    if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
+    return &Player::Manager::GetInstance().GetPlayer(id);
+}
+
+// Linux XP2 RVA 0x2cd3190
+const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
+    if (!Player::Manager::GetInstance().IsInitialized()) return nullptr;
+    PlayerTypes id = PlayerTypes(-1);
+    if (CheckScopedInstanceType(L, index, GetTypeName()))
+        id = GetInstance(L, index, true)->m_id;
+    else if (lua_isnumber(L, index))
+        id = PlayerTypes(lua_tointeger(L, index));
+    if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
+    return &Player::Manager::GetInstance().GetPlayer(id);
+}
+
+// Linux XP2 RVA 0x2cd2ed0
+int32 IPlayer::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetPlayerInstance(L)->GetDynamicProperties());
+}
+
+// Linux XP2 RVA 0x2cd25d0
+int32 IPlayer::lGetCities(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerCities::Push(L, &player->EditCities());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2630
+int32 IPlayer::lGetUnits(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerUnits::Push(L, &player->EditUnits());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2bb0
+int32 IPlayer::lGrantYield(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    const auto yield = YieldTypes(lua_tointeger(L, 2));
+    const int amount = lua_tointeger(L, 3);
+    if (int(yield) != -1) player->GrantYield(yield, FixedPointT<8>(amount));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2f00
+int32 IPlayer::lSetProperty(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    uint key;
+    const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        const Reporting::Event::Type type(0x153e72c2u);
+        const Reporting::Value owner(0xf06a2af2u, int(player->GetID()));
+        Reporting::Event::Send(type, owner, Reporting::Value(0xd6fcf3e4u, key));
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

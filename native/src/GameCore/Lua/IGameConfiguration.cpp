@@ -54,4 +54,39 @@ int32 IGameConfiguration::lIsLAN(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cb7530
+Configuration::Game::Instance* IGameConfiguration::GetInstance(lua_State*, int) {
+    return const_cast<Configuration::Game::Instance*>(&Context::Globals::GetContext()->GetConfiguration());
+}
+
+// Linux XP2 RVA 0x2cb76b0
+int32 IGameConfiguration::lGetStartTurn(lua_State* L) {
+    lua_pushinteger(L, Context::Globals::GetContext()->GetConfiguration().GetStartTurn());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb76e0
+int32 IGameConfiguration::lGetStartYear(lua_State* L) {
+    lua_pushinteger(L, Context::Globals::GetContext()->GetConfiguration().GetStartYear());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb7710
+int32 IGameConfiguration::lGetMaxTurns(lua_State* L) {
+    lua_pushinteger(L, Context::Globals::GetContext()->GetConfiguration().GetMaxTurns());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb7770
+int32 IGameConfiguration::lGetGameSpeedType(lua_State* L) {
+    lua_pushinteger(L, int(Context::Globals::GetContext()->GetConfiguration().GetGameSpeedType()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb77a0
+int32 IGameConfiguration::lGetStartEra(lua_State* L) {
+    lua_pushinteger(L, int(Context::Globals::GetContext()->GetConfiguration().GetStartEra()));
+    return 1;
+}
+
 } // namespace GameCore::Lua

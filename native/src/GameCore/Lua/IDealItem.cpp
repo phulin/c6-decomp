@@ -6,6 +6,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
 
 namespace GameCore::Lua {
 
@@ -163,6 +164,101 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2caac10
 GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(lua_State * L, int indx) {
     return static_cast<Diplomacy::Deal::Item::Types>(Utility::GetNumberOrHash(L, indx));
+}
+
+// Linux XP2 RVA 0x2caac50
+int32 IDealItem::lGetType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetType);
+}
+
+// Linux XP2 RVA 0x2caac60
+int32 IDealItem::lGetID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetID);
+}
+
+// Linux XP2 RVA 0x2caac70
+int32 IDealItem::lGetParentID(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetParentID);
+}
+
+// Linux XP2 RVA 0x2caac90
+int32 IDealItem::lGetSubType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetSubType);
+}
+
+// Linux XP2 RVA 0x2caaca0
+int32 IDealItem::lSetSubType(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetSubType);
+}
+
+// Linux XP2 RVA 0x2caacb0
+int32 IDealItem::lGetValueCategory(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetValueCategory);
+}
+
+// Linux XP2 RVA 0x2caacc0
+int32 IDealItem::lGetEnactedTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetEnactedTurn);
+}
+
+// Linux XP2 RVA 0x2caacd0
+int32 IDealItem::lGetEndTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetEndTurn);
+}
+
+// Linux XP2 RVA 0x2caace0
+int32 IDealItem::lGetDuration(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetDuration);
+}
+
+// Linux XP2 RVA 0x2caacf0
+int32 IDealItem::lSetDuration(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetDuration);
+}
+
+// Linux XP2 RVA 0x2caad00
+int32 IDealItem::lGetAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetAmount);
+}
+
+// Linux XP2 RVA 0x2caad10
+int32 IDealItem::lSetAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetAmount);
+}
+
+// Linux XP2 RVA 0x2caad20
+int32 IDealItem::lGetMaxAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetMaxAmount);
+}
+
+// Linux XP2 RVA 0x2caad30
+int32 IDealItem::lGetMinAmount(lua_State* L) {
+    return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::GetMinAmount);
+}
+
+// Linux XP2 RVA 0x2caa920
+int32 IDealItem::lGetFromPlayerID(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetFromPlayer()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa990
+int32 IDealItem::lGetToPlayerID(lua_State* L) {
+    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetToPlayer()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caaa60
+int32 IDealItem::lGetPlayerIDs(lua_State* L) {
+    auto* item = GetInstance(L, 1, true);
+    lua_pushinteger(L, int(item->GetFromPlayer()));
+    lua_pushinteger(L, int(item->GetToPlayer()));
+    return 2;
+}
+
+// Linux XP2 RVA 0x2caac20
+uint IDealItem::GetItemValueType(lua_State* L, int index, Diplomacy::Deal::Item::Types type, uint subType) {
+    return Diplomacy::Deal::Manager::GetItemValueType(type, subType, Utility::GetNumberOrHash(L, index));
 }
 
 } // namespace GameCore::Lua

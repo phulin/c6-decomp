@@ -34,4 +34,14 @@ void IUnitRockBand::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsMaxPromotions");
 }
 
+// Linux XP2 RVA 0x2ce6670
+int32 IUnitRockBand::lGetLevel(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::RockBand::GetLevel);
+}
+
+// Linux XP2 RVA 0x2ce6680
+int32 IUnitRockBand::lGetAlbumSales(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::RockBand::GetAlbumSales);
+}
+
 } // namespace GameCore::Lua

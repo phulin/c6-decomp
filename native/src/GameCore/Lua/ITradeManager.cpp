@@ -5,6 +5,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "FixedPointT.inl"
 
 namespace GameCore::Lua {
 
@@ -56,6 +57,26 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CalculateYieldFromOutgoingRoutes");
     hks_pushnamedcclosure(L, lCalculateYieldFromIncomingRoutes, 0, "lCalculateYieldFromIncomingRoutes", 0);
     lua_setfield(L, t, "CalculateYieldFromIncomingRoutes");
+}
+
+// Linux XP2 RVA 0x2ce0cd0
+int32 ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State* L) {
+    auto* trade = GetInstance(L, 1, true);
+    const auto owner = PlayerTypes(lua_tointeger(L, 2));
+    const Player::CityID city(owner, lua_tointeger(L, 3));
+    const auto yield = YieldTypes(lua_tointeger(L, 4));
+    lua_pushnumber(L, trade->CalculateYieldFromOutgoingRoutes(city, yield).AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce0d80
+int32 ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State* L) {
+    auto* trade = GetInstance(L, 1, true);
+    const auto owner = PlayerTypes(lua_tointeger(L, 2));
+    const Player::CityID city(owner, lua_tointeger(L, 3));
+    const auto yield = YieldTypes(lua_tointeger(L, 4));
+    lua_pushnumber(L, trade->CalculateYieldFromIncomingRoutes(city, yield).AsFloat());
+    return 1;
 }
 
 } // namespace GameCore::Lua

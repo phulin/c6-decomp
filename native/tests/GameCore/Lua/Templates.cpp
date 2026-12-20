@@ -3,6 +3,10 @@
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/IDealItem.hpp"
+#include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/IEnums.hpp"
 #include "GameCore/Lua/IPlayerCities.hpp"
 #include "GameCore/Lua/IPlayerUnits.hpp"
 #include "GameCore/HashID.hpp"
@@ -227,6 +231,27 @@ void conversion(lua_State* L) {
     lua_settop(L, 0);
 }
 
+struct Enums : IEnums { using IEnums::pRegisterEnum; };
+
+void enumFields(lua_State* L) {
+    lua_createtable(L, 0, 2);
+    Enums::pRegisterEnum(L, "None", -1);
+    Enums::pRegisterEnum(L, "First", 0);
+    check(lua_gettop(L) == 1, "enum fields preserve table");
+    lua_getfield(L, 1, "None");
+    lua_getfield(L, 1, "First");
+    check(lua_type(L, 2) == 3 && lua_tointeger(L, 2) == -1 &&
+          lua_type(L, 3) == 3 && lua_tointeger(L, 3) == 0, "signed enum values");
+    lua_settop(L, 0);
+}
+
+struct DealItem : IDealItem {
+    using IDealItem::lGetType;
+    using IDealItem::lSetAmount;
+};
+struct Unit : IUnit { using IUnit::lGetID; };
+struct City : ICity { using ICity::lGetX; };
+
 void instances(lua_State* L) {
     check(Virtual::GetStartingArgIndex() == 2 && Plain::GetStartingArgIndex() == 2, "receiver index");
     Object a, b;
@@ -268,6 +293,8 @@ void instances(lua_State* L) {
         check(text.size() >= message.size() && text.substr(text.size() - message.size()) == message, "error text");
         lua_settop(L, 0);
     };
+    for (auto binding : {DealItem::lGetType, DealItem::lSetAmount, Unit::lGetID, City::lGetX})
+        error(binding, "Not a valid instance.  Either the instance is NULL or you used '.' instead of ':'.");
     error([](lua_State* s) { return Plain::BasicLuaMethod(s, &Object::clear); },
           "Not a valid instance.  Either the instance is NULL or you used '.' instead of ':'.");
     error([](lua_State* s) { Virtual::GetInstance(s, 2, true); return 0; }, "Instance does not exist.");
@@ -353,6 +380,7 @@ void registration(lua_State* L) {
 int main() {
     std::unique_ptr<lua_State, decltype(lua_close)> state(luaL_newstate(), lua_close);
     check(bool(state), "Lua state");
+    enumFields(state.get());
     conversion(state.get());
     instances(state.get());
     dispatch(state.get());

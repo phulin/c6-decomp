@@ -4,6 +4,8 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "RecycledIDContainer.inl"
 
 namespace GameCore::Lua {
 
@@ -42,6 +44,58 @@ int32 IPlayerUnits::lMembers(lua_State* L) {
     lua_pushvalue(L, 1);
     lua_pushinteger(L, 0);
     return 3;
+}
+
+// Linux XP2 RVA 0x2cde4a0
+int32 IPlayerUnits::lIsBuildDisabled(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::IsBuildDisabled);
+}
+
+// Linux XP2 RVA 0x2cde4b0
+int32 IPlayerUnits::lSetBuildDisabled(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::SetBuildDisabled);
+}
+
+// Linux XP2 RVA 0x2cde4c0
+int32 IPlayerUnits::lRecomputeCost(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::RecomputeCost);
+}
+
+// Linux XP2 RVA 0x2cde4d0
+int32 IPlayerUnits::lRecomputeAllCosts(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::RecomputeAllCosts);
+}
+
+// Linux XP2 RVA 0x2cde210
+int32 IPlayerUnits::lMembersAux(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    int index = lua_tointeger(L, 2);
+    const auto& list = collection->GetList();
+    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    IUnit::Push(L, const_cast<Unit::Instance*>(member));
+    return 2;
+}
+
+// Linux XP2 RVA 0x2cde2d0
+int32 IPlayerUnits::lGetCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cde310
+int32 IPlayerUnits::lFindID(lua_State* L) {
+    IUnit::Push(L, GetInstance(L, 1, true)->Find(uint(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cde440
+int32 IPlayerUnits::lDestroy(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    if (auto* member = IUnit::GetInstance(L, 2, true))
+        collection->Destroy(member);
+    return 0;
 }
 
 } // namespace GameCore::Lua

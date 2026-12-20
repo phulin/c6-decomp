@@ -23,6 +23,15 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Lua/Details/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Trade/Manager.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -83,6 +92,220 @@ void IGame::Register(lua_State* L) {
 int32 IGame::lGetObjectFromComponentID(lua_State* L) {
     Player::ComponentID key;
     return ::Lua::Details::Get(L, &key, 1) && Utility::PushObject(L, key) ? 1 : 0;
+}
+
+// Linux XP2 RVA 0x2cb3cc0
+int32 IGame::lGetCurrentGameTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetCurrentGameTurn);
+}
+
+// Linux XP2 RVA 0x2cb3cd0
+int32 IGame::lSetCurrentGameTurn(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::SetCurrentGameTurn);
+}
+
+// Linux XP2 RVA 0x2cb3ce0
+int32 IGame::lGetLocalPlayer(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetLocalPlayer);
+}
+
+// Linux XP2 RVA 0x2cb3cf0
+int32 IGame::lGetLocalObserver(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetLocalObserver);
+}
+
+// Linux XP2 RVA 0x2cb3d00
+int32 IGame::lObserverCanSeePlayer(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::ObserverCanSeePlayer);
+}
+
+// Linux XP2 RVA 0x2cb3d10
+int32 IGame::lGetRandomSeed(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetRandomSeed);
+}
+
+// Linux XP2 RVA 0x2cb3d20
+int32 IGame::lSetRandomSeed(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::SetRandomSeed);
+}
+
+// Linux XP2 RVA 0x2cb3d30
+int32 IGame::lIsAllowStrategicCommands(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::IsAllowStrategicCommands);
+}
+
+// Linux XP2 RVA 0x2cb3d40
+int32 IGame::lIsAllowTacticalCommands(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::IsAllowTacticalCommands);
+}
+
+// Linux XP2 RVA 0x2cb3d50
+int32 IGame::lGetCurrentTurnPhase(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnPhase);
+}
+
+// Linux XP2 RVA 0x2cb3d60
+int32 IGame::lGetCurrentTurnPhaseName(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnPhaseName);
+}
+
+// Linux XP2 RVA 0x2cb3d70
+int32 IGame::lGetCurrentTurnSegment(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnSegment);
+}
+
+// Linux XP2 RVA 0x2cb3d80
+int32 IGame::lGetCurrentTurnSegmentName(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnSegmentName);
+}
+
+// Linux XP2 RVA 0x2cb2790
+Game::Instance* IGame::GetInstance(lua_State*, int) {
+    return Context::Globals::GetGame();
+}
+
+// Linux XP2 RVA 0x2cb2b60
+int32 IGame::lGetTradeManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    ITradeManager::Push(L, &Trade::Manager::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2b90
+int32 IGame::lGetGreatPeople(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameGreatPeople::Push(L, &Game::GreatPeople::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2bc0
+int32 IGame::lGetQuestsManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IQuestsManager::Push(L, &Quests::Manager::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2bf0
+int32 IGame::lGetBarbarianManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IBarbarianTribes::Push(L, &Barbarian::Manager::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2c20
+int32 IGame::lGetFalloutManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameFalloutManager::Push(L, &Game::Fallout::Manager::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2c50
+int32 IGame::lGetHeroesManager(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2d10
+int32 IGame::lGetReligion(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameReligion::Push(L, &Game::Religion::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2d40
+int32 IGame::lGetGameDiplomacy(lua_State* L) {
+    if (!GetInstance(L, 1)) return 0;
+    IGameDiplomacy::Push(L, &Game::DiplomaticRelations::Edit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2ce0
+int32 IGame::lGetPhaseName(lua_State* L) {
+    const auto* name = GetInstance(L, 1)->GetCurrentTurnPhaseName();
+    if (!name) return 0;
+    lua_pushstring(L, name);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2b20
+int32 IGame::lGetComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1)->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2c80
+int32 IGame::lGetRandNum(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    const auto limit = static_cast<unsigned short>(lua_tointeger(L, 1));
+    const char* reason = lua_tostring(L, 2);
+    lua_pushinteger(L, game && limit ? game->GetRandNum(limit, reason) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2d70
+int32 IGame::lRetirePlayer(lua_State* L) {
+    if (auto* game = GetInstance(L, 1)) {
+        const auto player = PlayerTypes(lua_tointeger(L, 1));
+        if (int(player) != -1) game->GetVictoryManager().RetirePlayer(player);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cb3210
+int32 IGame::lSetWinningTeam(lua_State* L) {
+    if (auto* game = GetInstance(L, 1)) {
+        const auto team = TeamTypes(lua_tointeger(L, 1));
+        const auto victory = VictoryTypes(lua_tointeger(L, 2));
+        if (int(team) != -1) game->GetVictoryManager().SetWinningTeam(team, victory);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cb3a90
+int32 IGame::lGetProperty(lua_State* L) {
+    const auto& properties = GetInstance(L, 1)->GetDynamicProperties();
+    const int top = lua_gettop(L);
+    if (top <= 0) return 0;
+    return Utility::GetProperty(L, top == 1 ? 1 : 2, properties);
+}
+
+// Linux XP2 RVA 0x2cb3ae0
+int32 IGame::lSetProperty(lua_State* L) {
+    auto& properties = GetInstance(L, 1)->EditDynamicProperties();
+    const int top = lua_gettop(L);
+    if (top < 2) return 0;
+    uint key;
+    const auto result = Utility::SetProperty(L, top == 2 ? 1 : 2, properties, &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
+        Reporting::Event::Send(Reporting::Event::Type(0x4082a91eu), int(key));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cb2dc0
+int32 IGame::lIsVictoryEnabled(lua_State* L) {
+    int type = -1;
+    switch (lua_type(L, 1)) {
+    case 3: type = lua_tointeger(L, 1); break;
+    case 4: type = int(Utilities::MakeHash(lua_tostring(L, 1))); break;
+    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    auto& victory = GetInstance(L, 1)->GetVictoryManager();
+    lua_pushboolean(L, victory.IsVictoryEnabled(VictoryTypes(type)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2e50
+int32 IGame::lIsDefeatEnabled(lua_State* L) {
+    int type = -1;
+    switch (lua_type(L, 1)) {
+    case 3: type = lua_tointeger(L, 1); break;
+    case 4: type = int(Utilities::MakeHash(lua_tostring(L, 1))); break;
+    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    auto& victory = GetInstance(L, 1)->GetVictoryManager();
+    lua_pushboolean(L, victory.IsDefeatEnabled(DefeatTypes(type)));
+    return 1;
 }
 
 } // namespace GameCore::Lua
