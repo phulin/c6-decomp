@@ -4,6 +4,8 @@
 #include "GameCore/Reporting/Status/Functions.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+
 #include <cassert>
 
 int main() {
@@ -26,6 +28,12 @@ int main() {
     assert(!Reporting::ConfigurationEvent::IsEnabled());
     assert(!Reporting::ConfigurationEvent::Enable(true));
     assert(!Reporting::Status::Enable(true));
+    PlayerNotifications notifications{};
+    assert(notifications.GetList().empty());
+    assert(!notifications.Find(0));
+    const PlayerNotifications& view = notifications;
+    assert(!view.Find(1));
+
     PoolType pool;
     pool.push_back(nullptr);
     pool.Clear();
