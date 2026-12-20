@@ -557,6 +557,12 @@ def _dependencies(path, members, issues):
                 for key in ("type", "decl"):
                     m[key] = m[key].replace("iterator_mixin<", "iterator_mixin<typename ")
     if path == "GameEffects::Memory::Allocator":
+        for m in members:
+            if m["name"] == "allocate" and m["decl"].endswith("const void * hint);"):
+                # Default arguments are absent from DWARF. libc++ allocator_traits
+                # calls allocate(count) on this two-parameter XP2 member.
+                m["decl"] = m["decl"][:-2] + " = nullptr);"
+                issues.add("inferred null default allocation hint from libc++ allocator_traits")
         if (any(m["name"] == "pointer" and m.get("type") == "T *" for m in members)
                 and not any(m["name"] == "value_type" for m in members)):
             members.insert(0, dict(kind="typedef", access="public", name="value_type", type="T",
