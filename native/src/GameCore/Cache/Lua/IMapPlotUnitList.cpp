@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IMapPlotUnitList.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,18 @@ const char * IMapPlotUnitList::GetTypeName() { return "CachePlotUnitList"; }
 
 // Linux XP2 RVA 0x2799fc0
 void IMapPlotUnitList::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2799f50
+void IMapPlotUnitList::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IMapPlotUnitList>();
+}
+
+// Linux XP2 RVA 0x2799fd0
+void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lUnits, 0, "lUnits", 0);
+    lua_setfield(L, t, "Units");
+    hks_pushnamedcclosure(L, lGetCount, 0, "lGetCount", 0);
+    lua_setfield(L, t, "GetCount");
+}
 
 } // namespace GameCore::Cache::Lua

@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IPlayerGovernors.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -9,5 +11,20 @@ void IPlayerGovernors::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x2cda050
 const char * IPlayerGovernors::GetTypeName() { return "PlayerGovernors"; }
+
+// Linux XP2 RVA 0x2cd9d90
+void IPlayerGovernors::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerGovernors>();
+}
+
+// Linux XP2 RVA 0x2cd9e10
+void IPlayerGovernors::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetGovernorPoints, 0, "lGetGovernorPoints", 0);
+    lua_setfield(L, t, "GetGovernorPoints");
+    hks_pushnamedcclosure(L, lChangeGovernorPoints, 0, "lChangeGovernorPoints", 0);
+    lua_setfield(L, t, "ChangeGovernorPoints");
+    hks_pushnamedcclosure(L, lGetGovernorPointsSpent, 0, "lGetGovernorPointsSpent", 0);
+    lua_setfield(L, t, "GetGovernorPointsSpent");
+}
 
 } // namespace GameCore::Lua

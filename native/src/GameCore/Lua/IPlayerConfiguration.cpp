@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -29,5 +31,71 @@ int32 IPlayerConfiguration::lGetColor(lua_State * L) {
 
 // Linux XP2 RVA 0x2cd75c0
 const char * IPlayerConfiguration::GetTypeName() { return "PlayerConfiguration"; }
+
+// Linux XP2 RVA 0x2cd69d0
+void IPlayerConfiguration::Register(lua_State* L) {
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+// Linux XP2 RVA 0x2cd6a90
+void IPlayerConfiguration::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetCivilizationTypeID, 0, "lGetCivilizationTypeID", 0);
+    lua_setfield(L, t, "GetCivilizationTypeID");
+    hks_pushnamedcclosure(L, lGetCivilizationTypeName, 0, "lGetCivilizationTypeName", 0);
+    lua_setfield(L, t, "GetCivilizationTypeName");
+    hks_pushnamedcclosure(L, lGetCivilizationDescription, 0, "lGetCivilizationDescription", 0);
+    lua_setfield(L, t, "GetCivilizationDescription");
+    hks_pushnamedcclosure(L, lGetCivilizationShortDescription, 0, "lGetCivilizationShortDescription", 0);
+    lua_setfield(L, t, "GetCivilizationShortDescription");
+    hks_pushnamedcclosure(L, lGetCivilizationLevelTypeID, 0, "lGetCivilizationLevelTypeID", 0);
+    lua_setfield(L, t, "GetCivilizationLevelTypeID");
+    hks_pushnamedcclosure(L, lGetCivilizationLevelTypeName, 0, "lGetCivilizationLevelTypeName", 0);
+    lua_setfield(L, t, "GetCivilizationLevelTypeName");
+    hks_pushnamedcclosure(L, lGetLeaderTypeID, 0, "lGetLeaderTypeID", 0);
+    lua_setfield(L, t, "GetLeaderTypeID");
+    hks_pushnamedcclosure(L, lGetLeaderTypeName, 0, "lGetLeaderTypeName", 0);
+    lua_setfield(L, t, "GetLeaderTypeName");
+    hks_pushnamedcclosure(L, lGetLeaderName, 0, "lGetLeaderName", 0);
+    lua_setfield(L, t, "GetLeaderName");
+    hks_pushnamedcclosure(L, lGetNickName, 0, "lGetNickName", 0);
+    lua_setfield(L, t, "GetNickName");
+    hks_pushnamedcclosure(L, lGetSlotName, 0, "lGetSlotName", 0);
+    lua_setfield(L, t, "GetSlotName");
+    hks_pushnamedcclosure(L, lGetPlayerName, 0, "lGetPlayerName", 0);
+    lua_setfield(L, t, "GetPlayerName");
+    hks_pushnamedcclosure(L, lGetHandicapTypeID, 0, "lGetHandicapTypeID", 0);
+    lua_setfield(L, t, "GetHandicapTypeID");
+    hks_pushnamedcclosure(L, lGetColor, 0, "lGetColor", 0);
+    lua_setfield(L, t, "GetColor");
+    hks_pushnamedcclosure(L, lGetSlotStatus, 0, "lGetSlotStatus", 0);
+    lua_setfield(L, t, "GetSlotStatus");
+    hks_pushnamedcclosure(L, lGetStartingPosition, 0, "lGetStartingPosition", 0);
+    lua_setfield(L, t, "GetStartingPosition");
+}
+
+// Linux XP2 RVA 0x2cd6ea0
+int32 IPlayerConfiguration::lGetCivilizationDescription(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationDescription);
+}
+
+// Linux XP2 RVA 0x2cd6eb0
+int32 IPlayerConfiguration::lGetCivilizationShortDescription(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationShortDescription);
+}
+
+// Linux XP2 RVA 0x2cd6f00
+int32 IPlayerConfiguration::lGetLeaderName(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetLeaderName);
+}
+
+// Linux XP2 RVA 0x2cd6f10
+int32 IPlayerConfiguration::lGetNickName(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetNickName);
+}
+
+// Linux XP2 RVA 0x2cd6f20
+int32 IPlayerConfiguration::lGetSlotName(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetSlotName);
+}
 
 } // namespace GameCore::Lua

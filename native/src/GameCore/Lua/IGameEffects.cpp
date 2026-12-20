@@ -2,6 +2,10 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -50,5 +54,16 @@ void IGameEffects::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2cbcfb0
 const char * IGameEffects::GetInstanceName() { return "GameEffects"; }
+
+// Linux XP2 RVA 0x2cb7b30
+void IGameEffects::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameEffects>();
+    RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x2cb7ba0
+GameEffects::Instance* IGameEffects::GetInstance(lua_State* L, int) {
+    return Context::Globals::GetGame()->GetGameEffects();
+}
 
 } // namespace GameCore::Lua

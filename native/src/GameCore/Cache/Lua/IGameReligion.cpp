@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IGameReligion.hpp"
 #include "GameCore/Cache/Game/Religion.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,32 @@ const char * IGameReligion::GetTypeName() { return "CacheGameReligion"; }
 
 // Linux XP2 RVA 0x2796150
 void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27960e0
+void IGameReligion::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameReligion>();
+}
+
+// Linux XP2 RVA 0x2796160
+void IGameReligion::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetReligions, 0, "lGetReligions", 0);
+    lua_setfield(L, t, "GetReligions");
+    hks_pushnamedcclosure(L, lHasBeenFounded, 0, "lHasBeenFounded", 0);
+    lua_setfield(L, t, "HasBeenFounded");
+    hks_pushnamedcclosure(L, lHasBeliefEachType, 0, "lHasBeliefEachType", 0);
+    lua_setfield(L, t, "HasBeliefEachType");
+    hks_pushnamedcclosure(L, lIsInSomePantheon, 0, "lIsInSomePantheon", 0);
+    lua_setfield(L, t, "IsInSomePantheon");
+    hks_pushnamedcclosure(L, lIsInSomeReligion, 0, "lIsInSomeReligion", 0);
+    lua_setfield(L, t, "IsInSomeReligion");
+    hks_pushnamedcclosure(L, lIsNewTypeForReligion, 0, "lIsNewTypeForReligion", 0);
+    lua_setfield(L, t, "IsNewTypeForReligion");
+    hks_pushnamedcclosure(L, lIsTooManyForReligion, 0, "lIsTooManyForReligion", 0);
+    lua_setfield(L, t, "IsTooManyForReligion");
+    hks_pushnamedcclosure(L, lGetMinimumFaithNextPantheon, 0, "lGetMinimumFaithNextPantheon", 0);
+    lua_setfield(L, t, "GetMinimumFaithNextPantheon");
+    hks_pushnamedcclosure(L, lGetName, 0, "lGetName", 0);
+    lua_setfield(L, t, "GetName");
+}
 
 } // namespace GameCore::Cache::Lua

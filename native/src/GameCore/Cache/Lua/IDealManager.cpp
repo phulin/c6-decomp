@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IDealManager.hpp"
 #include "GameCore/Cache/Diplomacy/Deal/Manager.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -20,5 +22,11 @@ void IDealManager::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x27803a0
 const char * IDealManager::GetInstanceName() { return "DealManager"; }
+
+// Linux XP2 RVA 0x2780050
+void IDealManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IDealManager>();
+    RegisterMethods(L);
+}
 
 } // namespace GameCore::Cache::Lua

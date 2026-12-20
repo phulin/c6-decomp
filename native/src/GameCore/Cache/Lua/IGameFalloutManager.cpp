@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IGameFalloutManager.hpp"
 #include "GameCore/Cache/Game/Fallout/Manager.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,22 @@ void IGameFalloutManager::HandleMissingInstance(lua_State * L) { DefaultHandleMi
 
 // Linux XP2 RVA 0x2786ac0
 const char * IGameFalloutManager::GetTypeName() { return "CacheGameFalloutManager"; }
+
+// Linux XP2 RVA 0x27866c0
+void IGameFalloutManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameFalloutManager>();
+}
+
+// Linux XP2 RVA 0x2786740
+void IGameFalloutManager::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetFalloutTurnsRemaining, 0, "lGetFalloutTurnsRemaining", 0);
+    lua_setfield(L, t, "GetFalloutTurnsRemaining");
+    hks_pushnamedcclosure(L, lHasFallout, 0, "lHasFallout", 0);
+    lua_setfield(L, t, "HasFallout");
+    hks_pushnamedcclosure(L, lGetFalloutPreventsWork, 0, "lGetFalloutPreventsWork", 0);
+    lua_setfield(L, t, "GetFalloutPreventsWork");
+    hks_pushnamedcclosure(L, lGetFalloutDamageOverride, 0, "lGetFalloutDamageOverride", 0);
+    lua_setfield(L, t, "GetFalloutDamageOverride");
+}
 
 } // namespace GameCore::Cache::Lua

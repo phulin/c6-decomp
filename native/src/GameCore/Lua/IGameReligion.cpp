@@ -4,6 +4,8 @@
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -21,6 +23,46 @@ int32 IGameReligion::lHasBeenFounded(lua_State * L) {
 // Linux XP2 RVA 0x2cbf230
 int32 IGameReligion::lIsTooManyForReligion(lua_State * L) {
     return BasicLuaMethod(L, &Game::Religion::IsTooManyForReligion);
+}
+
+// Linux XP2 RVA 0x2cbec80
+void IGameReligion::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameReligion>();
+}
+
+// Linux XP2 RVA 0x2cbed00
+void IGameReligion::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetReligions, 0, "lGetReligions", 0);
+    lua_setfield(L, t, "GetReligions");
+    hks_pushnamedcclosure(L, lHasBeenFounded, 0, "lHasBeenFounded", 0);
+    lua_setfield(L, t, "HasBeenFounded");
+    hks_pushnamedcclosure(L, lHasBeliefEachType, 0, "lHasBeliefEachType", 0);
+    lua_setfield(L, t, "HasBeliefEachType");
+    hks_pushnamedcclosure(L, lIsInSomePantheon, 0, "lIsInSomePantheon", 0);
+    lua_setfield(L, t, "IsInSomePantheon");
+    hks_pushnamedcclosure(L, lIsInSomeReligion, 0, "lIsInSomeReligion", 0);
+    lua_setfield(L, t, "IsInSomeReligion");
+    hks_pushnamedcclosure(L, lIsNewTypeForReligion, 0, "lIsNewTypeForReligion", 0);
+    lua_setfield(L, t, "IsNewTypeForReligion");
+    hks_pushnamedcclosure(L, lIsTooManyForReligion, 0, "lIsTooManyForReligion", 0);
+    lua_setfield(L, t, "IsTooManyForReligion");
+    hks_pushnamedcclosure(L, lFoundPantheon, 0, "lFoundPantheon", 0);
+    lua_setfield(L, t, "FoundPantheon");
+    hks_pushnamedcclosure(L, lFoundReligion, 0, "lFoundReligion", 0);
+    lua_setfield(L, t, "FoundReligion");
+    hks_pushnamedcclosure(L, lAddBelief, 0, "lAddBelief", 0);
+    lua_setfield(L, t, "AddBelief");
+    hks_pushnamedcclosure(L, lAddBuilding, 0, "lAddBuilding", 0);
+    lua_setfield(L, t, "AddBuilding");
+    hks_pushnamedcclosure(L, lFoundPantheonHash, 0, "lFoundPantheonHash", 0);
+    lua_setfield(L, t, "FoundPantheonHash");
+    hks_pushnamedcclosure(L, lAddBeliefHash, 0, "lAddBeliefHash", 0);
+    lua_setfield(L, t, "AddBeliefHash");
+}
+
+// Linux XP2 RVA 0x2cbf240
+int32 IGameReligion::lFoundPantheon(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Game::Religion::FoundPantheon);
 }
 
 } // namespace GameCore::Lua

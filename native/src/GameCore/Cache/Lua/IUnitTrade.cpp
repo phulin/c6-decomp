@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IUnitTrade.hpp"
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,18 @@ const char * IUnitTrade::GetTypeName() { return "CacheUnitTrade"; }
 
 // Linux XP2 RVA 0x27b4970
 void IUnitTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27b4900
+void IUnitTrade::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitTrade>();
+}
+
+// Linux XP2 RVA 0x27b4980
+void IUnitTrade::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetLastOriginTradeCityComponentID, 0, "lGetLastOriginTradeCityComponentID", 0);
+    lua_setfield(L, t, "GetLastOriginTradeCityComponentID");
+    hks_pushnamedcclosure(L, lGetLastDestinationTradeCityComponentID, 0, "lGetLastDestinationTradeCityComponentID", 0);
+    lua_setfield(L, t, "GetLastDestinationTradeCityComponentID");
+}
 
 } // namespace GameCore::Cache::Lua

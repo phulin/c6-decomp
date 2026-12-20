@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IGameHistoryManager.hpp"
 #include "Lua/Table.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,26 @@ void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMi
 
 // Linux XP2 RVA 0x2792c60
 const char * IGameHistoryManager::GetTypeName() { return "CacheGameHistoryManager"; }
+
+// Linux XP2 RVA 0x2790050
+void IGameHistoryManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameHistoryManager>();
+}
+
+// Linux XP2 RVA 0x27900d0
+void IGameHistoryManager::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetMomentType, 0, "lGetMomentType", 0);
+    lua_setfield(L, t, "GetMomentType");
+    hks_pushnamedcclosure(L, lGetMomentCount, 0, "lGetMomentCount", 0);
+    lua_setfield(L, t, "GetMomentCount");
+    hks_pushnamedcclosure(L, lGetMomentData, 0, "lGetMomentData", 0);
+    lua_setfield(L, t, "GetMomentData");
+    hks_pushnamedcclosure(L, lGetAllMomentsData, 0, "lGetAllMomentsData", 0);
+    lua_setfield(L, t, "GetAllMomentsData");
+    hks_pushnamedcclosure(L, lHasPrideMoments, 0, "lHasPrideMoments", 0);
+    lua_setfield(L, t, "HasPrideMoments");
+    hks_pushnamedcclosure(L, lWritePrideMomentInfo, 0, "lWritePrideMomentInfo", 0);
+    lua_setfield(L, t, "WritePrideMomentInfo");
+}
 
 } // namespace GameCore::Cache::Lua

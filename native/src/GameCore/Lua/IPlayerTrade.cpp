@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IPlayerTrade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -9,5 +11,23 @@ const char * IPlayerTrade::GetTypeName() { return "PlayerTrade"; }
 
 // Linux XP2 RVA 0x2cdd960
 void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cdd8f0
+void IPlayerTrade::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerTrade>();
+}
+
+// Linux XP2 RVA 0x2cdd970
+void IPlayerTrade::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lCountOutgoingRoutes, 0, "lCountOutgoingRoutes", 0);
+    lua_setfield(L, t, "CountOutgoingRoutes");
+    hks_pushnamedcclosure(L, lGetOutgoingRouteCapacity, 0, "lGetOutgoingRouteCapacity", 0);
+    lua_setfield(L, t, "GetOutgoingRouteCapacity");
+}
+
+// Linux XP2 RVA 0x2cdda10
+int32 IPlayerTrade::lGetOutgoingRouteCapacity(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Player::Trade::GetOutgoingRouteCapacity);
+}
 
 } // namespace GameCore::Lua

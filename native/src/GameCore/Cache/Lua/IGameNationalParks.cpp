@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IGameNationalParks.hpp"
 #include "GameCore/Cache/Game/NationalParks.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,28 @@ const char * IGameNationalParks::GetTypeName() { return "CacheGameNationalParks"
 
 // Linux XP2 RVA 0x27954e0
 void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2795470
+void IGameNationalParks::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameNationalParks>();
+}
+
+// Linux XP2 RVA 0x27954f0
+void IGameNationalParks::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lIsNationalPark, 0, "lIsNationalPark", 0);
+    lua_setfield(L, t, "IsNationalPark");
+    hks_pushnamedcclosure(L, lGetNationalParkName, 0, "lGetNationalParkName", 0);
+    lua_setfield(L, t, "GetNationalParkName");
+    hks_pushnamedcclosure(L, lGetCount, 0, "lGetCount", 0);
+    lua_setfield(L, t, "GetCount");
+    hks_pushnamedcclosure(L, lGetAtIndex, 0, "lGetAtIndex", 0);
+    lua_setfield(L, t, "GetAtIndex");
+    hks_pushnamedcclosure(L, lGetAtLocation, 0, "lGetAtLocation", 0);
+    lua_setfield(L, t, "GetAtLocation");
+    hks_pushnamedcclosure(L, lGetPossibleParkTiles, 0, "lGetPossibleParkTiles", 0);
+    lua_setfield(L, t, "GetPossibleParkTiles");
+    hks_pushnamedcclosure(L, lEnumerateNationalParks, 0, "lEnumerateNationalParks", 0);
+    lua_setfield(L, t, "EnumerateNationalParks");
+}
 
 } // namespace GameCore::Cache::Lua

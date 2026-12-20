@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IUnits.hpp"
 #include "GameCore/Cache/Map/UnitContainer.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -22,5 +24,11 @@ void IUnits::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x27b5e10
 const char * IUnits::GetInstanceName() { return "Units"; }
+
+// Linux XP2 RVA 0x27b4b70
+void IUnits::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnits>();
+    RegisterMethods(L);
+}
 
 } // namespace GameCore::Cache::Lua

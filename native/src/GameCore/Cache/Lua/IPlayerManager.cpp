@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IPlayerManager.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -31,5 +33,11 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x27a66b0
 const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
+
+// Linux XP2 RVA 0x27a5940
+void IPlayerManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerManager>();
+    RegisterMethods(L);
+}
 
 } // namespace GameCore::Cache::Lua
