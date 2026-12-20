@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -57,6 +60,17 @@ const char * TerrainClass::GetTypeName() const { return m_TerrainClassType.c_str
 // Linux XP2 RVA 0x295bc90
 const char * TerrainClass::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2272630
+TerrainClass::TerrainClass() = default;
+
+// Linux XP2 RVA 0x2280e20
+TerrainClass::~TerrainClass() = default;
+
+// Linux XP2 RVA 0x23232b0
+void TerrainClass::SetTerrains(TerrainReferenceCollection && terrains) {
+    m_Terrains = std::move(terrains);
 }
 
 } // namespace GameCore::Definition

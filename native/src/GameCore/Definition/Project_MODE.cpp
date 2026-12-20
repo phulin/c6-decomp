@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Project_MODE.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -53,5 +55,11 @@ void Project_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Project_MODE::GetTypeName() const {
     return m_ProjectType.c_str();
 }
+
+// Linux XP2 RVA 0x2243500
+Project_MODE::Project_MODE() = default;
+
+// Linux XP2 RVA 0x227ed50
+Project_MODE::~Project_MODE() = default;
 
 } // namespace GameCore::Definition

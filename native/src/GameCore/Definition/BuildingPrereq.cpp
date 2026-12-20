@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/BuildingPrereq.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -37,5 +38,11 @@ void BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Buil
 
 // Linux XP2 RVA 0x231b160
 void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22269d0
+BuildingPrereq::BuildingPrereq() = default;
+
+// Linux XP2 RVA 0x2279400
+BuildingPrereq::~BuildingPrereq() = default;
 
 } // namespace GameCore::Definition

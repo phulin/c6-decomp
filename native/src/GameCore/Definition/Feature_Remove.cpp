@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_Remove.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -51,5 +52,11 @@ void Feature_Remove::SetYieldReference(const GameCore::Definition::Yield * yield
 
 // Linux XP2 RVA 0x231bfa0
 void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2234b40
+Feature_Remove::Feature_Remove() = default;
+
+// Linux XP2 RVA 0x227bf50
+Feature_Remove::~Feature_Remove() = default;
 
 } // namespace GameCore::Definition

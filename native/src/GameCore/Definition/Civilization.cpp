@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Civilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -99,5 +103,66 @@ const char * Civilization::GetStartingCivilizationLevelType() const { return m_S
 
 // Linux XP2 RVA 0x28e8a60
 const char * Civilization::GetAdjective() const { return m_Adjective.c_str(); }
+
+// Linux XP2 RVA 0x2229950
+Civilization::Civilization() = default;
+
+// Linux XP2 RVA 0x2279d90
+Civilization::~Civilization() = default;
+
+// Linux XP2 RVA 0x29b3640
+const CivilizationCitizenNameReferenceCollection & Civilization::GetCitizenNameCollection() const {
+    return m_CitizenNameCollection;
+}
+
+// Linux XP2 RVA 0x22899e0
+void Civilization::SetCitizenNameCollection(CivilizationCitizenNameReferenceCollection && citizenNameCollection) {
+    m_CitizenNameCollection = std::move(citizenNameCollection);
+}
+
+// Linux XP2 RVA 0x2289d60
+void Civilization::SetCityNameCollection(CityNameReferenceCollection && cityNameCollection) {
+    m_CityNameCollection = std::move(cityNameCollection);
+}
+
+// Linux XP2 RVA 0x217a4a0
+const ReligionReferenceCollection & Civilization::GetReligionCollection() const {
+    return m_ReligionCollection;
+}
+
+// Linux XP2 RVA 0x228a0e0
+void Civilization::SetReligionCollection(ReligionReferenceCollection && religionCollection) {
+    m_ReligionCollection = std::move(religionCollection);
+}
+
+// Linux XP2 RVA 0x228a460
+void Civilization::SetStartBiasFeatureCollection(StartBiasFeatureReferenceCollection && startBiasFeatureCollection) {
+    m_StartBiasFeatureCollection = std::move(startBiasFeatureCollection);
+}
+
+// Linux XP2 RVA 0x228a7e0
+void Civilization::SetStartBiasResourceCollection(StartBiasResourceReferenceCollection && startBiasResourceCollection) {
+    m_StartBiasResourceCollection = std::move(startBiasResourceCollection);
+}
+
+// Linux XP2 RVA 0x228ab60
+void Civilization::SetStartBiasRiverCollection(StartBiasRiverReferenceCollection && startBiasRiverCollection) {
+    m_StartBiasRiverCollection = std::move(startBiasRiverCollection);
+}
+
+// Linux XP2 RVA 0x228aee0
+void Civilization::SetStartBiasTerrainCollection(StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
+    m_StartBiasTerrainCollection = std::move(startBiasTerrainCollection);
+}
+
+// Linux XP2 RVA 0x2425a00
+const TraitReferenceCollection & Civilization::GetTraitCollection() const {
+    return m_TraitCollection;
+}
+
+// Linux XP2 RVA 0x228afa0
+void Civilization::SetTraitCollection(TraitReferenceCollection && traitCollection) {
+    m_TraitCollection = std::move(traitCollection);
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -253,5 +255,11 @@ const char * EmergencyScoreSource::GetFromBuilding() const { return m_FromBuildi
 
 // Linux XP2 RVA 0x2938a00
 const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict ? m_FromDistrict.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2231cf0
+EmergencyScoreSource::EmergencyScoreSource() = default;
+
+// Linux XP2 RVA 0x227b670
+EmergencyScoreSource::~EmergencyScoreSource() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/BarbarianTribe_UnitCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -65,5 +67,11 @@ void BarbarianTribe_UnitCondition::ResolveProperties(::Database::IDatabaseQuery1
 const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
     return m_ReplacesUnitType ? m_ReplacesUnitType.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2222cf0
+BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
+
+// Linux XP2 RVA 0x2278ad0
+BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
 
 } // namespace GameCore::Definition

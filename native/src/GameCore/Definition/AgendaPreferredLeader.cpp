@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AgendaPreferredLeader.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -51,5 +52,11 @@ void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x29fbc70
 const GameCore::Definition::RandomAgenda * AgendaPreferredLeader::GetRandomAgendaReference() const { return m_RandomAgendaReference; }
+
+// Linux XP2 RVA 0x2220d20
+AgendaPreferredLeader::AgendaPreferredLeader() = default;
+
+// Linux XP2 RVA 0x22782a0
+AgendaPreferredLeader::~AgendaPreferredLeader() = default;
 
 } // namespace GameCore::Definition

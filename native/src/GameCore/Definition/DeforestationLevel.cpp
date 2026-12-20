@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DeforestationLevel.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -74,5 +75,11 @@ const char * DeforestationLevel::GetTypeName() const {
 const char * DeforestationLevel::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x222b730
+DeforestationLevel::DeforestationLevel() = default;
+
+// Linux XP2 RVA 0x227a580
+DeforestationLevel::~DeforestationLevel() = default;
 
 } // namespace GameCore::Definition

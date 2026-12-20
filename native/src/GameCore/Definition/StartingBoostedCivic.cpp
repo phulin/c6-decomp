@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/StartingBoostedCivic.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -41,5 +42,11 @@ void StartingBoostedCivic::SetEraReference(const GameCore::Definition::Era * era
 
 // Linux XP2 RVA 0x2b2c540
 const GameCore::Definition::Civic * StartingBoostedCivic::GetCivicReference() const { return m_CivicReference; }
+
+// Linux XP2 RVA 0x226f0e0
+StartingBoostedCivic::StartingBoostedCivic() = default;
+
+// Linux XP2 RVA 0x2280630
+StartingBoostedCivic::~StartingBoostedCivic() = default;
 
 } // namespace GameCore::Definition

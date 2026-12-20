@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Moment.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
@@ -154,5 +156,31 @@ const char * Moment::GetInstanceDescription() const { return m_InstanceDescripti
 
 // Linux XP2 RVA 0x29e12f0
 const char * Moment::GetDescription() const { return m_Description.c_str(); }
+
+// Linux XP2 RVA 0x223ed30
+Moment::Moment() = default;
+
+// Linux XP2 RVA 0x227df80
+Moment::~Moment() = default;
+
+// Linux XP2 RVA 0x29db630
+GameCore::Optional<int> Moment::GetEraScore() const {
+    return m_EraScore;
+}
+
+// Linux XP2 RVA 0x223eef0
+void Moment::SetEraScore(const GameCore::Optional<int> & eraScore) {
+    m_EraScore = eraScore;
+}
+
+// Linux XP2 RVA 0x29db6a0
+GameCore::Optional<int> Moment::GetRepeatTurnCooldown() const {
+    return m_RepeatTurnCooldown;
+}
+
+// Linux XP2 RVA 0x223ef10
+void Moment::SetRepeatTurnCooldown(const GameCore::Optional<int> & repeatTurnCooldown) {
+    m_RepeatTurnCooldown = repeatTurnCooldown;
+}
 
 } // namespace GameCore::Definition

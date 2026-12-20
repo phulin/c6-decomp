@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -285,5 +289,61 @@ const GameCore::Definition::Feature * RandomEvent::GetNaturalWonderReference() c
 
 // Linux XP2 RVA 0x2df21d0
 const char * RandomEvent::GetLongDescription() const { return m_LongDescription ? m_LongDescription.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2245100
+RandomEvent::RandomEvent() = default;
+
+// Linux XP2 RVA 0x227f3c0
+RandomEvent::~RandomEvent() = default;
+
+// Linux XP2 RVA 0x2974a00
+const RandomEvent_DamageReferenceCollection & RandomEvent::GetDamageCollection() const {
+    return m_DamageCollection;
+}
+
+// Linux XP2 RVA 0x229cad0
+void RandomEvent::SetDamageCollection(RandomEvent_DamageReferenceCollection && damageCollection) {
+    m_DamageCollection = std::move(damageCollection);
+}
+
+// Linux XP2 RVA 0x29aab70
+const RandomEvent_FrequencyReferenceCollection & RandomEvent::GetFrequencyCollection() const {
+    return m_FrequencyCollection;
+}
+
+// Linux XP2 RVA 0x229ce50
+void RandomEvent::SetFrequencyCollection(RandomEvent_FrequencyReferenceCollection && frequencyCollection) {
+    m_FrequencyCollection = std::move(frequencyCollection);
+}
+
+// Linux XP2 RVA 0x2974080
+const RandomEvent_PillagedImprovementReferenceCollection & RandomEvent::GetPillagedImprovementCollection() const {
+    return m_PillagedImprovementCollection;
+}
+
+// Linux XP2 RVA 0x229d200
+void RandomEvent::SetPillagedImprovementCollection(RandomEvent_PillagedImprovementReferenceCollection && pillagedImprovementCollection) {
+    m_PillagedImprovementCollection = std::move(pillagedImprovementCollection);
+}
+
+// Linux XP2 RVA 0x2974960
+const RandomEvent_TerrainReferenceCollection & RandomEvent::GetTerrainCollection() const {
+    return m_TerrainCollection;
+}
+
+// Linux XP2 RVA 0x229d580
+void RandomEvent::SetTerrainCollection(RandomEvent_TerrainReferenceCollection && terrainCollection) {
+    m_TerrainCollection = std::move(terrainCollection);
+}
+
+// Linux XP2 RVA 0x2974ad0
+const RandomEvent_YieldReferenceCollection & RandomEvent::GetYieldCollection() const {
+    return m_YieldCollection;
+}
+
+// Linux XP2 RVA 0x229d900
+void RandomEvent::SetYieldCollection(RandomEvent_YieldReferenceCollection && yieldCollection) {
+    m_YieldCollection = std::move(yieldCollection);
+}
 
 } // namespace GameCore::Definition

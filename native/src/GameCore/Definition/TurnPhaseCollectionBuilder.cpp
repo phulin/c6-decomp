@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TurnPhaseCollectionBuilder.hpp"
 #include "GameCore/Definition/TurnPhase.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -13,6 +15,19 @@ const char * TurnPhaseCollectionBuilder::GetBuilderCountSql() {
 const char * TurnPhaseCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, ActiveSegmentType, ID, InactiveSegmentType, PhaseOrder, TurnMode, TurnPhaseType FROM "
            "TurnPhases ORDER BY rowid";
+}
+
+// Linux XP2 RVA 0x221a820
+TurnPhase * TurnPhaseCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<TurnPhase>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetActiveSegmentType(query->GetText(1));
+    row->SetID(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
+    row->SetInactiveSegmentType(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
+    row->SetPhaseOrder(query->GetInt(4));
+    row->SetTurnMode(query->GetText(5));
+    row->SetTurnPhaseType(query->GetText(6));
+    return row.release();
 }
 
 } // namespace GameCore::Definition

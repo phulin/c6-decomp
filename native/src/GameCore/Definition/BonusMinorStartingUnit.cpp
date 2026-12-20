@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/BonusMinorStartingUnit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
@@ -96,5 +98,11 @@ const GameCore::Definition::Unit * BonusMinorStartingUnit::GetUnitReference() co
 
 // Linux XP2 RVA 0x2b2c410
 const GameCore::Definition::Difficulty * BonusMinorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
+
+// Linux XP2 RVA 0x2223150
+BonusMinorStartingUnit::BonusMinorStartingUnit() = default;
+
+// Linux XP2 RVA 0x2278c70
+BonusMinorStartingUnit::~BonusMinorStartingUnit() = default;
 
 } // namespace GameCore::Definition

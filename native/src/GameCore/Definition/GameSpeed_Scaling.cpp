@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/GameSpeed_Scaling.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -64,6 +67,22 @@ void GameSpeed_Scaling::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231c180
 const char * GameSpeed_Scaling::GetTypeName() const {
     return m_GameSpeedScalingType.c_str();
+}
+
+// Linux XP2 RVA 0x2235450
+GameSpeed_Scaling::GameSpeed_Scaling() = default;
+
+// Linux XP2 RVA 0x227c230
+GameSpeed_Scaling::~GameSpeed_Scaling() = default;
+
+// Linux XP2 RVA 0x2be59d0
+const GameSpeed_DurationReferenceCollection & GameSpeed_Scaling::GetGameSpeedDurationCollection() const {
+    return m_GameSpeedDurationCollection;
+}
+
+// Linux XP2 RVA 0x2294480
+void GameSpeed_Scaling::SetGameSpeedDurationCollection(GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection) {
+    m_GameSpeedDurationCollection = std::move(gameSpeedDurationCollection);
 }
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NamedLakeCivilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedLake.hpp"
@@ -40,5 +41,11 @@ const char * NamedLakeCivilization::GetCivilizationType() const { return m_Civil
 
 // Linux XP2 RVA 0x2df2ce0
 const GameCore::Definition::NamedLake * NamedLakeCivilization::GetNamedLakeReference() const { return m_NamedLakeReference; }
+
+// Linux XP2 RVA 0x223fea0
+NamedLakeCivilization::NamedLakeCivilization() = default;
+
+// Linux XP2 RVA 0x227e330
+NamedLakeCivilization::~NamedLakeCivilization() = default;
 
 } // namespace GameCore::Definition

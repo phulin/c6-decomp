@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/TurnTimer.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -49,5 +50,11 @@ const char * TurnTimer::GetTypeName() const {
 const char * TurnTimer::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x2273220
+TurnTimer::TurnTimer() = default;
+
+// Linux XP2 RVA 0x22810e0
+TurnTimer::~TurnTimer() = default;
 
 } // namespace GameCore::Definition

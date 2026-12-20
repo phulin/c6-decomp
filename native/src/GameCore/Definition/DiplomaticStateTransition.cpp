@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
@@ -95,5 +97,51 @@ void DiplomaticStateTransition::SetTransitionStateReference(const GameCore::Defi
 
 // Linux XP2 RVA 0x231b900
 void DiplomaticStateTransition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222d0d0
+DiplomaticStateTransition::DiplomaticStateTransition() = default;
+
+// Linux XP2 RVA 0x227a980
+DiplomaticStateTransition::~DiplomaticStateTransition() = default;
+
+// Linux XP2 RVA 0x2096b00
+GameCore::Optional<int> DiplomaticStateTransition::GetAllowTransitionMax() const {
+    return m_AllowTransitionMax;
+}
+
+// Linux XP2 RVA 0x222d1a0
+void DiplomaticStateTransition::SetAllowTransitionMax(const GameCore::Optional<int> & allowTransitionMax) {
+    m_AllowTransitionMax = allowTransitionMax;
+}
+
+// Linux XP2 RVA 0x2096b20
+GameCore::Optional<int> DiplomaticStateTransition::GetAllowTransitionMin() const {
+    return m_AllowTransitionMin;
+}
+
+// Linux XP2 RVA 0x222d1b0
+void DiplomaticStateTransition::SetAllowTransitionMin(const GameCore::Optional<int> & allowTransitionMin) {
+    m_AllowTransitionMin = allowTransitionMin;
+}
+
+// Linux XP2 RVA 0x2096ac0
+GameCore::Optional<int> DiplomaticStateTransition::GetRequireTransitionMax() const {
+    return m_RequireTransitionMax;
+}
+
+// Linux XP2 RVA 0x222d1c0
+void DiplomaticStateTransition::SetRequireTransitionMax(const GameCore::Optional<int> & requireTransitionMax) {
+    m_RequireTransitionMax = requireTransitionMax;
+}
+
+// Linux XP2 RVA 0x2096ae0
+GameCore::Optional<int> DiplomaticStateTransition::GetRequireTransitionMin() const {
+    return m_RequireTransitionMin;
+}
+
+// Linux XP2 RVA 0x222d1d0
+void DiplomaticStateTransition::SetRequireTransitionMin(const GameCore::Optional<int> & requireTransitionMin) {
+    m_RequireTransitionMin = requireTransitionMin;
+}
 
 } // namespace GameCore::Definition

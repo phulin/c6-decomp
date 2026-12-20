@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Leader_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -48,5 +50,11 @@ const char * Leader_XP2::GetTypeName() const {
 
 // Linux XP2 RVA 0x2b35350
 const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType ? m_MinorCivBonusType.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x223e0b0
+Leader_XP2::Leader_XP2() = default;
+
+// Linux XP2 RVA 0x227dc80
+Leader_XP2::~Leader_XP2() = default;
 
 } // namespace GameCore::Definition

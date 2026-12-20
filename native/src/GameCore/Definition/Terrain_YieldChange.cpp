@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Terrain_YieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -57,5 +58,11 @@ void Terrain_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x23232f0
 void Terrain_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
+
+// Linux XP2 RVA 0x22727e0
+Terrain_YieldChange::Terrain_YieldChange() = default;
+
+// Linux XP2 RVA 0x2280e80
+Terrain_YieldChange::~Terrain_YieldChange() = default;
 
 } // namespace GameCore::Definition

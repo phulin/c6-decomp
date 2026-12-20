@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/GoodyHut.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -76,5 +79,21 @@ const char * GoodyHut::GetTypeName() const {
 
 // Linux XP2 RVA 0x2b07a10
 const GameCore::Definition::Improvement * GoodyHut::GetImprovementReference() const { return m_ImprovementReference; }
+
+// Linux XP2 RVA 0x22357a0
+GoodyHut::GoodyHut() = default;
+
+// Linux XP2 RVA 0x227c320
+GoodyHut::~GoodyHut() = default;
+
+// Linux XP2 RVA 0x2b07a30
+const GoodyHutSubTypeReferenceCollection & GoodyHut::GetSubTypeGoodyHutCollection() const {
+    return m_SubTypeGoodyHutCollection;
+}
+
+// Linux XP2 RVA 0x2294900
+void GoodyHut::SetSubTypeGoodyHutCollection(GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {
+    m_SubTypeGoodyHutCollection = std::move(subTypeGoodyHutCollection);
+}
 
 } // namespace GameCore::Definition

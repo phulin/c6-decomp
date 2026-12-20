@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/TriggeredBehaviorTree.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
@@ -87,5 +89,11 @@ void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition::AiEven
 
 // Linux XP2 RVA 0x2323780
 void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
+
+// Linux XP2 RVA 0x2272bb0
+TriggeredBehaviorTree::TriggeredBehaviorTree() = default;
+
+// Linux XP2 RVA 0x2280fc0
+TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;
 
 } // namespace GameCore::Definition

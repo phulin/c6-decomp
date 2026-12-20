@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -90,5 +92,11 @@ void DiplomaticStateAction::SetTransitionStateReference(const GameCore::Definiti
 
 // Linux XP2 RVA 0x231b8f0
 void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222ce20
+DiplomaticStateAction::DiplomaticStateAction() = default;
+
+// Linux XP2 RVA 0x227a930
+DiplomaticStateAction::~DiplomaticStateAction() = default;
 
 } // namespace GameCore::Definition

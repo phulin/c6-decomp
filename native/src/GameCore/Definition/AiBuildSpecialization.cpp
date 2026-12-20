@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -73,5 +75,11 @@ void AiBuildSpecialization::SetYieldReference(const GameCore::Definition::Yield 
 
 // Linux XP2 RVA 0x231aa50
 void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22211a0
+AiBuildSpecialization::AiBuildSpecialization() = default;
+
+// Linux XP2 RVA 0x2278390
+AiBuildSpecialization::~AiBuildSpecialization() = default;
 
 } // namespace GameCore::Definition

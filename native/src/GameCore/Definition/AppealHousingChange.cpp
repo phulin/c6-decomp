@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AppealHousingChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -50,5 +51,11 @@ void AppealHousingChange::SetDistrictType(const char * districtType) {
 
 // Linux XP2 RVA 0x231acb0
 void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2221b30
+AppealHousingChange::AppealHousingChange() = default;
+
+// Linux XP2 RVA 0x22786a0
+AppealHousingChange::~AppealHousingChange() = default;
 
 } // namespace GameCore::Definition

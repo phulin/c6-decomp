@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ExcludedAdjacency.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Trait.hpp"
@@ -40,5 +41,11 @@ const char * ExcludedAdjacency::GetYieldChangeId() const { return m_YieldChangeI
 
 // Linux XP2 RVA 0x2a414b0
 const GameCore::Definition::Trait * ExcludedAdjacency::GetTraitReference() const { return m_TraitReference; }
+
+// Linux XP2 RVA 0x2232fb0
+ExcludedAdjacency::ExcludedAdjacency() = default;
+
+// Linux XP2 RVA 0x227bb00
+ExcludedAdjacency::~ExcludedAdjacency() = default;
 
 } // namespace GameCore::Definition

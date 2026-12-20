@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernorPromotionPrereq.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char * prereqGove
 
 // Linux XP2 RVA 0x231c680
 void GovernorPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22372f0
+GovernorPromotionPrereq::GovernorPromotionPrereq() = default;
+
+// Linux XP2 RVA 0x227ca40
+GovernorPromotionPrereq::~GovernorPromotionPrereq() = default;
 
 } // namespace GameCore::Definition

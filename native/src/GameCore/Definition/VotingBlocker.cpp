@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/VotingBlocker.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +60,11 @@ void VotingBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * VotingBlocker::GetTypeName() const {
     return m_VotingBlockerType.c_str();
 }
+
+// Linux XP2 RVA 0x2277840
+VotingBlocker::VotingBlocker() = default;
+
+// Linux XP2 RVA 0x2281d50
+VotingBlocker::~VotingBlocker() = default;
 
 } // namespace GameCore::Definition

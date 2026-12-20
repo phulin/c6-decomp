@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +60,11 @@ void AllowedMove::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * AllowedMove::GetTypeName() const {
     return m_AllowedMoveType.c_str();
 }
+
+// Linux XP2 RVA 0x2221ab0
+AllowedMove::AllowedMove() = default;
+
+// Linux XP2 RVA 0x2278650
+AllowedMove::~AllowedMove() = default;
 
 } // namespace GameCore::Definition

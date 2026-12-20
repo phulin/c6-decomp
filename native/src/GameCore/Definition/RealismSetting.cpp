@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -82,5 +83,11 @@ const char * RealismSetting::GetTypeName() const { return m_RealismSettingType.c
 const char * RealismSetting::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x2246270
+RealismSetting::RealismSetting() = default;
+
+// Linux XP2 RVA 0x227f920
+RealismSetting::~RealismSetting() = default;
 
 } // namespace GameCore::Definition

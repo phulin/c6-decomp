@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -91,5 +93,11 @@ void PlotEvalCondition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * PlotEvalCondition::GetTypeName() const {
     return m_ConditionType.c_str();
 }
+
+// Linux XP2 RVA 0x22415a0
+PlotEvalCondition::PlotEvalCondition() = default;
+
+// Linux XP2 RVA 0x227e820
+PlotEvalCondition::~PlotEvalCondition() = default;
 
 } // namespace GameCore::Definition

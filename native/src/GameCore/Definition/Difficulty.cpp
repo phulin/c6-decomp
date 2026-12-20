@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -57,5 +58,11 @@ const char * Difficulty::GetDifficultyType() const {
 const char * Difficulty::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x222b7e0
+Difficulty::Difficulty() = default;
+
+// Linux XP2 RVA 0x227a5e0
+Difficulty::~Difficulty() = default;
 
 } // namespace GameCore::Definition

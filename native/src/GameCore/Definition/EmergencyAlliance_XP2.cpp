@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -81,6 +85,32 @@ void EmergencyAlliance_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
 // Linux XP2 RVA 0x231bbf0
 const char * EmergencyAlliance_XP2::GetTypeName() const {
     return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2231550
+EmergencyAlliance_XP2::EmergencyAlliance_XP2() = default;
+
+// Linux XP2 RVA 0x227b460
+EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;
+
+// Linux XP2 RVA 0x203bb70
+const DiscussionReferenceCollection & EmergencyAlliance_XP2::GetDiscussionCollectionReference() const {
+    return m_DiscussionCollectionReference;
+}
+
+// Linux XP2 RVA 0x22907a0
+void EmergencyAlliance_XP2::SetDiscussionCollectionReference(DiscussionReferenceCollection && discussionCollectionReference) {
+    m_DiscussionCollectionReference = std::move(discussionCollectionReference);
+}
+
+// Linux XP2 RVA 0x206dde0
+const EmergencyScoreSourceReferenceCollection & EmergencyAlliance_XP2::GetScoreSources() const {
+    return m_ScoreSources;
+}
+
+// Linux XP2 RVA 0x2290b50
+void EmergencyAlliance_XP2::SetScoreSources(EmergencyScoreSourceReferenceCollection && scoreSources) {
+    m_ScoreSources = std::move(scoreSources);
 }
 
 } // namespace GameCore::Definition

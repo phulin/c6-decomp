@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Trait.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -69,5 +73,21 @@ const char * Trait::GetTraitType() const {
 
 // Linux XP2 RVA 0x29d3d00
 const char * Trait::GetName() const { return m_Name ? m_Name.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2272960
+Trait::Trait() = default;
+
+// Linux XP2 RVA 0x2280ee0
+Trait::~Trait() = default;
+
+// Linux XP2 RVA 0x2915680
+const TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
+    return m_ModifierCollection;
+}
+
+// Linux XP2 RVA 0x23235e0
+void Trait::SetModifierCollection(TraitModifierReferenceCollection && modifierCollection) {
+    m_ModifierCollection = std::move(modifierCollection);
+}
 
 } // namespace GameCore::Definition

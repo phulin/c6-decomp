@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/ResourceCorporation.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -51,5 +53,11 @@ const char * ResourceCorporation::GetTypeName() const {
 const char * ResourceCorporation::GetResourceEffectTExt() const {
     return m_ResourceEffectTExt ? m_ResourceEffectTExt.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x226c390
+ResourceCorporation::ResourceCorporation() = default;
+
+// Linux XP2 RVA 0x227fcc0
+ResourceCorporation::~ResourceCorporation() = default;
 
 } // namespace GameCore::Definition

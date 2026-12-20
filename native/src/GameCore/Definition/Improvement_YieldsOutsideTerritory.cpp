@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritory.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -39,5 +40,11 @@ void Improvement_YieldsOutsideTerritory::ResolveProperties(::Database::IDatabase
 const char * Improvement_YieldsOutsideTerritory::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
+
+// Linux XP2 RVA 0x223d8b0
+Improvement_YieldsOutsideTerritory::Improvement_YieldsOutsideTerritory() = default;
+
+// Linux XP2 RVA 0x227da70
+Improvement_YieldsOutsideTerritory::~Improvement_YieldsOutsideTerritory() = default;
 
 } // namespace GameCore::Definition

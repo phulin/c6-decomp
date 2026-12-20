@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedRiver.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedRiver::GetTypeName() const {
 
 // Linux XP2 RVA 0x295dea0
 const char * NamedRiver::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2240650
+NamedRiver::NamedRiver() = default;
+
+// Linux XP2 RVA 0x227e4e0
+NamedRiver::~NamedRiver() = default;
+
+// Linux XP2 RVA 0x2dea2f0
+const CivilizationReferenceCollection & NamedRiver::GetRiverCivilizations() const {
+    return m_RiverCivilizations;
+}
+
+// Linux XP2 RVA 0x229a380
+void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection && riverCivilizations) {
+    m_RiverCivilizations = std::move(riverCivilizations);
+}
 
 } // namespace GameCore::Definition

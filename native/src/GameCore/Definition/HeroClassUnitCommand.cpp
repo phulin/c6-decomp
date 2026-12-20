@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/HeroClassUnitCommand.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
@@ -49,5 +51,21 @@ void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x265b340
 const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
+
+// Linux XP2 RVA 0x2239e10
+HeroClassUnitCommand::HeroClassUnitCommand() = default;
+
+// Linux XP2 RVA 0x227d280
+HeroClassUnitCommand::~HeroClassUnitCommand() = default;
+
+// Linux XP2 RVA 0x265b350
+GameCore::Optional<bool> HeroClassUnitCommand::IsPassive() const {
+    return m_Passive;
+}
+
+// Linux XP2 RVA 0x2239e90
+void HeroClassUnitCommand::SetIsPassive(const GameCore::Optional<bool> & passive) {
+    m_Passive = passive;
+}
 
 } // namespace GameCore::Definition

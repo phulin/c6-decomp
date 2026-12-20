@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -48,6 +50,27 @@ void UnitAiType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231ef50
 const char * UnitAiType::GetTypeName() const {
     return m_AiType.c_str();
+}
+
+// Linux XP2 RVA 0x22755f0
+UnitAiType::UnitAiType() = default;
+
+// Linux XP2 RVA 0x2281580
+UnitAiType::~UnitAiType() = default;
+
+// Linux XP2 RVA 0x21c1410
+GameCore::Optional<bool> UnitAiType::IsPriority() const {
+    return m_Priority;
+}
+
+// Linux XP2 RVA 0x2275660
+void UnitAiType::SetIsPriority(const GameCore::Optional<bool> & priority) {
+    m_Priority = priority;
+}
+
+// Linux XP2 RVA 0x2275670
+void UnitAiType::SetTypeValue(const GameCore::Optional<int> & typeValue) {
+    m_TypeValue = typeValue;
 }
 
 } // namespace GameCore::Definition

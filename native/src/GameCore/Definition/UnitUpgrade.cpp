@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitUpgrade.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -45,5 +46,11 @@ void UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Unit * upg
 
 // Linux XP2 RVA 0x285fa30
 const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
+
+// Linux XP2 RVA 0x2276d40
+UnitUpgrade::UnitUpgrade() = default;
+
+// Linux XP2 RVA 0x2281a40
+UnitUpgrade::~UnitUpgrade() = default;
 
 } // namespace GameCore::Definition

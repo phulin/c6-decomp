@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedLake.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedLake::GetTypeName() const {
 
 // Linux XP2 RVA 0x2df2900
 const char * NamedLake::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x223fcf0
+NamedLake::NamedLake() = default;
+
+// Linux XP2 RVA 0x227e2d0
+NamedLake::~NamedLake() = default;
+
+// Linux XP2 RVA 0x2df2d70
+const CivilizationReferenceCollection & NamedLake::GetLakeCivilizations() const {
+    return m_LakeCivilizations;
+}
+
+// Linux XP2 RVA 0x229a050
+void NamedLake::SetLakeCivilizations(CivilizationReferenceCollection && lakeCivilizations) {
+    m_LakeCivilizations = std::move(lakeCivilizations);
+}
 
 } // namespace GameCore::Definition

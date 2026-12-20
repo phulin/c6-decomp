@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/WMD.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -144,5 +145,11 @@ void WMD::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * WMD::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x22778d0
+WMD::WMD() = default;
+
+// Linux XP2 RVA 0x2281da0
+WMD::~WMD() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/StartBiasFeature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -45,5 +46,11 @@ void StartBiasFeature::SetCivilizationReference(const GameCore::Definition::Civi
 
 // Linux XP2 RVA 0x2320fc0
 void StartBiasFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
+
+// Linux XP2 RVA 0x226e510
+StartBiasFeature::StartBiasFeature() = default;
+
+// Linux XP2 RVA 0x2280450
+StartBiasFeature::~StartBiasFeature() = default;
 
 } // namespace GameCore::Definition

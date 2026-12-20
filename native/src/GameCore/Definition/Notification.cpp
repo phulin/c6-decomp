@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Notification.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -160,5 +162,11 @@ const char * Notification::GetMessageA() const { return m_Message ? m_Message.Ge
 
 // Linux XP2 RVA 0x2d2e840
 const char * Notification::GetSummary() const { return m_Summary ? m_Summary.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2241040
+Notification::Notification() = default;
+
+// Linux XP2 RVA 0x227e740
+Notification::~Notification() = default;
 
 } // namespace GameCore::Definition

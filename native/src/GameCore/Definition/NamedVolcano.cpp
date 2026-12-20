@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedVolcano.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedVolcano::GetTypeName() const {
 
 // Linux XP2 RVA 0x295dee0
 const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2240c90
+NamedVolcano::NamedVolcano() = default;
+
+// Linux XP2 RVA 0x227e640
+NamedVolcano::~NamedVolcano() = default;
+
+// Linux XP2 RVA 0x2dd96e0
+const CivilizationReferenceCollection & NamedVolcano::GetVolcanoCivilizations() const {
+    return m_VolcanoCivilizations;
+}
+
+// Linux XP2 RVA 0x229a5a0
+void NamedVolcano::SetVolcanoCivilizations(CivilizationReferenceCollection && volcanoCivilizations) {
+    m_VolcanoCivilizations = std::move(volcanoCivilizations);
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernorReplace.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Governor.hpp"
@@ -45,5 +46,11 @@ void GovernorReplace::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2b0d5b0
 const GameCore::Definition::Governor * GovernorReplace::GetBaseGovernorReference() const { return m_BaseGovernorReference; }
+
+// Linux XP2 RVA 0x22373d0
+GovernorReplace::GovernorReplace() = default;
+
+// Linux XP2 RVA 0x227cae0
+GovernorReplace::~GovernorReplace() = default;
 
 } // namespace GameCore::Definition

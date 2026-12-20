@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Strategy_YieldPriority.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
@@ -62,5 +64,11 @@ void Strategy_YieldPriority::SetPseudoYieldReference(const GameCore::Definition:
 
 // Linux XP2 RVA 0x2321ec0
 void Strategy_YieldPriority::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
+
+// Linux XP2 RVA 0x22706d0
+Strategy_YieldPriority::Strategy_YieldPriority() = default;
+
+// Linux XP2 RVA 0x22809b0
+Strategy_YieldPriority::~Strategy_YieldPriority() = default;
 
 } // namespace GameCore::Definition

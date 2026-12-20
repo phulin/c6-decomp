@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernorPromotionModifier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
@@ -40,5 +41,11 @@ const GameCore::Definition::GovernorPromotion * GovernorPromotionModifier::GetGo
 
 // Linux XP2 RVA 0x242fa90
 const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
+
+// Linux XP2 RVA 0x2237180
+GovernorPromotionModifier::GovernorPromotionModifier() = default;
+
+// Linux XP2 RVA 0x227c9f0
+GovernorPromotionModifier::~GovernorPromotionModifier() = default;
 
 } // namespace GameCore::Definition

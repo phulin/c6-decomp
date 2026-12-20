@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NamedDesertCivilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedDesert.hpp"
@@ -40,5 +41,11 @@ const char * NamedDesertCivilization::GetCivilizationType() const { return m_Civ
 
 // Linux XP2 RVA 0x2df2a80
 const GameCore::Definition::NamedDesert * NamedDesertCivilization::GetNamedDesertReference() const { return m_NamedDesertReference; }
+
+// Linux XP2 RVA 0x223fb80
+NamedDesertCivilization::NamedDesertCivilization() = default;
+
+// Linux XP2 RVA 0x227e280
+NamedDesertCivilization::~NamedDesertCivilization() = default;
 
 } // namespace GameCore::Definition

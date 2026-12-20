@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Unit_RebellionTag.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -52,5 +54,11 @@ const char * Unit_RebellionTag::GetTag() const { return m_Tag.c_str(); }
 
 // Linux XP2 RVA 0x2879380
 const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag ? m_ForbiddenTag.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2277290
+Unit_RebellionTag::Unit_RebellionTag() = default;
+
+// Linux XP2 RVA 0x2281b30
+Unit_RebellionTag::~Unit_RebellionTag() = default;
 
 } // namespace GameCore::Definition

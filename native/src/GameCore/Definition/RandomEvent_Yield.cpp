@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/RandomEvent_Yield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -79,5 +81,21 @@ void RandomEvent_Yield::SetYieldType(const char * yieldType) {
 
 // Linux XP2 RVA 0x231dc00
 void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2246190
+RandomEvent_Yield::RandomEvent_Yield() = default;
+
+// Linux XP2 RVA 0x227f8c0
+RandomEvent_Yield::~RandomEvent_Yield() = default;
+
+// Linux XP2 RVA 0x2974dd0
+GameCore::Optional<int> RandomEvent_Yield::GetTurn() const {
+    return m_Turn;
+}
+
+// Linux XP2 RVA 0x2246260
+void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {
+    m_Turn = turn;
+}
 
 } // namespace GameCore::Definition

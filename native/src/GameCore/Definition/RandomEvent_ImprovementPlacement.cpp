@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_ImprovementPlacement::SetRandomEventType(const char * randomEve
 
 // Linux XP2 RVA 0x231dae0
 void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2245e70
+RandomEvent_ImprovementPlacement::RandomEvent_ImprovementPlacement() = default;
+
+// Linux XP2 RVA 0x227f6d0
+RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement() = default;
 
 } // namespace GameCore::Definition

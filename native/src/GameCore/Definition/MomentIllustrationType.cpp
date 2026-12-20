@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/MomentIllustrationType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -34,5 +35,11 @@ void MomentIllustrationType::ResolveProperties(::Database::IDatabaseQuery1 * que
 const char * MomentIllustrationType::GetTypeName() const {
     return m_MomentIllustrationType.c_str();
 }
+
+// Linux XP2 RVA 0x223f430
+MomentIllustrationType::MomentIllustrationType() = default;
+
+// Linux XP2 RVA 0x227e0e0
+MomentIllustrationType::~MomentIllustrationType() = default;
 
 } // namespace GameCore::Definition

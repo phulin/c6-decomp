@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -41,5 +42,11 @@ void Improvement_ValidAdjacentTerrain::ResolveProperties(::Database::IDatabaseQu
 
 // Linux XP2 RVA 0x2a3e460
 const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerrainReference() const { return m_TerrainReference; }
+
+// Linux XP2 RVA 0x223c6e0
+Improvement_ValidAdjacentTerrain::Improvement_ValidAdjacentTerrain() = default;
+
+// Linux XP2 RVA 0x227d820
+Improvement_ValidAdjacentTerrain::~Improvement_ValidAdjacentTerrain() = default;
 
 } // namespace GameCore::Definition

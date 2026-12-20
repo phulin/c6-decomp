@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -252,5 +254,11 @@ const GameCore::Definition::Technology * Adjacency_YieldChange::GetObsoleteTechR
 
 // Linux XP2 RVA 0x2a414a0
 const char * Adjacency_YieldChange::GetID() const { return m_ID.c_str(); }
+
+// Linux XP2 RVA 0x221f9f0
+Adjacency_YieldChange::Adjacency_YieldChange() = default;
+
+// Linux XP2 RVA 0x2278030
+Adjacency_YieldChange::~Adjacency_YieldChange() = default;
 
 } // namespace GameCore::Definition

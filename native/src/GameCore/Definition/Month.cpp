@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Month.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ const char * Month::GetTypeName() const {
 const char * Month::GetDescription() const {
     return m_Description.c_str();
 }
+
+// Linux XP2 RVA 0x223f480
+Month::Month() = default;
+
+// Linux XP2 RVA 0x227e130
+Month::~Month() = default;
 
 } // namespace GameCore::Definition

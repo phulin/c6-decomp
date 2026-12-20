@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/FavoredReligion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -32,5 +34,11 @@ void FavoredReligion::SetReligionType(const char * religionType) {
 
 // Linux XP2 RVA 0x231bef0
 void FavoredReligion::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2233670
+FavoredReligion::FavoredReligion() = default;
+
+// Linux XP2 RVA 0x227bc40
+FavoredReligion::~FavoredReligion() = default;
 
 } // namespace GameCore::Definition

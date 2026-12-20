@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Trait.hpp"
@@ -37,5 +38,11 @@ void ExcludedGreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) 
 
 // Linux XP2 RVA 0x29d3cf0
 const GameCore::Definition::Trait * ExcludedGreatPersonClass::GetTraitReference() const { return m_TraitReference; }
+
+// Linux XP2 RVA 0x2233290
+ExcludedGreatPersonClass::ExcludedGreatPersonClass() = default;
+
+// Linux XP2 RVA 0x227bba0
+ExcludedGreatPersonClass::~ExcludedGreatPersonClass() = default;
 
 } // namespace GameCore::Definition

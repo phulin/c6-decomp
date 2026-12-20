@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_AdjacentYield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -47,5 +48,11 @@ void Feature_AdjacentYield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2bf6ac0
 const GameCore::Definition::Yield * Feature_AdjacentYield::GetYieldReference() const { return m_YieldReference; }
+
+// Linux XP2 RVA 0x2234970
+Feature_AdjacentYield::Feature_AdjacentYield() = default;
+
+// Linux XP2 RVA 0x227beb0
+Feature_AdjacentYield::~Feature_AdjacentYield() = default;
 
 } // namespace GameCore::Definition

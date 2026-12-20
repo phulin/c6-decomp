@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/StartEra_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -45,5 +47,11 @@ void StartEra_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * StartEra_XP2::GetTypeName() const {
     return m_EraType ? m_EraType.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x226f080
+StartEra_XP2::StartEra_XP2() = default;
+
+// Linux XP2 RVA 0x22805e0
+StartEra_XP2::~StartEra_XP2() = default;
 
 } // namespace GameCore::Definition

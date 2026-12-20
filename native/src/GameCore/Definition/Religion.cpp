@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Religion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -83,5 +84,11 @@ const char * Religion::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x29074a0
 const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); }
+
+// Linux XP2 RVA 0x2246310
+Religion::Religion() = default;
+
+// Linux XP2 RVA 0x227f970
+Religion::~Religion() = default;
 
 } // namespace GameCore::Definition

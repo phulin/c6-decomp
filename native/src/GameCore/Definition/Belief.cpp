@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Belief.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
@@ -76,5 +77,11 @@ const char * Belief::GetTypeName() const { return m_BeliefType.c_str(); }
 
 // Linux XP2 RVA 0x242fbe0
 const char * Belief::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2222f20
+Belief::Belief() = default;
+
+// Linux XP2 RVA 0x2278bc0
+Belief::~Belief() = default;
 
 } // namespace GameCore::Definition

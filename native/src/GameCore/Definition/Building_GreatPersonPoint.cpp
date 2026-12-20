@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Building_GreatPersonPoint.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -54,5 +55,11 @@ void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *)
 
 // Linux XP2 RVA 0x2b146a0
 const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }
+
+// Linux XP2 RVA 0x22270b0
+Building_GreatPersonPoint::Building_GreatPersonPoint() = default;
+
+// Linux XP2 RVA 0x2279540
+Building_GreatPersonPoint::~Building_GreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

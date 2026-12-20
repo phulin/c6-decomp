@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitOperation_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +60,11 @@ void UnitOperation_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * UnitOperation_XP2::GetTypeName() const {
     return m_OperationType.c_str();
 }
+
+// Linux XP2 RVA 0x2276150
+UnitOperation_XP2::UnitOperation_XP2() = default;
+
+// Linux XP2 RVA 0x2281790
+UnitOperation_XP2::~UnitOperation_XP2() = default;
 
 } // namespace GameCore::Definition

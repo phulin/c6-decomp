@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CommemorationModifiers.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -30,5 +31,11 @@ void CommemorationModifiers::SetModifierId(const char * modifierId) {
 
 // Linux XP2 RVA 0x231b4c0
 void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222a920
+CommemorationModifiers::CommemorationModifiers() = default;
+
+// Linux XP2 RVA 0x227a1b0
+CommemorationModifiers::~CommemorationModifiers() = default;
 
 } // namespace GameCore::Definition

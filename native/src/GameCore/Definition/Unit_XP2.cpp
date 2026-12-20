@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
@@ -146,5 +148,11 @@ void Unit_XP2::SetResourceReference(const GameCore::Definition::Resource * resou
 
 // Linux XP2 RVA 0x2bab2a0
 const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2277420
+Unit_XP2::Unit_XP2() = default;
+
+// Linux XP2 RVA 0x2281be0
+Unit_XP2::~Unit_XP2() = default;
 
 } // namespace GameCore::Definition

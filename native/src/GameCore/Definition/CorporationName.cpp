@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CorporationName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -30,5 +31,11 @@ void CorporationName::SetTextKey(const char * textKey) {
 
 // Linux XP2 RVA 0x231b5d0
 void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222b4a0
+CorporationName::CorporationName() = default;
+
+// Linux XP2 RVA 0x227a420
+CorporationName::~CorporationName() = default;
 
 } // namespace GameCore::Definition

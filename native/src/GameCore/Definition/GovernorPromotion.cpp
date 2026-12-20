@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -91,6 +94,32 @@ const char * GovernorPromotion::GetTypeName() const { return m_GovernorPromotion
 // Linux XP2 RVA 0x295d3e0
 const char * GovernorPromotion::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2236cd0
+GovernorPromotion::GovernorPromotion() = default;
+
+// Linux XP2 RVA 0x227c900
+GovernorPromotion::~GovernorPromotion() = default;
+
+// Linux XP2 RVA 0x21d5cd0
+const GovernorReferenceCollection & GovernorPromotion::GetGovernorCollection() const {
+    return m_GovernorCollection;
+}
+
+// Linux XP2 RVA 0x2295920
+void GovernorPromotion::SetGovernorCollection(GovernorReferenceCollection && governorCollection) {
+    m_GovernorCollection = std::move(governorCollection);
+}
+
+// Linux XP2 RVA 0x2b0d910
+const GovernorPromotionReferenceCollection & GovernorPromotion::GetPrereqGovernorPromotions() const {
+    return m_PrereqGovernorPromotions;
+}
+
+// Linux XP2 RVA 0x22959e0
+void GovernorPromotion::SetPrereqGovernorPromotions(GovernorPromotionReferenceCollection && prereqGovernorPromotions) {
+    m_PrereqGovernorPromotions = std::move(prereqGovernorPromotions);
 }
 
 } // namespace GameCore::Definition

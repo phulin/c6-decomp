@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/RandomAgendaInEra.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -68,5 +71,21 @@ const GameCore::Definition::Era * RandomAgendaInEra::GetEraReference() const { r
 
 // Linux XP2 RVA 0x29fba40
 const GameCore::Definition::Visibility * RandomAgendaInEra::GetVisibilityReference() const { return m_VisibilityReference; }
+
+// Linux XP2 RVA 0x2244a80
+RandomAgendaInEra::RandomAgendaInEra() = default;
+
+// Linux XP2 RVA 0x227f2b0
+RandomAgendaInEra::~RandomAgendaInEra() = default;
+
+// Linux XP2 RVA 0x29fba30
+const AgendaTagReferenceCollection & RandomAgendaInEra::GetAgendaTagCollection() const {
+    return m_AgendaTagCollection;
+}
+
+// Linux XP2 RVA 0x229c6c0
+void RandomAgendaInEra::SetAgendaTagCollection(AgendaTagReferenceCollection && agendaTagCollection) {
+    m_AgendaTagCollection = std::move(agendaTagCollection);
+}
 
 } // namespace GameCore::Definition

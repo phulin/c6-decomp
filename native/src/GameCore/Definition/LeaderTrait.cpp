@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/LeaderTrait.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void LeaderTrait::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x231cd50
 void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x223e040
+LeaderTrait::LeaderTrait() = default;
+
+// Linux XP2 RVA 0x227dc30
+LeaderTrait::~LeaderTrait() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/BoostHandler.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BoostName.hpp"
@@ -92,5 +94,11 @@ void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName *
 
 // Linux XP2 RVA 0x231af30
 void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22243d0
+BoostHandler::BoostHandler() = default;
+
+// Linux XP2 RVA 0x2278dc0
+BoostHandler::~BoostHandler() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/CongressAiChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Discussion.hpp"
@@ -73,5 +75,11 @@ void CongressAiChange::SetYieldReference(const GameCore::Definition::Yield * yie
 
 // Linux XP2 RVA 0x231b540
 void CongressAiChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222af80
+CongressAiChange::CongressAiChange() = default;
+
+// Linux XP2 RVA 0x227a370
+CongressAiChange::~CongressAiChange() = default;
 
 } // namespace GameCore::Definition

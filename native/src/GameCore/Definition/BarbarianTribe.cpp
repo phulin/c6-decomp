@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/BarbarianTribe.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
@@ -207,5 +211,31 @@ const char * BarbarianTribe::GetCityAttackOperation() const {
 
 // Linux XP2 RVA 0x2832cc0
 const GameCore::Definition::Resource * BarbarianTribe::GetRequiredResourceReference() const { return m_RequiredResourceReference; }
+
+// Linux XP2 RVA 0x2221f40
+BarbarianTribe::BarbarianTribe() = default;
+
+// Linux XP2 RVA 0x2278790
+BarbarianTribe::~BarbarianTribe() = default;
+
+// Linux XP2 RVA 0x28299b0
+const BarbarianAttackForceReferenceCollection & BarbarianTribe::GetAttackCollection() const {
+    return m_AttackCollection;
+}
+
+// Linux XP2 RVA 0x2283670
+void BarbarianTribe::SetAttackCollection(BarbarianAttackForceReferenceCollection && attackCollection) {
+    m_AttackCollection = std::move(attackCollection);
+}
+
+// Linux XP2 RVA 0x2832fc0
+const BarbarianTribeNameReferenceCollection & BarbarianTribe::GetTribeNames() const {
+    return m_TribeNames;
+}
+
+// Linux XP2 RVA 0x2283a80
+void BarbarianTribe::SetTribeNames(BarbarianTribeNameReferenceCollection && tribeNames) {
+    m_TribeNames = std::move(tribeNames);
+}
 
 } // namespace GameCore::Definition

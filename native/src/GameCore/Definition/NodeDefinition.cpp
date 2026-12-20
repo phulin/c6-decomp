@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NodeDefinition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +60,11 @@ const char * NodeDefinition::GetTypeName() const {
 const char * NodeDefinition::GetNodeType() const {
     return m_NodeType.c_str();
 }
+
+// Linux XP2 RVA 0x2240fb0
+NodeDefinition::NodeDefinition() = default;
+
+// Linux XP2 RVA 0x227e6f0
+NodeDefinition::~NodeDefinition() = default;
 
 } // namespace GameCore::Definition

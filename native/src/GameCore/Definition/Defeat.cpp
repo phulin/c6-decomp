@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Defeat.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -80,5 +82,16 @@ const char * Defeat::GetName() const {
 
 // Linux XP2 RVA 0x2a34a10
 const char * Defeat::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+
+// Linux XP2 RVA 0x222b5c0
+Defeat::Defeat() = default;
+
+// Linux XP2 RVA 0x227a4d0
+Defeat::~Defeat() = default;
+
+// Linux XP2 RVA 0x222b690
+void Defeat::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {
+    m_OneMoreTurn = oneMoreTurn;
+}
 
 } // namespace GameCore::Definition

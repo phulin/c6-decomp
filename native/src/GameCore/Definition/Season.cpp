@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Season.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ const char * Season::GetTypeName() const {
 const char * Season::GetDescription() const {
     return m_Description.c_str();
 }
+
+// Linux XP2 RVA 0x226e1e0
+Season::Season() = default;
+
+// Linux XP2 RVA 0x2280320
+Season::~Season() = default;
 
 } // namespace GameCore::Definition

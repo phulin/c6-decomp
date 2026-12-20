@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/District_CitizenGreatPersonPoint.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -54,5 +55,11 @@ const GameCore::Definition::District * District_CitizenGreatPersonPoint::GetDist
 
 // Linux XP2 RVA 0x2b14660
 const GameCore::Definition::GreatPersonClass * District_CitizenGreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+
+// Linux XP2 RVA 0x2230410
+District_CitizenGreatPersonPoint::District_CitizenGreatPersonPoint() = default;
+
+// Linux XP2 RVA 0x227b190
+District_CitizenGreatPersonPoint::~District_CitizenGreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

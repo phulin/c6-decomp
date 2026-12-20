@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -52,5 +53,11 @@ const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetOldYieldTypeR
 
 // Linux XP2 RVA 0x2869a80
 const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
+
+// Linux XP2 RVA 0x2227fa0
+Building_YieldDistrictCopy::Building_YieldDistrictCopy() = default;
+
+// Linux XP2 RVA 0x22797c0
+Building_YieldDistrictCopy::~Building_YieldDistrictCopy() = default;
 
 } // namespace GameCore::Definition

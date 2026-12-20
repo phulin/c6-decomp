@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Victory.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -117,5 +119,16 @@ const char * Victory::GetName() const {
 
 // Linux XP2 RVA 0x2a34a80
 const char * Victory::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+
+// Linux XP2 RVA 0x2277620
+Victory::Victory() = default;
+
+// Linux XP2 RVA 0x2281c30
+Victory::~Victory() = default;
+
+// Linux XP2 RVA 0x2277730
+void Victory::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {
+    m_OneMoreTurn = oneMoreTurn;
+}
 
 } // namespace GameCore::Definition

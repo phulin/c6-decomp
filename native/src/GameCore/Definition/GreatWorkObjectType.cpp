@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
@@ -83,5 +86,21 @@ const char * GreatWorkObjectType::GetIconString() const { return m_IconString.c_
 
 // Linux XP2 RVA 0x2c603d0
 const char * GreatWorkObjectType::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
+
+// Linux XP2 RVA 0x2238f90
+GreatWorkObjectType::GreatWorkObjectType() = default;
+
+// Linux XP2 RVA 0x227ced0
+GreatWorkObjectType::~GreatWorkObjectType() = default;
+
+// Linux XP2 RVA 0x2b627e0
+const BuildingReferenceCollection & GreatWorkObjectType::GetBuildingCollection() const {
+    return m_BuildingCollection;
+}
+
+// Linux XP2 RVA 0x22968c0
+void GreatWorkObjectType::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
+    m_BuildingCollection = std::move(buildingCollection);
+}
 
 } // namespace GameCore::Definition

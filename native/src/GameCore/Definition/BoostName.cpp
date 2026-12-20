@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/BoostName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -49,5 +50,11 @@ void BoostName::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * BoostName::GetTypeName() const {
     return m_BoostType.c_str();
 }
+
+// Linux XP2 RVA 0x22245e0
+BoostName::BoostName() = default;
+
+// Linux XP2 RVA 0x2278e40
+BoostName::~BoostName() = default;
 
 } // namespace GameCore::Definition

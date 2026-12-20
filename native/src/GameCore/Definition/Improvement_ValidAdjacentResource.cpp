@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_ValidAdjacentResource.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -43,5 +44,11 @@ void Improvement_ValidAdjacentResource::SetResourceReference(const GameCore::Def
 
 // Linux XP2 RVA 0x231cb30
 void Improvement_ValidAdjacentResource::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x223c470
+Improvement_ValidAdjacentResource::Improvement_ValidAdjacentResource() = default;
+
+// Linux XP2 RVA 0x227d7d0
+Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource() = default;
 
 } // namespace GameCore::Definition

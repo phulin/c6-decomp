@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/EmergencyText.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -100,5 +102,11 @@ const char * EmergencyText::GetExtraEffects() const {
 const char * EmergencyText::GetExtraRewards() const {
     return m_ExtraRewards ? m_ExtraRewards.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2231fb0
+EmergencyText::EmergencyText() = default;
+
+// Linux XP2 RVA 0x227b6f0
+EmergencyText::~EmergencyText() = default;
 
 } // namespace GameCore::Definition

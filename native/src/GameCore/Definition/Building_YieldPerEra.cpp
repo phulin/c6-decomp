@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Building_YieldPerEra.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -53,5 +54,11 @@ void Building_YieldPerEra::SetYieldType(const char * yieldType) {
 
 // Linux XP2 RVA 0x231b110
 void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2228330
+Building_YieldPerEra::Building_YieldPerEra() = default;
+
+// Linux XP2 RVA 0x2279820
+Building_YieldPerEra::~Building_YieldPerEra() = default;
 
 } // namespace GameCore::Definition

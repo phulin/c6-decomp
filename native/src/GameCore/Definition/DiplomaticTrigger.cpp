@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -43,6 +46,22 @@ void DiplomaticTrigger::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231b940
 const char * DiplomaticTrigger::GetTypeName() const {
     return m_TriggerType.c_str();
+}
+
+// Linux XP2 RVA 0x222d3f0
+DiplomaticTrigger::DiplomaticTrigger() = default;
+
+// Linux XP2 RVA 0x227a9e0
+DiplomaticTrigger::~DiplomaticTrigger() = default;
+
+// Linux XP2 RVA 0x2097240
+const DiplomaticStateReferenceCollection & DiplomaticTrigger::GetRequiredStateCollection() const {
+    return m_RequiredStateCollection;
+}
+
+// Linux XP2 RVA 0x228ca90
+void DiplomaticTrigger::SetRequiredStateCollection(DiplomaticStateReferenceCollection && requiredStateCollection) {
+    m_RequiredStateCollection = std::move(requiredStateCollection);
 }
 
 } // namespace GameCore::Definition

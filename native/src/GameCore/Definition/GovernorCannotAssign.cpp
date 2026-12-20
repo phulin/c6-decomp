@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/GovernorCannotAssign.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -39,6 +41,39 @@ void GovernorCannotAssign::ResolveProperties(::Database::IDatabaseQuery1 * query
 // Linux XP2 RVA 0x231c590
 const char * GovernorCannotAssign::GetTypeName() const {
     return m_GovernorType.c_str();
+}
+
+// Linux XP2 RVA 0x2236c00
+GovernorCannotAssign::GovernorCannotAssign() = default;
+
+// Linux XP2 RVA 0x227c850
+GovernorCannotAssign::~GovernorCannotAssign() = default;
+
+// Linux XP2 RVA 0x21d7130
+uint32 GovernorCannotAssign::GetTypeHash() const {
+    return m_GovernorTypeHash;
+}
+
+// Linux XP2 RVA 0x21d5c90
+bool GovernorCannotAssign::IsCannotAssign() const {
+    return m_CannotAssign;
+}
+
+// Linux XP2 RVA 0x2236c50
+void GovernorCannotAssign::SetIsCannotAssign(bool cannotAssign) {
+    m_CannotAssign = cannotAssign;
+}
+
+// Linux XP2 RVA 0x242fac0
+uint32 GovernorCannotAssign::GetGovernorTypeHash() const {
+    return m_GovernorTypeHash;
+}
+
+// Linux XP2 RVA 0x21fb740
+void GovernorCannotAssign::SetGovernorType(const char * governorType) {
+    if (governorType) m_GovernorType = governorType;
+    else m_GovernorType.Empty();
+    m_GovernorTypeHash = governorType ? GameCore::Utilities::MakeHash(governorType) : 0;
 }
 
 } // namespace GameCore::Definition

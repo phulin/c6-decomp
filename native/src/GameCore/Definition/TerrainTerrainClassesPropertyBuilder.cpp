@@ -1,3 +1,4 @@
+#include <utility>
 #include "GameCore/Definition/TerrainTerrainClassesPropertyBuilder.hpp"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
@@ -10,6 +11,11 @@ const char * TerrainTerrainClassesPropertyBuilder::GetPropertySql() {
            "inner join TerrainClass_Terrains as T2 on T2.TerrainClassType = T1.TerrainClassType "
            "inner join Terrains as T3 on T3.TerrainType = T2.TerrainType "
            "where T3.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+// Linux XP2 RVA 0x2322c80
+void TerrainTerrainClassesPropertyBuilder::AssignProperty(Terrain * terrain, TerrainClassReferenceCollection && terrainClasses) {
+    terrain->SetTerrainClasses(std::move(terrainClasses));
 }
 
 } // namespace GameCore::Definition

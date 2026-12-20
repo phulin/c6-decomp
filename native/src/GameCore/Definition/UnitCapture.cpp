@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitCapture.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -37,5 +38,11 @@ void UnitCapture::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2324dd0
 void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
+
+// Linux XP2 RVA 0x2275680
+UnitCapture::UnitCapture() = default;
+
+// Linux XP2 RVA 0x22815d0
+UnitCapture::~UnitCapture() = default;
 
 } // namespace GameCore::Definition

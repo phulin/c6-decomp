@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/ProposalType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,6 +61,17 @@ void ProposalType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231d790
 const char * ProposalType::GetTypeName() const {
     return m_ProposalType ? m_ProposalType.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x22440e0
+ProposalType::ProposalType() = default;
+
+// Linux XP2 RVA 0x227efa0
+ProposalType::~ProposalType() = default;
+
+// Linux XP2 RVA 0x2244190
+void ProposalType::SetIcon(const GameCore::Optional<int> & icon) {
+    m_Icon = icon;
 }
 
 } // namespace GameCore::Definition

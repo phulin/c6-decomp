@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Project_ResourceCost.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -54,5 +55,11 @@ const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference(
 
 // Linux XP2 RVA 0x285f6a0
 const GameCore::Definition::Resource * Project_ResourceCost::GetResourceReference() const { return m_ResourceReference; }
+
+// Linux XP2 RVA 0x2243590
+Project_ResourceCost::Project_ResourceCost() = default;
+
+// Linux XP2 RVA 0x227edb0
+Project_ResourceCost::~Project_ResourceCost() = default;
 
 } // namespace GameCore::Definition

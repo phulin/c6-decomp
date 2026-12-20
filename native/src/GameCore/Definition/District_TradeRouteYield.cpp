@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/District_TradeRouteYield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -74,5 +75,11 @@ const GameCore::Definition::Yield * District_TradeRouteYield::GetYieldReference(
 
 // Linux XP2 RVA 0x2c0d6d0
 const GameCore::Definition::District * District_TradeRouteYield::GetDistrictReference() const { return m_DistrictReference; }
+
+// Linux XP2 RVA 0x2230b90
+District_TradeRouteYield::District_TradeRouteYield() = default;
+
+// Linux XP2 RVA 0x227b280
+District_TradeRouteYield::~District_TradeRouteYield() = default;
 
 } // namespace GameCore::Definition

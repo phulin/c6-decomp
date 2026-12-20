@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ResolutionEffect.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -48,5 +49,11 @@ void ResolutionEffect::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2907880
 const char * ResolutionEffect::GetModifierId() const { return m_ModifierId.c_str(); }
+
+// Linux XP2 RVA 0x226b470
+ResolutionEffect::ResolutionEffect() = default;
+
+// Linux XP2 RVA 0x227fad0
+ResolutionEffect::~ResolutionEffect() = default;
 
 } // namespace GameCore::Definition

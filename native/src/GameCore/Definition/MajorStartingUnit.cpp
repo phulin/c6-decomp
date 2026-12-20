@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/MajorStartingUnit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
@@ -116,5 +118,11 @@ const GameCore::Definition::Unit * MajorStartingUnit::GetUnitReference() const {
 
 // Linux XP2 RVA 0x2b2c340
 const GameCore::Definition::Difficulty * MajorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
+
+// Linux XP2 RVA 0x223e210
+MajorStartingUnit::MajorStartingUnit() = default;
+
+// Linux XP2 RVA 0x227dd30
+MajorStartingUnit::~MajorStartingUnit() = default;
 
 } // namespace GameCore::Definition

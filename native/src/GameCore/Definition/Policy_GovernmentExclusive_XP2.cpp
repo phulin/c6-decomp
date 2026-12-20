@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Policy_GovernmentExclusive_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -33,5 +35,11 @@ const char * Policy_GovernmentExclusive_XP2::GetPolicyType() const { return m_Po
 
 // Linux XP2 RVA 0x2a80f40
 const char * Policy_GovernmentExclusive_XP2::GetGovernmentType() const { return m_GovernmentType ? m_GovernmentType.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2241c20
+Policy_GovernmentExclusive_XP2::Policy_GovernmentExclusive_XP2() = default;
+
+// Linux XP2 RVA 0x227e990
+Policy_GovernmentExclusive_XP2::~Policy_GovernmentExclusive_XP2() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Flavor.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -34,5 +35,11 @@ void Flavor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Flavor::GetTypeName() const {
     return m_FlavorType.c_str();
 }
+
+// Linux XP2 RVA 0x2235050
+Flavor::Flavor() = default;
+
+// Linux XP2 RVA 0x227c090
+Flavor::~Flavor() = default;
 
 } // namespace GameCore::Definition

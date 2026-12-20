@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ExclusiveAgenda.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Agenda.hpp"
@@ -37,5 +38,11 @@ void ExclusiveAgenda::SetAgendaTwoReference(const GameCore::Definition::Agenda *
 
 // Linux XP2 RVA 0x231bec0
 void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2233400
+ExclusiveAgenda::ExclusiveAgenda() = default;
+
+// Linux XP2 RVA 0x227bbf0
+ExclusiveAgenda::~ExclusiveAgenda() = default;
 
 } // namespace GameCore::Definition

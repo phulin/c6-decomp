@@ -1,3 +1,4 @@
+#include <utility>
 #include "GameCore/Definition/GreatWorkObjectTypeBuildingCollectionPropertyBuilder.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
@@ -12,6 +13,11 @@ const char * GreatWorkObjectTypeBuildingCollectionPropertyBuilder::GetPropertySq
            "inner join GreatWork_ValidSubTypes as T4 on T4.GreatWorkSlotType = T3.GreatWorkSlotType "
            "inner join GreatWorkObjectTypes as T5 on T5.GreatWorkObjectType = T4.GreatWorkObjectType "
            "where T5.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+// Linux XP2 RVA 0x22968b0
+void GreatWorkObjectTypeBuildingCollectionPropertyBuilder::AssignProperty(GreatWorkObjectType * greatWorkObjectType, BuildingReferenceCollection && buildingCollection) {
+    greatWorkObjectType->SetBuildingCollection(std::move(buildingCollection));
 }
 
 } // namespace GameCore::Definition

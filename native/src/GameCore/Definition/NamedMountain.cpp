@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedMountain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedMountain::GetTypeName() const {
 
 // Linux XP2 RVA 0x295dc80
 const char * NamedMountain::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2240010
+NamedMountain::NamedMountain() = default;
+
+// Linux XP2 RVA 0x227e380
+NamedMountain::~NamedMountain() = default;
+
+// Linux XP2 RVA 0x2df2c30
+const CivilizationReferenceCollection & NamedMountain::GetMountainCivilizations() const {
+    return m_MountainCivilizations;
+}
+
+// Linux XP2 RVA 0x229a160
+void NamedMountain::SetMountainCivilizations(CivilizationReferenceCollection && mountainCivilizations) {
+    m_MountainCivilizations = std::move(mountainCivilizations);
+}
 
 } // namespace GameCore::Definition

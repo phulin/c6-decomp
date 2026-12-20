@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Strategy_Priority.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -35,5 +36,11 @@ void Strategy_Priority::SetStrategyType(const char * strategyType) {
 
 // Linux XP2 RVA 0x231e770
 void Strategy_Priority::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2270660
+Strategy_Priority::Strategy_Priority() = default;
+
+// Linux XP2 RVA 0x2280960
+Strategy_Priority::~Strategy_Priority() = default;
 
 } // namespace GameCore::Definition

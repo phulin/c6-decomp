@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -54,5 +55,11 @@ void Building_YieldChangeBonusWithPower::ResolveProperties(::Database::IDatabase
 
 // Linux XP2 RVA 0x289c320
 const GameCore::Definition::Yield * Building_YieldChangeBonusWithPower::GetYieldReference() const { return m_YieldReference; }
+
+// Linux XP2 RVA 0x2227e20
+Building_YieldChangeBonusWithPower::Building_YieldChangeBonusWithPower() = default;
+
+// Linux XP2 RVA 0x2279770
+Building_YieldChangeBonusWithPower::~Building_YieldChangeBonusWithPower() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include <utility>
 #include "GameCore/Definition/RandomAgendaForCivicAgendaTagCollectionPropertyBuilder.hpp"
 #include "GameCore/Definition/AgendaTag.hpp"
 #include "GameCore/Definition/RandomAgendaForCivic.hpp"
@@ -11,6 +12,11 @@ const char * RandomAgendaForCivicAgendaTagCollectionPropertyBuilder::GetProperty
            "inner join Civics as T3 on T3.CivicType = T2.CivicType "
            "inner join RandomAgendasForCivic as T4 on T4.CivicType = T3.CivicType "
            "where T4.rowid = ? ORDER BY T1.rowid ASC";
+}
+
+// Linux XP2 RVA 0x229c2d0
+void RandomAgendaForCivicAgendaTagCollectionPropertyBuilder::AssignProperty(RandomAgendaForCivic * randomAgendaForCivic, AgendaTagReferenceCollection && agendaTagCollection) {
+    randomAgendaForCivic->SetAgendaTagCollection(std::move(agendaTagCollection));
 }
 
 } // namespace GameCore::Definition

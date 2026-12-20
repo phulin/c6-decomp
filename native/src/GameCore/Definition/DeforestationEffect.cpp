@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/DeforestationEffect.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -70,5 +72,11 @@ const char * DeforestationEffect::GetTypeName() const {
 const char * DeforestationEffect::GetName() const {
     return m_Name ? m_Name.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x222b6a0
+DeforestationEffect::DeforestationEffect() = default;
+
+// Linux XP2 RVA 0x227a530
+DeforestationEffect::~DeforestationEffect() = default;
 
 } // namespace GameCore::Definition

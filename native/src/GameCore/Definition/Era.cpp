@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Era.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -138,6 +142,112 @@ const char * Era::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x2bf1ea0
 const char * Era::GetWarmongerLevelDescription() const {
     return m_WarmongerLevelDescription ? m_WarmongerLevelDescription.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x22320c0
+Era::Era() = default;
+
+// Linux XP2 RVA 0x227b7f0
+Era::~Era() = default;
+
+// Linux XP2 RVA 0x2232280
+void Era::SetTechTreeLayoutMethod(const GameCore::Optional<int> & techTreeLayoutMethod) {
+    m_TechTreeLayoutMethod = techTreeLayoutMethod;
+}
+
+// Linux XP2 RVA 0x2b2c3c0
+const BonusMinorStartingUnitReferenceCollection & Era::GetBonusMinorStartingUnitCollection() const {
+    return m_BonusMinorStartingUnitCollection;
+}
+
+// Linux XP2 RVA 0x2290f30
+void Era::SetBonusMinorStartingUnitCollection(BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection) {
+    m_BonusMinorStartingUnitCollection = std::move(bonusMinorStartingUnitCollection);
+}
+
+// Linux XP2 RVA 0x20e0130
+const CivicReferenceCollection & Era::GetCivicCollectionReference() const {
+    return m_CivicCollectionReference;
+}
+
+// Linux XP2 RVA 0x2291250
+void Era::SetCivicCollectionReference(CivicReferenceCollection && civicCollectionReference) {
+    m_CivicCollectionReference = std::move(civicCollectionReference);
+}
+
+// Linux XP2 RVA 0x2b2c2e0
+const MajorStartingUnitReferenceCollection & Era::GetMajorStartingUnitCollection() const {
+    return m_MajorStartingUnitCollection;
+}
+
+// Linux XP2 RVA 0x22915d0
+void Era::SetMajorStartingUnitCollection(MajorStartingUnitReferenceCollection && majorStartingUnitCollection) {
+    m_MajorStartingUnitCollection = std::move(majorStartingUnitCollection);
+}
+
+// Linux XP2 RVA 0x2b2c640
+const StartingBuildingReferenceCollection & Era::GetStartingBuildingCollection() const {
+    return m_StartingBuildingCollection;
+}
+
+// Linux XP2 RVA 0x2291690
+void Era::SetStartingBuildingCollection(StartingBuildingReferenceCollection && startingBuildingCollection) {
+    m_StartingBuildingCollection = std::move(startingBuildingCollection);
+}
+
+// Linux XP2 RVA 0x2b2c510
+const StartingBoostedCivicReferenceCollection & Era::GetStartingCivicBoostedCollection() const {
+    return m_StartingCivicBoostedCollection;
+}
+
+// Linux XP2 RVA 0x2291980
+void Era::SetStartingCivicBoostedCollection(StartingBoostedCivicReferenceCollection && startingCivicBoostedCollection) {
+    m_StartingCivicBoostedCollection = std::move(startingCivicBoostedCollection);
+}
+
+// Linux XP2 RVA 0x2b2c4c0
+const StartingCivicReferenceCollection & Era::GetStartingCivicCollection() const {
+    return m_StartingCivicCollection;
+}
+
+// Linux XP2 RVA 0x2291a40
+void Era::SetStartingCivicCollection(StartingCivicReferenceCollection && startingCivicCollection) {
+    m_StartingCivicCollection = std::move(startingCivicCollection);
+}
+
+// Linux XP2 RVA 0x2291d30
+void Era::SetStartingEraCollection(StartEraReferenceCollection && startingEraCollection) {
+    m_StartingEraCollection = std::move(startingEraCollection);
+}
+
+// Linux XP2 RVA 0x2b2c470
+const StartingGovernmentReferenceCollection & Era::GetStartingGovernmentCollection() const {
+    return m_StartingGovernmentCollection;
+}
+
+// Linux XP2 RVA 0x22920b0
+void Era::SetStartingGovernmentCollection(StartingGovernmentReferenceCollection && startingGovernmentCollection) {
+    m_StartingGovernmentCollection = std::move(startingGovernmentCollection);
+}
+
+// Linux XP2 RVA 0x2b2c550
+const StartingBoostedTechnologyReferenceCollection & Era::GetStartingTechnologyBoostedCollection() const {
+    return m_StartingTechnologyBoostedCollection;
+}
+
+// Linux XP2 RVA 0x2292430
+void Era::SetStartingTechnologyBoostedCollection(StartingBoostedTechnologyReferenceCollection && startingTechnologyBoostedCollection) {
+    m_StartingTechnologyBoostedCollection = std::move(startingTechnologyBoostedCollection);
+}
+
+// Linux XP2 RVA 0x20dfcd0
+const TechnologyReferenceCollection & Era::GetTechCollectionReference() const {
+    return m_TechCollectionReference;
+}
+
+// Linux XP2 RVA 0x2292750
+void Era::SetTechCollectionReference(TechnologyReferenceCollection && techCollectionReference) {
+    m_TechCollectionReference = std::move(techCollectionReference);
 }
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -65,5 +66,11 @@ const char * DistrictReplace::GetTypeName() const {
 
 // Linux XP2 RVA 0x2baaff0
 const char * DistrictReplace::GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
+
+// Linux XP2 RVA 0x222ffb0
+DistrictReplace::DistrictReplace() = default;
+
+// Linux XP2 RVA 0x227b0a0
+DistrictReplace::~DistrictReplace() = default;
 
 } // namespace GameCore::Definition

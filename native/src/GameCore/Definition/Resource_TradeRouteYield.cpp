@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Resource_TradeRouteYield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -39,5 +40,11 @@ void Resource_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) 
 
 // Linux XP2 RVA 0x23205a0
 void Resource_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
+
+// Linux XP2 RVA 0x226cda0
+Resource_TradeRouteYield::Resource_TradeRouteYield() = default;
+
+// Linux XP2 RVA 0x227fee0
+Resource_TradeRouteYield::~Resource_TradeRouteYield() = default;
 
 } // namespace GameCore::Definition

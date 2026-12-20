@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/PrevailingWind.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -53,5 +54,11 @@ void PrevailingWind::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2974800
 const char * PrevailingWind::GetDirectionType() const { return m_DirectionType.c_str(); }
+
+// Linux XP2 RVA 0x2241f40
+PrevailingWind::PrevailingWind() = default;
+
+// Linux XP2 RVA 0x227ea40
+PrevailingWind::~PrevailingWind() = default;
 
 } // namespace GameCore::Definition

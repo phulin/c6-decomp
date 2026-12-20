@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -135,6 +139,32 @@ const GameCore::Definition::District * GreatPersonClass::GetDistrictReference() 
 // Linux XP2 RVA 0x2c970d0
 const char * GreatPersonClass::GetIconString() const {
     return m_IconString.c_str();
+}
+
+// Linux XP2 RVA 0x22376a0
+GreatPersonClass::GreatPersonClass() = default;
+
+// Linux XP2 RVA 0x227cb90
+GreatPersonClass::~GreatPersonClass() = default;
+
+// Linux XP2 RVA 0x2127c60
+GameCore::Optional<int> GreatPersonClass::GetMaxPlayerInstances() const {
+    return m_MaxPlayerInstances;
+}
+
+// Linux XP2 RVA 0x22377e0
+void GreatPersonClass::SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances) {
+    m_MaxPlayerInstances = maxPlayerInstances;
+}
+
+// Linux XP2 RVA 0x29d3cc0
+const ExcludedGreatPersonClassReferenceCollection & GreatPersonClass::GetExclusionReference() const {
+    return m_ExclusionReference;
+}
+
+// Linux XP2 RVA 0x2295e60
+void GreatPersonClass::SetExclusionReference(ExcludedGreatPersonClassReferenceCollection && exclusionReference) {
+    m_ExclusionReference = std::move(exclusionReference);
 }
 
 } // namespace GameCore::Definition

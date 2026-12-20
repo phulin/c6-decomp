@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Resource_ValidFeature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -130,5 +131,33 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231df80
 void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x226cf20
+Resource_ValidFeature::Resource_ValidFeature() = default;
+
+// Linux XP2 RVA 0x227ff30
+Resource_ValidFeature::~Resource_ValidFeature() = default;
+
+// Linux XP2 RVA 0x2d0cc70
+const char * Resource_ValidFeature::GetFeatureType() const {
+    return m_FeatureType.c_str();
+}
+
+// Linux XP2 RVA 0x2216620
+void Resource_ValidFeature::SetFeatureType(const char * featureType) {
+    if (featureType) m_FeatureType = featureType;
+    else m_FeatureType.Empty();
+}
+
+// Linux XP2 RVA 0x2d0cc60
+const char * Resource_ValidFeature::GetResourceType() const {
+    return m_ResourceType.c_str();
+}
+
+// Linux XP2 RVA 0x2216640
+void Resource_ValidFeature::SetResourceType(const char * resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.Empty();
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_UnitMovement.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -48,6 +49,22 @@ void Feature_UnitMovement::ResolveProperties(::Database::IDatabaseQuery1 * query
 // Linux XP2 RVA 0x231c000
 const char * Feature_UnitMovement::GetTypeName() const {
     return m_FeatureType.c_str();
+}
+
+// Linux XP2 RVA 0x2234dc0
+Feature_UnitMovement::Feature_UnitMovement() = default;
+
+// Linux XP2 RVA 0x227bfa0
+Feature_UnitMovement::~Feature_UnitMovement() = default;
+
+// Linux XP2 RVA 0x294ada0
+bool Feature_UnitMovement::IsAllowDestination() const {
+    return m_AllowDestination;
+}
+
+// Linux XP2 RVA 0x294ad90
+bool Feature_UnitMovement::IsAllowPassthrough() const {
+    return m_AllowPassthrough;
 }
 
 } // namespace GameCore::Definition

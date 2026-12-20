@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventTy
 
 // Linux XP2 RVA 0x231db70
 void RandomEvent_PillagedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2246040
+RandomEvent_PillagedDistrict::RandomEvent_PillagedDistrict() = default;
+
+// Linux XP2 RVA 0x227f7d0
+RandomEvent_PillagedDistrict::~RandomEvent_PillagedDistrict() = default;
 
 } // namespace GameCore::Definition

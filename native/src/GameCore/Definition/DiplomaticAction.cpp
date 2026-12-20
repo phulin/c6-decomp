@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -370,5 +374,21 @@ bool DiplomaticAction::IsRequiresOccupiedFriendlyCity() const { return m_Require
 
 // Linux XP2 RVA 0x2c6daa0
 bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
+
+// Linux XP2 RVA 0x222b850
+DiplomaticAction::DiplomaticAction() = default;
+
+// Linux XP2 RVA 0x227a640
+DiplomaticAction::~DiplomaticAction() = default;
+
+// Linux XP2 RVA 0x2096f30
+const DiplomaticStateReferenceCollection & DiplomaticAction::GetValidStates() const {
+    return m_ValidStates;
+}
+
+// Linux XP2 RVA 0x228bfc0
+void DiplomaticAction::SetValidStates(DiplomaticStateReferenceCollection && validStates) {
+    m_ValidStates = std::move(validStates);
+}
 
 } // namespace GameCore::Definition

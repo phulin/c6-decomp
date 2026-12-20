@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/PolicyModifier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -30,5 +31,11 @@ void PolicyModifier::SetPolicyType(const char * policyType) {
 
 // Linux XP2 RVA 0x231d520
 void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2241bb0
+PolicyModifier::PolicyModifier() = default;
+
+// Linux XP2 RVA 0x227e940
+PolicyModifier::~PolicyModifier() = default;
 
 } // namespace GameCore::Definition

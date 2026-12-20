@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Unit_MODE.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void Unit_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Unit_MODE::GetTypeName() const {
     return m_UnitType.c_str();
 }
+
+// Linux XP2 RVA 0x2277230
+Unit_MODE::Unit_MODE() = default;
+
+// Linux XP2 RVA 0x2281ae0
+Unit_MODE::~Unit_MODE() = default;
 
 } // namespace GameCore::Definition

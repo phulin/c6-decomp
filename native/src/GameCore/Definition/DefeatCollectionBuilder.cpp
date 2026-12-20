@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DefeatCollectionBuilder.hpp"
 #include "GameCore/Definition/Defeat.hpp"
 
@@ -12,6 +14,20 @@ const char * DefeatCollectionBuilder::GetBuilderCountSql() {
 const char * DefeatCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, Blurb, DefeatType, EnabledByDefault, Global, Name, OneMoreTurn, RequirementSetId FROM "
            "Defeats ORDER BY rowid";
+}
+
+// Linux XP2 RVA 0x21f1d70
+Defeat * DefeatCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<Defeat>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetBlurb(query->GetText(1));
+    row->SetDefeatType(query->GetText(2));
+    row->SetIsEnabledByDefault(query->GetBool(3));
+    row->SetIsGlobal(query->GetBool(4));
+    row->SetName(query->GetText(5));
+    row->SetIsOneMoreTurn(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<bool>(nullptr) : Optional<bool>(query->GetBool(6)));
+    row->SetRequirementSetId(query->GetText(7));
+    return row.release();
 }
 
 } // namespace GameCore::Definition

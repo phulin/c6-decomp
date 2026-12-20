@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Visibility.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -54,5 +55,11 @@ void Visibility::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Visibility::GetTypeName() const {
     return m_VisibilityType.c_str();
 }
+
+// Linux XP2 RVA 0x2277750
+Visibility::Visibility() = default;
+
+// Linux XP2 RVA 0x2281cb0
+Visibility::~Visibility() = default;
 
 } // namespace GameCore::Definition

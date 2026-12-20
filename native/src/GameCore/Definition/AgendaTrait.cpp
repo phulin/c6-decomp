@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AgendaTrait.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void AgendaTrait::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x231aa40
 void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2221130
+AgendaTrait::AgendaTrait() = default;
+
+// Linux XP2 RVA 0x2278340
+AgendaTrait::~AgendaTrait() = default;
 
 } // namespace GameCore::Definition

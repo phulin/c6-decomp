@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_YieldCollectionBuilder.hpp"
 #include "GameCore/Definition/RandomEvent_Yield.hpp"
 
@@ -12,6 +14,20 @@ const char * RandomEvent_YieldCollectionBuilder::GetBuilderCountSql() {
 const char * RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, Amount, FeatureType, Percentage, RandomEventType, ReplaceFeature, Turn, YieldType FROM"
            " RandomEvent_Yields ORDER BY rowid";
+}
+
+// Linux XP2 RVA 0x2209d40
+RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<RandomEvent_Yield>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetAmount(query->GetInt(1));
+    row->SetFeatureType(query->GetText(2));
+    row->SetPercentage(query->GetInt(3));
+    row->SetRandomEventType(query->GetText(4));
+    row->SetIsReplaceFeature(query->GetBool(5));
+    row->SetTurn(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
+    row->SetYieldType(query->GetText(7));
+    return row.release();
 }
 
 } // namespace GameCore::Definition

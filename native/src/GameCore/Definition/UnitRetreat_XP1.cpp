@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/UnitRetreat_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -63,5 +65,11 @@ const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType ? 
 
 // Linux XP2 RVA 0x28e13c0
 const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType ? m_ImprovementType.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2276ca0
+UnitRetreat_XP1::UnitRetreat_XP1() = default;
+
+// Linux XP2 RVA 0x22819e0
+UnitRetreat_XP1::~UnitRetreat_XP1() = default;
 
 } // namespace GameCore::Definition

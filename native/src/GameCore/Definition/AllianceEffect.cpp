@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/AllianceEffect.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -32,5 +34,11 @@ void AllianceEffect::SetModifierID(const char * modifierID) {
 
 // Linux XP2 RVA 0x231ac20
 void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2221a30
+AllianceEffect::AllianceEffect() = default;
+
+// Linux XP2 RVA 0x2278600
+AllianceEffect::~AllianceEffect() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Happiness.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -56,6 +58,52 @@ const char * Happiness::GetHappinessType() const {
 // Linux XP2 RVA 0x295d400
 const char * Happiness::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x22397c0
+Happiness::Happiness() = default;
+
+// Linux XP2 RVA 0x227d0f0
+Happiness::~Happiness() = default;
+
+// Linux XP2 RVA 0x2be58b0
+GameCore::Optional<float> Happiness::GetGrowthModifier() const {
+    return m_GrowthModifier;
+}
+
+// Linux XP2 RVA 0x2239850
+void Happiness::SetGrowthModifier(const GameCore::Optional<float> & growthModifier) {
+    m_GrowthModifier = growthModifier;
+}
+
+// Linux XP2 RVA 0x284bf80
+GameCore::Optional<int> Happiness::GetMaximumAmenityScore() const {
+    return m_MaximumAmenityScore;
+}
+
+// Linux XP2 RVA 0x2239880
+void Happiness::SetMaximumAmenityScore(const GameCore::Optional<int> & maximumAmenityScore) {
+    m_MaximumAmenityScore = maximumAmenityScore;
+}
+
+// Linux XP2 RVA 0x2be5890
+GameCore::Optional<int> Happiness::GetMinimumAmenityScore() const {
+    return m_MinimumAmenityScore;
+}
+
+// Linux XP2 RVA 0x2239890
+void Happiness::SetMinimumAmenityScore(const GameCore::Optional<int> & minimumAmenityScore) {
+    m_MinimumAmenityScore = minimumAmenityScore;
+}
+
+// Linux XP2 RVA 0x242d330
+GameCore::Optional<float> Happiness::GetNonFoodYieldModifier() const {
+    return m_NonFoodYieldModifier;
+}
+
+// Linux XP2 RVA 0x22398a0
+void Happiness::SetNonFoodYieldModifier(const GameCore::Optional<float> & nonFoodYieldModifier) {
+    m_NonFoodYieldModifier = nonFoodYieldModifier;
 }
 
 } // namespace GameCore::Definition

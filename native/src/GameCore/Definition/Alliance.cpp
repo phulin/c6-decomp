@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Alliance.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -65,6 +69,22 @@ const char * Alliance::GetTypeName() const { return m_AllianceType ? m_AllianceT
 // Linux XP2 RVA 0x295c0b0
 const char * Alliance::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2221860
+Alliance::Alliance() = default;
+
+// Linux XP2 RVA 0x2278570
+Alliance::~Alliance() = default;
+
+// Linux XP2 RVA 0x206de60
+const DiplomaticActionReferenceCollection & Alliance::GetActionCollection() const {
+    return m_ActionCollection;
+}
+
+// Linux XP2 RVA 0x2283240
+void Alliance::SetActionCollection(DiplomaticActionReferenceCollection && actionCollection) {
+    m_ActionCollection = std::move(actionCollection);
 }
 
 } // namespace GameCore::Definition
