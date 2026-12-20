@@ -44,6 +44,14 @@ public:
 };""")
         self.assertFalse(self.problems)
 
+    def test_grid_data_alias(self):
+        grid = record("Hex::DynamicHexGrid",
+                      member("typedef", "DATA_T", "using DATA_T = typename G::DATA_T;", "private"),
+                      member("field", "m_nAllocated", "int m_nAllocated;", "private"))
+        infer_access([grid], self.problems)
+        self.assertIn("public:\n    using DATA_T = typename G::DATA_T;\nprivate:", self.draw(grid))
+        self.assertEqual(self.problems[0]["witness"], "Hex::InitializeHexGridData")
+
     def test_nested_and_anonymous(self):
         root = record("A::B",
                       member("nested", "C", "struct C;", qualified="A::B::C"),

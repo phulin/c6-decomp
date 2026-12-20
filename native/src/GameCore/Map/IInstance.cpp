@@ -50,3 +50,8 @@ int IInstance::GetMaxPlotDistance() const {
 }
 
 } // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2036a60
+int GameCore::Map::IInstance::GetPlotCount() const {
+    return m_kConstants.m_iGridSize;
+}

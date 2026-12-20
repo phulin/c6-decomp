@@ -8,3 +8,13 @@ void GameCore::Map::Region::Instance::Reset() {
 // Linux XP2 RVA 0x2d02a00
 void GameCore::Map::Region::Instance::Uninitialize() {
 }
+
+// Linux XP2 RVA 0x2002a60
+GameCore::IDType GameCore::Map::Region::Instance::GetID() const {
+    return m_id;
+}
+
+// Linux XP2 RVA 0x2127a80
+int GameCore::Map::Region::Instance::GetPlotCount() const {
+    return m_plotCount;
+}

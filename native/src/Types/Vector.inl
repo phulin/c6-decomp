@@ -16,6 +16,53 @@ Vector<T, A>::Vector() : m_nCurrSize(0), m_nPadding(0) {
     m_kBlock.nElements = 0;
 }
 
+// Linux XP2 RVA 0x212c9e0
+template<class T, class A>
+Vector<T, A>::Vector(Vector&& other) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x212ce50
+template<class T, class A>
+Vector<T, A>& Vector<T, A>::operator=(Vector&& other) {
+    if (this == &other) return *this;
+    if (static_cast<A&>(*this) == static_cast<A&>(other)) {
+        deallocate();
+        m_kBlock.pBlock = other.m_kBlock.pBlock;
+        m_kBlock.nElements = other.m_kBlock.nElements;
+        m_nCurrSize = other.m_nCurrSize;
+        other.m_kBlock.pBlock = nullptr;
+        other.m_kBlock.nElements = 0;
+        other.m_nCurrSize = 0;
+    } else {
+        clear();
+        push_back_rvalue(other.begin(), other.size());
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x212cee0
+template<class T, class A>
+void Vector<T, A>::deallocate() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(m_kBlock);
+    m_nCurrSize = 0;
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
+// Linux XP2 RVA 0x212cf20
+template<class T, class A>
+void Vector<T, A>::push_back_rvalue(T* elements, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(std::move(*elements++));
+    m_nCurrSize = total;
+}
+
 // Linux XP2 RVA 0x26c64e0
 template<class T, class A>
 Vector<T, A>::~Vector() {

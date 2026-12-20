@@ -96,3 +96,10 @@ GameCore::Map::Player::Visibility::Manager & Globals::EditPlayerVisibility() {
 }
 
 } // namespace GameCore::Context
+
+GameCore::Game::Instance* GameCore::Context::Globals::ms_pkCurrentGame = nullptr;
+
+// Linux XP2 RVA 0x290b8a0
+const GameCore::Map::Instance* GameCore::Context::Globals::GetMap() {
+    return &GetGame()->GetMap();
+}

@@ -57,3 +57,8 @@ const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x1fe2220
+GameCore::Map::Instance& GameCore::Game::Instance::GetMap() {
+    return *m_pkMap;
+}
