@@ -84,6 +84,22 @@ void ownership() {
     districts = std::move(districts);
     check(districts.ids.data() == ids, "district self-move retains the allocation");
 
+    GameCore::City::Instance detached({3, 10}, from.owner);
+    detached.EditDistricts() = std::move(districts);
+    check(!detached.districts.production && detached.districts.GetExtraDistricts() == -2 &&
+          detached.districts.ids.data() == ids, "district bonus survives a detached destination");
+    districts = std::move(detached.districts);
+    check(districts.ids.data() == ids && to.roster.extra_districts == -2,
+          "reattach moved district payload to the destination roster");
+
+    detached.districts.ids = {0x20003, UINT32_MAX};
+    detached.districts.parent = nullptr;
+    detached.districts.DestroyAll();
+    check(detached.districts.ids.size() == 2, "no district removal without a parent");
+    detached.districts.parent = &detached;
+    detached.districts.DestroyAll();
+    check(detached.districts.ids.empty(), "unresolved district IDs drop without a placement binding");
+
     auto& r = source.resources;
     r.harvest_bonus = 14;
     r.extra = -3;
@@ -133,6 +149,28 @@ void ownership() {
           buildings.names[0].text.key == "tower", "copy works, extra slots and name overrides");
     check(dirty(target) == std::vector<std::string_view>{"m_kDistricts", "m_kBuildings", "m_kResources"},
           "only edited components enter the city delta");
+
+    GameCore::City::Buildings snapshot = buildings;
+    dest.works.clear();
+    target.yields->features.resize(1);
+    buildings = snapshot;
+    check(dest.works[0].slots[0].work == 33 && target.yields->features.empty() &&
+          snapshot.archive_owner == nullptr && buildings.archive_owner == &target,
+          "detached building snapshot restores the original archive without a production lookup");
+    std::array<UnitBuildingPrerequisite, 1> prerequisites{{{0, 65539}}};
+    buildings.Initialize(target, 1, prerequisites);
+    buildings.entries[0] = {1, 7, true, 11};
+    dest.works = {{0, {{7, 2}}}};
+    dest.extra = {{0, 5, 2}};
+    buildings.names = {{0, {"Tower", {}}}};
+    buildings = buildings;
+    check(!buildings.HasBuilding(0) && buildings.GetNumUnitsSupported(0) == 3 &&
+          dest.works.empty() && dest.extra[0].count == 2 && buildings.names.empty(),
+          "self-assignment resets before copying and keeps extra grants");
+    auto empty = GameCore::City::Buildings::Construct();
+    buildings = empty;
+    check(!buildings.parent && buildings.entries.empty() && dest.extra.empty(),
+          "zero definitions still replace extra grants and clear the parent");
 
     int disconnected = 0;
     auto city = std::make_unique<GameCore::City::Instance>(WorkerCityID{3, 8}, from.owner);

@@ -34,31 +34,22 @@ CityDistricts::~CityDistricts() = default;
     0x2884ceb: call   1fcd1f0 <__clang_call_terminate>
     */
 
+Id CityDistricts::GetExtraDistricts() const {
+    return production ? production->GetExtraDistricts() : extra_districts;
+}
+
+void CityDistricts::SetExtraDistricts(Id count) {
+    extra_districts = count;
+    if (production) production->extra_districts = count;
+}
+
 // Linux XP2 RVA 0x28b0180
 CityDistricts& CityDistricts::operator=(CityDistricts&& other) {
-    /* XP2 assembly
-    0x28b0180: push   r14
-    0x28b0182: push   rbx
-    0x28b0183: push   rax
-    0x28b0184: mov    r14,rsi
-    0x28b0187: mov    rbx,rdi
-    0x28b018a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28b018f: lea    rdi,[rbx+0x8]
-    0x28b0193: lea    rsi,[r14+0x8]
-    0x28b0197: call   1e97d60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x28b019c: mov    eax,DWORD PTR [r14+0x20]
-    0x28b01a0: mov    DWORD PTR [rbx+0x20],eax
-    0x28b01a3: mov    rax,rbx
-    0x28b01a6: add    rsp,0x8
-    0x28b01aa: pop    rbx
-    0x28b01ab: pop    r14
-    0x28b01ad: ret
-    */
     if (this == &other) return *this;
     parent = other.parent;
     world = other.world;
     ids = std::move(other.ids);
-    if (production) production->extra_districts = other.production ? other.production->extra_districts : 0;
+    SetExtraDistricts(other.GetExtraDistricts());
     return *this;
 }
 

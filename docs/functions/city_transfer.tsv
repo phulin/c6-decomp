@@ -23,12 +23,12 @@ rva	implementation	test	status	limits
 0x281ffc0	Simulation::CityTransfer::Destroy::CanStart	tests/GameCore/City/Transfer.cpp commands, keep_branches	implemented	Only numeric Reject requires a pending rebellion and a valid first Free Cities ID
 0x2820030	Simulation::CityTransfer::Destroy::Start	tests/GameCore/City/Transfer.cpp commands, keep_branches, liberation_commands, naval_displacement, archived_dispositions, tests/GameCore/Player/Elimination.cpp test_liberation_command	implemented	Both encodings of all directives, bound signals, expulsion, transfer and destruction
 0x2820620	Simulation::CityTransfer::SetLiberator	tests/GameCore/City/Transfer.cpp captured_rules	implemented	Live identity field
-0x2863880	Simulation::CityTransfer::World::RemoveAllBuildings	tests/GameCore/City/Transfer.cpp building_and_district_cleanup	implemented	Calls RemoveBuilding in definition order with the live production queue
+0x2863880	GameCore::City::Buildings::RemoveAllBuildings	tests/GameCore/City/Transfer.cpp building_and_district_cleanup	implemented	Calls RemoveBuilding in definition order with the live production queue
 0x28730f0	Simulation::CityTransfer::World::DoCityTransferred	tests/GameCore/City/Transfer.cpp loyalty	implemented	Placement and tile expulsion callbacks, logging omitted
 0x28734e0	GameCore::City::CulturalIdentity::BeginMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Uses processor major flag
 0x2873540	GameCore::City::CulturalIdentity::EndMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Clears target
 0x2878da0	GameCore::City::CulturalIdentity::IsMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Tests non-sentinel target
-0x2884cf0	Simulation::CityTransfer::World::DestroyAll	tests/GameCore/City/Transfer.cpp building_and_district_cleanup, captured_districts, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bound placement or external district stores, pops unresolved IDs
+0x2884cf0	Simulation::FoundCity::CityDistricts::DestroyAll	tests/GameCore/City/Transfer.cpp building_and_district_cleanup, captured_districts, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bound placement or external district stores, pops unresolved IDs
 0x2894a10	Simulation::CityTransfer::World::IsOccupied	tests/GameCore/City/Transfer.cpp occupation	implemented	Raw and penalty-aware paths
 0x2894a50	Simulation::CityTransfer::World::SetOccupied	tests/GameCore/City/Transfer.cpp occupation	implemented	Report callback for state changes
 0x289bd60	Simulation::CityTransfer::SetLastTransferType	tests/GameCore/City/Transfer.cpp occupation	implemented	Founding record

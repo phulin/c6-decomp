@@ -209,8 +209,8 @@ void TestWorks() {
     culture.works.emplace_back(-1, 1, "unknown", 3);
     Simulation::City a{3,0}, b{2,0};
     GameCore::City::CulturalIdentity first{a,0,{0,1}}, second{b,1,{3,4}};
-    GameCore::City::Buildings buildings{{{7}}};
-    Simulation::Relics::Buildings x{first, buildings, {{0, {{8,0}}}}}, y{second, buildings, {{0, {{8,1}}}}};
+    GameCore::City::Buildings buildings{{{7}}}, other{{{7}}};
+    Simulation::Relics::Buildings x{first, buildings, {{0, {{8,0}}}}}, y{second, other, {{0, {{8,1}}}}};
     GameCore::Player::Religion owner0{0}, owner1{1};
     Simulation::Relics::Player left{owner0,map,culture,{&x,1}}, right{owner1,map,culture,{&y,1}};
     c.players.at(0).culture = &left;

@@ -62,7 +62,7 @@ void CityDistricts::InitializeLists() const {
 void CityDistricts::Initialize(GameCore::City::Instance& city, GameCore::City::Placement& context) {
     parent = &city;
     world = &context;
-    if (production) production->extra_districts = 0;
+    SetExtraDistricts(0);
     InitializeLists();
 }
 
@@ -107,6 +107,24 @@ DistrictWork* lookup(const GameCore::Player::Districts& owner, Hash id) {
     return it != owner.End() && static_cast<std::uint16_t>(it->first) == slot ? it->second : nullptr;
 }
 } // namespace
+
+// Linux XP2 RVA 0x2884cf0
+void CityDistricts::DestroyAll() {
+    if (!parent || ids.empty()) return;
+    if (production && production->sites) {
+        auto& owner = EditOwnerDistricts();
+        while (!ids.empty()) {
+            if (auto* district = lookup(owner, ids.back()))
+                production->sites->world.terrain.DestroyDistrict(*parent, district);
+            else ids.pop_back();
+        }
+        production->districts.clear();
+    } else if (production && world && world->transfers) {
+        world->transfers->DestroyAll(*parent);
+    } else {
+        ids.clear();
+    }
+}
 
 // Linux XP2 RVA 0x28852c0
 const DistrictWork* CityDistricts::Find(Hash id) const { return lookup(GetOwnerDistricts(), id); }

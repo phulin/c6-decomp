@@ -65,6 +65,8 @@ void ReleaseCity(GameCore::City::Instance& city) {
     city.events.Uninitialize();
     city.EditReligion().Uninitialize();
     city.SetModifierObject({});
+    if (auto* game = GameCore::Context::Globals::GetGame(); game && game->effects)
+        GameEffects::Validation(*game->effects).Check_NoCityReferences(&city);
     if (auto* world = city.districts.world) {
         if (world->check_no_city_references) world->check_no_city_references(city);
         if (!city.m_pCityBuildAI && world->destroy_city_build_ai) {
@@ -81,12 +83,8 @@ void ReleaseCity(GameCore::City::Instance& city) {
         const auto* value = city.archive.variables.back().value;
         city.archive.ReleaseLast();
         if (value == &city.queue) ReleaseBuildQueue(city.queue);
-        auto* world = city.districts.world;
-        if (!world || !world->transfers) continue;
-        if (value == &city.buildings && city.buildings.parent && world->grants.game.IsInitialized())
-            world->transfers->RemoveAllBuildings(city);
-        if (value == &city.districts && city.districts.parent && !city.districts.ids.empty())
-            world->transfers->DestroyAll(city);
+        if (value == &city.buildings) city.buildings.Release();
+        if (value == &city.districts) city.districts.DestroyAll();
     }
     city.archive.Close();
 }
@@ -114,8 +112,8 @@ namespace Simulation::CityTransfer {
 BuildingEntry::BuildingEntry(GameCore::City::Instance& source, const Relics::Buildings& slots) {
     buildings.Initialize(source, source.buildings.entries.size());
     buildings.entries = source.buildings.entries;
-    works = slots.GetGreatWorkBuildings();
-    extra = slots.extra;
+    buildings.works = slots.GetGreatWorkBuildings();
+    buildings.extra = slots.extra;
     buildings.names = source.buildings.names;
 }
 
@@ -552,19 +550,10 @@ void World::Clear(WorkerCityID key) {
     }
 }
 
-// Linux XP2 RVA 0x2863880
 void World::RemoveAllBuildings(GameCore::City::Instance& city) {
-    const auto count = std::ssize(city.buildings.entries);
-    const auto* production = city.queue.effects.buildings;
-    for (Int i = 0; i < count; ++i) {
-        city.buildings.RemoveBuilding(i, [&](Int index) {
-            if (!production || !production->great_works)
-                GreatWorks(city).RemoveGreatWorkSlots(index);
-        }, &city.queue);
-    }
+    city.buildings.RemoveAllBuildings();
 }
 
-// Linux XP2 RVA 0x2884cf0
 void World::DestroyAll(GameCore::City::Instance& city) {
     city.center_complete = false;
     auto* work = city.queue.effects.districts;
@@ -573,13 +562,7 @@ void World::DestroyAll(GameCore::City::Instance& city) {
     auto* terrain = work->sites ? &work->sites->world.terrain :
         production && production->wonders ? &production->wonders->world : nullptr;
     if (work->sites) {
-        auto& ids = city.districts.ids;
-        while (!ids.empty()) {
-            if (auto* district = city.districts.EditDistrictByID(ids.back()))
-                terrain->DestroyDistrict(city, district);
-            else ids.pop_back();
-        }
-        work->districts.clear();
+        city.districts.DestroyAll();
         return;
     }
     while (!work->districts.empty()) {
@@ -605,6 +588,7 @@ void World::DestroyAll(GameCore::City::Instance& city) {
             if (view.key == city.key) std::erase(view.districts, &district->state);
         if (effects.destroy_district) effects.destroy_district(city, district->plot);
     }
+    city.districts.ids.clear();
 }
 
 namespace {

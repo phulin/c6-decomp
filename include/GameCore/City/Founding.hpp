@@ -25,6 +25,7 @@
 #include "GameCore/City/Trade.hpp"
 
 #include <deque>
+#include <new>
 #include <set>
 #include <string>
 #include <vector>
@@ -165,11 +166,15 @@ struct CityDistricts {
     CityDistricts(GameCore::City::Districts* const&, const std::vector<const PlotYield::DistrictState*>&);
     CityDistricts& operator=(CityDistricts&&);
     ~CityDistricts();
+    void DestroyAll();
     GameCore::City::Districts* const& production;
     const std::vector<const PlotYield::DistrictState*>& states;
     GameCore::City::Instance* parent = nullptr;
     GameCore::City::Placement* world = nullptr;
     std::vector<Hash> ids{};
+    Id extra_districts = 0;
+    [[nodiscard]] Id GetExtraDistricts() const;
+    void SetExtraDistricts(Id);
 
     void InitializeLists() const;
     void Initialize(GameCore::City::Instance&, GameCore::City::Placement&);
@@ -347,6 +352,7 @@ public:
     Instance(Simulation::WorkerCityID, const GameCore::Player::Religion&, GameCore::Game::Signals* = nullptr);
     Instance(Simulation::WorkerCityID, const GameCore::Player::Religion&, const Simulation::FoundCity::CityConstruction&);
     virtual ~Instance();
+    static void operator delete(Instance*, std::destroying_delete_t) noexcept;
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize(const Simulation::FoundCity::Parameters&);
