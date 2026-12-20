@@ -1,5 +1,8 @@
 #include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 
+#include <cstdio>
+#include <cstring>
+
 namespace GameCore::WorldBuilder {
 
 // XP2 pending 0x2d72c70
@@ -620,83 +623,17 @@ GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Open(const ::Types::
     xp2::unimplemented(0x2d73320);
 }
 
-// XP2 pending 0x2d73450
-bool SerializationDatabase::ColumnExists(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const char * pszTableName, const char * pszColumnName) {
-    /* XP2 assembly
-    0x2d73450: push   rbp
-    0x2d73451: push   r15
-    0x2d73453: push   r14
-    0x2d73455: push   rbx
-    0x2d73456: sub    rsp,0x118
-    0x2d7345d: mov    r14,rdx
-    0x2d73460: mov    rbp,rsi
-    0x2d73463: mov    rbx,rdi
-    0x2d73466: lea    r15,[rsp+0x8]
-    0x2d7346b: mov    rdi,r15
-    0x2d7346e: call   1f22c30 <String::Buffer<256u, (String::Encoding)0>::Buffer()@plt>
-    0x2d73473: lea    rsi,[rip+0x21a20a]        # 2f8d684 <typeinfo name for GameCore::WorldBuilder::Rivers::SplitsRiverFromMouth(GameCore::Map::Instance const&, int, GameCore::DirectionTypes)::$_5+0x114>
-    0x2d7347a: xor    eax,eax
-    0x2d7347c: mov    rdi,r15
-    0x2d7347f: mov    rdx,rbp
-    0x2d73482: call   1ed0cc0 <String::Buffer<256u, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2d73487: mov    rax,QWORD PTR [rbx]
-    0x2d7348a: mov    rbp,QWORD PTR [rax+0x18]
-    0x2d7348e: lea    rdi,[rsp+0x8]
-    0x2d73493: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2d73498: mov    edx,0xffffffff
-    0x2d7349d: mov    rdi,rbx
-    0x2d734a0: mov    rsi,rax
-    0x2d734a3: call   rbp
-    0x2d734a5: mov    rbx,rax
-    0x2d734a8: test   rbx,rbx
-    0x2d734ab: je     2d734e7
-    0x2d734ad: nop    DWORD PTR [rax]
-    0x2d734b0: mov    rax,QWORD PTR [rbx]
-    0x2d734b3: mov    rdi,rbx
-    0x2d734b6: call   QWORD PTR [rax+0x20]
-    0x2d734b9: test   al,al
-    0x2d734bb: je     2d734eb
-    0x2d734bd: mov    rax,QWORD PTR [rbx]
-    0x2d734c0: mov    esi,0x1
-    0x2d734c5: mov    rdi,rbx
-    0x2d734c8: call   QWORD PTR [rax+0xe8]
-    0x2d734ce: test   rax,rax
-    0x2d734d1: je     2d734b0
-    0x2d734d3: mov    rdi,rax
-    0x2d734d6: mov    rsi,r14
-    0x2d734d9: call   1fb52f0 <strcmp@plt>
-    0x2d734de: test   eax,eax
-    0x2d734e0: jne    2d734b0
-    0x2d734e2: mov    bpl,0x1
-    0x2d734e5: jmp    2d734ed
-    0x2d734e7: xor    ebp,ebp
-    0x2d734e9: jmp    2d734f5
-    0x2d734eb: xor    ebp,ebp
-    0x2d734ed: mov    rdi,rbx
-    0x2d734f0: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2d734f5: lea    rdi,[rsp+0x8]
-    0x2d734fa: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
-    0x2d734ff: mov    eax,ebp
-    0x2d73501: add    rsp,0x118
-    0x2d73508: pop    rbx
-    0x2d73509: pop    r14
-    0x2d7350b: pop    r15
-    0x2d7350d: pop    rbp
-    0x2d7350e: ret
-    0x2d7350f: mov    r14,rax
-    0x2d73512: jmp    2d73526
-    0x2d73514: mov    r14,rax
-    0x2d73517: jmp    2d73526
-    0x2d73519: jmp    2d7351b
-    0x2d7351b: mov    r14,rax
-    0x2d7351e: mov    rdi,rbx
-    0x2d73521: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2d73526: lea    rdi,[rsp+0x8]
-    0x2d7352b: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
-    0x2d73530: mov    rdi,r14
-    0x2d73533: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d73450);
+// Linux XP2 RVA 0x2d73450
+bool SerializationDatabase::ColumnExists(IDatabasePtr db, const char* table, const char* column) {
+    char sql[256];
+    std::snprintf(sql, sizeof(sql), "PRAGMA table_info('%s')", table);
+    std::unique_ptr<Database::IDatabaseQuery1> rows(db->Query(sql, -1));
+    if (!rows) return false;
+    while (rows->Step()) {
+        const char* name = rows->GetText(1);
+        if (name && !std::strcmp(name, column)) return true;
+    }
+    return false;
 }
 
 // XP2 pending 0x2d73540

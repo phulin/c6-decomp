@@ -12,5 +12,4 @@
 // XP2 test 0x2d730c0 SerializationDatabase::Initialize
 // XP2 test 0x2d731a0 SerializationDatabase::Create
 // XP2 test 0x2d73320 SerializationDatabase::Open
-// XP2 test 0x2d73450 SerializationDatabase::ColumnExists
 // XP2 test 0x2d73540 SerializationDatabase::TableExists
