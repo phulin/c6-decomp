@@ -49,7 +49,7 @@ void Vector<T, A>::RequestLinearBlock(unsigned requested, bool exact) {
     m_kBlock = this->AllocLinearBlock(old, requested, exact);
     if (old.pBlock == m_kBlock.pBlock) return;
     for (unsigned i = 0; i < m_nCurrSize; ++i)
-        ::new (m_kBlock.pBlock + i) T(old.pBlock[i]);
+        ::new (m_kBlock.pBlock + i) T(std::move(old.pBlock[i]));
     Destroy(old.pBlock, m_nCurrSize);
     this->FreeLinearBlock(old);
 }
@@ -136,5 +136,102 @@ unsigned Vector<T, A>::push_back(T&& value) {
     ::new (m_kBlock.pBlock + m_nCurrSize) T(std::move(value));
     return m_nCurrSize++;
 }
+
+// Linux XP2 RVA 0x1fe7760
+template<class T, class A>
+void Vector<T, A>::RequestAndAppendLinearBlock(unsigned count, const T& value, bool exact) {
+    const auto old = m_kBlock;
+    m_kBlock = this->AllocLinearBlock(old, count, exact);
+    if (old.pBlock == m_kBlock.pBlock) return;
+    for (unsigned i = 0; i < m_nCurrSize; ++i)
+        ::new (m_kBlock.pBlock + i) T(old.pBlock[i]);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+    Destroy(old.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(old);
+}
+
+// Linux XP2 RVA 0x1fe5a80
+template<class T, class A>
+unsigned Vector<T, A>::push_back(const T& value) {
+    if (m_nCurrSize == m_kBlock.nElements)
+        RequestAndAppendLinearBlock(m_nCurrSize + 1, value, false);
+    else
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x21e0270
+template<class T, class A>
+void Vector<T, A>::pop_back() {
+    Destroy(m_kBlock.pBlock + --m_nCurrSize, 1);
+}
+
+// Linux XP2 RVA 0x20b43f0
+template<class T, class A>
+T* Vector<T, A>::erase(T* pos) {
+    if (pos < begin() || pos >= end()) return end();
+    for (T* src = pos + 1; src < end(); ++src) src[-1] = std::move(*src);
+    Destroy(m_kBlock.pBlock + --m_nCurrSize, 1);
+    return pos;
+}
+
+// Linux XP2 RVA 0x20599d0
+template<class T, class A>
+void Vector<T, A>::resize(size_t count) {
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
+    if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T;
+    m_nCurrSize = count;
+}
+
+// Linux XP2 RVA 0x2052860
+template<class T, class A>
+void Vector<T, A>::resize(unsigned count, const T& value) {
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
+    if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
+    m_nCurrSize = count;
+}
+
+// Linux XP2 RVA 0x1fe3f40
+template<class T, class A>
+void Vector<T, A>::assign(unsigned count, const T& value) {
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
+    if (count < m_nCurrSize) {
+        Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
+        m_nCurrSize = count;
+    }
+    assign_impl(count, value, std::is_copy_assignable<T>{});
+    m_nCurrSize = count;
+}
+
+// Linux XP2 RVA 0x1ff9040
+template<class T, class A>
+void Vector<T, A>::assign_impl(unsigned count, const T& value, std::true_type) {
+    for (unsigned i = 0; i < m_nCurrSize; ++i) m_kBlock.pBlock[i] = value;
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
+}
+
+// Linux XP2 RVA 0x26ab600
+template<class T, class A>
+void Vector<T, A>::assign_impl(unsigned count, const T&, std::false_type) {
+    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T;
+}
+
+// Linux XP2 RVA 0x20599c0
+template<class T, class A>
+bool Vector<T, A>::empty() const { return m_nCurrSize == 0; }
+
+// Linux XP2 RVA 0x2002f20
+template<class T, class A>
+T& Vector<T, A>::front() { return m_kBlock.pBlock[0]; }
+
+// Linux XP2 RVA 0x20031d0
+template<class T, class A>
+const T& Vector<T, A>::front() const { return m_kBlock.pBlock[0]; }
+
+// Linux XP2 RVA 0x283e310
+template<class T, class A>
+const T& Vector<T, A>::back() const { return m_kBlock.pBlock[m_nCurrSize - 1]; }
 
 } // namespace Types
