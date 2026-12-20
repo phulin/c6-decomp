@@ -9,6 +9,7 @@ import shlex
 import subprocess
 
 from eastl_flags import eastl_flags
+from instantiate import instances
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -117,6 +118,12 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
         objects.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
+    if not headers_only:
+        for name, source in instances(tree):
+            update(work / (name + ".cpp"), source)
+            obj = f"reconstruction/{name}.o"
+            objects.append(obj)
+            ninja += f"build {obj}: object reconstruction/{name}.cpp | {quote(wrapper)}\n"
     staged = []
     if ports:
         staged, extra = port_sources(ports)
