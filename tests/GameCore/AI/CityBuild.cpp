@@ -1,3 +1,17 @@
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Player/WMDs.hpp"
+#include "Simulation/Combat/MeleeUnit.hpp"
+#include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
+#include "GameCore/AI/AdjustExtraUnitEffect.hpp"
+#include "GameCore/AI/AdjustHealingFromDispersalEffect.hpp"
+#include "GameCore/AI/AdjustPlayerPropertyEffect.hpp"
+#include "GameCore/AI/AdjustSpyBonusEffect.hpp"
+#include "GameCore/AI/AdjustUnitChargesEffect.hpp"
+#include "GameCore/AI/AdjustUnitPropertyEffect.hpp"
+#include "GameCore/AI/AdjustUnitRockBandTourismBomValuePeaceEffect.hpp"
+#include "GameCore/AI/AdjustWmdCountEffect.hpp"
+#include "GameCore/AI/ExploreMapEffect.hpp"
+#include "GameCore/AI/GrantUnitEffect.hpp"
 #include "GameCore/AI/AdjustBanResourceEffect.hpp"
 #include "GameCore/AI/AdjustFullAccessStrategicEffect.hpp"
 #include "GameCore/AI/AdjustNoCapResourceEffect.hpp"
@@ -10716,6 +10730,169 @@ void treeGrantValues() {
           "a city with only music receives no writing bonus and consumes no RNG");
 }
 
+void unitEffectAnalyzers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY", "AdjustBlockUnitEntry"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_EXTRA_UNIT_COPY", "AdjustExtraUnit"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL", "AdjustHealingFromDispersal"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_PROPERTY", "AdjustPlayerProperty"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_SPY_BONUS", "AdjustSpyBonus"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_BUILD_CHARGES", "AdjustUnitCharges"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_PROPERTY", "AdjustUnitProperty"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE", "AdjustUnitRockBandTourismBomValuePeace"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_WMD_COUNT", "AdjustWmdCount"},
+        {"COLLECTION_OWNER", "EFFECT_EXPLORE_ENTIRE_MAP", "ExploreMap"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_UNIT_IN_CITY", "GrantUnit"},
+    });
+    rules.defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_ROCK_BAND"); });
+    rules.defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_SPY"); });
+    rules.defs.append(GetWMDDefinitions(), [](auto& row) {
+        row.SetWeaponType("WMD_TEST");
+        row.SetBlastRadius(3);
+    });
+    for (const char* name : {"PSEUDOYIELD_UNIT_SPY", "PSEUDOYIELD_TOURISM", "PSEUDOYIELD_UNIT_COMBAT",
+                             "PSEUDOYIELD_NUCLEAR_WEAPON"}) rules.defs.addWeight(name, 1);
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    const auto bind = [&]<class Effect>(const Effect& effect, ModifierAnalyzer& mod, const char* name,
+                                        GameEffects::ArgumentList args, bool allocated = true) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->type = GameCore::Utilities::MakeHash(name);
+        definition->id = name;
+        definition->arguments = args;
+        auto& registry = rules.defs.catalog.global_ai.GetEffectAnalyzer();
+        check(!registry.HasPendingRegistration(*definition) &&
+              registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), mod) == allocated &&
+              dynamic_cast<const Effect*>(mod.EffectAnalyzer) && mod.CollectionAnalyzer &&
+              bool(mod.EffectAnalyzerData) == allocated, name);
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data(effect.InitializeData(args));
+        check(bool(data) == allocated && effect.Analyze(analysis, data.get(), changes) &&
+              effect.Analyze(analysis, nullptr, changes) == !allocated && !analysis.ExpectedBonusValue, name);
+        if (!allocated) return;
+        definition->arguments = {{"Amount", "0.5"}, {"UnitType", "UNKNOWN"}};
+        ModifierAnalyzer invalid;
+        check(!registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), invalid) &&
+              invalid.EffectAnalyzer == mod.EffectAnalyzer && !invalid.EffectAnalyzerData &&
+              !effect.InitializeData(definition->arguments), name);
+    };
+    ModifierAnalyzer block, extra, healing, property, spy, charges, unitProperty, peace, wmd, explore, grant;
+    bind(AdjustBlockUnitEntryEffect{}, block, "AdjustBlockUnitEntry", {{"UnitType", "UNIT_ROCK_BAND"}});
+    bind(AdjustExtraUnitEffect{}, extra, "AdjustExtraUnit", {{"UnitType", "UNIT_ROCK_BAND"}, {"Amount", "-2"}});
+    bind(AdjustHealingFromDispersalEffect{}, healing, "AdjustHealingFromDispersal", {{"Amount", "11"}});
+    bind(AdjustPlayerPropertyEffect{}, property, "AdjustPlayerProperty", {{"Amount", "2"}, {"Key", "FLAG"}});
+    bind(AdjustSpyBonusEffect{}, spy, "AdjustSpyBonus", {{"Offense", "0"}, {"Amount", "40"}});
+    bind(AdjustUnitChargesEffect{}, charges, "AdjustUnitCharges", {{"Amount", "2"}});
+    bind(AdjustUnitPropertyEffect{}, unitProperty, "AdjustUnitProperty", {{"Amount", "-1"}, {"Key", "UNIT"}});
+    bind(AdjustUnitRockBandTourismBomValuePeaceEffect{}, peace, "AdjustUnitRockBandTourismBomValuePeace",
+         {{"Amount", "10"}});
+    bind(AdjustWmdCountEffect{}, wmd, "AdjustWmdCount", {{"Amount", "2"}, {"Type", "WMD_TEST"}});
+    bind(ExploreMapEffect{}, explore, "ExploreMap", {}, false);
+    bind(GrantUnitEffect{}, grant, "GrantUnit", {{"UnitType", "UNIT_ROCK_BAND"}});
+    check(!AdjustUnitPropertyEffect{}.InitializeData({{"Amount", "1"}}) &&
+          !AdjustPlayerPropertyEffect{}.InitializeData({{"Amount", "-1"}, {"Key", ""}}) &&
+          !GrantUnitEffect{}.InitializeData({{"UnitType", "UNIT_SPY"}, {"Amount", "0"}}) &&
+          !AdjustWmdCountEffect{}.InitializeData({{"Amount", "1"}, {"Type", "UNKNOWN"}}),
+          "missing property key, zero grant and unresolved WMD");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.grand_strategic_ai = nullptr;
+    owner.game = &f.game;
+    f.game.turn_state(0).valid = true;
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{units.treasury, congress};
+    upkeep.stats = &stats;
+    f.roster.manager.upkeep = &upkeep;
+    analysis.Player = &owner;
+    const auto score = [&](const ModifierAnalyzer& mod) {
+        analysis.ExpectedBonusValue = 7;
+        check(mod.EffectAnalyzer->Analyze(analysis, mod.EffectAnalyzerData, changes), mod.ModifierId.c_str());
+        return analysis.ExpectedBonusValue - 7;
+    };
+    check(!score(property) && !score(unitProperty) && !score(block) && !score(grant) && !score(extra),
+          "property analyzers only test payloads, no city or unit and minor block");
+    auto& unit = units.units.try_emplace(65537, 0, 1, 65537u).first->second;
+    analysis.Unit = &unit;
+    check(!score(extra) && score(spy) == 2 && !score(charges), "spy count and mismatched copy");
+    analysis.City = &f.record;
+    analysis.TimeHorizon = 0;
+    check(score(extra) == -60 && score(grant) == 30, "city copy fallback and default one grant at cost floor");
+    analysis.City = nullptr;
+    analysis.TimeHorizon = 2;
+    auto& band = units.units.try_emplace(65538, 0, 0, 65538u).first->second;
+    analysis.Unit = &band;
+    check(score(extra) == -60, "matching extra unit without a city");
+    auto& build = f.ai();
+    build.setBestImprovement(GameCore::ImprovementTypes{0});
+    build.evaluators.clear();
+    build.plots.resize(1);
+    build.plots[0].location = {13, 8};
+    build.plots[0].owned = build.plots[0].can_improve = true;
+    build.plots[0].improvements_q8 = {543};
+    band.build_charges = 1;
+    check(score(charges) == 4, "positive improvement stream per added charge");
+    Targets targets;
+    owner.external_targets = &targets;
+    TargetsTest::SetAreaRevealed(targets, 0, 9, 2);
+    check(score(explore) == 11 && !score(healing), "unrevealed plus truncated half unseen, no known camps");
+    auto& camps = const_cast<CivKnowledge::BarbarianKnowledgeList&>(targets.GetKnowledgeBase().GetKnownBarbCamps());
+    for (int i = 0; i < 6; ++i) camps.push_back(BarbarianKnowledge{});
+    check(score(healing) == 10, "healing rounds up before the five camp cap");
+    GameCore::Player::WMDs arsenal(&owner);
+    arsenal.Reset();
+    owner.m_pkWMDs = &arsenal;
+    check(score(wmd) == 18, "first weapon uses full squared radius");
+    arsenal.SetWeaponCount(GameCore::WMDTypes{0}, 1);
+    check(score(wmd) == 4, "next weapon divides by four before scaling");
+    arsenal.SetWeaponCount(GameCore::WMDTypes{0}, 3);
+    check(!score(wmd), "three weapons block additional value");
+    GameCore::Game::DiplomaticRelations relations{2};
+    Influence::EnvoyOrders orders{relations};
+    f.game.GetSignals().envoys = &orders;
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+        f.config.slots[id].level = init::major;
+        f.config.slots[id].team = id;
+    }
+    upkeep.diplomacy = &participants[0];
+    auto& other = f.game.players[1];
+    other.game = &f.game;
+    other.id = 1;
+    PlayerUpkeep otherUpkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    other.upkeep = &otherUpkeep;
+    otherUpkeep.diplomacy = &participants[1];
+    otherUpkeep.stats = &stats;
+    f.game.turn_state(1).valid = f.game.turn_state(1).alive = true;
+    f.game.lists.majors = {0, 1};
+    Combat::MeleeUnit melee;
+    Simulation::Stats::Unit bands[]{{melee, 0, 0}};
+    stats.units = bands;
+    units.culture.dominant_over[0] = true;
+    units.culture.staycationers = 899;
+    check(!score(block) && !score(peace), "unmet majors do not count");
+    relations.SetHasMet(0, 1, 0);
+    check(score(block) == 200 && score(peace) == 100, "two threat steps and one peaceful concert destination");
+    units.culture.staycationers = 1000;
+    units.culture.dominant_over[1] = true;
+    check(!score(block) && !score(peace) && !f.gameplay.calls, "strict tourist gap and dominant destination");
+    owner.external_targets = nullptr;
+    owner.m_pkWMDs = nullptr;
+    units.unit_manager = nullptr;
+}
+
 void resourceAnalyzers() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -13417,6 +13594,18 @@ void stockModifierCatalog(const char* path) {
             check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
                       std::make_shared<Modifiers::DefinitionRef>(definition), row) &&
                   row.EffectAnalyzer && row.CollectionAnalyzer && row.EffectAnalyzerData, id);
+        }
+        for (const char* id : {"MUSIC_CENSORSHIP_BLOCK_ROCK_BAND_ENTRY", "TRAIT_EXTRASAKAHORSEARCHER",
+                               "INITIATION_RITES_HEALING_DISPERSAL_MODIFIER", "CRYPTOGRAPHY_OFFENSE",
+                               "PYRAMID_ADJUST_BUILDER_CHARGES", "FLOWER_POWER_TOURISM_BOMB_CONCERT_VALUE",
+                               "PROJECT_COMPLETION_MODIFIER_CREATE_NUCLEAR_DEVICE", "COLOSSUS_GRANT_TRADER",
+                               "PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP"}) {
+            const auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            const bool payload = std::string_view(id) != "PROJECT_COMPLETION_EXPLORE_ENTIRE_MAP";
+            check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) == payload &&
+                  row.EffectAnalyzer && row.CollectionAnalyzer && bool(row.EffectAnalyzerData) == payload, id);
         }
         for (const char* id : {"RESOURCEMANAGEMENT_FULL_ACCESS_ONE_STRATEGIC", "WC_RES_UNIT_PRODUCTION_YIELD_BUFF",
                                "WC_RES_UNIT_PRODUCTION_YIELD_DEBUFF", "SCIENCE_PRESETTLEMENT",
@@ -18170,6 +18359,7 @@ int main(int argc, char** argv) {
     policyBuildingYields();
     diplomacyAnalyzers();
     treeGrantValues();
+    unitEffectAnalyzers();
     resourceAnalyzers();
     governmentModifiers();
     tradeRouteAnalyzers();

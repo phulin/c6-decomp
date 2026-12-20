@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustExtraUnitEffect : public GameCore::AI::GameEffectAnalysis {
+    struct ExtraUnitData;
 public:
-    class ExtraUnitData;
     // XP2 declaration 0x20d4670
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustExtraUnitEffect::ExtraUnitData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustExtraUnitEffect::ExtraUnitData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20dff60
     ExtraUnitData();
     // XP2 declaration 0x20e2060
     virtual ~ExtraUnitData();
-private:
     int m_extraCopies;  // 0x8
     GameCore::UnitTypes m_unit;  // 0xc
 };

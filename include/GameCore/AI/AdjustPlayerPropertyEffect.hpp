@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustPlayerPropertyEffect : public GameCore::AI::GameEffectAnalysis {
+    struct PlayerPropertyData;
 public:
-    class PlayerPropertyData;
     // XP2 declaration 0x20ca530
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustPlayerPropertyEffect::PlayerPropertyData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustPlayerPropertyEffect::PlayerPropertyData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20deb80
     PlayerPropertyData();
     // XP2 declaration 0x20e1750
     virtual ~PlayerPropertyData();
-private:
     unsigned int m_key;  // 0x8
     int m_amount;  // 0xc
 };

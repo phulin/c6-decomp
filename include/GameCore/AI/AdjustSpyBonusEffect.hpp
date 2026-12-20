@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustSpyBonusEffect : public GameCore::AI::GameEffectAnalysis {
+    struct SpyBonusData;
 public:
-    class SpyBonusData;
     // XP2 declaration 0x20d8f90
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustSpyBonusEffect::SpyBonusData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustSpyBonusEffect::SpyBonusData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e06d0
     SpyBonusData();
     // XP2 declaration 0x20e28d0
     virtual ~SpyBonusData();
-private:
     bool m_Offense;  // 0x8
     int m_Amount;  // 0xc
 };

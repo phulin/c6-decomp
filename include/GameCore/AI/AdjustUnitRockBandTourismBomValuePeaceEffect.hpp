@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustUnitRockBandTourismBomValuePeaceEffect : public GameCore::AI::GameEffectAnalysis {
+    struct RockBandPeaceData;
 public:
-    class RockBandPeaceData;
     // XP2 declaration 0x20cfc70
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20df3a0
     RockBandPeaceData();
     // XP2 declaration 0x20e1ba0
     virtual ~RockBandPeaceData();
-private:
     int m_amount;  // 0x8
 };
 

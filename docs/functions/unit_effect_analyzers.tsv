@@ -1,0 +1,43 @@
+rva	implementation	test	status	limits	assembly
+0x20c3d80	GameCore::AI::AdjustBlockUnitEntryEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e53e4. Valid UnitType.	-
+0x20c3e50	GameCore::AI::AdjustBlockUnitEntryEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Major rock band block. Met rival arrivals and band counts within the 1000-tourist window, maximum dominance percentage and tourism weight. Uses bound diplomacy and culture.	-
+0x20de310	GameCore::AI::AdjustBlockUnitEntryEffect::BlockUnitEntryData::BlockUnitEntryData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e12b0	GameCore::AI::AdjustBlockUnitEntryEffect::BlockUnitEntryData::~BlockUnitEntryData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20d4670	GameCore::AI::AdjustExtraUnitEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e514d. Nonzero Amount and UnitType.	-
+0x20d47a0	GameCore::AI::AdjustExtraUnitEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Matching unit or any city uses player training cost once per copy.	-
+0x20dff60	GameCore::AI::AdjustExtraUnitEffect::ExtraUnitData::ExtraUnitData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e2060	GameCore::AI::AdjustExtraUnitEffect::ExtraUnitData::~ExtraUnitData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20c9710	GameCore::AI::AdjustHealingFromDispersalEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5591. Nonzero whole Amount.	-
+0x20c9800	GameCore::AI::AdjustHealingFromDispersalEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Ceiling per ten health times up to five known camps. Fixed combat discount.	-
+0x20deae0	GameCore::AI::AdjustHealingFromDispersalEffect::DispersalHealingData::DispersalHealingData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e16b0	GameCore::AI::AdjustHealingFromDispersalEffect::DispersalHealingData::~DispersalHealingData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20ca530	GameCore::AI::AdjustPlayerPropertyEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5606. Nonzero Amount and nonempty Key hash.	-
+0x20ca690	GameCore::AI::AdjustPlayerPropertyEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Presence only.	-
+0x20deb80	GameCore::AI::AdjustPlayerPropertyEffect::PlayerPropertyData::PlayerPropertyData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e1750	GameCore::AI::AdjustPlayerPropertyEffect::PlayerPropertyData::~PlayerPropertyData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20d8f90	GameCore::AI::AdjustSpyBonusEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e567b. Offense defaults true, nonzero Amount.	-
+0x20d90c0	GameCore::AI::AdjustSpyBonusEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	UNIT_SPY count times signed amount times float 0.05. Offense unused. Missing definition fails.	-
+0x20e06d0	GameCore::AI::AdjustSpyBonusEffect::SpyBonusData::SpyBonusData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e28d0	GameCore::AI::AdjustSpyBonusEffect::SpyBonusData::~SpyBonusData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20ccff0	GameCore::AI::AdjustUnitChargesEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5bc9. Nonzero whole Amount.	-
+0x20cd0e0	GameCore::AI::AdjustUnitChargesEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Best positive city improvement value times charges, timed discount. Requires charged unit.	-
+0x20deed0	GameCore::AI::AdjustUnitChargesEffect::ChargeData::ChargeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e1970	GameCore::AI::AdjustUnitChargesEffect::ChargeData::~ChargeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20cfb00	GameCore::AI::AdjustUnitPropertyEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5f4a. Nonzero Amount and nonempty Key hash.	-
+0x20cfc60	GameCore::AI::AdjustUnitPropertyEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Presence only.	-
+0x20df380	GameCore::AI::AdjustUnitPropertyEffect::UnitPropertyData::UnitPropertyData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e1b80	GameCore::AI::AdjustUnitPropertyEffect::UnitPropertyData::~UnitPropertyData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20cfc70	GameCore::AI::AdjustUnitRockBandTourismBomValuePeaceEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5f71. Nonzero whole Amount.	-
+0x20cfd60	GameCore::AI::AdjustUnitRockBandTourismBomValuePeaceEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Peaceful met undominated rivals capped by band count. Wonder parameter, percent ceiling, normalized tourism stream.	-
+0x20df3a0	GameCore::AI::AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData::RockBandPeaceData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e1ba0	GameCore::AI::AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData::~RockBandPeaceData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20d0450	GameCore::AI::AdjustWmdCountEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e5fe6. Nonzero Amount and WMD Type.	-
+0x20d0580	GameCore::AI::AdjustWmdCountEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Squared blast radius normalized and divided by squared next arsenal size before amount. Stops above two.	-
+0x20df500	GameCore::AI::AdjustWmdCountEffect::WmdData::WmdData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e1c10	GameCore::AI::AdjustWmdCountEffect::WmdData::~WmdData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
+0x20d1b90	GameCore::AI::ExploreMapEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e62cb. Stateless, returns null.	-
+0x20d1ba0	GameCore::AI::ExploreMapEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Separately discount unrevealed tiles and half of nonvisible tiles.	-
+0x20d6420	GameCore::AI::GrantUnitEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	GNU registry 0x20e65fe. Amount defaults one, requires UnitType and nonzero whole amount.	-
+0x20d6560	GameCore::AI::GrantUnitEffect::Analyze	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Larger of training cost and truncated unit valuation times count in city context. Inherits ValueManager::Value limits.	-
+0x20e0180	GameCore::AI::GrantUnitEffect::GrantUnitData::GrantUnitData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Base construction and native member layout.	-
+0x20e2220	GameCore::AI::GrantUnitEffect::GrantUnitData::~GrantUnitData	tests/GameCore/AI/CityBuild.cpp unitEffectAnalyzers	implemented	Virtual deletion through AnalysisData.	-
