@@ -20,10 +20,17 @@
 #include "GameCore/CachedValue.hpp"
 #include "GameCore/InitializeOnUse.hpp"
 #include "GameCore/Pathfinder/NodeVector.hpp"
+#include "GameCore/BoundedKnapsack.hpp"
+#include "GameCore/AI/GreatWorkComboInfo.hpp"
+#include "GameCore/AI/DealItemEval.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/AI/TargetList.hpp"
+#include "GameCore/WorldBuilder/Command/Manager.hpp"
 
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+#include <type_traits>
 
 void test_handler_add_list_directly_triggered_trees();
 
@@ -580,10 +587,148 @@ struct HandlerTest {
 };
 } // namespace GameCore::AI::Lists
 
+void test_knapsack_tracker() {
+    using GameCore::BOUNDEDKNAPSACK_ALGORITHM::KnapsackTracker;
+    using GameCore::AI::GreatWorkComboInfo;
+    using GameCore::AI::DealItemEval;
+    using Work = KnapsackTracker<GreatWorkComboInfo*>;
+    GreatWorkComboInfo item;
+    Work base;
+    check(base.value.Index == -1 && base.value.Creators.empty(), "tracker initializes work score");
+    Work source{{}, &item, &base};
+    source.value.Creators.push_back(GameCore::GreatPersonIndividualTypes{8});
+    Work copy(source);
+    source.value.Creators.clear();
+    Work moved(std::move(copy));
+    Work assigned;
+    assigned = moved;
+    moved.value.Creators.clear();
+    Work result;
+    result = std::move(assigned);
+    check(result.item == &item && result.prev == &base && result.value.Creators.size() == 1 &&
+          result.value.Creators[0] == GameCore::GreatPersonIndividualTypes{8},
+          "work tracker independently owns score storage and preserves links");
+
+    using Deal = KnapsackTracker<DealItemEval*>;
+    Deal root;
+    DealItemEval offer(7, Q8::FromRaw(123));
+    Deal first{offer, &offer, &root};
+    Deal second(first);
+    Deal third(std::move(second));
+    first = third;
+    second = std::move(first);
+    check(root.value.NumItems == 0 && second.value.DealItemValue.raw == 123 &&
+          second.value.DealItemIndex == 7 && second.item == &offer && second.prev == &root,
+          "deal tracker copies and moves value and traceback links");
+    KnapsackTracker<Simulation::SimpleScoring*> worker;
+    check(worker.value.plot == -1 && worker.value.food == 0, "worker tracker default score");
+}
+
+void test_bounded_knapsack() {
+    using GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack;
+    struct Item {
+        int id = 0;
+        unsigned weight = 0;
+        int profit = 0;
+        Item operator+(const Item& rhs) const {
+            return {rhs.id, weight + rhs.weight, profit + rhs.profit};
+        }
+    };
+    auto better = [](const Item& candidate, const Item& incumbent) {
+        return candidate.profit > incumbent.profit;
+    };
+    auto weight_of = [](const Item& item) { return item.weight; };
+
+    // Capacity 0 and empty ranges leave the range untouched and return first.
+    std::vector<Item> zero{{1, 2, 10}, {2, 3, 20}};
+    check(bounded_knapsack(zero.begin(), zero.end(), 0, better, weight_of) == zero.begin()
+          && zero[0].id == 1 && zero[1].id == 2, "knapsack capacity zero");
+    std::vector<Item> empty;
+    check(bounded_knapsack(empty.begin(), empty.end(), 5, better, weight_of) == empty.begin(),
+          "knapsack empty range");
+
+    // Weighted DP skips overweight items, maximizes profit, and writes selections in reverse order.
+    std::vector<Item> items{{1, 6, 100}, {2, 2, 30}, {3, 3, 50}, {4, 2, 25}};
+    auto end = bounded_knapsack(items.begin(), items.end(), 5, better, weight_of);
+    check(end - items.begin() == 2 && items[0].id == 3 && items[1].id == 2,
+          "weighted knapsack selects optimal pair in reverse order");
+
+    // A free item can still be taken in column zero of a positive-capacity table.
+    Item free[]{{1, 0, 12}, {2, 1, 5}, {3, 1, -3}};
+    check(bounded_knapsack(free, free + 3, 1, better, weight_of) == free + 2 &&
+          free[0].id == 2 && free[1].id == 1 && free[2].id == 3,
+          "knapsack follows zero-weight links once and leaves suffix untouched");
+
+    // Strict comparison retains the incumbent on equal-profit ties.
+    std::vector<Item> tied{{10, 2, 40}, {20, 2, 40}};
+    auto tied_end = bounded_knapsack(tied.begin(), tied.end(), 2, better, weight_of);
+    check(tied_end - tied.begin() == 1 && tied[0].id == 10, "knapsack keeps incumbent on tie");
+
+    // Unit-weight overload limits selection count by capacity.
+    std::vector<Item> unit{{1, 99, 10}, {2, 99, 40}, {3, 99, 25}, {4, 99, 35}};
+    auto unit_end = bounded_knapsack(unit.begin(), unit.end(), 2, better);
+    check(unit_end - unit.begin() == 2 && unit[0].id == 4 && unit[1].id == 2,
+          "unit-weight knapsack selects top two items");
+}
+
+void test_target_list_filter() {
+    GameCore::AI::TargetList list;
+    for (int p : {10, 25, 15, 30, 5}) {
+        GameCore::AI::AiTarget t;
+        t.TargetPriority = p;
+        t.TargetRange = p * 2;
+        list.push_back(t);
+    }
+    const auto high = list.Filter([](const GameCore::AI::AiTarget& t) { return t.TargetPriority >= 15; });
+    check(high.size() == 3 && high[0].TargetPriority == 25 && high[1].TargetPriority == 15
+          && high[2].TargetPriority == 30, "TargetList::Filter preserves matching order");
+    const auto none = list.Filter([](const GameCore::AI::AiTarget&) { return false; });
+    check(none.size() == 0, "TargetList::Filter empty predicate");
+}
+
+void test_worldbuilder_command_do() {
+    struct TestCommand : GameCore::WorldBuilder::Command::Instance {
+        bool valid;
+        int& lval;
+        int rval;
+        int* destroyed;
+        TestCommand(bool valid, int& lval, int&& rval, int* destroyed)
+            : valid(valid), lval(lval), rval(rval), destroyed(destroyed) {
+            ++lval;
+        }
+        ~TestCommand() override { ++(*destroyed); }
+        unsigned int GetType() const override { return 1; }
+        bool IsValid() const override { return valid; }
+    };
+    struct DefaultValidCommand : GameCore::WorldBuilder::Command::Instance {
+        unsigned int GetType() const override { return 2; }
+    };
+
+    using Command = GameCore::WorldBuilder::Command::Instance;
+    static_assert(std::is_abstract_v<Command> && std::has_virtual_destructor_v<Command>);
+    int lval = 10;
+    int destroyed = 0;
+    GameCore::WorldBuilder::Command::Manager mgr;
+    check(!mgr.Do<TestCommand>(false, lval, 7, &destroyed) && lval == 11 && destroyed == 1
+          && !mgr.CanUndo(), "invalid WorldBuilder command is not added");
+    check(mgr.Do<TestCommand>(true, lval, 9, &destroyed) && lval == 12 && destroyed == 1
+          && mgr.CanUndo() && !mgr.CanRedo(), "valid WorldBuilder command added to undo list");
+    check(mgr.Do<DefaultValidCommand>() && mgr.CanUndo(), "default Instance::IsValid returns true");
+    mgr.Uninitialize();
+    check(!mgr.CanUndo() && destroyed == 2, "Uninitialize releases owned commands");
+    std::unique_ptr<Command> base = std::make_unique<TestCommand>(true, lval, 11, &destroyed);
+    base.reset();
+    check(destroyed == 3, "concrete command deleted through abstract base");
+}
+
 int main() {
     caches();
     nodes();
     GameCore::AI::Lists::HandlerTest::run();
     GameCore::AI::Lists::HandlerTest::moveQueries();
     test_handler_add_list_directly_triggered_trees();
+    test_knapsack_tracker();
+    test_bounded_knapsack();
+    test_target_list_filter();
+    test_worldbuilder_command_do();
 }

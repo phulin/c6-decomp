@@ -34,7 +34,7 @@ String::Basic ResolutionGreatWorkObjectTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c5bd30
-void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5bd30: push   rbp
     0x2c5bd31: push   r15
@@ -101,7 +101,7 @@ void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStrings(GameCor
 }
 
 // XP2 pending 0x2c5bdf0
-void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5bdf0: push   rbp
     0x2c5bdf1: push   r15

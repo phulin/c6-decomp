@@ -37,6 +37,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Yields.hpp"
+#include "GameCore/BoundedKnapsack.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -61,7 +62,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iterator>
 #include <limits>
 #include <map>
 #include <optional>
@@ -164,56 +164,6 @@ std::optional<Simulation::CityCommandManager> makeFaithCommandManager(
 }
 
 } // namespace
-
-namespace GameCore::BOUNDEDKNAPSACK_ALGORITHM {
-
-// Linux XP2 RVA 0x2176dd0
-template <class RandomIt, class WeightFn, class CompareFn>
-RandomIt bounded_knapsack(RandomIt first, RandomIt last, unsigned capacity,
-                         WeightFn getWeight, CompareFn greater) {
-    using MissionaryAssignment = std::iter_value_t<RandomIt>;
-    if (capacity == 0 || first == last) return first;
-    const auto count = static_cast<std::size_t>(last - first);
-    const std::size_t cols = static_cast<std::size_t>(capacity) + 1;
-    struct Cell {
-        MissionaryAssignment total{};
-        bool taken = false;
-    };
-    std::vector<Cell> table((count + 1) * cols);
-    const auto at = [&](std::size_t row, std::size_t col) -> Cell& {
-        return table[row * cols + col];
-    };
-    for (std::size_t i = 0; i < count; ++i) {
-        const auto& item = first[static_cast<std::ptrdiff_t>(i)];
-        const unsigned itemWeight = static_cast<unsigned>(getWeight(item));
-        for (std::size_t w = 0; w < cols; ++w) {
-            const Cell& prev = at(i, w);
-            Cell& cur = at(i + 1, w);
-            if (w >= itemWeight) {
-                const MissionaryAssignment candidate = at(i, w - itemWeight).total + item;
-                if (greater(candidate, prev.total)) {
-                    cur.total = candidate;
-                    cur.taken = true;
-                    continue;
-                }
-            }
-            cur.total = prev.total;
-            cur.taken = false;
-        }
-    }
-    std::vector<MissionaryAssignment> chosen;
-    std::size_t remaining = capacity;
-    for (std::size_t i = count; i > 0; --i) {
-        if (at(i, remaining).taken) {
-            const auto& item = first[static_cast<std::ptrdiff_t>(i - 1)];
-            chosen.push_back(item);
-            remaining -= static_cast<std::size_t>(static_cast<unsigned>(getWeight(item)));
-        }
-    }
-    return std::copy(chosen.begin(), chosen.end(), first);
-}
-
-} // namespace GameCore::BOUNDEDKNAPSACK_ALGORITHM
 
 namespace GameCore::AI {
 
@@ -2849,7 +2799,7 @@ void Religious::CalculateMissionaryMoves() {
         // Linux XP2 RVA 0x2177540
         auto cmpGreater = [](const MissionaryAssignment& a, const MissionaryAssignment& b) { return a > b; };
         auto chosenEnd = BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
-            items.begin(), items.end(), cap, getWeight, cmpGreater);
+            items.begin(), items.end(), cap, cmpGreater, getWeight);
 
         IntVector result(weights.size(), 0);
         int rank = 1;

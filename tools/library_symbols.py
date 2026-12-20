@@ -1,5 +1,10 @@
 """Identify the defining namespace of demangled XP2 library functions."""
 
+import re
+
+
+LOCAL_POINTER_RETURN = re.compile(r"\)::\w+\* (?=(?:eastl|std)::)")
+
 
 def callable_name(name):
     """Ignore library types inside a return type, template arguments or parameters."""
@@ -7,7 +12,15 @@ def callable_name(name):
     # top-level whitespace separates that type from the actual function.
     depth = start = 0
     for i, char in enumerate(name):
-        if not depth and (char == "(" or name.startswith("operator", i)):
+        if not depth and char == "(":
+            # F(int)::Item* eastl::move<...> starts with the enclosing
+            # function of the local return type. Ignore nested parameters.
+            if match := LOCAL_POINTER_RETURN.search(name, i):
+                end = match.start()
+                if name.count("(", i, end) == name.count(")", i, end) + 1:
+                    return name[match.end():]
+            break
+        if not depth and name.startswith("operator", i):
             break
         if char == "<":
             depth += 1

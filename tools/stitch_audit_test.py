@@ -87,7 +87,12 @@ class StitchAudit(unittest.TestCase):
     def test_library_ownership(self):
         self.assertEqual(library_owner("std::__1::vector<GameCore::City>::size() const"), "std")
         self.assertEqual(library_owner("GameCore::Definition::TurnPhase const** eastl::move_backward<int>(int)"), "eastl")
-        for name in ("std::pair<int, int> GameCore::Select<std::vector<int>>(int)",
+        self.assertEqual(library_owner("GameCore::Try<int>(int, int)::Item* eastl::move<int>(int)"), "eastl")
+        self.assertEqual(library_owner("GameCore::Try(int)::Item* eastl::move<int>(int)"), "eastl")
+        for name in ("eastl::vector<int> GameCore::Choose<int>()",
+                     "GameCore::Choose(GameCore::Try()::Item* eastl::move<int>(int))",
+                     "GameCore::Try(eastl::vector<int>)::Item::Item()",
+                     "std::pair<int, int> GameCore::Select<std::vector<int>>(int)",
                      "GameCore::Map::MergeRegion(eastl::vector<int> const&)",
                      "GameEffects::Factory<std::shared_ptr<int>>::Get()", "GameCore::Types::GetIndex(int)",
                      "GameCore::Choose(Types::Vector<int>)", "GameCore::AI::Control::TurnComplete()"):

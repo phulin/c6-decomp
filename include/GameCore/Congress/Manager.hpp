@@ -255,9 +255,10 @@ struct TargetDefinition {
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x226b060
 struct Resolution {
-    Simulation::Congress::Int id;
-    Simulation::Congress::Hash hash;
+    Simulation::Congress::Int id = -1;
+    Simulation::Congress::Hash hash = 0;
     bool injection = false;
     std::optional<Simulation::Congress::Int> earliest{}, latest{}; // Resolved chronology indices.
     std::optional<std::string> validator{};
@@ -294,13 +295,11 @@ public:
     void SetResolutionType(const char* value);
     void SetTargetKind(const char* value);
     void SetValidationLua(const char* value);
-    // XP2 declaration 0x226b060
-    static void Construct();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsInjectionOnly(bool value);
-    // XP2 declaration 0x227f9e0
-    // XP2 declaration 0x227fa80
-    void Destruct();
+    // Linux XP2 RVA 0x227f9e0
+    // Linux XP2 RVA 0x227fa80
+    ~Resolution() = default;
     void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
@@ -347,8 +346,8 @@ struct ResolutionTarget {
     virtual std::string GetTargetTypeString(const Manager&) const = 0;
     virtual String::Basic GetTargetStringForUI() const = 0;
     virtual void FindResolutionOptions(const Manager&) = 0;
-    virtual void GetPossibleResolutionTargetStrings(PlayerTypes, std::vector<std::string>&) const = 0;
-    virtual void GetPossibleResolutionTargetStringsForUI(PlayerTypes, std::vector<std::string>&) const = 0;
+    virtual void GetPossibleResolutionTargetStrings(PlayerTypes, Options<String::Basic>&) const = 0;
+    virtual void GetPossibleResolutionTargetStringsForUI(PlayerTypes, Options<String::Basic>&) const = 0;
 
     // Each concrete target overrides just its own pair. The other overloads
     // retain the base hash conversion and the per-type static empty vector.
@@ -513,23 +512,30 @@ public:
 
     template<class T>
     void GetResolutionTargets(GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const;
-    // XP2 declaration 0x2c58440
-    // DWARF: void GetResolutionTargetsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
+    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
     // XP2 declaration 0x2c58460
     // DWARF: void GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
     void GetChosenTargetsForUI(std::array<std::string, 64> & output) const;
 };
 
-// XP2 declaration 0x2c58420
-// DWARF: void GetResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes player, GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> > & output) const;
-template<> void Resolution::GetResolutionTargets<String::Basic>(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
+// Linux XP2 RVA 0x2c58420
+template<class T>
+void Resolution::GetResolutionTargets(GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const {
+    if (static_cast<unsigned int>(player) >= 64 || !target) return;
+    target->GetPossibleResolutionTargetStrings(player, output);
+}
 
 struct Policy {
     Simulation::Congress::Int target = -1, applied_turn = -1, passed = -1;
     Simulation::Congress::Slots votes{};
 
     Policy();
+    // Linux XP2 RVA 0x2c4ff30
+    Policy(const Policy&) = default;
+    // Linux XP2 RVA 0x2c50a50
+    Policy(Policy&&) noexcept = default;
+    Policy& operator=(const Policy&) = default;
+    Policy& operator=(Policy&&) noexcept = default;
     virtual ~Policy() = default;
     [[nodiscard]] Simulation::Congress::Int GetTarget() const;
     [[nodiscard]] virtual Simulation::Congress::Int GetPolicyType() const;
@@ -538,12 +544,6 @@ struct Policy {
     [[nodiscard]] bool HasPlayerInteractedWith(Simulation::Congress::Int player, Simulation::Congress::Hash segment) const;
     [[nodiscard]] Simulation::Congress::Int GetPlayerVotes(Simulation::Congress::Int player) const;
     bool SetPlayerVotes(Simulation::Congress::Int player, Simulation::Congress::Int amount);
-
-public:
-    // XP2 declaration 0x2c4ff30
-    static void Construct(const GameCore::Congress::Policy &);
-    // XP2 declaration 0x2c50a50
-    static void Construct(GameCore::Congress::Policy &&);
 };
 
 struct Discussion : Policy {
@@ -555,6 +555,8 @@ struct Discussion : Policy {
     Discussion(Discussion&&) noexcept;
     Discussion& operator=(const Discussion&) = default;
     Discussion& operator=(Discussion&&) noexcept = default;
+    // Linux XP2 RVA 0x2c4f630
+    ~Discussion() override = default;
     Discussion(Simulation::Congress::Int target, Simulation::Congress::Int proposer);
     // Convenience for fixtures with a prepopulated ballot.
     Discussion(Simulation::Congress::Int target, Simulation::Congress::Int proposer, Simulation::Congress::Int type, std::vector<Simulation::Congress::Int> options = {},
@@ -568,8 +570,6 @@ struct Discussion : Policy {
 public:
     // XP2 declaration 0x2c4e4d0
     void LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes);
-    // XP2 declaration 0x2c4f630
-    void Destruct();
     // XP2 declaration 0x2c4fec0
     void LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::PlayerTypes, int, int);
 };
@@ -604,7 +604,10 @@ struct Instance {
 
     Instance();
     Instance(const Instance&);
+    // Linux XP2 RVA 0x2939c50
     Instance& operator=(const Instance&) = default;
+    // Linux XP2 RVA 0x2938ee0
+    ~Instance() = default;
     Instance(Simulation::Congress::Int target, Simulation::Congress::Int type, Simulation::Congress::Int start = -1, Simulation::Congress::Int end = -1, bool complete = false,
               bool expired = false, std::vector<Simulation::Congress::Int> members = {}, std::optional<Simulation::Congress::Int> duration = {});
     [[nodiscard]] Simulation::Congress::Hash GetNumGoals() const;
@@ -640,10 +643,6 @@ public:
     std::vector<Simulation::Congress::Int>::const_iterator End() const;
     // XP2 declaration 0x272ecf0
     bool GetStatus(unsigned int uIndex) const;
-    // XP2 declaration 0x2938ee0
-    void Destruct();
-    // XP2 declaration 0x2939c50
-    GameCore::Emergency::Instance & Assign(const GameCore::Emergency::Instance &);
 };
 
 } // namespace GameCore::Emergency
@@ -804,12 +803,25 @@ public:
     void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const;
 };
 
-// XP2 declaration 0x2c4d580
-// DWARF: void GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-template<> void Manager::GetPossibleResolutionTargets<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const;
-// XP2 declaration 0x2c4d630
-// DWARF: void GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-template<> void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const;
+// Linux XP2 RVA 0x2c4d580
+template<class T>
+void Manager::GetPossibleResolutionTargets(
+        GameCore::PlayerTypes choosingPlayer,
+        GameCore::ResolutionTypes chosenResolution,
+        ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const {
+    if (const auto* resolution = FindResolution(static_cast<Simulation::Congress::Int>(chosenResolution)))
+        resolution->GetResolutionTargets(choosingPlayer, output);
+}
+
+// Linux XP2 RVA 0x2c4d630
+template<class T>
+void Manager::GetPossibleResolutionTargetsForUI(
+        GameCore::PlayerTypes choosingPlayer,
+        GameCore::ResolutionTypes chosenResolution,
+        ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const {
+    if (const auto* resolution = FindResolution(static_cast<Simulation::Congress::Int>(chosenResolution)))
+        resolution->GetResolutionTargetsForUI(choosingPlayer, output);
+}
 
 } // namespace GameCore::Congress
 
