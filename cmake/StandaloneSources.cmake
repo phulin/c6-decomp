@@ -228,6 +228,7 @@ set_source_files_properties(
     src/GameCore/Unit/Operations/SkipTurn.cpp
     src/GameCore/Unit/Operations/TeleportTo.cpp
     src/GameCore/Unit/Owner.cpp
+    src/GameCore/Unit/Placement.cpp
     src/GameCore/Unit/Progression.cpp
     src/GameCore/Unit/Rebase.cpp
     src/GameCore/Unit/Religion.cpp

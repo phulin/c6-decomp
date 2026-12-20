@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Placement.hpp"
 
 namespace Simulation { struct Rebase; }
 
@@ -16,9 +17,12 @@ struct UnitPlacement {
     TurnUnit* turn = nullptr;
     const GameCore::Rules::Players::Shared::Instance* rules = nullptr;
 
+    static Id DefaultLayer(const StartingGrants&, const GameCore::Unit::Instance&);
     Id Set(PlotCoord, Hash options, Hash validation);
 
 private:
+    friend class GameCore::Unit::Placement;
+    void Apply(PlotCoord initial, PlotCoord destination, Hash options);
     GameCore::Player::ComponentID key;
     SkipTurn::Operations& operations;
     StartingGrants* grants;

@@ -142,7 +142,17 @@ output coordinate and range INT_MAX. Zero exits before removal. Status 2
 substitutes the alternate and survives the remaining placement work.
 [Creation with coordinates](unit_lifetime.md) uses this wrapper.
 
-The shared body in `UnitPlacement::Set` follows the local
+For a roster-owned unit, `GameCore::Unit::Placement::Set` resolves the
+game and validation rules through the unit's roster. Operation managers
+still enter through `Simulation::Initialization::UnitPlacement::Set`.
+Their validator, movement reports, air pairing and turn views are bound
+to the manager and cannot be recovered from the unit alone. This adapter
+also handles explicitly supplied rosters on detached units. Both paths
+call `UnitPlacement::Apply` for all changes to membership and movement.
+An improvement takes precedence over operation-side building grants,
+even when pillaged or granting zero turns (0x2c41fc4–0x2c42018).
+
+The shared implementation follows the local
 `c6-re/docs/linux-placement-sight-transition.md` research and the pinned
 Linux XP2 disassembly. The two location reads at 0x2c4153c and 0x2c415d0
 straddle validation. The second supplies the removal coordinate and the

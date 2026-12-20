@@ -671,7 +671,6 @@ std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) {
     return UpdatePathCache(dest, flags) && !cache.path.empty() ? cache.path.front().data2 : 0;
 }
 
-// Linux XP2 RVA 0x2c41520
 std::int32_t MoveExecution::SetUnit(GameCore::Unit::Operations::Manager& member, PlotCoord dest, std::uint32_t options,
                                    std::uint32_t validate) {
     if (world.placement) return world.placement(member, dest, options, validate);

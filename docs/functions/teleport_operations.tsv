@@ -17,7 +17,6 @@ rva	implementation	test	status	limits
 0x2a416a0	GameCore::Map::CityContainer::GetCity(PlotCoord)	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	The host resolves IInstance via RTTI on the cache or a borrowed live rules view in place of XP2 virtual plot and attribute calls.
 0x2a597e0	Simulation::TeleportOperations::FindCity	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a5cc90	Simulation::TeleportOperations::FindSlot	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
-0x2c41520	Simulation::TeleportOperations::World::SetUnit	tests/GameCore/Unit/Operations/TeleportTo.cpp placement, ocean_start, city_start	implemented	Shared UnitPlacement::Set with options 0 and 8, movement rules and live carrier view. External listeners.
 0x2da7940	GameCore::Unit::Operations::ReBase::Register	tests/GameCore/Unit/Operations/TeleportTo.cpp registration, archived_registry	implemented	-
 0x2da7970	GameCore::Unit::Operations::ReBase::Create	tests/GameCore/Unit/Operations/TeleportTo.cpp registration	implemented	-
 0x2da79b0	GameCore::Unit::Operations::ReBase::GetOperationType	tests/GameCore/Unit/Operations/TeleportTo.cpp registration	implemented	-

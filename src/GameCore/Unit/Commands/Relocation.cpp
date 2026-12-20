@@ -191,7 +191,6 @@ bool State::CanDropOnLocation(const Actor& actor, PlotCoord where) const {
     return count < actor.operations.context.plot_unit_limit;
 }
 
-// Linux XP2 RVA 0x2c41520
 Int State::SetLandUnit(GameCore::Unit::Operations::Manager& op, PlotCoord target, Hash options, Hash validate) {
     if (options != 1 && options != 5) throw std::invalid_argument("unsupported relocation options");
     if (op.unit.domain != 2) throw std::invalid_argument("land placement requires a land unit");
