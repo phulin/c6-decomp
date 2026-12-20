@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void MajorPlayers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2340580
+const char * MajorPlayers::GetTypeName() { return "COLLECTION_MAJOR_PLAYERS"; }
+
+} // namespace GameEffects::Collections

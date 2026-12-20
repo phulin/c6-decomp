@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/GameNationalParks.hpp"
 #include "GameCore/Cache/Game/NationalParks.hpp"
 #include "GameCore/Game/NationalParks.hpp"
@@ -31,6 +34,33 @@ unsigned int GameNationalParks::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88720
+void GameNationalParks::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c88730
+void * GameNationalParks::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c887c0
+GameNationalParks::~GameNationalParks() = default;
+
+// Linux XP2 RVA 0x2c887d0
+void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameNationalParks1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameNationalParks1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

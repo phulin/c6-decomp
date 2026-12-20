@@ -39,3 +39,10 @@ void MoveList::Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType l
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x215a610
+MoveList::MoveList() = default;
+
+} // namespace GameCore::AI

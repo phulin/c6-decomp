@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -85,5 +86,12 @@ GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
         if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
     return UnitAITypes{-1};
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21bdec0
+UnitProduction::~UnitProduction() = default;
 
 } // namespace GameCore::AI

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/CityDistricts.hpp"
 #include "GameCore/Cache/City/Districts.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -29,6 +32,33 @@ unsigned int CityDistricts::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7b770
+void CityDistricts::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c7b780
+void * CityDistricts::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c7b810
+CityDistricts::~CityDistricts() = default;
+
+// Linux XP2 RVA 0x2c7b820
+void * CityDistricts::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityDistricts1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityDistricts1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

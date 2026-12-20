@@ -29,3 +29,10 @@ const GameCore::Game::Climate::ClimateData & ClimateDataModel::GetValues() const
 ClimateDataModel::ClimateDataModel(FAutoArchive &) {}
 
 } // namespace GameCore::Game::Climate
+
+namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2730d30
+ClimateDataModel::ClimateDataModel() = default;
+
+} // namespace GameCore::Game::Climate

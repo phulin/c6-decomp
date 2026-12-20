@@ -17,3 +17,10 @@ void AllianceUnits::OnUnitCreatedOrDestroyed() {
 }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239ae70
+const char * AllianceUnits::GetTypeName() { return "COLLECTION_ALLIANCE_UNITS"; }
+
+} // namespace GameEffects::Collections

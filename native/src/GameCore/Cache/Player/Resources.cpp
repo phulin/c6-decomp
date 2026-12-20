@@ -30,3 +30,10 @@ void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entr
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e7bf0
+Resources::~Resources() = default;
+
+} // namespace GameCore::Cache::Player

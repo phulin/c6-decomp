@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/City/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -21,5 +22,12 @@ void Manager::Uninitialize() {
     ClearValueHandlers();
     m_kChangedObjects.Clear();
 }
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59590
+Manager::Manager() = default;
 
 } // namespace GameCore::WorldBuilder::City

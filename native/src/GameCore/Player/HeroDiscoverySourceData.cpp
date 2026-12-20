@@ -8,3 +8,10 @@ HeroDiscoverySourceData::HeroDiscoverySourceData()
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x24245c0
+HeroDiscoverySourceData::~HeroDiscoverySourceData() = default;
+
+} // namespace GameCore::Player

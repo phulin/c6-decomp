@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Map/Territory/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -57,5 +59,15 @@ int Instance::GetMinLatitude() const {
     GetTopAndBottomLatitudes(&top, &bottom);
     return std::min(top, bottom);
 }
+
+} // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d04130
+Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2d04190
+Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Territory

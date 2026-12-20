@@ -119,3 +119,10 @@ void SparseComponentIDGrid::Clear(int x, int y) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a4df00
+SparseComponentIDGrid::SparseComponentIDGrid() = default;
+
+} // namespace GameCore::Map

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/GameAsynch.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -28,6 +31,33 @@ unsigned int GameAsynch::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c86bb0
+void GameAsynch::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c86bc0
+void * GameAsynch::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c86c50
+GameAsynch::~GameAsynch() = default;
+
+// Linux XP2 RVA 0x2c86c60
+void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameAsynch1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameAsynch1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

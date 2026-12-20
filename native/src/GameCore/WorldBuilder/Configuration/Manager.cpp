@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
@@ -12,5 +13,15 @@ void Manager::Uninitialize() {
     ClearValueHandlers();
     m_kChangedObjects.Clear();
 }
+
+} // namespace GameCore::WorldBuilder::Configuration
+
+namespace GameCore::WorldBuilder::Configuration {
+
+// Linux XP2 RVA 0x2d5d870
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2d5d8a0
+Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Configuration

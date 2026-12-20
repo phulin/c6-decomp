@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ExplorationInfo.hpp"
@@ -79,5 +80,12 @@ int Targets::NumUnrevealedTiles() const {
         count += entry.second.NumCells - entry.second.CellsRevealed;
     return int(count);
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a8d50
+Targets::~Targets() = default;
 
 } // namespace GameCore::AI

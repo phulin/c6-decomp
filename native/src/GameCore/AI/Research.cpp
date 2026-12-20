@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -94,5 +96,12 @@ void Research::InitializePostLoad() {
 const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & Research::GetTechModifierAnalyzers() const {
     return m_techModifiers;
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2184fa0
+Research::~Research() = default;
 
 } // namespace GameCore::AI

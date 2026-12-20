@@ -13,3 +13,10 @@ namespace GameEffects::Collections {
 void AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2399f40
+const char * AlliancePlayers::GetTypeName() { return "COLLECTION_ALLIANCE_PLAYERS"; }
+
+} // namespace GameEffects::Collections

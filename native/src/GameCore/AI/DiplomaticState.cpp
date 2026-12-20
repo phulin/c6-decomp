@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/DiplomaticState.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -141,6 +142,31 @@ void DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers trigger) {
         m_hasChangedState = true;
         return;
     }
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2095c90
+DiplomaticState::DiplomaticState() = default;
+
+// Linux XP2 RVA 0x2095ef0
+GameCore::AI::DiplomaticState & DiplomaticState::operator=(GameCore::AI::DiplomaticState && rhs) {
+    std::swap(m_owner, rhs.m_owner);
+    std::swap(m_opponent, rhs.m_opponent);
+    std::swap(m_stateName, rhs.m_stateName);
+    std::swap(m_stateIndex, rhs.m_stateIndex);
+    std::swap(m_diplomaticBonus, rhs.m_diplomaticBonus);
+    std::swap(m_isActive, rhs.m_isActive);
+    std::swap(m_isUpdating, rhs.m_isUpdating);
+    std::swap(m_hasChangedState, rhs.m_hasChangedState);
+    eastl::swap(m_allowedActions, rhs.m_allowedActions);
+    eastl::swap(m_responseActions, rhs.m_responseActions);
+    eastl::swap(m_desiredActions, rhs.m_desiredActions);
+    eastl::swap(m_transitions, rhs.m_transitions);
+    eastl::swap(m_triggers, rhs.m_triggers);
+    return *this;
 }
 
 } // namespace GameCore::AI

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerTechs.hpp"
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -29,6 +32,33 @@ unsigned int PlayerTechs::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c905d0
+void PlayerTechs::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c905e0
+void * PlayerTechs::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c90670
+PlayerTechs::~PlayerTechs() = default;
+
+// Linux XP2 RVA 0x2c90680
+void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerTechs1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerTechs1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

@@ -10,3 +10,10 @@ RegionCell::RegionCell(GameCore::Map::RegionCell && other) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf4d20
+RegionCell::RegionCell() = default;
+
+} // namespace GameCore::Map

@@ -27,3 +27,10 @@ Upgrade::Upgrade()
     : GameCore::Unit::Commands::Upgrade() {}
 
 } // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands::XP2 {
+
+// Linux XP2 RVA 0x2d941a0
+GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() { return new Upgrade(); }
+
+} // namespace GameCore::Unit::Commands::XP2

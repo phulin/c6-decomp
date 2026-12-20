@@ -1,3 +1,9 @@
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/AI/Lists/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -355,5 +361,12 @@ GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo> & GlobalAi::GetTri
 GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
     return m_mayhemTracker.edit();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20f6760
+GlobalAi::~GlobalAi() = default;
 
 } // namespace GameCore::AI

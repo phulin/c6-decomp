@@ -30,3 +30,10 @@ void Manager::RegisterParameters() {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d2ed70
+Manager::Manager() = default;
+
+} // namespace GameCore::Reporting::Notification

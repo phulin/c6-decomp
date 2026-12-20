@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "Localization/String.hpp"
@@ -23,6 +26,33 @@ unsigned int Calendar::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c78760
+void Calendar::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c78770
+void * Calendar::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c787a0
+Calendar::~Calendar() = default;
+
+// Linux XP2 RVA 0x2c787b0
+void * Calendar::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICalendar1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICalendar1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

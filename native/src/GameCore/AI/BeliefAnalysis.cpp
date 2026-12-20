@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -39,6 +40,21 @@ GameCore::FixedPoint BeliefAnalysis::GetBonus() const {
 // Linux XP2 RVA 0x217a5b0
 GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
     return m_beliefClass;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x217a9e0
+GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) {
+    m_isTaken = rhs.m_isTaken;
+    m_player = rhs.m_player;
+    m_belief = rhs.m_belief;
+    m_beliefClass = rhs.m_beliefClass;
+    m_expectedBonusValue = rhs.m_expectedBonusValue;
+    m_modAnalyzers = rhs.m_modAnalyzers;
+    return *this;
 }
 
 } // namespace GameCore::AI

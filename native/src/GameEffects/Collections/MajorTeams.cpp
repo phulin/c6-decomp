@@ -24,3 +24,10 @@ namespace GameEffects::Collections {
 void MajorTeams::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2340910
+const char * MajorTeams::GetTypeName() { return "COLLECTION_MAJOR_TEAMS"; }
+
+} // namespace GameEffects::Collections

@@ -120,3 +120,10 @@ bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
 }
 
 } // namespace GameCore::Rules::Economic
+
+namespace GameCore::Rules::Economic {
+
+// Linux XP2 RVA 0x2be2e10
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Economic

@@ -1,3 +1,26 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Buildings/Functions.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Civics/Functions.hpp"
+#include "GameCore/Rules/Civilizations/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Governments/Functions.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Religions/Functions.hpp"
+#include "GameCore/Rules/Techs/Functions.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Yields/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Governors.hpp"
@@ -79,5 +102,12 @@ bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
 
 // Linux XP2 RVA 0x2bec1b0
 uint Instance::GetID() const { return 0xd23c514a; }
+
+} // namespace GameCore::Rules::Improvements
+
+namespace GameCore::Rules::Improvements {
+
+// Linux XP2 RVA 0x2bea8f0
+Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Improvements

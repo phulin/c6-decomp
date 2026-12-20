@@ -11,3 +11,10 @@ Instance::Instance(GameCore::Context::Instance * m_pkParent) {
 }
 
 } // namespace GameCore::Tutorial
+
+namespace GameCore::Tutorial {
+
+// Linux XP2 RVA 0x2c11e10
+Instance::~Instance() = default;
+
+} // namespace GameCore::Tutorial

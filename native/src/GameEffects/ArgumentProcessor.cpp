@@ -9,7 +9,8 @@ namespace GameEffects {
 ArgumentProcessor::ArgumentProcessor(const ArgumentList& arguments, const ModifierObjectReference& owner)
     : m_Arguments(&arguments), m_Owner(owner) {}
 
-// Linux XP2 RVA 0x20dd310 0x20e0c60
+// Linux XP2 RVA 0x20dd310
+// Linux XP2 RVA 0x20e0c60
 ArgumentProcessor::~ArgumentProcessor() = default;
 
 // Linux XP2 RVA 0x2326350

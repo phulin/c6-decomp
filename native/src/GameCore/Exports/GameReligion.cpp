@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/GameReligion.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/GameReligion/Reflection/ReligionEntry1.hpp"
@@ -24,6 +27,33 @@ unsigned int GameReligion::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88ab0
+void GameReligion::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c88ac0
+void * GameReligion::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c88b00
+GameReligion::~GameReligion() = default;
+
+// Linux XP2 RVA 0x2c88b10
+void * GameReligion::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameReligion1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameReligion1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

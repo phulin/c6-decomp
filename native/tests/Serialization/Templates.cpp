@@ -30,6 +30,12 @@ struct Row {
 GameCore::Definition::DefinitionCollectionWithTypeIndex<Row> rows;
 constexpr uint high = 0xf0123456u;
 
+// Exercise the hash adapters through ADL on this test's private collection.
+enum class RowKey : uint {};
+uint GetHash(RowKey key) { return GameCore::Types::GetTypeHashT(rows, key); }
+RowKey GetIndex(RowKey key) { return GameCore::Types::GetTypeIndexT(rows, key); }
+const char* GetName(RowKey key) { return GameCore::Types::GetTypeNameT(rows, key); }
+
 struct Output final : OStream {
     std::vector<uint> words;
     bool IsOpen() const override { return true; }
@@ -63,9 +69,9 @@ void typeLookups() {
     assert(!GetTypeDisplayDescriptionT(rows, UnitTypes(1)));
     assert(*GetTypeNameT(rows, UnitTypes(2047)) == 0);
     assert(*GetTypeDisplayNameT(rows, UnitTypes(2048)) == 0);
-    assert(GetHashT<UnitTypes>(GameCore::HashID(0)) == high);
-    assert(GetIndexT<UnitTypes>(GameCore::HashID(high)) == UnitTypes(2));
-    assert(GetNameT<UnitTypes>(GameCore::HashID(high)) == rows.At(0)->type);
+    assert(GetHashT<RowKey>(GameCore::HashID(0)) == high);
+    assert(GetIndexT<RowKey>(GameCore::HashID(high)) == RowKey(2));
+    assert(GetNameT<RowKey>(GameCore::HashID(high)) == rows.At(0)->type);
 }
 
 void scalar() {
@@ -124,12 +130,6 @@ void IStream::ReadObject(uint& v) { v = static_cast<Input*>(this)->next(); }
 void IStream::ReadObject(int& v) { v = static_cast<int>(static_cast<Input*>(this)->next()); }
 } // namespace Serialization
 
-namespace GameCore::Types {
-uint GetHash(UnitTypes key) { return GetTypeHashT(rows, key); }
-UnitTypes GetIndex(UnitTypes key) { return GetTypeIndexT(rows, key); }
-const char* GetName(UnitTypes key) { return GetTypeNameT(rows, key); }
-} // namespace GameCore::Types
-
 int main() {
     rows.push_back(new Row{high, 2, "TYPE", "Name", "Description"});
     rows.push_back(new Row{2047, 0, "OTHER", nullptr, nullptr});
@@ -139,5 +139,5 @@ int main() {
 
     rows.push_back(new Row{high, 1, "LATEST", nullptr, nullptr});
     assert(Serialization::HashToIndex(high, rows) == 1);
-    assert(GameCore::Types::GetNameT<UnitTypes>(GameCore::HashID(high)) == rows.At(2)->type);
+    assert(GameCore::Types::GetNameT<RowKey>(GameCore::HashID(high)) == rows.At(2)->type);
 }

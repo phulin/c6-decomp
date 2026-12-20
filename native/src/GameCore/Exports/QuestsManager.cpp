@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/QuestsManager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -25,6 +28,33 @@ unsigned int QuestsManager::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c929f0
+void QuestsManager::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c92a00
+void * QuestsManager::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c92a40
+QuestsManager::~QuestsManager() = default;
+
+// Linux XP2 RVA 0x2c92a50
+void * QuestsManager::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IQuestsManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IQuestsManager1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

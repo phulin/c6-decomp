@@ -19,3 +19,10 @@ void GreatPeoplePoints::Update(const GameCore::Cache::PlayerGreatPeoplePoints::E
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27dadc0
+GreatPeoplePoints::~GreatPeoplePoints() = default;
+
+} // namespace GameCore::Cache::Player

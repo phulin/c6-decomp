@@ -34,3 +34,27 @@ void Handle::InitializePostLoad() {
 }
 
 } // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x1fe3a80
+GameCore::AI::Control::Contract * Handle::operator->() {
+    return get();
+}
+
+// Linux XP2 RVA 0x1fe48b0
+bool Handle::operator==(const GameCore::AI::Control::Contract * rhs) const {
+    return get() == rhs;
+}
+
+// Linux XP2 RVA 0x1fe48d0
+bool Handle::operator!=(const GameCore::AI::Control::Contract * rhs) const {
+    return get() != rhs;
+}
+
+// Linux XP2 RVA 0x1fe4900
+const GameCore::AI::Control::Contract * Handle::operator->() const {
+    return get();
+}
+
+} // namespace GameCore::AI::Control

@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/Map/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -12,5 +13,15 @@ namespace GameCore::WorldBuilder::Map {
 void Manager::Uninitialize() {
     ClearValueHandlers();
 }
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5fee0
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2d5ff10
+Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Map

@@ -13,3 +13,10 @@ GameClimateManager::GameClimateManager(const GameCore::Game::Climate::Manager * 
     : m_pkInstance(live), m_pkCacheInstance(nullptr) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c86f80
+GameClimateManager::~GameClimateManager() = default;
+
+} // namespace GameCore::Exports

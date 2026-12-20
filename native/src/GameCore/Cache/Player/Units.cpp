@@ -83,3 +83,10 @@ void Units::Remove(uint uiID) {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f31f0
+Units::~Units() = default;
+
+} // namespace GameCore::Cache::Player

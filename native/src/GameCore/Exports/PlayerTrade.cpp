@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerTrade.hpp"
 #include "GameCore/Cache/Player/Trade.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -29,6 +32,33 @@ unsigned int PlayerTrade::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90bd0
+void PlayerTrade::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c90be0
+void * PlayerTrade::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c90c70
+PlayerTrade::~PlayerTrade() = default;
+
+// Linux XP2 RVA 0x2c90c80
+void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerTrade1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerTrade1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

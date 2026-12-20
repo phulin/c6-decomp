@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/UnitRockBand.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -24,6 +27,33 @@ unsigned int UnitRockBand::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c943d0
+void UnitRockBand::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c943e0
+void * UnitRockBand::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c94420
+UnitRockBand::~UnitRockBand() = default;
+
+// Linux XP2 RVA 0x2c94430
+void * UnitRockBand::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IUnitRockBand1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IUnitRockBand1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Generator.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Map/StartRegion/Instance.hpp"
 
 // Linux XP2 RVA 0x2d03e40
@@ -54,3 +58,10 @@ bool GameCore::Map::StartRegion::Instance::WasChoppedEastEdge() const {
 bool GameCore::Map::StartRegion::Instance::WasChoppedWestEdge() const {
     return m_bChoppedWest;
 }
+
+namespace GameCore::Map::StartRegion {
+
+// Linux XP2 RVA 0x2d03de0
+Instance::~Instance() = default;
+
+} // namespace GameCore::Map::StartRegion

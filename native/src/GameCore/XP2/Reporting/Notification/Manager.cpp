@@ -1,0 +1,43 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Reporting/Notification/AcknowledgeEmergency.hpp"
+#include "GameCore/Reporting/Notification/BoostCivic.hpp"
+#include "GameCore/Reporting/Notification/BoostTech.hpp"
+#include "GameCore/Reporting/Notification/ChooseArtifactPlayer.hpp"
+#include "GameCore/Reporting/Notification/ChooseBelief.hpp"
+#include "GameCore/Reporting/Notification/ChooseCityProduction.hpp"
+#include "GameCore/Reporting/Notification/ChooseCivic.hpp"
+#include "GameCore/Reporting/Notification/ChooseDragnetPriority.hpp"
+#include "GameCore/Reporting/Notification/ChooseEscapeRoute.hpp"
+#include "GameCore/Reporting/Notification/ChoosePantheon.hpp"
+#include "GameCore/Reporting/Notification/ChooseReligion.hpp"
+#include "GameCore/Reporting/Notification/ChooseTech.hpp"
+#include "GameCore/Reporting/Notification/CivicDiscovered.hpp"
+#include "GameCore/Reporting/Notification/ClaimGreatPerson.hpp"
+#include "GameCore/Reporting/Notification/CommandUnits.hpp"
+#include "GameCore/Reporting/Notification/CongressInSession.hpp"
+#include "GameCore/Reporting/Notification/CongressResults.hpp"
+#include "GameCore/Reporting/Notification/ConsiderCongress.hpp"
+#include "GameCore/Reporting/Notification/ConsiderDisloyalCity.hpp"
+#include "GameCore/Reporting/Notification/ConsiderRazeCity.hpp"
+#include "GameCore/Reporting/Notification/DedicationQuest.hpp"
+#include "GameCore/Reporting/Notification/DiplomacySession.hpp"
+#include "GameCore/Reporting/Notification/EmergencyHappenings.hpp"
+#include "GameCore/Reporting/Notification/GiveInfluenceToken.hpp"
+#include "GameCore/Reporting/Notification/GovernorAppointment.hpp"
+#include "GameCore/Reporting/Notification/GovernorIdleNotification.hpp"
+#include "GameCore/Reporting/Notification/GovernorOpportunity.hpp"
+#include "GameCore/Reporting/Notification/GovernorPromotionNotification.hpp"
+#include "GameCore/Reporting/Notification/PlayerDefeated.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "GameCore/Reporting/Notification/PrideMomentRecorded.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
+#include "GameCore/Reporting/Notification/TechDiscovered.hpp"
+
+namespace GameCore::XP2::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d7bc60
+Manager::Manager() = default;
+
+} // namespace GameCore::XP2::Reporting::Notification

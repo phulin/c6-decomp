@@ -17,3 +17,10 @@ GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21168f0
+GovernorPromotionAnalysis::GovernorPromotionAnalysis() = default;
+
+} // namespace GameCore::AI

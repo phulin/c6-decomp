@@ -1,3 +1,5 @@
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/City/EventManager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -30,5 +32,12 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28870b0
 EventManager::~EventManager() { Uninitialize(); }
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28870a0
+EventManager::EventManager() = default;
 
 } // namespace GameCore::City

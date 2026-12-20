@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/DiplomaticTransition.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -41,5 +42,15 @@ bool DiplomaticTransition::WantsTransition() const {
 GameCore::FixedPoint DiplomaticTransition::TransitionScore() const {
     return m_transitionScore;
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2095400
+DiplomaticTransition::DiplomaticTransition() = default;
+
+// Linux XP2 RVA 0x20954f0
+DiplomaticTransition::~DiplomaticTransition() = default;
 
 } // namespace GameCore::AI

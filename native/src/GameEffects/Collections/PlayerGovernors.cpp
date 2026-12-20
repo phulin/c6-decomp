@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void PlayerGovernors::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239f7f0
+const char * PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVERNORS"; }
+
+} // namespace GameEffects::Collections

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -36,5 +37,12 @@ GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivic
 
 // Linux XP2 RVA 0x2037960
 GameCore::CivicTypes CivicAnalysis::GoalCivic() const { return m_civic; }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x202a850
+CivicAnalysis::~CivicAnalysis() = default;
 
 } // namespace GameCore::AI

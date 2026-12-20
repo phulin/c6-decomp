@@ -80,3 +80,10 @@ GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTyp
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2aa0a90
+Diplomacy::~Diplomacy() = default;
+
+} // namespace GameCore::Player

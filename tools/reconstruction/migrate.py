@@ -30,16 +30,59 @@ def reserved(root):
             for rva in TAG.findall(f.read_text())}
 
 
+def transplant(row, body):
+    """Translate narrow legacy idioms whose native return types are known."""
+    n = row["native"]
+    a, = row["ast"]
+    owner = row["owner"]
+    if a["name"] != n["name"] or a["owner"] != owner:
+        return None
+    if a["kind"] == "method" and a["static"] != n["static"]:
+        return None
+    if a["body_simulation"]:
+        if not owner.startswith("GameCore::AI::") or n["name"] != "InitializeData":
+            return None
+        match = re.fullmatch(
+            r"\{\s*return Simulation::YieldAnalysis::Initialize(Amount)?\("
+            r"(\w+),\s*&(\w+)::(\w+)(?:,\s*&\3::(\w+))?\);\s*\}", body)
+        if not match or (match[1] and match[5]):
+            return None
+        simple, args, data, amount, field = match.groups()
+        lines = ["{", f"    const GameEffects::ArgumentProcessor processor({args}, {{}});",
+                 '    const int amount = processor.GetNumericValue("Amount", 0).AsInt();']
+        if simple:
+            lines.append("    if (!amount) return nullptr;")
+        else:
+            lines.extend(['    const auto yield = processor.GetDefinitionIndex(',
+                          '        "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);',
+                          '    if (!amount || yield == UINT32_MAX) return nullptr;'])
+        lines.extend([f"    auto* data = new {data}();", f"    data->{amount} = amount;"])
+        if not simple:
+            lines.append(f"    data->{field or 'm_yield'} = static_cast<YieldTypes>(yield);")
+        return "\n".join(lines + ["    return data;", "}"])
+    if row.get("signature") != "mismatch":
+        return body
+    if a["kind"] != "method" or a["params"] or n["params"]:
+        return None
+    if n["name"] == "GetTypeName" and n["type"] == "const char *" and re.fullmatch(
+            r'\{\s*return "[A-Z0-9_]+";\s*\}', body):
+        return body
+    if n["name"] == "Create" and n["type"] == owner + " *":
+        cls = owner.split("::")[-1]
+        if re.fullmatch(r"\{\s*return std::make_unique<" + re.escape(cls) + r">\(\);\s*\}", body):
+            return "{ return new " + cls + "(); }"
+
+
 def definition(row, spell, header):
     """Use the native signature and source parameter names referenced in the body."""
     a, = row["ast"]
     m = row["native"]
     name, owner, rva = m["name"], row["owner"], row["rva"]
-    if a.get("operation") or a["simulation"] or a["body_simulation"]:
+    if a.get("operation") or a["simulation"]:
         return None
     if a["variadic"] or a["ref"] or a["volatile"] or a["kind"] not in ("method", "ctor", "dtor", "function"):
         return None
-    if (owner and not IDENT.fullmatch(owner)) or not re.fullmatch(r"~?\w+", name):
+    if (owner and not IDENT.fullmatch(owner)) or not re.fullmatch(r"~?\w+|operator(?: new| delete|\[\]|[=+*/!<>-]{1,2})", name):
         return None
     if not m.get("linkage") or m.get("artificial") or not a["body_start_byte"]:
         return None
@@ -51,10 +94,15 @@ def definition(row, spell, header):
         return None
     if rva not in TAG.findall(source[max(0, begin-320):begin].decode(errors="replace")):
         return None
-    body = source[start:end].decode()
-    if not body.startswith("{") or not body.endswith("}") or re.search(r"#|\bSimulation\b|std::destroying_delete_t", body):
+    if a["kind"] in ("ctor", "dtor") and re.match(rb"\s*=\s*default\s*;", source[end:end+32]):
+        body = "= default;"
+    else:
+        body = transplant(row, source[start:end].decode())
+        if not body:
+            return None
+    if (body != "= default;" and not (body.startswith("{") and body.endswith("}"))) or re.search(r"#|\bSimulation\b|std::destroying_delete_t", body):
         return None
-    if a["kind"] == "ctor":
+    if a["kind"] == "ctor" and body != "= default;":
         prefix = source[begin:start].decode()
         initializer = re.search(r"(?<!:):(?!:)", prefix)
         if initializer:
@@ -93,7 +141,9 @@ def collect(audit, tree, ports):
         rva = row["rva"]
         if not rva or rva in manual or rva in candidates or row["status"] != "implemented":
             continue
-        if row["signature"] not in ("exact", "mechanical") or len(row["ast"]) != 1:
+        if row["signature"] not in ("exact", "mechanical", "mismatch") or len(row["ast"]) != 1:
+            continue
+        if len(row["native"]["params"]) != len(row["ast"][0]["params"]):
             continue
         if len(row["records"]) != 1 or row["records"][0]["status"] != "implemented":
             continue
@@ -174,13 +224,31 @@ def emit(out, candidates, headers):
         # Destructors and library templates can require complete objects.
         deps.update(complete.get(header, ()))
         if header.startswith("GameCore/WorldBuilder/"):
+            deps.add("GameCore/WorldBuilder/Mod/LocalizationPair.hpp")
             deps.add("GameCore/WorldBuilder/ChangedObjectEntry.hpp")
             deps.add("GameCore/WorldBuilder/ValueChangedEntry.hpp")
         for cls in ("IDatabaseQuery1", "IDatabaseConnection1"):
             if cls in text:
                 deps.add(f"Database/{cls}.hpp")
+        if header == "GameCore/AI/GlobalAi.hpp":
+            deps.add("Database/IDatabaseQuery1.hpp")
         if "GUID" in text:
-            deps.add("Types/guid_t.hpp")
+            deps.update(("Types/guid_t.hpp", "Types/Functions.hpp"))
+        if "Context::Allocate(" in text or "Context::Free(" in text:
+            deps.add("GameCore/Exports/Context.hpp")
+        if "Platform::Malloc(" in text or "Platform::Free(" in text:
+            deps.add("Platform/Memory.hpp")
+        if "ArgumentProcessor" in text:
+            deps.add("GameEffects/ArgumentProcessor.inl")
+        if "GetNumericValue(" in text:
+            deps.add("FixedPointT.inl")
+        if "GetDefinitionIndex(" in text:
+            deps.add("GameCore/Definition/DefinitionCollectionWithTypeIndex.inl")
+            deps.add("GameCore/Definition/DefinitionCollection.inl")
+            for name in re.findall(r"Get(\w+)Definitions\(", text):
+                dep = "GameCore/Definition/" + name + ".hpp"
+                if dep in headers:
+                    deps.add(dep)
         if "GameEffects/TypeInfo.hpp" in deps:
             deps.add("GameEffects/TypeInfoArgument.hpp")
         deps.discard(header)
@@ -260,10 +328,13 @@ def publish(out, dest):
         writer.writeheader()
         writer.writerows(sorted(previous, key=lambda r: int(r["rva"], 16)))
 
-def migrate(jobs, reuse=False, install=False):
+def migrate(jobs, reuse=False, install=False, owners=None):
     tree = BASE / "generated"
-    out = BASE / "migration"
+    out = BASE / ("migration" if owners is None else "filtered")
+    out.mkdir(exist_ok=True)
     candidates, headers = collect(BASE / "audit", tree, BASE / "ports")
+    if owners is not None:
+        candidates = {k:r for k,r in candidates.items() if re.match(owners, r["owner"])}
     if reuse:
         for old in rows(out / "ports.jsonl"):
             r = candidates.get(old["rva"])
@@ -303,5 +374,6 @@ if __name__ == "__main__":
     parser.add_argument("--reuse-rejections", action="store_true",
                         help="do not retry previously rejected addresses")
     parser.add_argument("--install", action="store_true", help="write accepted definitions to native/src")
+    parser.add_argument("--owners", help="restrict to a native owner regex and stage under filtered/")
     args = parser.parse_args()
-    migrate(args.j, args.reuse_rejections, args.install)
+    migrate(args.j, args.reuse_rejections, args.install, args.owners)

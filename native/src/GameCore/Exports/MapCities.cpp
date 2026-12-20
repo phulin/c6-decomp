@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/MapCities.hpp"
 #include "GameCore/Cache/Map/CityContainer.hpp"
 #include "GameCore/Map/CityContainer.hpp"
@@ -29,6 +32,33 @@ unsigned int MapCities::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8a8f0
+void MapCities::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8a900
+void * MapCities::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8a990
+MapCities::~MapCities() = default;
+
+// Linux XP2 RVA 0x2c8a9a0
+void * MapCities::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapCities1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapCities1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

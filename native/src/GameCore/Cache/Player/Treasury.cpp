@@ -54,3 +54,10 @@ int Treasury::GetWMDMaintenance() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f0bf0
+Treasury::~Treasury() = default;
+
+} // namespace GameCore::Cache::Player

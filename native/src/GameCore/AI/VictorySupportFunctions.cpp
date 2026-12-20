@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
@@ -37,5 +38,12 @@ bool VictorySupportFunctions::IsOnIsland(const GameCore::Player::Instance & play
 void VictorySupportFunctions::Uninitialize() {
     m_victoryConditionFunctions.clear();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21d9ee0
+VictorySupportFunctions::VictorySupportFunctions() = default;
 
 } // namespace GameCore::AI

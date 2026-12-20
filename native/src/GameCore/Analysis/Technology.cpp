@@ -15,3 +15,10 @@ Technology::GraphSearchNode::GraphSearchNode(GameCore::TechTypes id)
     : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+
+// Linux XP2 RVA 0x21e5240
+Technology::Technology() = default;
+
+} // namespace GameCore::Analysis

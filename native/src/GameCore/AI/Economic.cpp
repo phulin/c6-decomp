@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -71,5 +72,12 @@ bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     m_managedContracts.edit().push_back(contract);
     return true;
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20a3b80
+Economic::~Economic() = default;
 
 } // namespace GameCore::AI

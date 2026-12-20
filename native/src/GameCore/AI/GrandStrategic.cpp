@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexSerializer/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
@@ -138,5 +141,12 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
 int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
     return m_favoredAgendas.at(static_cast<unsigned>(agenda));
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21205d0
+GrandStrategic::~GrandStrategic() = default;
 
 } // namespace GameCore::AI

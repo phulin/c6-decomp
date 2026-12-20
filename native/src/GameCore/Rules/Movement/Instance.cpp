@@ -36,3 +36,10 @@ bool Instance::IsFinalKindOf(uint type) const {
 uint Instance::GetID() const { return 0xcd11f644; }
 
 } // namespace GameCore::Rules::Movement
+
+namespace GameCore::Rules::Movement {
+
+// Linux XP2 RVA 0x2becea0
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Movement

@@ -10,3 +10,13 @@ namespace GameCore::Map::Region {
 void Chokepoint::Reset() { Uninitialize(); }
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d02b70
+Chokepoint::Chokepoint() = default;
+
+// Linux XP2 RVA 0x2d02bd0
+Chokepoint::~Chokepoint() = default;
+
+} // namespace GameCore::Map::Region

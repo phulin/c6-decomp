@@ -15,3 +15,10 @@ const GameCore::PlotCoord & BarbarianKnowledge::GetLocation() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20043a0
+BarbarianKnowledge::~BarbarianKnowledge() = default;
+
+} // namespace GameCore::AI

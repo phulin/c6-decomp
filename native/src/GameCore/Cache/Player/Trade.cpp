@@ -44,3 +44,10 @@ int Trade::GetWaterRangeRefuel() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27eedb0
+Trade::~Trade() = default;
+
+} // namespace GameCore::Cache::Player

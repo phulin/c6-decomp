@@ -29,3 +29,10 @@ GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) co
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2116270
+GovernorAnalysis::GovernorAnalysis() = default;
+
+} // namespace GameCore::AI

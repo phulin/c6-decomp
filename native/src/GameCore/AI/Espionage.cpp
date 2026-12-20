@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
@@ -33,5 +34,12 @@ bool Espionage::Initialize(GameCore::Player::Instance * player) {
 FAutoArchive & Espionage::GetAutoArchive() {
     return m_syncArchive;
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20b1b30
+Espionage::~Espionage() = default;
 
 } // namespace GameCore::AI

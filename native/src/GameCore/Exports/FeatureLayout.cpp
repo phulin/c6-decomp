@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/FeatureLayout.hpp"
 #include "GameCore/Map/FeatureLayout.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -23,6 +26,33 @@ unsigned int FeatureLayout::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85b10
+void FeatureLayout::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c85b20
+void * FeatureLayout::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c85b60
+FeatureLayout::~FeatureLayout() = default;
+
+// Linux XP2 RVA 0x2c85b70
+void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IFeatureLayout1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IFeatureLayout1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

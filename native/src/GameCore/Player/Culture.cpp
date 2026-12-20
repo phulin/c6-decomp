@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -40,5 +41,12 @@ bool Culture::DoesLockExist(GameCore::PolicyTypes) const {
 bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
     return true;
 }
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a71590
+Culture::~Culture() = default;
 
 } // namespace GameCore::Player

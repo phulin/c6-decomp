@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -52,5 +54,15 @@ HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
 // Linux XP2 RVA 0x265a680
 HeroesManager::HeroTrackingData::HeroTrackingData()
     : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x265a670
+HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() = default;
+
+// Linux XP2 RVA 0x265a700
+HeroesManager::HeroTrackingData::~HeroTrackingData() = default;
 
 } // namespace GameCore::Game

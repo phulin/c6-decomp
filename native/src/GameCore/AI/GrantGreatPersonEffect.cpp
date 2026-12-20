@@ -1,0 +1,24 @@
+#include "GameCore/AI/GrantGreatPersonEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d4fd0
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantGreatPersonEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto type = processor.GetDefinitionIndex(
+        "GreatPersonClassType", Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX);
+    if (type == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<GrantGreatPersonData>();
+    data->m_gpClass = GreatPersonClassTypes(int(type));
+    return data.release();
+}
+
+} // namespace GameCore::AI

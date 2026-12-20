@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -57,5 +58,12 @@ int TechTreeAnalysis::GetNumUnits() const { return static_cast<int>(m_units.size
 
 // Linux XP2 RVA 0x2189fc0
 GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_units[i]; }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2184170
+TechTreeAnalysis::~TechTreeAnalysis() = default;
 
 } // namespace GameCore::AI

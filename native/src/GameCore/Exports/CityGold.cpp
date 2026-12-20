@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/CityGold.hpp"
 #include "GameCore/Cache/City/Gold.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -30,6 +33,33 @@ unsigned int CityGold::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7ba10
+void CityGold::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c7ba20
+void * CityGold::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c7bab0
+CityGold::~CityGold() = default;
+
+// Linux XP2 RVA 0x2c7bac0
+void * CityGold::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityGold1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityGold1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

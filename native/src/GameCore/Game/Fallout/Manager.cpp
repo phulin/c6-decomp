@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -21,5 +22,12 @@ void Manager::DoTurn() {
     UpdateFallout();
     UpdateNuclearReactorStatus();
 }
+
+} // namespace GameCore::Game::Fallout
+
+namespace GameCore::Game::Fallout {
+
+// Linux XP2 RVA 0x29a84b0
+Manager::~Manager() = default;
 
 } // namespace GameCore::Game::Fallout

@@ -83,3 +83,10 @@ GameCore::TechTypes Military::GetDesiredTech() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2147540
+Military::~Military() = default;
+
+} // namespace GameCore::AI

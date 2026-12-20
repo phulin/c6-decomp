@@ -76,3 +76,12 @@ const GameCore::PlotCoord & TacticalUnit::GetIntermediateLocation() const {
 const GameCore::Map::Plot::Instance * TacticalUnit::GetTarget() const { return m_pTarget; }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a6d10
+bool TacticalUnit::operator<(const GameCore::AI::TacticalUnit & unit) const {
+    return GetMovesToTarget() < unit.GetMovesToTarget();
+}
+
+} // namespace GameCore::AI

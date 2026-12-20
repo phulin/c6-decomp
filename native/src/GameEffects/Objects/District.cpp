@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Functions.hpp"
 #include "GameEffects/Objects/District.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -32,5 +34,12 @@ GameCore::Game::Instance * District::EditGame() { return GameCore::Context::Glob
 
 // Linux XP2 RVA 0x23ea960
 const GameCore::Game::Instance * District::GetGame() const { return GameCore::Context::Globals::GetGame(); }
+
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e9f80
+District::~District() = default;
 
 } // namespace GameEffects::Objects

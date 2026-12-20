@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "Hex/Functions.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -94,5 +96,12 @@ int OperationTeam::GetStrengthAdvantage() const {
 bool OperationTeam::HasUnitList(uint list) const {
     return list < m_memberStorage.size();
 }
+
+} // namespace GameCore::AI::Operation
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x215e2f0
+OperationTeam::~OperationTeam() = default;
 
 } // namespace GameCore::AI::Operation

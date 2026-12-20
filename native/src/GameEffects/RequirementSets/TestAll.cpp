@@ -16,3 +16,10 @@ void TestAll::GetTypeInfo(GameEffects::TypeInfo & info) {
 }
 
 } // namespace GameEffects::RequirementSets
+
+namespace GameEffects::RequirementSets {
+
+// Linux XP2 RVA 0x2430aa0
+TestAll::~TestAll() = default;
+
+} // namespace GameEffects::RequirementSets

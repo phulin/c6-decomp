@@ -27,3 +27,10 @@ void OwnerCity::GetTypeInfo(GameEffects::TypeInfo & info) {
 }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2340c00
+const char * OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
+
+} // namespace GameEffects::Collections
