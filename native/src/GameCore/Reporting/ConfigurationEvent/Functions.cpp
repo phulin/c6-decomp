@@ -5,6 +5,20 @@
 
 namespace GameCore::Reporting::ConfigurationEvent {
 
+namespace {
+bool enabled = true;
+}
+
+// Linux XP2 RVA 0x2d48f70
+bool Enable(bool state) {
+    return std::exchange(enabled, state);
+}
+
+// Linux XP2 RVA 0x2d48f80
+bool IsEnabled() {
+    return enabled;
+}
+
 // Linux XP2 RVA 0x2d48f90
 bool IsSuspended() { return false; }
 

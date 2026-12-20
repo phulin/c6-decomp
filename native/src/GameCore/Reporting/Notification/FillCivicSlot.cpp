@@ -1,0 +1,70 @@
+#include "GameCore/Reporting/Notification/FillCivicSlot.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType fillCivicSlotPool;
+}
+
+// Linux XP2 RVA 0x2d2c8f0
+FillCivicSlot::FillCivicSlot() : Instance(Notifications::Types::NOTIFICATION_FILL_CIVIC_SLOT) {}
+
+// Linux XP2 RVA 0x2d2c940
+bool FillCivicSlot::IsExpired() const {
+    const auto& player = GetPlayer();
+    const auto& culture = player.GetCulture();
+    const bool noCities = Context::Globals::GetParameters()->POLICY_REQUIRE_CITIES() &&
+        !player.GetCities().GetCount();
+    if (culture.IsInAnarchy() || noCities) return true;
+    bool open = culture.GetNumPolicySlotsOpen() > 0;
+    if (Context::Globals::GetParameters()->GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS())
+        open = culture.GetNumPolicySlotsOpen() == culture.GetNumPolicySlots();
+    return !culture.CanFillAllPolicySlots() || !open;
+}
+
+// Linux XP2 RVA 0x2d2c9e0
+bool FillCivicSlot::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2c9f0
+bool FillCivicSlot::IsNeeded() const {
+    return Instance::IsNeeded();
+}
+
+// Linux XP2 RVA 0x2d2c910
+void FillCivicSlot::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_FILL_CIVIC_SLOT;
+}
+
+// Linux XP2 RVA 0x2d2ca20
+void FillCivicSlot::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_FILL_CIVIC_SLOT, &Create);
+}
+
+// Linux XP2 RVA 0x2d2ca50
+void FillCivicSlot::Unregister() {
+    fillCivicSlotPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2ca00
+Instance* FillCivicSlot::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new FillCivicSlot(); },
+        &fillCivicSlotPool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+} // namespace GameCore::Reporting::Notification
