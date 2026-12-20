@@ -45,6 +45,39 @@ LIBRARIES = {
     "RecycledIDContainer<": "recycled ID container template",
     "ReflectedIDContainer<": "reflected ID container template",
 }
+# XP2 DWARF points these exact signatures to SDKSources/HavokScript/source
+# (lua_impl.inl, State.h, hksObject.inl, UserData.h and hksString.h).
+# Neither a lua_State parameter nor a lua_ prefix establishes VM ownership.
+HAVOK_SCRIPT = {
+    f"{prefix}lua_{operation}(lua_State*{args})"
+    for prefix in ("", "hksi_")
+    for args, operations in (
+        ("", "gettop pushnil"),
+        (", int", "isboolean isfunction isnil isnumber isstring istable next objlen pop "
+         "pushboolean pushinteger pushvalue rawget rawset remove setmetatable settop "
+         "toboolean tointeger tonumber tostring touserdata type"),
+        (", int, int", "rawgeti rawseti"),
+        (", char const*", "getglobal pushstring setglobal"),
+        (", int, char const*", "getfield setfield"),
+        (", char const*, unsigned long", "pushlstring"),
+        (", double", "pushnumber"),
+        (", void*", "pushlightuserdata"),
+    )
+    for operation in operations.split()
+} | {
+    f"hks_obj_{operation}(HksObject const*)"
+    for operation in ("isboolean", "isfunction", "isnil", "isstring", "istable", "touserdata", "type")
+} | {
+    "hksi_lua_insert(lua_State*, int)",
+    "hksi_lua_settable(lua_State*, int)",
+    "hks_obj_newnil(HksObject*)",
+    "hks_obj_newboolean(int, HksObject*)",
+    "hks_obj_newinteger(int, HksObject*)",
+    "hks_obj_newnumber(double, HksObject*)",
+    "hks_obj_newlightuserdata(void*, HksObject*)",
+    "hks::UserData::getData()",
+    "hkss_stringLength(char const*)",
+}
 SERIALIZATION = re.compile(
     r"Serialization::(?:Serialize(?:From|To)(?:Sequence|Associative)Container|"
     r"ReadVersioned|ReadArray|WriteArray|EnumFromStream|EnumToStream|operator(?:<<|>>) ?)<")
@@ -57,6 +90,8 @@ def classify_symbol(symbol):
         return "out-of-scope", "compiler startup or cleanup wrapper"
     if symbol.startswith(("non-virtual thunk to ", "virtual thunk to ", "covariant return thunk to ")):
         return "out-of-scope", "compiler ABI adjustment thunk"
+    if symbol in HAVOK_SCRIPT:
+        return "library code", "Havok Script runtime"
     name = callable_name(symbol)
     for prefix, reason in LIBRARIES.items():
         if name.startswith(prefix):
