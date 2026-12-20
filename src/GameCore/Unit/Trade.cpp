@@ -2,13 +2,8 @@
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x2c3e040
-void Trade::Destruct() {
-    /* XP2 assembly
-    0x2c3e040: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2c3e040);
-}
+// Linux XP2 RVA 0x2c3e040
+Trade::~Trade() = default;
 
 // XP2 pending 0x2c48860
 AutoVariableString Trade::toString() const {

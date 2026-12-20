@@ -36,7 +36,7 @@ struct PlotEntry {
 
 public:
     // XP2 declaration 0x2c38670
-    static void Construct();
+    PlotEntry();
     // XP2 declaration 0x2c45990
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

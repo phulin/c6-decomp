@@ -46,7 +46,10 @@ struct MovementNode {
 
 public:
     // XP2 declaration 0x26b1700
-    static void Construct(GameCore::Unit::MovementNode &&);
+    MovementNode(MovementNode&&) noexcept;
+    MovementNode(const MovementNode&) = default;
+    MovementNode& operator=(const MovementNode&) = default;
+    MovementNode& operator=(MovementNode&&) = default;
 };
 
 } // namespace GameCore::Unit

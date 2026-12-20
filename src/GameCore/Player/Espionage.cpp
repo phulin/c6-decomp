@@ -76,18 +76,7 @@ Experience Experience::Create(Instance& unit, Simulation::PlayerPromotions& play
 Experience Experience::Copy(const Experience& source, Instance& unit,
                                     bool& ready, bool& notify) {
     Experience state{unit, unit.health, source.player, ready, notify};
-    ready = source.can_promote;
-    notify = source.notify_needed;
-    state.at_threshold = source.at_threshold;
-    state.level = source.level;
-    state.points = source.points;
-    unit.stored_promotions = source.unit.stored_promotions;
-    unit.citizen_name = source.unit.citizen_name;
-    unit.veteran_name = source.unit.veteran_name;
-    state.general_q8 = source.general_q8;
-    state.attacking_q8 = source.attacking_q8;
-    unit.promotions = source.unit.promotions;
-    state.no_finish_moves = source.no_finish_moves;
+    state = source;
     return state;
 }
 
@@ -875,21 +864,8 @@ AutoVariableString OffMapSpy::toString() const {
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x2c180e0
-void Experience::Destruct() {
-    /* XP2 assembly
-    0x2c180e0: push   rbx
-    0x2c180e1: mov    rbx,rdi
-    0x2c180e4: lea    rdi,[rbx+0x30]
-    0x2c180e8: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c180ed: lea    rdi,[rbx+0x20]
-    0x2c180f1: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    0x2c180f6: mov    rdi,rbx
-    0x2c180f9: pop    rbx
-    0x2c180fa: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2c180e0);
-}
+// Linux XP2 RVA 0x2c180e0
+Experience::~Experience() = default;
 
 // XP2 pending 0x2c18dd0
 AutoVariableString Experience::toString() const {
@@ -995,8 +971,9 @@ AutoVariableString Experience::toString() const {
     ::xp2::unimplemented(0x2c18dd0);
 }
 
-// XP2 pending 0x2c3b410
-GameCore::Unit::Experience & Experience::Assign(const GameCore::Unit::Experience &) {
+// This view keeps the destination roster and observers bound during assignment.
+// Linux XP2 RVA 0x2c3b410
+Experience& Experience::operator=(const Experience& source) {
     /* XP2 assembly
     0x2c3b410: push   r14
     0x2c3b412: push   rbx
@@ -1028,7 +1005,19 @@ GameCore::Unit::Experience & Experience::Assign(const GameCore::Unit::Experience
     0x2c3b472: pop    r14
     0x2c3b474: ret
     */
-    ::xp2::unimplemented(0x2c3b410);
+    can_promote = source.can_promote;
+    notify_needed = source.notify_needed;
+    at_threshold = source.at_threshold;
+    points = source.points;
+    level = source.level;
+    unit.stored_promotions = source.unit.stored_promotions;
+    no_finish_moves = source.no_finish_moves;
+    unit.citizen_name = source.unit.citizen_name;
+    unit.veteran_name = source.unit.veteran_name;
+    general_q8 = source.general_q8;
+    attacking_q8 = source.attacking_q8;
+    unit.promotions = source.unit.promotions;
+    return *this;
 }
 
 } // namespace GameCore::Unit

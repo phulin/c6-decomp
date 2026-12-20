@@ -418,13 +418,8 @@ void Manager::SetCanSeeThroughTerrain(Simulation::UnitSight::Unit& unit, bool va
     if (placed) UpdateMap(unit, unit.operations.location, true);
 }
 
-// XP2 pending 0x2c38670
-void PlotEntry::Construct() {
-    /* XP2 assembly
-    0x2c38670: ret
-    */
-    ::xp2::unimplemented(0x2c38670);
-}
+// Linux XP2 RVA 0x2c38670
+PlotEntry::PlotEntry() = default;
 
 // XP2 pending 0x2c45990
 AutoVariableString PlotEntry::toString() const {

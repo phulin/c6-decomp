@@ -170,9 +170,10 @@ void Archaeology::GetActivationPlots(const GameCore::Game::Archaeology& world, c
     out.clear();
     const auto& map = world.harvest.build.yields.map;
     const auto& sight = world.harvest.visibility.GetVisibility(parent.owner);
+    // Linux XP2 RVA 0x2c122d0
     const auto visit = [&](const GameCore::Map::IInstance::Plot* plot) {
-        if (plot && sight.IsRevealed(plot->location) && GetExtractArtifact(world, &parent, plot))
-            out.emplace_back(plot->index);
+        if (plot && sight.IsRevealed(plot->GetLocation()) && GetExtractArtifact(world, &parent, plot))
+            out.emplace_back(plot->GetIndex(map));
     };
     if (range == -1) {
         for (Simulation::PlayerOperations::Id i = 0; i < Simulation::PlayerOperations::Id(map.GetPlotCount()); ++i) visit(map.GetPlot(i));

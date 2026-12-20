@@ -13,10 +13,30 @@ namespace {
 using namespace owner_tests;
 
 void unit_identity() {
+    auto* detached = new Unit{0, 0, 1};
+    int disconnects = 0;
+    std::weak_ptr<int> lifetime;
+    {
+        auto token = std::make_shared<int>(1);
+        lifetime = token;
+        detached->archaeology.unsubscribe_home = [token, &disconnects] { ++disconnects; };
+    }
+    check(!lifetime.expired() && !disconnects, "unit retains the home subscription");
+    Unit::Delete(detached);
+    check(lifetime.expired() && disconnects == 1, "deletion disconnects home before releasing storage");
+
     Fixture f;
     auto& grants = f.grants;
     grants.experience = [&](Unit& u) -> GameCore::Unit::Experience& { return f.xp(u); };
     auto& u = *grants.Create(1, warrior);
+    check(u.IsKindOf(0) && u.IsFinalKindOf(0) && !u.IsKindOf(1) && !u.IsFinalKindOf(1) &&
+          !u.IsKindOf(~0u) && !u.IsFinalKindOf(~0u), "unit type predicates accept only zero");
+    const auto key = u.trade.key;
+    {
+        auto trade = u.trade;
+        trade.Reset();
+    }
+    check(u.trade.key == key && key.id == u.id, "trade destruction leaves the owning unit intact");
     check(u.GetDefinition(grants) == &grants.types[warrior] && u.GetOwner() == 1 &&
           u.GetID() == 0x10000 && !u.HasProcessedTurn(), "new unit identity");
     const auto& properties = u.GetDynamicProperties();
@@ -211,7 +231,4 @@ int main() {
 
 // XP2 test 0x2c2cbc0 AttackRangeModifiers::toString
 
-// XP2 test 0x2c26a70 Instance::~Instance
-// XP2 test 0x2c26a90 Instance::IsKindOf
-// XP2 test 0x2c26aa0 Instance::IsFinalKindOf
 // XP2 test 0x2c29880 Instance::RestoreVisualState

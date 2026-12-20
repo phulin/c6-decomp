@@ -195,6 +195,30 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
 };
 
 void registration() {
+    GameCore::Unit::RockBand original, copy;
+    original.parent = GameCore::Player::ComponentID{GameCore::PlayerTypes(2), 17, GameCore::Player::ComponentID::UNIT};
+    original.sales = 145;
+    original.max_level = true;
+    original.levels.districts[4] = -2;
+    original.tourism.improvements[9] = 3;
+    original.yields[2] = 41;
+    original.concerts = {5, 7};
+    copy.yields[3] = 8;
+    check(&(copy = original) == &copy && copy.yields == original.yields &&
+          copy.concerts.data() != original.concerts.data(), "copy replaces old yields and owns concert storage");
+    copy.concerts[1] = 11;
+    copy.levels.districts[4] = 6;
+    auto* storage = copy.concerts.data();
+    GameCore::Unit::RockBand moved;
+    check(&(moved = std::move(copy)) == &moved && moved.parent == original.parent &&
+          moved.concerts.data() == storage && moved.sales == 145 && moved.max_level &&
+          moved.tourism.improvements.at(9) == 3 && moved.yields.at(2) == 41 &&
+          moved.levels.districts.at(4) == 6 && original.levels.districts.at(4) == -2 &&
+          original.concerts[1] == 7, "move transfers the independent band state");
+    moved = GameCore::Unit::RockBand{};
+    check(moved.concerts.empty() && moved.yields.empty() && !moved.max_level &&
+          moved.levels.districts.empty() && !moved.parent.IsValid(), "archive reset drops old band state");
+
     Fixture f;
     const auto park = GameCore::Unit::Operations::DesignatePark::Create(f.parks);
     const auto concert = GameCore::Unit::Operations::XP2::TourismBomb::Create(f.tourism);
@@ -1113,7 +1137,4 @@ int main() {
 // XP2 test 0x2a07040 NationalParks::RestoreVisibility
 
 
-// XP2 test 0x2c2d2e0 RockBand::operator=
-// XP2 test 0x2c3d4b0 RockBand::~RockBand
-// XP2 test 0x2c3d510 RockBand::operator=
 // XP2 test 0x2c454e0 RockBand::toString

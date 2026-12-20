@@ -177,6 +177,15 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
 };
 
 void component() {
+    GameCore::Unit::Religion fresh;
+    check(!fresh.ParentUnit() && !fresh.GetInitiationYieldPopulation(4), "new religion is detached and empty");
+    fresh.ChangeInitiationYieldPopulation(4, 7);
+    {
+        auto copy = fresh;
+        copy.ChangeInitiationYieldPopulation(4, 2);
+        check(copy.GetInitiationYieldPopulation(4) == 9, "copied yield rows");
+    }
+    check(fresh.GetInitiationYieldPopulation(4) == 7, "destroying copy leaves source rows intact");
     Fixture f;
     auto& state = f.unit().religion;
     auto& mover = f.moving();
@@ -610,6 +619,4 @@ int main() {
     }
 }
 
-// XP2 test 0x2c43e30 Religion::Religion
-// XP2 test 0x2c43e60 Religion::~Religion
 // XP2 test 0x2c43fb0 Religion::toString

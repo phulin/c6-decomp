@@ -104,9 +104,9 @@ private:
 
 public:
     // XP2 declaration 0x2c43e30
-    static void Construct();
+    Religion();
     // XP2 declaration 0x2c43e60
-    void Destruct();
+    ~Religion();
     // XP2 declaration 0x2c43fb0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

@@ -266,6 +266,12 @@ void displaced() {
 }
 
 void plots() {
+    std::vector<GameCore::Unit::Sight::PlotEntry> entries;
+    auto& slot = entries.emplace_back();
+    slot.plot = 0xf1234567u;
+    slot.distance = -3;
+    check(entries.front() == GameCore::Unit::Sight::PlotEntry{0xf1234567u, -3},
+          "default sight slot accepts full-width plot and signed distance");
     Fixture f;
     auto& m = f.sight;
     std::vector<GameCore::Unit::Sight::PlotEntry> out{{99, -1}};
@@ -615,7 +621,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2c38670 PlotEntry::PlotEntry
 // XP2 test 0x2c45990 PlotEntry::toString
 
 // XP2 test 0x2c2cb60 SightModifiers::toString

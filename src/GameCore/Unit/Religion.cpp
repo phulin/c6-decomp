@@ -469,42 +469,11 @@ SpreadReligion::~SpreadReligion() = default;
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x2c43e30
-void Religion::Construct() {
-    /* XP2 assembly
-    0x2c43e30: push   r14
-    0x2c43e32: push   rbx
-    0x2c43e33: push   rax
-    0x2c43e34: mov    rbx,rdi
-    0x2c43e37: call   1f3cae0 <GameCore::ParentPtr<GameCore::Unit::Instance>::ParentPtr()@plt>
-    0x2c43e3c: lea    rdi,[rbx+0x40]
-    0x2c43e40: call   1ea9620 <eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator>::vector()@plt>
-    0x2c43e45: add    rsp,0x8
-    0x2c43e49: pop    rbx
-    0x2c43e4a: pop    r14
-    0x2c43e4c: ret
-    0x2c43e4d: mov    r14,rax
-    0x2c43e50: mov    rdi,rbx
-    0x2c43e53: call   1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    0x2c43e58: mov    rdi,r14
-    0x2c43e5b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c43e30);
-}
+// Linux XP2 RVA 0x2c43e30
+Religion::Religion() = default;
 
-// XP2 pending 0x2c43e60
-void Religion::Destruct() {
-    /* XP2 assembly
-    0x2c43e60: push   rbx
-    0x2c43e61: mov    rbx,rdi
-    0x2c43e64: lea    rdi,[rbx+0x40]
-    0x2c43e68: call   1fa6570 <eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator>::~vector()@plt>
-    0x2c43e6d: mov    rdi,rbx
-    0x2c43e70: pop    rbx
-    0x2c43e71: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2c43e60);
-}
+// Linux XP2 RVA 0x2c43e60
+Religion::~Religion() = default;
 
 // XP2 pending 0x2c43fb0
 AutoVariableString Religion::toString() const {

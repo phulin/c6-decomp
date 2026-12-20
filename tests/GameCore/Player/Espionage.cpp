@@ -135,6 +135,17 @@ void constructors() {
           next.stored_promotions == 2 && next.veteran_name == "veteran" && next.citizen_name == 7 &&
           next.promotions == f.unit.promotions && &copy.health == &next.health, "experience copy");
     copy.Reset();
+    std::weak_ptr<int> observer;
+    {
+        auto view = GameCore::Unit::Experience::Create(next, f.player, ready, notify);
+        auto token = std::make_shared<int>(1);
+        observer = token;
+        view.promoted = [token](int) {};
+        check(&(view = xp) == &view && &view.unit == &next && view.promoted && view.points == 41 &&
+              next.promotions == f.unit.promotions && ready && !notify, "assignment preserves destination observer");
+        view.unit.promotions.clear();
+    }
+    check(observer.expired() && !f.unit.promotions.empty(), "experience view releases observer only");
     check(f.unit.promotions.size() == 2 && f.ready && f.unit.veteran_name == "veteran" &&
           !f.rng.calls, "copy owns independent promotions and consumes no RNG");
 }
@@ -505,6 +516,4 @@ int main() {
 
 // XP2 test 0x2af5340 OffMapSpy::toString
 
-// XP2 test 0x2c180e0 Experience::~Experience
 // XP2 test 0x2c18dd0 Experience::toString
-// XP2 test 0x2c3b410 Experience::operator=

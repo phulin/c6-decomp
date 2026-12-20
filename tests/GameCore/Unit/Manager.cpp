@@ -383,6 +383,15 @@ void test_archive_links() {
 }
 
 void test_path_projection() {
+    GameCore::Unit::MovementNode source;
+    source.result = GameCore::Pathfinder::ResultNode{257, -2, 0x4142, 33, -4};
+    source.exit_source = -123;
+    source.entry_source = 456;
+    const GameCore::Unit::MovementNode moved(std::move(source));
+    check(moved.result.data1_q8 == 257 && moved.result.data2 == -2 && moved.result.flags == 0x4142 &&
+          moved.result.x == 33 && moved.result.y == -4 && moved.exit_source == -123 && moved.entry_source == 456 &&
+          source.exit_source == -123 && source.entry_source == 456, "node move keeps both signed sources");
+
     Fixture f;
     auto& unit = f.add(0);
     auto& moving = f.grants.players.at(0).movement.units.at(first);
@@ -834,6 +843,3 @@ int main() {
         return 1;
     }
 }
-
-
-// XP2 test 0x26b1700 MovementNode::MovementNode
