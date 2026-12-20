@@ -114,7 +114,6 @@ class Spellings:
         text = text.replace("eastl::string8_view", "eastl::basic_string_view<char>")
         text = re.sub(r"(?<![\w])9223372036854775808;", "9223372036854775808ULL;", text)
         text = text.replace("std::__1::", "std::")
-        text = text.replace("std::MSVC2012::", "std::")
         text = text.replace("__va_list_tag *", "va_list ")
         text = text.replace("String::BasicStringAlloc, ASCII", "Platform::StaticHeapAllocator<5, 0>, String::ASCII")
         # The nested GameCore::Types namespace shadows the global utility library.
@@ -296,8 +295,6 @@ class Tree:
                 text = o["decl"]
             else:
                 text = render(o, self.records, self.problems)
-            if "std::MSVC2012::" in text:
-                self.problems.append(dict(name=name, reason="XP2 MSVC2012 containers use imported standard library; check layout and iteration order"))
             body = self.spell(text)
             for type_name in re.findall(r"(?:eastl::hash_map|DefaultInline|InlineVector|StaticArray|std::array|eastl::fixed_vector|std::deque|Utilities::Queue|Lists::Handler|IndexList|::Optional|::NodeVector|::CollectorFirstValid)<\s*(?:::)?([\w:]+)\s*[,>]", body):
                 self.use(name, self.resolve(type_name, o["namespace"])[0], True)
@@ -335,6 +332,7 @@ class Tree:
         # The umbrella can mask accidental cycles. Fail before writing headers.
         tuple(TopologicalSorter(self.dependencies).static_order())
         dest = out / "include"
+        write(dest / "MSVC2012.hpp", Path(__file__).with_name("MSVC2012.hpp").read_text())
         common = ["#pragma once", ""]
         common += [f"#include <{h}>" for h in STANDARD]
         common += [f"#include <EASTL/{h}.h>" for h in EASTL]
@@ -344,6 +342,8 @@ class Tree:
             strong = sorted(self.dependencies[name])
             soft = sorted(self.soft[name].difference(strong))
             prelude = ["#pragma once", "", '#include "Libraries.hpp"']
+            if "std::MSVC2012::" in self.bodies[name]:
+                prelude.append('#include "MSVC2012.hpp"')
             if soft:
                 prelude += [""] + [self.forward[t] for t in soft]
             if strong:
