@@ -12,13 +12,6 @@
 #include <limits>
 #include <stdexcept>
 
-namespace Simulation::Map {
-
-using Terrain::Territory;
-using Terrain::TerrainClass;
-
-}
-
 namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d1a280
@@ -126,43 +119,43 @@ bool Builder::TerritoryValid(GameCore::Pathfinder::WorkingNode* from, GameCore::
 
 // Linux XP2 RVA 0x2d1a830
 bool Builder::JoinTerritory(GameCore::Pathfinder::WorkingNode& node, Simulation::Map::Id event) {
-    if (event == 3) AddPlotToTerritory(Container::Edit(EditParent()), *current, node.location());
+    if (event == 3) AddPlotToTerritory(&Container::Edit(EditParent()), current, node.location());
     return true;
 }
 
 // Linux XP2 RVA 0x2d1b300
-void Builder::AddPlotToTerritory(Container& sites, Simulation::Terrain::Territory& t, Simulation::PlotCoord p) const {
-    if (sites.GetAtPlot(p)) return;
-    sites.SetAtPlot(p, t);
-    t.ChangePlotCount(1);
-    t.ChangeCentroid(p);
+void Builder::AddPlotToTerritory(Container* sites, Instance* t, PlotCoord p) const {
+    if (sites->GetAtPlot(p)) return;
+    sites->SetAtPlot(p, t);
+    t->ChangePlotCount(1);
+    t->ChangeCentroid(p);
     const auto& map = GetParent();
     const auto i = map.grid.GetPlotIndex(p);
     const auto view = map.View(i);
     const auto& rules = map.build.yields;
     const auto& plot = rules.plots.at(i);
     if (map.build.game.IsCoastalLand(view.plot, -1)) {
-        t.ChangeCoastalPlotCount(1);
+        t->ChangeCoastalPlotCount(1);
         if (plot.IsHills(rules.defs) || Simulation::Stats::IsMountain(plot))
-            t.ChangeCoastalHillMountainCount(1);
+            t->ChangeCoastalHillMountainCount(1);
     }
     if (view.IsNEOfRiver() || view.IsWOfRiver() || view.IsNWOfRiver())
-        t.ChangeRiverEdgeCount(1);
+        t->ChangeRiverEdgeCount(1);
     if (plot.IsNaturalWonder(rules.defs)) {
         const auto* layout = view.GetFeatureLayout();
         if (!layout || layout->GetLowestPlotIndex() == unsigned(i)) {
-            t.ChangeNaturalWonderCount(1);
-            t.ChangeFeatureCount(plot.feature, 1);
+            t->ChangeNaturalWonderCount(1);
+            t->ChangeFeatureCount(FeatureTypes(plot.feature), 1);
         }
     } else if (plot.feature != -1) {
-        t.ChangeFeatureCount(plot.feature, 1);
+        t->ChangeFeatureCount(FeatureTypes(plot.feature), 1);
     }
-    auto bounds = t.GetBoundaries();
+    auto bounds = t->GetBoundaries();
     bounds.north = std::max(bounds.north, p.y);
     bounds.south = std::min(bounds.south, p.y);
     bounds.east = std::max(bounds.east, p.x);
     bounds.west = std::min(bounds.west, p.x);
-    t.SetBoundaries(bounds);
+    t->SetBoundaries(bounds);
 }
 
 // Linux XP2 RVA 0x2d1abc0
@@ -188,13 +181,13 @@ void Builder::BuildBodiesOfWater() {
     const auto build = [&](Simulation::Map::Id id, bool lake) {
         auto& sites = Container::Edit(EditParent());
         auto* t = sites.Add();
-        t->Initialize(t->GetID(), Simulation::Terrain::TerrainClass::water, rules.defs);
+        t->Initialize(t->GetID(), Simulation::Terrain::TerrainClass::water);
         if (lake) t->SetIsLake(true);
         else t->SetIsSea(true);
         for (int y = 0; y < height; ++y)
             for (int x = 0; x < width; ++x)
                 if (water.GetValueFromIndex(x, y).iLandmassID == id)
-                    AddPlotToTerritory(sites, *t, {x, y});
+                    AddPlotToTerritory(&sites, t, {x, y});
     };
     struct WaterRegion { Simulation::Map::Id id, plots; };
     std::vector<WaterRegion> seas;
@@ -233,12 +226,12 @@ void Builder::Calculate() {
         if (!t) {
             t = sites.Add();
             const auto type = map.View(i).GetTerrainClassType(map.terrain_classes);
-            t->Initialize(t->GetID(), Simulation::Terrain::TerrainClass(type), map.build.yields.defs);
+            t->Initialize(t->GetID(), TerrainClassTypes(type));
             // Already assigned when the seed closes, so it contributes no counts.
-            sites.SetAtPlot(i, *t);
+            sites.SetAtPlot(i, t);
             current = t;
             finder->GenerateInstancePath(nullptr, p->location, {-1, -1}, 0, false);
-            Simulation::Terrain::TerritoryBoundaries bounds;
+            Boundaries bounds;
             bounds.east = bounds.west = p->GetX();
             bounds.north = bounds.south = p->GetY();
             t->SetBoundaries(bounds);
@@ -430,10 +423,10 @@ unsigned OceanSplitter::FindSingularPoints(MarkGrid& grid, unsigned seeds, Mark 
 void OceanSplitter::BuildTerritoryFromMark(const MarkGrid& grid, Mark mark, bool sea) {
     auto& sites = GameCore::Map::Territory::Container::Edit(map);
     auto* t = sites.Add();
-    t->Initialize(t->GetID(), TerrainClass::water, map.build.yields.defs);
+    t->Initialize(t->GetID(), Terrain::TerrainClass::water);
     t->SetIsSea(sea);
     for (Id i = 0; i < Id(grid.size()); ++i)
-        if (grid[i].mark == mark) builder.AddPlotToTerritory(sites, *t, map.grid.GetPlotXY(i));
+        if (grid[i].mark == mark) builder.AddPlotToTerritory(&sites, t, map.grid.GetPlotXY(i));
 }
 
 // Linux XP2 RVA 0x2d1c140

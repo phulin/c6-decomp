@@ -10,8 +10,6 @@
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "Serialization/CityStream.hpp"
-#include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Map/Generator.hpp"
@@ -139,267 +137,6 @@ void Manager::SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::I
 
 } // namespace GameCore::Map::Terrain
 
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x1fe8220
-Id TerritoryStream::FeatureHashToIndex(Hash key) const {
-    if (key < defs.features.size()) return Id(key);
-    const auto it = std::ranges::find(defs.features, key, &GameCore::Definition::Feature::hash);
-    return it == defs.features.end() ? -1 : Id(it - defs.features.begin());
-}
-
-// Linux XP2 RVA 0x2126370
-bool TerritoryStream::WriteFeatureCounts(std::ostream& out, std::span<const Id> counts) const {
-    if (counts.size() < defs.features.size()) throw std::invalid_argument("short territory feature array");
-    MessageStream::Write(out, Hash(defs.features.size()));
-    for (Hash i = 0; i < defs.features.size(); ++i) {
-        MessageStream::Write(out, defs.features[i].hash);
-        MessageStream::Write(out, counts[i]);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2129a70
-bool TerritoryStream::ReadFeatureCounts(std::istream& in, std::span<Id> counts) const {
-    Hash size;
-    MessageStream::Read(in, size);
-    for (Hash i = 0; i < size; ++i) {
-        Hash key;
-        MessageStream::Read(in, key);
-        const Id index = FeatureHashToIndex(key);
-        if (index >= 0 && Hash(index) >= counts.size()) throw std::invalid_argument("short territory feature array");
-        Id discard;
-        MessageStream::Read(in, index < 0 ? discard : counts[index]);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2d511a0
-Id TerritoryStream::ClassHashToIndex(Hash key) const {
-    if (key < classes.size()) return Id(key);
-    const auto it = std::ranges::find(classes, key);
-    return it == classes.end() ? -1 : Id(it - classes.begin());
-}
-
-// Linux XP2 RVA 0x2d51820
-Hash TerritoryStream::ClassIndexToHash(Hash value) const {
-    if (value < classes.size()) return classes[value];
-    return ClassHashToIndex(value) < 0 ? UINT32_MAX : value;
-}
-
-// Linux XP2 RVA 0x2d51170
-void TerritoryStream::WriteIndexToHash(std::ostream& out, Hash value) const {
-    MessageStream::Write(out, ClassIndexToHash(value));
-}
-
-// Linux XP2 RVA 0x2d4f0b0
-std::ostream& TerritoryStream::WriteClass(std::ostream& out, TerrainClass type) const {
-    WriteIndexToHash(out, Hash(type));
-    return out;
-}
-
-// Linux XP2 RVA 0x2d4f0e0
-std::istream& TerritoryStream::ReadClass(std::istream& in, TerrainClass& type) const {
-    Hash key;
-    MessageStream::Read(in, key);
-    type = TerrainClass(ClassHashToIndex(key));
-    return in;
-}
-
-// Linux XP2 RVA 0x2d03e90
-bool Territory::Write(std::ostream& out, const TerritoryStream& stream) const {
-    MessageStream::Write(out, Id{2});
-    MessageStream::Write(out, id);
-    stream.WriteClass(out, primary);
-    for (Id count : {plots, coastal, coastal_rough, river_edges, natural_wonders, total_features})
-        MessageStream::Write(out, count);
-    MessageStream::Write(out, lake);
-    MessageStream::Write(out, sea);
-    for (Id edge : {boundaries.east, boundaries.north, boundaries.south, boundaries.west})
-        MessageStream::Write(out, edge);
-    MessageStream::Write(out, sum);
-    stream.WriteFeatureCounts(out, feature_counts);
-    stream.text.Write(out, name);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d03fc0
-bool Territory::Read(std::istream& in, const TerritoryStream& stream) {
-    Reset(stream.defs);
-    Id version;
-    MessageStream::Read(in, version);
-    if (version != 2) throw std::runtime_error("unsupported territory version");
-    MessageStream::Read(in, id);
-    stream.ReadClass(in, primary);
-    MessageStream::Read(in, plots);
-    MessageStream::Read(in, coastal);
-    MessageStream::Read(in, coastal_rough);
-    MessageStream::Read(in, river_edges);
-    MessageStream::Read(in, natural_wonders);
-    MessageStream::Read(in, total_features);
-    MessageStream::Read(in, lake);
-    MessageStream::Read(in, sea);
-    MessageStream::Read(in, boundaries.east);
-    MessageStream::Read(in, boundaries.north);
-    MessageStream::Read(in, boundaries.south);
-    MessageStream::Read(in, boundaries.west);
-    MessageStream::Read(in, sum);
-    stream.ReadFeatureCounts(in, feature_counts);
-    stream.text.Read(in, name);
-    centroid = plots ? PlotCoord{sum.x / plots, sum.y / plots} : PlotCoord{-1, -1};
-    return true;
-}
-
-// Linux XP2 RVA 0x2d04540
-TerritoryBoundaries::TerritoryBoundaries() : north(-1), south(-1), east(-1), west(-1) {}
-
-// Linux XP2 RVA 0x2d04130
-Territory::Territory() = default;
-
-// Linux XP2 RVA 0x2d1f470
-Territory::Territory(const Territory&) = default;
-
-// Linux XP2 RVA 0x2d04190
-Territory::~Territory() = default;
-
-// Linux XP2 RVA 0x2d041b0
-void Territory::Initialize(std::uint32_t value, TerrainClass type, const GameCore::AI::ValueManager& defs) {
-    Reset(defs);
-    id = Id(value);
-    primary = type;
-    sum = {0, 0};
-    centroid = {-1, -1};
-    feature_counts.assign(defs.features.size(), 0);
-}
-
-// Linux XP2 RVA 0x2d04210
-void Territory::Reset(const GameCore::AI::ValueManager& defs) {
-    primary = TerrainClass::none;
-    plots = coastal = coastal_rough = river_edges = natural_wonders = total_features = 0;
-    lake = sea = false;
-    boundaries.north = boundaries.south = boundaries.east = boundaries.west = 0;
-    name = {};
-    feature_counts.clear();
-    feature_counts.assign(defs.features.size(), 0);
-}
-
-// Linux XP2 RVA 0x2d04280
-void Territory::Uninitialize(const GameCore::AI::ValueManager& defs) { Reset(defs); }
-
-// Linux XP2 RVA 0x2d04290
-void Territory::ChangeCentroid(const PlotCoord& delta) {
-    sum += delta;
-    if (plots > 0) centroid = {sum.x / plots, sum.y / plots};
-}
-
-// Linux XP2 RVA 0x2ccf780
-const PlotCoord& Territory::GetCentroid() const { return centroid; }
-
-// Linux XP2 RVA 0x2d042c0
-void Territory::ChangePlotCount(Id delta) {
-    plots = add(plots, delta);
-    centroid = plots > 0 ? PlotCoord{sum.x / plots, sum.y / plots} : PlotCoord{-1, -1};
-}
-
-// Linux XP2 RVA 0x2d042f0
-void Territory::ChangeCoastalPlotCount(Id delta) { coastal = add(coastal, delta); }
-
-// Linux XP2 RVA 0x2d04300
-void Territory::ChangeCoastalHillMountainCount(Id delta) { coastal_rough = add(coastal_rough, delta); }
-
-// Linux XP2 RVA 0x2ccf720
-Id Territory::GetRiverEdgeCount() const { return river_edges; }
-
-// Linux XP2 RVA 0x2d04310
-void Territory::ChangeRiverEdgeCount(Id delta) { river_edges = add(river_edges, delta); }
-
-// Linux XP2 RVA 0x2ccf730
-Id Territory::GetTotalNaturalWonders() const { return natural_wonders; }
-
-// Linux XP2 RVA 0x2d04320
-void Territory::ChangeNaturalWonderCount(Id delta) { natural_wonders = add(natural_wonders, delta); }
-
-// Linux XP2 RVA 0x2d04330
-Id Territory::GetFeatureCount(Id feature) const {
-    return Hash(feature) < feature_counts.size() ? feature_counts[feature] : 0;
-}
-
-// Linux XP2 RVA 0x2ccf760
-Id Territory::GetTotalFeatures() const { return total_features; }
-
-// Linux XP2 RVA 0x2d04370
-void Territory::ChangeFeatureCount(Id feature, Id delta) {
-    if (Hash(feature) >= feature_counts.size()) return;
-    feature_counts[feature] = add(feature_counts[feature], delta);
-    total_features = add(total_features, delta);
-}
-
-// Linux XP2 RVA 0x2d043c0
-void Territory::SetIsLake(bool value) { lake = value; }
-
-// Linux XP2 RVA 0x2d043e0
-void Territory::SetIsSea(bool value) { sea = value; }
-
-// Linux XP2 RVA 0x2ccf770
-const TerritoryBoundaries& Territory::GetBoundaries() const { return boundaries; }
-
-// Linux XP2 RVA 0x2d04400
-void Territory::SetBoundaries(const TerritoryBoundaries& value) { boundaries = value; }
-
-// Linux XP2 RVA 0x2d04410
-void Territory::GetTopAndBottomLatitudes(const GameCore::Map::IInstance& map, Id* top, Id* bottom) const {
-    const auto height = map.GetGridHeight();
-    const bool vertical = !map.IsWrapX() && map.IsWrapY();
-    const Id high = Id(Hash(vertical ? boundaries.east : boundaries.north) * 100u) / height;
-    const Id low = Id(Hash(vertical ? boundaries.west : boundaries.south) * 100u) / height;
-    const Id upper = map.GetTopLatitude();
-    const Id lower = map.GetBottomLatitude();
-    const auto latitude = [&](Id percent) {
-        const Id value = add(lower, Id(Hash(percent) * Hash(upper - lower)) / 100);
-        return value < 0 ? Id(0u - Hash(value)) : value;
-    };
-    const Id low_latitude = latitude(low);
-    if (top) *top = latitude(high);
-    if (bottom) *bottom = low_latitude;
-}
-
-// Linux XP2 RVA 0x2d044f0
-Id Territory::GetMaxLatitude(const GameCore::Map::IInstance& map) const {
-    Id top, bottom;
-    GetTopAndBottomLatitudes(map, &top, &bottom);
-    return std::max(top, bottom);
-}
-
-// Linux XP2 RVA 0x2d04510
-Id Territory::GetMinLatitude(const GameCore::Map::IInstance& map) const {
-    Id top, bottom;
-    GetTopAndBottomLatitudes(map, &top, &bottom);
-    return std::min(top, bottom);
-}
-
-// Linux XP2 RVA 0x2ccf6f0
-Id Territory::GetID() const { return id; }
-
-// Linux XP2 RVA 0x2ccf700
-TerrainClass Territory::GetPrimaryTerrainClass() const { return primary; }
-
-// Linux XP2 RVA 0x2ccf710
-Id Territory::GetPlotCount() const { return plots; }
-
-// Linux XP2 RVA 0x2ccf740
-bool Territory::IsLake() const { return lake; }
-
-// Linux XP2 RVA 0x2ccf750
-bool Territory::IsSea() const { return sea; }
-
-// Linux XP2 RVA 0x2bf1f60
-const std::string& Territory::GetName() const { return name.key; }
-
-// Linux XP2 RVA 0x2d04530
-void Territory::SetName(const std::string& value) { name = SavedText{value}; }
-
-}
-
 namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d1e380
@@ -448,13 +185,13 @@ Simulation::Terrain::Id Container::GetCountOfSize(Simulation::Terrain::Id minimu
 }
 
 // Linux XP2 RVA 0x2d1e5c0
-const Simulation::Terrain::Territory* Container::Get(Simulation::Terrain::Id id) const { return Find(id); }
+const Instance* Container::Get(Simulation::Terrain::Id id) const { return Find(id); }
 
 // Linux XP2 RVA 0x2d1e5d0
-Simulation::Terrain::Territory* Container::Get(Simulation::Terrain::Id id) { return const_cast<Simulation::Terrain::Territory*>(Find(id)); }
+Instance* Container::Get(Simulation::Terrain::Id id) { return const_cast<Instance*>(Find(id)); }
 
 // Linux XP2 RVA 0x2d1e5e0
-Simulation::Terrain::Territory* Container::Add() {
+Instance* Container::Add() {
     Simulation::Terrain::Id slot;
     if (recycled.empty()) {
         while (next_slot <= UINT16_MAX && entries.contains(next_slot)) ++next_slot;
@@ -465,6 +202,10 @@ Simulation::Terrain::Territory* Container::Add() {
         recycled.pop_back();
     }
     auto& t = entries.try_emplace(slot).first->second;
+    t.geometry = &Geometry();
+    t.definitions = definitions;
+    if (auto* registry = dynamic_cast<Simulation::Components::Map*>(parent); registry && registry->World())
+        t.definitions = &registry->World()->build.yields.defs;
     serial += 0x10000u;
     t.id = Simulation::Terrain::Id(serial | Simulation::Terrain::Hash(slot));
     return &t;
@@ -477,30 +218,30 @@ void Container::Remove(Simulation::Terrain::Id id) {
 }
 
 // Linux XP2 RVA 0x2d1ea50
-const Simulation::Terrain::Territory* Container::GetAtPlot(Simulation::Terrain::Id plot) const {
+const Instance* Container::GetAtPlot(Simulation::Terrain::Id plot) const {
     if (Simulation::Terrain::Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
     return Find(by_plot[plot]);
 }
 
 // Linux XP2 RVA 0x2d1eaa0
-const Simulation::Terrain::Territory* Container::GetAtPlot(Simulation::PlotCoord p) const {
+const Instance* Container::GetAtPlot(const PlotCoord& p) const {
     return GetAtPlot(Geometry().GetPlotIndex(p));
 }
 
 // Linux XP2 RVA 0x2d1e620
-const Simulation::Terrain::Territory* Container::First(Simulation::Terrain::Id& cursor, bool reverse) const {
+const Instance* Container::First(Simulation::Terrain::Id& cursor, bool reverse) const {
     const auto last = entries.empty() ? 0 : Simulation::Terrain::Id(entries.rbegin()->first);
     cursor = reverse ? std::max(last, next_slot - 1) : 0;
     return Next(cursor, reverse);
 }
 
 // Linux XP2 RVA 0x2d1e640
-Simulation::Terrain::Territory* Container::First(Simulation::Terrain::Id& cursor, bool reverse) {
-    return const_cast<Simulation::Terrain::Territory*>(std::as_const(*this).First(cursor, reverse));
+Instance* Container::First(Simulation::Terrain::Id& cursor, bool reverse) {
+    return const_cast<Instance*>(std::as_const(*this).First(cursor, reverse));
 }
 
 // Linux XP2 RVA 0x2d1e660
-const Simulation::Terrain::Territory* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) const {
+const Instance* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) const {
     const auto last = std::max(entries.empty() ? 0 : Simulation::Terrain::Id(entries.rbegin()->first), next_slot - 1);
     while (reverse ? cursor >= 0 : cursor <= last) {
         const Simulation::Terrain::Id slot = cursor;
@@ -511,13 +252,13 @@ const Simulation::Terrain::Territory* Container::Next(Simulation::Terrain::Id& c
 }
 
 // Linux XP2 RVA 0x2d1e680
-Simulation::Terrain::Territory* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) {
-    return const_cast<Simulation::Terrain::Territory*>(std::as_const(*this).Next(cursor, reverse));
+Instance* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) {
+    return const_cast<Instance*>(std::as_const(*this).Next(cursor, reverse));
 }
 
 // Linux XP2 RVA 0x2d1e6a0
-const Simulation::Terrain::Territory* Container::FindLargest(bool water) const {
-    const Simulation::Terrain::Territory* largest = nullptr;
+const Instance* Container::FindLargest(bool water) const {
+    const Instance* largest = nullptr;
     Simulation::Terrain::Id size = 0;
     for (const auto& [slot, t] : entries) {
         if ((t.GetPrimaryTerrainClass() == Simulation::Terrain::TerrainClass::water) != water) continue;
@@ -569,30 +310,30 @@ void Container::Reset() {
 const GameCore::Map::IInstance& Container::GetParent() const { return *parent; }
 
 // Linux XP2 RVA 0x2d1f500
-const Simulation::Terrain::Territory* Container::Find(Simulation::Terrain::Id id) const {
+const Instance* Container::Find(Simulation::Terrain::Id id) const {
     if (id == -1) return nullptr;
-    const auto it = entries.find(RecycledIDContainer<Simulation::Terrain::Territory>::Slot(id));
+    const auto it = entries.find(RecycledIDContainer<Instance>::Slot(id));
     return it == entries.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2d1ead0
-Simulation::Terrain::Territory* Container::EditAtPlot(Simulation::Terrain::Id plot) {
+Instance* Container::EditAtPlot(Simulation::Terrain::Id plot) {
     if (Simulation::Terrain::Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
     return Get(by_plot[plot]);
 }
 
 // Linux XP2 RVA 0x2d1eb20
-Simulation::Terrain::Territory* Container::EditAtPlot(Simulation::PlotCoord location) {
+Instance* Container::EditAtPlot(const PlotCoord& location) {
     return EditAtPlot(Geometry().GetPlotIndex(location));
 }
 
 // Linux XP2 RVA 0x2d1eb50
-void Container::SetAtPlot(Simulation::Terrain::Id plot, const Simulation::Terrain::Territory& territory) {
-    if (Simulation::Terrain::Hash(plot) < by_plot.size()) by_plot[plot] = territory.GetID();
+void Container::SetAtPlot(Simulation::Terrain::Id plot, Instance* territory) {
+    if (Simulation::Terrain::Hash(plot) < by_plot.size()) by_plot[plot] = territory->GetID();
 }
 
 // Linux XP2 RVA 0x2d1eb90
-void Container::SetAtPlot(Simulation::PlotCoord location, const Simulation::Terrain::Territory& territory) {
+void Container::SetAtPlot(const PlotCoord& location, Instance* territory) {
     SetAtPlot(Geometry().GetPlotIndex(location), territory);
 }
 
@@ -728,22 +469,23 @@ Simulation::Terrain::Id Manager::ChooseSeaName(Simulation::Terrain::Hash civ, Ga
 }
 
 // Linux XP2 RVA 0x2df0340
-void Manager::DiscoverTerritory(Simulation::Terrain::Territory& territory, Simulation::Terrain::Id, Simulation::Terrain::Hash civ, GameCore::Random& gameplay) {
+void Manager::DiscoverTerritory(Territory::Instance* territory, int, CivilizationTypes civilization, GameCore::Random& gameplay) {
+    const auto civ = unsigned(civilization);
     if (!thresholds) return;
     const auto discover = [&](Simulation::Terrain::Id minimum, auto choose, auto& used, const Simulation::Terrain::NamePool& names) {
-        if (territory.GetPlotCount() < minimum) return;
+        if (territory->GetPlotCount() < minimum) return;
         const Simulation::Terrain::Id type = (this->*choose)(civ, gameplay);
         if (type == -1) return;
         auto& entry = used.edit().emplace_back();
         if constexpr (requires { entry.m_eDesert; }) entry.m_eDesert = NamedDesertTypes(type);
         else if constexpr (requires { entry.m_eMountainRange; }) entry.m_eMountainRange = NamedMountainTypes(type);
         else entry.m_eNamedTerritory = type;
-        entry.m_iTerritory = territory.GetID();
+        entry.m_iTerritory = territory->GetID();
         entry.m_uiDiscoveringCivHash = civ;
         const auto row = std::ranges::find(names.definitions, type, &Simulation::Terrain::NamePool::Definition::type);
-        if (row != names.definitions.end()) territory.SetName(row->name);
+        if (row != names.definitions.end()) territory->SetName(Localization::Lookup(row->name.c_str()));
     };
-    switch (territory.GetPrimaryTerrainClass()) {
+    switch (territory->GetPrimaryTerrainClass()) {
     case Simulation::Terrain::TerrainClass::mountain:
         discover(thresholds->mountain, &Manager::ChooseMountainName, m_aMountainRanges, mountain_names);
         break;
@@ -751,8 +493,8 @@ void Manager::DiscoverTerritory(Simulation::Terrain::Territory& territory, Simul
         discover(thresholds->desert, &Manager::ChooseDesertName, m_aDeserts, desert_names);
         break;
     case Simulation::Terrain::TerrainClass::water:
-        if (territory.IsLake()) discover(thresholds->lake, &Manager::ChooseLakeName, m_aNamedLakes, lake_names);
-        else if (territory.IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, m_aNamedSeas, sea_names);
+        if (territory->IsLake()) discover(thresholds->lake, &Manager::ChooseLakeName, m_aNamedLakes, lake_names);
+        else if (territory->IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, m_aNamedSeas, sea_names);
         else discover(thresholds->ocean, &Manager::ChooseOceanName, m_aNamedOceans, ocean_names);
         break;
     case Simulation::Terrain::TerrainClass::none:
@@ -1748,7 +1490,7 @@ void Discovery::OnPlotVisibilityChanged(const Plot& p, Id player, GameCore::Play
     if (matches("FEATURE_GEOTHERMAL_FISSURE")) send(0x8bed8ec4);
     if (tile.river) rivers.DiscoverRiver(p.index, civ, game.gameplay);
     auto* site = territories.EditAtPlot(p.location);
-    if (site && site->GetName().empty()) terrain.DiscoverTerritory(*site, p.index, civ, game.gameplay);
+    if (site && !site->GetName().base.length) terrain.DiscoverTerritory(site, p.index, GameCore::CivilizationTypes(civ), game.gameplay);
 }
 
 }

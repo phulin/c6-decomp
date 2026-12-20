@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2bca080	GameCore::Map::Terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload.
 0x2bca190	GameCore::Map::Terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
 0x2bf1a80	Simulation::Terrain::Discovery::OnPlotVisibilityChanged	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Host dispatches visibility signal. Bound player, unit, feature, river and territory state.
-0x2bf1f60	Simulation::Terrain::Territory::GetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2bf1f60	GameCore::Map::Territory::Instance::GetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2cc4af0	GameCore::Map::Continent::Instance::GetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2ccde60	Simulation::Terrain::RiverEdits::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
 0x2ccdf70	Simulation::Terrain::RiverEdits::SetWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
@@ -22,11 +22,11 @@ rva	implementation	test	status	limits
 0x2cce650	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Single argument.
 0x2cce680	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Explicit direction.
 0x2cce690	GameCore::Map::Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Default.
-0x2ccf6f0	Simulation::Terrain::Territory::GetID	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf700	Simulation::Terrain::Territory::GetPrimaryTerrainClass	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf710	Simulation::Terrain::Territory::GetPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf740	Simulation::Terrain::Territory::IsLake	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf750	Simulation::Terrain::Territory::IsSea	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf6f0	GameCore::Map::Territory::Instance::GetID	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf700	GameCore::Map::Territory::Instance::GetPrimaryTerrainClass	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf710	GameCore::Map::Territory::Instance::GetPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf740	GameCore::Map::Territory::Instance::IsLake	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf750	GameCore::Map::Territory::Instance::IsSea	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2cec430	Simulation::Terrain::Boundaries::Boundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2cec700	Simulation::Terrain::Areas::GetCountOfSize	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supplied area counts.
 0x2cec970	Simulation::Terrain::Areas::GetSizeNthSmallest	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Positive rank. Supplied area counts.
@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2d01870	GameCore::Map::Continent::Instance::SetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2d01880	GameCore::Map::Continent::Instance::ChangePlotCount	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2d01890	GameCore::Map::Continent::Instance::SetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d04530	Simulation::Terrain::Territory::SetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2d04530	GameCore::Map::Territory::Instance::SetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2d12ff0	GameCore::Map::Continent::Instance::ChangeFertility	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2d14690	GameCore::Map::Terrain::Builder::GetRandom	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
 0x2d146a0	GameCore::Map::Terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	Coordinate overload.

@@ -29,7 +29,7 @@ struct Builder final : GameCore::Map::Component::IInstance, Simulation::Movement
     // Scoped to BuildBodiesOfWater in XP2. Named here for direct storage tests.
     struct CachedPlotData { int iLandmassID; };
     void BuildBodiesOfWater();
-    void AddPlotToTerritory(Container&, Simulation::Terrain::Territory&, Simulation::PlotCoord) const;
+    void AddPlotToTerritory(Container*, Instance*, PlotCoord) const;
     bool PathDest(Simulation::PlotCoord) const override;
     bool TerritoryValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
     bool JoinTerritory(GameCore::Pathfinder::WorkingNode&, Simulation::Builder::Id);
@@ -39,7 +39,7 @@ struct Builder final : GameCore::Map::Component::IInstance, Simulation::Movement
 
     [[nodiscard]] GameCore::Map::Instance& World() const;
     GameCore::Map::Instance* world = nullptr;
-    Simulation::Terrain::Territory* current = nullptr;
+    Instance* current = nullptr;
     std::unique_ptr<GameCore::Pathfinder::TwoLayer> finder{};
     std::function<void()> unsubscribe{};
 

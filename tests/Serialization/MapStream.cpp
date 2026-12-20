@@ -680,8 +680,11 @@ void components() {
     desert.m_szCustomName = "Sand";
     auto& sites = f.world.EditTerritories();
     auto* site = sites.Add();
-    site->Initialize(site->id, TerrainClass::none, f.defs);
-    sites.SetAtPlot(0, *site);
+    site->Initialize(site->GetID(), TerrainClass::none);
+    site->ChangePlotCount(2);
+    site->ChangeCentroid({5, 9});
+    site->SetName(Localization::Lookup("Dunes"));
+    sites.SetAtPlot(0, site);
     const auto id = site->id;
     std::ostringstream data;
     Serialization::OStream out{data, f.defs, {}, &f.stream};
@@ -706,7 +709,13 @@ void components() {
           water->GetCustomName() == "East" && water->periods_q8.at(0).GetRaw() == 640 &&
           water->chances_q8.at(0).GetRaw() == 10240, "restored history, names and fixed-point risk");
     check(terrain.IsDesertInGame(1) && std::string_view(terrain.Deserts()[0].m_szCustomName.c_str()) == "Sand" &&
-          sites.GetAtPlot(0) && sites.GetAtPlot(0)->id == id, "named desert and territory links");
+          sites.GetAtPlot(0) && sites.GetAtPlot(0)->GetID() == id &&
+          sites.GetAtPlot(0)->GetCentroid() == PlotCoord{2, 4} &&
+          sites.GetAtPlot(0)->GetName().base.length == 5, "named desert and territory links");
+    auto* loadedSite = sites.EditAtPlot(0);
+    loadedSite->ChangePlotCount(1);
+    loadedSite->ChangeCentroid({4, 3});
+    check(loadedSite->GetCentroid() == PlotCoord{3, 4}, "loaded territory retains the coordinate sum");
     check(sites.Add()->id == 0x20001, "restored free list and generation");
     auto bad = data.str();
     bad[12] = '?';

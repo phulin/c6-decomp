@@ -12,7 +12,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
-#include "Serialization/CityStream.hpp"
+#include "Serialization/MapStream.hpp"
+#include "Serialization/SaveLabel.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 
 #include <sstream>
@@ -63,7 +64,7 @@ void register_terrain() {
     check(&sites.GetParent() == &registry && terrain.GetParent() == &registry &&
           sites.by_plot.empty() && !sites.GetCount(), "registry owns empty components on the same map");
     sites.Initialize();
-    sites.SetAtPlot({3, 2}, *sites.Add());
+    sites.SetAtPlot({3, 2}, sites.Add());
     check(sites.by_plot.size() == f.map.GetPlotCount() && sites.GetAtPlot(67) == sites.GetAtPlot({3, 2}) &&
           sites.GetAtPlot(67), "territory coordinates resolve against the host geometry");
 }
@@ -472,12 +473,13 @@ void feature_lists() {
 }
 
 void territory_stream() {
-    Simulation::Map::LiveCityMap map(4, 4, false, false);
-    const CityStream text{{map}, {}, {}, {}};
-    GameCore::AI::ValueManager defs{};
+    Fixture f;
+    auto& defs = f.defs;
     defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
     const std::array<Hash, 4> classes{100, 200, 300, 0x74d79f02};
-    const TerritoryStream stream{defs, classes, text};
+    const TerritoryStream stream{defs, classes};
+    Simulation::Map::Stream map{f.mapInstance};
+    map.terrain_classes = classes;
     check(stream.ClassHashToIndex(2) == 2 && stream.ClassHashToIndex(200) == 1 &&
           stream.ClassHashToIndex(123) == -1 && stream.ClassIndexToHash(3) == classes[3] &&
           stream.ClassIndexToHash(200) == 200 && stream.ClassIndexToHash(123) == UINT32_MAX,
@@ -487,7 +489,7 @@ void territory_stream() {
     std::stringstream types;
     stream.WriteIndexToHash(types, 2);
     stream.WriteClass(types, TerrainClass::none);
-    TerrainClass type;
+    GameCore::TerrainClassTypes type;
     stream.ReadClass(types, type);
     check(type == TerrainClass::desert, "class hash written from index");
     stream.ReadClass(types, type);
@@ -502,8 +504,9 @@ void territory_stream() {
           rows.peek() == EOF, "consume unknown feature and update only matched rows");
     defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
 
-    Territory source;
-    source.Initialize(42, TerrainClass::water, defs);
+    GameCore::Map::Territory::Instance source;
+    source.definitions = &defs;
+    source.Initialize(42, TerrainClass::water);
     source.plots = -3;
     source.coastal = 2;
     source.coastal_rough = 1;
@@ -517,9 +520,10 @@ void territory_stream() {
     source.boundaries.west = 14;
     source.sum = {-20, 16};
     source.feature_counts = {7, -8};
-    source.SetName("Bay");
+    source.SetName(Localization::Lookup("Bay"));
     std::stringstream bytes;
-    check(source.Write(bytes, stream), "write territory");
+    Serialization::OStream out{bytes, defs, {}, &map};
+    check(source.Write(out), "write territory");
     std::string expected;
     const auto word = [&](Hash value) {
         for (unsigned shift = 0; shift < 32; shift += 8) expected += char(value >> shift);
@@ -538,35 +542,40 @@ void territory_stream() {
     check(bytes.str() == expected, "XP2 version 2 field order, feature hashes and localized name");
 
     defs.features = PlotRows::features({{0xdeadbeefu}, {0x1234u}, {0xabcdu}});
-    Territory loaded;
+    GameCore::Map::Territory::Instance loaded;
     loaded.SetIsSea(true);
     bytes.put('!');
-    check(loaded.Read(bytes, stream) && bytes.get() == '!' && loaded.GetID() == 42 &&
+    Serialization::IStream in{bytes, defs, {}, nullptr, &map};
+    check(loaded.Read(in) && bytes.get() == '!' && loaded.GetID() == 42 &&
           loaded.primary == TerrainClass::water && loaded.plots == -3 && loaded.coastal == 2 &&
           loaded.coastal_rough == 1 && loaded.river_edges == 5 && loaded.natural_wonders == 6 &&
           loaded.total_features == 17 && loaded.IsLake() && !loaded.IsSea() &&
           loaded.GetBoundaries() == source.GetBoundaries() && loaded.sum == source.sum &&
-          loaded.GetCentroid() == PlotCoord{6, -5} && loaded.GetName() == "Bay" &&
-          loaded.feature_counts == std::vector<Id>{-8, 0, 7},
+          loaded.GetCentroid() == PlotCoord{6, -5} && Serialization::SaveLabel(loaded.GetName()).key == "Bay" &&
+          loaded.feature_counts == eastl::vector<Id>{-8, 0, 7},
           "read remaps features, preserves separate total and divides even by a negative plot count");
     loaded.plots = 0;
-    loaded.name.arguments.push_back({Id{18}, "size"});
+    loaded.name << 18;
+    loaded.name.arguments.back().name = "size";
     std::stringstream named;
-    check(loaded.Write(named, stream) && source.Read(named, stream) &&
+    Serialization::OStream namedOut{named, defs, {}, &map};
+    Serialization::IStream namedIn{named, defs, {}, nullptr, &map};
+    check(loaded.Write(namedOut) && source.Read(namedIn) &&
           source.GetCentroid() == PlotCoord{-1, -1} && source.name.arguments.size() == 1 &&
-          source.name.arguments[0].name == "size" && std::get<Id>(source.name.arguments[0].value) == 18,
+          source.name.arguments[0].name == "size" && source.name.arguments[0].integer == 18,
           "zero plots invalidate the centroid and name arguments survive");
-    source.SetName("New");
+    source.SetName(Localization::Lookup("New"));
     check(source.name.arguments.empty(), "plain name replacement discards old arguments");
     expected.front() = char(1);
     std::istringstream old(expected);
     bool rejected = false;
     try {
-        source.Read(old, stream);
+        Serialization::IStream oldIn{old, defs, {}, nullptr, &map};
+        source.Read(oldIn);
     } catch (const std::runtime_error&) {
         rejected = true;
     }
-    check(rejected && old.tellg() == 4 && source.GetName().empty() &&
+    check(rejected && old.tellg() == 4 && Serialization::SaveLabel(source.GetName()).key.empty() &&
           source.GetPrimaryTerrainClass() == TerrainClass::none,
           "reject unsupported versions immediately after resetting the destination");
 }
@@ -574,36 +583,37 @@ void territory_stream() {
 void territory_lifecycle() {
     GameCore::AI::ValueManager defs{};
     defs.features.resize(3);
-    std::optional<Territory> storage(std::in_place);
+    std::optional<GameCore::Map::Territory::Instance> storage(std::in_place);
     auto& t = *storage;
-    check(t.feature_counts.empty() && t.GetName().empty() && t.sum == PlotCoord::Default() &&
-          t.GetCentroid() == PlotCoord::Default() && t.GetBoundaries() == TerritoryBoundaries{},
+    t.definitions = &defs;
+    check(t.feature_counts.empty() && Serialization::SaveLabel(t.GetName()).key.empty() && t.sum == PlotCoord::Default() &&
+          t.GetCentroid() == PlotCoord::Default() && t.GetBoundaries() == GameCore::Map::Territory::Boundaries{},
           "construction initializes the owned members before reset");
-    t.Initialize(0x80000007u, TerrainClass::desert, defs);
+    t.Initialize(0x80000007u, TerrainClass::desert);
     check(t.GetID() == Id(0x80000007u) && t.GetPrimaryTerrainClass() == TerrainClass::desert &&
           t.sum == PlotCoord{0, 0} && t.GetCentroid() == PlotCoord{-1, -1} &&
-          t.feature_counts == std::vector<Id>(3), "initialize preserves ID bits and sizes feature rows");
+          t.feature_counts == eastl::vector<Id>(3), "initialize preserves ID bits and sizes feature rows");
     t.ChangePlotCount(2);
     t.ChangeCentroid({13, -9});
     t.ChangeCoastalPlotCount(4);
     t.ChangeCoastalHillMountainCount(3);
     t.ChangeRiverEdgeCount(5);
     t.ChangeNaturalWonderCount(6);
-    t.ChangeFeatureCount(1, 7);
+    t.ChangeFeatureCount(GameCore::FeatureTypes(1), 7);
     t.SetIsLake(true);
     t.SetIsSea(true);
     t.boundaries.north = 10;
-    t.SetName("A territory with an allocated name");
-    const Territory copy(t);
+    t.SetName(Localization::Lookup("A territory with an allocated name"));
+    const GameCore::Map::Territory::Instance copy(t);
     defs.features.resize(1);
-    t.Reset(defs);
+    t.Reset();
     check(t.GetID() == Id(0x80000007u) && t.GetPrimaryTerrainClass() == TerrainClass::none &&
           t.sum == PlotCoord{13, -9} && t.GetCentroid() == PlotCoord{6, -4},
           "reset preserves ID, centroid and sum");
     const auto& edges = t.GetBoundaries();
     check(!t.GetPlotCount() && !t.coastal && !t.coastal_rough && !t.GetRiverEdgeCount() &&
           !t.GetTotalNaturalWonders() && !t.GetTotalFeatures() && !t.IsLake() && !t.IsSea() &&
-          t.GetName().empty() && t.feature_counts == std::vector<Id>{0} &&
+          Serialization::SaveLabel(t.GetName()).key.empty() && t.feature_counts == eastl::vector<Id>{0} &&
           !edges.north && !edges.south && !edges.east && !edges.west,
           "reset clears counts, flags, edges and name and resizes to current definitions");
     t.ChangeCentroid({-1, 4});
@@ -611,20 +621,20 @@ void territory_lifecycle() {
           "zero plots leave the previous centroid alone on coordinate change");
     t.ChangePlotCount(0);
     check(t.GetCentroid() == PlotCoord{-1, -1}, "zero plot delta still refreshes the centroid");
-    t.Initialize(9, TerrainClass::water, defs);
+    t.Initialize(9, TerrainClass::water);
     check(t.sum == PlotCoord{0, 0} && t.GetCentroid() == PlotCoord{-1, -1},
           "initialize clears the previous coordinate sum");
-    t.ChangeFeatureCount(0, 1);
-    t.SetName("Basin");
+    t.ChangeFeatureCount(GameCore::FeatureTypes(0), 1);
+    t.SetName(Localization::Lookup("Basin"));
     defs.features.resize(2);
-    t.Uninitialize(defs);
-    check(t.GetID() == 9 && t.GetPrimaryTerrainClass() == TerrainClass::none && t.GetName().empty() &&
-          t.feature_counts == std::vector<Id>(2) && !t.GetTotalFeatures(), "uninitialize delegates to reset");
-    t.SetName("Release the stored string and vector");
+    t.Uninitialize();
+    check(t.GetID() == 9 && t.GetPrimaryTerrainClass() == TerrainClass::none && Serialization::SaveLabel(t.GetName()).key.empty() &&
+          t.feature_counts == eastl::vector<Id>(2) && !t.GetTotalFeatures(), "uninitialize delegates to reset");
+    t.SetName(Localization::Lookup("Release the stored string and vector"));
     storage.reset();
     check(!storage && copy.GetID() == Id(0x80000007u) && copy.GetPrimaryTerrainClass() == TerrainClass::desert &&
-          copy.GetName() == "A territory with an allocated name" && copy.GetPlotCount() == 2 &&
-          copy.feature_counts == std::vector<Id>{0, 7, 0} && copy.GetTotalFeatures() == 7 &&
+          Serialization::SaveLabel(copy.GetName()).key == "A territory with an allocated name" && copy.GetPlotCount() == 2 &&
+          copy.feature_counts == eastl::vector<Id>{0, 7, 0} && copy.GetTotalFeatures() == 7 &&
           copy.coastal == 4 && copy.coastal_rough == 3 && copy.GetRiverEdgeCount() == 5 &&
           copy.GetTotalNaturalWonders() == 6 && copy.IsLake() && copy.IsSea() &&
           copy.GetBoundaries().north == 10 && copy.sum == PlotCoord{13, -9} &&
@@ -633,9 +643,10 @@ void territory_lifecycle() {
 
 void territory_counts() {
     GameCore::AI::ValueManager defs{};
-    defs.features.resize(2);
-    Territory t;
-    t.Initialize(2, TerrainClass::mountain, defs);
+    defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
+    GameCore::Map::Territory::Instance t;
+    t.definitions = &defs;
+    t.Initialize(2, TerrainClass::mountain);
     const auto& center = t.GetCentroid();
     t.ChangeCentroid({-7, 11});
     t.ChangePlotCount(3);
@@ -648,6 +659,12 @@ void territory_counts() {
     t.ChangePlotCount(3);
     check(center == PlotCoord{2, -3}, "nonpositive counts retain the accumulated sum");
 
+    t.ChangePlotCount(INT32_MAX);
+    check(t.GetPlotCount() == INT32_MIN + 1 && center == PlotCoord{0, 0},
+          "positive signed overflow follows the ADD flags and divides by the wrapped count");
+    t.ChangePlotCount(INT32_MIN);
+    check(t.GetPlotCount() == 1 && center == PlotCoord{-1, -1},
+          "negative overflow invalidates the centroid despite the positive wrapped count");
     t.ChangeCoastalPlotCount(5);
     t.ChangeCoastalPlotCount(-6);
     t.ChangeCoastalHillMountainCount(2);
@@ -658,15 +675,19 @@ void territory_counts() {
     t.ChangeNaturalWonderCount(1);
     check(t.coastal == -1 && t.coastal_rough == 5 && t.GetRiverEdgeCount() == INT32_MIN &&
           t.GetTotalNaturalWonders() == -3, "independent signed counters wrap without clamping");
-    t.ChangeFeatureCount(0, 4);
-    t.ChangeFeatureCount(1, -2);
-    t.ChangeFeatureCount(0, -1);
+    t.ChangeFeatureCount(GameCore::FeatureTypes(0), 4);
+    t.ChangeFeatureCount(GameCore::FeatureTypes(1), -2);
+    t.ChangeFeatureCount(GameCore::FeatureTypes(0), -1);
     for (Id invalid : {-1, -2, 2, INT32_MAX}) {
-        t.ChangeFeatureCount(invalid, 100);
-        check(!t.GetFeatureCount(invalid), "missing feature index reads zero");
+        t.ChangeFeatureCount(GameCore::FeatureTypes(invalid), 100);
+        check(!t.GetFeatureCount(GameCore::FeatureTypes(invalid)), "missing feature index reads zero");
     }
-    check(t.GetFeatureCount(0) == 3 && t.GetFeatureCount(1) == -2 && t.GetTotalFeatures() == 1,
+    check(t.GetFeatureCount(GameCore::FeatureTypes(0)) == 3 && t.GetFeatureCount(GameCore::FeatureTypes(1)) == -2 && t.GetTotalFeatures() == 1,
           "only valid feature changes update both counts");
+    t.ChangeFeatureCount(GameCore::FeatureTypes(0xdeadbeefu), 7);
+    check(t.GetFeatureCount(GameCore::FeatureTypes(1)) == 5 &&
+          t.GetFeatureCount(GameCore::FeatureTypes(0xabcdu)) == 3 && t.GetTotalFeatures() == 8,
+          "feature hashes share rows and total with resolved feature indices");
     t.SetIsSea(true);
     t.SetIsLake(true);
     check(t.IsSea() && t.IsLake(), "lake and sea flags are independent even on mountains");
@@ -677,10 +698,10 @@ void territory_counts() {
 }
 
 void territory_latitudes() {
-    TerritoryBoundaries box;
+    GameCore::Map::Territory::Boundaries box;
     check(box.north == -1 && box.south == -1 && box.east == -1 && box.west == -1,
           "territory edges start unset");
-    Territory t;
+    GameCore::Map::Territory::Instance t;
     const auto& edges = t.GetBoundaries();
     box.north = 5;
     box.south = 0;
@@ -692,20 +713,24 @@ void territory_latitudes() {
           "boundaries are copied and returned by reference");
     Simulation::Map::LiveCityMap horizontal(12, 6, true, false);
     Id top, bottom;
-    t.GetTopAndBottomLatitudes(horizontal, &top, &bottom);
-    check(top == 59 && bottom == 90 && t.GetMaxLatitude(horizontal) == 90 &&
-          t.GetMinLatitude(horizontal) == 59, "truncate percentage before converting to absolute latitude");
+    t.geometry = &horizontal;
+    t.GetTopAndBottomLatitudes(&top, &bottom);
+    check(top == 59 && bottom == 90 && t.GetMaxLatitude() == 90 &&
+          t.GetMinLatitude() == 59, "truncate percentage before converting to absolute latitude");
     Simulation::Map::LiveCityMap vertical(12, 6, false, true);
-    t.GetTopAndBottomLatitudes(vertical, &top, nullptr);
-    t.GetTopAndBottomLatitudes(vertical, nullptr, &bottom);
-    check(top == 180 && !bottom && t.GetMaxLatitude(vertical) == 180 && !t.GetMinLatitude(vertical),
+    t.geometry = &vertical;
+    t.GetTopAndBottomLatitudes(&top, nullptr);
+    t.GetTopAndBottomLatitudes(nullptr, &bottom);
+    check(top == 180 && !bottom && t.GetMaxLatitude() == 180 && !t.GetMinLatitude(),
           "vertical wrapping uses east and west divided by height, with optional outputs");
     Simulation::Map::LiveCityMap both(12, 6, true, true);
-    t.GetTopAndBottomLatitudes(both, &top, &top);
+    t.geometry = &both;
+    t.GetTopAndBottomLatitudes(&top, &top);
     check(top == 90, "horizontal wrapping takes precedence and bottom output is written last");
     Simulation::Map::LiveCityMap flat(12, 6, false, false);
-    t.GetTopAndBottomLatitudes(flat, nullptr, nullptr);
-    check(t.GetMinLatitude(flat) == 59, "unwrapped map uses north and south");
+    t.geometry = &flat;
+    t.GetTopAndBottomLatitudes(nullptr, nullptr);
+    check(t.GetMinLatitude() == 59, "unwrapped map uses north and south");
 }
 
 void territories() {
@@ -713,17 +738,18 @@ void territories() {
     GameCore::Map::Territory::Container sites{&f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& t = sites.entries.try_emplace(19).first->second;
-    t.Initialize(19, TerrainClass::water, f.defs);
+    t.definitions = &f.defs;
+    t.Initialize(19, TerrainClass::water);
     t.ChangePlotCount(8);
     t.SetIsLake(true);
     check(&sites.GetParent() == &f.map && t.GetID() == 19 && t.GetPlotCount() == 8 &&
           t.GetPrimaryTerrainClass() == TerrainClass::water && t.IsLake() && !t.IsSea(), "territory data");
-    t.SetName("Basin");
-    check(t.GetName() == "Basin" && !sites.EditAtPlot(f.p.index) && !sites.EditAtPlot(-1),
+    t.SetName(Localization::Lookup("Basin"));
+    check(Serialization::SaveLabel(t.GetName()).key == "Basin" && !sites.EditAtPlot(f.p.index) && !sites.EditAtPlot(-1),
           "name and empty index");
-    sites.SetAtPlot(f.p.location, t);
-    sites.SetAtPlot(0, t);
-    sites.SetAtPlot(-1, t);
+    sites.SetAtPlot(f.p.location, &t);
+    sites.SetAtPlot(0, &t);
+    sites.SetAtPlot(-1, &t);
     check(sites.EditAtPlot(f.p.location) == &t && sites.EditAtPlot(0) == &t &&
           !sites.EditAtPlot(512), "territory indices");
     sites.by_plot[0] = 0x10013;
@@ -772,43 +798,44 @@ void territory_names() {
           m.ChooseLakeName(1, rng) == 3 && m.ChooseSeaName(1, rng) == 3 &&
           m.ChooseOceanName(1, rng) == 3 && rng.calls == 6, "independent name pools");
     m.Reset();
-    Territory site;
-    site.Initialize(14, TerrainClass::desert, f.defs);
+    GameCore::Map::Territory::Instance site;
+    site.definitions = &f.defs;
+    site.Initialize(14, TerrainClass::desert);
     site.ChangePlotCount(3);
-    m.DiscoverTerritory(site, 1, 1, rng);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
     m.thresholds = LabelThresholds{4, 3, 2, 5, 8};
     site.plots = 2;
-    m.DiscoverTerritory(site, 1, 1, rng);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
     site.primary = TerrainClass::other;
     site.plots = 9;
-    m.DiscoverTerritory(site, 1, 1, rng);
-    check(site.GetName().empty() && rng.calls == 6, "missing map, too small or wrong terrain");
-    site.Initialize(14, TerrainClass::desert, f.defs);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    check(Serialization::SaveLabel(site.GetName()).key.empty() && rng.calls == 6, "missing map, too small or wrong terrain");
+    site.Initialize(14, TerrainClass::desert);
     site.ChangePlotCount(3);
-    m.DiscoverTerritory(site, 1, 1, rng);
-    check(!site.GetName().empty() && m.Deserts().size() == 1 && m.Deserts()[0].m_iTerritory == 14 &&
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    check(!Serialization::SaveLabel(site.GetName()).key.empty() && m.Deserts().size() == 1 && m.Deserts()[0].m_iTerritory == 14 &&
           m.Deserts()[0].m_uiDiscoveringCivHash == 1 && !m.Deserts()[0].m_szCustomName.GetLength(), "name at threshold");
-    site.Initialize(15, TerrainClass::mountain, f.defs);
+    site.Initialize(15, TerrainClass::mountain);
     site.ChangePlotCount(4);
-    m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsMountainInGame(3) && site.GetName() == "Range", "mountain assignment");
-    site.Initialize(16, TerrainClass::water, f.defs);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    check(m.IsMountainInGame(3) && Serialization::SaveLabel(site.GetName()).key == "Range", "mountain assignment");
+    site.Initialize(16, TerrainClass::water);
     site.ChangePlotCount(2);
     site.SetIsLake(true);
     site.SetIsSea(true);
-    m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsLakeInGame(3) && site.GetName() == "Basin", "lake precedes sea");
-    site.Initialize(17, TerrainClass::water, f.defs);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    check(m.IsLakeInGame(3) && Serialization::SaveLabel(site.GetName()).key == "Basin", "lake precedes sea");
+    site.Initialize(17, TerrainClass::water);
     site.ChangePlotCount(5);
     site.SetIsSea(true);
-    m.DiscoverTerritory(site, 1, 1, rng);
-    check(m.IsSeaInGame(3) && site.GetName() == "Sound", "sea assignment");
-    site.Initialize(18, TerrainClass::water, f.defs);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    check(m.IsSeaInGame(3) && Serialization::SaveLabel(site.GetName()).key == "Sound", "sea assignment");
+    site.Initialize(18, TerrainClass::water);
     site.ChangePlotCount(8);
-    m.DiscoverTerritory(site, 1, 1, rng);
-    m.DiscoverTerritory(site, 1, 1, rng);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
+    m.DiscoverTerritory(&site, 1, GameCore::CivilizationTypes(1), rng);
     m.Uninitialize();
-    check(m.GetParent() == &f.map && m.IsOceanInGame(3) && site.GetName() == "Ocean" &&
+    check(m.GetParent() == &f.map && m.IsOceanInGame(3) && Serialization::SaveLabel(site.GetName()).key == "Ocean" &&
           rng.calls == 11 && !f.map_rng.calls, "ocean assignment, exhaustion and empty uninitialize");
     m.Reset();
     check(!m.IsOceanInGame(3) && !m.IsSeaInGame(3) && !m.IsLakeInGame(3) &&
@@ -831,9 +858,10 @@ void discovery() {
     GameCore::Map::Territory::Container sites{&f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& site = sites.entries.try_emplace(17).first->second;
-    site.Initialize(17, TerrainClass::mountain, f.defs);
+    site.definitions = &f.defs;
+    site.Initialize(17, TerrainClass::mountain);
     site.ChangePlotCount(4);
-    sites.SetAtPlot(f.p.index, site);
+    sites.SetAtPlot(f.p.index, &site);
     GameCore::Map::River::Manager rivers{f.yields};
     rivers.names.definitions = {{2, {}, "Brook"}, {3, {}, "Creek"}};
     RiverEdits{f.b, rivers}.SetWOfRiver(f.p, true, 4, 3);
@@ -870,7 +898,7 @@ void discovery() {
     listener.OnPlotVisibilityChanged(f.p, 0, source, -1, false);
     check(order == std::vector<Hash>{1, 0x7d35ca0c, 0xee846031} &&
           volcano.discovering_civ == 1 && river->discovering_civ == 1 && river->GetType() == 3 &&
-          site.GetName() == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
+          Serialization::SaveLabel(site.GetName()).key == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
           !f.map_rng.calls, "ordered discoveries");
     listener.DiscoverVolcano(f.p.index, 2);
     f.defs.features[0].hash = GameCore::Utilities::MakeHash("FEATURE_GEOTHERMAL_FISSURE");

@@ -548,16 +548,14 @@ void read_counts(std::istream& in, const auto& rows, std::vector<Id>& values) {
 } // namespace
 
 // Linux XP2 RVA 0x2d03e70
-OStream& operator<<(OStream& out, const Simulation::Terrain::Territory& row) {
-    const Simulation::CityStream text{{out.map->map.grid}, {}, {}, {}};
-    row.Write(out.bytes, {out.definitions, out.map->terrain_classes, text});
+OStream& operator<<(OStream& out, const GameCore::Map::Territory::Instance& row) {
+    row.Write(out);
     return out;
 }
 
 // Linux XP2 RVA 0x2d03fa0
-IStream& operator>>(IStream& in, Simulation::Terrain::Territory& row) {
-    const Simulation::CityStream text{{in.map->map.grid}, {}, {}, {}};
-    row.Read(in.bytes, {in.definitions, in.map->terrain_classes, text});
+IStream& operator>>(IStream& in, GameCore::Map::Territory::Instance& row) {
+    row.Read(in);
     return in;
 }
 

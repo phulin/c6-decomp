@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/City/WorkerCityID.hpp"
-#include "Serialization/SavedText.hpp"
+#include "GameCore/Map/Territory/Instance.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Map/Component/IInstance.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
@@ -19,7 +19,6 @@
 #include <span>
 #include <variant>
 
-namespace Simulation { struct CityStream; }
 namespace Simulation::World { struct Volcanoes; }
 namespace Simulation::MapTurn { enum class RiverDirection : std::int32_t; }
 namespace GameCore::Game::Climate { struct Manager; }
@@ -30,12 +29,14 @@ using Builder::Hash;
 using Builder::Id;
 using Builder::Plot;
 
-enum class TerrainClass { none = -1, other, mountain, desert, water };
+// Resolved class indices used by the standalone terrain rules.
+namespace TerrainClass {
+inline constexpr GameCore::TerrainClassTypes none{-1}, other{0}, mountain{1}, desert{2}, water{3};
+}
 
 struct TerritoryStream {
     const GameCore::AI::ValueManager& defs;
     std::span<const Hash> classes; // In resolved TerrainClass order.
-    const CityStream& text;
 
     [[nodiscard]] Id FeatureHashToIndex(Hash) const;
     bool WriteFeatureCounts(std::ostream&, std::span<const Id>) const;
@@ -43,62 +44,8 @@ struct TerritoryStream {
     [[nodiscard]] Id ClassHashToIndex(Hash) const;
     [[nodiscard]] Hash ClassIndexToHash(Hash) const;
     void WriteIndexToHash(std::ostream&, Hash) const;
-    std::ostream& WriteClass(std::ostream&, TerrainClass) const;
-    std::istream& ReadClass(std::istream&, TerrainClass&) const;
-};
-
-struct TerritoryBoundaries {
-    Id north, south, east, west;
-    TerritoryBoundaries();
-    bool operator==(const TerritoryBoundaries&) const = default;
-};
-
-struct Territory {
-    Id id = -1;
-    TerrainClass primary = TerrainClass::none;
-    Id plots = 0, coastal = 0, coastal_rough = 0, river_edges = 0;
-    Id natural_wonders = 0, total_features = 0;
-    bool lake = false, sea = false;
-    std::vector<Id> feature_counts{};
-    TerritoryBoundaries boundaries{};
-    PlotCoord sum = PlotCoord::Default(), centroid = PlotCoord::Default();
-    SavedText name{};
-
-    bool Read(std::istream&, const TerritoryStream&);
-    bool Write(std::ostream&, const TerritoryStream&) const;
-    Territory();
-    Territory(const Territory&);
-    ~Territory();
-    void Initialize(std::uint32_t id, TerrainClass, const GameCore::AI::ValueManager&);
-    void Uninitialize(const GameCore::AI::ValueManager&);
-    void Reset(const GameCore::AI::ValueManager&);
-    void ChangeCentroid(const PlotCoord&);
-    [[nodiscard]] const PlotCoord& GetCentroid() const;
-    void ChangePlotCount(Id delta);
-    void ChangeCoastalPlotCount(Id delta);
-    void ChangeCoastalHillMountainCount(Id delta);
-    [[nodiscard]] Id GetRiverEdgeCount() const;
-    void ChangeRiverEdgeCount(Id delta);
-    [[nodiscard]] Id GetTotalNaturalWonders() const;
-    void ChangeNaturalWonderCount(Id delta);
-    [[nodiscard]] Id GetFeatureCount(Id feature) const;
-    [[nodiscard]] Id GetTotalFeatures() const;
-    void ChangeFeatureCount(Id feature, Id delta);
-    void SetIsLake(bool);
-    void SetIsSea(bool);
-    [[nodiscard]] const TerritoryBoundaries& GetBoundaries() const;
-    void SetBoundaries(const TerritoryBoundaries&);
-    void GetTopAndBottomLatitudes(const GameCore::Map::IInstance&, Id* top, Id* bottom) const;
-    [[nodiscard]] Id GetMaxLatitude(const GameCore::Map::IInstance&) const;
-    [[nodiscard]] Id GetMinLatitude(const GameCore::Map::IInstance&) const;
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] TerrainClass GetPrimaryTerrainClass() const;
-    [[nodiscard]] Id GetPlotCount() const;
-    [[nodiscard]] bool IsLake() const;
-    [[nodiscard]] bool IsSea() const;
-    [[nodiscard]] const std::string& GetName() const;
-    void SetName(const std::string&);
-
+    std::ostream& WriteClass(std::ostream&, GameCore::TerrainClassTypes) const;
+    std::istream& ReadClass(std::istream&, GameCore::TerrainClassTypes&) const;
 };
 
 }
@@ -106,11 +53,13 @@ struct Territory {
 namespace GameCore::Map::Territory {
 
 struct Container final : GameCore::Map::Component::IInstance {
-    std::map<std::uint16_t, Simulation::Terrain::Territory> entries{}; // By recycled slot.
+    std::map<std::uint16_t, Instance> entries{}; // By recycled slot.
     std::vector<Simulation::Terrain::Id> by_plot{};
     std::vector<std::uint16_t> recycled{};
     Simulation::Terrain::Hash serial = 0;
     Simulation::Terrain::Id next_slot = 0;
+
+    const GameCore::AI::ValueManager* definitions = nullptr;
 
     explicit Container(GameCore::Map::IInstance*);
     ~Container() override;
@@ -122,28 +71,28 @@ struct Container final : GameCore::Map::Component::IInstance {
     [[nodiscard]] Simulation::Terrain::Id GetCount() const;
     [[nodiscard]] Simulation::Terrain::Id GetLandCount() const;
     [[nodiscard]] Simulation::Terrain::Id GetCountOfSize(Simulation::Terrain::Id minimum, bool land_only) const;
-    [[nodiscard]] const Simulation::Terrain::Territory* Get(Simulation::Terrain::Id) const;
-    [[nodiscard]] Simulation::Terrain::Territory* Get(Simulation::Terrain::Id);
-    Simulation::Terrain::Territory* Add();
+    [[nodiscard]] const Instance* Get(Simulation::Terrain::Id) const;
+    [[nodiscard]] Instance* Get(Simulation::Terrain::Id);
+    Instance* Add();
     void Remove(Simulation::Terrain::Id);
-    [[nodiscard]] const Simulation::Terrain::Territory* GetAtPlot(Simulation::Terrain::Id) const;
-    [[nodiscard]] const Simulation::Terrain::Territory* GetAtPlot(Simulation::PlotCoord) const;
-    const Simulation::Terrain::Territory* First(Simulation::Terrain::Id& cursor, bool reverse) const;
-    Simulation::Terrain::Territory* First(Simulation::Terrain::Id& cursor, bool reverse);
-    const Simulation::Terrain::Territory* Next(Simulation::Terrain::Id& cursor, bool reverse) const;
-    Simulation::Terrain::Territory* Next(Simulation::Terrain::Id& cursor, bool reverse);
-    [[nodiscard]] const Simulation::Terrain::Territory* FindLargest(bool water) const;
+    [[nodiscard]] const Instance* GetAtPlot(Simulation::Terrain::Id) const;
+    [[nodiscard]] const Instance* GetAtPlot(const PlotCoord&) const;
+    const Instance* First(Simulation::Terrain::Id& cursor, bool reverse) const;
+    Instance* First(Simulation::Terrain::Id& cursor, bool reverse);
+    const Instance* Next(Simulation::Terrain::Id& cursor, bool reverse) const;
+    Instance* Next(Simulation::Terrain::Id& cursor, bool reverse);
+    [[nodiscard]] const Instance* FindLargest(bool water) const;
     [[nodiscard]] Simulation::Terrain::Id GetSizeNthSmallest(Simulation::Terrain::Id n, bool must_be_land);
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
     [[nodiscard]] const GameCore::Map::IInstance& GetParent() const;
     [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
-    const Simulation::Terrain::Territory* Find(Simulation::Terrain::Id id) const;
-    Simulation::Terrain::Territory* EditAtPlot(Simulation::Terrain::Id plot);
-    Simulation::Terrain::Territory* EditAtPlot(Simulation::PlotCoord location);
-    void SetAtPlot(Simulation::Terrain::Id plot, const Simulation::Terrain::Territory&);
-    void SetAtPlot(Simulation::PlotCoord location, const Simulation::Terrain::Territory&);
+    const Instance* Find(Simulation::Terrain::Id id) const;
+    Instance* EditAtPlot(Simulation::Terrain::Id plot);
+    Instance* EditAtPlot(const PlotCoord& location);
+    void SetAtPlot(Simulation::Terrain::Id plot, Instance*);
+    void SetAtPlot(const PlotCoord& location, Instance*);
 
 public:
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
@@ -239,7 +188,7 @@ public:
     [[nodiscard]] Simulation::Terrain::Id ChooseLakeName(Simulation::Terrain::Hash civilization, GameCore::Random& gameplay) const;
     [[nodiscard]] Simulation::Terrain::Id ChooseOceanName(Simulation::Terrain::Hash civilization, GameCore::Random& gameplay) const;
     [[nodiscard]] Simulation::Terrain::Id ChooseSeaName(Simulation::Terrain::Hash civilization, GameCore::Random& gameplay) const;
-    void DiscoverTerritory(Simulation::Terrain::Territory&, Simulation::Terrain::Id plot, Simulation::Terrain::Hash civilization, GameCore::Random& gameplay);
+    void DiscoverTerritory(Territory::Instance*, Simulation::Terrain::Id plot, GameCore::CivilizationTypes civilization, GameCore::Random& gameplay);
 
 public:
     void ClearCoastalFlooding(Simulation::WorkerCityID city);

@@ -1759,7 +1759,10 @@ Territory::Container& Instance::Territories() const {
     if (auto* registry = game.components ? game.components->map.get() : nullptr)
         if (auto* sites = dynamic_cast<Territory::Container*>(registry->EditComponentByIndex(registry->territories_index)))
             return *sites;
-    if (!standalone_territories) standalone_territories = std::make_unique<Territory::Container>(&grid);
+    if (!standalone_territories) {
+        standalone_territories = std::make_unique<Territory::Container>(&grid);
+        standalone_territories->definitions = &build.yields.defs;
+    }
     return *standalone_territories;
 }
 
