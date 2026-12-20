@@ -1,3 +1,8 @@
+#include "GameCore/Censorship/Functions.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/TempArchaeologicalRecord.hpp"
+#include <bit>
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Configuration/Game/Resolver.hpp"
@@ -38,6 +43,69 @@ struct Fixture : Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(Error, Hash) override { throw std::runtime_error("setup error"); }
 };
+
+void test_setup_records() {
+    using namespace GameCore::Censorship;
+    GameCore::Definition::Civilization civ;
+    expect(!IsCivilizationAllowed(nullptr) && IsCivilizationAllowed(&civ), "civilization reference gate");
+    expect(!IsTargetedGUID({}) && !IsTargetedGUID({1, 2, 3, {4}}), "Linux GUID filter");
+    using Event = std::array<int, 6>;
+    using Record = std::array<int, 2>;
+    expect(std::bit_cast<Event>(GameCore::Game::PossibleEvent{}) == Event{-1,-1,-1,-1,-1,-1},
+           "all event fields absent");
+    using GameCore::Game::TempArchaeologicalRecord;
+    expect(std::bit_cast<Record>(TempArchaeologicalRecord{}) == Record{0, -1} &&
+           std::bit_cast<Record>(TempArchaeologicalRecord{-27, 41}) == Record{-27, 41},
+           "priority precedes moment index");
+    const LeaderSetup::LeaderPair row{std::string("A\0B", 3), std::string(50, 'C')};
+    const auto expected = std::get<1>(row) + "::" + std::get<0>(row);
+    expect(LeaderSetup::FormatLeader(row) == expected && LeaderSetup::FormatCustomLeader(row) == expected &&
+           LeaderSetup::FormatLeader({}) == "::" && LeaderSetup::FormatCustomLeader({}) == "::",
+           "pool diagnostics preserve both names and lengths");
+}
+
+void test_enabled_mods() {
+    GameCore::Configuration::Game::Instance config;
+    expect(config.GetEnabledMods().empty(), "no game values");
+    config.SetRuleSet("STANDARD");
+    auto& game = *config.EditRootValues().values.at(MakeHash("GAME_ROOT")).entries;
+    const auto key = MakeHash("ENABLED_MODS");
+    game.SetVariant(key, true);
+    expect(config.GetEnabledMods().empty(), "non-vector mods");
+    auto rows = std::make_shared<Data::TypedVariantMap>();
+    game[key] = Data::TypedVariant{11, 0, 0, rows};
+    expect(config.GetEnabledMods().empty(), "empty vector");
+    rows->SetVariant(0, false);
+    const auto add = [&] {
+        auto fields = std::make_shared<Data::TypedVariantMap>();
+        (*rows)[rows->GetSize()] = Data::TypedVariant{10, 0, 0, fields};
+        return fields;
+    };
+    const auto id = MakeHash("MOD_ID"), title = MakeHash("MOD_TITLE_KEY");
+    add()->SetVariant(title, "missing ID");
+    add()->SetVariant(id, 17);
+    auto first = add();
+    first->SetVariant(id, "alpha");
+    first->SetVariant(title, "LOC_ALPHA");
+    auto second = add();
+    second->SetVariant(id, "beta");
+    second->SetVariant(title, 1);
+    add()->SetVariant(id, "alpha");
+    const auto mods = config.GetEnabledMods();
+    expect(mods.size() == 3 && mods[0].first == first->at(id).AsString() &&
+           mods[0].second == first->at(title).AsString() && std::string_view(mods[1].first) == "beta" &&
+           !*mods[1].second && std::string_view(mods[2].first) == "alpha" && !*mods[2].second,
+           "borrow titles and IDs in row order, retain duplicates and default missing titles");
+
+    Data::TypedVariantVector borrowed;
+    borrowed.entries.emplace_back(10, 0, 0, second);
+    borrowed.entries.emplace_back(10, 0, 0, first);
+    game[key] = Data::TypedVariant{11, reinterpret_cast<std::uintptr_t>(&borrowed)};
+    const auto live = config.GetEnabledMods();
+    expect(live.size() == 2 && live[0].first == mods[1].first && live[1] == mods[0],
+           "direct vector view follows current game values");
+    game.RemoveVariant(key);
+}
 
 void test_names() {
     GameCore::Configuration::Player::Instance s;
@@ -544,6 +612,8 @@ void test_startup() {
 
 int main() {
     try {
+        test_setup_records();
+        test_enabled_mods();
         test_names();
         test_slots();
         test_teams();

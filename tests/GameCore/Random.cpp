@@ -1,3 +1,4 @@
+#include <memory>
 #include "GameCore/Random.hpp"
 
 #include <array>
@@ -23,6 +24,24 @@ void expect_state(const GameCore::Random& random, std::uint32_t seed, std::uint3
     expect(random.GetResetCount() == resets, "unexpected random reset count");
     expect(random.locks == locks, "unexpected random lock count");
     expect(random.sync == sync, "unexpected random sync byte");
+}
+
+void lifetime() {
+    bool destroyed = false;
+    struct Stream : GameCore::Random {
+        bool& flag;
+        explicit Stream(bool& flag) : flag(flag) {}
+        ~Stream() override { flag = true; }
+    };
+    {
+        std::unique_ptr<GameCore::Random> stream = std::make_unique<Stream>(destroyed);
+        stream->Reset(123);
+        stream->Lock();
+        stream->Uninitialize();
+        expect_state(*stream, 123, 0, 2, 1, 0);
+        expect(!destroyed, "uninitialize leaves stream alive");
+    }
+    expect(destroyed, "virtual random deletion");
 }
 
 void construction_and_counters() {
@@ -253,6 +272,7 @@ void callstack_and_history_stubs() {
 
 int main() {
     try {
+        lifetime();
         construction_and_counters();
         random_values();
         serialization();
@@ -265,6 +285,3 @@ int main() {
 }
 
 // XP2 test 0x2d48bb0 Random::toString
-// XP2 test 0x2d48cb0 Random::~Random
-// XP2 test 0x2d48cd0 Random::~Random
-// XP2 test 0x2d48cc0 Random::Uninitialize

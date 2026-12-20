@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "Serialization/Stream.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
@@ -35,6 +37,27 @@ struct TestHandler : GameCore::Player::Operations::BaseHandler {
 
 Factory make(Operation type) {
     return [type] { return std::make_unique<TestHandler>(type); };
+}
+
+void observer_factory() {
+    using namespace GameCore::Player::Operations;
+    std::unique_ptr<BaseHandler> owner(StartObserverMode::Create());
+    auto* handler = dynamic_cast<StartObserverMode*>(owner.get());
+    check(handler && handler->GetType() == start_observer_mode && handler->player == -1,
+          "fresh observer factory");
+    GameCore::AI::ValueManager defs{};
+    std::stringstream bytes("unused");
+    Serialization::IStream input{bytes, defs, {}};
+    Serialization::OStream output{bytes, defs, {}};
+    check(handler->Write(output) && handler->Read(input) && bytes.tellg() == 0 &&
+          bytes.tellp() == 0 && bytes.str() == "unused", "no observer payload");
+    bool rejected = false;
+    try { handler->Start(); } catch (const std::logic_error&) { rejected = true; }
+    check(rejected, "unbound factory cannot start");
+    auto lifetime = std::make_shared<int>(1);
+    handler->set_observer = [lifetime](Id) {};
+    owner.reset();
+    check(lifetime.use_count() == 1, "observer base deletion releases callback");
 }
 
 void registration() {
@@ -642,6 +665,7 @@ void appointments() {
 
 int main() {
     try {
+        observer_factory();
         registration();
         handler_creation();
         handler_gate();
@@ -664,9 +688,5 @@ int main() {
 // XP2 test 0x2b562f0 Manager::toString
 // XP2 test 0x2b567e0 Manager::GetKeyNameOrNumber
 
-// XP2 test 0x2b5a570 StartObserverMode::Write
-// XP2 test 0x2b5a580 StartObserverMode::Read
-// XP2 test 0x2b5a590 StartObserverMode::Create
-// XP2 test 0x2b5a600 StartObserverMode::~StartObserverMode
 
 // XP2 test 0x2c12520 Archaeology::toString

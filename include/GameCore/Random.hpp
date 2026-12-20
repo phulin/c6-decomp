@@ -49,7 +49,7 @@ public:
     AutoVariableString toString() const;
     // XP2 declaration 0x2d48cb0
     // XP2 declaration 0x2d48cd0
-    void Destruct();
+    virtual ~Random();
     // XP2 declaration 0x2d48cc0
     void Uninitialize();
     void RecordCallStack();

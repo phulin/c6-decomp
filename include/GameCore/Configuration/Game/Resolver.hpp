@@ -2,6 +2,7 @@
 
 #include "GameCore/Game/Initialization.hpp"
 #include <set>
+#include <tuple>
 
 namespace Simulation::Utility {
 void ShuffleArray(std::uint32_t* values, std::int32_t count, GameCore::Random&);
@@ -55,6 +56,9 @@ struct LeaderSetup {
     [[nodiscard]] bool CandidateLeaderInUse(const Pool::value_type&) const;
     [[nodiscard]] static std::string CandidateLeader(const Pool::value_type&);
     [[nodiscard]] static bool ExcludedCityState(const std::set<std::uint32_t>&, std::uint32_t);
+    using LeaderPair = std::tuple<std::string, std::string>;
+    [[nodiscard]] static std::string FormatLeader(const LeaderPair&);
+    [[nodiscard]] static std::string FormatCustomLeader(const LeaderPair&);
     void PickRandomLeader(const Pool&, std::uint32_t&) const;
     bool PickRandomLeader_DistinctCivilization(const Pool&, std::uint32_t&) const;
     bool PickRandomLeader_DistinctLeader(const Pool&, std::uint32_t&) const;
