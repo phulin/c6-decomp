@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -96,3 +97,9 @@ void Religious::InitializeBeliefAnalyzers() {
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21d6410
+bool GameCore::AI::Religious::IsReligionComplete() const { return m_isReligionComplete.get(); }
+
+// Linux XP2 RVA 0x20ddec0
+GameCore::ReligionTypes GameCore::AI::Religious::GetFavoredReligion() const { return m_favoredReligion.get(); }

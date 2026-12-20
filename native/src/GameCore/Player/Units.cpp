@@ -46,3 +46,27 @@ void Units::ChangeExtraSpreadCharges(int iChange) {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2d9e7a0
+bool GameCore::Player::Units::IsSettlingDisabled() const { return m_bNoSettlingCities.get(); }
+
+// Linux XP2 RVA 0x2bf55a0
+bool GameCore::Player::Units::IsNoForeignHeal() const { return m_bNoForeignHeal.get(); }
+
+// Linux XP2 RVA 0x2bf55b0
+bool GameCore::Player::Units::IsNoNeutralHeal() const { return m_bNoNeutralHeal.get(); }
+
+// Linux XP2 RVA 0x2705c80
+GameCore::YieldTypes GameCore::Player::Units::GetBannedProductionYield() const { return m_eBannedProductionYield.get(); }
+
+// Linux XP2 RVA 0x285f7c0
+GameCore::YieldTypes GameCore::Player::Units::GetFavoredProductionYield() const { return m_eFavoredProductionYield.get(); }
+
+// Linux XP2 RVA 0x2c2c380
+int GameCore::Player::Units::GetEmbarkedMovementModifier() const { return m_iEmbarkedMovementModifier.get(); }
+
+// Linux XP2 RVA 0x2c45830
+int GameCore::Player::Units::GetRockBandAlbumSalesModifier() const { return m_iRockBandAlbumSalesModifier.get(); }
+
+// Linux XP2 RVA 0x24254a0
+uint GameCore::Player::Units::GetPeakUnits() const { return m_uiPeakUnits; }

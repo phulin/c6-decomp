@@ -32,3 +32,6 @@ const char * GameTurnComplete::GetInstanceName() { return "GameTurnComplete"; }
 GameCore::Messages::BaseMessage * GameTurnComplete::CreateMessage() { return new GameTurnComplete(); }
 
 } // namespace GameCore::Messages
+
+// Linux XP2 RVA 0x2d232a0
+void GameCore::Messages::GameTurnComplete::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

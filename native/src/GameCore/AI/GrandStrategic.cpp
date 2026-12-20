@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -150,3 +151,12 @@ namespace GameCore::AI {
 GrandStrategic::~GrandStrategic() = default;
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21d65f0
+const GameCore::AI::CityPlanner & GameCore::AI::GrandStrategic::GetCityPlanner() const { return m_cityPlanner.get(); }
+
+// Linux XP2 RVA 0x21de290
+bool GameCore::AI::GrandStrategic::IsOnIsland() const { return m_isOnIsland.get(); }
+
+// Linux XP2 RVA 0x2702e50
+const ::Types::Vector<::Types::pair<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> >, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::GrandStrategic::GetScriptedUnitCommands() const { return m_scenarioSpecificCommands; }

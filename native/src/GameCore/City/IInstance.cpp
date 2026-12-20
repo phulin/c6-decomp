@@ -70,3 +70,6 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x206e2c0
+GameCore::PlayerTypes GameCore::City::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }

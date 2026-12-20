@@ -23,3 +23,6 @@ bool Instance::IsFinalKindOf(uint type) const { return type == 0xffb92716; }
 uint Instance::GetID() const { return 0xffb92716; }
 
 } // namespace GameCore::Rules::Era
+
+// Linux XP2 RVA 0x2be6160
+void GameCore::Rules::Era::Instance::Write(::Serialization::OStream &) {}

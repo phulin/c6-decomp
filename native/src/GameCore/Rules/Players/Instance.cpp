@@ -25,3 +25,6 @@ namespace GameCore::Rules::Players {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Players
+
+// Linux XP2 RVA 0x2bf13f0
+void GameCore::Rules::Players::Instance::Write(::Serialization::OStream &) {}

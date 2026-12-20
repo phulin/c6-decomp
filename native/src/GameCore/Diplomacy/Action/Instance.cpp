@@ -6,6 +6,7 @@
 namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x290e1b0
+// Linux XP2 RVA 0x290e1c0
 Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x206f8f0

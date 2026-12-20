@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -170,3 +171,18 @@ GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2112e60
+GameCore::IndexList<GameCore::AI::DiplomaticPreference, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>, &GameCore::Definitions::GetAllianceDefinitions, void> & GameCore::AI::Diplomatic::EditAlliancePreferences() { return m_favoredAlliances; }
+
+// Linux XP2 RVA 0x208c540
+int GameCore::AI::Diplomatic::GetNumMajorsMet() const { return m_numMajorsMet.get(); }
+
+// Linux XP2 RVA 0x206f310
+int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
+
+// Linux XP2 RVA 0x206de90
+const GameCore::AI::ActionEvalVector & GameCore::AI::Diplomatic::GetDiploActionEvaluators() const { return m_diploActionEvaluator.get(); }
+
+// Linux XP2 RVA 0x1fe5120
+bool GameCore::AI::Diplomatic::HasAnalyzedDiplomaticRelations() const { return m_doneOffTurn.get(); }

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Military.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -90,3 +91,9 @@ namespace GameCore::AI {
 Military::~Military() = default;
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2702c10
+const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyCosts() const { return m_levyMilitaryCost.get(); }
+
+// Linux XP2 RVA 0x2702c20
+const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyValues() const { return m_levyMilitaryValue.get(); }

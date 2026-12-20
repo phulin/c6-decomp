@@ -114,3 +114,6 @@ bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) 
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28897c0
+int GameCore::City::Gold::GetPlotCostModifier() const { return m_iPlotCostModifier; }

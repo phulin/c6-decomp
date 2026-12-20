@@ -172,3 +172,12 @@ void Influence::ChangeTokensPerThreshold(int change) {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2b20950
+GameCore::PlayerTypes GameCore::Player::Influence::GetSuzerain() const { return m_eSuzerain.get(); }
+
+// Linux XP2 RVA 0x29eb580
+int GameCore::Player::Influence::GetSuzerainChangedCount() const { return m_iSuzerainChangedCount.get(); }
+
+// Linux XP2 RVA 0x2b22e70
+int GameCore::Player::Influence::GetLevyTurnCounter() const { return m_iLevyTurnCounter.get(); }

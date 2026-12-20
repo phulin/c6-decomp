@@ -59,3 +59,21 @@ namespace GameCore::Configuration::Game {
 Instance::~Instance() = default;
 
 } // namespace GameCore::Configuration::Game
+
+// Linux XP2 RVA 0x263da90
+const GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Game::Instance::GetPlayers() const { return m_aPlayerConfigurations; }
+
+// Linux XP2 RVA 0x28e8a80
+const GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::GetMapConfiguration() const { return m_kMapConfiguration; }
+
+// Linux XP2 RVA 0x2003e70
+const GameCore::Configuration::Game::PlayerIDList & GameCore::Configuration::Game::Instance::GetParticipantsIDs() const { return m_aParticipantIDs; }
+
+// Linux XP2 RVA 0x2792270
+const GameCore::Configuration::Game::PlayerList & GameCore::Configuration::Game::Instance::GetParticipants() const { return m_aParticipants; }
+
+// Linux XP2 RVA 0x263d830
+GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Game::Instance::EditPlayers() { return m_aPlayerConfigurations; }
+
+// Linux XP2 RVA 0x28eabf0
+GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::EditMapConfiguration() { return m_kMapConfiguration; }

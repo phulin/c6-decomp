@@ -42,3 +42,6 @@ void EventManager::Uninitialize() {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2887180
+void GameCore::City::EventManager::OnResourceTraded(GameCore::ResourceTypes, const GameCore::Player::CityID &, const GameCore::Player::CityID &) {}

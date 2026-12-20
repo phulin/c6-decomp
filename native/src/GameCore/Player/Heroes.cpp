@@ -17,3 +17,6 @@ void Heroes::UnsubscribeFromSignals() {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x269be70
+void GameCore::Player::Heroes::DoTurn() {}

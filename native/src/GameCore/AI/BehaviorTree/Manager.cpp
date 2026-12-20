@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -69,3 +70,6 @@ bool Manager::DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+// Linux XP2 RVA 0x26b8430
+const GameCore::AI::BehaviorTree::Blackboard & GameCore::AI::BehaviorTree::Manager::GetBlackboard() const { return m_blackboard.get(); }

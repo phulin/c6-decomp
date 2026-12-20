@@ -22,3 +22,6 @@ const GameCore::Game::Instance * UnitDeath::GetGame() const { return GameCore::C
 GameCore::Game::Instance * UnitDeath::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x2373880
+bool GameEffects::Objects::UnitDeath::IsTemporary() const { return false; }

@@ -82,3 +82,6 @@ void Manager::StartupGame() {
 }
 
 } // namespace GameCore::WorldBuilder
+
+// Linux XP2 RVA 0x2d5e240
+const ::Types::GUID & GameCore::WorldBuilder::Manager::GetID() const { return m_ID; }

@@ -108,3 +108,6 @@ namespace GameCore::Rules::Yields {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Yields
+
+// Linux XP2 RVA 0x2bf5a70
+void GameCore::Rules::Yields::Instance::Write(::Serialization::OStream &) {}

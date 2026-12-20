@@ -37,3 +37,9 @@ namespace GameCore::Congress {
 Policy::Policy() = default;
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2038df0
+int GameCore::Congress::Policy::GetTarget() const { return eTargetItem; }
+
+// Linux XP2 RVA 0x2c4fef0
+bool GameCore::Congress::Policy::IsVotingAllowed() const { return false; }

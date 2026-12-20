@@ -24,3 +24,12 @@ namespace GameEffects {
 ModifierSystem::~ModifierSystem() = default;
 
 } // namespace GameEffects
+
+// Linux XP2 RVA 0x232f070
+int GameEffects::ModifierSystem::GetNextModifierId() const { return m_nextModifierId; }
+
+// Linux XP2 RVA 0x232f080
+void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextModifierId = value; }
+
+// Linux XP2 RVA 0x232f090
+GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }

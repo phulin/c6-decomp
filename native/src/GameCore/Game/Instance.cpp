@@ -161,3 +161,27 @@ uint32 Instance::GetBasePhaseTimeLimit() {
 GameCore::Map::Instance& GameCore::Game::Instance::GetMap() {
     return *m_pkMap;
 }
+
+// Linux XP2 RVA 0x2661530
+bool GameCore::Game::Instance::IsInitialized() const { return m_Initialized; }
+
+// Linux XP2 RVA 0x2167500
+bool GameCore::Game::Instance::IsUninitializing() const { return m_Uninitializing; }
+
+// Linux XP2 RVA 0x2425200
+int GameCore::Game::Instance::GetMaxGameTurns() const { return m_iMaxTurns.get(); }
+
+// Linux XP2 RVA 0x1fe4810
+int GameCore::Game::Instance::GetCurrentGameTurn() const { return m_iCurrentTurn.get(); }
+
+// Linux XP2 RVA 0x281b720
+bool GameCore::Game::Instance::IsPaused() const { return m_gamePaused.get(); }
+
+// Linux XP2 RVA 0x2421a60
+const ::Data::TypedVariantMap & GameCore::Game::Instance::GetDynamicProperties() const { return m_kProperties.get(); }
+
+// Linux XP2 RVA 0x2661e40
+void GameCore::Game::Instance::DoBeginTurn() {}
+
+// Linux XP2 RVA 0x26614d0
+void GameCore::Game::Instance::OnMapInitialized(GameCore::Map::Instance *) {}

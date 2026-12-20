@@ -16,3 +16,6 @@ GameCore::Game::Instance * Emergency::EditGame() { return GameCore::Context::Glo
 const GameCore::Game::Instance * Emergency::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23eb110
+bool GameEffects::Objects::Emergency::IsTemporary() const { return false; }

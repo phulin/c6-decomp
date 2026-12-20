@@ -490,3 +490,33 @@ bool Instance::IsCityState() const {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x206e2e0
+GameCore::PlayerTypes GameCore::City::Instance::GetOwnerBeforeOccupation() const { return m_eOwnerBeforeOccupation.get(); }
+
+// Linux XP2 RVA 0x2713030
+GameCore::PlayerTypes GameCore::City::Instance::GetLiberator() const { return m_eLiberator.get(); }
+
+// Linux XP2 RVA 0x1fe4bc0
+int GameCore::City::Instance::GetPopulation() const { return m_iPopulation.get(); }
+
+// Linux XP2 RVA 0x2002a40
+bool GameCore::City::Instance::IsOriginalCapital() const { return m_bOriginalCapital.get(); }
+
+// Linux XP2 RVA 0x2424f70
+GameCore::CityTransferTypes GameCore::City::Instance::GetLastTransferType() const { return m_eLastTransferType.get(); }
+
+// Linux XP2 RVA 0x206e2d0
+GameCore::PlayerTypes GameCore::City::Instance::GetJustConqueredFrom() const { return m_eJustConqueredFrom.get(); }
+
+// Linux XP2 RVA 0x206e2f0
+GameCore::PlayerTypes GameCore::City::Instance::GetJustRebelledFrom() const { return m_eJustRebelledFrom.get(); }
+
+// Linux XP2 RVA 0x242a030
+bool GameCore::City::Instance::IsTransferring() const { return m_bTransferring.get(); }
+
+// Linux XP2 RVA 0x2d8f8e0
+bool GameCore::City::Instance::GetProjectProduction() { return m_bProjectProduction.get(); }
+
+// Linux XP2 RVA 0x1fe5950
+int GameCore::City::Instance::GetTurnCityFounded() const { return m_iTurnCityFounded.get(); }

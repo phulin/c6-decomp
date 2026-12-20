@@ -32,3 +32,6 @@ const char * PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; 
 GameCore::Messages::BaseMessage * PlayerTurnUnready::CreateMessage() { return new PlayerTurnUnready(); }
 
 } // namespace GameCore::Messages
+
+// Linux XP2 RVA 0x2d281b0
+void GameCore::Messages::PlayerTurnUnready::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

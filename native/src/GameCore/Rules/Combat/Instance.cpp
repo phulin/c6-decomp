@@ -35,3 +35,6 @@ bool Instance::IsFinalKindOf(uint type) const {
 void Instance::Write(::Serialization::OStream &) {}
 
 } // namespace GameCore::Rules::Combat
+
+// Linux XP2 RVA 0x2bd8940
+void GameCore::Rules::Combat::Instance::InitializePostLoad() {}

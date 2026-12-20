@@ -34,3 +34,9 @@ GameCore::Game::Instance * City::EditGame() { return GameCore::Context::Globals:
 const GameCore::Game::Instance * City::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23e9460
+bool GameEffects::Objects::City::IsTemporary() const { return false; }
+
+// Linux XP2 RVA 0x23e9470
+GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/CivicResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -13,3 +14,6 @@ CivicResearchContract::CivicResearchContract()
       m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}) {}
 
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x26d16a0
+GameCore::CivicTypes GameCore::AI::Control::CivicResearchContract::GetCivic() const { return m_goalCivic.get(); }

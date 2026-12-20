@@ -36,3 +36,6 @@ Movement::Movement() = default;
 Movement::~Movement() = default;
 
 } // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c100d0
+void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}

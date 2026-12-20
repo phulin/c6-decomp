@@ -118,3 +118,6 @@ bool BaseHandler::Update(Unit::Instance * pkUnit, const Node & kNode, Processing
 }
 
 } // namespace GameCore::Unit::Operations
+
+// Linux XP2 RVA 0x2d95680
+bool GameCore::Unit::Operations::BaseHandler::TurnStartCheck(GameCore::Unit::Instance *) { return false; }

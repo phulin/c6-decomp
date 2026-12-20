@@ -15,3 +15,6 @@ namespace GameCore::SharedParameters {
 bool Instance::Write(::Data::TypedVariantMap &) const { return false; }
 
 } // namespace GameCore::SharedParameters
+
+// Linux XP2 RVA 0x2d9c430
+uint GameCore::SharedParameters::Instance::GetModifiers() const { return uiModifiers; }

@@ -55,3 +55,6 @@ Instance::Instance() = default;
 Instance::~Instance() = default;
 
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x2021440
+GameCore::AI::Control::ControlPriority GameCore::AI::Control::Instance::GetRecruitPriority() const { return m_recruitPriority; }

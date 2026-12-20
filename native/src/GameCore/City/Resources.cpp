@@ -95,3 +95,6 @@ void Resources::ChangeExtraAccumulationSpecificResourceModifier(GameCore::Resour
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c65c0
+void GameCore::City::Resources::Uninitialize() {}

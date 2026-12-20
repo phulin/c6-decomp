@@ -49,3 +49,30 @@ namespace GameCore::Barbarian {
 Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2708f30
+GameCore::BarbarianNameTypes GameCore::Barbarian::Instance::GetTribeNameType() const { return m_tribeName; }
+
+// Linux XP2 RVA 0x263ce50
+int GameCore::Barbarian::Instance::GetTribeIndex() const { return m_tribeIndex; }
+
+// Linux XP2 RVA 0x263d420
+bool GameCore::Barbarian::Instance::IsAlive() const { return m_living; }
+
+// Linux XP2 RVA 0x263e070
+int GameCore::Barbarian::Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
+
+// Linux XP2 RVA 0x26a4d50
+::Data::TypedVariantMap & GameCore::Barbarian::Instance::EditDynamicProperties() { return m_kProperties; }
+
+// Linux XP2 RVA 0x263e010
+const ::Data::TypedVariantMap & GameCore::Barbarian::Instance::GetDynamicProperties() const { return m_kProperties; }
+
+// Linux XP2 RVA 0x263ce60
+int GameCore::Barbarian::Instance::GetConversionPoints() const { return m_iConversionPoints; }
+
+// Linux XP2 RVA 0x2832c90
+void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }
+
+// Linux XP2 RVA 0x28326f0
+GameCore::PlayerTypes GameCore::Barbarian::Instance::GetRampageTarget() const { return m_rampageTarget; }

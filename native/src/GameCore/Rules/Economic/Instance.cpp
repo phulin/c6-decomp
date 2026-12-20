@@ -127,3 +127,6 @@ namespace GameCore::Rules::Economic {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Economic
+
+// Linux XP2 RVA 0x2be2e40
+void GameCore::Rules::Economic::Instance::Write(::Serialization::OStream &) {}

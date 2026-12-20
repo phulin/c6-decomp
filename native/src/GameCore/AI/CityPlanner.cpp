@@ -87,3 +87,6 @@ void CityPlanner::ChangeExpansionScore(int delta) {
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21135a0
+GameCore::AI::CityPlanner::CityEvaluation & GameCore::AI::CityPlanner::GetSettlePreferences() { return m_settlePreferences; }

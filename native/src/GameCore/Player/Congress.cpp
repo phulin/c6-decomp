@@ -223,3 +223,6 @@ void Congress::StoreDiplomaticFavorEnteringCongress() {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2037a80
+int GameCore::Player::Congress::GetDiplomaticFavor() const { return m_iPlayerFavor.get(); }

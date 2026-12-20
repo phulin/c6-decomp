@@ -475,3 +475,6 @@ int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x285e1f0
+void GameCore::City::BuildQueue::DoTurnDeactivate() {}

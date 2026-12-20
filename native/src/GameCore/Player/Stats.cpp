@@ -329,3 +329,6 @@ int Stats::GetNewFavor() const {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x24274d0
+int GameCore::Player::Stats::GetNumtTilesPillaged() const { return m_iTilesPillaged.get(); }

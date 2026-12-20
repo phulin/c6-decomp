@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
@@ -69,3 +70,18 @@ void Operation::SetWarReady(bool ready) {
 }
 
 } // namespace GameCore::AI::Operation
+
+// Linux XP2 RVA 0x214f330
+bool GameCore::AI::Operation::Operation::IsWarReady() const { return m_warReady.get(); }
+
+// Linux XP2 RVA 0x2702c30
+bool GameCore::AI::Operation::Operation::IsEmergencyOperation() const { return m_isEmergency.get(); }
+
+// Linux XP2 RVA 0x214ef60
+const GameCore::AI::Operation::OperationDef & GameCore::AI::Operation::Operation::GetOpDef() const { return m_opDefinition.get(); }
+
+// Linux XP2 RVA 0x214ee50
+int GameCore::AI::Operation::Operation::GetCombatStrength() const { return m_opStrength.get(); }
+
+// Linux XP2 RVA 0x2702cf0
+int GameCore::AI::Operation::Operation::GetTargetStrength() const { return m_targetStrength.get(); }

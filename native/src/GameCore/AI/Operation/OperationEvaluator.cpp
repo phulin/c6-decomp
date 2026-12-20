@@ -41,3 +41,9 @@ void OperationEvaluator::Reset() {
 }
 
 } // namespace GameCore::AI::Operation
+
+// Linux XP2 RVA 0x214ed30
+const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetTarget() const { return m_target; }
+
+// Linux XP2 RVA 0x214ed40
+const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetRally() const { return m_rally; }

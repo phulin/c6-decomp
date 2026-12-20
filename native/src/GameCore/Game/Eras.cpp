@@ -477,3 +477,6 @@ int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer)
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x21d5c00
+int GameCore::Game::Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }

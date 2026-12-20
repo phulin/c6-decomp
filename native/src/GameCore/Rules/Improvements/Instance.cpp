@@ -111,3 +111,9 @@ namespace GameCore::Rules::Improvements {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Improvements
+
+// Linux XP2 RVA 0x2bea930
+void GameCore::Rules::Improvements::Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bebea0
+void GameCore::Rules::Improvements::Instance::HandleImprovementVisResets(GameCore::PlayerTypes) {}

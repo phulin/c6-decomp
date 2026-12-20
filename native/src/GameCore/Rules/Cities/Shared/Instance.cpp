@@ -18,3 +18,6 @@ namespace GameCore::Rules::Cities::Shared {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Cities::Shared
+
+// Linux XP2 RVA 0x26ac410
+void GameCore::Rules::Cities::Shared::Instance::OnCityBuildingOverrideRemoved(GameCore::City::Instance &, GameCore::BuildingTypes, GameCore::BuildingTypes) const {}

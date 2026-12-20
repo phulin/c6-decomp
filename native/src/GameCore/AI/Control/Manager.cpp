@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -48,3 +49,9 @@ Manager::~Manager() {
 }
 
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x2018e10
+bool GameCore::AI::Control::Manager::IsInitialized() const { return m_bInitialized.get(); }
+
+// Linux XP2 RVA 0x2a0d560
+bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { return m_hasOutOfTurnProcessing.get(); }

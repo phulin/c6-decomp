@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from free_functions import add_functions
+from instantiate import member_signatures
 from render import render, enum_decl, infer_access
 from templates import canonicalize
 from strings import refine
@@ -391,6 +392,7 @@ def generate(source, out):
         raise SystemExit("Refresh DWARF with tools/classes.py --reconstruction for free functions")
     free = rows(source, "free-functions")
     index = tree.emit(out, free)
+    jsonlines(out / "member-instances.jsonl", member_signatures(raw))
     jsonlines(out / "free-functions.jsonl", free)
     coverage = []
     markers = defaultdict(set)

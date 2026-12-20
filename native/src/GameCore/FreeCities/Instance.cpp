@@ -53,3 +53,6 @@ namespace GameCore::FreeCities {
 Instance::Instance() = default;
 
 } // namespace GameCore::FreeCities
+
+// Linux XP2 RVA 0x2cb2630
+const GameCore::PlotCoord & GameCore::FreeCities::Instance::GetLocation() const { return m_cityLocation; }

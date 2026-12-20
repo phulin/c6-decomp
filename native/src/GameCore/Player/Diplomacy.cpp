@@ -480,3 +480,6 @@ void Diplomacy::AddBannedDiploActionsSpecificCivilizations(GameCore::AI::Diploma
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2166c40
+bool GameCore::Player::Diplomacy::CanEnforceBorders() const { return m_bCanEnforceBorders.get(); }

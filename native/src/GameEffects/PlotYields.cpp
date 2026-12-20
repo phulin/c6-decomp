@@ -20,3 +20,9 @@ namespace GameEffects {
 PlotYields::~PlotYields() = default;
 
 } // namespace GameEffects
+
+// Linux XP2 RVA 0x233ec90
+const GameEffects::ModifierObjectReferenceList & GameEffects::PlotYields::GetCollection() const { return m_Objects; }
+
+// Linux XP2 RVA 0x233ed30
+GameEffects::SignalWithObject & GameEffects::PlotYields::GetCollectionItemAddedEvent() { return m_CollectionItemAddedEvent; }

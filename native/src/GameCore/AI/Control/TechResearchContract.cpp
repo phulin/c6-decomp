@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -21,3 +22,6 @@ GameCore::AI::Control::Handle TechResearchContract::Initialize(GameCore::TechTyp
 }
 
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x26d1680
+GameCore::TechTypes GameCore::AI::Control::TechResearchContract::GetTech() const { return m_goalTech.get(); }

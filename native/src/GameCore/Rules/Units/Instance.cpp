@@ -110,3 +110,6 @@ namespace GameCore::Rules::Units {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Units
+
+// Linux XP2 RVA 0x2bf4020
+void GameCore::Rules::Units::Instance::Write(::Serialization::OStream &) {}
