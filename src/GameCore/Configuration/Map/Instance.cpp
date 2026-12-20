@@ -31,8 +31,11 @@ void copy_path(Char* destination, Hash capacity, const Char* text) {
 }
 
 std::u16string wide_path(const PlotYield::Property& value) {
-    std::u16string text(value.bytes.size() / sizeof(char16_t), 0);
-    std::memcpy(text.data(), value.bytes.data(), text.size() * sizeof(char16_t));
+    const auto* data = static_cast<const char16_t*>(value);
+    if (!data) return {};
+    const auto count = value.bytes.empty() ? value.GetElementCount() : value.bytes.size() / sizeof(char16_t);
+    std::u16string text(count, 0);
+    std::memcpy(text.data(), data, text.size() * sizeof(char16_t));
     text.resize(std::char_traits<char16_t>::length(text.c_str()));
     return text;
 }
@@ -40,7 +43,7 @@ std::u16string wide_path(const PlotYield::Property& value) {
 bool narrow_path(const PlotYield::Property& value, char* output, Hash capacity) {
     if (const char* narrow = value.AsString()) {
         copy_path(output, capacity, narrow);
-    } else if (value.type == 6 && value.IsArray() && !value.bytes.empty()) {
+    } else if (static_cast<const char16_t*>(value)) {
         const auto translated = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
                                     .to_bytes(wide_path(value));
         copy_path(output, std::min(capacity, 260u), translated.c_str());
@@ -186,7 +189,7 @@ bool Instance::IsRandomMapScript() const {
 // Linux XP2 RVA 0x28ea460
 bool Instance::GetScript(char16_t* output, Simulation::Initialization::Hash capacity) const {
     const auto& value = values->GetVariant(Simulation::Initialization::script_key);
-    if (value.type == 6 && value.IsArray() && !value.bytes.empty()) {
+    if (static_cast<const char16_t*>(value)) {
         Simulation::Initialization::copy_path(output, capacity, Simulation::Initialization::wide_path(value).c_str());
     } else if (const char* narrow = value.AsString()) {
         const auto translated = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}

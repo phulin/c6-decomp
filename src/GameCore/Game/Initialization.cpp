@@ -282,7 +282,7 @@ bool Instance::SetLeaderDefaults(const GameCore::Configuration::Game::Instance& 
         return true;
     }
     const auto row = config.leader_display_names.find(type);
-    if (row != config.leader_display_names.end() && display_name.empty())
+    if (row != config.leader_display_names.end() && IsNullOrEmpty(display_name.c_str()))
         SetLeaderName(row->second.c_str());
 
     const char* name = GetLeaderTypeName(false);

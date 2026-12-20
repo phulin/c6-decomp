@@ -1,3 +1,4 @@
+#include "Data/VariantMap.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Events/BuildingVisState1.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -59,6 +60,78 @@ void defaults() {
     values.SetVariant(8, false);
     values.SetVariant(8, false);
     check(values.changed == std::vector<VariantKey>{19, 7, 8, 8, 8}, "type and value change signals");
+}
+
+void native_payloads() {
+    static_assert(sizeof(VariantType) == 4);
+    static_assert(sizeof(VariantKeyPairArray<64, 64>) == 0x1100);
+    VariantType tag;
+    ArrayVariant raw;
+    check(tag.m_type == VariantValueType::dvt_None &&
+          tag.m_modifiers == VariantModifierType::dvt_NoModifiers &&
+          !raw.bits && !raw.element_size && !raw.flags, "empty tag and payload");
+    check(!static_cast<const char*>(raw) && !bool(raw), "null payload");
+    raw.flags = UINT32_MAX;
+    raw.bits = 0x12345678ffffff00ULL;
+    check(unsigned(raw) == 0xffffff00 && int(raw) == -256 && !bool(raw), "raw load widths");
+    raw.bits |= 1;
+    check(bool(raw), "nonzero first byte");
+
+    VariantKeyPairArray<64, 64> keys;
+    keys.m_keys[63] = {0xff001234u, "PLAYER_63"};
+    check(&keys[63] == keys.m_keys + 63 && keys[63].GetKey() == 0xff001234u &&
+          keys[0].GetKey() == 0, "unsigned key and fixed stride");
+    check(IsNullOrEmpty(nullptr) && IsNullOrEmpty("") && IsNullOrEmpty("\0x") &&
+          !IsNullOrEmpty(" "), "only first byte matters");
+
+    TypedVariant text(7);
+    check(!static_cast<const char*>(text), "scalar rejects generic pointer");
+    const char name[] = "iron";
+    text.SetBorrowedBuffer(name, 1, sizeof(name));
+    check(static_cast<const char*>(text) == name && static_cast<const char*>(text.GetValue()) == name &&
+          !text.AsString() && !static_cast<const char16_t*>(text), "generic conversion ignores tag");
+    const char16_t wide[] = u"iron";
+    text.type = 6;
+    text.SetBorrowedBuffer(wide, 2, std::size(wide));
+    check(static_cast<const char16_t*>(text) == wide, "borrowed wide string");
+    text.flags = 0;
+    check(!static_cast<const char16_t*>(text), "wide conversion requires array");
+
+    TypedVariantVector options;
+    TypedVariantVectorMap results;
+    TypedVariant v{11, reinterpret_cast<std::uintptr_t>(&options)};
+    TypedVariant m{22, reinterpret_cast<std::uintptr_t>(&results)};
+    check(!static_cast<TypedVariantVectorMap*>(v) && !static_cast<TypedVariantVector*>(m) &&
+          !static_cast<const TypedVariantVectorMap*>(std::as_const(v)) &&
+          !static_cast<const TypedVariantVector*>(std::as_const(m)), "different container tags");
+    auto* list = static_cast<TypedVariantVector*>(v);
+    auto* map = static_cast<TypedVariantVectorMap*>(m);
+    check(list == &options && map == &results, "mutable payload identity");
+    list->entries.emplace_back(4);
+    map->SetVariant(keys[63].GetKey(), -7);
+    check(static_cast<const TypedVariantVector*>(std::as_const(v))->GetSize() == 1 &&
+          static_cast<const TypedVariantVectorMap*>(std::as_const(m))->GetVariant(0xff001234u).AsInt() == -7,
+          "const views observe writes");
+    m.Clear();
+    check(results.GetSize() == 1 && !static_cast<TypedVariantVectorMap*>(m), "borrowed lifetime");
+}
+
+void attribute_assignment() {
+    VariantMap source, dest;
+    dest.Scalar(9).m_iValue = -1;
+    source.Scalar(2).m_uiValue = UINT32_MAX;
+    const char data[] = "ore";
+    source.SetBuffer(2, data, 1, sizeof(data));
+    check(&(dest = source) == &dest && !dest.FindScalar(9) &&
+          dest.FindScalar(2)->m_uiValue == UINT32_MAX, "replace scalar table");
+    auto* copy = dest.FindBuffer(2);
+    check(copy && copy->m_pBuffer != source.FindBuffer(2)->m_pBuffer &&
+          copy->flags == 0x21000004 && copy->element_size == 1, "independent buffer");
+    source = VariantMap{};
+    check(!source.FindBuffer(2) && !std::memcmp(copy->m_pBuffer, data, sizeof(data)), "source reset");
+    const auto& alias = dest;
+    dest = alias;
+    check(!dest.FindScalar(2) && !dest.FindBuffer(2), "clear before copying self");
 }
 
 void conversions() {
@@ -249,6 +322,8 @@ void assignments() {
 
 int main() {
     defaults();
+    native_payloads();
+    attribute_assignment();
     conversions();
     containers();
     typed_buffers();

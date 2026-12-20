@@ -4,8 +4,11 @@
 
 #include <EASTL/map.h>
 #include <EASTL/vector.h>
+#include <concepts>
 #include <string>
 #include <vector>
+
+bool IsNullOrEmpty(const char*);
 
 namespace Data {
 
@@ -39,6 +42,34 @@ enum class VariantValueType : std::int16_t {
     dvt_UserType = 1024,
 };
 
+enum class VariantModifierType : std::int16_t { dvt_NoModifiers = 0, dvt_Array = 1 };
+
+struct VariantType {
+    VariantValueType m_type = VariantValueType::dvt_None;
+    VariantModifierType m_modifiers = VariantModifierType::dvt_NoModifiers;
+
+    // Linux XP2 RVA 0x206fd40
+    VariantType() = default;
+};
+
+template<unsigned MaxNameSize>
+struct VariantKeyPair {
+    VariantKey m_key{};
+    char m_szKeyName[MaxNameSize]{};
+
+    // Linux XP2 RVA 0x28ec3b0
+    VariantKey GetKey() const { return m_key; }
+};
+
+template<unsigned ArraySize, unsigned MaxNameSize>
+struct VariantKeyPairArray {
+    using KeyPair = VariantKeyPair<MaxNameSize>;
+    KeyPair m_keys[ArraySize]{};
+
+    // Linux XP2 RVA 0x28ec3a0
+    const KeyPair& operator[](unsigned index) const { return m_keys[index]; }
+};
+
 struct Variant;
 class VariantMap;
 class VariantVector;
@@ -66,6 +97,13 @@ struct ArrayVariant {
 
     unsigned int element_size = 0;
     unsigned int flags = 0;
+
+    // Linux XP2 RVA 0x206fd50
+    ArrayVariant() = default;
+    explicit operator unsigned() const;
+    explicit operator int() const;
+    explicit operator bool() const;
+    explicit operator const char*() const;
 };
 
 // Typed variant and its ArrayVariant payload. Raw bytes include any terminator.
@@ -82,8 +120,7 @@ struct TypedVariant : private ArrayVariant {
     std::uint16_t modifiers = 0;
     std::string bytes{};
 
-    // Linux XP2 RVA 0x2429580
-    TypedVariant() = default;
+    TypedVariant();
     explicit TypedVariant(Index);
     explicit TypedVariant(Hash);
     // Raw simulator property records, including serialized arrays.
@@ -140,6 +177,16 @@ struct TypedVariant : private ArrayVariant {
 
     [[nodiscard]] Index AsInt() const;
     [[nodiscard]] Hash AsUnsigned() const;
+    explicit operator const char16_t*() const;
+    explicit operator TypedVariantVector*();
+    explicit operator const TypedVariantVector*() const;
+    explicit operator TypedVariantVectorMap*();
+    explicit operator const TypedVariantVectorMap*() const;
+    // Restrict the recovered instantiation so generic buffer conversion cannot
+    // bypass the tag checks on container and UTF-16 conversions.
+    // Linux XP2 RVA 0x2c729e0
+    template<class T> requires std::same_as<T, const char>
+    explicit operator T*() { return GetAs<T>(); }
     explicit operator const TypedVariantKeyedContainer*() const;
     [[nodiscard]] const TypedVariantMap* AsMap() const;
     void Set(Index value);
