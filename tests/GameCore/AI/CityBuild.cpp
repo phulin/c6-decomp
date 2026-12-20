@@ -145,6 +145,7 @@
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -16666,6 +16667,10 @@ void cityDefense() {
     army.IncrementTurn();
     f.manager.DoTurnActivate(2, false, f.gameplay);
     check(a.GetCityThreat() == 7 && a.underAttack(), "reactivation preserves city analysis");
+    auto& support = definitions.global_ai.GetVictorySupport();
+    const auto threat = GameCore::Utilities::MakeHash("Cities Under Threat");
+    check(support.MeetsCondition(threat, player, 1, nullptr) && !support.MeetsCondition(threat, player, 0, nullptr),
+          "one threatened city crosses only a strict upper bound");
     check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "expired third sighting clears attack");
     assaultThreat(f);
 
@@ -17395,6 +17400,191 @@ struct StrategicLifetimeTest {
         player.behavior_trees = nullptr;
     }
 
+    static void victoryConditions() {
+        using namespace Definitions;
+        Fixture f(Fixture::Startup::withControl);
+        UnitDefinitions defs(f.game);
+        MinorCityCenter center(f);
+        for (const auto* name : {"YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"})
+            defs.append(GetYieldDefinitions(), [&](auto& row) { row.SetYieldType(name); });
+        auto& global = defs.catalog.global_ai;
+        global.Initialize();
+        auto& support = global.GetVictorySupport();
+        auto& owner = f.game.players[0];
+        owner.roster = &f.roster;
+        f.turns.players[0].valid = f.turns.players[0].alive = true;
+        Targets targets;
+        owner.external_targets = &targets;
+        targets.EditKnowledgeBase().Initialize(&owner);
+        auto& build = f.ai();
+        build.BindCity(f.record);
+        build.yields = &f.rates;
+        build.m_yields[0].assign(6, 0);
+        for (int i = 3; i < 6; ++i) build.m_yields[0][i] = i - 1;
+        build.m_yields[1].assign(6, 9);
+        const auto meets = [&](const char* name, int threshold) {
+            return support.MeetsCondition(Utilities::MakeHash(name), owner, threshold, nullptr);
+        };
+        check(meets("Good Tech City", 2) && !meets("Good Tech City", 3) &&
+              meets("Good Faith City", 4) && !meets("Good Faith City", 5) &&
+              meets("Good Culture City", 3) && !meets("Good Culture City", 4),
+              "city conditions compare six-plot advantages inclusively using distinct live yields");
+
+        auto& known = targets.EditKnowledgeBase().m_knownCities;
+        for (int id : {-1, 0, 1}) known.emplace_back().m_cityReligion = ReligionTypes{id};
+        check(meets("Unconverted Cities", 2) && !meets("Unconverted Cities", 3) &&
+              meets("Has Settle Spot", 0) && !meets("Has Settle Spot", 1),
+              "unconverted includes pantheons and an empty planner returns zero");
+        Definition::Building_YieldChange science;
+        science.SetYieldReference(GetYieldDefinitions().At(3));
+        auto& wonder = defs.append(GetBuildingDefinitions());
+        wonder.SetIsIsWonder(true);
+        Definition::Building_YieldChangeReferenceCollection changes;
+        changes.push_back(&science);
+        changes.push_back(&science);
+        wonder.SetYieldChanges(std::move(changes));
+        check(!meets("Has Science Wonders", 1), "wonder must be built");
+        f.record.buildings.entries[0].location = f.local.center;
+        check(meets("Has Science Wonders", 1) && !meets("Has Science Wonders", 2),
+              "duplicate science yield rows count the wonder only once");
+        Simulation::Relics::Rules rules;
+        Simulation::Relics::Culture works{f.gameplay, rules};
+        f.culture.works = &works;
+        works.works.emplace_back(1, 0, "A", 1);
+        works.works.emplace_back(1, 1, "B", 1);
+        check(meets("Has Great Works", 1) && !meets("Has Great Works", 2),
+              "great works count uses the recorded player");
+        f.culture.works = nullptr;
+
+        Simulation::Components::Context context;
+        Simulation::Components::Game components{context, {}};
+        components.great_people_index = components.GetComponentCount();
+        components.AddComponent(Game::GreatPeople::CreateComponent(), "GreatPeople");
+        components.relations_index = components.GetComponentCount();
+        components.AddComponent(std::make_unique<Game::DiplomaticRelations>(2), "DiplomaticRelations");
+        f.game.components = &components;
+        auto& past = Game::GreatPeople::Edit(components)->past;
+        check(!meets("Has Great Artist", 0), "unresolved class fails even with a zero threshold");
+        for (const auto* name : {"GREAT_PERSON_CLASS_WRITER", "GREAT_PERSON_CLASS_ARTIST", "GREAT_PERSON_CLASS_MUSICIAN"})
+            defs.append(GetGreatPersonClassDefinitions(), [&](auto& row) { row.SetGreatPersonClassType(name); });
+        past.timeline = {{0, 0}, {1, 1}, {2, 0}, {2, 0}};
+        check(meets("Has Great Writer", 1) && !meets("Has Great Writer", 2) &&
+              !meets("Has Great Artist", 1) && meets("Has Great Artist", 0) &&
+              meets("Has Great Musician", 2) && !meets("Has Great Musician", 3),
+              "great person callbacks resolve each class at dispatch and count only this player");
+
+        auto& units = f.roster.grants;
+        Player::Congress congress;
+        Player::Stats own{units.treasury, congress}, rival{units.treasury, congress};
+        units.statistics = &own;
+        Player::Influence influence;
+        Player::Resources resources{Simulation::Economic{100}, {}};
+        Simulation::PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        Player::Diplomacy diplomacy;
+        diplomacy.player = 0;
+        upkeep.diplomacy = &diplomacy;
+        upkeep.stats = &own;
+        f.roster.manager.upkeep = &upkeep;
+        Simulation::PlayerUpkeep otherUpkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        otherUpkeep.stats = &rival;
+        auto& other = f.game.players[1];
+        other.id = 1;
+        other.game = &f.game;
+        other.upkeep = &otherUpkeep;
+        f.game.lists.majors = {1};
+        auto& relations = *Game::DiplomaticRelations::Edit(components);
+        Player::Diplomacy opponent;
+        opponent.player = 1;
+        relations.players[0] = &diplomacy;
+        relations.players[1] = &opponent;
+        diplomacy.alive_majors = {1};
+        check(!meets("Has Opponents", 1) && meets("Major Civ Wars", 0), "peace without denouncements");
+        opponent.denounced_turn[0] = 1;
+        check(meets("Has Opponents", 1), "incoming denouncement counts");
+        relations.war_types[relations.index(0, 1)] = 0;
+        check(!meets("Has Opponents", 2) && !meets("Major Civ Wars", 0), "war counts once per opponent");
+        own.history.military = rival.history.military = 10;
+        check(!meets("Leads Military", 25) && !meets("Lags Military", 33),
+              "both military tests require a strictly stronger major");
+        rival.history.military = 11;
+        check(meets("Leads Military", 25) && meets("Lags Military", 33),
+              "the two military cutoffs can overlap for one known rival");
+        rival.player = &units;
+        units.techs.acquired = {true};
+        check(!meets("Has Tech Lead", 49) && meets("Has Tech Lead", 50),
+              "round the allowed number of more advanced majors half up");
+        Simulation::Score::Player view;
+        Player::Scoring scoring{view}, otherScoring{view};
+        upkeep.scoring = &scoring;
+        otherUpkeep.scoring = &otherScoring;
+        scoring.cached_turn = otherScoring.cached_turn = f.game.GetCurrentGameTurn();
+        scoring.cached_score = 100;
+        otherScoring.cached_score = 90;
+        check(!meets("Leads Score", 10) && meets("Next Lower Score", 9) && !meets("Next Lower Score", 10),
+              "strict margin over the best lower live score");
+        otherScoring.cached_score = 101;
+        check(meets("Leads Score", 10) && meets("Next Lower Score", 100),
+              "a higher major decrements rank and no lower score retains the minus-one sentinel");
+        auto& prophet = defs.addWeight("PSEUDOYIELD_GPP_PROPHET", 1);
+        defs.append(GetGreatPersonClassDefinitions()).SetPseudoYieldReference(&prophet);
+        units.religion.id = 0;
+        check(!meets("Founded Religion", 0) && meets("Cannot Found Religion", 0) && !meets("Religion Destroyed", 0),
+              "no available prophet and no founded religion");
+        past.timeline.push_back({3, 0});
+        check(!meets("Cannot Found Religion", 0), "a prophet previously received keeps founding possible");
+        f.religions.religions.Edit().push_back({.type = 1, .founder = 0});
+        f.game.lists.alive = {0};
+        check(meets("Founded Religion", 0) && meets("Religion Destroyed", 0) && !meets("Cannot Found Religion", 0),
+              "created religion without majority anywhere");
+        f.record.faith.SetMajorityReligion(1);
+        check(!meets("Religion Destroyed", 0), "a living majority preserves the founded religion");
+        own.yields_q8[4] = 255;
+        rival.yields_q8[4] = 256;
+        check(meets("Good Culture", 100), "unmet major excluded from both counts");
+        Game::DiplomaticRelations::Edit(components)->SetHasMet(0, 1, 1);
+        check(!meets("Good Culture", 100) && meets("Good Culture", 99),
+              "one higher met major and truncated percentage cutoff");
+        rival.yields_q8[4] = 255;
+        check(meets("Good Culture", 100), "cached Q8 culture ties count");
+        f.game.lists.majors = {0, 1};
+        rival.yields_q8[4] = 256;
+        check(meets("Good Culture", 50) && !meets("Good Culture", 100),
+              "own ID counts without contact when present in the major list");
+        Definition::StrategyCondition writer, minor;
+        writer.SetConditionFunction("Has Great Writer");
+        writer.SetThresholdValue(1);
+        writer.SetIsExclusive(true);
+        writer.SetIsForbidden(false);
+        writer.SetIsDisqualifier(false);
+        minor.SetConditionFunction("Is Not Major");
+        minor.SetThresholdValue(0);
+        minor.SetIsExclusive(false);
+        minor.SetIsForbidden(false);
+        minor.SetIsDisqualifier(true);
+        auto& gate = defs.append(GetStrategyDefinitions(), [](auto& row) { row.SetStrategyType("TEST_GATE"); });
+        gate.SetVictoryReference(nullptr);
+        gate.SetNumConditionsNeeded(1);
+        Definition::StrategyConditionReferenceCollection rows;
+        rows.push_back(&writer);
+        rows.push_back(&minor);
+        gate.SetConditionCollection(std::move(rows));
+        VictoryStrategy job;
+        job.Initialize(&owner);
+        job.BeginTurn();
+        job.Execute(0);
+        check(job.m_meetsExclusiveCondition[0] && job.m_forbiddenStrategies[0] && job.m_mustChangeState[0],
+              "the minor evaluates the earlier callback before its disqualifier");
+        job.DoTurnActivate();
+        check(!job.IsPursuingStrategy(0), "the disqualified strategy never starts");
+        support.Uninitialize();
+        check(!meets("Good Culture City", 0) && !meets("Has Great Musician", 1) &&
+              !f.gameplay.calls && !f.map_random.calls, "release condition slots without random draws");
+        f.roster.manager.upkeep = other.upkeep = nullptr;
+        units.statistics = nullptr;
+        f.game.components = nullptr;
+        owner.external_targets = nullptr;
+    }
+
     static void settlementRegions() {
         using namespace Definitions;
         sqlite3* raw{};
@@ -17834,6 +18024,15 @@ struct StrategicLifetimeTest {
 
         victory.m_pursuingStrategies[0] = true;
         const auto prior = victory.m_nextTurnChangeAllowed[0];
+        VictoryStrategy copied;
+        check(&(copied = victory) == &copied && copied.m_player.get() == &player && copied.m_isDone &&
+              copied.IsPursuingStrategy(0) && copied.m_forbiddenStrategies[1] &&
+              copied.m_nextTurnChangeAllowed[0] == prior && copied.m_extraStrategyConditions[3] == 1,
+              "assignment preserves owner, evaluation state and cooldown");
+        copied.m_pursuingStrategies[0] = false;
+        copied.m_yieldPriorities[0] = FixedPoint{17};
+        check(victory.IsPursuingStrategy(0) && !victory.m_yieldPriorities[0].raw,
+              "assigned strategy owns independent vectors");
         auto& production = ai.GetUnitProduction();
         check(production.IsReady(), "strategic save starts with complete unit estimates");
         production.m_offenseUnits[0].RawEfficiency.raw = -937;
@@ -17909,6 +18108,18 @@ struct StrategicLifetimeTest {
         check(ai.EditFavoredAgendas().at(0) == 5 && ai.EditFavoredCommemorations().at(0) == -1 &&
               ai.IsProjectFavored(ProjectTypes{0}) && victory.m_extraStrategyConditions.at(0) == 3,
               "agenda replay changes shared preferences and victory conditions before postload");
+        Definition::Strategy replay;
+        priority("AgendaTest", "Resolutions");
+        priority("CommemorationTest", "Commemorations");
+        priority("ProjectTest", "Projects");
+        priority("YieldsTest", "Yields");
+        priority("SensitivityTest", "YieldSensitivities");
+        replay.SetPriorityCollection(std::move(priorities));
+        victory.StartStrategy(replay, false);
+        check(ai.EditFavoredAgendas()[0] == 10 && ai.EditFavoredCommemorations()[0] == -2 &&
+              ai.EditFavoredProjects()[0] == 2 && ai.GetYieldPriorityBoosts()[1].raw == 256 &&
+              ai.GetYieldSensitivities()[1].raw == 128, "strategy replay applies the XP2 resolution alias and list deltas");
+        victory.EndStrategy(replay, false);
         global.GetAgendaHandler().AddListDirectly("AgendaTest", player, HandicapTypes{0}, true);
         global.GetCommemorationsHandler().AddListDirectly("CommemorationTest", player, HandicapTypes{0}, true);
         global.GetProjectsHandler().AddListDirectly("ProjectTest", player, HandicapTypes{0}, true);
@@ -18300,6 +18511,7 @@ int main(int argc, char** argv) {
     }
     GameCore::AI::StrategicLifetimeTest::cityLists();
     GameCore::AI::StrategicLifetimeTest::strategicArchive();
+    GameCore::AI::StrategicLifetimeTest::victoryConditions();
     GameCore::AI::StrategicLifetimeTest::settlementRegions();
     cityManagerStartup();
     cityManagerPool();
