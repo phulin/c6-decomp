@@ -37,6 +37,7 @@
 #include "GameCore/GameSummary/Instance.hpp"
 #include "Serialization/GameSummaryStream.hpp"
 #include "GameCore/Scripting/Manager.hpp"
+#include "GameCore/Lua/GameSignals.hpp"
 #include "Serialization/GameLinkedStream.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/NameManager.hpp"
@@ -116,6 +117,8 @@ void GameStream::Uninitialize() {
     game.processor.auto_player_game = true;
     if (game.components) game.components->UninitializeComponents();
     else run(uninitialize_components);
+    if (game.components && GameCore::Context::Globals::GetGame() == game.components)
+        GameCore::Lua::GameSignals::Unsubscribe();
     run(unsubscribe_lua);
     auto* state = OwnedState(game);
     if (state) {

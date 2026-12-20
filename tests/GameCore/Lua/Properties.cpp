@@ -35,6 +35,8 @@ int luaL_loadstring(lua_State*, const char*);
 int lua_pcall(lua_State*, int, int, int);
 }
 
+void checkLuaTable(lua_State*);
+
 namespace {
 namespace lua = GameCore::Lua;
 namespace util = lua::Utility;
@@ -321,6 +323,7 @@ void exercise() {
     check(L, "Lua state");
     luaL_openlibs(L);
     host.Bind(L);
+    checkLuaTable(L);
     stackValues(L);
     run(L, "GameCoreState = true");
 

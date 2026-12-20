@@ -1,3 +1,6 @@
+#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -1082,9 +1085,16 @@ bool Manager::CanStart(const Simulation::SkipTurn::Operation& request, std::opti
             : (request.runtime_id == context.move_to_id ? context.move_disabled : context.disabled)) {
         return false;
     }
-    const auto script = effects.CanStartOperation(context.owner,
-        static_cast<std::int32_t>(context.unit_id), request.runtime_id);
-    if (script == false) {
+    if (auto* scripts = Context::Globals::GetScriptSystem(); scripts && Context::Globals::GetEngineUtility()) {
+        Lua::Args::Handle args;
+        args->Push(context.owner);
+        args->Push(static_cast<std::int32_t>(context.unit_id));
+        args->Push(request.runtime_id);
+        bool result = false;
+        if (Lua::Utility::CallTestAll(scripts, "CanStartOperation", args.get(), result) && !result)
+            return false;
+    } else if (effects.CanStartOperation(context.owner,
+                   static_cast<std::int32_t>(context.unit_id), request.runtime_id) == false) {
         return false;
     }
     if (!plot) {

@@ -1,12 +1,8 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 
 // XP2 test 0x2ce78a0 DumpCallStack
-// XP2 test 0x2ce7930 CallProcessor
-// XP2 test 0x2ce79b0 CallTestAll
-// XP2 test 0x2ce7a30 CallTestAny
 // XP2 test 0x2ce7ab0 CallAccumulator
 // XP2 test 0x2ce7b30 CallAccumulator
-// XP2 test 0x2ce7bb0 SendLuaEvent
 // XP2 test 0x2ce7c40 GetPlotInstance
 // XP2 test 0x2ce7c50 GetUnitInstance
 // XP2 test 0x2ce7d10 GetUnitID
@@ -23,3 +19,19 @@
 // XP2 test 0x2ce87a0 GetTableValue
 // XP2 test 0x2ce8800 GetTableValue
 // XP2 test 0x2ce8c60 RegisterScriptDataForUI
+
+void checkLuaUtility(GameCore::Interfaces::IScriptSystem1& scripts) {
+    using namespace GameCore::Lua::Utility;
+    using Target = GameCore::Interfaces::IScriptSystem1::EventTarget;
+    auto* args = scripts.CreateArgs();
+    Data::TypedVariantMap value;
+    value.SetVariant(1, 9);
+    bool veto = true;
+    bool stop = false;
+    if (CallProcessor(&scripts, "Targets", args, value) || !value.FindVariant(2) ||
+        !CallTestAll(&scripts, "Gate", args, veto) || veto ||
+        CallTestAny(&scripts, "AutoPlayEndTurn", nullptr, stop) || !stop ||
+        !SendLuaEvent(&scripts, Target::ALL, "Changed", args))
+        throw std::logic_error("script return status and output must remain independent");
+    scripts.DestroyArgs(args);
+}

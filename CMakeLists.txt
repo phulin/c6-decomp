@@ -196,6 +196,10 @@ if(C6_CHECKS)
     c6_check(era_effects GameEffects/Effects/Eras)
     c6_check(espionage GameCore/Player/Espionage)
     c6_check(execute_script GameCore/Unit/Operations/ExecuteScript)
+    target_sources(check_execute_script PRIVATE
+        tests/GameCore/Lua/Args/Handle.cpp
+        tests/GameCore/Lua/Utility/Functions.cpp
+        tests/GameCore/Lua/GameSignals.cpp)
     c6_check(fallout GameCore/Game/Fallout/Manager)
     c6_check(formation_commands GameCore/Formation/Instance)
     c6_check(fortify GameCore/Unit/Operations/Fortify)
@@ -514,6 +518,7 @@ if(C6_CHECKS)
         lua_check(lua_tribes GameCore/Lua/Tribes)
         lua_check(lua_script_map GameCore/Lua/ScriptMap)
         lua_check(lua_properties GameCore/Lua/Properties)
+        target_sources(check_lua_properties PRIVATE tests/Lua/Table.cpp)
         lua_check(lua_city GameCore/Lua/City)
         lua_check(lua_unit GameCore/Lua/Unit)
         lua_check(lua_progression GameCore/Lua/Progression)

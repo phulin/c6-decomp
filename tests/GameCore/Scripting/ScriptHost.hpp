@@ -23,6 +23,19 @@ struct ScriptHost : GameCore::Interfaces::IScriptSystem1, private GameCore::Cont
     void ExposeStateToTuner(lua_State*) override { throw std::logic_error("unexpected expose"); }
     bool LoadFile(lua_State*, const wchar_t*) override { throw std::logic_error("unexpected load"); }
     GameCore::Interfaces::IScriptSystemArgs1* CreateArgs() override { throw std::logic_error("unexpected args"); }
+    GameCore::Interfaces::IScriptSystemArgs1* CreateArgs(unsigned int) override { throw std::logic_error("unexpected reserve"); }
+    bool CallProcessor(const char*, GameCore::Interfaces::IScriptSystemArgs1*, Data::TypedVariantMap&) override {
+        throw std::logic_error("unexpected processor");
+    }
+    bool CallTestAll(const char*, GameCore::Interfaces::IScriptSystemArgs1*, bool&) override {
+        throw std::logic_error("unexpected test all");
+    }
+    bool CallTestAny(const char*, GameCore::Interfaces::IScriptSystemArgs1*, bool&) override {
+        throw std::logic_error("unexpected test any");
+    }
+    bool SendLuaEvent(EventTarget, const char*, GameCore::Interfaces::IScriptSystemArgs1*) override {
+        throw std::logic_error("unexpected event");
+    }
     void DestroyArgs(GameCore::Interfaces::IScriptSystemArgs1*) override { throw std::logic_error("unexpected destroy"); }
     bool CallHook(const char*, GameCore::Interfaces::IScriptSystemArgs1*, bool&) override {
         throw std::logic_error("unexpected hook");

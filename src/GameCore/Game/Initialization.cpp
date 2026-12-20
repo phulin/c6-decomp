@@ -32,6 +32,7 @@
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Scripting/Manager.hpp"
+#include "GameCore/Lua/GameSignals.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "Serialization/PlayerStream.hpp"
@@ -1054,6 +1055,9 @@ bool Initializer::InitializeGame() {
     else effects.Run(Step::victory_manager);
     if (components && components->HasGameSummary()) components->EditGameSummary().Initialize();
     effects.Run(Step::game_summary);
+    if (components && GameCore::Context::Globals::GetGame() == components &&
+        GameCore::Context::Globals::GetScriptSystem() && GameCore::Context::Globals::GetEngineUtility())
+        GameCore::Lua::GameSignals::Subscribe(this);
     effects.Run(Step::subscribe_lua);
     InitializeComponents();
     EditGameplay(*this).Unlock();

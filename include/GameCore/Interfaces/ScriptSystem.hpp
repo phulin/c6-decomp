@@ -26,9 +26,10 @@ inline std::string FunctionName(const auto& values, std::uint32_t key) {
 
 namespace GameCore::Interfaces {
 
-// Only the host slots reached by ExecuteScript. The script system owns
-// each argument list between CreateArgs and DestroyArgs.
+// The script system owns each argument list between CreateArgs and DestroyArgs.
 struct IScriptSystemArgs1 {
+    // ScriptSystemArgs vtable at Civ6 VA 0x53a62f0, slots +0x10 and +0x20.
+    virtual void Push(bool) = 0;
     virtual void Push(int) = 0;
     virtual void Push(const Simulation::PlayerOperations::Parameters&) = 0;
     virtual void Push(const Lua::Parameters&) = 0;
@@ -47,8 +48,13 @@ struct IScriptSystem1 {
     virtual const wchar_t* GetGameplayScript(unsigned int index) = 0;
 
     virtual IScriptSystemArgs1* CreateArgs() = 0;
+    virtual IScriptSystemArgs1* CreateArgs(unsigned int reserve) = 0;
     virtual void DestroyArgs(IScriptSystemArgs1*) = 0;
     virtual bool CallHook(const char*, IScriptSystemArgs1*, bool&) = 0;
+    virtual bool CallProcessor(const char*, IScriptSystemArgs1*, ::Data::TypedVariantMap&) = 0;
+    virtual bool CallTestAll(const char*, IScriptSystemArgs1*, bool&) = 0;
+    virtual bool CallTestAny(const char*, IScriptSystemArgs1*, bool&) = 0;
+    virtual bool SendLuaEvent(EventTarget, const char*, IScriptSystemArgs1*) = 0;
 };
 
 } // namespace GameCore::Interfaces

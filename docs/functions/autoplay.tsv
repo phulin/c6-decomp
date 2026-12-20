@@ -16,5 +16,5 @@ rva	implementation	test	status	limits
 0x2b52c60	GameCore::Phase::Processor::SetLocalPlayerToObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
 0x2b52c80	GameCore::Phase::Processor::SetLocalPlayerTo	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
 0x2b52ca0	GameCore::Phase::Processor::SetLocalPlayerAndObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2824a30	GameCore::Game::Autoplay::Manager::CheckStateChange	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2824a30	GameCore::Game::Autoplay::Manager::CheckStateChange	tests/GameCore/Game/Autoplay/Manager.cpp transitions, tests/GameCore/Unit/Operations/ExecuteScript.cpp scriptBoundary	implemented	Bound host receives AutoPlayStart or AutoPlayEnd before the pending state is read back. Visibility and detached script hooks supplied.
 0x28249b0	GameCore::Game::Autoplay::Manager::Update	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
