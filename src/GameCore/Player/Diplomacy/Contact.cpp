@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -175,7 +176,7 @@ bool HasTradingPostInOpponentCity(const GameCore::Trade::Manager& trade, Int pla
 }
 
 // Linux XP2 RVA 0x2919e10
-GameCore::Diplomacy::Statement::Instance FirstMeeting::Create(Id type, Int from, Int to) {
+GameCore::Diplomacy::Statement::FirstMeeting FirstMeeting::Create(Id type, Int from, Int to) {
     return {from, to, type, UINT32_MAX};
 }
 

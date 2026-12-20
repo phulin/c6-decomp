@@ -144,11 +144,11 @@ std::unique_ptr<Instance> DeclareWar::Create(Simulation::Diplomacy::Id type) {
 }
 
 // Linux XP2 RVA 0x2919100
-Instance DeclareWar::Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) {
-    auto statement = Create(type);
-    statement->SetFromPlayer(from);
-    statement->SetToPlayer(to);
-    return std::move(*statement);
+DeclareWar DeclareWar::Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) {
+    DeclareWar statement{static_cast<Types::Type>(type)};
+    statement.SetFromPlayer(from);
+    statement.SetToPlayer(to);
+    return statement;
 }
 
 // Linux XP2 RVA 0x2919130
@@ -303,7 +303,7 @@ void MakePeace::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& f
 std::unique_ptr<Instance> MakePeace::Create(Simulation::Diplomacy::Id id) { return std::make_unique<MakePeace>(id); }
 
 // Linux XP2 RVA 0x291b5f0
-Instance MakePeace::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
+MakePeace MakePeace::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
     return MakePeace{statement_type, sender, recipient};
 }
 
@@ -820,9 +820,6 @@ MakePeace::~MakePeace() = default;
 // Linux XP2 RVA 0x291b980
 // Linux XP2 RVA 0x291b9c0
 ProposeAction::~ProposeAction() {
-    /* XP2 assembly
-    0x291b9c0: ud2
-    */
     proposed_action.reset();
     second_action.reset();
 }

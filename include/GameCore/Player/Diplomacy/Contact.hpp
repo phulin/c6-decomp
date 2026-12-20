@@ -3,6 +3,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+namespace GameCore::Diplomacy::Statement { struct FirstMeeting; }
 namespace GameCore::City { struct Instance; }
 
 namespace Simulation::Contact {
@@ -21,7 +22,7 @@ struct VisibilitySource {
 };
 
 struct FirstMeeting {
-    static GameCore::Diplomacy::Statement::Instance Create(Id type, Int from, Int to);
+    static GameCore::Diplomacy::Statement::FirstMeeting Create(Id type, Int from, Int to);
     static void SetHospitalityCityLocation(GameCore::Diplomacy::Statement::Instance&, PlotCoord location);
 };
 

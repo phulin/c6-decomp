@@ -122,7 +122,7 @@ struct DeclareWar : Instance {
     static void Register(Simulation::Diplomacy::StatementRegistry&);
     [[nodiscard]] static bool Registered(Simulation::Diplomacy::Id type);
     [[nodiscard]] static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    [[nodiscard]] static DeclareWar Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static Simulation::Diplomacy::Id GetActionType();
     [[nodiscard]] static bool ActionRequiresResponse();
     [[nodiscard]] static bool IsValid();
@@ -131,11 +131,9 @@ struct DeclareWar : Instance {
 public:
     // XP2 declaration 0x2919040
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
-// Sessions store statement values. The native subclasses add no state beyond
-// the two action slots used here, so dispatch keeps the stored value as owner.
 struct ProposeAction : Instance {
     explicit ProposeAction(Simulation::Diplomacy::Id);
     ProposeAction(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
@@ -160,14 +158,14 @@ struct MakePeace : ProposeAction {
     explicit MakePeace(Simulation::Diplomacy::Id);
     MakePeace(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    [[nodiscard]] static MakePeace Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static Registration Register();
     static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
 
 public:
     // XP2 declaration 0x291b510
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 } // namespace GameCore::Diplomacy::Statement

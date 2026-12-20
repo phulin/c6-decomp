@@ -937,7 +937,7 @@ void test_deal_notice() {
     auto& info = recipient.notices[4];
     info = {1, DealMessages::make_deal, 5};
     GameCore::Reporting::Notification::DiplomacySession binding{game, info, fields, queue, deals, [](int, int) { return std::nullopt; }};
-    GameCore::Diplomacy::Statement::Instance statement{1, 0, DealMessages::make_deal};
+    GameCore::Diplomacy::Statement::MakeDeal statement{1, 0, DealMessages::make_deal};
     statement.DealToVariants(fields);
     GameCore::Reporting::Notification::Instance record{.id = 4, .owner = 0};
     binding.Initialize(record);

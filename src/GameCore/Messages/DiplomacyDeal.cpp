@@ -423,11 +423,11 @@ void MakeDeal::SendNotification(const Instance& s, const GameCore::Diplomacy::Se
 std::unique_ptr<Instance> MakeDeal::Create(Simulation::DealMessages::Id kind) { return std::make_unique<MakeDeal>(kind); }
 
 // Linux XP2 RVA 0x291b200
-Instance MakeDeal::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
-    auto statement = Create(kind);
-    statement->SetFromPlayer(sender);
-    statement->SetToPlayer(recipient);
-    return std::move(*statement);
+MakeDeal MakeDeal::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
+    MakeDeal statement{kind};
+    statement.SetFromPlayer(sender);
+    statement.SetToPlayer(recipient);
+    return statement;
 }
 
 // Linux XP2 RVA 0x291b310
@@ -437,11 +437,11 @@ MakeDemand::MakeDemand(Simulation::DealMessages::Id kind) : MakeDeal(kind) {}
 std::unique_ptr<Instance> MakeDemand::Create(Simulation::DealMessages::Id kind) { return std::make_unique<MakeDemand>(kind); }
 
 // Linux XP2 RVA 0x291b410
-Instance MakeDemand::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
-    auto statement = Create(kind);
-    statement->SetFromPlayer(sender);
-    statement->SetToPlayer(recipient);
-    return std::move(*statement);
+MakeDemand MakeDemand::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
+    MakeDemand statement{kind};
+    statement.SetFromPlayer(sender);
+    statement.SetToPlayer(recipient);
+    return statement;
 }
 
 // Linux XP2 RVA 0x291b440
@@ -454,7 +454,7 @@ void MakeDemand::Register(Simulation::Diplomacy::StatementRegistry& registry) {
 namespace Simulation::DealMessages {
 
 namespace {
-GameCore::Diplomacy::Statement::Instance offer(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> offer(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                            Action action, Action previous) {
     auto owner = Diplomacy::CreateStatement(type);
     auto& statement = *owner;
@@ -463,18 +463,18 @@ GameCore::Diplomacy::Statement::Instance offer(Id type, Int from, Int to, const 
     SetDeal(statement, proposal);
     SetDealAction(statement, action);
     SetRespondingToDealAction(statement, previous);
-    return statement;
+    return owner;
 }
 }
 
 // Linux XP2 RVA 0x291b190
-GameCore::Diplomacy::Statement::Instance CreateDeal(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateDeal(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                                 Action action, Action previous) {
     return offer(make_deal, from, to, proposal, action, previous);
 }
 
 // Linux XP2 RVA 0x291b3a0
-GameCore::Diplomacy::Statement::Instance CreateDemand(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateDemand(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                                   Action action, Action previous) {
     return offer(make_demand, from, to, proposal, action, previous);
 }
@@ -507,10 +507,10 @@ void SetResponse(GameCore::Diplomacy::Statement::Instance& reply, Action action,
 }
 
 // Linux XP2 RVA 0x291ada0
-GameCore::Diplomacy::Statement::Instance MakeResponse(const GameCore::Diplomacy::Statement::Instance& prior, Action action, Action previous,
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> MakeResponse(const GameCore::Diplomacy::Statement::Instance& prior, Action action, Action previous,
                                   const GameCore::Diplomacy::Deal::Instance& proposal, const GameCore::Diplomacy::Manager& game) {
     auto reply = prior.MakeResponse(0, 0xb6fa1284);
-    SetResponse(reply, action, previous, proposal, game);
+    SetResponse(*reply, action, previous, proposal, game);
     return reply;
 }
 
@@ -607,13 +607,13 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
         const Id type = responding_to == demanded || action == demanded ? make_demand : make_deal;
         if (statements.create) return statements.create(type, from, to, *deal, action, responding_to);
         const auto factory = type == make_deal ? CreateDeal : CreateDemand;
-        return std::optional{factory(from, to, *deal, action, responding_to)};
+        return factory(from, to, *deal, action, responding_to);
     };
     if (!session) {
-        if (auto statement = create()) diplomacy.RequestSession(*statement);
+        if (auto statement = create()) diplomacy.RequestSession(std::move(statement));
         return 1;
     }
-    std::optional<GameCore::Diplomacy::Statement::Instance> statement;
+    std::unique_ptr<GameCore::Diplomacy::Statement::Instance> statement;
     if (const auto* prior = session->GetResponseStatement(from)) {
         if (prior->type != make_deal && prior->type != make_demand) return 1;
         if (statements.make_response) statement = statements.make_response(*prior, action, responding_to, *deal);
@@ -628,8 +628,8 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
     if (!statement) return 1;
     if (immediate) {
         statement->session = session->id;
-        diplomacy.ProcessStatement(*statement);
-    } else diplomacy.AddStatement(session->id, *statement);
+        diplomacy.ProcessStatement(std::move(statement));
+    } else diplomacy.AddStatement(session->id, std::move(statement));
     return 1;
 }
 

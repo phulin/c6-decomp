@@ -539,7 +539,7 @@ void TestGrievanceModifiers() {
     b.ForgiveGrievancesFromPlayer(0, 100, g, 6, "reverse");
     a.ForgiveGrievancesFromPlayer(1, 4, g, 7, "reduce");
     check(g.grievance_log.size() == 2 && g.grievance_log.back().amount == -5 &&
-          g.grievance_log.back().detail.empty() && g.GetGrievanceScore(0, 1) == 8, "forgiveness sign and direction");
+          g.grievance_log.back().detail.IsEmpty() && g.GetGrievanceScore(0, 1) == 8, "forgiveness sign and direction");
     a.ForgiveGrievancesFromPlayer(1, 100, g, 8, "end");
     check(g.GetGrievanceScore(0, 1) == 0 && g.GetTensionScore(0, 1) == 13 &&
           g.grievance_log.back().amount == -8 && generation->Remove(live.first, 0) && a.GetGrievanceGenerationModifier() == 5,
@@ -547,17 +547,29 @@ void TestGrievanceModifiers() {
     a.ApplyGrievancesFromPlayer(1, 1, g, 10, "round");
     check(!g.grievance_log.back().amount && g.pairs.at(g.index(0, 1)).grievance_turn == 10,
           "nonzero input logs even after scaling to zero");
+    using Entry = GameCore::Game::GrievanceLogItem;
+    static_assert(sizeof(Entry) == 32);
+    Entry retained{1, 3, 11, 8, "reason", "detail"};
+    {
+        Entry owned(retained);
+        check(owned.reason.c_str() != retained.reason.c_str() &&
+              owned.detail.c_str() != retained.detail.c_str(), "both keys own separate buffers");
+        Entry moved(std::move(owned));
+        check(owned.reason.IsEmpty() && owned.detail.IsEmpty() &&
+              moved.reason == "reason" && moved.detail == "detail", "both key buffers transfer");
+    }
+    check(retained.reason == "reason" && retained.detail == "detail", "destroying copies preserves original keys");
     GameCore::Game::GrievanceLogItem blank;
-    check(blank.reason.empty() && blank.detail.empty(), "empty grievance keys");
+    check(blank.reason.IsEmpty() && blank.detail.IsEmpty(), "empty grievance keys");
     GameCore::Game::GrievanceLogItem item{1, 3, 11, 8, "test", "value"};
     GameCore::Game::GrievanceLogItem copy(item);
-    copy.reason += " copy";
+    copy.reason = "test copy";
     GameCore::Game::GrievanceLogItem moved(std::move(copy));
     check(moved.player == 1 && moved.other == 3 && moved.turn == 11 && moved.amount == 8 &&
           moved.reason == "test copy" && moved.detail == "value" && item.reason == "test" &&
           copy.amount == 8, "copy and move both grievance keys and event fields");
     g.AddGrievanceLogEntry(item, false);
-    item.detail.clear();
+    item.detail.Empty();
     check(g.grievance_log.back().detail == "value", "log owns its strings");
     const Int count = g.GetNumGrievanceLogEntries();
     check(count == 5 && g.GetGrievanceLogEntryByIndex(count - 1) == &g.grievance_log.back() &&
@@ -1063,4 +1075,3 @@ int main() {
 // XP2 test 0x2986500 DiplomaticRelations::GetAllianceTypeLevelEffectText
 
 // XP2 test 0x2988a30 GrievanceLogItem::toString
-// XP2 test 0x298a660 GrievanceLogItem::~GrievanceLogItem

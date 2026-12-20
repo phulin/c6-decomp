@@ -79,7 +79,7 @@ bool IsProposal(Id);
 bool IsValidActionType(Id);
 bool IsMeeting(Id);
 std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateStatement(Id, const StatementRegistry& = StockStatements());
-std::optional<GameCore::Diplomacy::Statement::Instance> CreateNoticeStatement(const Fields&, std::span<const Id> wars = {});
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateNoticeStatement(const Fields&, std::span<const Id> wars = {});
 Int NoticeSender(const Fields&);
 Int NoticeRecipient(const Fields&);
 Int NoticeOtherPlayer(const Fields&, Int owner);
@@ -102,7 +102,7 @@ struct Defeat : Instance {
     static constexpr Simulation::Diplomacy::Id statement_type = 0x07ad627c;
     explicit Defeat(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
+    static Defeat Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
     static Simulation::Diplomacy::Id GetActionType();
     static bool ActionRequiresResponse();
     static bool IsValid();
@@ -112,7 +112,7 @@ struct Defeat : Instance {
 public:
     // XP2 declaration 0x2919330
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 struct Denounce : Instance {
@@ -120,7 +120,7 @@ struct Denounce : Instance {
     static constexpr Simulation::Diplomacy::Id statement_type = 0x95fde458;
     explicit Denounce(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
+    static Denounce Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
     static Simulation::Diplomacy::Id GetActionType();
     static bool ActionRequiresResponse();
     static bool IsValid();
@@ -130,7 +130,7 @@ struct Denounce : Instance {
 public:
     // XP2 declaration 0x2919820
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 struct Greeting : Instance {
@@ -139,11 +139,11 @@ struct Greeting : Instance {
     static constexpr Simulation::Diplomacy::Id statement_type = 0x7f2fc718;
     explicit Greeting(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
-    static Instance Create(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
+    static Greeting Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
+    static Greeting Create(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
     static void ToVariants(const Instance&, Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance*);
     static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&);
-    static Instance MakeResponse(const Instance&, Simulation::Diplomacy::Id, Simulation::Diplomacy::Id, std::optional<Instance>);
+    static std::unique_ptr<Instance> MakeResponse(const Instance&, Simulation::Diplomacy::Id, Simulation::Diplomacy::Id, std::unique_ptr<Instance>);
     static Simulation::Diplomacy::Id GetActionType();
     static bool ActionRequiresResponse();
     static bool IsValid();
@@ -153,15 +153,16 @@ struct Greeting : Instance {
 public:
     // XP2 declaration 0x291a5c0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 struct Response : Instance {
     ~Response() override;
     static constexpr Simulation::Diplomacy::Id statement_type = 0x07b76848;
+    using Instance::Instance;
     explicit Response(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
+    static Response Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
     static Simulation::Diplomacy::Id GetActionType();
     static bool ActionRequiresResponse();
     static bool IsValid();
@@ -171,15 +172,16 @@ struct Response : Instance {
 public:
     // XP2 declaration 0x291c0a0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 struct FirstMeeting : Instance {
     void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override;
     ~FirstMeeting() override;
+    using Instance::Instance;
     explicit FirstMeeting(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
+    static FirstMeeting Create(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int);
     static Simulation::PlotCoord GetHospitalityCityLocation(const Instance&);
     static Simulation::Diplomacy::Id GetActionType();
     static bool ActionRequiresResponse();
@@ -189,14 +191,14 @@ struct FirstMeeting : Instance {
 public:
     // XP2 declaration 0x291a180
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 struct Warning : Instance {
     ~Warning() override;
     explicit Warning(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
+    static Warning Create(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::AiStateInformation* = nullptr);
     static bool Registered(Simulation::Diplomacy::Id);
     static Simulation::Diplomacy::Id GetActionType(Simulation::Diplomacy::Id);
     static bool ActionRequiresResponse();
@@ -207,7 +209,7 @@ struct Warning : Instance {
 public:
     // XP2 declaration 0x291c7d0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 } // namespace GameCore::Diplomacy::Statement

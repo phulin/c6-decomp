@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
@@ -17,6 +18,7 @@
 
 namespace {
 using namespace Simulation::Diplomacy;
+using GameCore::Diplomacy::Statement::Response;
 
 void Check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
@@ -40,12 +42,12 @@ void TestRecords() {
     s.SetToPlayer(-1);
     Check(s.GetID() == 0x87654321 && s.GetFromPlayer() == 15 && s.GetToPlayer() == -1,
           "session fields independent of packed ID");
-    GameCore::Diplomacy::Statement::Instance empty_statement;
+    Response empty_statement;
     Check(empty_statement.GetType() == UINT32_MAX && empty_statement.GetSessionID() == UINT32_MAX &&
           empty_statement.GetSubType() == 0xb6fa1284 && empty_statement.to == -1, "blank statement");
     Check(!s.HasQueuedStatement(1, either) && !s.GetQueuedStatementCount(1, either), "empty queue");
-    s.pending = {{1, 0, 1}, {0, 1, 1}, {0, 1, 2}};
-    s.queued = {{1, 0, 1}, {1, 0, 2}};
+    s.pending = {Response{1, 0, 1}, Response{0, 1, 1}, Response{0, 1, 2}};
+    s.queued = {Response{1, 0, 1}, Response{1, 0, 2}};
     Check(s.GetPendingStatementCount(0, outgoing) == 2 && s.GetPendingStatementCount(1, -7) == 2 &&
           s.GetPendingStatementCount(0, incoming) == 1 && s.GetPendingStatementCount(8, either) == 3 &&
           !s.GetPendingStatementCount(8, outgoing), "pending direction and all rows");
@@ -54,7 +56,7 @@ void TestRecords() {
           !s.HasQueuedStatement(1, incoming) && s.GetQueuedStatementCount(1, outgoing) == 2 &&
           s.GetQueuedStatementCount(0, incoming) == 2 && !s.GetQueuedStatementCount(2, incoming) &&
           s.GetQueuedStatementCount(8, either) == 2, "queue directions independent of pending");
-    GameCore::Diplomacy::Statement::Instance st{0x80000000u};
+    Response st{0x80000000u};
     Check(st.GetType() == 0x80000000 && st.GetSubType() == 0xb6fa1284 &&
           st.GetFromPlayer() == -1 && st.GetToPlayer() == -1 && st.GetSessionID() == UINT32_MAX &&
           st.GetInitiator() == -1 && !st.GetResponseType(), "unset statement fields");
@@ -108,7 +110,7 @@ void TestQueries() {
     Check(m.GetActiveSession() == &s, "active by id");
     m.SetActiveSession(111);
     Check(!m.GetActiveSession(), "setting unknown id clears active");
-    s.pending.push_back({1, 0, 12});
+    s.pending.push_back(Response{1, 0, 12});
     Check(s.HasPendingStatement(1, outgoing) && s.HasPendingStatement(0, incoming) &&
           s.HasPendingStatement(0, 17) && !s.HasPendingStatement(0, outgoing) &&
           s.HasPendingStatement(7, either), "session direction 2 bypasses player check");
@@ -129,11 +131,11 @@ void TestValidation() {
     GameCore::Diplomacy::Manager m = Game();
     m.open = {{1, 0}, {1, 2}, {7, 1}, {1, 3}, {1, 4}, {5, 1}};
     m.SetActiveSession(MakeID(1, 2));
-    for (auto& s : m.open) s.pending.push_back({s.from, s.to, 1});
+    for (auto& s : m.open) s.pending.push_back(Response{s.from, s.to, 1});
     auto& queued = *m.FindOpenSession(1, 3);
-    queued.queued.push_back({1, 3, 3});
+    queued.queued.push_back(Response{1, 3, 3});
     auto& retained = *m.FindOpenSession(1, 4);
-    retained.pending.push_back({4, 1, 2});
+    retained.pending.push_back(Response{4, 1, 2});
     // A second empty session is abandoned after, never during, validation.
     m.open.push_back({1, 6});
     std::vector<Int> order;
@@ -151,7 +153,7 @@ void TestValidation() {
           "skip active and other initiators, abandon empty sessions");
     Check(queued.pending.empty() && queued.HasQueuedStatements() && m.HasQueuedSession(3) &&
           m.HasQueuedSession(1) && !m.HasQueuedSession(0), "queued statements retained");
-    Check(retained.pending.size() == 1 && retained.pending.front().from == 4 &&
+    Check(retained.pending.size() == 1 && retained.pending.front()->from == 4 &&
           m.GetActiveSession()->pending.size() == 1, "incoming can keep an inactive session open");
     m.valid = [](const GameCore::Diplomacy::Statement::Instance&) { return false; };
     retained.Validate(m);
@@ -167,50 +169,50 @@ void TestStatements() {
     auto m = Game();
     Check(m.IsDiplomacyAllowed(0) && !m.IsDiplomacyAllowed(4), "diplomacy capability and mask");
     m.diplomacy_enabled = false;
-    Check(!m.RequestSession({0, 1, 2}) && m.open.empty(), "disabled sessions");
+    Check(!m.RequestSession(Response{0, 1, 2}) && m.open.empty(), "disabled sessions");
     m.diplomacy_enabled = true;
-    Check(!m.RequestSession({3, 0, 1}), "non-major sender rejected");
+    Check(!m.RequestSession(Response{3, 0, 1}), "non-major sender rejected");
     std::vector<Id> processed;
     m.process_statement = [&](const GameCore::Diplomacy::Statement::Instance& t, GameCore::Diplomacy::Session::Instance* session) {
         if (session) {
-            Check(&session->history.back() == &t, "history populated before dispatch");
+            Check(&*session->history.back() == &t, "history populated before dispatch");
         } else {
             Check(t.response == 0x7e9d1c4a, "AI default response");
         }
         processed.push_back(t.type);
     };
-    Check(m.RequestSession({1, 2, 7}) && processed == std::vector<Id>{7} &&
+    Check(m.RequestSession(Response{1, 2, 7}) && processed == std::vector<Id>{7} &&
           m.open.empty(), "AI pair dispatches without a session");
     Id broadcasts = 0;
     m.broadcast_statement = [&](const GameCore::Diplomacy::Statement::Instance& s) {
         ++broadcasts;
-        Check(m.FindOpenSession(s.session)->pending.back().type == s.type,
+        Check(m.FindOpenSession(s.session)->pending.back()->type == s.type,
               "pending before local broadcast");
     };
-    Check(m.RequestSession({0, 3, 8}) && !m.RequestSession({0, 3, 9}) &&
-          m.open.front().pending.front().response == 0x7e9d1c4a && broadcasts == 1,
+    Check(m.RequestSession(Response{0, 3, 8}) && !m.RequestSession(Response{0, 3, 9}) &&
+          m.open.front().pending.front()->response == 0x7e9d1c4a && broadcasts == 1,
           "non-major receiver allowed, duplicate rejected");
     auto& s = m.open.front();
-    Check(m.AddStatement(999, {3, 0, 11}) && !m.AddStatement(999, {0, 3, 12}) &&
-          m.AddStatement(s.id, {0, 3, 10}) && broadcasts == 2,
+    Check(m.AddStatement(999, Response{3, 0, 11}) && !m.AddStatement(999, Response{0, 3, 12}) &&
+          m.AddStatement(s.id, Response{0, 3, 10}) && broadcasts == 2,
           "remote human ignored, local sender requires session");
-    Check(s.Add({3, 0, 13, 42, 3}, m) && s.pending.back().session == s.id &&
-          s.pending.back().initiator == 3 && s.pending.front().initiator == 0 && broadcasts == 2,
+    Check(s.Add(Response{3, 0, 13, 42, 3}, m) && s.pending.back()->session == s.id &&
+          s.pending.back()->initiator == 3 && s.pending.front()->initiator == 0 && broadcasts == 2,
           "stamp session and initialize missing initiator only");
     Check(!s.RemoveNextPendingStatement(0, -1, either) &&
           !s.RemoveNextPendingStatement(3, 1, outgoing) &&
           s.RemoveNextPendingStatement(3, -1, outgoing)->type == 13,
           "only outgoing, first matching pair");
-    s.RemoveMatchingPendingStatement({0, 5, 11});
-    Check(s.pending.size() == 1 && s.pending.front().type == 10,
+    s.RemoveMatchingPendingStatement(Response{0, 5, 11});
+    Check(s.pending.size() == 1 && s.pending.front()->type == 10,
           "match by sender alone");
     s.Process({}, m);
-    s.Process(GameCore::Diplomacy::Statement::Instance{0, 3, 14}, m);
+    s.Process(Response{0, 3, 14}, m);
     Check(s.pending.empty() && processed.back() == 14, "dispatch removes pending echo");
     s.AddToQueue({});
     Check(!s.ProcessQueue(m) && !s.HasQueuedStatements(), "empty queue");
-    s.AddToQueue(GameCore::Diplomacy::Statement::Instance{0, 3, 20});
-    s.AddToQueue(GameCore::Diplomacy::Statement::Instance{0, 3, 21});
+    s.AddToQueue(Response{0, 3, 20});
+    s.AddToQueue(Response{0, 3, 21});
     Check(!s.ProcessQueue(m) && processed.back() == 20 && s.queued.size() == 1,
           "one FIFO removal, returns false even on dispatch");
 }
@@ -223,9 +225,9 @@ void TestProcessing() {
         trace.push_back(t.type);
     };
     m.players[2].alive = false;
-    m.RequestSession({1, 0, 10});
-    m.RequestSession({2, 0, 20});
-    m.RequestSession({0, 3, 30});
+    m.RequestSession(Response{1, 0, 10});
+    m.RequestSession(Response{2, 0, 20});
+    m.RequestSession(Response{0, 3, 30});
     Check(!m.ProcessPendingSessionStatement(1, 2, outgoing) &&
           !m.ProcessPendingSessionStatement(1, 0, incoming), "queue selection filters");
     m.ProcessPending();
@@ -233,8 +235,8 @@ void TestProcessing() {
           m.HasPendingSessionStatements(0, outgoing) && !m.HasPendingControlStatements(1, outgoing),
           "snapshot ever-alive order, visit dead AI, leave humans pending");
     Check(m.GetActiveSession()->from == 2 && !m.ProcessStatement({}) &&
-          !m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{2, 3, 33}), "reject null and unrelated local statements");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{1, 0, 11}) && m.FindOpenSession(1, 0)->queued.size() == 2,
+          !m.ProcessStatement(Response{2, 3, 33}), "reject null and unrelated local statements");
+    Check(m.ProcessStatement(Response{1, 0, 11}) && m.FindOpenSession(1, 0)->queued.size() == 2,
           "queue while another session is active");
     std::vector<Id> reports;
     m.report_closed = [&](Id id) {
@@ -249,7 +251,7 @@ void TestProcessing() {
     m.CloseAllOpenSessions();
     Check(m.open.empty() && m.closed.size() == 3 && reports == std::vector<Id>{2, 1, 3} &&
           !m.FindClosedSession(44), "ordered closures");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{1, 0, 41}) && m.GetActiveSession()->history.back().type == 41,
+    Check(m.ProcessStatement(Response{1, 0, 41}) && m.GetActiveSession()->history.back()->type == 41,
           "create session on first local delivery");
     m.OnGameTurnEnded(8);
     m.OnGameTurnEnded(9);
@@ -261,7 +263,7 @@ void TestProcessing() {
     m.local_player = 0;
     m.Process();
     Check(m.GetActiveSession()->to == 2, "automatic promotion skips humans");
-    Check(m.AddStatement(2, {2, 0, 55}) && m.ProcessPendingSessionStatement(2, 0, outgoing) &&
+    Check(m.AddStatement(2, Response{2, 0, 55}) && m.ProcessPendingSessionStatement(2, 0, outgoing) &&
           trace.back() == 55, "specific peer delivery");
 }
 
@@ -271,22 +273,22 @@ void TestMultiplayer() {
     std::vector<bool> notifications;
     m.notify = [&](const GameCore::Diplomacy::Statement::Instance&, bool deliver) { notifications.push_back(deliver); };
     m.open = {{1, 2}, {1, 0}, {3, 0}};
-    Check(!m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{1, 2, 4}) && !m.HasOpenSession(1, 2),
+    Check(!m.ProcessStatement(Response{1, 2, 4}) && !m.HasOpenSession(1, 2),
           "remote pair notifies then abandons");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{1, 0, 5}) && !m.HasOpenSession(0, 1),
+    Check(m.ProcessStatement(Response{1, 0, 5}) && !m.HasOpenSession(0, 1),
           "mixed incoming requires matching active session");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{3, 0, 6}) && m.HasOpenSession(0, 3) && !m.GetActiveSession(),
+    Check(m.ProcessStatement(Response{3, 0, 6}) && m.HasOpenSession(0, 3) && !m.GetActiveSession(),
           "remote human lacks abandonment authority");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{0, 3, 7}) && m.GetActiveSession()->history.size() == 1 &&
-          m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{3, 0, 8}) && m.GetActiveSession()->history.size() == 2,
+    Check(m.ProcessStatement(Response{0, 3, 7}) && m.GetActiveSession()->history.size() == 1 &&
+          m.ProcessStatement(Response{3, 0, 8}) && m.GetActiveSession()->history.size() == 2,
           "human sender then active human reply");
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{0, 2, 9}) && m.HasQueuedSession(2),
+    Check(m.ProcessStatement(Response{0, 2, 9}) && m.HasQueuedSession(2),
           "local sender mixed delivery behind another session");
     m.SetActiveSession(2);
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{2, 0, 10}) && m.GetActiveSession()->history.size() == 1,
+    Check(m.ProcessStatement(Response{2, 0, 10}) && m.GetActiveSession()->history.size() == 1,
           "active mixed reply");
     m.players.at(0).active = false;
-    Check(m.ProcessStatement(GameCore::Diplomacy::Statement::Instance{2, 0, 11}) && !m.HasOpenSession(0, 2),
+    Check(m.ProcessStatement(Response{2, 0, 11}) && !m.HasOpenSession(0, 2),
           "inactive local turn cannot accept mixed reply");
     Check(notifications == std::vector<bool>{false, false, false, false, true, true, true, false},
           "notification flag in each routing branch");
@@ -524,11 +526,11 @@ void TestMessages() {
     p.SendWarningTo(1, reason, false);
     Check(sent.empty() && p.messages.empty(), "suppressed messages do not retry");
     p.SendKudoTo(1, reason, true);
-    const auto& k = m.open.front().pending.front();
+    const auto& k = *m.open.front().pending.front();
     Check(k.type == 0x601660d6 && k.ai_state == 3 && k.reason == reason && sent.size() == 1,
           "allied kudo");
     p.SendWarningTo(2, reason, false);
-    const auto& w = m.open.back().pending.front();
+    const auto& w = *m.open.back().pending.front();
     Check(w.type == 0x379ac48b && w.ai_state == 4 && w.reason == reason && sent.size() == 2 &&
           p.favor == 10, "warning on exact favor threshold");
     p.SendKudoTo(2, 8, false);
@@ -622,12 +624,12 @@ void TestTurn() {
     p.DoTurn(8);
     Check(trace == "BW21K" && action_calls == 18 && p.GetDenouncedTurn(3) == 3 && p.HasDenounced(0) &&
           p.messages == std::vector<Message>{{false, 1, 11, true}} &&
-          m.open.front().pending.front().type == 0x3bde59e3,
+          m.open.front().pending.front()->type == 0x3bde59e3,
           "strict cutoff in major order, retry failures survive to next turn");
     m.AbandonSession(1, -1);
     p.DoTurn(9);
     Check(trace == "BW21KBW3S" && action_calls == 36 && p.messages.empty() &&
-          m.open.front().pending.front().type == 0x8e012493, "retry succeeds next activation");
+          m.open.front().pending.front()->type == 0x8e012493, "retry succeeds next activation");
     p.ResetDenouncement(-1);
     Check(p.HasDenounced(0), "reset sentinel ignored");
     p.ResetDenouncement(0);

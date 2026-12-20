@@ -254,14 +254,14 @@ struct Game {
             statement_type = type;
             last = action;
             previous = responding;
-            return GameCore::Diplomacy::Statement::Instance{from, to, type};
+            return Simulation::Diplomacy::CreateStatement(type, from, to);
         };
         requests.statements.set_response = [&](GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&) {
             effects.events += 'r';
         };
         requests.statements.make_response = [&](const GameCore::Diplomacy::Statement::Instance& prior, Action, Action, const GameCore::Diplomacy::Deal::Instance&) {
             effects.events += 'm';
-            return GameCore::Diplomacy::Statement::Instance{prior.to, prior.from, prior.type};
+            return Simulation::Diplomacy::CreateStatement(prior.type, prior.to, prior.from);
         };
     }
 };
@@ -392,7 +392,8 @@ void TestOfferFields() {
           in->IsEquivalent(*out) && in->items.front().get() != out->items.front().get(),
           "remove pending pair and own both copies");
 
-    auto request = CreateDemand(0, 1, proposal, demanded, proposed);
+    auto request_owner = CreateDemand(0, 1, proposal, demanded, proposed);
+    auto& request = *request_owner;
     Check(request.type == demand_type && GetDealAction(request) == demanded &&
           request.responding_to == Id(proposed) && request.session == UINT32_MAX, "demand factory");
     request.SetFromPlayer(1);
@@ -409,7 +410,7 @@ void TestOfferFields() {
     request.DealToVariants(fields);
     Check(fields.size() == 14 && fields[11].first == 0x26f0905f && fields[12].first == 0x3c255a0b &&
           fields[13].first == 0xfe1e2e5d, "statement appends nested terms and actions");
-    GameCore::Diplomacy::Statement::Instance decoded{-1, -1, 0};
+    GameCore::Diplomacy::Statement::MakeDeal decoded{-1, -1, 0};
     decoded.DealFromVariants(fields);
     decoded.DealFromVariants({});
     Check(decoded.terms == request.terms && decoded.type == demand_type &&
@@ -424,12 +425,14 @@ void TestOfferFields() {
     Simulation::MessageStream::SetFromBuffer(wire, Simulation::Messages::Codec{}, message);
     Check(message.fields == fields, "nested demand round trip");
 
-    auto prior = CreateDeal(0, 1, proposal, proposed, none);
+    auto prior_owner = CreateDeal(0, 1, proposal, proposed, none);
+    auto& prior = *prior_owner;
     Check(prior.type == deal_type && prior.GetInitiator() == -1 &&
           prior.GetInitiatorType(game) == UINT32_MAX, "deal factory has no initiator");
     prior.session = 1;
     prior.initiator = 0;
-    const auto reply = MakeResponse(prior, accepted, proposed, proposal, game);
+    auto reply_owner = MakeResponse(prior, accepted, proposed, proposal, game);
+    const auto& reply = *reply_owner;
     Check(reply.from == 1 && reply.to == 0 && reply.session == 1 && reply.GetInitiator() == 0 &&
           reply.GetInitiatorType(game) == 0xadc9e8ba && reply.response == 0x7332f7d6 &&
           reply.subtype == 0xc20ef7ff && reply.terms == prior.terms, "human acceptance reverses players");
@@ -456,17 +459,17 @@ void TestOfferDelivery() {
     Simulation::Messages::BindDiplomacy(g.queue, game, g.turns, g.effects);
     auto* terms = g.cache.GetWorkingDeal(outgoing, 0, 1);
     DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*terms, 0, 1, 0, 3);
-    std::vector<GameCore::Diplomacy::Statement::Instance> reports;
+    std::vector<std::unique_ptr<GameCore::Diplomacy::Statement::Instance>> reports;
     game.deal_report = [&](Id type, const auto& fields) {
         Check(type == 0xfc731e25, "deal report id");
-        reports.push_back(Simulation::Diplomacy::CreateNoticeStatement(fields).value());
+        reports.push_back(Simulation::Diplomacy::CreateNoticeStatement(fields));
     };
     Check(g.requests.SendWorkingDeal(proposed, 0, 1) == 1 && g.queue.HasPendingMessages() &&
           reports.empty(), "send human proposal through diplomacy queue");
     terms->items.front()->SetAmount(7);
     g.queue.ProcessMessages();
     auto* received = g.cache.GetWorkingDeal(incoming, 1, 0);
-    Check(game.pending_deals.empty() && reports.size() == 1 && reports.front().type == deal_type &&
+    Check(game.pending_deals.empty() && reports.size() == 1 && reports.front()->type == deal_type &&
           received->gift && received->items.front()->GetAmount() == 3 && terms->items.front()->GetAmount() == 3 &&
           !g.second.GetGoldBalance(), "statement restores original proposal without enacting");
     auto* session = game.FindOpenSession(0, 1);
@@ -488,7 +491,8 @@ void TestOfferDelivery() {
     host.deal_report = [&](Id type, const auto&) { actions.push_back(type); };
     GameCore::Diplomacy::Deal::Instance amount{another.context, 0, 1};
     DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(amount, 0, 1, 0, 1);
-    auto s = CreateDeal(0, 1, amount, adjusted, proposed);
+    auto s_owner = CreateDeal(0, 1, amount, adjusted, proposed);
+    auto& s = *s_owner;
     s.session = owner.id;
     Process(s, &owner, host, another.deals);
     s.terms.clear();
@@ -499,14 +503,14 @@ void TestOfferDelivery() {
     host.players[1].ai = true;
     s.response = Simulation::Diplomacy::initial;
     Process(s, &owner, host, another.deals);
-    Check(owner.pending.back().response == 0xcaff10c3, "opening protocol acknowledgment");
+    Check(owner.pending.back()->response == 0xcaff10c3, "opening protocol acknowledgment");
     s.response = Simulation::Diplomacy::positive;
     Process(s, &owner, host, another.deals);
-    Check(owner.pending.back().subtype == 0xc20ef7ff, "positive acknowledgment");
+    Check(owner.pending.back()->subtype == 0xc20ef7ff, "positive acknowledgment");
     s.response = 0x164480cd;
     s.initiator = 1;
     Process(s, &owner, host, another.deals);
-    Check(owner.pending.back().subtype == 0x374a9ab5 && owner.pending.size() == 3,
+    Check(owner.pending.back()->subtype == 0x374a9ab5 && owner.pending.size() == 3,
           "decline acknowledgment follows initiator");
     s.initiator = 0;
     Process(s, &owner, host, another.deals);
@@ -607,7 +611,7 @@ void TestDispatch() {
     replay.sessions.players[2].ai = true;
     replay.sessions.ever_alive = {0, 1, 2};
     replay.sessions.open.push_back({2, 0});
-    replay.sessions.open.front().pending.push_back({2, 0, 123});
+    replay.sessions.open.front().pending.push_back(GameCore::Diplomacy::Statement::Response{2, 0, 123});
     std::istringstream saved(recording.str());
     Check(replay.messages.LoadMessageRecorderState(saved), "load recorded proposal");
     replay.messages.SetMessagePlayback(true);
@@ -671,8 +675,8 @@ void TestRequests() {
           g.statement_type == demand_type && g.previous == demanded && offer->gift,
           "responding to a demand retains demand statement kind");
     auto& session = sessions.open.front();
-    session.history.push_back({1,0,demand_type});
-    session.history.push_back({0,1,0x123});
+    session.history.push_back(GameCore::Diplomacy::Statement::MakeDemand::Create(demand_type, 1, 0));
+    session.history.push_back(GameCore::Diplomacy::Statement::Response{0,1,0x123});
     events.clear();
     sessions.process_statement = [&](const GameCore::Diplomacy::Statement::Instance& s, GameCore::Diplomacy::Session::Instance* owner) {
         Check(s.session == session.id && owner == &session && s.type == demand_type, "session id");
@@ -680,7 +684,7 @@ void TestRequests() {
     };
     Check(requests.SendWorkingDeal(rejected, 0, 1, inspect) == 1 && events == "bmp",
           "local sender broadcasts before immediate response");
-    session.history.push_back({1,0,0xabcd});
+    session.history.push_back(GameCore::Diplomacy::Statement::Response{1,0,0xabcd});
     events.clear();
     Check(requests.SendWorkingDeal(rejected_permanent, 0, 1) == 1 && events == "b",
           "unrelated prior statement suppresses response after broadcast");

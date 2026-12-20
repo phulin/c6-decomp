@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Functions.hpp"
 
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -79,7 +80,7 @@ struct DealTestHarness {
                                          Simulation::DealMessages::Action,
                                          Simulation::DealMessages::Action) {
             ++created;
-            return GameCore::Diplomacy::Statement::Instance{from, to, type};
+            return Simulation::Diplomacy::CreateStatement(type, from, to);
         };
     }
 };

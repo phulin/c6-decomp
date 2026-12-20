@@ -22,7 +22,7 @@ void Delegation::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& 
 std::unique_ptr<Instance> Delegation::Create(Simulation::Diplomacy::Id id) { return std::make_unique<Delegation>(id); }
 
 // Linux XP2 RVA 0x2919650
-Instance Delegation::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Delegation{statement_type, from, to}; }
+Delegation Delegation::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Delegation{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x29196e0
 void Delegation::Register(Simulation::Diplomacy::StatementRegistry& registry) {

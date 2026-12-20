@@ -285,7 +285,7 @@ void first_contact() {
         f.sight.ChangeVisibilityCount(viewer, index, 1);
         check(meetings == 1 && encounters == int(!territory) && sessions.open.size() == 1 &&
               sessions.open.front().pending.size() == 1, "one meeting on repeated sight");
-        const auto& statement = sessions.open.front().pending.front();
+        const auto& statement = *sessions.open.front().pending.front();
         check(statement.from == 1 && statement.to == 0 && statement.type == 3600420322u &&
               statement.subtype == 3069842052u && !f.gameplay.calls && !f.map_random.calls,
               "first meeting statement without random draws");

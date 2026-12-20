@@ -3162,12 +3162,12 @@ void test_busy_diplomacy() {
     check(s.IsAiProcessing(f), "active slot absent from ever-alive roster");
     d.ever_alive.push_back(62);
     check(!s.IsAiProcessing(f), "even an idle session with a different NPC yields");
-    d.open.front().pending.push_back({0, 63, 77});
+    d.open.front().pending.push_back(GameCore::Diplomacy::Statement::Response{0, 63, 77});
     check(!s.IsAiProcessing(f) && d.open.front().pending.size() == 1,
           "query does not process the statement");
     d.open.clear();
     d.open.emplace_back(1, 0);
-    d.open.front().pending.push_back({0, 1, 77});
+    d.open.front().pending.push_back(GameCore::Diplomacy::Statement::Response{0, 1, 77});
     check(s.IsAiProcessing(f), "human-only diplomacy does not yield");
     d.actions.emplace_back(77, 0, 62);
     check(!s.IsAiProcessing(f), "incoming action suppresses work");
@@ -3468,7 +3468,7 @@ void test_live_diplomacy() {
           diplomacy.players.at(62).active && diplomacy.players.at(62).ai &&
           !diplomacy.players.at(0).active, "pending action holds the active NPC");
     diplomacy.RemovePendingAction(pending_action);
-    check(diplomacy.RequestSession({62, 0, 11}), "open NPC diplomacy session");
+    check(diplomacy.RequestSession(GameCore::Diplomacy::Statement::Response{62, 0, 11}), "open NPC diplomacy session");
     int seen = 0;
     diplomacy.process_statement = [&](const auto& statement, auto* session) {
         check(statement.type == 11 && session && s.players[62].turn_updates == 2 &&

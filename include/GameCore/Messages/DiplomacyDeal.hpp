@@ -69,9 +69,10 @@ namespace GameCore::Diplomacy::Statement {
 
 struct MakeDeal : Instance {
     void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override;
+    using Instance::Instance;
     explicit MakeDeal(Simulation::DealMessages::Id);
     static std::unique_ptr<Instance> Create(Simulation::DealMessages::Id);
-    static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
+    static MakeDeal Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
     static Simulation::DealMessages::Id GetActionType();
     static bool IsValid();
     static void SendNotification(const Instance&, const GameCore::Diplomacy::Session::Instance*, bool delivered,
@@ -80,7 +81,7 @@ struct MakeDeal : Instance {
 public:
     // XP2 declaration 0x291afc0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
     // XP2 declaration 0x291b2b0
     // XP2 declaration 0x291b2e0
     ~MakeDeal() override;
@@ -90,7 +91,7 @@ struct MakeDemand : MakeDeal {
     ~MakeDemand() override;
     explicit MakeDemand(Simulation::DealMessages::Id);
     static std::unique_ptr<Instance> Create(Simulation::DealMessages::Id);
-    static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
+    static MakeDemand Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
     static void Register(Simulation::Diplomacy::StatementRegistry&);
 };
 
@@ -107,19 +108,19 @@ Action GetDealAction(const GameCore::Diplomacy::Statement::Instance&);
 void SetDealAction(GameCore::Diplomacy::Statement::Instance&, Action);
 void SetRespondingToDealAction(GameCore::Diplomacy::Statement::Instance&, Action);
 void SetResponse(GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&, const GameCore::Diplomacy::Manager&);
-GameCore::Diplomacy::Statement::Instance MakeResponse(const GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&,
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> MakeResponse(const GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&,
                                   const GameCore::Diplomacy::Manager&);
-GameCore::Diplomacy::Statement::Instance CreateDeal(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
-GameCore::Diplomacy::Statement::Instance CreateDemand(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateDeal(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
+std::unique_ptr<GameCore::Diplomacy::Statement::Instance> CreateDemand(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
 void Process(const GameCore::Diplomacy::Statement::Instance&, const GameCore::Diplomacy::Session::Instance*, GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&);
 
 // Optional overrides for external statement construction.
 // These calls borrow the working deal for the duration of the call only.
 struct Statements {
     using Statement = GameCore::Diplomacy::Statement::Instance;
-    std::function<std::optional<Statement>(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance&,
+    std::function<std::unique_ptr<Statement>(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance&,
                                            Action, Action)> create;
-    std::function<std::optional<Statement>(const Statement&, Action, Action,
+    std::function<std::unique_ptr<Statement>(const Statement&, Action, Action,
                                            const GameCore::Diplomacy::Deal::Instance&)> make_response;
     std::function<void(Statement&, Action, Action, const GameCore::Diplomacy::Deal::Instance&)> set_response;
 };
