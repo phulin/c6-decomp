@@ -1,3 +1,4 @@
 rva	implementation	test	status	limits
-0x2d4b2d0	GameCore::Reporting::Event::UnitMoved::UnitMoved	tests/GameCore/Reporting/Event/Units.cpp main	implemented	Typed values use the unit branch of AddID and the PlotCoord key. No binary variant encoding or external event delivery.
+0x2d4b2d0	GameCore::Reporting::Event::UnitMoved::UnitMoved	tests/GameCore/Reporting/Event/Units.cpp main	implemented	UnitID and plot borrowed during construction. Typed map owns both payloads and the optional valid parent. Placement::Set 0x2c41c8c and 0x2c41d40 dispatch 0xcc6f2070 and 0xbe121408 through the map overload.
 0x2c439d0	GameCore::Reporting::Event::UnitMoved::Get	tests/GameCore/Reporting/Event/Units.cpp main	implemented	Borrowed parameter map, valid for the event lifetime.
+0x2c439e0	GameCore::Reporting::Event::UnitMoved::~UnitMoved	tests/GameCore/Reporting/Event/Units.cpp main	implemented	DWARF 0x09b201d3 has only m_kParameters at offset zero. D2 tail-jumps to the map destructor after delivery.

@@ -1,29 +1,26 @@
 #include "GameCore/Reporting/Event/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 
 namespace GameCore::Reporting::Event {
 
 // Linux XP2 RVA 0x2d4b2d0
-UnitMoved::UnitMoved(GameCore::Player::ComponentID unit, Simulation::PlotCoord location, bool from_visible, bool to_visible,
-                     std::uint32_t state_change, GameCore::Player::ComponentID parent) {
-    parameters.emplace(0xf0548bb7, unit);
-    parameters.emplace(0x8c468e3c, location);
-    parameters.emplace(0x476bda03, from_visible);
-    parameters.emplace(0xc6a27b74, to_visible);
-    parameters.emplace(0x15808e44, state_change);
-    if (parent.IsValid()) parameters.emplace(0xc02eac8a, parent);
+UnitMoved::UnitMoved(const Player::UnitID& unit, const Simulation::PlotCoord& location, bool from_visible, bool to_visible,
+                     std::uint32_t state_change, Player::ComponentID parent) {
+    AddID(unit, m_kParameters);
+    AddLocation(location, m_kParameters);
+    m_kParameters.SetVariant(0x476bda03, from_visible);
+    m_kParameters.SetVariant(0xc6a27b74, to_visible);
+    m_kParameters.SetVariant(0x15808e44, state_change);
+    if (parent.IsValid())
+        m_kParameters.SetVariant(0xc02eac8a, parent, Data::VariantValueType::dvt_UserType, 0x01000000);
 }
 
 // Linux XP2 RVA 0x2c439d0
 const UnitMoved::ParameterMap& UnitMoved::Get() const {
-    return parameters;
+    return m_kParameters;
 }
 
-// XP2 pending 0x2c439e0
-void UnitMoved::Destruct() {
-    /* XP2 assembly
-    0x2c439e0: jmp    1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    */
-    ::xp2::unimplemented(0x2c439e0);
-}
+// Linux XP2 RVA 0x2c439e0
+UnitMoved::~UnitMoved() = default;
 
 } // namespace GameCore::Reporting::Event

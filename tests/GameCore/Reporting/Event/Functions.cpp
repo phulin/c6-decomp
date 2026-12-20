@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Status/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
 #include "GameCore/Cache/Entry.hpp"
@@ -50,6 +51,12 @@ struct Engine : GameCore::Interfaces::IEngineUtility1 {
             order += 'G';
         }
         return 31;
+    }
+    int SendStatus(unsigned event, PlayerTypes player, const Data::TypedVariantMap& map) override {
+        check(event == 42 && player == PlayerTypes(-1), "status parent event and recipient");
+        order += 'S';
+        last = map;
+        return 0;
     }
     int SendEvent(unsigned event, const Data::TypedVariantMap& map) override {
         check(event == 42, "event hash");
@@ -234,7 +241,22 @@ void sends() {
     message.composed.buffer.reset(new char[6]{'_', 't', 'e', 'x', 't', 0}, std::default_delete<char[]>());
     message.composed.offset = 1;
     message.composed.length = 4;
+    namespace Status = GameCore::Reporting::Status;
+    check(Status::IsEnabled() && !Status::IsSuspended() && Status::Enable(false), "initial status flags");
+    Status::Send(42, PlayerTypes(-1), message);
+    check(!Status::IsEnabled() && !Status::Enable(true) && Enable(false) &&
+          Send(type, id, plot, message) == -1 && engine.order.empty(), "independent suppression");
+    Status::Send(42, PlayerTypes(-1), message);
+    check(engine.order == "S" && engine.last.size() == 3 && engine.last.at(0xf06a2af2).type == 3 &&
+          engine.last.at(0xf06a2af2).AsUnsigned() == UINT32_MAX &&
+          engine.last.at(0x0b7da8da).AsUnsigned() == 0x062f90ce &&
+          engine.last.at(0xc4d568d1).bytes == std::string("text", 5), "direct status delivery without cache");
+    engine.order.clear();
+    Enable(true);
     sent(Send(type, id, plot, message), 4);
+    message.composed.buffer.get()[1] = 'X';
+    check(engine.last.at(0xc4d568d1).bytes == std::string("text", 5), "owned event message");
+    message.composed.buffer.get()[1] = 't';
     sent(Send(type, id, plot, message, -1, 2), 6);
     sent(Send(type, id, plot, message, -1.5f, 2.5f), 6);
     const GameCore::Reporting::Value a(0xf06a2af2, 4), b(0xd6fcf3e4, UINT32_MAX), c(3, true), d(4, "owned"),
@@ -317,6 +339,14 @@ int main() {
     auto& context = fixture.context;
     context.SetLoadingState(true);
     configuration();
+    Engine loadingEngine;
+    Services::ms_pkEngineUtility = &loadingEngine;
+    Localization::String message;
+    GameCore::Reporting::Status::Send(42, PlayerTypes(-1), message);
+    check(GameCore::Reporting::Status::IsSuspended() && loadingEngine.order.empty() &&
+          Send(GameCore::Reporting::Event::Type(42), ComponentID{}, PlotCoord{}, message) == -1,
+          "loading suppresses status and message events");
+    Services::ms_pkEngineUtility = nullptr;
     check(IsSuspended() && Send(GameCore::Reporting::Event::Type(42)) == -1, "loading suspends events");
     context.SetLoadingState(false);
     check(!IsSuspended(), "loading ended");

@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Dispatcher.hpp"
+#include <cstring>
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -1509,13 +1511,19 @@ void test_placement_reports() {
     };
     moving.domain = 1;
     reports.clear();
+    auto delivered = std::make_shared<Data::TypedVariantMap>();
+    GameCore::Cache::Dispatcher::Register(0xbe121408, [delivered](unsigned, const auto*, const auto* map) {
+        *delivered = *map;
+    }, {});
     expect(g.Set(unit, center, 14) == 1 && reports.size() == 4 && reports[1].event == 0xbe121408 &&
            reports[1].parent == ComponentID{PlayerTypes(0), 40, ComponentID::UNIT} && reports[2].event == 0x89facdc3 &&
            reports[3].event == 0x4ce3627a, "aircraft parent, city arrival and district departure");
     expect(reports[1].moved &&
-           std::get<GameCore::Player::ComponentID>(reports[1].moved->Get().at(0xc02eac8a)) == *reports[1].parent &&
-           std::get<bool>(reports[1].moved->Get().at(0xc6a27b74)) &&
-           !std::get<bool>(reports[1].moved->Get().at(0x476bda03)), "live aircraft move parameters");
+           *delivered == reports[1].moved->Get() &&
+           delivered->at(0xc02eac8a).bytes.size() == sizeof(ComponentID) &&
+           std::memcmp(delivered->at(0xc02eac8a).bytes.data(), &*reports[1].parent, sizeof(ComponentID)) == 0 &&
+           bool(delivered->at(0xc6a27b74)) &&
+           !bool(delivered->at(0x476bda03)), "live aircraft move parameters");
     reports.clear();
     destination.impassable = true;
     expect(!g.Set(unit, west, 1) && reports.empty() && unit.operations.location == center &&
