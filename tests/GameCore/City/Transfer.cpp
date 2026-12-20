@@ -97,6 +97,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
@@ -1118,6 +1119,8 @@ void stockContact() {
                   !handler.GetAllianceValue().raw, "contact caches opponent values");
             const auto& registry = global.GetDiplomaticActionEvaluators();
             const auto& index = global.indices;
+            check(!registry.IsReady(index.DIPLOACTION_ALLIANCE_CULTURAL, owner, f.game.players[id], true),
+                  "typed alliance readiness is false even when prepared");
             for (unsigned i = 0; i < actions.size(); ++i) {
                 const auto action = static_cast<DiplomaticActions>(i);
                 const std::string_view name = stock[i].name;
@@ -1265,6 +1268,18 @@ void stockContact() {
             incoming->SetPlayers(1, 0);
             incoming->SetAmount(3);
             eastl::vector<int> invalid{7};
+            using Desire = GameCore::AI::TradeItemDesirability;
+            check(ai.EvaluateDealItemDesirability(*timed) == Desire::FORBIDDEN &&
+                  ai.EvaluateDealItemDesirability(*incoming) == Desire::DESIRED &&
+                  ai.EvaluateDealItemDesirability(alliance) == Desire::POOR,
+                  "forbidden stream, incoming favor and outgoing agreement");
+            Gold lump(deals);
+            lump.SetPlayers(1, 0);
+            lump.SetAmount(10);
+            check(ai.EvaluateDealItemDesirability(lump) == Desire::NEUTRAL, "incoming cash at default weight");
+            lump.SetAmount(0);
+            check(ai.EvaluateDealItemDesirability(lump) == Desire::DISFAVORED, "zero baseline becomes one");
+            check(ai.GetDiplomaticModifiers(partner).empty(), "no active modifier objects");
             check(ai.EvaluateDeal(offer, &invalid).raw == AICities::invalid_value && invalid.size() == 2 &&
                   invalid.back() == 0 && ai.EvaluateDeal(offer, nullptr).raw == AICities::invalid_value + 2685,
                   "invalid indices append and only a requested report overrides the total");
@@ -1274,6 +1289,80 @@ void stockContact() {
             offer.ClearItems();
 
             ::Types::Vector<GameCore::AI::TradeItem, ::Types::LinearAlloc::Default<1, 0>> requests;
+            {
+                Messages::Manager transport;
+                transport.Initialize();
+                GameCore::Exports::Context messages{transport, f.turns, context};
+                DealMessages::Bind(messages, sessions, context.deals);
+                sessions.players[0].alive = sessions.players[0].ai = true;
+                sessions.players[1].alive = true;
+                sessions.players[1].ai = false;
+                const auto oldAllowed = std::exchange(sessions.deals_enabled, false);
+                using Action = DealMessages::Action;
+                std::vector<int> responses;
+                auto subscription = f.game.GetSignals().deal_offered.SubscribeHandle(
+                    [&](const auto* a, const auto* b, int response, const auto& terms) {
+                        check(a == &owner && b == &f.game.players[1] && terms.GetItemCount() == 1,
+                              "offer signal identifies the working deal");
+                        responses.push_back(response);
+                    });
+                Deal::Instance proposal(deals, 1, 0);
+                auto* payment = proposal.AddItem(Gold::type);
+                payment->SetPlayers(1, 0);
+                payment->SetAmount(5);
+                payment->SetUnacceptable(true);
+                const auto process = [&](Action action, bool evaluating = false) {
+                    return Action(sessions.ProcessDeal(int(action), 1, 0, proposal, evaluating, context.deals));
+                };
+                check(process(Action::rejected_permanent) == Action::closed &&
+                      ai.IsItemExcluded(partner, Gold::type, payment->GetSubType()), "remember rejected term");
+                payment->SetUnacceptable(false);
+                check(process(Action::proposed) == Action::accepted &&
+                      !ai.IsItemExcluded(partner, Gold::type, payment->GetSubType()), "accept and clear exclusion");
+                payment->SetPlayers(0, 1);
+                check(process(Action::adjusted) == Action::rejected &&
+                      process(Action::inspect) == Action::rejected && process(Action::adjusted, true) == Action::rejected &&
+                      responses == std::vector<int>{8, 1, 2}, "minus five rejects and silent evaluations skip signals");
+                payment->SetAmount(4);
+                check(process(Action::adjusted) == Action::accepted, "adjusted offer above minus five");
+                {
+                    CityTransfer::Player demander{f.world, 1};
+                    Roster partnerRoster{demander};
+                    GameCore::Player::Stats militaryStats{partnerRoster.grants.treasury, congress[1]};
+                    militaryStats.history.military = 900;
+                    partnerRoster.grants.statistics = &militaryStats;
+                    proposal.SetIsDemand(true);
+                    check(process(Action::demanded) == Action::rejected,
+                          "a military lead alone cannot compel an immediate payment");
+                    proposal.SetIsDemand(false);
+                    partnerRoster.grants.statistics = nullptr;
+                }
+                payment->SetAmount(1000);
+                payment->SetDuration(30);
+                proposal.SetIsGift(true);
+                auto* outgoing = context.deals.GetWorkingDeal(Deals::Direction::outgoing, 0, 1);
+                check(process(Action::equalize) == Action::rejected && outgoing->HasUnacceptableItems() &&
+                      !outgoing->IsGift(), "invalid equalization marks the copied item and clears the gift flag");
+                payment->SetAmount(4);
+                payment->SetDuration(0);
+                proposal.SetIsGift(false);
+                sessions.deals_enabled = oldAllowed;
+                check(process(Action::adjusted) == Action::accepted && sessions.HasPendingDealBetween(0, 1),
+                      "legal response reaches the session manager");
+                const auto trust = ai.GetTrustValue(partner);
+                const int partnerCash = deals.players.at(1).treasury.GetGoldBalance();
+                deals.enacted(1, 2, proposal);
+                deals.war_expiration(0, 1, *payment);
+                check(ai.GetTrustValue(partner) == trust, "unrelated deals and initiating war do not affect trust");
+                check(process(Action::accepted) == Action::closed && treasury.GetGoldBalance() == 76 * 256 &&
+                      ai.GetTrustValue(partner) == trust + 2, "enact working proposal and increase participant trust");
+                deals.war_expiration(1, 0, *payment);
+                check(ai.GetTrustValue(partner) == trust - 8, "reneging partner loses ten trust");
+                ai.AdjustTrustValue(partner, 8);
+                treasury.SetGoldBalance(80 * 256);
+                deals.players.at(1).treasury.SetGoldBalance(partnerCash);
+                deals.messages = nullptr;
+            }
             Deal::Instance foreign(deals, 1, 2);
             check(!ai.CanBuildDeal(foreign, 30, requests, 0, true, any, false) && requests.empty(),
                   "a nonparticipant cannot build even emergency deals");

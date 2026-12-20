@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/TradeItem.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/StateVector.hpp"
@@ -61,6 +62,8 @@ using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definiti
 
 enum class DiplomaticPreference : int { DISFAVORED = -1, NEUTRAL = 0, FAVORED = 1 };
 
+enum class TradeItemDesirability : int { DESIRED, NEUTRAL, DISFAVORED, POOR, FORBIDDEN };
+
 struct Diplomatic {
 private:
     FAutoArchiveClassContainer<Diplomatic> m_syncArchive{*this, "AI::Diplomatic"}; // 0x8
@@ -72,6 +75,8 @@ private:
     GameCore::Message::Handle m_offTurnSignal; // 0xf0
     GameCore::Message::Handle m_warStartedSignal; // 0x120
     GameCore::Message::Handle m_warEndedSignal; // 0x130
+    GameCore::Message::Handle m_dealEnactedSignal; // 0x140
+    GameCore::Message::Handle m_dealRenegedSignal; // 0x150
     GameCore::Message::Handle m_denouncementHandle; // 0x160
     GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
     GameCore::Message::Handle m_playerRevivedSignal; // 0x1d0
@@ -81,6 +86,7 @@ private:
     FAutoVariable<Scores, Diplomatic> m_diplomaticScores; // 0x248
     FAutoVariable<Scores, Diplomatic> m_baseDiploScores; // 0x380
     FAutoVariable<::Types::InlineVector<Scores, 5>, Diplomatic> m_visibleScores; // 0x4b8
+    std::unique_ptr<Database::IDatabaseQuery1> m_modTagQuery; // 0xab8
     FAutoVariable<ActionEvalVector, Diplomatic> m_diploActionEvaluator; // 0xac0
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
     using Preferences = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
@@ -155,14 +161,11 @@ public:
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     void OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2);
     void ReinitializeStates(const GameCore::Player::Instance * revivedPlayer);
-    // XP2 declaration 0x20617f0
     // DWARF: virtual std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
     std::vector<std::pair<FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
     void GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar);
     void MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second);
-    // XP2 declaration 0x2061fb0
     void OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &);
-    // XP2 declaration 0x2062020
     void OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &);
     void OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
     void OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
@@ -224,12 +227,10 @@ public:
     GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const;
     GameCore::FixedPoint EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const;
     GameCore::FixedPoint EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, unsigned int & dealSecondParam, bool isEmergency) const;
-    // XP2 declaration 0x2064fb0
     GameCore::AI::TradeItemDesirability EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const;
     GameCore::Diplomacy::Deal::ItemArray GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const;
     bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
     bool TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly);
-    // XP2 declaration 0x2067fd0
     GameCore::Diplomacy::Deal::ProposalAction ProcessDeal(GameCore::Diplomacy::Deal::ProposalAction eAction, const GameCore::Diplomacy::Deal::Instance & kDeal, bool bIsEvaluation);
     GameCore::Diplomacy::Deal::ProposalAction ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer);
     void ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult);

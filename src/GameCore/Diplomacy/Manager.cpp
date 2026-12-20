@@ -1,6 +1,9 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
@@ -851,8 +854,16 @@ Simulation::Diplomacy::Int Manager::ProcessDeal(Simulation::Diplomacy::Int actio
     Simulation::Diplomacy::SetWorkingDeal(deals, Simulation::Deals::Direction::incoming, to, from, proposal);
     if (Simulation::Diplomacy::Alive(*this, to)) {
         if (IsAI(to)) {
-            if (!ai_process_deal) throw std::logic_error("missing diplomatic AI deal handler");
-            return ai_process_deal(action, proposal, flag);
+            if (ai_process_deal) return ai_process_deal(action, proposal, flag);
+            auto* context = Context::Globals::GetContext();
+            if (context && &context->GetStream().deals == &deals) {
+                auto& game = context->GetStream().game;
+                auto* player = game.GetPlayer(to);
+                if (player && !game.IsMajor(to) && player->m_pkDiplomaticAi &&
+                    player->GetDiplomaticAI().GetPlayer() == player)
+                    return int(player->GetDiplomaticAI().ProcessDeal(Deal::ProposalAction{action}, proposal, flag));
+            }
+            throw std::logic_error("missing diplomatic AI deal handler");
         }
         if (action == 1) deals.EnactWorkingDeal(from, to);
     }

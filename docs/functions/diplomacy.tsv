@@ -63,7 +63,7 @@ rva	implementation	test	status	limits
 0x2b31580	Simulation::Diplomacy::Participant::GetControlType	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Resolved human or AI configuration
 0x2b52900	GameCore::Diplomacy::Manager::IsAI	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Valid player map and configuration
 0x2c74700	Simulation::Diplomacy::SetWorkingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses existing working slots and registered term assignment
-0x2c74fb0	GameCore::Diplomacy::Manager::ProcessDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses registered term assignment, external AI disposition
+0x2c74fb0	GameCore::Diplomacy::Manager::ProcessDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Assign registered terms and dispatch to the initialized non-major recipient in the active stream. Explicit disposition bindings take precedence. See stockContact in tests/GameCore/City/Transfer.cpp.
 0x2c750a0	GameCore::Diplomacy::Manager::RemoveNotifications	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Recipient first if alive, two action hashes
 0x2c75160	GameCore::Diplomacy::Manager::RemovePendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Remove first directed pair
 0x2c757c0	GameCore::Diplomacy::Manager::HasPendingDealBetween	tests/GameCore/Diplomacy/Manager.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications

@@ -1,5 +1,8 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "Serialization/GameStream.hpp"
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -319,6 +322,17 @@ namespace Simulation::DealMessages {
 void Bind(GameCore::Exports::Context& context, GameCore::Diplomacy::Manager& sessions, GameCore::Diplomacy::Deal::Manager& manager) {
     sessions.deal_manager = &manager;
     manager.GetContext().messages = &context;
+    auto* active = GameCore::Context::Globals::GetContext();
+    if (active && &active->GetStream().deals == &manager) {
+        auto& game = active->GetStream().game;
+        auto& deals = manager.GetContext();
+        if (!deals.enacted) deals.enacted = [&game](int a, int b, const auto& deal) {
+            game.GetSignals().deal_enacted.Emit(a, b, deal);
+        };
+        if (!deals.war_expiration) deals.war_expiration = [&game](int a, int b, const auto& item) {
+            game.GetSignals().deal_item_reneged.Emit(a, b, item);
+        };
+    }
     context.manager.DealMessage(manager.GetContext());
     context.manager.BindMessage<GameCore::Messages::DiplomacyDeal>(GameCore::Messages::DiplomacyDeal::type, Messages::Codec{},
         [&sessions, &manager, &turns = context.turns, &effects = context.effects](const auto& message) {
