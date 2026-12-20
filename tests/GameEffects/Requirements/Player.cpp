@@ -1,3 +1,4 @@
+#include "ThresholdFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -496,7 +497,6 @@ void maya() {
 
 void district_threshold() {
     Fixture f;
-    CitySignals cities;
     Score::DistrictDefinition types[]{{true}, {false}};
     Score::District districts[]{{0, true, true}, {0, true, false}, {0, true, false},
                                 {1, true, false}, {0, false, false}};
@@ -505,74 +505,84 @@ void district_threshold() {
     stats.districts = districts;
     f.subject.stats = &stats;
     auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
-    f.params.definition = def;
     def->arguments = {{"DistrictPercentThreshold", "60"}, {"MinDistrictsNeeded", "3"},
                       {"AboveThreshold", "false"}};
-    Test::ConstructionFixture game;
+    auto fixture = std::make_unique<Test::ThresholdFixture>();
+    auto& game = *fixture;
+    auto& signals = game.game.GetSignals();
+    GameEffects::RequirementParameters params(game.effects, def,
+        std::make_shared<ModifierObject>(0), std::make_shared<ModifierObject>(1));
     DistrictConstruction::World world{game.world, {}};
     GameCore::Player::Districts player{};
     GameCore::City::Districts work{player, game.yields, {}};
     auto& town = game.cities.players[1].cities.try_emplace(
         4, WorkerCityID{1, 4}, game.grants.State(1).religion).first->second;
-    CityView own{4, town.identity}, foreign{42, game.city.identity};
+    PlotYield::DistrictState state{0};
+    DistrictWork district{state, game.p->index};
+    district.SetCity(game.city);
     town.queue.effects.districts = &work;
     f.subject.districts = &world;
     town.city.population = 15;
-    auto leaf = std::make_shared<GameEffects::Requirements::PlayerDistrictThreshold>(f.queries, cities);
-    check(leaf->Initialize(f.params) && leaf->OnInitialize(f.params) && leaf->Test() == GameEffects::RequirementState::NotMet,
+    auto leaf = std::make_shared<GameEffects::Requirements::PlayerDistrictThreshold>(f.queries);
+    check(leaf->Initialize(params) && leaf->OnInitialize(params) && leaf->Test() == GameEffects::RequirementState::NotMet,
           "three completed specialty districts, equality fails below");
     town.city.population = 16;
-    cities.city_built.Emit(&foreign, true);
-    cities.city_destroyed.Emit(&foreign);
-    cities.population.Emit(&foreign, 1);
-    f.signals.district.Emit(0, true);
-    cities.population.Emit(nullptr, -1);
-    cities.city_destroyed.Emit(nullptr);
+    signals.city_built.Emit(&game.city, true);
+    signals.city_destroyed.Emit(&game.city);
+    signals.city_population_changed.Emit(&game.city, 1);
+    signals.district_constructed.Emit(&district, true);
+    signals.city_population_changed.Emit(nullptr, -1);
+    signals.city_destroyed.Emit(nullptr);
     check(!leaf->IsMet(), "foreign cities and null signals ignored");
-    cities.city_built.Emit(&own, false);
+    signals.city_built.Emit(&town, false);
     check(leaf->IsMet(), "new city increases potential");
     town.city.population = 6;
-    cities.city_destroyed.Emit(&own);
+    signals.city_destroyed.Emit(&town);
     check(!leaf->IsMet(), "lost city");
     town.city.population = 18;
-    cities.population.Emit(&own, 0);
+    signals.city_population_changed.Emit(&town, 0);
     check(leaf->IsMet(), "recount even with zero population delta");
     districts[4].complete = true;
-    f.signals.district.Emit(1, false);
+    game.plot.owner = 1;
+    signals.district_constructed.Emit(&district, true);
+    check(leaf->IsMet(), "unresolved city does not invalidate");
+    district.SetCity(town);
+    signals.district_constructed.Emit(&district, false);
     check(!leaf->IsMet(), "completed district");
     districts[4].complete = false;
-    leaf->OnCityBuilt(own);
+    leaf->OnCityBuilt(&town);
     check(leaf->IsMet(), "direct build");
     town.city.population = 15;
-    leaf->OnCityDestroyed(own);
+    leaf->OnCityDestroyed(&town);
     check(!leaf->IsMet(), "direct destruction");
     town.city.population = 18;
-    leaf->OnCityPopulationChanged(own, -1);
+    leaf->OnCityPopulationChanged(&town, -1);
     check(leaf->IsMet(), "direct population");
     town.city.population = 15;
-    leaf->OnDistrictConstructed(1);
+    leaf->OnDistrictConstructed(&district);
     check(!leaf->IsMet(), "direct district");
     def->arguments = {{"DistrictPercentThreshold", "60.75"}};
-    check(leaf->Initialize(f.params) && !leaf->IsMet(), "equality fails above");
+    check(leaf->Initialize(params) && !leaf->IsMet(), "equality fails above");
     town.city.population = 12;
     check(leaf->Test() == GameEffects::RequirementState::Met, "strictly above");
     town.city.population = 6;
     check(leaf->Test() == GameEffects::RequirementState::NotMet, "minimum possible defaults to three");
     town.city.population = 21;
     def->arguments = {{"DistrictPercentThreshold", "42"}};
-    check(leaf->Initialize(f.params) && !leaf->IsMet(), "integer percentage truncation");
+    check(leaf->Initialize(params) && !leaf->IsMet(), "integer percentage truncation");
     work.extra_districts = -8;
     def->arguments = {{"MinDistrictsNeeded", "1.5"}};
-    check(leaf->Initialize(f.params) && leaf->IsMet(), "clamp before minimum and default threshold zero");
+    check(leaf->Initialize(params) && leaf->IsMet(), "clamp before minimum and default threshold zero");
+    std::weak_ptr observer = leaf;
     leaf.reset();
-    check(cities.city_built.Empty() && cities.city_destroyed.Empty() &&
-          cities.population.Empty() && f.signals.district.Empty(), "release weak subscriptions");
+    check(observer.expired(), "district callbacks do not own requirement");
+    check(signals.city_built.Empty() && signals.city_destroyed.Empty() &&
+          signals.city_population_changed.Empty() && signals.district_constructed.Empty(), "release weak subscriptions");
 }
 
 void test_constructors() {
     Fixture f;
-    CitySignals cities;
-    Simulation::Test::CheckFreshRequirement(GameEffects::Requirements::PlayerDistrictThreshold(f.queries, cities));
+    Simulation::Test::CheckFreshRequirement(GameEffects::Requirements::PlayerDistrictThreshold(f.queries));
     check(GameEffects::Requirements::PlayerDistrictThreshold::GetTypeName() == "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD", "requirement type");
     using Simulation::Test::CheckFreshRequirement;
     CheckFreshRequirement(GameEffects::Requirements::PlayerFinishedResearch(f.queries));

@@ -269,18 +269,18 @@ private:
 // Linux XP2 RVA 0x23c4330
 class PlayerWallThreshold final : public Simulation::Requirements::StandingRequirement {
 public:
-    PlayerWallThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Int threshold_q8 = 0, bool above = true);
+    PlayerWallThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data);
     static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
-    void OnCityBuilt(const Simulation::WorkerCityID*);
-    void OnCityDestroyed(const Simulation::WorkerCityID*);
-    void OnBuildingConstructed(const Simulation::WorkerCityID*, Int, Int, bool);
-    void OnBuildingDestroyed(const Simulation::WorkerCityID*, Int, Int, bool);
-    void OnBuildingPillageChanged(const Simulation::WorkerCityID*, Int, bool);
+    void OnCityBuilt(GameCore::City::Instance*);
+    void OnCityDestroyed(const GameCore::City::Instance*);
+    void OnBuildingConstructed(const GameCore::City::Instance*, Int, Int, bool);
+    void OnBuildingDestroyed(const GameCore::City::Instance*, Int, Int, bool);
+    void OnBuildingPillageChanged(const GameCore::City::Instance*, Int, bool);
 private:
-    void Changed(const Simulation::WorkerCityID*);
-    bool above_;
+    void Changed(const GameCore::City::Instance*);
+    bool above_ = true;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);

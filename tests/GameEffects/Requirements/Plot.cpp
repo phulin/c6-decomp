@@ -139,11 +139,28 @@ void adjacent_rules() {
     f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
     check(!resource->IsMet(), "visibility uses center resource");
     f.defs.resources[0].tech = -1;
+    f.signals.plot_annexed.Emit(1, nullptr, next, f.city.key);
+    f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(next->location, 0, 0), 1);
+    f.signals.player_resources_plot_visibility_changed.Emit(nullptr, 1, next);
+    check(!resource->IsMet(), "resource callbacks ignore neighboring plot events");
+    f.signals.plot_annexed.Emit(1, nullptr, f.p, f.city.key);
+    check(resource->IsMet(), "annexation uses the plot regardless of player and city");
+    f.other(0).owner = -1;
+    f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
+    check(!resource->IsMet(), "annexation recounts owners");
+    f.other(0).owner = 0;
     f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(f.p->location, 0, 0), 0);
     check(resource->IsMet(), "neighbor belongs to a player who sees center resource");
     f.other(0).resource = -1;
     f.signals.player_resources_plot_visibility_changed.Emit(&f.game.players[0], f.plot.resource, f.p);
     check(!resource->IsMet(), "missing neighbor resource");
+    check(resource->Initialize(f.params), "replace resource subscriptions");
+    std::weak_ptr observer = resource;
+    resource.reset();
+    check(observer.expired() && f.signals.resource_harvested.Empty() &&
+          f.signals.player_resources_plot_visibility_changed.Empty(), "release resource subscriptions");
+    terrain.reset();
+    check(f.signals.plot_annexed.Empty(), "both annexation listeners detached");
     f.defs.improvements = {{200}};
     f.plot.improvement = 0;
     f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(0));

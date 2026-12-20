@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -161,9 +162,8 @@ PlayerCanEverEarnGreatPersonClass::PlayerCanEverEarnGreatPersonClass(
 
 // Linux XP2 RVA 0x25d21c0
 PlayerWallThreshold::PlayerWallThreshold(
-    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data,
-    Int threshold_q8, bool above)
-    : Simulation::Requirements::StandingRequirement(std::move(queries), data, {.ratio_q8 = threshold_q8}), above_(above) {}
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data) {}
 
 // Linux XP2 RVA 0x237e770
 bool PlayerExplorationLead::OnInitialize(const Simulation::Requirements::Parameters&) {
@@ -602,36 +602,44 @@ void PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed(UnitReference un
 }
 
 // Linux XP2 RVA 0x23c3840
-bool PlayerWallThreshold::OnInitialize(const Simulation::Requirements::Parameters&) {
+bool PlayerWallThreshold::OnInitialize(const RequirementParameters& p) {
+    const ArgumentProcessor args(p);
+    ratio_ = FixedPointT<8>::FromRaw(args.GetNumericValue("AverageWallLevelThreshold", 0)).AsFloat();
+    above_ = args.GetBooleanValue("AboveThreshold", true);
     Disconnect();
-    SetThresholds(0, 0);
-    const std::weak_ptr<PlayerWallThreshold> weak =
-        std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
-    handles_[0] = queries_.signals.built.Subscribe(
-        // Linux XP2 RVA 0x24167d0
-        [weak](const Simulation::WorkerCityID* city, bool) {
-            if (auto self = weak.lock()) self->OnCityBuilt(city);
-        });
-    handles_[1] = queries_.signals.destroyed.Subscribe(
-        // Linux XP2 RVA 0x2416970
-        [weak](const Simulation::WorkerCityID* city) {
-            if (auto self = weak.lock(); city && self) self->OnCityDestroyed(city);
-        });
-    handles_[2] = queries_.signals.building.Subscribe(
-        // Linux XP2 RVA 0x2416b10
-        [weak](const Simulation::WorkerCityID* city, Int type, Int count, bool) {
-            if (auto self = weak.lock(); city && self) self->OnBuildingConstructed(city, type, count, false);
-        });
-    handles_[3] = data_.building_destroyed.Subscribe(
-        // Linux XP2 RVA 0x2416cb0
-        [weak](const Simulation::WorkerCityID* city, Int type, Int count, bool) {
-            if (auto self = weak.lock(); city && self) self->OnBuildingDestroyed(city, type, count, false);
-        });
-    handles_[4] = data_.building_pillaged.Subscribe(
-        // Linux XP2 RVA 0x2416e50
-        [weak](const Simulation::WorkerCityID* city, Int type, bool) {
-            if (auto self = weak.lock(); city && self) self->OnBuildingPillageChanged(city, type, false);
-        });
+    auto& signals = p.GameEffects.GetSignals();
+    std::weak_ptr<PlayerWallThreshold> weak = std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
+    // Linux XP2 RVA 0x23c4060 0x2416790 0x23c40b0 (copy, move, destructor)
+    // Linux XP2 RVA 0x24167d0
+    auto city_built = [weak](GameCore::City::Instance* city, bool) {
+        if (auto self = weak.lock()) self->OnCityBuilt(city);
+    };
+    // Linux XP2 RVA 0x23c40c0 0x2416930 0x23c4110 (copy, move, destructor)
+    // Linux XP2 RVA 0x2416970
+    auto city_destroyed = [weak](const GameCore::City::Instance* city) {
+        if (auto self = weak.lock(); self && city) self->OnCityDestroyed(city);
+    };
+    // Linux XP2 RVA 0x23c4120 0x2416ad0 0x23c4170 (copy, move, destructor)
+    // Linux XP2 RVA 0x2416b10
+    auto building_constructed = [weak](const GameCore::City::Instance* city, Int type, Int count, bool) {
+        if (auto self = weak.lock(); self && city) self->OnBuildingConstructed(city, type, count, false);
+    };
+    // Linux XP2 RVA 0x23c4180 0x2416c70 0x23c41d0 (copy, move, destructor)
+    // Linux XP2 RVA 0x2416cb0
+    auto building_destroyed = [weak](const GameCore::City::Instance* city, Int type, Int count, bool) {
+        if (auto self = weak.lock(); self && city) self->OnBuildingDestroyed(city, type, count, false);
+    };
+    // Linux XP2 RVA 0x23c41e0 0x2416e10 0x23c4230 (copy, move, destructor)
+    // Linux XP2 RVA 0x2416e50
+    auto building_pillage_changed = [weak](const GameCore::City::Instance* city, Int type, bool) {
+        if (auto self = weak.lock(); self && city) self->OnBuildingPillageChanged(city, type, false);
+    };
+
+    handles_[0] = signals.city_built.Subscribe(std::move(city_built));
+    handles_[1] = signals.city_destroyed.Subscribe(std::move(city_destroyed));
+    handles_[2] = signals.building_constructed.Subscribe(std::move(building_constructed));
+    handles_[3] = signals.building_destroyed.Subscribe(std::move(building_destroyed));
+    handles_[4] = signals.building_pillage_changed.Subscribe(std::move(building_pillage_changed));
     return true;
 }
 
@@ -661,33 +669,33 @@ GameEffects::RequirementState PlayerWallThreshold::Test() {
     return (above_ ? level > ratio_ : level < ratio_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
-void PlayerWallThreshold::Changed(const Simulation::WorkerCityID* city) {
+void PlayerWallThreshold::Changed(const GameCore::City::Instance* city) {
     const auto* subject = ResolvePlayer(GetSubject());
-    if (city && subject && subject->player.id == city->owner) Invalidate();
+    if (city && subject && subject->player.id == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c45d0
-void PlayerWallThreshold::OnCityBuilt(const Simulation::WorkerCityID* city) {
+void PlayerWallThreshold::OnCityBuilt(GameCore::City::Instance* city) {
     Changed(city);
 }
 
 // Linux XP2 RVA 0x23c4620
-void PlayerWallThreshold::OnCityDestroyed(const Simulation::WorkerCityID* city) {
+void PlayerWallThreshold::OnCityDestroyed(const GameCore::City::Instance* city) {
     Changed(city);
 }
 
 // Linux XP2 RVA 0x23c4670
-void PlayerWallThreshold::OnBuildingConstructed(const Simulation::WorkerCityID* city, Int, Int, bool) {
+void PlayerWallThreshold::OnBuildingConstructed(const GameCore::City::Instance* city, Int, Int, bool) {
     Changed(city);
 }
 
 // Linux XP2 RVA 0x23c46c0
-void PlayerWallThreshold::OnBuildingDestroyed(const Simulation::WorkerCityID* city, Int, Int, bool) {
+void PlayerWallThreshold::OnBuildingDestroyed(const GameCore::City::Instance* city, Int, Int, bool) {
     Changed(city);
 }
 
 // Linux XP2 RVA 0x23c4710
-void PlayerWallThreshold::OnBuildingPillageChanged(const Simulation::WorkerCityID* city, Int, bool) {
+void PlayerWallThreshold::OnBuildingPillageChanged(const GameCore::City::Instance* city, Int, bool) {
     Changed(city);
 }
 

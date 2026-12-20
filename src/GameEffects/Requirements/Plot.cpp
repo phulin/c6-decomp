@@ -312,19 +312,27 @@ void PlotAdjacentTerrainTypeMatches::OnPlotChanged(const Plot* plot) {
 // Linux XP2 RVA 0x23c5690
 bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
-    auto weak = weak_from_this();
     auto& signals = data_.GetSignals();
-    events_.handles.push_back(signals.plot_annexed.Subscribe(
-        [weak](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
-            if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChanged(plot);
-        }));
-    events_.handles.push_back(signals.resource_harvested.Subscribe([weak](const Plot* plot, Int) {
-        if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChangedConst(plot);
-    }));
-    events_.handles.push_back(signals.player_resources_plot_visibility_changed.Subscribe(
-        [weak](GameCore::Player::Instance*, Int, const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChangedConst(plot);
-        }));
+    std::weak_ptr<PlotAnyAdjacentResource> weak = std::static_pointer_cast<PlotAnyAdjacentResource>(shared_from_this());
+    // Linux XP2 RVA 0x23c5990 0x24176d0 0x23c59e0 (copy, move, destructor)
+    // Linux XP2 RVA 0x2417730
+    auto plot_annexed = [weak](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
+        if (auto self = weak.lock()) self->OnResourceChanged(plot);
+    };
+    // Linux XP2 RVA 0x23c59f0 0x2417890 0x23c5a40 (copy, move, destructor)
+    // Linux XP2 RVA 0x24178d0
+    auto resource_harvested = [weak](const Plot* plot, Int) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    // Linux XP2 RVA 0x23c5a50 0x2417a30 0x23c5aa0 (copy, move, destructor)
+    // Linux XP2 RVA 0x2417a70
+    auto player_resources_plot_visibility_changed = [weak](GameCore::Player::Instance*, Int, const Plot* plot) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+
+    events_.handles.push_back(signals.plot_annexed.Subscribe(std::move(plot_annexed)));
+    events_.handles.push_back(signals.resource_harvested.Subscribe(std::move(resource_harvested)));
+    events_.handles.push_back(signals.player_resources_plot_visibility_changed.Subscribe(std::move(player_resources_plot_visibility_changed)));
     return true;
 }
 

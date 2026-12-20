@@ -1,3 +1,6 @@
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -551,35 +554,39 @@ bool PlayerOwnsObject::OnInitialize(const RequirementParameters& p) {
 const char* PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET"; }
 
 // Linux XP2 RVA 0x23b9b20
-bool PlayerDistrictThreshold::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool PlayerDistrictThreshold::OnInitialize(const RequirementParameters& p) {
+    const ArgumentProcessor args(p);
     m_iDistrictPercentThreshold = args.GetNumericValue("DistrictPercentThreshold", 0) >> 8;
     m_bAboveThreshold = args.GetBooleanValue("AboveThreshold", true);
     m_iMinNumberDistricts = args.GetNumericValue("MinDistrictsNeeded", 3 * 256) >> 8;
     Disconnect();
-    auto weak = weak_from_this();
-    handles_[0] = cities_.city_built.Subscribe(
-        // Linux XP2 RVA 0x2412810
-        [weak](const Simulation::Requirements::CityView* city, bool) {
-            if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnCityBuilt(*city);
-        });
-    handles_[1] = cities_.city_destroyed.Subscribe(
-        // Linux XP2 RVA 0x24129b0
-        [weak](const Simulation::Requirements::CityView* city) {
-            if (auto self = weak.lock(); self && city)
-                static_cast<PlayerDistrictThreshold&>(*self).OnCityDestroyed(*city);
-        });
-    handles_[2] = cities_.population.Subscribe(
-        // Linux XP2 RVA 0x2412b50
-        [weak](const Simulation::Requirements::CityView* city, Simulation::Requirements::Int change) {
-            if (auto self = weak.lock(); self && city)
-                static_cast<PlayerDistrictThreshold&>(*self).OnCityPopulationChanged(*city, change);
-        });
-    handles_[3] = queries_.signals.district.Subscribe(
-        // Linux XP2 RVA 0x2412cf0
-        [weak](Simulation::Requirements::Int owner, bool) {
-            if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnDistrictConstructed(owner);
-        });
+    auto& signals = p.GameEffects.GetSignals();
+    std::weak_ptr<PlayerDistrictThreshold> weak = std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
+    // Linux XP2 RVA 0x23ba210 0x24127d0 0x23ba260 (copy, move, destructor)
+    // Linux XP2 RVA 0x2412810
+    auto city_built = [weak](GameCore::City::Instance* city, bool) {
+        if (auto self = weak.lock()) self->OnCityBuilt(city);
+    };
+    // Linux XP2 RVA 0x23ba270 0x2412970 0x23ba2c0 (copy, move, destructor)
+    // Linux XP2 RVA 0x24129b0
+    auto city_destroyed = [weak](const GameCore::City::Instance* city) {
+        if (auto self = weak.lock(); self && city) self->OnCityDestroyed(city);
+    };
+    // Linux XP2 RVA 0x23ba2d0 0x2412b10 0x23ba320 (copy, move, destructor)
+    // Linux XP2 RVA 0x2412b50
+    auto city_population_changed = [weak](const GameCore::City::Instance* city, std::int32_t change) {
+        if (auto self = weak.lock(); self && city) self->OnCityPopulationChanged(city, change);
+    };
+    // Linux XP2 RVA 0x23ba330 0x2412cb0 0x23ba380 (copy, move, destructor)
+    // Linux XP2 RVA 0x2412cf0
+    auto district_constructed = [weak](Simulation::DistrictWork* const& district, bool) {
+        if (auto self = weak.lock()) self->OnDistrictConstructed(district);
+    };
+
+    handles_[0] = signals.city_built.Subscribe(std::move(city_built));
+    handles_[1] = signals.city_destroyed.Subscribe(std::move(city_destroyed));
+    handles_[2] = signals.city_population_changed.Subscribe(std::move(city_population_changed));
+    handles_[3] = signals.district_constructed.Subscribe(std::move(district_constructed));
     return true;
 }
 
@@ -599,27 +606,29 @@ GameEffects::RequirementState PlayerDistrictThreshold::Test() {
 }
 
 // Linux XP2 RVA 0x23ba540
-void PlayerDistrictThreshold::OnCityBuilt(const Simulation::Requirements::CityView& city) {
+void PlayerDistrictThreshold::OnCityBuilt(GameCore::City::Instance* city) {
     const auto* player = ResolvePlayer(GetSubject());
-    if (player && player->player.id == city.identity.owner) Invalidate();
+    if (city && player && player->player.id == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba590
-void PlayerDistrictThreshold::OnCityDestroyed(const Simulation::Requirements::CityView& city) {
+void PlayerDistrictThreshold::OnCityDestroyed(const GameCore::City::Instance* city) {
     const auto* player = ResolvePlayer(GetSubject());
-    if (player && player->player.id == city.identity.owner) Invalidate();
+    if (city && player && player->player.id == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba5e0
-void PlayerDistrictThreshold::OnCityPopulationChanged(const Simulation::Requirements::CityView& city, Simulation::Requirements::Int) {
+void PlayerDistrictThreshold::OnCityPopulationChanged(const GameCore::City::Instance* city, Simulation::Requirements::Int) {
     const auto* player = ResolvePlayer(GetSubject());
-    if (player && player->player.id == city.identity.owner) Invalidate();
+    if (city && player && player->player.id == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba630
-void PlayerDistrictThreshold::OnDistrictConstructed(Simulation::Requirements::Int owner) {
+void PlayerDistrictThreshold::OnDistrictConstructed(Simulation::DistrictWork* const& district) {
     const auto* player = ResolvePlayer(GetSubject());
-    if (player && player->player.id == owner) Invalidate();
+    if (!player || !player->districts || !district) return;
+    const auto* city = district->GetCity(*player->districts);
+    if (city && player->player.id == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x237eaa0

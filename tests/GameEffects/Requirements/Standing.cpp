@@ -1,3 +1,4 @@
+#include "ThresholdFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -369,36 +370,52 @@ void walls() {
     f.players.technologies = &techs;
     f.players.civics = &civics;
     WallDefinition defs[]{{0, 100}, {1, 50, 0, 0}, {2, 0}, {3, {}}};
-    auto high = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 384);
-    auto low = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 384, false);
-    auto equal = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 512);
-    auto below = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 512, false);
+    auto game = std::make_unique<Test::ThresholdFixture>();
+    auto& signals = game->game.GetSignals();
+    GameCore::City::Instance subject({1, 1}, game->grants.State(1).religion);
+    auto& context = game->city;
+    using Rule = GameEffects::Requirements::PlayerWallThreshold;
+    auto initialize = [&](const std::shared_ptr<Rule>& rule, const char* level, bool above) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+        definition->arguments = {{"AverageWallLevelThreshold", level}};
+        if (!above) definition->arguments.emplace_back("AboveThreshold", "false");
+        return rule->Initialize(GameEffects::RequirementParameters(game->effects, definition,
+            std::make_shared<ModifierObject>(0), std::make_shared<ModifierObject>(1)));
+    };
+    auto high = std::make_shared<Rule>(f.players, f.data);
+    auto low = std::make_shared<Rule>(f.players, f.data);
+    auto equal = std::make_shared<Rule>(f.players, f.data);
+    auto below = std::make_shared<Rule>(f.players, f.data);
+    check(initialize(high, "1.5", true), "initial wall subscriptions");
     check(high->GetTypeName() == "REQUIREMENT_PLAYER_AVERAGE_WALL_LEVEL_THRESHOLD" &&
-          high->Initialize(f.parameters) && !high->IsMet() && low->Initialize(f.parameters) &&
+          initialize(high, "1.5", true) && !high->IsMet() && initialize(low, "1.5", false) &&
           !low->IsMet(), "empty definitions");
     f.data.walls = defs;
-    WorkerCityID subject{1, 1}, context{0, 1};
-    f.signals.built.Emit(&context, true);
+    signals.city_built.Emit(&context, true);
+    signals.city_destroyed.Emit(&context);
+    signals.building_constructed.Emit(&context, 1, 2, true);
+    signals.building_destroyed.Emit(&context, 1, 2, true);
+    signals.building_pillage_changed.Emit(&context, 1, false);
     check(!high->IsMet() && high->Test() == GameEffects::RequirementState::Met, "context city does not invalidate");
-    f.signals.built.Emit(&subject, false);
-    check(high->IsMet() && !low->IsMet() && equal->Initialize(f.parameters) && !equal->IsMet() &&
-          below->Initialize(f.parameters) && !below->IsMet(), "one unlocked type, strict equality");
+    signals.city_built.Emit(&subject, false);
+    check(high->IsMet() && !low->IsMet() && initialize(equal, "2", true) && !equal->IsMet() &&
+          initialize(below, "2", false) && !below->IsMet(), "one unlocked type, strict equality");
     culture.acquired[0] = true;
-    f.data.building_pillaged.Emit(&subject, 0, true);
+    signals.building_pillage_changed.Emit(&subject, 0, true);
     check(!high->IsMet() && low->IsMet(), "pillaged building counts, both prerequisites met");
     tech.acquired[0] = false;
-    f.signals.destroyed.Emit(nullptr);
-    f.signals.building.Emit(nullptr, 0, 0, true);
-    f.data.building_destroyed.Emit(nullptr, 0, 0, true);
-    f.data.building_pillaged.Emit(nullptr, 0, true);
+    signals.city_destroyed.Emit(nullptr);
+    signals.building_constructed.Emit(nullptr, 0, 0, true);
+    signals.building_destroyed.Emit(nullptr, 0, 0, true);
+    signals.building_pillage_changed.Emit(nullptr, 0, true);
     check(!high->IsMet(), "missing event cities ignored");
-    f.signals.building.Emit(&subject, 2, 0, false);
+    signals.building_constructed.Emit(&subject, 2, 0, false);
     check(high->IsMet(), "tech prerequisite checked, any building triggers");
     town.buildings.entries[1].location = 1;
-    f.signals.building.Emit(&subject, 1, 1, true);
+    signals.building_constructed.Emit(&subject, 1, 1, true);
     check(equal->IsMet(), "locked types still count in the numerator");
     town.buildings.entries[0].location = -1;
-    f.data.building_destroyed.Emit(&subject, 0, -1, true);
+    signals.building_destroyed.Emit(&subject, 0, -1, true);
     check(!equal->IsMet() && high->IsMet(), "removal recount");
     defs[0].hit_points = -1;
     high->OnBuildingPillageChanged(&subject, 1, false);
@@ -407,7 +424,7 @@ void walls() {
     high->OnBuildingConstructed(&subject, 0, 1, true);
     check(high->IsMet(), "direct construction");
     f.subject.score.cities = {};
-    f.signals.destroyed.Emit(&subject);
+    signals.city_destroyed.Emit(&subject);
     check(!high->IsMet() && !low->IsMet(), "no cities");
     town.bind(f.subject);
     high->OnCityBuilt(&subject);
@@ -416,8 +433,16 @@ void walls() {
     high->OnBuildingDestroyed(&subject, 1, 1, false);
     low->OnCityDestroyed(&subject);
     check(!high->IsMet() && low->IsMet(), "zero built");
+    std::weak_ptr observer = high;
     high.reset();
-    f.signals.built.Emit(&subject, true);
+    check(observer.expired(), "wall callbacks do not own requirement");
+    low.reset();
+    below.reset();
+    equal.reset();
+    check(signals.city_built.Empty() && signals.city_destroyed.Empty() &&
+          signals.building_constructed.Empty() && signals.building_destroyed.Empty() &&
+          signals.building_pillage_changed.Empty(), "release all five wall subscriptions");
+    signals.city_built.Emit(&subject, true);
 }
 
 void cities() {
