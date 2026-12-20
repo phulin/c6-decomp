@@ -1,0 +1,140 @@
+#pragma once
+
+#include "Types/Vector.hpp"
+#include "Types/LinearAlloc/Default.inl"
+#include "Types/LinearAlloc/LinearBlock.inl"
+
+#include <new>
+#include <utility>
+
+namespace Types {
+
+// Linux XP2 RVA 0x26c6e70
+template<class T, class A>
+Vector<T, A>::Vector() : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
+// Linux XP2 RVA 0x26c64e0
+template<class T, class A>
+Vector<T, A>::~Vector() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(m_kBlock);
+}
+
+// Linux XP2 RVA 0x26c6510
+template<class T, class A>
+void Vector<T, A>::Destroy(T* elements, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) elements[i].~T();
+}
+
+// Linux XP2 RVA 0x26c9a20
+template<class T, class A>
+void Vector<T, A>::clear() {
+    Destroy(m_kBlock.pBlock, m_nCurrSize);
+    m_nCurrSize = 0;
+}
+
+// Linux XP2 RVA 0x26c8110
+template<class T, class A>
+void Vector<T, A>::reserve(size_t count) {
+    if (count > m_kBlock.nElements) RequestLinearBlock(static_cast<unsigned>(count), true);
+}
+
+// Linux XP2 RVA 0x26c8130
+template<class T, class A>
+void Vector<T, A>::RequestLinearBlock(unsigned requested, bool exact) {
+    const auto old = m_kBlock;
+    m_kBlock = this->AllocLinearBlock(old, requested, exact);
+    if (old.pBlock == m_kBlock.pBlock) return;
+    for (unsigned i = 0; i < m_nCurrSize; ++i)
+        ::new (m_kBlock.pBlock + i) T(old.pBlock[i]);
+    Destroy(old.pBlock, m_nCurrSize);
+    this->FreeLinearBlock(old);
+}
+
+// Linux XP2 RVA 0x26cb300
+template<class T, class A>
+unsigned Vector<T, A>::push_back() {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_nCurrSize + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T();
+    return m_nCurrSize++;
+}
+
+// Linux XP2 RVA 0x26cb290
+template<class T, class A>
+T& Vector<T, A>::emplace_back() {
+    const unsigned index = push_back();
+    return m_kBlock.pBlock[index];
+}
+
+// Linux XP2 RVA 0x26e7890
+template<class T, class A>
+void Vector<T, A>::push_back(const T* elements, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(*elements++);
+    m_nCurrSize = total;
+}
+
+// Linux XP2 RVA 0x26e7840
+template<class T, class A>
+Vector<T, A>& Vector<T, A>::operator=(const Vector& other) {
+    if (this != &other) {
+        clear();
+        push_back(other.begin(), other.size());
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x26cecf0
+template<class T, class A>
+const T* Vector<T, A>::begin() const { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x26ced00
+template<class T, class A>
+const T* Vector<T, A>::end() const { return m_kBlock.pBlock + m_nCurrSize; }
+
+// Linux XP2 RVA 0x26cd930
+template<class T, class A>
+T& Vector<T, A>::back() { return m_kBlock.pBlock[m_nCurrSize - 1]; }
+
+// Linux XP2 RVA 0x26cedb0
+template<class T, class A>
+unsigned Vector<T, A>::size() const { return m_nCurrSize; }
+
+// Linux XP2 RVA 0x26cb2d0
+template<class T, class A>
+T& Vector<T, A>::operator[](size_t i) { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x26e3d20
+template<class T, class A>
+const T& Vector<T, A>::operator[](size_t i) const { return m_kBlock.pBlock[i]; }
+
+// Linux XP2 RVA 0x26c75b0
+template<class T, class A>
+Vector<T, A>::Vector(const Vector& other) : m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+    push_back(other.begin(), other.size());
+}
+
+// Linux XP2 RVA 0x26c4a60
+template<class T, class A>
+T* Vector<T, A>::begin() { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x26c4a70
+template<class T, class A>
+T* Vector<T, A>::end() { return m_kBlock.pBlock + m_nCurrSize; }
+
+// Linux XP2 RVA 0x26c4a90
+template<class T, class A>
+unsigned Vector<T, A>::push_back(T&& value) {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_nCurrSize + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T(std::move(value));
+    return m_nCurrSize++;
+}
+
+} // namespace Types

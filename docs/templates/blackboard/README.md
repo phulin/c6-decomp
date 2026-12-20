@@ -43,3 +43,29 @@ payloads and containers use standard library storage, with different
 allocation behavior and string layout. The tests check logical state and
 selected byte offsets. They do not compare a live engine save or run a
 decision tree. No orders or RNG draws are generated.
+
+## Generated declarations
+
+The implementations in `native/src/GameCore/AI/BehaviorTree` cover the 43
+template groups above. The generated classes supply the implicit slot copy
+constructor and vector destructor and assignment operator. The 14 priority
+stream overloads use XP2's catalog getters and Serialization helpers. The
+stream, catalog and hash conversion calls still need linked implementations
+for a runtime stream check. The native test currently checks no save bytes.
+
+`NodeDefinition::Get` follows the unchecked nine-slot getter overlay. Callers
+must supply the correct active field and index. The native test checks the
+first and last addresses without reading through a different handle type.
+At 0x26ee430 Reinit checks only the data type. The invalid-index check belongs
+to Get. At 0x26e30a0 Get hashes even empty tags and checks length again after
+insertion. The native test exercises the generated string table and board,
+scalar and boolean lookups, unbound handles, priority ordering, and free-list
+reuse and assignment. It does not exercise the private handle initializer
+or a bound handle through the factory.
+
+The `Types::Vector` bodies cover the default linear allocator paths used here.
+The representative RVAs for allocation and growth are 0x26c81f0 and
+0x26c8130. Element counts and allocation byte arithmetic are unsigned
+32-bit, assuming representable allocations. As in XP2, callers must not
+provide oversized or untrusted counts. The focused test uses the platform
+heap substitute with native 16-byte alignment.
