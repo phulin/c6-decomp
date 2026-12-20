@@ -1,4 +1,19 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
+#include "GameCore/Map/Feature/Instance.hpp"
+#include "GameCore/Map/Region/Builder.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -91,3 +106,263 @@ Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature) : e
 Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, GameCore::DirectionTypes direction) : eFeature(feature), eDirection(direction) {}
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2d146a0
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
+}
+
+// Linux XP2 RVA 0x2d15910
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
+}
+
+// Linux XP2 RVA 0x2d146e0
+void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue) {
+    if (!_SetTerrainType(pkPlot, eNewValue)) return;
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Rules::Appeal::Get().Update(pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x2d15950
+void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    if (!_SetTerrainType(pkPlot, eNewValue)) return;
+    SetContinentType(pkPlot, eNewContinentValue);
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Rules::Appeal::Get().Update(pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x2d16df0
+void Builder::SendCliffChangedEvent(const Map::Plot::Instance * pkPlot, DirectionTypes eEdge, bool bAdded) {
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    const auto location = pkPlot->GetLocation();
+    const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
+    const Reporting::Event::Type event(bAdded ? 0x1ee4173au : 0xbad6985fu);
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacent.x, adjacent.y);
+}
+
+// Linux XP2 RVA 0x2d16ac0
+void Builder::SendRiverChangedEvent(const Map::Plot::Instance * pkPlot, DirectionTypes eEdge, bool bAdded) {
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    const auto location = pkPlot->GetLocation();
+    const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
+    const Reporting::Event::Type event(bAdded ? 0x2d1591e5u : 0x932ee748u);
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacent.x, adjacent.y);
+}
+
+// Linux XP2 RVA 0x2d15af0
+bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
+}
+
+// Linux XP2 RVA 0x2d15b30
+bool Builder::SetFeatureType(Map::Plot::Instance * pkPlot, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return _SetFeatureType(pkPlot, FeatureParam(eNewValue, eDirection), 0);
+}
+
+// Linux XP2 RVA 0x2d15e60
+bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
+}
+
+// Linux XP2 RVA 0x2d161c0
+bool Builder::GetFeaturePlacementPlotList(int iX, int iY, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
+    return GetFeaturePlacementPlotList(Map::Get().GetPlot(iX, iY), kFeature, kOptions, aPlots);
+}
+
+// Linux XP2 RVA 0x2d16520
+bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
+    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
+}
+
+// Linux XP2 RVA 0x2d16550
+bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (pkPlot->GetFeatureType() == FeatureTypes{-1}) return false;
+    if (const auto* layout = pkPlot->GetFeature().GetLayout()) {
+        for (auto index : layout->GetPlots()) aPlots.push_back(static_cast<int>(index));
+    } else {
+        aPlots.push_back(pkPlot->GetIndex());
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d16210
+bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (kFeature.eFeature == FeatureTypes{-1}) return false;
+    const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    if (!feature) return false;
+    if (feature->GetTiles() >= 2) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
+    aPlots.push_back(pkPlot->GetIndex());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d15eb0
+bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature) {
+    PlotIndexArray plots;
+    const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    if (!feature) return false;
+    feature->GetTiles();
+    FeatureCheckOptions options;
+    options.eIgnoreExistingFeature = true;
+    return GetMultiTileFeaturePlotList(pkPlot, kFeature, options, plots) && SetMultiTiledFeatureType(plots, kFeature);
+}
+
+// Linux XP2 RVA 0x2d17390
+int Builder::GetFractalFlags() const {
+    const auto* map = Context::Globals::GetMap();
+    const int flags = map->IsWrapX();
+    return flags + 2 * map->IsWrapY();
+}
+
+// Linux XP2 RVA 0x2d173c0
+void Builder::AnalyzeChokepoints() {
+    Context::Globals::EditMap()->GetRegionBuilder().Recalculate();
+}
+
+// Linux XP2 RVA 0x2d17620
+void Builder::StampContinentsByArea(int iDesiredNumContinents, int iMinContinentSize, const ContinentTypesArray aSelectedContinentTypes) {
+    Context::Globals::EditMap()->GetRegionBuilder().BuildContinents(
+        iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
+}
+
+// Linux XP2 RVA 0x2d17660
+bool Builder::CanHaveFeature(const Map::Plot::Instance * pkPlot, FeatureTypes eFeature) const {
+    FeatureParam feature(eFeature);
+    using Check = FeatureCheckOptions::CheckMultiTiled;
+    using Ignore = FeatureCheckOptions::IgnoreExistingFeature;
+    FeatureCheckOptions options{Check(decltype(Check::bValue)::True), Ignore(decltype(Ignore::bValue)::False)};
+    return CanHaveFeature(pkPlot, feature, options);
+}
+
+// Linux XP2 RVA 0x2d17e70
+bool Builder::CanHaveMultiTiled(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions) const {
+    PlotIndexArray plots;
+    return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, plots);
+}
+
+// Linux XP2 RVA 0x2d16920
+bool Builder::HasCoastAtSECorner(const Map::Plot::Instance * pkPlot) const {
+    if (pkPlot->IsWater()) return true;
+    const auto* map = Context::Globals::GetMap();
+    for (auto direction : {DirectionTypes::DIRECTION_EAST, DirectionTypes::DIRECTION_SOUTHEAST}) {
+        const auto* neighbor = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction);
+        if (neighbor && neighbor->IsWater()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d18040
+bool Builder::CanCityRemoveFeature(const Map::Plot::Instance * pkPlot, const City::Instance & kCity, bool bIgnorePlotOwner) const {
+    if (!pkPlot) return false;
+    if (!bIgnorePlotOwner && kCity.GetComponentID() != pkPlot->GetCityAttributes().GetOwningCity()) return false;
+    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(kCity.GetOwner()), false, nullptr);
+}
+
+// Linux XP2 RVA 0x2d188e0
+bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
+    if (!pkPlot || !pkUnit || pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1} ||
+        pkPlot->GetImprovementType() != ImprovementTypes{-1}) return false;
+    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+}
+
+// Linux XP2 RVA 0x2d18950
+bool Builder::CanUnitAddFeature(FeatureTypes eFeature, const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
+    if (!pkPlot || !pkUnit || pkUnit->GetOwner() != pkPlot->GetOwner() ||
+        Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
+    return CanPlayerAddFeature(eFeature, pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+}
+
+// Linux XP2 RVA 0x2d169c0
+void Builder::SetNEOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsNEOfRiver() == bNewValue && data.m_eRiverSWFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNEOfRiver() != bNewValue) {
+        data.m_bNEOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNEOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHWEST, bNewValue);
+    }
+    data.m_eRiverSWFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16d50
+void Builder::SetNEOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsNEOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bNEOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_SOUTHWEST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+// Linux XP2 RVA 0x2d16b50
+void Builder::SetWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsWOfRiver() == bNewValue && data.m_eRiverEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsWOfRiver() != bNewValue) {
+        data.m_bWOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsWOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_EAST, bNewValue);
+    }
+    data.m_eRiverEFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16e80
+void Builder::SetWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsWOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bWOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_EAST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+// Linux XP2 RVA 0x2d16c50
+void Builder::SetNWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsNWOfRiver() == bNewValue && data.m_eRiverSEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNWOfRiver() != bNewValue) {
+        data.m_bNWOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNWOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHEAST, bNewValue);
+    }
+    data.m_eRiverSEFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16f20
+void Builder::SetNWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsNWOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bNWOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_SOUTHEAST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+} // namespace GameCore::Map::Terrain

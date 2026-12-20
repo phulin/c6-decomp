@@ -1,4 +1,6 @@
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 
@@ -27,3 +29,19 @@ GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2dee610
+CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
+    for (auto& plot : m_aCoastalLowlands.edit())
+        if (plot.m_iPlotIndex == iPlotIndex) return &plot;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2defe80
+void CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
+    ClearCoastalFlooding(City::CManager::GetCity(kCityID));
+}
+
+} // namespace GameCore::Map::Terrain

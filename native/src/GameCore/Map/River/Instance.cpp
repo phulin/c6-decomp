@@ -1,4 +1,8 @@
 #include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 namespace GameCore::Map {
 
@@ -82,3 +86,144 @@ void River::Instance::SetCustomName(const String::Basic & kStr) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de4080
+int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& event : m_aFloods)
+        if (static_cast<int>(eSeverity) < 0 || event.m_eSeverity == eSeverity) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2de4450
+bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
+    if (m_aFloods.empty()) return false;
+    const int turn = Game::GetInstance().GetCurrentGameTurn();
+    const auto& event = m_aFloods.back();
+    const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
+    if (end <= turn) return false;
+    if (pkFloodInfo) *pkFloodInfo = event;
+    return true;
+}
+
+// Linux XP2 RVA 0x2de9d00
+bool Instance::IsFloodable() const {
+    return m_eRiver != NamedRiverTypes{-1} && m_aFloodplainIndices.size() != 0;
+}
+
+// Linux XP2 RVA 0x2de4640
+bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
+    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
+}
+
+// Linux XP2 RVA 0x2de4690
+bool Instance::IsPlotInRiver(int iPlotIndex) const {
+    return eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex) != m_aPlotIndices.end();
+}
+
+// Linux XP2 RVA 0x2de48d0
+int Instance::ValidatePlotInRiver(int iPlotIndex) const {
+    return eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex) != m_aPlotIndices.end();
+}
+
+// Linux XP2 RVA 0x2de9d30
+bool Instance::IsPlotFloodable(int plotIndex) const {
+    if (!IsFloodable()) return false;
+    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), plotIndex) != m_aFloodplainIndices.end();
+}
+
+// Linux XP2 RVA 0x2de4730
+bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {
+    return IsEdgeInRiver(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+
+// Linux XP2 RVA 0x2de4800
+int Instance::GetRiverEdgeIndex(int iPlotIndex, DirectionTypes eDirection) const {
+    return GetRiverEdgeIndex(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+
+// Linux XP2 RVA 0x2de4920
+bool Instance::InsertEdge(int iPlotIndex, DirectionTypes eDirection, int iIndex) {
+    return InsertEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iIndex);
+}
+
+// Linux XP2 RVA 0x2de4b10
+bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
+    return RemoveEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+
+// Linux XP2 RVA 0x2de4760
+bool Instance::IsEdgeInRiver(int iPlotIndex1, int iPlotIndex2) const {
+    if (!IsPlotInRiver(iPlotIndex1) || !IsPlotInRiver(iPlotIndex2)) return false;
+    for (auto edge : m_aRiverEdgeList) {
+        if ((edge.x == iPlotIndex1 && edge.y == iPlotIndex2) ||
+            (edge.x == iPlotIndex2 && edge.y == iPlotIndex1)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de4830
+int Instance::GetRiverEdgeIndex(int iPlotIndex1, int iPlotIndex2) const {
+    if (!IsPlotInRiver(iPlotIndex1) || !IsPlotInRiver(iPlotIndex2)) return -1;
+    int index = 0;
+    for (auto edge : m_aRiverEdgeList) {
+        if ((edge.x == iPlotIndex1 && edge.y == iPlotIndex2) ||
+            (edge.x == iPlotIndex2 && edge.y == iPlotIndex1)) return index;
+        ++index;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2de4960
+bool Instance::InsertEdge(int iPlotIndex1, int iPlotIndex2, int iIndex) {
+    if (IsEdgeInRiver(iPlotIndex1, iPlotIndex2)) return false;
+    PlotCoord edge(iPlotIndex1, iPlotIndex2);
+    int index = m_aRiverEdgeList.size();
+    m_aRiverEdgeList.push_back(edge);
+    for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
+    m_aRiverEdgeList[iIndex] = edge;
+    RebuildPlotList();
+    return true;
+}
+
+// Linux XP2 RVA 0x2de4a90
+bool Instance::RemoveEdge(int iPlotIndex1, int iPlotIndex2) {
+    for (auto it = m_aRiverEdgeList.begin(); it != m_aRiverEdgeList.end(); ++it) {
+        if ((it->x == iPlotIndex1 && it->y == iPlotIndex2) ||
+            (it->x == iPlotIndex2 && it->y == iPlotIndex1)) {
+            m_aRiverEdgeList.erase(it);
+            RebuildPlotList();
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de4a10
+void Instance::RebuildPlotList() {
+    m_aPlotIndices.clear();
+    for (auto edge : m_aRiverEdgeList) {
+        AddPlot(edge.x);
+        AddPlot(edge.y);
+    }
+}
+
+// Linux XP2 RVA 0x2de4b40
+bool Instance::AddPlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it != m_aPlotIndices.end()) return false;
+    m_aPlotIndices.push_back(iPlotIndex);
+    return true;
+}
+
+// Linux XP2 RVA 0x2de4ba0
+bool Instance::RemovePlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it == m_aPlotIndices.end()) return false;
+    m_aPlotIndices.erase(it);
+    return true;
+}
+
+} // namespace GameCore::Map::River
