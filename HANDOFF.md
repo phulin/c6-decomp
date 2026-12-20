@@ -71,9 +71,11 @@ captures separately check scheduler handoffs and selected state.
    including inline definitions and overloads, as
    `// Linux XP2 RVA 0x...`. Keep local helpers untagged. Code reconstructed
    from the Civ6 executable uses `// Linux Civ6 VA 0x...` instead; see
-   [host code](docs/stitching.md#host-code). Remove the pending
-   assembly and markers when complete; describe partial behavior and missing
-   branches in its record.
+   [host code](docs/stitching.md#host-code). When a method is complete, remove
+   its pending assembly and source/test markers. Keep its `// XP2 declaration
+   0x...` marker in the original scaffold header as declaration provenance.
+   That marker never identifies an implementation. Describe partial behavior
+   and missing branches in its record.
 5. Follow the focused build and audit steps in the
    [implementation guide](docs/stitching.md). Refresh generated audits after
    changing source markers or function records.

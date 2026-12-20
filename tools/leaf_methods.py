@@ -184,8 +184,10 @@ def generate(add):
         else:
             old = f"// XP2 pending {a}\n{signature} {{\n    /* XP2 assembly\n{listing}    */\n"
             edit(source, "^" + re.escape(old) + rf"    (?:::)?xp2::unimplemented\({a}\);\n\}}\n", tagged)
-            edit(header, rf"^    // XP2 declaration {a}\n(?:    // DWARF: [^\n]+\n)?"
-                 + rf"(?=    (?:virtual )?{re.escape(decl)};\n)", "")
+            declaration = (rf"^    // XP2 declaration {a}\n(?:    // DWARF: [^\n]+\n)?"
+                           + rf"(?=    (?:virtual )?{re.escape(decl)};\n)")
+            require(len(re.findall(declaration, header.read_text(), re.M)) == 1,
+                    f"{a} {header}: unmatched declaration scaffold")
             edit(test, rf"^// XP2 test {a} {owner['short_name']}::{method['name']}\n", "")
         if field:
             require(local(field["decl"]) in header.read_text(), f"{a}: field declaration differs")

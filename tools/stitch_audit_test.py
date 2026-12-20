@@ -17,7 +17,8 @@ class StitchAudit(unittest.TestCase):
         self.root = Path(tmp.name)
         self.evidence = self.root / "target/classes"
         self.report = self.root / "target/graph/classification.tsv"
-        self.write("docs/scaffold_inventory.tsv", "rva\tmodule\n0x10\tNative/A\n0x20\tNative/A\n")
+        self.write("docs/scaffold_inventory.tsv", "rva\tmodule\n0x10\tNative/A\n0x20\tNative/A\n"
+                   "0x30\tNative/A\n0x40\tNative/A\n")
         self.write("docs/functions/a.tsv", "rva\tstatus\n0x30\timplemented\n0x40\tpartial\n")
         self.write("target/graph/symbols.tsv", "rva\tsymbol\n0x10\tNative::Call(int)\n0x20\tNative::Call()\n"
                    "0x30\tNative::F()\n0x40\tNative::G()\n0x50\tstd::sort<int>()\n0x50\tstd::alias()\n"
@@ -28,7 +29,10 @@ class StitchAudit(unittest.TestCase):
         for path, role in [("include/Native/A.hpp", "declaration"), ("src/Native/A.cpp", "pending"),
                            ("tests/Native/A.cpp", "test")]:
             self.write(path, f"// XP2 {role} 0x10\n// XP2 {role} 0x20\n")
-        self.write("include/Native/B.hpp", "// Linux XP2 RVA 0x30 and 0x40\n// // Linux XP2 RVA 0x30\n")
+        with (self.root / "include/Native/A.hpp").open("a") as output:
+            output.write("// XP2 declaration 0x30\n// Linux XP2 RVA 0x30\n"
+                         "// XP2 declaration 0x40\n// Linux XP2 RVA 0x40\n")
+        self.write("include/Native/B.hpp", "// // Linux XP2 RVA 0x30\n")
 
     def write(self, path, text):
         p = self.root / path
@@ -48,9 +52,41 @@ class StitchAudit(unittest.TestCase):
         self.assertEqual(rows[5]["parent_rva"], "0x10")
         self.assertEqual(rows[5]["location"], "src/Native/A.cpp:1")
         self.assertEqual(rows[6]["status"], "pending")
+        implemented = next(row for row in rows if row["rva"] == "0x30")
+        self.assertEqual(implemented["status"], "implemented")
+        self.assertEqual(implemented["declaration"], "include/Native/A.hpp:3")
+        partial = next(row for row in rows if row["rva"] == "0x40")
+        self.assertEqual(partial["reason"], "partial reconstruction")
+        self.assertEqual(partial["declaration"], "include/Native/A.hpp:5")
+
+    def test_declaration_is_provenance_not_implementation(self):
+        self.write("include/Native/A.hpp", "// XP2 declaration 0x10\n// XP2 declaration 0x20\n"
+                   "// XP2 declaration 0x30\n// XP2 declaration 0x40\n")
+        errors = "\n".join(self.check()["problems"])
+        self.assertIn("0x40: missing implementation", errors)
+
+    def test_declaration_location_and_uniqueness(self):
+        self.write("include/Native/A.hpp", "// XP2 declaration 0x10\n// XP2 declaration 0x10\n"
+                   "// XP2 declaration 0x20\n// XP2 declaration 0x30\n// XP2 declaration 0x40\n"
+                   "// Linux XP2 RVA 0x40\n")
+        self.write("include/Native/B.hpp", "// XP2 declaration 0x40\n// XP2 declaration 0x50\n")
+        errors = "\n".join(self.check()["problems"])
+        self.assertIn("0x10: duplicate declaration", errors)
+        self.assertIn("0x40: declaration outside expected module Native/A", errors)
+        self.assertIn("0x50: marker outside the expected inventory", errors)
+
+    def test_mixed_pending_and_implemented_tags(self):
+        self.write("src/Native/A.cpp", "// XP2 pending 0x10\n// XP2 pending 0x20\n// Linux XP2 RVA 0x10\n"
+                   "// XP2 pending 0x40\n")
+        self.write("tests/Native/A.cpp", "// XP2 test 0x10\n// XP2 test 0x20\n// XP2 test 0x40\n")
+        errors = "\n".join(self.check()["problems"])
+        self.assertIn("0x10: mixed pending/implemented evidence", errors)
+        self.assertIn("0x40: mixed pending/implemented evidence", errors)
 
     def test_broken_sites(self):
         self.write("src/Native/A.cpp", "#if 0\n// XP2 pending 0x10\n// XP2 pending 0x10\n#endif\n")
+        self.write("include/Native/A.hpp", "// XP2 declaration 0x10\n// XP2 declaration 0x20\n"
+                   "// XP2 declaration 0x40\n")
         self.write("include/Native/B.hpp", "// Linux XP2 RVA 0x30\n// Linux XP2 RVA 0x30\n")
         self.write("tests/Native/B.cpp", "// XP2 test 0x10\n// XP2 test 0x80\n")
         self.write("docs/scaffold_outside.tsv", "rva\tdisposition\thome\n0x60\tlambda\tsrc/Native/A.cpp#0x20\n")
@@ -62,6 +98,8 @@ class StitchAudit(unittest.TestCase):
         self.assertFalse(self.report.exists())
 
     def test_shared_template_provenance(self):
+        self.write("include/Native/A.hpp", "// XP2 declaration 0x10\n// XP2 declaration 0x20\n"
+                   "// XP2 declaration 0x30\n// XP2 declaration 0x40\n")
         self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x30\tcopy\n0x40\tcopy\n")
         self.write("docs/templates/example/archetypes.tsv",
                    "archetype\toperation\tcount\texample\ncopy\tView.Copy\t2\t0x30\n")
