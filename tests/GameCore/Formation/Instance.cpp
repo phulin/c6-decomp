@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -560,6 +561,51 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     f.game.visibility = &sight;
     auto* previousMap = std::exchange(definitions.game.map_instance, &map);
     f.game.map_instance = &map;
+    {
+        using GameCore::Unit::Placement;
+        auto& viewer = sight.EditVisibility(0);
+        const auto index = f.map.GetPlotIndex(destination);
+        auto out = origin;
+        auto& moving = f.roster.units.at(id);
+        check(!Placement::IsValidLocation(&unit, origin, 0x20, &out, 1, {}) && out == origin &&
+              !rules.IsValidLocation(moving, origin, 0x20, &out, 1),
+              "owner has no revealed alternate despite supplied reveal and visibility flags");
+        viewer.SetGroupRevealed(Visibility::own, index, true);
+        auto supplied = std::exchange(f.grants.plot, {});
+        std::vector<PlotCoord> visited;
+        const auto* best = Placement::FindAlternateLocation(&unit, origin, 1, true,
+            [&, n = 0](const auto* plot, const auto* member, const auto* def) mutable {
+                check(++n == 1 && member == &unit && def == type && plot == map.BorrowPlot(plot->plot.index),
+                      "native candidate borrows the map and repository and copies its filter");
+                visited.push_back(plot->plot.location);
+                return false;
+            });
+        std::vector<PlotCoord> movementVisits;
+        check(best == map.BorrowPlot(index) && visited.size() == 6 &&
+              rules.IsValidLocation(moving, origin, 0x20, &out, 1, [&](auto* p, auto* subject, auto* def) {
+                  check(subject == &moving && def == &rules.definitions.at(0), "movement filter identity");
+                  movementVisits.push_back(p->location);
+                  return false;
+              }) == 2 && out == destination && visited == movementVisits &&
+              f.grants.IsValidLocation(unit, origin, 0x20, &out, 1) == 2 && out == destination,
+              "movement and grant searches agree on traversal and the only revealed alternate");
+        plots.at(index).impassable = true;
+        check(!rules.IsValidLocation(moving, origin, 0x20, &out, 1) && f.gameplay.calls == 1,
+              "movement candidate validation uses live terrain and no gameplay draw");
+        plots.at(index).impassable = false;
+        auto& liveTile = f.yields.plots.at(index);
+        liveTile.impassable = true;
+        check(!Placement::IsValidLocation(&unit, destination, 0, nullptr, 1, {}) &&
+              !f.grants.IsValidLocation(unit, origin, 0x20, &out, 1),
+              "map impassability rejects direct and alternate placements without a supplied rejection");
+        liveTile.impassable = false;
+        type->SetIsSpy(true);
+        check(!Placement::IsValidLocation(&unit, destination, 0, nullptr, 1, {}) &&
+              !rules.IsValidLocation(moving, destination, 0), "repository spy restriction is shared by both callers");
+        type->SetIsSpy(false);
+        f.grants.plot = std::move(supplied);
+        viewer.SetGroupRevealed(Visibility::own, index, false);
+    }
     auto& yieldRows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
     for (const char* name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
         auto yield = std::make_unique<GameCore::Definition::Yield>();
@@ -4720,9 +4766,10 @@ void TacticalScenario::tacticalCleanup() {
           "both stacked units contribute sight and occupancy");
 
     std::vector<Hash> searches, deaths;
+    for (auto& plot : f.yields.plots) plot.impassable = true;
     f.grants.plot = [&](const Unit& subject, const auto&) {
         if (searches.empty() || searches.back() != subject.GetID()) searches.push_back(subject.GetID());
-        return Initialization::PlacementPlot{.impassable = true, .revealed = true};
+        return Initialization::PlacementPlot{};
     };
     f.cities.dispatch = [&](FoundCity::Step step, auto*, auto* dying, Int) {
         if (step != FoundCity::Step::delayed_death) return;
@@ -4875,6 +4922,7 @@ void TacticalScenario::tacticalWander() {
     heldCities.Swap(cities.Slots());
     // Wander retains the ID and exhausts movement. Heal would erase it and
     // leave the busy unit's movement intact even though both queue Fortify.
+    view.SetGroupRevealed(Visibility::combined, f.neighbor(1)->index, false);
     const auto fallback = [&] {
         run();
         check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.operations.queue.size() == 1 &&
@@ -4890,9 +4938,7 @@ void TacticalScenario::tacticalWander() {
     fallback();
     cells.at(f.p->index) = 0;
     unit.health.damage = 0;
-    f.grants.plot = [&view](const Unit&, const auto& plot) {
-        return Initialization::PlacementPlot{.revealed = view.IsRevealed(plot.index)};
-    };
+    view.SetGroupRevealed(Visibility::combined, f.neighbor(1)->index, true);
     run();
     check(queued(second, 0x1000) && f.gameplay.calls == 2, "radius three finds the revealed alternate");
     unit.SetAiPlanner(&planner);
@@ -4922,9 +4968,7 @@ void TacticalScenario::tacticalWander() {
     // A stale serial still names the same live slot. Rejecting the fallback
     // MoveTo must not cause a Fortify retry or a random draw.
     unit.SetAiPlanner(nullptr);
-    f.grants.plot = [&](const Unit&, const auto& plot) {
-        return Initialization::PlacementPlot{.revealed = plot.location == f.city.GetLocation()};
-    };
+    view.SetGroupRevealed(Visibility::combined, f.map.GetPlotIndex(f.city.GetLocation()), true);
     f.contexts.at(id).move_disabled = false;
     run();
     check(queued(f.city.GetLocation(), 0x1000) && f.gameplay.calls == 4,
@@ -5185,17 +5229,17 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     auto& cities = f.cities.players.at(0).cities;
     auto& tied = cities.try_emplace(43, WorkerCityID{0, 43}, f.player.religion).first->second;
     tied.identity.location = destination;
-    f.grants.plot = [](const auto&, const auto&) {
-        return Initialization::PlacementPlot{.impassable = true, .water = true};
-    };
+    const auto savedPlots = f.yields.plots;
+    for (auto& plot : f.yields.plots) plot.impassable = true;
     healTurn(20, 0);
     check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
           unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(ops::move_to_hash) &&
           !unit.operations.queue.front().flags && unit.operations.queue.front().parameters->target == f.city.GetLocation(),
           "failed naval placement issues an unflagged move to the first of two tied cities");
     cities.erase(43);
-    f.grants.plot = [destination](const auto&, const auto& tile) {
-        return Initialization::PlacementPlot{.impassable = tile.location != destination, .revealed = true, .water = true};
+    f.yields.plots.at(f.map.GetPlotIndex(destination)).impassable = false;
+    f.grants.plot = [](const auto&, const auto&) {
+        return Initialization::PlacementPlot{.revealed = true, .water = true};
     };
     auto alternate = f.city.GetLocation();
     check(f.grants.IsValidLocation(unit, alternate, 0x10, &alternate, INT32_MAX) == 2 && alternate == destination,
@@ -5213,6 +5257,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
           "a ship with no home city submits the default request and clears its pending skip");
     heldCities.Swap(cities.Slots());
+    std::ranges::copy(savedPlots, f.yields.plots.begin());
     f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
     f.plot.owner = 0;
     moving.domain = 2;

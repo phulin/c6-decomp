@@ -14,6 +14,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -1291,6 +1292,34 @@ void test_placement() {
     expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "search and ties use no RNG");
 }
 
+void test_live_defender() {
+    using GameCore::Unit::Placement;
+    Fixture f;
+    auto& g = f.grants;
+    auto& unit = *g.InitUnit(0, 1, center);
+    auto& other = *g.InitUnit(1, 1, west);
+    auto& moving = g.State(0).movement.units.at(unit.id);
+    auto& defending = g.State(1).movement.units.at(other.id);
+    PlotCoord result = center;
+    const auto valid = [&](Hash options) {
+        return Placement::IsValidLocation(&unit, west, options, &result, 1, {});
+    };
+    expect(!valid(0) && result == center && !g.Set(unit, west, 1) && unit.GetLocation() == center &&
+           valid(8) == Placement::VALID_LOCATION && result == west,
+           "foreign peaceful defender blocks ordinary placement, enemy-only ignores it");
+    auto& tile = f.tiles[f.map.GetPlotIndex(west)];
+    tile.owner = 1;
+    tile.war = true;
+    expect(!valid(8) && valid(1), "enemy-only includes war defenders and attack permits contact");
+    moving.embarked = defending.embarked = true;
+    expect(!valid(1), "live embarked defender rejects embarked attacker");
+    other.operations.delayed_death = true;
+    expect(valid(0), "delayed-death defender is skipped");
+    other.operations.delayed_death = false;
+    g.occupants.ChangeUnitLayer({PlayerTypes(1), other.id, ComponentID::UNIT}, west, 0, 2, f.map, g.layer_zero_counts);
+    expect(valid(0) && !f.gameplay.calls && !f.map_random.calls, "different layer cannot defend and no draw occurs");
+}
+
 void test_scalar_placement() {
     Fixture f;
     auto& grants = f.grants;
@@ -1692,6 +1721,7 @@ int main() {
         test_formation_attachment();
         test_grid_construction();
         test_placement();
+        test_live_defender();
         test_scalar_placement();
         test_placement_effects();
         test_placement_filters();

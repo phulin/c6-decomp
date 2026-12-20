@@ -654,8 +654,9 @@ void expel() {
     r.ExpelFromPlot(target, nullptr);
     check(tries == 1 && failed.empty(), "null options still try rebase");
     r.ExpelFromPlot(target, &o);
-    check(tries == 2 && failed == std::vector<Unit*>{&child, &air} && air.operations.IsDelayedDeath() &&
-          !child.operations.IsDelayedDeath(), "paired failure, then failed air rebase and delayed removal");
+    check(tries == 2 && failed == std::vector<Unit*>{&u, &child, &air} && air.operations.IsDelayedDeath() &&
+          !u.operations.IsDelayedDeath() && !child.operations.IsDelayedDeath(),
+          "foreign aircraft blocks the parent before deferred child failure and failed air rebase");
     f.unchanged_rng();
 }
 

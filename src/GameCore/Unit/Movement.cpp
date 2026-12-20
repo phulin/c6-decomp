@@ -754,36 +754,6 @@ bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent) {
 
 namespace GameCore::Rules::Players::Shared {
 
-// Linux XP2 RVA 0x28c9e70
-const Simulation::Movement::Unit* Instance::GetBestDefender(Simulation::PlotCoord dest, int32_t defender_owner,
-        int32_t attacker_owner, const Simulation::Movement::Unit* attacker, uint32_t flags) const {
-    const bool bypass = (flags & 0x20) && attacker && attacker->bypass_combat;
-    const auto list = occupants(dest, attacker ? attacker->layer : 0);
-    const bool check_visibility = attacker_owner != -1 && players.at(attacker_owner).visibility;
-    const Simulation::Movement::Unit* best = nullptr;
-    for (const auto* other : list) {
-        if (!other || delayed_death(*other) ||
-            (defender_owner != -1 && defender_owner != other->owner) ||
-            other->owner == attacker_owner ||
-            ((flags & 1) && attacker_owner != -1 && !IsAtWarWith(other->owner, attacker_owner)) ||
-            (!(flags & 8) && !bypass && !Simulation::Fortify::IsCombat(*other)) || other == attacker ||
-            (check_visibility && !IsUnitVisible(attacker_owner, other, flags)) ||
-            ((flags & 4) && (!other->CanMove() || other->IsCargo())) ||
-            ((flags & 0x10) && other->domain == 1)) {
-            continue;
-        }
-        if ((attacker && attacker->religious_strength > 0 && other->religious_strength > 0)
-            || (bypass && (other->formation_class == 1 ||
-                           (other->embarked && !other->fight_while_embarked)))) {
-            return other;
-        }
-        if (Simulation::Movement::IsBetterDefenderThan(other, best)) {
-            best = other;
-        }
-    }
-    return best;
-}
-
 // Linux XP2 RVA 0x28cc4c0
 const Simulation::Movement::PlacementDistrict* Instance::GetEnemyDistrict(Simulation::PlotCoord dest, int32_t player) const {
     if (!dest.IsValid()) {
@@ -901,87 +871,6 @@ bool Plot::IsDomainValid(int32_t domain) const {
 }
 
 }
-
-namespace GameCore::Rules::Players::Shared {
-
-// Linux XP2 RVA 0x2c424c0
-int32_t Instance::IsValidLocation(const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest, uint32_t options,
-        Simulation::PlotCoord* result, int32_t range, Simulation::Movement::PlacementFilter filter) const {
-    const Simulation::Movement::Plot* target = map().IsPlot(dest) ? &plot(dest) : nullptr;
-    if (target && !(options & 0x20)) {
-        const auto& p = *target;
-        bool rejected = p.impassable;
-        rejected |= unit.GetInvalidTerrain(p.terrain);
-        if ((unit.domain == 0 && !p.water && !(options & 0x80)) ||
-            (unit.domain == 2 && p.water && !CanEmbark(unit))) {
-            rejected |= !p.has_city_attributes || !p.IsDomainValid(unit.domain);
-        }
-        const auto* def = Definition(unit.type);
-        if (def && def->spy && p.district_type == -1) {
-            rejected = true;
-        }
-        const auto territory = p.owner;
-        const auto subject = unit.owner;
-        const bool foreign = territory != -1 && territory != subject;
-        if (!rejected && foreign && players.at(territory).IsBlockedEntry(unit.type)) {
-            rejected = true;
-        }
-
-        // Defender and filter evaluation are mandatory even after rejection.
-        const auto* defender = GetBestDefender(dest, -1, subject, &unit, 0x108 | ((options >> 3) & 1));
-        if (defender) {
-            rejected |= !(options & 1);
-            rejected |= unit.IsEmbarked() && defender->IsEmbarked();
-        }
-        if (filter) {
-            rejected |= filter(target, &unit, def);
-        }
-        if (def && foreign && !rejected && !def->spy && !def->trader) {
-            const bool war = IsAtWarWith(subject, territory);
-            if (!war && (options & 3) != 3) {
-                if (!unit.IsEnterForeignLands() && !HasOpenBordersFrom(subject, territory)
-                    && players.at(territory).enforces()) {
-                    rejected = true;
-                } else if (p.district_type != -1 && p.district && p.district->base_defense_q8 > 0) {
-                    rejected = true;
-                }
-            } else if (war && p.district && p.district->defensible) {
-                rejected = unit.ranged_combat > unit.combat || unit.bombard_combat > unit.combat
-                    || (options & 0x40) || (Simulation::Fortify::IsCombat(unit) && !(options & 1));
-            }
-            const auto* player = players.at(subject).player;
-            if (!player) {
-                throw std::invalid_argument("foreign placement requires a unit owner");
-            }
-            const auto* roster = unit.movement_owner;
-            if (roster && roster->grants && unit.combat_unit_id != UINT32_MAX) {
-                const auto& live = roster->units.at(unit.combat_unit_id);
-                rejected |= Simulation::ClanBribes::blocksPlacement(*roster->grants, live, territory);
-            } else if (player->civilization_level == 0xd959ec24 && unit.tribe >= 0 && clans_active) {
-                const auto turns = bribe_turns(unit.tribe, territory);
-                if (turns && *turns > 0 && !clan_excludes(unit.type)) {
-                    rejected = true;
-                }
-            }
-        }
-        if (!rejected) {
-            if (result) {
-                *result = p.location;
-            }
-            return 1;
-        }
-    }
-    if (options & 0x30) {
-        const auto* other = find_alternate(unit, dest, range == INT32_MAX ? 10 : range, true, filter);
-        if (result && other) {
-            *result = other->location;
-            return 2;
-        }
-    }
-    return 0;
-}
-
-} // namespace GameCore::Rules::Players::Shared
 
 namespace Simulation::Movement {
 
