@@ -145,6 +145,12 @@ void grievances() {
     check(leaf->Test() == GameEffects::RequirementState::NotMet, "negative modifier also fails");
     f.alive[2] = false;
     check(leaf->Test() == GameEffects::RequirementState::Met, "exclude dead majors");
+    int notifications = 0;
+    leaf->GetOnStateChanged().Subscribe([&](auto*, auto, auto) { ++notifications; });
+    f.r.started.Emit(nullptr);
+    f.r.started.Emit(&f.b);
+    f.r.started.Emit(&f.b);
+    check(leaf->IsMet() && notifications == 1, "only subject transition notifies");
     leaf.reset();
     check(f.r.started.Empty(), "weak listener releases");
 }

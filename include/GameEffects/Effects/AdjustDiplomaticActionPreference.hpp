@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x234a050
     virtual bool Remove(GameEffects::PlayerReference player);
     // XP2 declaration 0x24808b0
-    static void Construct();
+    AdjustDiplomaticActionPreference();
 private:
     bool m_favored;  // 0x8
     std::vector<GameCore::AI::DiplomaticActions> m_actions;  // 0x10

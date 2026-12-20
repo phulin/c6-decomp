@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/AdjustDiplomaticActionPreference.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/AssignGameProperty.hpp"
@@ -697,6 +698,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustAllUnitsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAnyoneCondemnsFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDiplomaticActionPreference>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBannedDiplomaticActions>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBlockEntryUnitType>(registry, game);

@@ -1,3 +1,5 @@
+#include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -106,7 +108,8 @@ bool GameEraAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p)
     if (m_eraDefIndex == -1) return false;
     if (auto chronology = data_->Chronology(m_eraDefIndex)) m_minGameEraChronIndex = *chronology;
     if (m_OnPlayerChangeEraEventHandle) m_OnPlayerChangeEraEventHandle();
-    m_OnPlayerChangeEraEventHandle = data_->player_era_changed.Subscribe(
+    m_OnPlayerChangeEraEventHandle = data_->eras.game.GetSignals().player_era_changed.Subscribe(
+        // Linux XP2 RVA 0x23ffad0
         [this](auto player, auto previous, auto next) { OnPlayerChangeEra(player, previous, next); });
     return true;
 }
@@ -143,7 +146,9 @@ bool GameTurnAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p
     if (m_AdjustForGameSpeed)
         m_MinGameTurn = data_->eras.rules.speed.AdjustForGameSpeed(m_MinGameTurn, 0xafc894aau);
     if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle();
-    m_OnGameTurnIncrementedEventHandle = data_->turn_incremented.Subscribe([this] { OnGameTurnIncremented(); });
+    m_OnGameTurnIncrementedEventHandle = data_->eras.game.GetSignals().player_turn_start.Subscribe(
+        // Linux XP2 RVA 0x23ffbb0
+        [this](int) { OnGameTurnIncremented(); });
     return true;
 }
 
@@ -173,7 +178,9 @@ bool GameClimateLevelAtLeast::OnInitialize(const Simulation::Requirements::Param
     m_iClimateLevel = args.GetNumericValue("Amount", -256) >> 8;
     if (!data_->climate_level) return false;
     if (m_OnGameTurnStarted) m_OnGameTurnStarted();
-    m_OnGameTurnStarted = data_->turn_started.Subscribe([this] { OnTurnStarted(); });
+    m_OnGameTurnStarted = data_->eras.game.GetSignals().turn_started.Subscribe(
+        // Linux XP2 RVA 0x241a440
+        [this](unsigned) { OnTurnStarted(); });
     return true;
 }
 
@@ -383,6 +390,7 @@ GameEffects::RequirementState PlayerIsSameSex::Test() {
 namespace Simulation::Requirements {
 
 using GameRequirements = NativeRequirements<
+    GameEffects::Requirements::AllianceSharesSecretSociety,
     GameEffects::Requirements::CivilizationLevel,
     GameEffects::Requirements::GameHasCivilizationOrLeaderTrait,
     GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait,

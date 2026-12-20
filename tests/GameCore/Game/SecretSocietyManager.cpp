@@ -1,3 +1,5 @@
+#include "GameEffects/ExternalTypes.hpp"
+#include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "MapComponentFixture.hpp"
@@ -327,6 +329,9 @@ void requirements() {
     const auto stranger = objects.MakeObject(&f.game.players[2]);
     auto& system = effects.GetRequirementSystem();
     // Ethiopia mode requirement IDs and the XP2 Types hashes.
+    const char* allianceId = "REQUIRE_ALLIANCE_SHARES_SECRET_SOCIETY";
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        allianceId, GameCore::Utilities::MakeHash("REQUIREMENT_ALLIANCE_SHARES_SECRET_SOCIETY")));
     const char* sameId = "REQUIRE_PLAYER_IS_SAME_SECRET_SOCIETY";
     const char* differentId = "REQUIRE_PLAYER_IS_DIFFERENT_SECRET_SOCIETY";
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
@@ -334,6 +339,12 @@ void requirements() {
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
         differentId, static_cast<Hash>(-787293642)));
     {
+        auto alliance = Modifiers::Events::MakeObject(objects, Modifiers::Collections::AllianceReference{1, 0, 0});
+        auto shared = system.GetRequirement(alliance, stranger, allianceId);
+        auto invalid = system.GetRequirement(owner, stranger, allianceId);
+        check(shared && invalid && !shared->IsMet() && !invalid->IsMet(), "alliance context required");
+        int changes = 0;
+        shared->GetOnStateChanged().Subscribe([&](auto*, auto, auto) { ++changes; });
         auto same = system.GetRequirement(owner, other, sameId);
         check(same && !same->IsMet() && signals.society_discovered.Empty() &&
               !signals.society_joined.Empty() && !signals.society_left.Empty(), "same listens to membership only");
@@ -347,7 +358,12 @@ void requirements() {
         manager.JoinSociety(0, 0);
         check(!same->IsMet(), "awareness is insufficient");
         manager.JoinSociety(1, 0);
-        check(same->IsMet(), "subject joins society zero");
+        check(same->IsMet() && shared->IsMet() && changes == 1, "second partner joins society zero");
+        shared->ForceState(GameEffects::NotMet);
+        signals.society_left.Emit(2, 0);
+        check(!shared->IsMet() && changes == 1, "nonpartner subject ignored");
+        signals.society_joined.Emit(0, 2);
+        check(shared->IsMet() && changes == 2, "first partner rechecks live membership regardless of payload");
         manager.DiscoverSociety(2, 2, origin);
         manager.JoinSociety(2, 2);
         check(!different->IsMet() && !reverse->IsMet(), "unobserved membership");
@@ -365,7 +381,8 @@ void requirements() {
         signals.society_joined.Emit(0, 2);
         check(different->IsMet(), "context joins");
         manager.LeaveSociety(0, 0);
-        check(!same->IsMet() && !different->IsMet(), "context leave sees the compacted membership");
+        check(!same->IsMet() && !different->IsMet() && !shared->IsMet() && changes == 3,
+              "context leave sees the compacted membership");
 
         auto missing = std::make_shared<GameEffects::Objects::ModifierObject>(99);
         auto badContext = system.GetRequirement(missing, other, sameId);

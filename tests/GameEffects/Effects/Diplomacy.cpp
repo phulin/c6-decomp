@@ -1,3 +1,5 @@
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameEffects/Effects/AdjustDiplomaticActionPreference.hpp"
 #include "GameCore/Definition/Happiness.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -195,6 +197,7 @@ struct Game {
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaAngevinEmpire::GetTypeName()), 140});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaExploitative::GetTypeName()), 93});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash("EFFECT_ADJUST_DIPLOMATIC_ACTION_PREFERENCE"), 150});
         return bindings;
     }
     GameEffects::Instance effects;
@@ -1244,6 +1247,53 @@ void Simple() {
     Check(!effect.CanSendStatement(other_player, 7) && effect.Remove(f.other, 7) && !effect.GetCurrentValue(other_player), "unmet and removal");
 }
 
+void ActionPreferences() {
+    using GameCore::AI::Diplomatic;
+    using GameCore::AI::DiplomaticActions;
+    using GameCore::AI::DiplomaticPreference;
+    using GameCore::Context::Globals;
+    Game f;
+    auto* previous = Globals::GetContext();
+    Simulation::Test::DefinitionContext catalog(f.world.game);
+    auto& repo = *(catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>());
+    auto& actions = const_cast<GameCore::Definition::DiplomaticActionCollection&>(repo.GetDiplomaticActionDefinitions());
+    for (const auto* name : {"OPEN", "TRADE", "INVALID"}) {
+        auto row = std::make_unique<GameCore::Definition::DiplomaticAction>();
+        row->SetCollectionIndex(actions.size() == 2 ? UINT32_MAX : actions.size());
+        row->SetDiplomaticActionType(name);
+        actions.push_back(std::move(row));
+    }
+    auto& owner = f.world.game.players[0];
+    f.world.config.slots[0].level = Simulation::Initialization::barbarian;
+    Diplomatic ai;
+    owner.m_pkDiplomaticAi = &ai;
+    ai.Initialize(&owner);
+    auto& system = f.effects.GetModifierSystem();
+    auto def = f.Definition({{"Action", "TRADE, INVALID, MISSING, OPEN, TRADE"}, {"Favored", "true"}});
+    def->type = 150;
+    Check(!system.AttachModifier(f.invalid, def, true).modifier, "preference requires player owner");
+    auto modifier = system.AttachModifier(f.owner, def, true).modifier;
+    const auto preference = [&](int index) {
+        return ai.GetPartnerActionPreference(other_player, DiplomaticActions{index});
+    };
+    Check(modifier && preference(0) == DiplomaticPreference::FAVORED && preference(1) == DiplomaticPreference::FAVORED &&
+          ai.GetPartnerActionPreference(GameCore::PlayerTypes{0}, DiplomaticActions{0}) == DiplomaticPreference::NEUTRAL,
+          "registered effect changes only the target partner");
+    ai.SetPartnerActionPreference(other_player, DiplomaticActions{1}, DiplomaticPreference::NEUTRAL);
+    Check(preference(1) == DiplomaticPreference::FAVORED, "duplicate action applies twice");
+    modifier->Deactivate();
+    Check(preference(0) == DiplomaticPreference::NEUTRAL && preference(1) == DiplomaticPreference::NEUTRAL,
+          "deactivation neutralizes preferences");
+    GameEffects::Effects::AdjustDiplomaticActionPreference effect;
+    Check(effect.Initialize(f.Parameters({{"Action", "TRADE"}})) && effect.Apply(f.other) &&
+          preference(1) == DiplomaticPreference::DISFAVORED && effect.Remove(f.other) &&
+          preference(1) == DiplomaticPreference::NEUTRAL, "default disfavor and removal");
+    Check(effect.Initialize(f.Parameters()) && effect.Apply(f.other) && preference(1) == DiplomaticPreference::NEUTRAL,
+          "empty action list clears previous actions");
+    ai.Uninitialize();
+    Globals::ms_pkCurrentContext = previous;
+}
+
 void DiplomaticSamples() {
     using GameCore::Context::Globals;
     Game f(true);
@@ -1843,6 +1893,7 @@ int main() {
         FactoryLifetime();
         Metadata();
         Simple();
+        ActionPreferences();
         DiplomaticSamples();
         WarningAndBinding();
         Events();

@@ -111,12 +111,15 @@ std::string_view PlayerIsNotWarmonger::GetTypeName() { return "REQUIREMENT_PLAYE
 // Linux XP2 RVA 0x2386840
 bool PlayerIsNotWarmonger::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
-    const auto weak = weak_from_this();
-    handles_[0] = world_.started.Subscribe(
-        // Linux XP2 RVA 0x2404680
-        [weak](const Simulation::Requirements::PlayerView* player) {
-            if (auto self = weak.lock()) static_cast<PlayerIsNotWarmonger&>(*self).OnPlayerTurnStart(player);
-        });
+    const std::weak_ptr<PlayerIsNotWarmonger> weak = std::static_pointer_cast<PlayerIsNotWarmonger>(shared_from_this());
+    // Linux XP2 RVA 0x23869b0
+    // Linux XP2 RVA 0x2404640
+    // Linux XP2 RVA 0x2386a00
+    // Linux XP2 RVA 0x2404680
+    auto started = [weak](const Simulation::Requirements::PlayerView* player) {
+        if (auto self = weak.lock()) self->OnPlayerTurnStart(player);
+    };
+    handles_[0] = world_.started.Subscribe(std::move(started));
     return true;
 }
 
