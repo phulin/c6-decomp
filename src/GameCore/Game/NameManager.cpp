@@ -7,7 +7,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 
 #include <algorithm>
 

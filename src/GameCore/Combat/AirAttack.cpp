@@ -9,7 +9,7 @@
 
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Unit/Operations/Deploy.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"

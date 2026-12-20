@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Player.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Simulation/Diplomacy/DiplomacyState.hpp"

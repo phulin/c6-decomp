@@ -22,7 +22,7 @@
 
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameEffects/Requirements/Relation.hpp"

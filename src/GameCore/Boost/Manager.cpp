@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -15,7 +16,7 @@
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -685,7 +686,7 @@ void Manager::Subscribe(Simulation::Research::BoostWorld& bindings) {
         if (live && game->build) {
             keep(live->improvement_constructed.Subscribe(
                 [game, callback](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-                    if (plot) callback(game->build->yields.plots.at(plot->index), params.type, plot->index);
+                    if (plot) callback(game->build->yields.plots.at(plot->index), int(params.m_eType), plot->index);
                 }));
         } else {
             keep(signals.improvement_constructed.Subscribe(

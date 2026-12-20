@@ -1,4 +1,5 @@
 #include "Simulation/Modifiers/EffectFactory.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "PlotRows.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"

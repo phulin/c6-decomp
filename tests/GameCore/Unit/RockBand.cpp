@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Unit/Commands/UnitRules.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

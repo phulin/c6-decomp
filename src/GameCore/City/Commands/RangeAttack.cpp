@@ -12,7 +12,7 @@
 #include "GameCore/City/Combat.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"

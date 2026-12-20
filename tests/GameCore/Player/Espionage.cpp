@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -118,6 +119,8 @@ void constructors() {
     check(!f.ready && !f.notify && xp.level == 1 && !xp.points && xp.general_q8 == 256 &&
           !xp.attacking_q8 && f.unit.promotions.empty() && f.unit.citizen_name == -1 &&
           f.unit.veteran_name.empty(), "new experience calls reset");
+    check(xp.m_pUnit.IsNULL() && xp.m_uiPromotionArraySize == 5, "default component has no parent");
+    xp.Initialize();
     f.unit.promotions = {0, 3};
     f.unit.veteran_name = "veteran";
     f.unit.citizen_name = 7;
@@ -140,16 +143,33 @@ void constructors() {
           copy.general_q8 == 413 && copy.attacking_q8 == -27 && copy.no_finish_moves == 4 &&
           next.stored_promotions == 2 && next.veteran_name == "veteran" && next.citizen_name == 7 &&
           next.promotions == f.unit.promotions && &copy.health == &next.health, "experience copy");
+    check(copy.m_pUnit.get() == &f.unit && copy.m_uiPromotionArraySize == 5, "copy carries parent and flag extent");
     copy.Reset();
     std::weak_ptr<int> observer;
     {
-        auto view = GameCore::Unit::Experience::Create(next, f.player, ready, notify);
+        auto other = f.player;
+        other.definitions = other.definitions.first(2);
+        auto view = GameCore::Unit::Experience::Create(next, other, ready, notify);
+        view.Initialize();
+        next.promotions = {1};
+        check(view.m_pUnit.get() == &next && view.m_uiPromotionArraySize == 2, "destination initialized separately");
         auto token = std::make_shared<int>(1);
         observer = token;
         view.promoted = [token](int) {};
         check(&(view = xp) == &view && &view.unit == &next && view.promoted && view.points == 41 &&
               next.promotions == f.unit.promotions && ready && !notify, "assignment preserves destination observer");
-        view.unit.promotions.clear();
+        check(view.m_pUnit.get() == &f.unit && view.m_uiPromotionArraySize == 5 &&
+              &view.health == &next.health && &view.player == &other && !view.HasPromotion(1) &&
+              view.HasPromotion(3) && view.GetPromotions().size() == 2, "sparse flags replace destination without clipping");
+        auto& alias = view;
+        check(&(view = alias) == &view && view.HasPromotion(3) && next.veteran_name == "veteran", "self assignment");
+        GameCore::Unit::Instance blank_unit{2, 0, 11};
+        bool blank_ready = false, blank_notify = false;
+        auto empty = GameCore::Unit::Experience::Create(blank_unit, other, blank_ready, blank_notify);
+        view = empty;
+        check(view.m_pUnit.IsNULL() && view.m_uiPromotionArraySize == 2 && next.promotions.empty() &&
+              next.veteran_name.empty() && !ready && !notify && !view.at_threshold && view.level == 1 &&
+              view.points == 0 && view.promoted, "default assignment clears parent and stored experience");
     }
     check(observer.expired() && !f.unit.promotions.empty(), "experience view releases observer only");
     check(f.unit.promotions.size() == 2 && f.ready && f.unit.veteran_name == "veteran" &&

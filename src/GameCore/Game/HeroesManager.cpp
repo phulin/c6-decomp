@@ -1,4 +1,5 @@
 #include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "Simulation/Diplomacy/DiplomacyState.hpp"

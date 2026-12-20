@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Formation/Movement.hpp"

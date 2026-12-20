@@ -1,5 +1,5 @@
 #include "GameCore/Lua/IUnitExperience.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Training.hpp"
 
 namespace GameCore::Lua {

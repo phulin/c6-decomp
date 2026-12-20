@@ -1,4 +1,6 @@
 #include "ModifierObjectViews.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/DefaultMakeObject.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
@@ -419,7 +421,7 @@ void other_owners() {
     OwnerFixture f;
     auto& o = f.objects;
     const GameCore::ImprovementInitializationParameters type_only(4);
-    check(type_only.type == 4 && type_only.owner == -1 && type_only.direction == -1 && !type_only.flag,
+    check(int(type_only.m_eType) == 4 && int(type_only.m_eBuilder) == -1 && int(type_only.m_eDirection) == -1 && !type_only.m_bFromCityTransfer,
           "type-only improvement parameters");
     GameEffects::ImprovementReference empty;
     GameEffects::ImprovementReference live(f.cities, &f.p, 4), previous(f.cities, &f.p, 4, 9);

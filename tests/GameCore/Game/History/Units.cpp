@@ -1,4 +1,5 @@
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/Stats/Units.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Components/Game.hpp"

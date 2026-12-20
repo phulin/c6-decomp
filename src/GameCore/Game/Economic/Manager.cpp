@@ -1,4 +1,5 @@
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -614,23 +615,23 @@ void Manager::GetPlayerControlledResources(std::vector<std::vector<Simulation::M
 // Linux XP2 RVA 0x2647b60
 void Manager::OnImprovementConstructed(const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
     RecalculateValues();
-    if (!plot || !Simulation::Monopolies::valid(world->definitions, params.type)) return;
-    const auto mode = world->definitions[params.type].mode;
-    if (mode == Simulation::Builder::Mode::industry) return EstablishIndustry(params.owner, plot->location);
-    if (mode == Simulation::Builder::Mode::corporation) return FoundCorporation(params.owner, plot->location);
+    if (!plot || !Simulation::Monopolies::valid(world->definitions, int(params.m_eType))) return;
+    const auto mode = world->definitions[int(params.m_eType)].mode;
+    if (mode == Simulation::Builder::Mode::industry) return EstablishIndustry(int(params.m_eBuilder), plot->location);
+    if (mode == Simulation::Builder::Mode::corporation) return FoundCorporation(int(params.m_eBuilder), plot->location);
 
     const auto& tile = world->yields.plots.at(plot->index);
     const Simulation::Monopolies::Int resource = tile.resource;
     if (resource == -1) return;
-    if (world->CanHaveIndustry(params.owner, resource, nullptr) && business_notice)
+    if (world->CanHaveIndustry(int(params.m_eBuilder), resource, nullptr) && business_notice)
         business_notice(0xa31cad92, tile.owner, resource, plot->location);
-    if (!world->CanHaveCorporation(params.owner, resource, nullptr)) return;
+    if (!world->CanHaveCorporation(int(params.m_eBuilder), resource, nullptr)) return;
     const Simulation::Monopolies::Int rival = GetCorporationPlayer(resource);
     if (rival == -1) {
         if (business_notice) business_notice(0x9f2162f6, tile.owner, resource, plot->location);
     } else if (GetNumControlledResources(rival, resource) <
-               GetNumControlledResources(params.owner, resource) && business_notice) {
-        business_notice(0x013eb5b8, params.owner, resource, Simulation::PlotCoord::Default());
+               GetNumControlledResources(int(params.m_eBuilder), resource) && business_notice) {
+        business_notice(0x013eb5b8, int(params.m_eBuilder), resource, Simulation::PlotCoord::Default());
     }
 }
 

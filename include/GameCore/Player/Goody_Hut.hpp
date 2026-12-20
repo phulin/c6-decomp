@@ -5,7 +5,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Player/Resources.hpp"

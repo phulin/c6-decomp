@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Simulation/Religion/Faith.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/Stats/Units.hpp"
 #include "GameCore/Congress/Manager.hpp"
 

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/WMDStrike.hpp"
+#include "GameCore/Unit/Experience.hpp"
 
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

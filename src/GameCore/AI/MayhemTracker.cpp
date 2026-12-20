@@ -1,4 +1,5 @@
 #include "Simulation/Components/Game.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/Instance.hpp"

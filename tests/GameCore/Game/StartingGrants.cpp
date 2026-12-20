@@ -1,6 +1,7 @@
 #include "GameCore/Cache/Dispatcher.hpp"
 #include <cstring>
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/TurnUnit.hpp"

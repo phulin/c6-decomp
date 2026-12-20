@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Tag/Repository.hpp"

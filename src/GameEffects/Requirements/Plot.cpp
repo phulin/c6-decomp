@@ -1,4 +1,5 @@
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "Platform/Math.hpp"
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
@@ -810,7 +811,7 @@ bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(co
     auto& signals = data_.GetSignals();
     m_ImprovementConstructedEventHandle = signals.improvement_constructed.SubscribeHandle(
         // Linux XP2 RVA 0x2405a20
-        [this](const Plot*, const GameCore::ImprovementInitializationParameters& params) { OnImprovementConstructedOrDestroyed(params.type); });
+        [this](const Plot*, const GameCore::ImprovementInitializationParameters& params) { OnImprovementConstructedOrDestroyed(int(params.m_eType)); });
     m_ImprovementDestroyedEventHandle = signals.improvement_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x2405b40
         [this](const Plot*, Int player, Int, bool) { OnImprovementConstructedOrDestroyed(player); });

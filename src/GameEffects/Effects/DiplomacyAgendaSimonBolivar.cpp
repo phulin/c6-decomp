@@ -2,7 +2,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include <algorithm>

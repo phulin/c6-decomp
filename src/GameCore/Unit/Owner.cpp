@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Owner.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/NameUnit.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Commands/UnitRules.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/EventManager.hpp"

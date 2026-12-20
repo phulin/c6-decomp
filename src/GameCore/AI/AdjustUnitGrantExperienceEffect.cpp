@@ -6,7 +6,9 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Simulation/FoundCity/Player.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

@@ -16,7 +16,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"

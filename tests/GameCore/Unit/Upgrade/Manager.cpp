@@ -1,4 +1,5 @@
 #include "Simulation/Stats/Units.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"

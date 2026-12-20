@@ -1,4 +1,7 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"

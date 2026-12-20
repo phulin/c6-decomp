@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -1201,7 +1202,7 @@ void adjacency() {
         return inputs;
     };
     f.build.constructed = [&](const Plot& p, const GameCore::ImprovementInitializationParameters& params) {
-        check(p.index == f.target.index && params.direction == f.map.GetDirectionToPlot(next, home),
+        check(p.index == f.target.index && int(params.m_eDirection) == f.map.GetDirectionToPlot(next, home),
               "direction faces actor");
         order.push_back(1);
     };

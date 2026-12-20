@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

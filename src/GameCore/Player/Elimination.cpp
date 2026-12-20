@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/Stream.hpp"

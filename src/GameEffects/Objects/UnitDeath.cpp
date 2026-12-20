@@ -1,4 +1,5 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Simulation/Movement/Plot.hpp"

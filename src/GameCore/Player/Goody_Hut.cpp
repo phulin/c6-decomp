@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"

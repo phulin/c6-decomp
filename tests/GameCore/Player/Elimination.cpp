@@ -1,4 +1,5 @@
 #include "Simulation/FoundCity/Parameters.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"

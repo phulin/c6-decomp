@@ -1,4 +1,5 @@
 #include "Simulation/Stats/Units.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/BuildQueue.hpp"

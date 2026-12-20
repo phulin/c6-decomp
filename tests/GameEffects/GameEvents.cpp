@@ -1,4 +1,6 @@
 #include "GameEffects/ObjectPoolComparer.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"

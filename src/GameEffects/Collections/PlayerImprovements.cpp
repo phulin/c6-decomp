@@ -1,4 +1,5 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameEffects/Collections/PlayerImprovements.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -58,8 +59,8 @@ bool PlayerImprovements::OnInitialize() {
     handles_[0] = signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x23fb9b0
         [this, player](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-            if (params.owner == player)
-                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, params.type)));
+            if (int(params.m_eBuilder) == player)
+                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, int(params.m_eType))));
         });
     handles_[1] = signals.improvement_pillaged.Subscribe(
         // Linux XP2 RVA 0x23fbaf0

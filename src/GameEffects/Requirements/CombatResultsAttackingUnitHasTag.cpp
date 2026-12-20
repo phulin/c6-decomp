@@ -1,4 +1,6 @@
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "Simulation/Initialization/UnitType.hpp"
 #include "GameEffects/Requirements/CombatResultsAttackingUnitHasTag.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameCore/Combat/Ranged.hpp"

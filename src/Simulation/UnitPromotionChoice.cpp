@@ -11,7 +11,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 

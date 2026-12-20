@@ -4,7 +4,8 @@
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

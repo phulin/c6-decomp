@@ -1,4 +1,5 @@
 #include "Simulation/FoundCity/Parameters.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"

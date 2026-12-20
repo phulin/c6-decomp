@@ -1,4 +1,5 @@
 #include "Simulation/FoundCity/PlotYieldEffect.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"

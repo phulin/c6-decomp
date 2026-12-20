@@ -20,7 +20,7 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameEffects/Validation.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

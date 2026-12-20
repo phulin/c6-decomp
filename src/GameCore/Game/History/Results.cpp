@@ -4,7 +4,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Player/EventManager.hpp"

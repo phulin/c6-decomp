@@ -1,4 +1,5 @@
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -69,12 +70,14 @@ namespace GameCore::Unit {
 
 Experience::Experience(Instance& owner, const Simulation::Combat::MeleeUnit& combat,
                        Simulation::PlayerPromotions& promotions, bool& ready, bool& notify)
-    : unit(owner), health(combat), player(promotions), can_promote(ready), notify_needed(notify) {}
+    : m_pUnit(&owner), m_uiPromotionArraySize(static_cast<unsigned int>(promotions.definitions.size())),
+      unit(owner), health(combat), player(promotions), can_promote(ready), notify_needed(notify) {}
 
 // Linux XP2 RVA 0x2c17fe0
 Experience Experience::Create(Instance& unit, Simulation::PlayerPromotions& player,
                                       bool& ready, bool& notify) {
     Experience state{unit, unit.health, player, ready, notify};
+    state.m_pUnit = nullptr;
     state.Reset();
     return state;
 }
@@ -565,11 +568,12 @@ void Experience::Reset() {
     unit.citizen_name = -1;
     unit.veteran_name.clear();
     unit.promotions.clear();
+    m_uiPromotionArraySize = static_cast<unsigned int>(player.definitions.size());
 }
 
-// The host binds the parent reference when constructing this view.
 // Linux XP2 RVA 0x2c18100
 void Experience::Initialize() {
+    m_pUnit = &unit;
     Reset();
 }
 
@@ -950,37 +954,7 @@ AutoVariableString Experience::toString() const {
 // This view keeps the destination roster and observers bound during assignment.
 // Linux XP2 RVA 0x2c3b410
 Experience& Experience::operator=(const Experience& source) {
-    /* XP2 assembly
-    0x2c3b410: push   r14
-    0x2c3b412: push   rbx
-    0x2c3b413: push   rax
-    0x2c3b414: mov    r14,rsi
-    0x2c3b417: mov    rbx,rdi
-    0x2c3b41a: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c3b41f: movups xmm0,XMMWORD PTR [r14+0x8]
-    0x2c3b424: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x2c3b428: mov    eax,DWORD PTR [r14+0x18]
-    0x2c3b42c: mov    DWORD PTR [rbx+0x18],eax
-    0x2c3b42f: lea    rdi,[rbx+0x20]
-    0x2c3b433: lea    rsi,[r14+0x20]
-    0x2c3b437: call   1e67f40 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> const&)@plt>
-    0x2c3b43c: lea    rdi,[rbx+0x28]
-    0x2c3b440: lea    rsi,[r14+0x28]
-    0x2c3b444: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2c3b449: lea    rdi,[rbx+0x2c]
-    0x2c3b44d: lea    rsi,[r14+0x2c]
-    0x2c3b451: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2c3b456: lea    rdi,[rbx+0x30]
-    0x2c3b45a: lea    rsi,[r14+0x30]
-    0x2c3b45e: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c3b463: mov    eax,DWORD PTR [r14+0x48]
-    0x2c3b467: mov    DWORD PTR [rbx+0x48],eax
-    0x2c3b46a: mov    rax,rbx
-    0x2c3b46d: add    rsp,0x8
-    0x2c3b471: pop    rbx
-    0x2c3b472: pop    r14
-    0x2c3b474: ret
-    */
+    m_pUnit = source.m_pUnit;
     can_promote = source.can_promote;
     notify_needed = source.notify_needed;
     at_threshold = source.at_threshold;
@@ -993,6 +967,7 @@ Experience& Experience::operator=(const Experience& source) {
     general_q8 = source.general_q8;
     attacking_q8 = source.attacking_q8;
     unit.promotions = source.unit.promotions;
+    m_uiPromotionArraySize = source.m_uiPromotionArraySize;
     return *this;
 }
 

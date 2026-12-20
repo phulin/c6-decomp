@@ -1,4 +1,5 @@
 #include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "Simulation/Movement/Relations.hpp"

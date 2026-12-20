@@ -1,4 +1,5 @@
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "Simulation/CityTransfer/Player.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"

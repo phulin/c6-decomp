@@ -1,4 +1,6 @@
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Lua/GameSignals.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
