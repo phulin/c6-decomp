@@ -1,24 +1,24 @@
 #pragma once
 
+#include "Serialization/AIRecordStream.hpp"
+
 #include "FAutoArchive.hpp"
-#include "XP2/Types.hpp"
 #include "FAutoVariable.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
 class FlavorManager {
-    // XP2 declaration 0x20ba600
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const FlavorManager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, FlavorManager&);
+
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x20ba680
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x20ba6e0
     FlavorManager();
-    // XP2 declaration 0x20ba7d0
     ~FlavorManager();
 private:
-    ::FAutoArchiveClassContainer<GameCore::AI::FlavorManager> m_syncArchive{*this, "AI::Economic"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::FlavorManager> m_syncArchive;  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
     FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_personalityFlavor;  // 0xa0
     FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_activeFlavor;  // 0xc8

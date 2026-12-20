@@ -19,8 +19,8 @@ class DataEntry {
 public:
     explicit DataEntry(unsigned stringHash);
     DataEntry();
-    void Write(std::ostream& out) const;
-    void Read(std::istream& in);
+    void Write(Serialization::OStream& stream) const;
+    void Read(Serialization::IStream& stream);
 
     static constexpr int UNINITIALIZED_INDEX = -1;
     unsigned LabelHash;

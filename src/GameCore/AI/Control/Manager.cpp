@@ -1,3 +1,4 @@
+#include "Serialization/AIRecordStream.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
@@ -43,7 +44,7 @@ OStream& operator<<(OStream& stream, const ControllerSlots& slots) {
         const auto id = controller.GetID();
         if (slots.Find(id) != &controller) throw std::invalid_argument("controller ID differs from slot");
         Write(out, slots.Slot(id));
-        controller.Write(stream);
+        stream << controller;
     }
     Write(out, slots.Generation());
     const auto free = slots.FreeIndices();
@@ -76,7 +77,7 @@ IStream& operator>>(IStream& stream, ControllerSlots& slots) {
         // Teardown removes by the stored ID. Do not publish a malformed ID
         // or an incomplete record into the live list.
         GameCore::AI::Control::Instance record;
-        record.Read(stream);
+        stream >> record;
         if (record.GetID() == UINT32_MAX || slots.Slot(record.GetID()) != index)
             throw std::invalid_argument("controller ID differs from slot");
         auto* controller = slots.AddAt(index);
@@ -113,7 +114,7 @@ void Manager::Write(Serialization::OStream& stream) const {
             continue;
         }
         Write(out, contract->m_contractType);
-        contract->Write(stream);
+        stream << *contract;
     }
 }
 
@@ -135,7 +136,6 @@ void Manager::Read(Serialization::IStream& stream) {
     if (initialized || !contracts.empty()) Uninitialize();
     actor.ai_control = this;
     if (!actor.player_signals) actor.player_signals = std::make_unique<Player::Signals>();
-    clearTurns();
     Initialize(&actor);
     InitArchive();
     Read(in, priority);
@@ -156,7 +156,7 @@ void Manager::Read(Serialization::IStream& stream) {
         auto& factory = game->GetGlobalAi().GetControlFactory();
         std::unique_ptr<Contract> contract(factory.CreateRawContract(type));
         if (!contract) throw std::invalid_argument("invalid AI contract type");
-        contract->Read(stream);
+        stream >> *contract;
         if (contract->GetPlayer() != PlayerTypes{id} || contract->GetId() == UINT32_MAX ||
             !ids.insert(contract->GetId()).second)
             throw std::invalid_argument("invalid AI contract identity");
@@ -333,3 +333,43 @@ void Manager::InitializePostLoad() {
 }
 
 } // namespace GameCore::AI::Control
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2018210
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Contract& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2018230
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Contract& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201cde0
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Instance& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201ce50
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Instance& value) {
+    value.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201cf60
+OStream& operator<<(OStream& stream, const GameCore::AI::Control::Manager& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x201d0a0
+IStream& operator>>(IStream& stream, GameCore::AI::Control::Manager& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

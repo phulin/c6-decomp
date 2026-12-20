@@ -1,3 +1,4 @@
+#include "Serialization/AIRecordStream.hpp"
 #include "Serialization/DiplomaticStream.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -318,3 +319,21 @@ void Diplomatic::Read(Serialization::IStream& stream) {
     pending.ai = nullptr;
 }
 } // namespace GameCore::AI
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2083d80
+OStream& operator<<(OStream& out, const GameCore::AI::DiplomaticPreference& preference) {
+    return out << int(preference);
+}
+
+// Linux XP2 RVA 0x2083db0
+IStream& operator>>(IStream& in, GameCore::AI::DiplomaticPreference& preference) {
+    int value;
+    in >> value;
+    if (!in.service && !in.bytes) throw std::runtime_error("short diplomatic preference");
+    preference = GameCore::AI::DiplomaticPreference{value};
+    return in;
+}
+
+} // namespace Serialization

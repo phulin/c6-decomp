@@ -383,6 +383,9 @@ struct GameSession::Hotseat final : Services, orders::Effects {
             : player{id, h.terrain, h.npc_units}, cities{*h.game.players.at(id).GetCityManager()} {
             player.live = &h.game.players.at(id);
             player.live->ai_control = &control;
+            // Control clears its turn listeners before the city and NPC managers subscribe.
+            if (!player.live->player_signals) player.live->player_signals = std::make_unique<GameCore::Player::Signals>();
+            control.Initialize(player.live);
             cities.Initialize(player.live);
             control.run = [&h](GameCore::AI::Control::Manager::Step step) {
                 using enum GameCore::AI::Control::Manager::Step;

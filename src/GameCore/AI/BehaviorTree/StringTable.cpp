@@ -1,3 +1,5 @@
+#include "Serialization/AIRecordStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/AI/BehaviorTree/StringTable.hpp"
 #include "Serialization/MessageStream.hpp"
 
@@ -30,19 +32,37 @@ void StringTable::SetIndex(unsigned stringHash, DataTypes type, unsigned index) 
 void StringTable::Clear() { m_indexTable.clear(); }
 
 // Linux XP2 RVA 0x26c3840
-void StringTable::Write(std::ostream& out) const {
+void StringTable::Write(Serialization::OStream& stream) const {
+    auto& out = stream.bytes;
     Simulation::MessageStream::Write(out, 1u);
     Simulation::MessageStream::Write(out, static_cast<unsigned>(m_indexTable.size()));
-    for (const auto& entry : m_indexTable) entry.Write(out);
+    for (const auto& entry : m_indexTable) stream << entry;
 }
 
 // Linux XP2 RVA 0x26c38a0
-void StringTable::Read(std::istream& in) {
+void StringTable::Read(Serialization::IStream& stream) {
+    auto& in = stream.bytes;
     unsigned version, count;
     Simulation::MessageStream::Read(in, version);
     Simulation::MessageStream::Read(in, count);
     m_indexTable.clear();
-    for (unsigned i = 0; i < count; ++i) m_indexTable.emplace_back().Read(in);
+    for (unsigned i = 0; i < count; ++i) stream >> m_indexTable.emplace_back();
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26c3820
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3880
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::StringTable& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

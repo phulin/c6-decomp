@@ -1,3 +1,4 @@
+#include "Serialization/AIRecordStream.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -1991,7 +1992,7 @@ void capturedTree(const char* path) {
     Serialization::OStream output{std::cout, w->defs, {}};
     for (int i = 0; i < 4; ++i) {
         danger.Initialize(&player);
-        control.Read(input);
+        input >> control;
         input >> danger >> planning;
         check(!danger.NumCells() && danger.religiousCells().empty() && planning.boundTo(player));
         auto* controller = control.Find(0x30002);
@@ -2014,7 +2015,7 @@ void capturedTree(const char* path) {
         check(trigger.OutputLocation.Get() && trigger.OutputLocation.Get() == nodes[4].Data.get<MoveUnitData>().Location.Get() &&
               trigger.OutputPresentValue.Get() && trigger.OutputPresentValue.Get() == nodes[5].Data.get<NotifyOwnerData>().ExtraData.Get());
         check(player.GetSignals().request_units.count == 1 && !w->gameplay.calls && !w->map_rng.calls);
-        control.Write(output);
+        output << control;
         output << danger << planning << trees;
         control.DoTurnActivate(true, w->gameplay);
         check(controller->IsValid() && !w->gameplay.calls && !w->map_rng.calls &&
@@ -2129,7 +2130,7 @@ void TreeRestore(World& w) {
 
     std::stringstream bytes;
     Serialization::OStream out{bytes, w.defs, {}};
-    w.control.Write(out);
+    out << w.control;
     const auto board = bytes.tellp();
     out << w.trees;
     const auto saved = bytes.str();
@@ -2137,7 +2138,7 @@ void TreeRestore(World& w) {
     for (int pass = 0; pass < 2; ++pass) {
         std::istringstream input(saved + '!');
         Serialization::IStream in{input, w.defs, {}};
-        w.control.Read(in);
+        in >> w.control;
         auto* controller = w.control.Find(id);
         check(input.tellg() == board && controller && !controller->IsValid());
         in >> w.trees;
@@ -2156,7 +2157,7 @@ void TreeRestore(World& w) {
               loaded->decisions()[0].Jump == 2 && loaded->contracts().size() == 2);
         std::ostringstream copy;
         Serialization::OStream rewrite{copy, w.defs, {}};
-        w.control.Write(rewrite);
+        rewrite << w.control;
         rewrite << w.trees;
         check(copy.str() == saved);
     }
@@ -2212,7 +2213,7 @@ void TreeRestore(World& w) {
     // and signal must both detach, leaving the original controller intact.
     std::istringstream controlOnly(saved);
     Serialization::IStream restoreControl{controlOnly, w.defs, {}};
-    w.control.Read(restoreControl);
+    restoreControl >> w.control;
     std::istringstream truncated(duplicate.str().substr(0, 16));
     Serialization::IStream incomplete{truncated, w.defs, {}};
     rejected = false;

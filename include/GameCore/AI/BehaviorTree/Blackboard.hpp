@@ -40,8 +40,8 @@ public:
     int AddJobs(Platform::Job* jobs, int currentTurn);
     Platform::Job* GetJobs(int jobNumber);
     std::string toString() const;
-    void Read(std::istream& in, const Catalogs& catalogs);
-    void Write(std::ostream& out, const Catalogs& catalogs) const;
+    void Read(Serialization::IStream& stream);
+    void Write(Serialization::OStream& stream) const;
 
     // Linux XP2 template Blackboard.GetList
     template<class T>

@@ -1,4 +1,6 @@
 #include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "Serialization/StringStream.hpp"
+#include "Simulation/CityAIStream.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -185,3 +187,34 @@ void CitySiteEvaluation::ResetDefinitionValues() {
 }
 
 } // namespace GameCore::AI
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x211e6c0
+OStream& operator<<(OStream& out, const GameCore::AI::CitySiteEvaluation& site) {
+    using namespace GameCore::Definitions;
+    CityAI::requireDefinitions();
+    CityAI::put(out.bytes, 4u, site.Condition, site.ThresholdValue, site.Value);
+    CityAI::writeIndexed(out.bytes, site.YieldValues, GetYieldDefinitions());
+    CityAI::writeIndexed(out.bytes, site.ResourceValues, GetResourceDefinitions());
+    CityAI::writeIndexed(out.bytes, site.FeatureValues, GetFeatureDefinitions());
+    CityAI::writeValues(out.bytes, site.ResourceClassValues);
+    Simulation::MessageStream::WriteString(out.bytes, site.TooltipString);
+    return out;
+}
+
+// Linux XP2 RVA 0x211e790
+IStream& operator>>(IStream& in, GameCore::AI::CitySiteEvaluation& site) {
+    using namespace GameCore::Definitions;
+    CityAI::requireDefinitions();
+    CityAI::version(in.bytes, 4);
+    CityAI::get(in.bytes, site.Condition, site.ThresholdValue, site.Value);
+    CityAI::readIndexed(in.bytes, site.YieldValues, GetYieldDefinitions());
+    CityAI::readIndexed(in.bytes, site.ResourceValues, GetResourceDefinitions());
+    CityAI::readIndexed(in.bytes, site.FeatureValues, GetFeatureDefinitions());
+    CityAI::readValues(in.bytes, site.ResourceClassValues);
+    Simulation::MessageStream::ReadString(in.bytes, site.TooltipString);
+    return in;
+}
+
+} // namespace Serialization

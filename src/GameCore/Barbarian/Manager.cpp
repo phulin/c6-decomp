@@ -2136,52 +2136,13 @@ void Manager::Initialize(GameCore::Player::Instance * player) {
 
 // Linux XP2 RVA 0x201dbd0
 void Manager::InitArchive() {
-    /* XP2 assembly
-    0x201dbd0: push   r14
-    0x201dbd2: push   rbx
-    0x201dbd3: push   rax
-    0x201dbd4: mov    rbx,rdi
-    0x201dbd7: mov    rdi,QWORD PTR [rbx+0x98]
-    0x201dbde: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x201dbe3: test   al,al
-    0x201dbe5: je     201dc17
-    0x201dbe7: mov    rdi,QWORD PTR [rbx+0x98]
-    0x201dbee: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x201dbf3: mov    r14,rsp
-    0x201dbf6: xor    edx,edx
-    0x201dbf8: mov    ecx,0x40
-    0x201dbfd: mov    rdi,r14
-    0x201dc00: mov    esi,eax
-    0x201dc02: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x201dc07: mov    rdi,r14
-    0x201dc0a: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x201dc0f: mov    rdi,rbx
-    0x201dc12: mov    rsi,rax
-    0x201dc15: jmp    201dc1f
-    0x201dc17: mov    esi,0xffffffff
-    0x201dc1c: mov    rdi,rbx
-    0x201dc1f: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x201dc24: lea    rdi,[rbx+0x1c0]
-    0x201dc2b: call   1f78320 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201dc30: lea    rdi,[rbx+0x1d8]
-    0x201dc37: call   1eb0f00 <Types::Vector<std::__1::function<bool (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201dc3c: add    rbx,0x1f0
-    0x201dc43: mov    rdi,rbx
-    0x201dc46: call   1ed0d00 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201dc4b: add    rsp,0x8
-    0x201dc4f: pop    rbx
-    0x201dc50: pop    r14
-    0x201dc52: ret
-    */
     if (owner->IsParticipant()) {
         const Player::ComponentID id{GameCore::PlayerTypes(owner->GetID()), 0, Player::ComponentID::AI_CONTROL_MANAGER};
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);
     }
-    // A detached host can attach listeners before a first Initialize. Read
-    // clears that provisional wiring too, before restoring the components.
-    if (turn_cache) clearTurns();
+    clearTurns();
 }
 
 // Linux XP2 RVA 0x201dc60

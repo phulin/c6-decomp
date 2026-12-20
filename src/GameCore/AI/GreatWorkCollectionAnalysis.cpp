@@ -1,4 +1,9 @@
 #include "GameCore/AI/GreatWorkCollectionAnalysis.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Simulation/CityAIStream.hpp"
 
 namespace GameCore::AI {
 
@@ -37,55 +42,13 @@ AutoVariableString GreatWorkCollectionAnalysis::toString() const {
     xp2::unimplemented(0x202a540);
 }
 
-// XP2 pending 0x202af40
-GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis() {
-    /* XP2 assembly
-    0x202af40: push   r14
-    0x202af42: push   rbx
-    0x202af43: push   rax
-    0x202af44: mov    rbx,rdi
-    0x202af47: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x202af4c: mov    QWORD PTR [rbx+0x8],0xffffffffffffffff
-    0x202af54: mov    BYTE PTR [rbx+0x10],0x0
-    0x202af58: lea    rdi,[rbx+0x18]
-    0x202af5c: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x202af61: mov    DWORD PTR [rbx+0x20],0xffffffff
-    0x202af68: lea    rdi,[rbx+0x28]
-    0x202af6c: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x202af71: mov    QWORD PTR [rbx+0x30],0xffffffffffffffff
-    0x202af79: lea    r14,[rbx+0x38]
-    0x202af7d: mov    rdi,r14
-    0x202af80: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202af85: lea    rdi,[rbx+0x50]
-    0x202af89: call   1e92f20 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202af8e: mov    BYTE PTR [rbx+0x68],0x0
-    0x202af92: add    rsp,0x8
-    0x202af96: pop    rbx
-    0x202af97: pop    r14
-    0x202af99: ret
-    0x202af9a: mov    rbx,rax
-    0x202af9d: mov    rdi,r14
-    0x202afa0: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202afa5: mov    rdi,rbx
-    0x202afa8: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x202af40);
-}
+// Linux XP2 RVA 0x202af40
+GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis()
+    : m_building{-1}, m_collectionType{-1}, m_collectionComplete(false), m_moveToBuilding{-1},
+      m_neededGreatWork{-1}, m_destinationSlot(-1), m_isInvalid(false) {}
 
-// XP2 pending 0x203d0f0
-GreatWorkCollectionAnalysis::~GreatWorkCollectionAnalysis() {
-    /* XP2 assembly
-    0x203d0f0: push   rbx
-    0x203d0f1: mov    rbx,rdi
-    0x203d0f4: lea    rdi,[rbx+0x50]
-    0x203d0f8: call   1f72b10 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x203d0fd: add    rbx,0x38
-    0x203d101: mov    rdi,rbx
-    0x203d104: pop    rbx
-    0x203d105: jmp    1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x203d0f0);
-}
+// Linux XP2 RVA 0x203d0f0
+GreatWorkCollectionAnalysis::~GreatWorkCollectionAnalysis() = default;
 
 // XP2 pending 0x203d2f0
 GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis(const GameCore::AI::GreatWorkCollectionAnalysis &) {
@@ -178,3 +141,43 @@ GreatWorkCollectionAnalysis::GreatWorkCollectionAnalysis(GameCore::AI::GreatWork
 }
 
 } // namespace GameCore::AI
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2028400
+OStream& operator<<(OStream& out, const GameCore::AI::GreatWorkCollectionAnalysis& row) {
+    using namespace GameCore::Definitions;
+    CityAI::requireDefinitions();
+    const auto& objects = GetGreatWorkObjectTypeDefinitions();
+    CityAI::put(out.bytes, 4u, row.m_homeCity);
+    WriteIndexToHash(out.bytes, unsigned(row.m_building), GetBuildingDefinitions());
+    WriteIndexToHash(out.bytes, unsigned(row.m_collectionType), objects);
+    CityAI::put(out.bytes, row.m_collectionComplete, row.m_moveToCity);
+    WriteIndexToHash(out.bytes, unsigned(row.m_moveToBuilding), GetBuildingDefinitions());
+    CityAI::put(out.bytes, row.m_moveFromCity, row.m_neededGreatWork, row.m_destinationSlot);
+    CityAI::writeIndexed(out.bytes, row.m_ownedGreatWorks, objects);
+    CityAI::writeValues(out.bytes, row.m_greatWorksInBuilding);
+    CityAI::put(out.bytes, row.m_isInvalid);
+    return out;
+}
+
+// Linux XP2 RVA 0x20284f0
+IStream& operator>>(IStream& in, GameCore::AI::GreatWorkCollectionAnalysis& row) {
+    using namespace GameCore::Definitions;
+    CityAI::requireDefinitions();
+    CityAI::version(in.bytes, 4);
+    const auto& objects = GetGreatWorkObjectTypeDefinitions();
+    CityAI::get(in.bytes, row.m_homeCity);
+    row.m_building = GameCore::BuildingTypes{ReadHashToIndex(in.bytes, GetBuildingDefinitions())};
+    row.m_collectionType = GameCore::GreatWorkObjectTypes{ReadHashToIndex(in.bytes, objects)};
+    CityAI::get(in.bytes, row.m_collectionComplete, row.m_moveToCity);
+    row.m_moveToBuilding = GameCore::BuildingTypes{ReadHashToIndex(in.bytes, GetBuildingDefinitions())};
+    CityAI::get(in.bytes, row.m_moveFromCity, row.m_neededGreatWork, row.m_destinationSlot);
+    row.m_ownedGreatWorks.assign(objects.GetCount(), 0u);
+    CityAI::readIndexed(in.bytes, row.m_ownedGreatWorks, objects);
+    CityAI::readValues(in.bytes, row.m_greatWorksInBuilding);
+    CityAI::get(in.bytes, row.m_isInvalid);
+    return in;
+}
+
+} // namespace Serialization

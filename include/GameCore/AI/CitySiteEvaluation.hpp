@@ -1,10 +1,11 @@
 #pragma once
 
+#include "Serialization/AIRecordStream.hpp"
+
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "AutoVariableString.hpp"
-#include "XP2/Types.hpp"
 #include <string>
 #include <vector>
 
@@ -14,6 +15,9 @@ namespace Lists { struct HandlerTest; }
 
 // Linux XP2 RVA 0x2103770
 class CitySiteEvaluation {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CitySiteEvaluation&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CitySiteEvaluation&);
+
 public:
     GameCore::AI::CitySiteEvaluation & operator=(const GameCore::AI::CitySiteEvaluation &);
     void Initialize(int i);

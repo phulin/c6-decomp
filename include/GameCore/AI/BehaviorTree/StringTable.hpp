@@ -20,8 +20,8 @@ public:
     bool GetIndex(unsigned stringHash, DataTypes type, unsigned& index);
     void SetIndex(unsigned stringHash, DataTypes type, unsigned index);
     void Clear();
-    void Write(std::ostream& out) const;
-    void Read(std::istream& in);
+    void Write(Serialization::OStream& stream) const;
+    void Read(Serialization::IStream& stream);
 private:
     std::vector<DataEntry> m_indexTable;
 };
