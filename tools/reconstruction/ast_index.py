@@ -83,6 +83,9 @@ def bind(path):
     api('getCursorReferenced', Cursor, Cursor)
     api('getCursorSpelling', String, Cursor)
     api('getCursorType', Type, Cursor)
+    api('Cursor_getNumArguments', I, Cursor)
+    api('Cursor_getArgument', Cursor, Cursor, U)
+    api('Cursor_isInlineNamespace', U, Cursor)
     api('getCursorResultType', Type, Cursor)
     api('getCanonicalType', Type, Type)
     api('getTypeSpelling', String, Type)
@@ -157,15 +160,15 @@ def body_refs(nodes):
 
 
 @functools.lru_cache(None)
-def markers(path, operations=False):
+def markers(path, operations=False, prefix='// Linux XP2 RVA '):
     by_line = {}
     tags = []
     for i, line in enumerate(Path(path).read_text().splitlines(), 1):
         stripped = line.strip()
         if operations and stripped.startswith('// Linux XP2 template '):
             tags = stripped.split()[4:5]
-        elif not operations and stripped.startswith('// Linux XP2 RVA '):
-            for word in stripped.replace(',', ' ').split()[4:]:
+        elif not operations and stripped.startswith(prefix):
+            for word in stripped[len(prefix):].replace(',', ' ').split():
                 if not re.fullmatch(r'0x[0-9a-fA-F]+', word):
                     break
                 tags.append(int(word, 16))
@@ -201,7 +204,11 @@ def function(node, loc):
     t = lib.getCursorType(node)
     sig = type_pair(t)
     parts = children(node)
-    params = [typed(p) for p in parts if p.kind == 10]
+    # Direct children can include ParmDecls nested in a function return
+    # type. libclang exposes argument cursors except on function templates.
+    nargs = lib.Cursor_getNumArguments(node)
+    params = ([typed(lib.Cursor_getArgument(node, i)) for i in range(nargs)]
+              if nargs >= 0 else [typed(p) for p in parts if p.kind == 10])
     result = type_pair(lib.getCursorResultType(node))
     owner = qualified(lib.getCursorSemanticParent(node))
     definition = bool(lib.isCursorDefinition(node) or lib.CXXMethod_isDefaulted(node))
@@ -219,6 +226,9 @@ def function(node, loc):
                simulation=simulation(owner, *sig.values(), *result.values(),
                                      *(p[k] for p in params for k in ('type', 'canonical'))),
                body_simulation=body_refs(parts) if definition else [])
+    declarations = markers(loc['file'], prefix='// XP2 declaration ').get(loc['line'])
+    if declarations:
+        row['declaration_rvas'] = declarations
     tags = addresses(row) if definition else [None]
     if definition:
         row['operation'] = markers(loc['file'], True).get(loc['line'], [''])[0]
@@ -261,10 +271,23 @@ def walk(unit):
             files[f] = relative if any(path.is_relative_to(r) for r in roots) else None
         return files[f]
 
+    found_libcxx = False
+
     def visit(parent):
+        nonlocal found_libcxx
         for node in children(parent):
             if node.kind not in FUNCTIONS and node.kind not in RECORDS | {22, 23, 1}:
                 continue
+            # Record the actual inline ABI namespace, even in system headers.
+            # Clang elides it in type spellings. A different STL is not evidence.
+            if (not found_libcxx and node.kind == 22 and spelling(node) == 'std'
+                    and parent.kind == 350):
+                for child in children(node):
+                    if (child.kind == 22 and lib.Cursor_isInlineNamespace(child)
+                            and spelling(child) == '__1'):
+                        found_libcxx = True
+                        yield 'namespaces', dict(name='std::__1', inline=True)
+                        break
             extent = lib.getCursorExtent(node)
             f, line, start = position(lib.getRangeStart(extent))
             path = path_for(f) if f else None
@@ -347,7 +370,7 @@ def emit(out, results):
         for kind, row in rows:
             if kind == 'diagnostics':
                 errors += row['severity'] >= 3
-            else:
+            elif kind != 'namespaces':
                 key = kind, row['file'], row['start_byte'], row['name'], row.get('owner'), row.get('rva')
                 if key in keys:
                     continue
@@ -367,7 +390,7 @@ def uncovered_headers(indexed):
 def results(pool, jobs, supplement):
     indexed = set()
     for i, rows in enumerate(pool.map(parse, jobs), 1):
-        indexed.update(row['file'] for kind, row in rows if kind != 'diagnostics')
+        indexed.update(row['file'] for kind, row in rows if kind not in ('diagnostics', 'namespaces'))
         yield f'{i}/{len(jobs)} {jobs[i - 1][0]}', rows
     if supplement:
         flags = next(flags for path, flags in jobs if '/c6.dir/' in path)
@@ -413,7 +436,7 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
         outputs = {k: stack.enter_context((a.out / (k + '.jsonl')).open('w'))
-                   for k in ('functions', 'classes', 'diagnostics', 'declarations')}
+                   for k in ('functions', 'classes', 'diagnostics', 'declarations', 'namespaces')}
         with ProcessPoolExecutor(min(a.j, len(jobs)), initializer=init,
                                  initargs=(a.libclang, directories)) as pool:
             return emit(outputs, results(pool, jobs, not (a.file or a.umbrella)))

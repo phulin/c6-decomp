@@ -129,6 +129,50 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(summary["tags_without_record"], {"unverified": 1})
         self.assertEqual(summary["failed_owners"], ["X"])
 
+    def test_declaration_spelling_evidence(self):
+        self.facts("aliases", dict(name="A<X>", type="B<X, Y>"),
+                   dict(name="C<X>", type="D"), dict(name="C<X>", type="E"))
+        aliases = self.path / "aliases.jsonl"
+        evidence = audit.DeclarationTypes(self.path, aliases)
+        self.assertFalse(evidence.matches("std::__1::string", "std::string"))
+        self.assertTrue(evidence.matches("A<X> &", "B<X,Y> &"))
+        self.assertFalse(evidence.matches("A<X> &", "B<X,Y> &&"))
+        self.assertFalse(evidence.matches("C<X>", "D"))
+        self.facts("namespaces", dict(name="std::__1", inline=True))
+        evidence = audit.DeclarationTypes(self.path, aliases)
+        self.assertTrue(evidence.matches("const std::__1::vector<Types::X> &",
+                                         "const std::vector< ::Types::X> &"))
+        self.assertFalse(evidence.matches("std::MSVC2012::hash<int>", "std::hash<int>"))
+        self.assertFalse(evidence.matches("Other::std::__1::string", "Other::std::string"))
+        m = dict(self.method, type="std::__1::string")
+        fn = dict(self.fn, result="std::string")
+        self.assertEqual(audit.signature("X", m, fn, evidence)[0], "mechanical")
+        self.assertEqual(audit.signature("X", m, fn)[0], "mismatch")
+
+    def test_conversion_marker(self):
+        marked = [("Coord", "operator const type-parameter-0-0*", "conversion")]
+        self.assertTrue(audit.template_marker("Coord<int>", "operator const int*", marked))
+        self.assertFalse(audit.template_marker("Coord<long>", "operator const int*", marked))
+        self.assertFalse(audit.template_marker("Coord<int>", "operator int*", marked))
+
+    def test_artificial_and_template_declarations(self):
+        self.args.declarations_only = True
+        self.facts("functions")
+        self.facts("declarations", dict(self.fn, params=[], declaration_rvas=[16]),
+                   dict(self.fn, params=[dict(type="X")]))
+        self.assertEqual(self.check()["signature"], {"mismatch": 1, "ambiguous": 1})
+        self.method["artificial"] = True
+        self.assertEqual(self.check()["signature"], {"compiler_generated": 2})
+        self.method.pop("artificial")
+        self.method["name"] = "F<int>"
+        self.write("methods.tsv", (self.path / "methods.tsv").read_text().replace(
+            "\tF\t", "\tF<int>\t"))
+        summary = self.check()
+        self.assertEqual(summary["signature"], {"template_instance": 1, "missing": 1})
+        self.assertEqual(summary["failed_owners"], ["X"])
+        self.args.declarations_only = False
+        self.assertEqual(self.check()["signature"], {"missing": 2})
+
     def test_generated_and_diagnostics(self):
         self.args.declarations_only = True
         self.facts("functions")

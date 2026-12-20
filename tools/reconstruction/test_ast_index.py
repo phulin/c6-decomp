@@ -69,6 +69,8 @@ struct Implicit {};
         self.assertEqual(text.encode()[foo['body_start_byte']:foo['body_end_byte']],
                          b'{ return Compute(); }')
         self.assertTrue(all(r['rva'] is None for r in data['declarations']))
+        decl = next(r for r in data['declarations'] if r['name'] == 'Foo')
+        self.assertEqual(decl['declaration_rvas'], [0x10])
         classes = {r['name']: r for r in data['classes']}
         self.assertEqual(classes['Implicit']['rvas'], [0x17])
         child = classes['Child']
@@ -91,9 +93,18 @@ static_assert(_LIBCPP_VERSION == 6000);
 static_assert(EASTL_NAME_ENABLED == 1);
 struct Sample { std::string name; eastl::vector<int> values; };
 """)
+        self.assertIn(dict(name='std::__1', inline=True), data['namespaces'])
         sample, = data['classes']
         self.assertEqual(sample['name'], 'Sample')
         self.assertEqual(sample['fields'][1]['offset_bits'], 24 * 8)
+
+    def test_return_function_parameters(self):
+        data = self.index('''template<class T> class Signal;
+struct X { Signal<void(int, bool)>& Changed(float amount); };
+''')
+        fn, = data['declarations']
+        self.assertEqual([p['type'] for p in fn['params']], ['float'])
+        self.assertEqual(data['namespaces'], [])
 
     def test_parse_error(self):
         data = self.index('struct Incomplete {', success=False)

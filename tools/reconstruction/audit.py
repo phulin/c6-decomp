@@ -56,11 +56,49 @@ def fixed_width(text):
     return SCALARS.get(text, text)
 
 
-def add_type(errors, label, expected, actual):
+def declaration_type(text, libcxx):
+    # Clang retains explicit global qualification after cv and inside templates.
+    text = re.sub(r"(^|\bconst\s+|\bvolatile\s+|[<,(]\s*)::", r"\1", text)
+    if libcxx:
+        text = re.sub(r"(?<![\w:])std::__1::", "std::", text)
+    # String_Basic.h:45 DWARF alias and SetRequiredSpawn's demangled parameter
+    # both identify the allocator and encoding of this specific specialization.
+    return re.sub(r"(?<![\w:])String::BasicT<String::BasicStringAlloc,ASCII>",
+                  "String::BasicT<Platform::StaticHeapAllocator<5,0>,String::ASCII>", norm(text))
+
+
+class DeclarationTypes:
+    """Mechanical spelling evidence for generated declarations only."""
+    def __init__(self, ast, aliases):
+        namespaces = ast / "namespaces.jsonl"
+        self.libcxx = namespaces.exists() and any(
+            n["name"] == "std::__1" and n["inline"] for n in rows(namespaces))
+        targets = defaultdict(set)
+        if aliases.exists():
+            for a in rows(aliases):
+                if "<" in a["name"]:
+                    targets[norm(a["name"])].add(a["type"])
+        self.aliases = {k: next(iter(v)) for k, v in targets.items() if len(v) == 1}
+
+    def matches(self, expected, actual):
+        want = declaration_type(expected, self.libcxx)
+        got = declaration_type(actual, self.libcxx)
+        if want == got:
+            return True
+        # Expand only a complete instantiated typedef with its own DWARF row.
+        # Keep any outer reference qualifier, including lvalue vs rvalue.
+        name = want.rstrip("&")
+        target = self.aliases.get(name)
+        return bool(target and declaration_type(target, self.libcxx) + want[len(name):] == got)
+
+
+def add_type(errors, label, expected, actual, spellings=None):
     want, got = norm(expected), norm(actual["type"])
     if want and want == got:
         return
     if want and (want == norm(actual.get("canonical", "")) or fixed_width(want) == fixed_width(got)):
+        errors.append("canonical:" + label)
+    elif want and spellings and spellings.matches(expected, actual["type"]):
         errors.append("canonical:" + label)
     else:
         errors.append("type:" + label)
@@ -74,7 +112,7 @@ def grade(errors):
     return "mismatch"
 
 
-def signature(owner, member, fn):
+def signature(owner, member, fn, spellings=None):
     errors = []
     if norm(owner) != norm(fn["owner"]):
         errors.append("owner")
@@ -88,20 +126,20 @@ def signature(owner, member, fn):
         errors.append("ref")
     if member["type"]:
         add_type(errors, "result", member["type"],
-                 dict(type=fn["result"], canonical=fn.get("canonical_result", "")))
+                 dict(type=fn["result"], canonical=fn.get("canonical_result", "")), spellings)
     elif fn["kind"] != ("dtor" if member["name"].startswith("~") else "ctor"):
         errors.append("special_member")
     if len(member["params"]) != len(fn["params"]):
         errors.append("arity")
     for i, (p, q) in enumerate(zip(member["params"], fn["params"])):
-        add_type(errors, f"parameter[{i}]", p["type"], q)
+        add_type(errors, f"parameter[{i}]", p["type"], q, spellings)
     return grade(errors), errors
 
 
-def compare(owner, member, candidates, overloads=False):
+def compare(owner, member, candidates, overloads=False, spellings=None):
     if not candidates:
         return "missing", ["no_ast"], []
-    checks = [signature(owner, member, f) for f in candidates]
+    checks = [signature(owner, member, f, spellings) for f in candidates]
     if overloads:
         for result in ("exact", "mechanical"):
             indices = [i for i, (s, _) in enumerate(checks) if s == result]
@@ -300,7 +338,7 @@ def implementations(out, docs, tagged, native, symbols, counts, sites):
 
 
 def classify(sig, errors, facts, owner, name, owner_state):
-    if sig == "ambiguous":
+    if sig in ("ambiguous", "compiler_generated", "template_instance"):
         return sig
     if synthetic(facts):
         errors.append("simulation_dependency")
@@ -320,6 +358,21 @@ def classify(sig, errors, facts, owner, name, owner_state):
     return sig
 
 
+def template_marker(owner, name, marked):
+    """A marked family is evidence of coverage only, never signature parity."""
+    base = re.sub(r"\(anonymous namespace in [^)]*\)", "(anonymous)", family(owner))
+    for cls, method, kind in marked:
+        if cls != base:
+            continue
+        if method == family(name):
+            return True
+        # Clang spells conversion operators with dependent destination types.
+        arg = re.fullmatch(r"[^<>]+<([^<>,]+)>", owner)
+        if kind == "conversion" and arg and method.replace("type-parameter-0-0", arg[1]) == name:
+            return True
+    return False
+
+
 def audit(args):
     args.out.mkdir(exist_ok=True, parents=True)
     counts = defaultdict(Counter)
@@ -329,6 +382,15 @@ def audit(args):
     if not args.declarations_only:
         sites, operations, problems = sources(args.records.resolve().parents[1])
     tagged, declared = definitions(args.ast, operations)
+    spellings = None
+    primary = defaultdict(set)
+    if args.declarations_only:
+        aliases = args.aliases or args.classes.parent / "reconstruction/aliases.jsonl"
+        spellings = DeclarationTypes(args.ast, aliases)
+        for (owner, name), declarations in declared.items():
+            for f in declarations:
+                for addr in f.get("declaration_rvas", []):
+                    primary[hex(addr)].add((family(owner), family(name), f["kind"]))
     docs = records(args.records)
     symbols = defaultdict(list)
     for r in rows(args.graph / "symbols.tsv"):
@@ -344,7 +406,26 @@ def audit(args):
         for r in methods:
             owner, name, addr = r["owner"], r["method"], r["rva"]
             m = index.pop((owner, name, r["line"], r["declaration"], addr))
-            decl, hints, candidates = compare(owner, m, declared.get((norm(owner), norm(name)), []), True)
+            key = norm(owner), norm(name)
+            decl, hints, candidates = compare(owner, m, declared.get(key, []), True, spellings)
+            if args.declarations_only and decl not in ("exact", "mechanical"):
+                # Implicit special members have no explicit source declaration.
+                # Same-name overloads are not conflicting evidence.
+                if m.get("artificial"):
+                    decl, hints, candidates = "compiler_generated", ["dwarf_artificial"], []
+                elif decl == "ambiguous" and addr:
+                    marked = [f for f in candidates if int(addr, 16) in f.get("declaration_rvas", [])]
+                    if len(marked) == 1:
+                        decl, hints, candidates = compare(owner, m, marked, True, spellings)
+                        hints.append("overload_by_marker")
+                elif decl == "missing":
+                    base = family(key[0]), family(key[1])
+                    if base != key and template_marker(*key, primary.get(addr, ())):
+                        decl, hints = "template_instance", ["template_family_marker_only"]
+                    elif base != key:
+                        hints.append("template_without_matching_marker" if addr else "template_no_address")
+                    elif "(anonymous class in " in owner:
+                        hints.append("anonymous_owner")
             check_decl = args.declarations_only or not addr
             if check_decl:
                 sig, errors, facts = decl, hints, candidates
@@ -405,6 +486,7 @@ def audit(args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--ast", type=Path, required=True)
+    p.add_argument("--aliases", type=Path, help="DWARF aliases.jsonl for generated declarations")
     p.add_argument("--classes", type=Path, default=ROOT / "target/classes")
     p.add_argument("--graph", type=Path, default=ROOT / "target/graph")
     p.add_argument("--records", type=Path, default=ROOT / "docs/functions")
