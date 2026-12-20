@@ -22,6 +22,10 @@ public:
     virtual ~TargetList();
     TargetList(GameCore::AI::TargetList && rhs);
     GameCore::AI::TargetList & operator=(GameCore::AI::TargetList && rhs);
+    // Linux XP2 RVA 0x20cd560
+    // Linux XP2 RVA 0x213c1f0
+    // Linux XP2 RVA 0x219e860
+    // Linux XP2 RVA 0x219f040
     // Linux XP2 RVA 0x26de430
     // Linux XP2 RVA 0x26e94a0
     // Linux XP2 RVA 0x26e9ca0
@@ -32,6 +36,7 @@ public:
     // Linux XP2 RVA 0x26f1ee0
     // Linux XP2 RVA 0x26f1fc0
     // Linux XP2 RVA 0x26f5430
+    // Linux XP2 RVA 0x26f6200
     // Linux XP2 RVA 0x294cb10
     template<class Predicate>
     TargetList Filter(Predicate accept) const {

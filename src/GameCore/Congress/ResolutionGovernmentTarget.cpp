@@ -34,7 +34,7 @@ String::Basic ResolutionGovernmentTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c5af50
-void ResolutionGovernmentTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionGovernmentTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5af50: push   rbp
     0x2c5af51: push   r15
@@ -101,7 +101,7 @@ void ResolutionGovernmentTarget::GetPossibleResolutionTargetStrings(GameCore::Pl
 }
 
 // XP2 pending 0x2c5b010
-void ResolutionGovernmentTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionGovernmentTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5b010: push   rbp
     0x2c5b011: push   r15

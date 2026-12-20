@@ -1,3 +1,4 @@
+#include "GameCore/BoundedKnapsack.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -302,46 +303,19 @@ bool SimpleScoring::Beats(const SimpleScoring& previous, std::int32_t deficit) c
     return (previous.food < deficit && food >= deficit) || *this > previous;
 }
 
-// Linux XP2 RVA 0x286fd10
 std::size_t SelectWorkerCandidates(std::span<SimpleScoring> candidates,
     std::uint32_t available, std::int32_t deficit) {
-    return SelectWorkers(candidates, available, deficit);
+    const auto end = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
+        candidates.begin(), candidates.end(), available,
+        [deficit](const SimpleScoring& trial, const SimpleScoring& incumbent) {
+            return trial.Beats(incumbent, deficit);
+        });
+    return end - candidates.begin();
 }
 
-// Linux XP2 RVA 0x286ff40
 std::size_t SelectWorkers(std::span<SimpleScoring> candidates,
     std::uint32_t available, std::int32_t deficit) {
-    if (available == 0 || candidates.empty()) {
-        return 0;
-    }
-
-    // Row i considers the first i items. Each column allows up to j workers.
-    struct Cell {
-        SimpleScoring score;
-        bool take = false;
-    };
-    const auto capacity = std::min<std::size_t>(available, candidates.size());
-    std::vector<std::vector<Cell>> rows(candidates.size() + 1, std::vector<Cell>(capacity + 1));
-    for (std::size_t i = 1; i <= candidates.size(); ++i) {
-        const auto& previous = rows[i - 1];
-        for (std::size_t j = 1; j <= capacity; ++j) {
-            const auto trial = previous[j - 1].score + candidates[i - 1];
-            const auto& incumbent = previous[j].score;
-            const bool take = trial.Beats(incumbent, deficit);
-            rows[i][j] = {take ? trial : incumbent, take};
-        }
-    }
-
-    std::vector<SimpleScoring> selected;
-    auto remaining = capacity;
-    for (auto i = candidates.size(); i > 0; --i) {
-        if (rows[i][remaining].take) {
-            selected.push_back(candidates[i - 1]);
-            --remaining;
-        }
-    }
-    std::copy(selected.begin(), selected.end(), candidates.begin());
-    return selected.size();
+    return SelectWorkerCandidates(candidates, available, deficit);
 }
 
 }

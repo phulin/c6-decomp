@@ -34,7 +34,7 @@ String::Basic ResolutionUnitPromotionTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c59a80
-void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c59a80: push   rbp
     0x2c59a81: push   r15
@@ -101,7 +101,7 @@ void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStrings(GameCore:
 }
 
 // XP2 pending 0x2c59b40
-void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c59b40: push   rbp
     0x2c59b41: push   r15

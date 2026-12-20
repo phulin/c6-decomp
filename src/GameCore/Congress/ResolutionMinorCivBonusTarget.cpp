@@ -34,7 +34,7 @@ String::Basic ResolutionMinorCivBonusTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c5cb10
-void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5cb10: push   rbp
     0x2c5cb11: push   r15
@@ -101,7 +101,7 @@ void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore:
 }
 
 // XP2 pending 0x2c5cbd0
-void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
+void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Options<String::Basic>& output) const {
     /* XP2 assembly
     0x2c5cbd0: push   rbp
     0x2c5cbd1: push   r15
