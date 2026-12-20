@@ -1,3 +1,6 @@
+#include "Database/Sqlite.hpp"
+#include "GameCore/WorldBuilder/Map/Serializer.hpp"
+#include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/Scripting/ScriptHost.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -48,6 +51,12 @@
 #include <stdexcept>
 #include <sstream>
 #include <tuple>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_close(sqlite3*);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
 
 namespace {
 
@@ -3306,6 +3315,73 @@ void test_config_participants() {
            "all slots occupied");
 }
 
+void test_world_builder_input() {
+    using MapReader = GameCore::WorldBuilder::Map::Serializer;
+    using PlayerReader = GameCore::WorldBuilder::Player::Serializer;
+    using Globals = GameCore::Context::Globals;
+    struct RestoreContext {
+        decltype(Globals::ms_pkCurrentContext) previous = Globals::ms_pkCurrentContext;
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Fixture f;
+    Test::DefinitionContext live(f.game);
+    live.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    sqlite3* handle = nullptr;
+    expect(sqlite3_open(":memory:", &handle) == 0, "open map fixture");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> owner(handle, sqlite3_close);
+    Database::SQLiteConnection db(handle);
+    auto execute = [&](const char* sql) {
+        expect(sqlite3_exec(handle, sql, nullptr, nullptr, nullptr) == 0, "prepare map fixture");
+    };
+    auto& config = f.config;
+    auto& map = config.EditMapConfiguration();
+    map.SetMapSize(123);
+    expect(!MapReader::ReadConfiguration(&db, config) && map.GetMapSize() == 123,
+           "absent map table keeps map size");
+    execute(R"(
+        CREATE TABLE Map(ID, MapSizeType);
+        INSERT INTO Map VALUES ('Other','MAPSIZE_DUEL');
+        CREATE TABLE MapAttributes(Name,Value);
+        INSERT INTO MapAttributes VALUES ('MapScript','a.lua'), ('Ruleset','OTHER');
+        CREATE TABLE Players(ID, CivilizationType, LeaderType, CivilizationLevelType,
+                             AgendaType, Status, Handicap, StartingPosition, Color, Initialized);
+        INSERT INTO Players VALUES
+            (-1,'UNDEFINED','UNDEFINED','L',NULL,'AI',NULL,'10,12',NULL,0),
+            (2,'UNDEFINED','UNDEFINED','L','AGENDA_A','aI',NULL,'-4,7,9','COLOR_A',0),
+            (3,'MISSING','UNDEFINED','L',NULL,'Human',NULL,'4,5',NULL,1),
+            (4,'UNDEFINED','RANDOM','L',NULL,'AI',NULL,'8,1',NULL,1),
+            (5,'RANDOM','MISSING','L',NULL,'Taken',NULL,'13','UNDEFINED',1),
+            (6,'UNDEFINED','UNDEFINED','L',NULL,'Observer',NULL,'invalid','RANDOM',1),
+            (64,'UNDEFINED','UNDEFINED','L',NULL,'Closed',NULL,'6,7',NULL,1),
+            (65,'UNDEFINED','UNDEFINED','L',NULL,'AI',NULL,'1,2',NULL,1);
+    )");
+    expect(!MapReader::ReadRequiredConfiguration(&db, config) && map.GetMapSize() == 123 &&
+           !map.HasScript(), "only Default selects a size and attributes leave script alone");
+    execute("INSERT INTO Map VALUES ('Default','MAPSIZE_TINY')");
+    expect(MapReader::ReadRequiredConfiguration(&db, config) &&
+           Hash(map.GetMapSize()) == MakeHash("MAPSIZE_TINY"), "current map size");
+    auto& slots = config.slots;
+    slots[3].position = {33, 44};
+    slots[3].team = 9;
+    slots[3].nickname = "before";
+    slots[3].color = 17;
+    expect(PlayerReader::ReadConfiguration(&db, config) && f.game.IsPlayerManagerInitialized(),
+           "read current player rows through the active roster");
+    expect(slots[2].status == 1 && slots[2].position == PlotCoord{-4, 7} &&
+           slots[2].agenda == MakeHash("AGENDA_A") && slots[2].color == MakeHash("COLOR_A"),
+           "AI status, decimal pair, agenda and color even with Initialized zero");
+    expect(slots[3].status == 2 && slots[3].position == PlotCoord{33, 44} &&
+           slots[3].color == 17 && slots[3].team == -1 && slots[3].nickname.empty(),
+           "missing civilization closes slot and preserves fields outside reset");
+    expect(slots[4].status == 2 && slots[5].status == 0 && slots[5].position == invalid &&
+           slots[5].color == 0 && slots[6].status == 3 && slots[6].color == none &&
+           slots[6].position == invalid, "asymmetric RANDOM checks and native status fallthrough");
+    expect(PlayerReader::ReadRequiredConfiguration(&db, config) &&
+           slots[3].position == PlotCoord{4, 5} && slots[3].status == 2 && slots[3].color == 17 &&
+           config.fallback.position == PlotCoord{6, 7},
+           "required read updates positions independently and bounds scratch ID");
+}
+
 void test_scripted_values() {
     Fixture f;
     auto& g = f.game;
@@ -3607,6 +3683,7 @@ int main(int argc, char** argv) {
         test_start_selection();
         test_visibility_setup();
         test_config_participants();
+        test_world_builder_input();
         test_scripted_values();
         test_random_resolution();
         test_world_builder_map();

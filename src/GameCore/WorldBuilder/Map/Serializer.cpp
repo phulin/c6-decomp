@@ -1,6 +1,40 @@
+#include <strings.h>
+#include <memory>
+#include "Database/Interfaces.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 
 namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d636d0
+static void ApplyMapAttribute(GameCore::Configuration::Game::Instance& config, const char* name, const char*) {
+    (void)config.EditMapConfiguration();
+    if (strcasecmp(name, "MapScript")) (void)strcasecmp(name, "Ruleset");
+}
+
+// Linux XP2 RVA 0x2d635a0
+bool ReadMapConfiguration(IDatabasePtr db, GameCore::Configuration::Game::Instance& config) {
+    auto& map = config.EditMapConfiguration();
+    bool found = false;
+    {
+        std::unique_ptr<Database::IDatabaseQuery1> size(db->Query(
+            "SELECT MapSizeType from Map Where ID = ? LIMIT 1", -1));
+        if (size) {
+            size->Bind(1, "Default", false);
+            if (size->Step()) {
+                map.SetMapSize(GameCore::Utilities::MakeHash(size->GetText(0)));
+                found = true;
+            }
+        }
+    }
+    std::unique_ptr<Database::IDatabaseQuery1> attributes(db->Query("SELECT Name, Value from MapAttributes", -1));
+    while (attributes && attributes->Step()) {
+        const char* name = attributes->GetText(0);
+        ApplyMapAttribute(config, name, attributes->GetText(1));
+    }
+    return found;
+}
 
 // XP2 pending 0x2d663a0
 bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
@@ -80,20 +114,14 @@ bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     xp2::unimplemented(0x2d66400);
 }
 
-// XP2 pending 0x2d66470
+// Linux XP2 RVA 0x2d66470
 bool Serializer::ReadConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) {
-    /* XP2 assembly
-    0x2d66470: jmp    1e2ab20 <GameCore::WorldBuilder::Map::ReadMapConfiguration(Database::IDatabaseConnection1*, GameCore::Configuration::Game::Instance&)@plt>
-    */
-    xp2::unimplemented(0x2d66470);
+    return ReadMapConfiguration(pkDatabase, kConfig);
 }
 
-// XP2 pending 0x2d66480
+// Linux XP2 RVA 0x2d66480
 bool Serializer::ReadRequiredConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) {
-    /* XP2 assembly
-    0x2d66480: jmp    1e2ab20 <GameCore::WorldBuilder::Map::ReadMapConfiguration(Database::IDatabaseConnection1*, GameCore::Configuration::Game::Instance&)@plt>
-    */
-    xp2::unimplemented(0x2d66480);
+    return ReadMapConfiguration(pkDatabase, kConfig);
 }
 
 // XP2 pending 0x2d66490
