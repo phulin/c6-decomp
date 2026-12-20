@@ -1,3 +1,15 @@
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "FixedPointT.inl"
+#include <algorithm>
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
@@ -34,6 +46,8 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
 #include "TrackedValue.hpp"
+
+namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::City {
 
@@ -520,3 +534,469 @@ bool GameCore::City::Instance::GetProjectProduction() { return m_bProjectProduct
 
 // Linux XP2 RVA 0x1fe5950
 int GameCore::City::Instance::GetTurnCityFounded() const { return m_iTurnCityFounded.get(); }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x26f92d0
+bool Instance::GetPreventBypassOuterDefenses() const {
+    return m_iPreventBypassOuterDefenses.get() > 0;
+}
+
+// Linux XP2 RVA 0x26f92e0
+bool Instance::GetPreventMeleeAttackOuterDefenses() const {
+    return m_iPreventMeleeAttackOuterDefenses.get() > 0;
+}
+
+// Linux XP2 RVA 0x2705c90
+int Instance::GetPopulationUnitCreated(GameCore::UnitTypes eUnit) const {
+    return m_aPopulationChangeOnCreation.get()[int(eUnit)];
+}
+
+// Linux XP2 RVA 0x281a2b0
+void Instance::SetJustConqueredFrom(GameCore::PlayerTypes eNewValue) {
+    m_eJustConqueredFrom = eNewValue;
+}
+
+// Linux XP2 RVA 0x281a2d0
+void Instance::SetOwnerBeforeOccupation(GameCore::PlayerTypes ePreviousOwner) {
+    m_eOwnerBeforeOccupation = ePreviousOwner;
+}
+
+// Linux XP2 RVA 0x2820600
+void Instance::SetJustRebelledFrom(GameCore::PlayerTypes eNewValue) {
+    m_eJustRebelledFrom = eNewValue;
+}
+
+// Linux XP2 RVA 0x2820620
+void Instance::SetLiberator(GameCore::PlayerTypes eLiberator) {
+    m_eLiberator = eLiberator;
+}
+
+// Linux XP2 RVA 0x2891fc0
+void Instance::ResetCache() {
+    m_aCachedYields.assign(Definitions::GetYieldDefinitions().GetCount(), CachedValue<FixedPoint>());
+}
+
+// Linux XP2 RVA 0x2894950
+void Instance::OnGameStateLocked(bool bState) {
+    if (bState) for (auto& value : m_aCachedYields) value.Reset();
+}
+
+// Linux XP2 RVA 0x2894ea0
+GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
+    return CalculateYield(eYield, m_kBuildQueue.get().GetCurrentProductionKind(), bIncludeSteps);
+}
+
+// Linux XP2 RVA 0x2896290
+GameCore::FixedPoint Instance::GetYieldFromOutgoingTradeRoutes(GameCore::YieldTypes eYield) const {
+    return GameCore::Trade::Manager::Get().CalculateYieldFromOutgoingRoutes(GetComponentID(), eYield);
+}
+
+// Linux XP2 RVA 0x28962e0
+GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
+    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
+}
+
+// Linux XP2 RVA 0x2897370
+GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionType) const {
+    return CalculateYield(eYield, eProductionType, false).Value();
+}
+
+// Linux XP2 RVA 0x28973c0
+GameCore::FixedPoint Instance::GetYieldFromBuildings(GameCore::YieldTypes eYield) const {
+    return CalculateYieldFromBuildings(eYield, false).Value();
+}
+
+// Linux XP2 RVA 0x2897410
+GameCore::FixedPoint Instance::GetYieldFromDistricts(GameCore::YieldTypes eYield) const {
+    return CalculateYieldFromDistricts(eYield, false).Value();
+}
+
+// Linux XP2 RVA 0x289bd60
+void Instance::SetLastTransferType(GameCore::CityTransferTypes eNewValue) {
+    m_eLastTransferType = eNewValue;
+}
+
+// Linux XP2 RVA 0x289bd90
+void Instance::SetTurnCityFounded(int iNewTurn) {
+    m_iTurnCityFounded = iNewTurn;
+}
+
+// Linux XP2 RVA 0x289c200
+GameCore::FixedPoint Instance::GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const {
+    return m_aYieldModifiersPerGovernorTitle.get()[int(eYield)];
+}
+
+// Linux XP2 RVA 0x28c9010
+void Instance::SetProjectProduction(bool bChange) {
+    m_bProjectProduction = bChange;
+}
+
+// Linux XP2 RVA 0x2ab7820
+void Instance::SetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer, int iNewValue) {
+    m_iLastWarmongerPenalty.edit()[int(ePlayer)] = iNewValue;
+}
+
+// Linux XP2 RVA 0x2ab7860
+int Instance::GetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer) const {
+    return m_iLastWarmongerPenalty.get()[int(ePlayer)];
+}
+
+// Linux XP2 RVA 0x2898d10
+void Instance::AddYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    m_aYieldPerTerrainType.edit().push_back({eTerrain, eYield, xValue});
+}
+
+// Linux XP2 RVA 0x28949a0
+void Instance::SetComponentID(GameCore::PlayerTypes eOwner, GameCore::IDType id) {
+    m_id = id;
+    m_eOwner = eOwner;
+    m_syncArchive.SetID(GetComponentID().GetBits());
+}
+
+// Linux XP2 RVA 0x2894a10
+bool Instance::IsOccupied(bool ignoreNoPenalty) const {
+    if (!ignoreNoPenalty && Context::Globals::GetPlayer(GetOwner()).GetDiplomacy().IsNoOccupationPenalties())
+        return false;
+    return m_bOccupied.get();
+}
+
+// Linux XP2 RVA 0x2894a50
+void Instance::SetOccupied(bool bNewValue) {
+    const bool old = IsOccupied(true);
+    m_bOccupied = bNewValue;
+    if (old != m_bOccupied.get()) Reporting::Event::Send(Reporting::Event::Type(0xde2d2813), GetComponentID());
+}
+
+// Linux XP2 RVA 0x2896330
+GameCore::FixedPoint Instance::GetYieldFromMajorTradePartners(GameCore::YieldTypes eYield) const {
+    FixedPoint total(0);
+    const auto rate = GetTrade().GetYieldPerMajorTradePartner(eYield);
+    if (rate > FixedPoint(0))
+        total += rate * FixedPoint(GameCore::Trade::Manager::Get().CountOutgoingMajorTradingPartners(GetComponentID()));
+    return total;
+}
+
+// Linux XP2 RVA 0x2896ff0
+bool Instance::IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) const {
+    return eYield != YieldTypes::NO_YIELD && int(eYield) < NUM_YIELD_TYPES &&
+           m_aAllowIncomingRegionalStackingCounts.get()[int(eYield)] > 0;
+}
+
+// Linux XP2 RVA 0x2898800
+void Instance::ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYield, int iDelta) {
+    if (eYield == YieldTypes::NO_YIELD || int(eYield) >= NUM_YIELD_TYPES) return;
+    auto& count = m_aAllowIncomingRegionalStackingCounts.edit()[int(eYield)];
+    count = static_cast<int>(unsigned(count) + iDelta);
+}
+
+// Linux XP2 RVA 0x2897460
+void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldModifiers.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x28974c0
+void Instance::ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aYieldModifiers.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897520
+void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897580
+void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aFollowerYieldModifiers.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x28975e0
+void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897650
+void Instance::ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] += xDelta;
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x28976c0
+void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldChanges.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897720
+void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
+    auto& value = m_aYieldChanges.edit()[int(eYield)];
+    value = static_cast<int>(unsigned(value) + iDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0xef1e2348), GetComponentID(), int(eYield));
+}
+
+// Linux XP2 RVA 0x2897cf0
+void Instance::AddCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
+    if (iYieldChange > 0 || iGreatPersonChange > 0)
+        m_aCityHappinessModifierList.edit().push_back({eHappiness, eGreatPersonClass, eYield, iYieldChange, iGreatPersonChange});
+}
+
+// Linux XP2 RVA 0x2897d40
+void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
+    if (iYieldChange >= 0 && iGreatPersonChange >= 0) return;
+    // The first matching key stops the copy of the remaining rows.
+    const auto previous = m_aCityHappinessModifierList.edit();
+    m_aCityHappinessModifierList.edit().clear();
+    for (const auto& row : previous) {
+        if (row.m_eHappinessType == eHappiness || row.m_eYieldType == eYield ||
+            row.m_eGreatPersonClassType == eGreatPersonClass) break;
+        if (row.iYieldAmount == iYieldChange || row.iGreatPersonAmount == iGreatPersonChange) continue;
+        m_aCityHappinessModifierList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x2897f90
+void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
+    if (int(eAdjacentImprovement) != -1 && iYieldChange > 0)
+        m_aCityTerrainModifierList.edit().push_back({eTerrain, eAdjacentImprovement, eYield, iYieldChange});
+}
+
+// Linux XP2 RVA 0x2897fd0
+void Instance::RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
+    if (!(int(eAdjacentImprovement) != -1 && iYieldChange > 0)) return;
+    // The first matching key stops the copy of the remaining rows.
+    const auto previous = m_aCityTerrainModifierList.edit();
+    m_aCityTerrainModifierList.edit().clear();
+    for (const auto& row : previous) {
+        if (row.m_eTerrainType == eTerrain || row.m_eAdjacentImprovementType == eAdjacentImprovement ||
+            row.iYieldAmount == iYieldChange) break;
+        m_aCityTerrainModifierList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x28981d0
+void Instance::AddCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
+    if (int(eImprovement) != -1 && int(eTerrain) != -1)
+        m_aCityImprovementValidTerrainList.edit().push_back({eTerrain, eImprovement});
+}
+
+// Linux XP2 RVA 0x2898200
+void Instance::RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
+    if (!(int(eImprovement) != -1 && int(eTerrain) != -1)) return;
+    // The first matching key stops the copy of the remaining rows.
+    const auto previous = m_aCityImprovementValidTerrainList.edit();
+    m_aCityImprovementValidTerrainList.edit().clear();
+    for (const auto& row : previous) {
+        if (row.m_eTerrainType == eTerrain || row.m_eImprovementType == eImprovement) break;
+        m_aCityImprovementValidTerrainList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x2898350
+void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
+    if (int(eYield) != -1 && int(eImprovement) != -1)
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back({eImprovement, eYield, iDelta});
+}
+
+// Linux XP2 RVA 0x2898390
+void Instance::RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
+    if (!(int(eYield) != -1 && int(eImprovement) != -1)) return;
+    // The first matching key stops the copy of the remaining rows.
+    const auto previous = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
+    m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
+    for (const auto& row : previous) {
+        if (row.m_eYieldType == eYield || row.m_eImprovementType == eImprovement || row.m_iAmount == iDelta) break;
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(row);
+    }
+}
+
+// Linux XP2 RVA 0x2897e70
+GameCore::FixedPoint Instance::GetCityHappinessYieldModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityHappinessModifierList.get())
+        if (row.m_eHappinessType == eHappiness && row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x2897f00
+GameCore::FixedPoint Instance::GetCityHappinessGreatPersonModifier(GameCore::HappinessTypes eHappiness, GameCore::GreatPersonClassTypes eGreatPerson) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityHappinessModifierList.get())
+        if (row.m_eHappinessType == eHappiness && row.m_eGreatPersonClassType == eGreatPerson) total += FixedPoint(row.iGreatPersonAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x28980d0
+GameCore::FixedPoint Instance::GetCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield) const {
+    FixedPoint total(0);
+    for (const auto& row : m_aCityTerrainModifierList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eAdjacentImprovementType == eAdjacentImprovement &&
+            row.m_eYieldType == eYield) total += FixedPoint(row.iYieldAmount);
+    return total;
+}
+
+// Linux XP2 RVA 0x2898170
+bool Instance::HasCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield) const {
+    for (const auto& row : m_aCityTerrainModifierList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x28982f0
+bool Instance::HasCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) const {
+    for (const auto& row : m_aCityImprovementValidTerrainList.get())
+        if (row.m_eTerrainType == eTerrain && row.m_eImprovementType == eImprovement) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2898490
+int Instance::GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement) const {
+    unsigned total = 0;
+    for (const auto& row : m_aCityYieldPerTerrainClassCitiesImprovementList.get())
+        if (row.m_eYieldType == eYield && row.m_eImprovementType == eImprovement) total += row.m_iAmount;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2898fb0
+bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
+    const auto& allowed = m_aAllowedImprovements.get();
+    return std::find(allowed.begin(), allowed.end(), eImprovement) != allowed.end();
+}
+
+// Linux XP2 RVA 0x2898ed0
+void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
+    ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
+    bool removed = false;
+    for (auto type : m_aAllowedImprovements.get()) {
+        if (!removed && type == eImprovement) removed = true;
+        else kept.push_back(type);
+    }
+    m_aAllowedImprovements.edit() = kept;
+}
+
+// Linux XP2 RVA 0x2898840
+void Instance::AddDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
+    m_aDynamicBonuses.edit().push_back({eDistrict, eTerrain, eFeature, ImprovementTypes(-1), bIsRiver,
+                                       bAdjacentDistrict, iAppeal, eYield, iTilesRequired, iValue, szString});
+}
+
+// Linux XP2 RVA 0x2898a90
+void Instance::AddImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
+    m_aDynamicBonuses.edit().push_back({eDistrict, TerrainTypes(-1), FeatureTypes(-1), eImprovement, false,
+                                       false, -1, eYield, iTilesRequired, iValue, szString});
+}
+
+// Linux XP2 RVA 0x2898c80
+GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
+    DynamicBonusList result;
+    for (const auto& row : m_aDynamicBonuses.get())
+        if (Rules::Districts::Get().AreSameOrReplacement(row.m_eDistrict, eDistrict) &&
+            (eYield == YieldTypes::NO_YIELD || row.m_eYield == eYield))
+            result.push_back(row);
+    return result;
+}
+
+// Linux XP2 RVA 0x2898d70
+void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    auto& rows = m_aYieldPerTerrainType.edit();
+    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
+        return row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield && row.m_xAmount == xValue;
+    }), rows.end());
+}
+
+// Linux XP2 RVA 0x2898b50
+void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
+    auto& rows = m_aDynamicBonuses.edit();
+    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
+        return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
+    }), rows.end());
+}
+
+// Linux XP2 RVA 0x2898910
+void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield) {
+    auto& rows = m_aDynamicBonuses.edit();
+    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
+        return row.m_eDistrict == eDistrict && row.m_eTerrainType == eTerrain &&
+               row.m_eFeatureType == eFeature && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
+               row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
+    }), rows.end());
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2894300
+void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
+    const_cast<Instance*>(this)->m_ModifierObject = std::move(o);
+}
+
+// Linux XP2 RVA 0x2894ac0
+bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
+    if (m_kDistricts.get().HasDistrictOfMilitaryDomain(domain) || domain == DomainTypes::DOMAIN_LAND) return true;
+    if (domain != DomainTypes::DOMAIN_SEA) return false;
+    const auto* plot = GetPlot();
+    return plot->HasCityAttributes() && plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
+}
+
+// Linux XP2 RVA 0x2894cf0
+void Instance::ChangePopulation(int iChange) {
+    const int population = static_cast<int>(unsigned(m_iPopulation.get()) + iChange);
+    if (population <= 0) return;
+    m_iPopulation = population;
+    EditCitizens().ChangeNumCitizens(iChange);
+    EditReligion().DoPopulationChange(iChange);
+    Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
+    Reporting::Event::Send(Reporting::Event::Type(0x10419f1f), GetComponentID(), m_iPopulation.get());
+}
+
+// Linux XP2 RVA 0x2894da0
+void Instance::SetAsCapital(bool bNewValue) {
+    if (m_bCapital.get() == bNewValue) return;
+    m_bCapital = bNewValue;
+    Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
+    Reporting::Event::Send(Reporting::Event::Type(0x7bbbe6e0), GetComponentID());
+}
+
+// Linux XP2 RVA 0x2894e30
+void Instance::SetAsOriginalCapital(bool bNewValue) {
+    m_bOriginalCapital = bNewValue;
+    Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
+    Reporting::Event::Send(Reporting::Event::Type(0x7bbbe6e0), GetComponentID());
+}
+
+// Linux XP2 RVA 0x28968f0
+GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
+    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
+    attr.Modifier().SetMinValue(FixedPoint(-100));
+    attr.Base().ReserveSteps(4);
+    attr.Modifier().ReserveSteps(4);
+    AddProductionSpecificYield(attr, eYield, eProductionKind);
+    attr.Base().ShrinkToFit();
+    attr.Modifier().ShrinkToFit();
+    return attr;
+}
+
+// Linux XP2 RVA 0x2897270
+GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
+    const auto index = Types::GetIndex(eYield);
+    if (index == YieldTypes::NO_YIELD) return FixedPoint(0);
+    if (!IsStateLocked()) return CalculateYield(index, false).Value();
+    const auto& cached = m_aCachedYields[int(index)];
+    if (cached.IsCached()) return cached.Get();
+    return cached.Set(CalculateYield(index, false).Value());
+}
+
+// Linux XP2 RVA 0x2897780
+void Instance::GetCityYields(GameCore::City::Instance::CityYieldsArray & yields) const {
+    yields.resize(Definitions::GetYieldDefinitions().GetCount());
+    for (uint i = 0; i < yields.size(); ++i) yields[i] = CalculateYield(YieldTypes(i), true);
+}
+
+} // namespace GameCore::City
