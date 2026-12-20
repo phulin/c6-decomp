@@ -870,50 +870,12 @@ void GameSpeed::SetName(const char* value) {
 }
 
 // Linux XP2 RVA 0x22350a0
+GameSpeed::GameSpeed() = default;
+
+GameSpeed::GameSpeed(std::int32_t maximum, std::int32_t minimum, std::int32_t drop)
+    : maximum(maximum), minimum(minimum), per_turn_drop(drop) {}
+
 std::unique_ptr<GameSpeed> GameSpeed::Create() {
-    /* XP2 assembly
-    0x22350a0: push   r15
-    0x22350a2: push   r14
-    0x22350a4: push   r12
-    0x22350a6: push   rbx
-    0x22350a7: push   rax
-    0x22350a8: mov    rbx,rdi
-    0x22350ab: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x22350b0: mov    rax,QWORD PTR [rip+0x18d5f31]        # 3b0afe8 <vtable for GameCore::Definition::GameSpeed+0xe5fc0>
-    0x22350b7: add    rax,0x10
-    0x22350bb: mov    QWORD PTR [rbx],rax
-    0x22350be: lea    r14,[rbx+0x30]
-    0x22350c2: mov    rdi,r14
-    0x22350c5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22350ca: lea    r12,[rbx+0x38]
-    0x22350ce: mov    rdi,r12
-    0x22350d1: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22350d6: lea    rdi,[rbx+0x48]
-    0x22350da: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22350df: lea    rdi,[rbx+0x58]
-    0x22350e3: call   1e991f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>::DefinitionReferenceCollection()@plt>
-    0x22350e8: add    rbx,0x70
-    0x22350ec: mov    rdi,rbx
-    0x22350ef: add    rsp,0x8
-    0x22350f3: pop    rbx
-    0x22350f4: pop    r12
-    0x22350f6: pop    r14
-    0x22350f8: pop    r15
-    0x22350fa: jmp    1e762b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>::DefinitionReferenceCollection()@plt>
-    0x22350ff: mov    r15,rax
-    0x2235102: mov    rdi,r12
-    0x2235105: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223510a: jmp    223510f
-    0x223510c: mov    r15,rax
-    0x223510f: mov    rdi,r14
-    0x2235112: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2235117: jmp    223511c
-    0x2235119: mov    r15,rax
-    0x223511c: mov    rdi,rbx
-    0x223511f: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2235124: mov    rdi,r15
-    0x2235127: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto row = std::make_unique<GameSpeed>();
     row->maximum = row->minimum = row->per_turn_drop = row->cost_multiplier = 0;
     return row;
@@ -947,34 +909,6 @@ void GameSpeed::SetCostMultiplier(std::int32_t value) {
 // Linux XP2 RVA 0x227c100
 // Linux XP2 RVA 0x227c150
 GameSpeed::~GameSpeed() = default;
-    /* XP2 assembly
-    0x227c100: push   rbx
-    0x227c101: mov    rbx,rdi
-    0x227c104: mov    rax,QWORD PTR [rip+0x188eedd]        # 3b0afe8 <vtable for GameCore::Definition::GameSpeed+0xe5fc0>
-    0x227c10b: add    rax,0x10
-    0x227c10f: mov    QWORD PTR [rbx],rax
-    0x227c112: lea    rdi,[rbx+0x70]
-    0x227c116: call   1e60d20 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>::~DefinitionReferenceCollection()@plt>
-    0x227c11b: lea    rdi,[rbx+0x58]
-    0x227c11f: call   1e743c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>::~DefinitionReferenceCollection()@plt>
-    0x227c124: lea    rdi,[rbx+0x48]
-    0x227c128: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227c12d: lea    rdi,[rbx+0x38]
-    0x227c131: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227c136: lea    rdi,[rbx+0x30]
-    0x227c13a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c13f: mov    rdi,rbx
-    0x227c142: pop    rbx
-    0x227c143: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c150: push   rbx
-    0x227c151: mov    rbx,rdi
-    0x227c154: call   1f4e730 <GameCore::Definition::GameSpeed::~GameSpeed()@plt>
-    0x227c159: mov    rdi,rbx
-    0x227c15c: pop    rbx
-    0x227c15d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x2293a80
 std::int32_t GameSpeed::GetDatabaseRowId() const {
@@ -998,7 +932,7 @@ void GameSpeed::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231c0e0
 void GameSpeed::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c110

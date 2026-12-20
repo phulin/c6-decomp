@@ -152,7 +152,7 @@ void districts() {
     f.plot.owner = 0;
 
     const std::array copies{RegionalBuilding{.distance = 5, .instance = &work}};
-    const std::array buildings{GameCore::Definition::Building_XP2{.entertainment = 1, .regional_range = 3, .regional_copies = copies}};
+    const std::array buildings{GameCore::Definition::Building_XP2{0, 1, false, false, 0, 3, copies}};
     const std::array districts{DistrictEntertainment{0, 0, true, false, &work}};
     auto& sources = f.city.growth;
     sources.amenities.district_entertainment = districts;

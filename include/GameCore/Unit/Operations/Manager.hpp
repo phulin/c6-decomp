@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -50,12 +52,11 @@ inline constexpr Hash flags = 0xc65a8ea6, directive = 0x7d835547, modifiers = 0x
 
 namespace GameCore::Definition {
 
-struct UnitOperation {
-    Simulation::UnitOperations::Hash hash;
+struct UnitOperation : IProperties {
+    Simulation::UnitOperations::Hash hash{};
     bool hold_cycling = false;
     Simulation::UnitOperations::Hash index = 0;
     bool offensive = false;
-    std::string operation_type{};
     const GameCore::Definition::District* target_district{};
     Simulation::UnitOperations::Id base_probability{}, level_change{}, enemy_change{}, enemy_level_change{};
 
@@ -86,7 +87,12 @@ public:
     void SetSound(const char* value);
     void SetTargetDistrict(const char* value);
     // XP2 declaration 0x2275be0
-    static void Construct();
+    UnitOperation();
+    UnitOperation(std::uint32_t hash, bool hold = false, std::uint32_t index = 0, bool offensive = false);
+    UnitOperation(const UnitOperation&) = default;
+    UnitOperation& operator=(const UnitOperation&) = default;
+    UnitOperation(UnitOperation&&) = default;
+    UnitOperation& operator=(UnitOperation&&) = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetBaseProbability(std::int32_t value);
     void SetEnemyLevelProbChange(std::int32_t value);
@@ -98,9 +104,8 @@ public:
     void SetIsVisibleInUI(bool value);
     // XP2 declaration 0x22816d0
     // XP2 declaration 0x2281770
-    void Destruct();
+    ~UnitOperation() override;
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Civic* prereq_civic_reference{};
@@ -111,12 +116,13 @@ public:
     const char* GetDescription() const;
 
     std::int32_t database_row_id{};
-    std::optional<std::string> category_in_ui{};
     std::string description{};
+    std::string icon{};
+    std::string operation_type{};
+    std::optional<std::string> category_in_ui{};
     std::optional<std::string> disabled_help{};
     std::optional<std::string> help{};
     std::optional<std::string> hotkey_id{};
-    std::string icon{};
     std::optional<std::string> interface_mode{};
     std::optional<std::string> prereq_civic{};
     std::optional<std::string> prereq_tech{};

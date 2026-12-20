@@ -1954,7 +1954,9 @@ void CheckBuildingCosts() {
     completion.economic = Simulation::Economic{100};
     completion.definition_cost = 100;
     Check(q.GetBuildingProductionCost(0) == 98, "Q8 division rounds before multiplication");
-    GameCore::Definition::Building_XP2 xp2{.blocks_coastal_flooding = true, .nuclear_reactor = true, .cost_per_tile = 1};
+    GameCore::Definition::Building_XP2 xp2;
+    xp2.blocks_coastal_flooding = xp2.nuclear_reactor = true;
+    xp2.cost_per_tile = 1;
     f.building_row.BindXP2(xp2);
     Check(f.building_row.blocks_coastal_flooding && f.building_row.nuclear_reactor &&
           f.building_row.cost_per_tile == 1, "bind expansion building columns");

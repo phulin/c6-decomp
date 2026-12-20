@@ -399,6 +399,26 @@ void check_plot_row(Query* query, void (T::*set)(const char*)) {
     check(!moved.FindProperty(test_key) && row.FindProperty(test_key) == property);
 }
 
+template<class T>
+void check_catalog_row(T& row, Query* query) {
+    check(!row.FindProperty(test_key));
+    row.ResolveProperties(query);
+    const auto* property = row.FindProperty(test_key);
+    check(property && property->AsInt() == 42);
+    if constexpr (std::is_copy_constructible_v<T>) {
+        T copy = row;
+        check(copy.FindProperty(test_key) != property && copy.GetProperty(test_key).AsInt() == 42);
+        copy = T{};
+        check(!copy.FindProperty(test_key));
+        copy = row;
+        check(copy.FindProperty(test_key) != property && copy.GetProperty(test_key).AsInt() == 42);
+    }
+    T moved(std::move(row));
+    check(!row.FindProperty(test_key) && moved.FindProperty(test_key) == property);
+    row = std::move(moved);
+    check(!moved.FindProperty(test_key) && row.FindProperty(test_key) == property);
+}
+
 void check_rows(Query* query) {
     Adjacency_YieldChange{}.ResolveProperties(nullptr);
     Adjacent_AppealYieldChange{}.ResolveProperties(nullptr);
@@ -441,7 +461,7 @@ void check_rows(Query* query) {
         Building_XP2 row{};
         row.SetBuildingType("ROW");
         check(row.building_type_hash == row_hash);
-        check_view(row, query);
+        check_catalog_row(row, query);
         row.SetBuildingType(nullptr);
         check(!*row.GetTypeName() && row.building_type_hash == 0);
     }
@@ -528,7 +548,7 @@ void check_rows(Query* query) {
         GameSpeed row{};
         row.SetGameSpeedType("ROW");
         check(row.hash == row_hash);
-        check_view(row, query);
+        check_catalog_row(row, query);
         row.SetGameSpeedType(nullptr);
         check(!*row.GetTypeName() && row.hash == 0);
     }
@@ -542,7 +562,7 @@ void check_rows(Query* query) {
     {
         Government row{};
         row.type = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     Government_SlotCount{}.ResolveProperties(nullptr);
     check_row(query, &Government_XP2::SetGovernmentType);
@@ -552,7 +572,7 @@ void check_rows(Query* query) {
     {
         Governor row{};
         row.governor_type = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     check_row(query, &Governor_XP2::SetGovernorType);
     {
@@ -601,7 +621,7 @@ void check_rows(Query* query) {
         Improvement_XP2 row{};
         row.SetImprovementType("ROW");
         check(row.improvement_type_hash == row_hash);
-        check_view(row, query);
+        check_catalog_row(row, query);
         row.SetImprovementType(nullptr);
         check(!*row.GetTypeName() && row.improvement_type_hash == 0);
     }
@@ -696,7 +716,7 @@ void check_rows(Query* query) {
     {
         Resource_Consumption row{};
         row.type_name = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     Resource_Distribution{}.ResolveProperties(nullptr);
     Resource_Harvest{}.ResolveProperties(nullptr);
@@ -744,7 +764,7 @@ void check_rows(Query* query) {
         StartEra row{};
         row.SetEraType("ROW");
         check(row.type == row_hash);
-        check_view(row, query);
+        check_catalog_row(row, query);
         row.SetEraType(nullptr);
         check(!*row.GetTypeName() && row.type == 0);
     }
@@ -799,7 +819,7 @@ void check_rows(Query* query) {
     {
         UnitOperation row{};
         row.operation_type = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     check_row(query, &UnitOperation_XP2::SetOperationType);
     check_row(query, &UnitPromotion::SetUnitPromotionType);

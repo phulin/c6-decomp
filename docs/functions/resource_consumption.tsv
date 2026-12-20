@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x231de60	GameCore::Definition::Resource_Consumption::GetTypeName	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
 0x23204c0	GameCore::Definition::Resource_Consumption::GetDatabaseRowId	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
 0x23204e0	GameCore::Definition::Resource_Consumption::SetResourceReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
-0x2320510	GameCore::Definition::Resource_Consumption::SetTechnologyReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	Technology reference uses a resolved index or null.
+0x2320510	GameCore::Definition::Resource_Consumption::SetTechnologyReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	Stores a borrowed Technology pointer and its optional simulator index.
 0x242c6d0	GameCore::Definition::Resource_Consumption::GetStockpileCap	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
 0x2973ef0	GameCore::Definition::Resource_Consumption::GetCO2perkWh	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
 0x2b74a60	GameCore::Definition::Resource_Consumption::GetBaseExtractionRate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-

@@ -1565,31 +1565,8 @@ void Improvement_XP2::SetImprovementType(const char* value) {
     improvement_type_hash = value ? GameCore::Utilities::MakeHash(m_ImprovementType.c_str()) : 0;
 }
 
-// XP2 pending 0x223d5a0
-void Improvement_XP2::Construct() {
-    /* XP2 assembly
-    0x223d5a0: push   r14
-    0x223d5a2: push   rbx
-    0x223d5a3: push   rax
-    0x223d5a4: mov    rbx,rdi
-    0x223d5a7: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x223d5ac: mov    rax,QWORD PTR [rip+0x18da7ed]        # 3b17da0 <vtable for GameCore::Definition::Improvement_XP2+0xf20b8>
-    0x223d5b3: add    rax,0x10
-    0x223d5b7: mov    QWORD PTR [rbx],rax
-    0x223d5ba: lea    rdi,[rbx+0x20]
-    0x223d5be: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x223d5c3: add    rsp,0x8
-    0x223d5c7: pop    rbx
-    0x223d5c8: pop    r14
-    0x223d5ca: ret
-    0x223d5cb: mov    r14,rax
-    0x223d5ce: mov    rdi,rbx
-    0x223d5d1: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x223d5d6: mov    rdi,r14
-    0x223d5d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x223d5a0);
-}
+// Linux XP2 RVA 0x223d5a0
+Improvement_XP2::Improvement_XP2() = default;
 
 // Linux XP2 RVA 0x223d5e0
 void Improvement_XP2::SetDatabaseRowId(std::int32_t value) {
@@ -1616,31 +1593,9 @@ void Improvement_XP2::SetIsPreventsDrought(bool value) {
     prevents_drought = value;
 }
 
-// XP2 pending 0x227d9d0
-// XP2 pending 0x227da00
-void Improvement_XP2::Destruct() {
-    /* XP2 assembly
-    0x227d9d0: push   rbx
-    0x227d9d1: mov    rbx,rdi
-    0x227d9d4: mov    rax,QWORD PTR [rip+0x189a3c5]        # 3b17da0 <vtable for GameCore::Definition::Improvement_XP2+0xf20b8>
-    0x227d9db: add    rax,0x10
-    0x227d9df: mov    QWORD PTR [rbx],rax
-    0x227d9e2: lea    rdi,[rbx+0x20]
-    0x227d9e6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227d9eb: mov    rdi,rbx
-    0x227d9ee: pop    rbx
-    0x227d9ef: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227da00: push   rbx
-    0x227da01: mov    rbx,rdi
-    0x227da04: call   1e46850 <GameCore::Definition::Improvement_XP2::~Improvement_XP2()@plt>
-    0x227da09: mov    rdi,rbx
-    0x227da0c: pop    rbx
-    0x227da0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227d9d0);
-}
+// Linux XP2 RVA 0x227d9d0
+// Linux XP2 RVA 0x227da00
+Improvement_XP2::~Improvement_XP2() = default;
 
 // Linux XP2 RVA 0x22e0c10
 void Improvement_XP2::SetCollectionIndex(std::uint32_t value) {
@@ -1649,7 +1604,7 @@ void Improvement_XP2::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231cbb0
 void Improvement_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231cbe0

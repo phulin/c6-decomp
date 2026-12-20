@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "GameCore/Definition/References.hpp"
@@ -24,12 +26,19 @@ inline constexpr Id none = -1;
 
 namespace GameCore::Definition {
 
-struct Government {
-    std::int32_t points_per_turn;
-    std::int32_t points_threshold;
-    std::int32_t tokens_per_threshold;
+struct Government : IProperties {
+    std::int32_t points_per_turn{};
+    std::int32_t points_threshold{};
+    std::int32_t tokens_per_threshold{};
     std::uint32_t collection_index = 0, hash = 0;
+    std::string accumulated_bonus_desc{};
+    std::string accumulated_bonus_short_desc{};
+    std::string bonus_type{};
     std::string type{};
+    std::string inherent_bonus_desc{};
+    std::string name{};
+    std::optional<std::string> policy_to_unlock{};
+    std::optional<std::string> prereq_civic{};
     std::optional<std::string> tier{};
     using Slots = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>;
     Slots slots{};
@@ -61,7 +70,10 @@ public:
     void SetPrereqCivic(const char* value);
     void SetTier(const char* value);
     // XP2 declaration 0x2235cf0
-    static std::unique_ptr<Government> Create();
+    Government();
+    Government(std::int32_t points, std::int32_t threshold, std::int32_t tokens);
+    Government(Government&&) = default;
+    Government& operator=(Government&&) = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetInfluencePointsPerTurn(std::int32_t value);
     void SetInfluencePointsThreshold(std::int32_t value);
@@ -69,7 +81,7 @@ public:
     void SetOtherGovernmentIntolerance(std::int32_t value);
     // XP2 declaration 0x227c4d0
     // XP2 declaration 0x227c560
-    ~Government();
+    ~Government() override;
     std::int32_t GetDatabaseRowId() const;
     void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
     void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);
@@ -77,19 +89,11 @@ public:
     GameCore::Definition::StartingGovernmentReferenceCollection starting_government_collection{};
     void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char* GetName() const;
 
     std::int32_t database_row_id{};
-    std::string accumulated_bonus_desc{};
-    std::string accumulated_bonus_short_desc{};
-    std::string bonus_type{};
-    std::string inherent_bonus_desc{};
-    std::string name{};
     std::int32_t other_government_intolerance{};
-    std::optional<std::string> policy_to_unlock{};
-    std::optional<std::string> prereq_civic{};
 };
 
 } // namespace GameCore::Definition

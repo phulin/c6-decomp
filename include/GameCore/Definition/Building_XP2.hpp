@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -43,7 +45,7 @@ struct BuildingFood {
 
 namespace GameCore::Definition {
 
-struct Building_XP2 {
+struct Building_XP2 : IProperties {
     std::int32_t housing = 0;
     std::int32_t entertainment = 0;
     bool present = false;
@@ -80,7 +82,13 @@ public:
     void SetBuildingType(const char * buildingType);
     void SetResourceTypeConvertedToPower(const char* value);
     // XP2 declaration 0x2227980
-    static void Construct();
+    Building_XP2();
+    Building_XP2(std::int32_t housing, std::int32_t entertainment, bool present, bool pillaged = false,
+                 std::int32_t bonus = 0, std::int32_t range = 0, std::span<const Simulation::RegionalBuilding> copies = {});
+    Building_XP2(const Building_XP2&) = default;
+    Building_XP2& operator=(const Building_XP2&) = default;
+    Building_XP2(Building_XP2&&) = default;
+    Building_XP2& operator=(Building_XP2&&) = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetIsBlocksCoastalFlooding(bool value);
     void SetIsBridge(bool value);
@@ -95,14 +103,13 @@ public:
     void SetRequiredPower(std::int32_t value);
     // XP2 declaration 0x22796d0
     // XP2 declaration 0x2279700
-    void Destruct();
+    ~Building_XP2() override;
     std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Building* building_reference{};
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
     void SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference);
     void SetCollectionIndex(std::uint32_t value);
     std::string m_BuildingType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

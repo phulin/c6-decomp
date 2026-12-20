@@ -507,8 +507,8 @@ rva	implementation	test	status	limits
 0x2294e70	GameCore::Definition::Government_SlotCountSlotReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2294ed0	GameCore::Definition::Government_SlotCountSlotReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2294f00	GameCore::Definition::GovernorPromotionCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2295210	GameCore::Definition::Governor::SetPromotionCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2294fc0	GameCore::Definition::GovernorPromotionCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2295210	GameCore::Definition::Governor::SetPromotionCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains the ordered promotion references and projects indices for gameplay.
+0x2294fc0	GameCore::Definition::GovernorPromotionCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the collection into the governor. Targets remain borrowed.
 0x22959f0	GameCore::Definition::GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2295a30	GameCore::Definition::GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2295630	GameCore::Definition::GovernorPromotionGovernorCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -874,7 +874,7 @@ rva	implementation	test	status	limits
 0x23204b0	GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23204d0	GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23204f0	GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2320500	GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2320500	GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved Technology or clears the link.
 0x2320520	GameCore::Definition::Resource_HarvestPrereqTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2320530	GameCore::Definition::Resource_HarvestPrereqTechReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2320550	GameCore::Definition::Resource_HarvestYieldReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-

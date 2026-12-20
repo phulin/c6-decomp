@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "Simulation/Initialization/Types.hpp"
 #include "XP2/Types.hpp"
 
@@ -9,9 +11,9 @@
 
 namespace GameCore::Definition {
 
-struct StartEra {
-    Simulation::Initialization::Hash type;
-    Simulation::Initialization::Id year;
+struct StartEra : IProperties {
+    Simulation::Initialization::Hash type{};
+    Simulation::Initialization::Id year{};
     Simulation::Initialization::Id district_production_rate = 0;
     bool obsolete_religion = false;
     std::string era_type{};
@@ -58,6 +60,12 @@ struct StartEra {
 public:
     void SetEraType(const char * eraType);
     // XP2 declaration 0x226edf0
+    StartEra();
+    StartEra(std::uint32_t hash, std::int32_t year, std::int32_t rate = 0);
+    StartEra(const StartEra&) = default;
+    StartEra& operator=(const StartEra&) = default;
+    StartEra(StartEra&&) = default;
+    StartEra& operator=(StartEra&&) = default;
     static std::unique_ptr<StartEra> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetDistrictProductionRate(std::int32_t value);
@@ -82,10 +90,9 @@ public:
     void SetYear(std::int32_t value);
     // XP2 declaration 0x2280590
     // XP2 declaration 0x22805c0
-    ~StartEra();
+    ~StartEra() override;
     std::int32_t GetDatabaseRowId() const;
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const GameCore::Definition::Era* era_reference{};

@@ -1195,8 +1195,8 @@ void CheckGranary() {
     GameCore::City::Citizens citizens;
     citizens.plots.resize(3);
     constexpr Simulation::Economic standard{100};
-    GameCore::Definition::Building_XP2 buildings[]{{.housing = 1, .entertainment = 2, .present = true},
-        {.housing = 2, .food = {.base = 1}}};
+    GameCore::Definition::Building_XP2 buildings[]{{1, 2, true}, {2, 0, false}};
+    buildings[1].food.base = 1;
     Simulation::GrowthSources sources{buildings};
     sources.housing.fresh_water = true;
     std::array<Index, 3> plot_food{};

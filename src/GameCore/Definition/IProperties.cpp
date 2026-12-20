@@ -14,6 +14,17 @@ IProperties::IProperties() = default;
 // Linux XP2 RVA 0x26411f0
 IProperties::~IProperties() = default;
 
+IProperties::IProperties(const IProperties& source) {
+    if (source.m_pkProperties) m_pkProperties = std::make_unique<PropertyMap>(*source.m_pkProperties);
+}
+
+IProperties& IProperties::operator=(const IProperties& source) {
+    if (this != &source) {
+        m_pkProperties = source.m_pkProperties ? std::make_unique<PropertyMap>(*source.m_pkProperties) : nullptr;
+    }
+    return *this;
+}
+
 void* IProperties::operator new(std::size_t size) { return ::operator new(size); }
 void IProperties::operator delete(void* storage) noexcept { ::operator delete(storage); }
 

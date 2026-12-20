@@ -43,6 +43,6 @@ rva	implementation	test	status	limits
 0x2b74d20	Simulation::ResourceCity::GetExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
 0x2b74d30	Simulation::ResourceCity::GetExtraAccumulationSpecificResourceModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
 0x2b74d50	Simulation::ResourceCity::GetExtraAccumulationForStrategicDiversityModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
-0x2b74d60	GameCore::Definition::Resource_Consumption::GetTechnologyReference	tests/GameCore/Player/Resources.cpp:Obsolescence	implemented	Optional resolved technology index.
+0x2b74d60	GameCore::Definition::Resource_Consumption::GetTechnologyReference	tests/GameCore/Player/Resources.cpp:ConsumptionDefinition	implemented	Borrowed Technology pointer. Index-only simulator rows have no linked target.
 0x2bcc800	GameCore::Player::Resources::CanAccessResourceForAmenities	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
 0x2be30c0	GameCore::Rules::Economic::Instance::GetHappinessInEra	tests/GameCore/AI/CityBuild.cpp luxuryValues	implemented	Resolve repository resource, current era and named peak era. Apply configured minimum and loss per chronology step, using stock defaults of two without parameters. Missing current or peak era preserves positive happiness. Standalone allocation still uses pre-resolved chronology indices and stock defaults.

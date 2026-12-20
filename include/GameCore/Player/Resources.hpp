@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
@@ -59,20 +61,21 @@ struct ResourceSourceSummary {
 
 namespace GameCore::Definition {
 
-struct Resource_Consumption {
-    bool accumulate;
-    std::int32_t base_rate;
-    std::int32_t improved_rate;
-    std::int32_t stockpile_cap;
+struct Resource_Consumption : IProperties {
+    bool accumulate{};
+    std::int32_t base_rate{};
+    std::int32_t improved_rate{};
+    std::int32_t stockpile_cap{};
     std::optional<std::int32_t> obsolete_tech{};
 
-    std::int32_t database_row_id = -1;
+    std::int32_t database_row_id = 0;
     std::uint32_t collection_index = 0;
     std::uint32_t type_hash = 0;
     std::string type_name{};
     std::optional<std::string> obsolete_tech_name{};
     std::int32_t co2_per_kwh = 0, power_provided = 0;
     const Resource* resource = nullptr;
+    const Technology* technology = nullptr;
 
     [[nodiscard]] std::int32_t GetDatabaseRowId() const noexcept;
     void SetDatabaseRowId(std::int32_t value) noexcept;
@@ -91,21 +94,26 @@ struct Resource_Consumption {
     void SetStockpileCap(std::int32_t value) noexcept;
     [[nodiscard]] const Resource* GetResourceReference() const noexcept;
     void SetResourceReference(const Resource* value) noexcept;
-    void SetTechnologyReference(std::optional<std::int32_t> value) noexcept;
+    void SetTechnologyReference(const Technology* value) noexcept;
     void SetObsoleteTech(const char* value);
     [[nodiscard]] const char* GetTypeName() const noexcept;
     [[nodiscard]] std::uint32_t GetTypeHash() const noexcept;
     [[nodiscard]] std::uint32_t GetResourceTypeHash() const noexcept;
     void SetResourceType(const char* value);
-    [[nodiscard]] std::optional<std::int32_t> GetTechnologyReference() const noexcept;
+    [[nodiscard]] const Technology* GetTechnologyReference() const noexcept;
 
 public:
     // XP2 declaration 0x226c610
-    static void Construct();
+    Resource_Consumption();
+    Resource_Consumption(bool accumulate, std::int32_t base, std::int32_t improved, std::int32_t cap,
+                         std::optional<std::int32_t> obsolete = {});
+    Resource_Consumption(const Resource_Consumption&) = default;
+    Resource_Consumption& operator=(const Resource_Consumption&) = default;
+    Resource_Consumption(Resource_Consumption&&) = default;
+    Resource_Consumption& operator=(Resource_Consumption&&) = default;
     // XP2 declaration 0x227fdd0
     // XP2 declaration 0x227fe00
-    void Destruct();
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
+    ~Resource_Consumption() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 

@@ -2378,7 +2378,7 @@ void StartEra::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231e540
 void StartEra::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e570

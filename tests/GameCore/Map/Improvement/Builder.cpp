@@ -1261,7 +1261,7 @@ void plantation_capture() {
     for (int index : {int(tobacco), 50})
         defs[index] = PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 4});
     GameCore::Player::Resources stock{standard, f.w.consumption, defs};
-    const GameCore::Definition::Building_XP2 palace[]{{.entertainment = 2, .present = true}};
+    const GameCore::Definition::Building_XP2 palace[]{{0, 2, true}};
     LuxuryCity cities[]{{capital, 1, {palace}}, {second, 1}};
     stock.Stock()[50].amounts[0] = 1;
     auto& state = f.w.players[0];
@@ -1671,9 +1671,6 @@ int main() {
     }
 }
 
-// XP2 test 0x223d5a0 Improvement_XP2::Improvement_XP2
-// XP2 test 0x227d9d0 Improvement_XP2::~Improvement_XP2
-// XP2 test 0x227da00 Improvement_XP2::~Improvement_XP2
 
 // XP2 test 0x28bcf70 ImprovementInitializationParameters::ImprovementInitializationParameters
 

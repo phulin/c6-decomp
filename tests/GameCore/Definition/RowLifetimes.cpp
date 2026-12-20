@@ -1,3 +1,7 @@
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Definition/AgendaTrait.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
@@ -330,6 +334,45 @@ void release_view(std::unique_ptr<Row> row) {
     if (!properties.expired()) throw std::runtime_error("properties survived last view");
 }
 
+void check_catalog_rows() {
+    const std::string text(128, 'x');
+    auto building = std::make_unique<Building_XP2>();
+    auto improvement = std::make_unique<Improvement_XP2>();
+    auto consumption = std::make_unique<Resource_Consumption>();
+    auto operation = std::make_unique<UnitOperation>();
+    if (!building->m_BuildingType.empty() || building->resource_type_converted_to_power ||
+        building->building_reference || building->GetResourceTypeConvertedToPowerReference() ||
+        !improvement->m_ImprovementType.empty() || improvement->IsDisasterResistant() ||
+        !consumption->type_name.empty() || consumption->obsolete_tech_name || consumption->GetTechnologyReference() ||
+        consumption->GetResourceReference() || consumption->IsAccumulate() ||
+        !operation->operation_type.empty() || !operation->description.empty() || !operation->icon.empty() ||
+        operation->category_in_ui || operation->disabled_help || operation->help || operation->hotkey_id ||
+        operation->interface_mode || operation->prereq_civic || operation->prereq_tech ||
+        operation->sound || operation->target_district_name || operation->GetTargetDistrictReference())
+        throw std::runtime_error("catalog defaults");
+
+    Resource fuel;
+    District target;
+    building->SetBuildingType(text.c_str());
+    building->SetResourceTypeConvertedToPower(text.c_str());
+    building->SetResourceTypeConvertedToPowerReference(&fuel);
+    improvement->SetImprovementType(text.c_str());
+    consumption->SetResourceReference(&fuel);
+    consumption->SetObsoleteTech(text.c_str());
+    operation->SetOperationType(text.c_str());
+    operation->SetTargetDistrict(text.c_str());
+    operation->SetTargetDistrictReference(&target);
+    auto copy = *operation;
+    std::unique_ptr<IProperties> owner = std::move(operation);
+    owner = std::move(building);
+    owner = std::move(improvement);
+    owner = std::move(consumption);
+    owner.reset();
+    if (copy.GetTargetDistrictReference() != &target || copy.target_district_name != text ||
+        copy.operation_type != text)
+        throw std::runtime_error("borrowed district and owned operation strings");
+}
+
 void check_views() {
     const std::string text(128, 'x');
     auto boost = Boost::Create();
@@ -367,28 +410,34 @@ void check_views() {
         throw std::runtime_error("game speed defaults");
     speed->name = text;
     speed->turns.push_back(&turn);
-    release_view(std::move(speed));
+    std::unique_ptr<IProperties>(std::move(speed)).reset();
 
     Government_SlotCount slot;
-    auto government = Government::Create();
+    auto government = std::make_unique<Government>();
     if (government->points_per_turn || government->tokens_per_threshold || government->tier ||
         government->unlock || government->prerequisite || government->slots.GetCount() ||
         government->starting_government_collection.GetCount())
         throw std::runtime_error("government defaults");
     government->tier = text;
     government->slots.push_back(&slot);
-    release_view(std::move(government));
+    std::unique_ptr<IProperties>(std::move(government)).reset();
 
     SecretSociety society;
     auto governor = Governor::Create();
     if (governor->pressure || governor->transition_strength || governor->trait_type ||
         governor->city_state || governor->GetSecretSocietyCollection().GetCount())
         throw std::runtime_error("governor defaults");
+    GovernorPromotion promotion;
+    GovernorPromotionReferenceCollection promotions;
+    promotions.push_back(&promotion);
+    governor->SetPromotionCollection(std::move(promotions));
+    if (governor->m_PromotionCollection.At(0) != &promotion)
+        throw std::runtime_error("borrowed governor promotion");
     governor->description = text;
     SecretSocietyReferenceCollection societies;
     societies.push_back(&society);
     governor->SetSecretSocietyCollection(std::move(societies));
-    release_view(std::move(governor));
+    std::unique_ptr<IProperties>(std::move(governor)).reset();
 
     Building building;
     auto project = Project::Create();
@@ -406,7 +455,7 @@ void check_views() {
         era->starting_population_capital || era->starting_population_other_cities || era->era_reference)
         throw std::runtime_error("start era defaults");
     era->era_type = text;
-    release_view(std::move(era));
+    std::unique_ptr<IProperties>(std::move(era)).reset();
 }
 
 void check_plot_rows() {
@@ -578,6 +627,7 @@ void check_row() {
 }
 
 int main() {
+    check_catalog_rows();
     check_views();
     check_plot_rows();
     check_map_rows();

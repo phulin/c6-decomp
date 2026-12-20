@@ -1,6 +1,7 @@
 #include "ResearchFixture.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"
@@ -43,15 +44,16 @@ void ConsumptionDefinition() {
 
     GameCore::Definition::Resource resource{};
     row.SetResourceReference(&resource);
-    row.SetTechnologyReference(0);
+    GameCore::Definition::Technology tech{};
+    row.SetTechnologyReference(&tech);
     row.SetObsoleteTech("");
-    Check(row.GetResourceReference() == &resource && row.GetTechnologyReference() == 0 &&
+    Check(row.GetResourceReference() == &resource && row.GetTechnologyReference() == &tech &&
           row.obsolete_tech_name && row.obsolete_tech_name->empty(), "empty optional name and resolved references");
     row.SetObsoleteTech("TECH_STEEL");
     Check(row.obsolete_tech_name == "TECH_STEEL", "obsolete tech replacement");
     row.SetObsoleteTech(nullptr);
-    Check(!row.obsolete_tech_name && row.GetTechnologyReference() == 0, "clearing name preserves reference");
-    row.SetTechnologyReference(std::nullopt);
+    Check(!row.obsolete_tech_name && row.GetTechnologyReference() == &tech, "clearing name preserves reference");
+    row.SetTechnologyReference(nullptr);
     row.SetResourceReference(nullptr);
     Check(!row.GetResourceReference() && !row.GetTechnologyReference(), "clear resolved references");
 
@@ -440,7 +442,7 @@ void Obsolescence() {
     static const GameCore::Definition::Resource_Consumption ordinary{false, 9, 0, 0, 6};
     const GameCore::Definition::Resource definitions[]{{}, {}, {}, {}, PlotRows::resource({.present = false})};
     GameCore::Player::Resources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
-    Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
+    Check(strategic.obsolete_tech == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
     ResourceEffects effects{};
     for (int id : {-1, 0, 1, 2, 3, 4, 5})
         Check(!player.IsObsolete(id), "XP2 discards the player's acquisition result");
@@ -574,8 +576,5 @@ int main() {
     }
 }
 
-// XP2 test 0x226c610 Resource_Consumption::Resource_Consumption
-// XP2 test 0x227fdd0 Resource_Consumption::~Resource_Consumption
-// XP2 test 0x227fe00 Resource_Consumption::~Resource_Consumption
 
 // XP2 test 0x2b6c440 Resources::~Resources

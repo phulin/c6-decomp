@@ -534,8 +534,8 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, GameCore::City
     host.cities.SetValidDomains(*tile);
     city.buildings.SetBuildingLocation(palace, center);
     city.buildings.SetEraCreatedToGameEra(palace, 0);
-    growth[palace] = {.housing = 1, .entertainment = 2};
-    growth[granary] = {.housing = 2};
+    growth[palace] = {1, 2, false};
+    growth[granary] = {2, 0, false};
     city.growth.buildings = growth;
     city.growth.housing.fresh_water = true;
     rows[monument].rules.cost = 60;

@@ -1222,84 +1222,9 @@ void Governor::SetTraitType(const char* value) {
 }
 
 // Linux XP2 RVA 0x2236850
+Governor::Governor() = default;
+
 std::unique_ptr<Governor> Governor::Create() {
-    /* XP2 assembly
-    0x2236850: push   rbp
-    0x2236851: push   r15
-    0x2236853: push   r14
-    0x2236855: push   r13
-    0x2236857: push   r12
-    0x2236859: push   rbx
-    0x223685a: sub    rsp,0x18
-    0x223685e: mov    rbx,rdi
-    0x2236861: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2236866: mov    rax,QWORD PTR [rip+0x18d3943]        # 3b0a1b0 <vtable for GameCore::Definition::Governor+0xe4e08>
-    0x223686d: add    rax,0x10
-    0x2236871: mov    QWORD PTR [rbx],rax
-    0x2236874: lea    r14,[rbx+0x28]
-    0x2236878: mov    rdi,r14
-    0x223687b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236880: lea    rbp,[rbx+0x30]
-    0x2236884: mov    rdi,rbp
-    0x2236887: mov    QWORD PTR [rsp+0x10],r14
-    0x223688c: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236891: lea    r12,[rbx+0x38]
-    0x2236895: mov    rdi,r12
-    0x2236898: mov    QWORD PTR [rsp+0x8],rbp
-    0x223689d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22368a2: lea    r15,[rbx+0x50]
-    0x22368a6: mov    rdi,r15
-    0x22368a9: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22368ae: lea    r13,[rbx+0x58]
-    0x22368b2: mov    rdi,r13
-    0x22368b5: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22368ba: lea    r14,[rbx+0x60]
-    0x22368be: mov    rdi,r14
-    0x22368c1: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22368c6: lea    rdi,[rbx+0x68]
-    0x22368ca: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x22368cf: lea    rdi,[rbx+0x70]
-    0x22368d3: call   1e7bc40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::DefinitionReferenceCollection()@plt>
-    0x22368d8: add    rbx,0x88
-    0x22368df: mov    rdi,rbx
-    0x22368e2: add    rsp,0x18
-    0x22368e6: pop    rbx
-    0x22368e7: pop    r12
-    0x22368e9: pop    r13
-    0x22368eb: pop    r14
-    0x22368ed: pop    r15
-    0x22368ef: pop    rbp
-    0x22368f0: jmp    1e78720 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>::DefinitionReferenceCollection()@plt>
-    0x22368f5: mov    rbp,rax
-    0x22368f8: mov    rdi,r14
-    0x22368fb: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2236900: jmp    2236905
-    0x2236902: mov    rbp,rax
-    0x2236905: mov    rdi,r13
-    0x2236908: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223690d: jmp    2236912
-    0x223690f: mov    rbp,rax
-    0x2236912: mov    rdi,r15
-    0x2236915: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223691a: jmp    223691f
-    0x223691c: mov    rbp,rax
-    0x223691f: mov    rdi,r12
-    0x2236922: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2236927: jmp    223692c
-    0x2236929: mov    rbp,rax
-    0x223692c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2236931: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2236936: mov    rdi,QWORD PTR [rsp+0x10]
-    0x223693b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2236940: mov    rdi,rbx
-    0x2236943: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2236948: mov    rdi,rbp
-    0x223694b: call   1f76d40 <_Unwind_Resume@plt>
-    0x2236950: mov    rbp,rax
-    0x2236953: jmp    2236936
-    0x2236955: mov    rbp,rax
-    0x2236958: jmp    2236940
-    */
     auto row = std::make_unique<Governor>();
     row->pressure = row->transition_strength = 0;
     return row;
@@ -1328,42 +1253,6 @@ void Governor::SetTransitionStrength(std::int32_t value) {
 // Linux XP2 RVA 0x227c760
 // Linux XP2 RVA 0x227c7d0
 Governor::~Governor() = default;
-    /* XP2 assembly
-    0x227c760: push   rbx
-    0x227c761: mov    rbx,rdi
-    0x227c764: mov    rax,QWORD PTR [rip+0x188da45]        # 3b0a1b0 <vtable for GameCore::Definition::Governor+0xe4e08>
-    0x227c76b: add    rax,0x10
-    0x227c76f: mov    QWORD PTR [rbx],rax
-    0x227c772: lea    rdi,[rbx+0x88]
-    0x227c779: call   1eeb6e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>::~DefinitionReferenceCollection()@plt>
-    0x227c77e: lea    rdi,[rbx+0x70]
-    0x227c782: call   1ed7670 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::~DefinitionReferenceCollection()@plt>
-    0x227c787: lea    rdi,[rbx+0x68]
-    0x227c78b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c790: lea    rdi,[rbx+0x60]
-    0x227c794: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c799: lea    rdi,[rbx+0x58]
-    0x227c79d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c7a2: lea    rdi,[rbx+0x50]
-    0x227c7a6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c7ab: lea    rdi,[rbx+0x38]
-    0x227c7af: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227c7b4: lea    rdi,[rbx+0x30]
-    0x227c7b8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c7bd: lea    rdi,[rbx+0x28]
-    0x227c7c1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c7c6: mov    rdi,rbx
-    0x227c7c9: pop    rbx
-    0x227c7ca: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c7d0: push   rbx
-    0x227c7d1: mov    rbx,rdi
-    0x227c7d4: call   1e46b10 <GameCore::Definition::Governor::~Governor()@plt>
-    0x227c7d9: mov    rdi,rbx
-    0x227c7dc: pop    rbx
-    0x227c7dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x2294f30
 std::int32_t Governor::GetDatabaseRowId() const {
@@ -1373,6 +1262,7 @@ std::int32_t Governor::GetDatabaseRowId() const {
 // Linux XP2 RVA 0x2295210
 void Governor::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
     promotions = GameCore::Definition::reference_indices(promotionCollection);
+    m_PromotionCollection = std::move(promotionCollection);
 }
 
 // Linux XP2 RVA 0x2295590
@@ -1388,7 +1278,7 @@ void Governor::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231c4a0
 void Governor::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x295d3d0

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 
@@ -62,12 +64,15 @@ struct Government {
 
 namespace GameCore::Definition {
 
-struct GameSpeed {
+struct GameSpeed : IProperties {
     std::int32_t maximum = 100, minimum = 20, per_turn_drop = 10;
     std::uint32_t collection_index = 0, hash = 0;
     std::int32_t cost_multiplier = 100;
     using Scaling = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>;
     using Turns = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>;
+    std::string m_GameSpeedType{};
+    std::optional<std::string> description{};
+    std::optional<std::string> name{};
     Scaling scaling{};
     Turns turns{};
 
@@ -87,6 +92,12 @@ public:
     void SetGameSpeedType(const char * gameSpeedType);
     void SetName(const char* value);
     // XP2 declaration 0x22350a0
+    GameSpeed();
+    GameSpeed(std::int32_t maximum, std::int32_t minimum, std::int32_t drop);
+    GameSpeed(const GameSpeed&) = default;
+    GameSpeed& operator=(const GameSpeed&) = default;
+    GameSpeed(GameSpeed&&) = default;
+    GameSpeed& operator=(GameSpeed&&) = default;
     static std::unique_ptr<GameSpeed> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetCivicUnlockMaxCost(std::int32_t value);
@@ -95,20 +106,16 @@ public:
     void SetCostMultiplier(std::int32_t value);
     // XP2 declaration 0x227c100
     // XP2 declaration 0x227c150
-    ~GameSpeed();
+    ~GameSpeed() override;
     std::int32_t GetDatabaseRowId() const;
     void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
     void SetCollectionIndex(std::uint32_t value);
-    std::string m_GameSpeedType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char* GetName() const;
 
     std::int32_t database_row_id{};
-    std::optional<std::string> description{};
-    std::optional<std::string> name{};
 };
 
 } // namespace GameCore::Definition

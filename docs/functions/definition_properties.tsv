@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x231b040	GameCore::Definition::Building_TourismBomb_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b040	implemented	-
 0x21ee370	GameCore::Definition::Building_XP2::SetBuildingType	tests/GameCore/Definition/IProperties.cpp check_rows 0x21ee370	implemented	Standard string storage.
 0x231b0b0	GameCore::Definition::Building_XP2::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b0b0	implemented	Standard string storage.
-0x231b080	GameCore::Definition::Building_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b080	implemented	Simulator view shares its definition properties.
+0x231b080	GameCore::Definition::Building_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b080	implemented	Resolves directly into the inherited IProperties map.
 0x231b0c0	GameCore::Definition::Building_YieldChange::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b0c0	implemented	Native body is a single ret.
 0x231b0d0	GameCore::Definition::Building_YieldChangeBonusWithPower::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b0d0	implemented	Native body is a single ret.
 0x231b0e0	GameCore::Definition::Building_YieldDistrictCopy::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b0e0	implemented	Native body is a single ret.
@@ -127,7 +127,7 @@ rva	implementation	test	status	limits
 0x231c0a0	GameCore::Definition::Flavor::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c0a0	implemented	-
 0x21f9ab0	GameCore::Definition::GameSpeed::SetGameSpeedType	tests/GameCore/Definition/IProperties.cpp check_rows 0x21f9ab0	implemented	Standard string storage.
 0x231c110	GameCore::Definition::GameSpeed::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c110	implemented	Standard string storage.
-0x231c0e0	GameCore::Definition::GameSpeed::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c0e0	implemented	Simulator view shares its definition properties.
+0x231c0e0	GameCore::Definition::GameSpeed::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c0e0	implemented	Resolves directly into the inherited IProperties map.
 0x231c140	GameCore::Definition::GameSpeed_Duration::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c140	implemented	Native body is a single ret.
 0x231c150	GameCore::Definition::GameSpeed_Scaling::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c150	implemented	-
 0x231c190	GameCore::Definition::GameSpeed_Turn::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c190	implemented	Native body is a single ret.
@@ -135,13 +135,13 @@ rva	implementation	test	status	limits
 0x231c200	GameCore::Definition::GoodyHutSubType::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c200	implemented	-
 0x231c260	GameCore::Definition::GoodyHutSubType_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c260	implemented	-
 0x231c2c0	GameCore::Definition::Gossip::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c2c0	implemented	-
-0x231c300	GameCore::Definition::Government::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c300	implemented	Simulator view shares its definition properties.
+0x231c300	GameCore::Definition::Government::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c300	implemented	Resolves directly into the inherited IProperties map.
 0x231c340	GameCore::Definition::Government_SlotCount::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c340	implemented	Native body is a single ret.
 0x231c370	GameCore::Definition::Government_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c370	implemented	-
 0x231c3d0	GameCore::Definition::GovernmentBonusName::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c3d0	implemented	-
 0x231c430	GameCore::Definition::GovernmentSlot::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c430	implemented	-
 0x231c460	GameCore::Definition::GovernmentTier::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c460	implemented	-
-0x231c4a0	GameCore::Definition::Governor::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c4a0	implemented	Simulator view shares its definition properties.
+0x231c4a0	GameCore::Definition::Governor::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c4a0	implemented	Resolves directly into the inherited IProperties map.
 0x231c500	GameCore::Definition::Governor_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c500	implemented	-
 0x21fb740	GameCore::Definition::GovernorCannotAssign::SetGovernorType	tests/GameCore/Definition/IProperties.cpp check_rows 0x21fb740	implemented	Standard string storage.
 0x231c590	GameCore::Definition::GovernorCannotAssign::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c590	implemented	Standard string storage.
@@ -182,7 +182,7 @@ rva	implementation	test	status	limits
 0x231cb80	GameCore::Definition::Improvement_ValidTerrain::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cb80	implemented	Native body is a single ret.
 0x2200f00	GameCore::Definition::Improvement_XP2::SetImprovementType	tests/GameCore/Definition/IProperties.cpp check_rows 0x2200f00	implemented	Standard string storage.
 0x231cbe0	GameCore::Definition::Improvement_XP2::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cbe0	implemented	Standard string storage.
-0x231cbb0	GameCore::Definition::Improvement_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cbb0	implemented	Simulator view shares its definition properties.
+0x231cbb0	GameCore::Definition::Improvement_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cbb0	implemented	Resolves directly into the inherited IProperties map.
 0x231cbf0	GameCore::Definition::Improvement_YieldChange::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cbf0	implemented	Native body is a single ret.
 0x231cc20	GameCore::Definition::Improvement_YieldsOutsideTerritory::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cc20	implemented	-
 0x231cc80	GameCore::Definition::Kind::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231cc80	implemented	Native body is a single ret.
@@ -263,7 +263,7 @@ rva	implementation	test	status	limits
 0x231dd50	GameCore::Definition::ResolutionEffect::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231dd50	implemented	Native body is a single ret.
 0x231dd80	GameCore::Definition::Resource::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231dd80	implemented	Owns the property map through IProperties.
 0x231ddd0	GameCore::Definition::Resource_Condition::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231ddd0	implemented	-
-0x231de30	GameCore::Definition::Resource_Consumption::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231de30	implemented	Simulator view shares its definition properties.
+0x231de30	GameCore::Definition::Resource_Consumption::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231de30	implemented	Resolves directly into the inherited IProperties map.
 0x231de90	GameCore::Definition::Resource_Distribution::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231de90	implemented	Native body is a single ret.
 0x231dec0	GameCore::Definition::Resource_Harvest::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231dec0	implemented	Native body is a single ret.
 0x231def0	GameCore::Definition::Resource_SeaLuxury::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231def0	implemented	Native body is a single ret.
@@ -294,7 +294,7 @@ rva	implementation	test	status	limits
 0x231e510	GameCore::Definition::StartBiasTerrain::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e510	implemented	Native body is a single ret.
 0x22180c0	GameCore::Definition::StartEra::SetEraType	tests/GameCore/Definition/IProperties.cpp check_rows 0x22180c0	implemented	Standard string storage.
 0x231e570	GameCore::Definition::StartEra::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e570	implemented	Standard string storage.
-0x231e540	GameCore::Definition::StartEra::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e540	implemented	Simulator view shares its definition properties.
+0x231e540	GameCore::Definition::StartEra::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e540	implemented	Resolves directly into the inherited IProperties map.
 0x231e5a0	GameCore::Definition::StartEra_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e5a0	implemented	-
 0x231e620	GameCore::Definition::StartingBoostedCivic::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e620	implemented	Native body is a single ret.
 0x231e650	GameCore::Definition::StartingBoostedTechnology::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e650	implemented	Native body is a single ret.
@@ -335,7 +335,7 @@ rva	implementation	test	status	limits
 0x231ef20	GameCore::Definition::UnitAiType::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231ef20	implemented	-
 0x231ef80	GameCore::Definition::UnitCapture::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231ef80	implemented	Native body is a single ret.
 0x231efb0	GameCore::Definition::UnitCommand::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231efb0	implemented	-
-0x231f010	GameCore::Definition::UnitOperation::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231f010	implemented	Simulator view shares its definition properties.
+0x231f010	GameCore::Definition::UnitOperation::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231f010	implemented	Resolves directly into the inherited IProperties map.
 0x231f060	GameCore::Definition::UnitOperation_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231f060	implemented	-
 0x231f0c0	GameCore::Definition::UnitPromotion::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231f0c0	implemented	-
 0x231f120	GameCore::Definition::UnitPromotionClass::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231f120	implemented	-

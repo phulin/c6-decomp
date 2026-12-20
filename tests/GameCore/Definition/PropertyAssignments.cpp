@@ -2824,9 +2824,9 @@ int main() {
         Technology second{};
         second.collection_index = 2;
         Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.obsolete_tech == 2, "Resource_ConsumptionTechnologyReferencePropertyBuilder");
+        check(row.GetTechnologyReference() == &second && row.obsolete_tech == 2, "Resource_ConsumptionTechnologyReferencePropertyBuilder");
         Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty(&row, nullptr);
-        check(!row.obsolete_tech, "Resource_ConsumptionTechnologyReferencePropertyBuilder reset");
+        check(!row.GetTechnologyReference() && !row.obsolete_tech, "Resource_ConsumptionTechnologyReferencePropertyBuilder reset");
     }
     query(Resource_HarvestPrereqTechReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"Resource_Harvests", "PrereqTech", ""}});
