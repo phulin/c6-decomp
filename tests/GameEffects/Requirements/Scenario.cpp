@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "EffectOwnerFixture.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"

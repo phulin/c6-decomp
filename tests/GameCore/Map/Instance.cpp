@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "ConstructionFixture.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

@@ -251,9 +251,7 @@ public:
     // XP2 declaration 0x26acd10
     // DWARF: void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
     void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Member::PreviewTextType eType, const Localization::String & str);
-    // XP2 declaration 0x28e0480
     void SetWMDType(GameCore::WMDTypes eWMD);
-    // XP2 declaration 0x28e0510
     GameCore::WMDTypes GetWMDType() const;
     // XP2 declaration 0x28e07e0
     void SetVisualizeCombat(bool bVisualize);
@@ -261,7 +259,6 @@ public:
     void SetAttackerAdvancedVisualization(bool bAdvance);
     // XP2 declaration 0x28e09c0
     bool GetAttackerAdvancedVisualization() const;
-    // XP2 declaration 0x28e0a30
     GameCore::WMDStatus GetWMDStatus() const;
     // XP2 declaration 0x28e3350
     // DWARF: void Write(Data::TypedVariantMap & kTo);
@@ -269,9 +266,7 @@ public:
     // XP2 declaration 0x28e3660
     // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
     bool Read(const ::Data::TypedVariantMap & kFrom);
-    // XP2 declaration 0x28e3e20
     void SetWMDStrikeRange(int iRange);
-    // XP2 declaration 0x28e3e30
     void SetWMDStatus(GameCore::WMDStatus eWMDStatus);
 };
 

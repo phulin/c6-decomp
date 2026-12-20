@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"

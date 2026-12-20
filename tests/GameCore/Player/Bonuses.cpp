@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Trade.hpp"

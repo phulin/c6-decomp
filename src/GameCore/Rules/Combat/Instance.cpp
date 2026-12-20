@@ -1,49 +1,37 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
 
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Simulation/Combat/AttackPlayer.hpp"
+
 namespace GameCore::Rules::Combat {
 
-// XP2 pending 0x2bd88b0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bd88b0: mov    al,0x1
-    0x2bd88b2: cmp    esi,0x8256dbe1
-    0x2bd88b8: je     2bd88be
-    0x2bd88ba: test   esi,esi
-    0x2bd88bc: jne    2bd88bf
-    0x2bd88be: ret
-    0x2bd88bf: xor    eax,eax
-    0x2bd88c1: ret
-    */
-    xp2::unimplemented(0x2bd88b0);
+// Linux XP2 RVA 0x2bd88b0
+bool Instance::IsKindOf(unsigned int type) const {
+    return type == 0 || type == 0x8256dbe1;
 }
 
-// XP2 pending 0x2bd88d0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bd88d0: cmp    esi,0x8256dbe1
-    0x2bd88d6: sete   al
-    0x2bd88d9: ret
-    */
-    xp2::unimplemented(0x2bd88d0);
+// Linux XP2 RVA 0x2bd88d0
+bool Instance::IsFinalKindOf(unsigned int type) const {
+    return type == 0x8256dbe1;
 }
 
-// XP2 pending 0x2bd88e0
-Instance::Instance() {
-    /* XP2 assembly
-    0x2bd88e0: push   rbx
-    0x2bd88e1: mov    rbx,rdi
-    0x2bd88e4: call   1f937b0 <GameCore::Rules::Combat::Shared::Instance::Instance()@plt>
-    0x2bd88e9: mov    rdi,rbx
-    0x2bd88ec: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bd88f1: mov    rax,QWORD PTR [rip+0xf38718]        # 3b11010 <vtable for GameCore::Rules::Combat::Instance+0x2e010>
-    0x2bd88f8: add    rax,0x10
-    0x2bd88fc: mov    QWORD PTR [rbx],rax
-    0x2bd88ff: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bd8906: pop    rbx
-    0x2bd8907: ret
-    */
-    xp2::unimplemented(0x2bd88e0);
-}
+// Linux XP2 RVA 0x2bd88e0
+Instance::Instance() : state(0) {}
 
 // XP2 pending 0x2bd8910
 void Instance::Read(Serialization::IStream & stream) {
@@ -139,155 +127,86 @@ bool Instance::IsBetterAntiAirThan(const GameCore::Unit::Instance * pNewUnit, co
     xp2::unimplemented(0x2be0030);
 }
 
-// XP2 pending 0x2be0dd0
-bool Instance::CanDeployWMD(const GameCore::District::Instance * pkAttacker, int iInitialDamage, GameCore::Combat::Results * pkResults) {
-    /* XP2 assembly
-    0x2be0dd0: push   rbp
-    0x2be0dd1: push   r14
-    0x2be0dd3: push   rbx
-    0x2be0dd4: mov    r14,rcx
-    0x2be0dd7: mov    ebp,edx
-    0x2be0dd9: test   rsi,rsi
-    0x2be0ddc: je     2be0e15
-    0x2be0dde: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x2be0de3: mov    rdi,rax
-    0x2be0de6: call   1e2f490 <GameCore::Game::GlobalParameters::COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE() const@plt>
-    0x2be0deb: mov    ebx,eax
-    0x2be0ded: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x2be0df2: mov    rdi,rax
-    0x2be0df5: call   1e96d40 <GameCore::Game::GlobalParameters::COMBAT_MAX_HIT_POINTS() const@plt>
-    0x2be0dfa: mov    ecx,0x64
-    0x2be0dff: sub    ecx,ebp
-    0x2be0e01: cmp    ecx,ebx
-    0x2be0e03: jge    2be0e2b
-    0x2be0e05: test   eax,eax
-    0x2be0e07: jle    2be0e2b
-    0x2be0e09: test   r14,r14
-    0x2be0e0c: je     2be0e27
-    0x2be0e0e: mov    esi,0xf9a6f7ae
-    0x2be0e13: jmp    2be0e1f
-    0x2be0e15: test   r14,r14
-    0x2be0e18: je     2be0e27
-    0x2be0e1a: mov    esi,0x705bcd2e
-    0x2be0e1f: mov    rdi,r14
-    0x2be0e22: call   1f1b9b0 <GameCore::Combat::Results::SetWMDStatus(GameCore::WMDStatus)@plt>
-    0x2be0e27: xor    ebp,ebp
-    0x2be0e29: jmp    2be0e40
-    0x2be0e2b: mov    bpl,0x1
-    0x2be0e2e: test   r14,r14
-    0x2be0e31: je     2be0e40
-    0x2be0e33: mov    esi,0x1aac97de
-    0x2be0e38: mov    rdi,r14
-    0x2be0e3b: call   1f1b9b0 <GameCore::Combat::Results::SetWMDStatus(GameCore::WMDStatus)@plt>
-    0x2be0e40: mov    eax,ebp
-    0x2be0e42: pop    rbx
-    0x2be0e43: pop    r14
-    0x2be0e45: pop    rbp
-    0x2be0e46: ret
-    */
-    xp2::unimplemented(0x2be0dd0);
+// Linux XP2 RVA 0x2be0dd0
+bool Instance::CanDeployWMD(const District::Instance* attacker, int damage, GameCore::Combat::Results* results) {
+    using Status = Simulation::RangedOperations::WMDStatus;
+    auto status = Status::no_attacker;
+    if (attacker) {
+        const auto minimum = Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE();
+        const auto maximum = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        const int remaining = static_cast<int>(100u - static_cast<unsigned>(damage));
+        status = remaining < minimum && maximum > 0 ? Status::intercepted : Status::deployed;
+    }
+    if (results) results->SetWMDStatus(GameCore::WMDStatus(status));
+    return status == Status::deployed;
 }
 
-// XP2 pending 0x2be0e50
-bool Instance::CanWMDStrikePlayer(GameCore::PlayerTypes eAttackingPlayer, GameCore::PlayerTypes eDefendingPlayer) {
-    /* XP2 assembly
-    0x2be0e50: jmp    1f2a7f0 <GameCore::Rules::Combat::Instance::CanAttackPlayer(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::CombatTypes)@plt>
-    */
-    xp2::unimplemented(0x2be0e50);
+// Linux XP2 RVA 0x2be0290
+bool Instance::CanAttackPlayer(PlayerTypes attacker, PlayerTypes defender, CombatTypes) {
+    const auto diplomacy = [](int player) -> const Player::Diplomacy& {
+        const auto* value = Context::Globals::GetPlayer(PlayerTypes(player)).GetDiplomacy();
+        if (!value) throw std::logic_error("combat rules require player diplomacy");
+        return *value;
+    };
+    const auto context = [](const Player::Diplomacy& owner) -> const Simulation::Diplomacy::WarContext& {
+        if (owner.state) return owner.state->proposals.world;
+        if (owner.manager && owner.manager->wars) return *owner.manager->wars;
+        throw std::logic_error("combat rules require war context");
+    };
+    return Simulation::Combat::CanAttackPlayer(int(attacker), int(defender),
+        [&](int a, int b) { return context(diplomacy(a)).treaties().relations.IsAtWar(a, b); },
+        [&](int a, int b) {
+            const auto& owner = diplomacy(a);
+            return owner.CanDeclareWarOn(b, Simulation::Diplomacy::War::peace, false, false, -1, context(owner));
+        },
+        [&](int player, unsigned action) {
+            const auto& wars = context(diplomacy(player));
+            return wars.players.at(player).GetBannedDiploActions(action, wars);
+        });
 }
 
-// XP2 pending 0x2be0e60
-bool Instance::CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x2be0e60: push   rbp
-    0x2be0e61: push   r15
-    0x2be0e63: push   r14
-    0x2be0e65: push   r12
-    0x2be0e67: push   rbx
-    0x2be0e68: sub    rsp,0x70
-    0x2be0e6c: mov    r15,rcx
-    0x2be0e6f: mov    r14d,edx
-    0x2be0e72: mov    ebp,esi
-    0x2be0e74: mov    rbx,rdi
-    0x2be0e77: xor    eax,eax
-    0x2be0e79: cmp    ebp,0xffffffff
-    0x2be0e7c: je     2be0f45
-    0x2be0e82: test   r15,r15
-    0x2be0e85: je     2be0f45
-    0x2be0e8b: mov    edi,ebp
-    0x2be0e8d: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2be0e92: mov    rdi,rax
-    0x2be0e95: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2be0e9a: mov    BYTE PTR [rsp+0x1f],0x1
-    0x2be0e9f: mov    QWORD PTR [rsp+0x20],rbx
-    0x2be0ea4: mov    DWORD PTR [rsp+0x28],ebp
-    0x2be0ea8: lea    rax,[rsp+0x1f]
-    0x2be0ead: mov    QWORD PTR [rsp+0x30],rax
-    0x2be0eb2: lea    rdi,[rsp+0x20]
-    0x2be0eb7: mov    rsi,r15
-    0x2be0eba: call   2be0f70 <GameCore::Rules::Combat::Instance::CanWMDStrikePlot(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::Map::Plot::Instance const*)::$_0::operator()(GameCore::Map::Plot::Instance const*) const>
-    0x2be0ebf: cmp    BYTE PTR [rsp+0x1f],0x0
-    0x2be0ec4: je     2be0f43
-    0x2be0ec6: call   1f62f10 <GameCore::Definitions::GetWMDDefinitions()@plt>
-    0x2be0ecb: mov    rdi,rax
-    0x2be0ece: mov    esi,r14d
-    0x2be0ed1: call   1e57b20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::At(unsigned int) const@plt>
-    0x2be0ed6: test   rax,rax
-    0x2be0ed9: je     2be0f39
-    0x2be0edb: mov    rdi,rax
-    0x2be0ede: call   1eba730 <GameCore::Definition::WMD::GetBlastRadius() const@plt>
-    0x2be0ee3: mov    r12d,eax
-    0x2be0ee6: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2be0eeb: mov    rbp,rax
-    0x2be0eee: lea    r14,[rsp+0x38]
-    0x2be0ef3: mov    rdi,r14
-    0x2be0ef6: mov    rsi,r15
-    0x2be0ef9: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2be0efe: mov    rax,QWORD PTR [rsp+0x30]
-    0x2be0f03: mov    QWORD PTR [rsp+0x10],rax
-    0x2be0f08: movups xmm0,XMMWORD PTR [rsp+0x20]
-    0x2be0f0d: movups XMMWORD PTR [rsp],xmm0
-    0x2be0f11: lea    rbx,[rsp+0x40]
-    0x2be0f16: mov    rdi,rbx
-    0x2be0f19: call   2be1090 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::function<GameCore::Rules::Combat::Instance::CanWMDStrikePlot(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::Map::Plot::Instance const*)::$_0, void>(GameCore::Rules::Combat::Instance::CanWMDStrikePlot(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::Map::Plot::Instance const*)::$_0)>
-    0x2be0f1e: mov    rdi,rbp
-    0x2be0f21: mov    rsi,r14
-    0x2be0f24: mov    edx,r12d
-    0x2be0f27: mov    rcx,rbx
-    0x2be0f2a: call   1e78ac0 <GameCore::Map::IInstance::IterateRing(GameCore::PlotCoord const&, unsigned int, std::__1::function<void (GameCore::Map::Plot::Instance const*)>) const@plt>
-    0x2be0f2f: lea    rdi,[rsp+0x40]
-    0x2be0f34: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x2be0f39: cmp    BYTE PTR [rsp+0x1f],0x0
-    0x2be0f3e: setne  al
-    0x2be0f41: jmp    2be0f45
-    0x2be0f43: xor    eax,eax
-    0x2be0f45: add    rsp,0x70
-    0x2be0f49: pop    rbx
-    0x2be0f4a: pop    r12
-    0x2be0f4c: pop    r14
-    0x2be0f4e: pop    r15
-    0x2be0f50: pop    rbp
-    0x2be0f51: ret
-    0x2be0f52: mov    rbx,rax
-    0x2be0f55: lea    rdi,[rsp+0x40]
-    0x2be0f5a: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x2be0f5f: mov    rdi,rbx
-    0x2be0f62: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2be0e60);
+// Linux XP2 RVA 0x2be0e50
+bool Instance::CanWMDStrikePlayer(PlayerTypes attacker, PlayerTypes defender) {
+    return CanAttackPlayer(attacker, defender, CombatTypes(Simulation::RangedOperations::Type::icbm));
 }
 
-// XP2 pending 0x2be25b0
-Instance::~Instance() {
-    /* XP2 assembly
-    0x2be25b0: push   rbx
-    0x2be25b1: mov    rbx,rdi
-    0x2be25b4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2be25b9: mov    rdi,rbx
-    0x2be25bc: pop    rbx
-    0x2be25bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2be25b0);
+// Linux XP2 RVA 0x2be0e60
+bool Instance::CanWMDStrikePlot(PlayerTypes attacker, WMDTypes wmd, const Map::Plot::Instance* plot) {
+    if (attacker == PlayerTypes(-1) || !plot) return false;
+    (void)Context::Globals::GetPlayer(attacker).GetDiplomacy();
+    bool allowed = true;
+    // Linux XP2 RVA 0x2be0f70
+    const auto check = [this, attacker, &allowed](const Map::Plot::Instance* target) {
+        const auto owner = PlayerTypes(target->tile().GetOwner());
+        if (owner != PlayerTypes(-1) && owner != attacker && !CanWMDStrikePlayer(attacker, owner)) {
+            allowed = false;
+            return;
+        }
+        if (!target->IsUnit()) return;
+        const auto& map = Map::GetInstance();
+        auto& players = map.build.game.grants.players;
+        for (const auto& key : map.GetUnits().GetUnits(target->plot.GetLocation())) {
+            const auto it = players.find(int(key.GetOwner()));
+            if (it == players.end()) continue;
+            const auto* unit = it->second.FindByID(key.GetID());
+            if (unit && PlayerTypes(unit->GetOwner()) != attacker &&
+                !CanWMDStrikePlayer(attacker, PlayerTypes(unit->GetOwner()))) allowed = false;
+        }
+    };
+    check(plot);
+    if (!allowed) return false;
+    if (const auto* row = Definitions::GetWMDDefinitions().At(static_cast<unsigned>(wmd))) {
+        const auto radius = row->GetBlastRadius();
+        const auto& map = Map::GetInstance();
+        map.grid.IterateRing(plot->plot.GetLocation(), radius, [&](const auto* tile) {
+            const auto view = map.View(tile->index);
+            check(&view);
+        });
+    }
+    return allowed;
 }
+
+// Linux XP2 RVA 0x2be25b0
+Instance::~Instance() = default;
 
 } // namespace GameCore::Rules::Combat

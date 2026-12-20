@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "Simulation/TurnUnit.hpp"

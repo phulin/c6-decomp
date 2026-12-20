@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameComponentFixture.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "MapComponentFixture.hpp"

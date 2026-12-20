@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Diplomatic.hpp"
 #include "GameEffects/Requirements/CityEvent.hpp"

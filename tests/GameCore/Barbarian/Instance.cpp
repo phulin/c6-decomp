@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "ResearchFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"

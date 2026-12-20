@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -13,6 +14,13 @@
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/WMDs.hpp"
+#include "Serialization/Stream.hpp"
+#include <sstream>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -623,7 +631,46 @@ void TestDisasters() {
           s.GetTilesDamagedByVolcanos() == 12 && s.GetUnitsKilledByVolcanos() == 16, "volcano");
 }
 
+void TestInventory() {
+    Test::ConstructionFixture f;
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::WMDCollection&>(GameCore::Definitions::GetWMDDefinitions());
+    for (auto name : {"WMD_FIRST", "WMD_SECOND"}) {
+        auto row = std::make_unique<GameCore::Definition::WMD>();
+        row->SetWeaponType(name);
+        row->SetCollectionIndex(rows.GetCount());
+        rows.push_back(std::move(row));
+    }
+    auto& player = *f.game.AllocateInstance(0);
+    player.EditWMDs().Initialize(&player);
+    GameCore::Player::Congress voter;
+    const auto stats = GameCore::Player::Stats::Construct(f.grants.State(0), voter);
+    Check(!stats.GetNumWMDsOfType(GameCore::WMDTypes(1)), "new weapon count");
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, f.defs, {}};
+    out << 1 << 2 << rows.At(1)->GetTypeHash() << 8 << rows.At(0)->GetTypeHash() << -7;
+    Serialization::IStream in{bytes, f.defs, {}};
+    in >> player.EditWMDs();
+    Check(stats.GetNumWMDsOfType(GameCore::WMDTypes(0)) == -7 &&
+          stats.GetNumWMDsOfType(GameCore::WMDTypes(1)) == 8, "signed inventory by collection index");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
+void TestScopeExit() {
+    std::vector<std::pair<Signal, bool>> events;
+    {
+        Fixture f;
+        f.stats.subscription = [&](Signal signal, bool subscribe) { events.emplace_back(signal, subscribe); };
+        f.stats.Initialize(f.owner, false);
+        events.clear();
+    }
+    Check(events == decltype(events){{Signal::transfer, false}, {Signal::damage, false}},
+          "destructor removes both subscriptions in order");
+}
+
 void TestLifecycle() {
+    std::vector<std::pair<Signal, bool>> signals;
     Fixture f;
     auto fresh = GameCore::Player::Stats::Construct(f.owner, f.congress);
     Check(fresh.GetPlayer() == &f.owner && &fresh.treasury == &f.owner.treasury &&
@@ -637,7 +684,6 @@ void TestLifecycle() {
     s.yield_count = 1;
     s.history.current_favor = 10;
     s.ChangePlayerRevived(63, true);
-    std::vector<std::pair<Signal, bool>> signals;
     s.subscription = [&](Signal signal, bool subscribe) {
         Check(s.GetPlayer() == &f.owner, "owner bound before subscriptions");
         if (subscribe) Check(!s.GetHasRevivedPlayer(63) && s.history.current_favor == 10,
@@ -690,6 +736,8 @@ int main() {
         TestHistory();
         TestObservations();
         TestDisasters();
+        TestInventory();
+        TestScopeExit();
         TestLifecycle();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
@@ -697,6 +745,4 @@ int main() {
     }
 }
 
-// XP2 test 0x2b7f0e0 Stats::~Stats
-// XP2 test 0x2b82050 Stats::GetNumWMDsOfType
 // XP2 test 0x2b839e0 Stats::LogStats

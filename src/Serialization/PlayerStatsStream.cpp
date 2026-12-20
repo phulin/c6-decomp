@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Serialization/PlayerStatsStream.hpp"
 #include "Serialization/Hash.hpp"
 

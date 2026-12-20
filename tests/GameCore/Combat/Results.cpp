@@ -9,6 +9,16 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Repository.hpp"
 
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+
 #include <string_view>
 #include <iostream>
 #include <stdexcept>
@@ -164,6 +174,103 @@ void member_names() {
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
+void weapons() {
+    using GameCore::WMDTypes;
+    using GameCore::Context::Globals;
+    struct RulesProbe : Combat::StrengthRules {
+        using Instance::CanWMDStrikePlayer;
+    } rules;
+    check(rules.IsKindOf(0) && !rules.IsFinalKindOf(0) && rules.IsFinalKindOf(rules.GetID()) &&
+          !rules.IsKindOf(1) && !rules.state, "combat rule identity and construction");
+    GameCore::Combat::Results result;
+    check(result.GetWMDType() == WMDTypes(-1) &&
+          result.GetWMDStatus() == GameCore::WMDStatus(WMDStatus::none), "default WMD fields");
+    result.SetWMDType(WMDTypes(-2));
+    result.SetWMDStrikeRange(-8);
+    result.SetWMDStatus(GameCore::WMDStatus(42));
+    check(result.GetWMDStatus() == GameCore::WMDStatus(42) && result.GetWMDType() == WMDTypes(-2) &&
+          result.wmd_strike_range == -8, "independent WMD words");
+    check(!rules.CanDeployWMD(nullptr, 0, &result) &&
+          result.GetWMDStatus() == GameCore::WMDStatus(WMDStatus::no_attacker) &&
+          !rules.CanDeployWMD(nullptr, 0, nullptr), "missing attacker");
+    GameCore::Game::GlobalParameters parameters;
+    Globals::ms_pkParameters = &parameters;
+    PlotYield::DistrictState state{0};
+    DistrictWork work{state, 0};
+    GameCore::District::Instance site{work, nullptr};
+    check(!rules.CanDeployWMD(&site, 51, &result) &&
+          result.GetWMDStatus() == GameCore::WMDStatus(WMDStatus::intercepted) &&
+          rules.CanDeployWMD(&site, 50, &result) &&
+          result.GetWMDStatus() == GameCore::WMDStatus(WMDStatus::deployed) &&
+          rules.CanDeployWMD(&site, 0, nullptr), "district deployment health boundary");
+    Globals::ms_pkParameters = nullptr;
+
+    Test::ConstructionFixture f;
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Map::Instance map{f.map, f.world};
+    f.game.map_instance = &map;
+    auto& rows = const_cast<GameCore::Definition::WMDCollection&>(GameCore::Definitions::GetWMDDefinitions());
+    auto row = std::make_unique<GameCore::Definition::WMD>();
+    row->SetWeaponType("WMD_TEST");
+    row->SetBlastRadius(2);
+    rows.push_back(std::move(row));
+    const auto center = map.View(f.p->index);
+    const PlayerTypes a{0}, b{1}, invalid{-1};
+    const WMDTypes weapon{0};
+    check(!rules.CanWMDStrikePlayer(a, invalid) && !rules.CanWMDStrikePlayer(invalid, b) &&
+          !rules.CanWMDStrikePlot(a, weapon, nullptr) && !rules.CanWMDStrikePlot(invalid, weapon, &center),
+          "invalid players and missing target");
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Player::Diplomacy diplomacy[2];
+    GameCore::Game::DiplomaticRelations relations{2};
+    const int alive[]{0, 1};
+    Deals::Treaties treaties{relations, {}, {}, alive};
+    auto& game = context.deal_context;
+    game.treaties = &treaties;
+    game.turn = 20;
+    TreasuryInputs inputs;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    for (int id : alive) {
+        f.game.AllocateInstance(id);
+        diplomacy[id].player = id;
+        diplomacy[id].manager = &sessions;
+        relations.players[id] = &diplomacy[id];
+        game.players.emplace(id, Deals::Player{f.grants.State(id).treasury, inputs, stock});
+    }
+    Diplomacy::WarContext wars{game};
+    wars.Bind(sessions);
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState stateBindings{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &stateBindings;
+    wars.rules[0x1b4d9d8f].index = 0;
+    check(rules.CanWMDStrikePlayer(a, b), "legal war declaration");
+    wars.players[0].banned = {1};
+    check(!rules.CanWMDStrikePlayer(a, b), "attacker action ban");
+    wars.players[0].banned.clear();
+    wars.players[1].banned = {1};
+    f.plot.owner = 1;
+    check(!rules.CanWMDStrikePlot(a, weapon, &center), "center owner veto");
+    f.plot.owner = 0;
+    f.other(0).owner = 1;
+    check(rules.CanWMDStrikePlot(a, weapon, &center), "radius two excludes inner ring");
+    auto& outer = f.yields.plots.at(f.map.GetPlot(8, 6)->index);
+    outer.owner = 1;
+    check(!rules.CanWMDStrikePlot(a, weapon, &center) && rules.CanWMDStrikePlot(a, WMDTypes(1), &center),
+          "outer owner veto and absent definition");
+    outer.owner = -1;
+    f.grants.layer_zero_counts[f.p->index] = 1;
+    f.grants.occupants.AddUnit({b, 7, ComponentID::UNIT}, f.p->location, 0, f.map);
+    check(rules.CanWMDStrikePlot(a, weapon, &center), "stale unit ignored");
+    f.grants.State(1).units.try_emplace(7, 1, 0, 7);
+    check(!rules.CanWMDStrikePlot(a, weapon, &center), "foreign unit veto");
+    treaties.SetAtWar(game, 0, 1, int(Diplomacy::War::surprise));
+    check(rules.CanWMDStrikePlot(a, weapon, &center), "existing war precedes declaration bans");
+    f.game.player_lifecycle.diplomacy = nullptr;
+    Globals::ms_pkCurrentContext = nullptr;
+}
+
 void outcome() {
     using namespace std::string_view_literals;
     GameCore::Combat::Results r;
@@ -307,6 +414,7 @@ int main() {
         statistics();
         slots();
         outcome();
+        weapons();
         member_names();
         lifetimes();
     } catch (const std::exception& e) {
@@ -321,13 +429,8 @@ int main() {
 // XP2 test 0x28e2cd0 Member::Read
 
 // XP2 test 0x26acd10 Results::AddPreviewText
-// XP2 test 0x28e0480 Results::SetWMDType
-// XP2 test 0x28e0510 Results::GetWMDType
 // XP2 test 0x28e07e0 Results::SetVisualizeCombat
 // XP2 test 0x28e07f0 Results::SetAttackerAdvancedVisualization
 // XP2 test 0x28e09c0 Results::GetAttackerAdvancedVisualization
-// XP2 test 0x28e0a30 Results::GetWMDStatus
 // XP2 test 0x28e3350 Results::Write
 // XP2 test 0x28e3660 Results::Read
-// XP2 test 0x28e3e20 Results::SetWMDStrikeRange
-// XP2 test 0x28e3e30 Results::SetWMDStatus

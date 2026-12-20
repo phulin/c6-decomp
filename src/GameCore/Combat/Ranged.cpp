@@ -1,6 +1,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
+#include "Simulation/Combat/AttackPlayer.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -245,11 +246,9 @@ bool CanFightWhileEmbarked(const Unit& a, Type type) {
 
 namespace GameCore::Combat {
 
-// Linux XP2 RVA 0x2be0290
 bool Manager::CanAttackPlayer(const Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id player, Simulation::RangedOperations::Id target) const {
-    if (player == -1 || target == -1) return false;
-    if (placement(a).IsAtWarWith(player, target)) return true;
-    return can_declare(player, target) && !banned(player, 0x1b4d9d8f) && !banned(target, 0x1b4d9d8f);
+    return Simulation::Combat::CanAttackPlayer(player, target,
+        [&](int owner, int other) { return placement(a).IsAtWarWith(owner, other); }, can_declare, banned);
 }
 
 // Linux XP2 RVA 0x2be0240

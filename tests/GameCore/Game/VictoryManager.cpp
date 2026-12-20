@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Messages/Factory.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "DefinitionContext.hpp"

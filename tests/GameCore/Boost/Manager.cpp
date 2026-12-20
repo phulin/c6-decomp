@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Statistics.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"

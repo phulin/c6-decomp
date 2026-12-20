@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameEffects/Requirements/PlayerNukeLover.hpp"
 #include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"
 #include "GameEffects/Requirements/TeamHasMostWMDCityHits.hpp"

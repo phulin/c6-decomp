@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Serialization/PlayerHeroesStream.hpp"
 
 #include "GameCore/Game/Eras.hpp"

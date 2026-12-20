@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildQueue.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
