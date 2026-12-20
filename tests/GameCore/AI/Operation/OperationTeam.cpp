@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"
@@ -160,7 +161,14 @@ void ScratchMatchups(GameCore::Definition::UnitCollection& units, GameCore::Game
     // inflicts 65. The air strike trades 30 for 30 against the gun.
     check(score(plane, gun) == 545 && score(gun, plane) == 166);
     plane.SetRange(1);
+    namespace events = GameCore::Reporting::Event;
+    const bool previous = events::Enable(false);
     matrix.Execute(2);
+    check(!events::IsEnabled());
+    events::Enable(true);
+    matrix.Execute(2);
+    check(events::IsEnabled());
+    events::Enable(previous);
     check(score(plane, fighter) == 127 && score(fighter, plane) == 512);
     // If both air units have anti-air, only the first branch executes.
     plane.SetAntiAirCombat(20);
@@ -462,6 +470,18 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     auto moved = std::move(copy);
     copy = std::move(moved);
     check(copy.EfficiencyAgainstPlayer[0].AsInt() == 99);
+    struct ExposedProduction : UnitProduction { using UnitProduction::Init; } probe;
+    probe.m_offenseUnits = {rows[1], rows[1]};
+    probe.m_offenseUnits[0].IsObsolete = true;
+    probe.m_offenseUnits[0].RawEfficiency = Q8::FromRaw(259);
+    probe.m_offenseUnits[1].RawEfficiency = Q8{8};
+    probe.Init(12);
+    check(probe.IsUnitOfConcern(UnitTypes{1}, false) && !probe.IsUnitOfConcern(UnitTypes{1}, true));
+    check(probe.IsObsoleteUnitOfConcern(UnitTypes{1}) && probe.GetUnitEfficiency(UnitTypes{1}).raw == 259);
+    check(!probe.IsUnitOfConcern(UnitTypes{2}, false) && !probe.IsObsoleteUnitOfConcern(UnitTypes{2}) &&
+          !probe.GetUnitEfficiency(UnitTypes{2}).raw);
+    check(production.HasUnitTagHashes(UnitTypes{2}, {0xdeadbeef, defs.ranged}, {0xdeadbeef}));
+    check(!production.HasUnitTagHashes(UnitTypes{2}, {0xdeadbeef}, {}));
     check(production.HasUnitTagHashes(UnitTypes{2}, {defs.ranged}, {}));
     check(!production.HasUnitTagHashes(UnitTypes{2}, {defs.ranged}, {defs.priority}));
     check(production.GetBestUnitWith({defs.melee, defs.ranged}, {}, noEnemy) == UnitTypes{0});

@@ -5,5 +5,4 @@
 // XP2 test 0x21bf5b0 UnitProduction::GetBestUnitWith
 // XP2 test 0x21bf8c0 UnitProduction::GetUnitEfficiencyAgainstEnemy
 // XP2 test 0x21bfb80 UnitProduction::GetBestUnitWith
-// XP2 test 0x21c0030 UnitProduction::Init
 // XP2 test 0x21c0120 UnitProduction::DefenseSort

@@ -187,18 +187,28 @@ void CityBuild::bindCityListeners() {
     if (!m_buildingStartedSignal.get())
         m_buildingStartedSignal = signals.wonder_started.Subscribe(
             Message::Slot(this, &CityBuild::ReconsiderWonderConstruction));
-    // Callback thunks 0x1fe1040 and 0x1fe1190 edit the archive before checking the city.
-    if (!m_tradeRouteStartedCallback.get())
+    if (!m_tradeRouteStartedCallback.get()) {
+        // Linux XP2 RVA 0x1fe1040
+        auto start = [this](const Player::CityID& from, const Player::CityID& to) {
+            m_cityTrade.edit().StartTradeRouteFrom(from, to);
+        };
         m_tradeRouteStartedCallback = signals.route_started.SubscribeHandle(
-            [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
-                m_cityTrade.edit().StartTradeRouteFrom({PlayerTypes{from.owner}, from.id}, {PlayerTypes{to.owner}, to.id});
+            [start](Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
+                start({PlayerTypes{from.owner}, from.id}, {PlayerTypes{to.owner}, to.id});
             });
-    if (!m_tradeRouteEndedCallback.get())
+    }
+    if (!m_tradeRouteEndedCallback.get()) {
+        // Linux XP2 RVA 0x1fe1190
+        auto end = [this](Player::Instance* owner, Player::Instance* partner,
+                          Player::CityID from, Player::CityID, bool) {
+            m_cityTrade.edit().EndTradeRouteFrom(owner, partner, from);
+        };
         m_tradeRouteEndedCallback = signals.route_ended.SubscribeHandle(
-            [this, &game](Simulation::WorkerCityID from, Simulation::WorkerCityID to, bool) {
-                m_cityTrade.edit().EndTradeRouteFrom(game.GetPlayer(from.owner), game.GetPlayer(to.owner),
-                                                     {PlayerTypes{from.owner}, from.id});
+            [end, &game](Simulation::WorkerCityID from, Simulation::WorkerCityID to, bool flag) {
+                end(game.GetPlayer(from.owner), game.GetPlayer(to.owner),
+                    {PlayerTypes{from.owner}, from.id}, {PlayerTypes{to.owner}, to.id}, flag);
             });
+    }
 }
 
 CityBuild& CityManager::allocateBuild() {
@@ -489,14 +499,17 @@ void CityBuild::CalculateYields() {
     const auto& record = city();
     const auto location = record.identity.location;
     const auto& plots = manager().roster().player.world.cities.plots;
-    rules.map.IterateNeighbors(location.x, location.y, 3, [&](const GameCore::Map::IInstance::Plot* plot) {
+    // Linux XP2 RVA 0x1fe1360
+    const auto accumulate = [this, &rules, &plots, &record, count, owner = record.key.owner](
+                                const GameCore::Map::IInstance::Plot* plot) {
         const bool working = plots.at(plot->index).working == record.key;
         for (Simulation::AICities::Id i = 0; i < count; ++i) {
-            auto amount = static_cast<Simulation::AICities::Id>(rules.GetYield(*plot, i, record.key.owner, false));
+            auto amount = static_cast<Simulation::AICities::Id>(rules.GetYield(*plot, i, owner, false));
             m_yields[1][i] = static_cast<Simulation::AICities::Int>(m_yields[1][i] + amount);
             if (working) m_yields[0][i] = static_cast<Simulation::AICities::Int>(m_yields[0][i] + amount);
         }
-    });
+    };
+    rules.map.IterateNeighbors(location.x, location.y, 3, accumulate);
     m_cachedUnitEvaluations.edit() = m_unitEvaluations.m_value;
 }
 
@@ -2231,12 +2244,13 @@ void CityBuild::CalculateDefendersNeeded() {
         if (reservedForPark(unit)) release(unit);
         else defenders.push_back(&unit);
     }
-    auto weakest = [&] {
-        return std::ranges::min_element(defenders, {}, [](const Unit::Instance* unit) {
-            return unit->health.GetCombat(false);
-        });
+    // Linux XP2 RVA 0x1fe0a90
+    // Linux XP2 RVA 0x1fe0ac0
+    // Linux XP2 RVA 0x1fe0af0
+    const auto weaker = [](const Unit::Instance* lhs, const Unit::Instance* rhs) {
+        return lhs->health.GetCombat(false) < rhs->health.GetCombat(false);
     };
-    auto replace = weakest();
+    auto replace = std::ranges::min_element(defenders, weaker);
     for (auto& unit : roster.units.Native()) {
         if (unit.GetAIType() != UnitAITypes{3} &&
             (roster.GetCount() <= 2u * player.GetCities()->GetList().size() ||
@@ -2258,7 +2272,7 @@ void CityBuild::CalculateDefendersNeeded() {
         setDefenderRole(manager(), unit, UnitAITypes{4}, int(record.GetID()));
         if (full) defenders.erase(replace);
         defenders.push_back(&unit);
-        replace = weakest();
+        replace = std::ranges::min_element(defenders, weaker);
     }
     m_defendersNeeded.edit() = Simulation::AICities::sub(m_desiredDefenders.m_value, int(defenders.size()));
 }

@@ -1,4 +1,5 @@
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -321,6 +322,7 @@ struct ScratchCombat {
 };
 
 bool matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore::Combat::Results& counter,
+             const GameCore::Definition::Unit& row, const GameCore::Definition::Unit& opponent,
              unsigned other, GameCore::FixedPoint& forward, GameCore::FixedPoint& reverse) {
     // Do not retain a previous result if a replacement row is unsupported.
     forward = reverse = 0;
@@ -339,11 +341,11 @@ bool matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore
     const int takenOnAttack = attack.GetDamageTo(Slot::attacker);
     const int dealtOnAttack = attack.GetDamageTo(Slot::defender);
     const int dealtOnDefense = counter.GetDamageTo(Slot::attacker);
-    const int firstRange = first->xp.state.unit.range, secondRange = second->xp.state.unit.range;
-    const int firstMoves = *first->orders.unit.base_moves, secondMoves = *second->orders.unit.base_moves;
+    const int firstRange = row.GetRange(), secondRange = opponent.GetRange();
+    const int firstMoves = row.m_BaseMoves, secondMoves = opponent.m_BaseMoves;
     const bool firstAir = first->orders.unit.domain == 1, secondAir = second->orders.unit.domain == 1;
-    const int firstAA = first->maintenance.unit.health.anti_air_combat;
-    const int secondAA = second->maintenance.unit.health.anti_air_combat;
+    const int firstAA = row.GetAntiAirCombat();
+    const int secondAA = opponent.GetAntiAirCombat();
     // The two XORs at 0x21bd6b4 test air and anti-air independently.
     const bool skipDelay = (firstAir != secondAir) && ((firstAA > 0) != (secondAA > 0));
     const auto delay = [](int range, int moves) {
@@ -1324,6 +1326,12 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
     auto* game = Context::Globals::GetGame();
     if (!game) return;
+    // Restore the caller's event state after releasing the scratch player,
+    // including when a simulator service cannot create the roster.
+    struct RestoreReporting {
+        bool enabled = Reporting::Event::Enable(false);
+        ~RestoreReporting() { Reporting::Event::Enable(enabled); }
+    } reporting;
     auto scratch = std::make_unique<Simulation::ScratchCombat>(*game);
     if (!scratch->acquire(units)) return;
     const auto noncombatant = [](const Definition::Unit& unit) {
@@ -1364,7 +1372,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                 forward = first ? 0.01f : 100.0f;
                 // 0x21bd527 loads 1.0, unlike the 0.01 at 0x21bd540.
                 reverse = first ? 100.0f : 1.0f;
-            } else if (!Simulation::matchup(*scratch, attack, counter, other, forward, reverse)) {
+            } else if (!Simulation::matchup(*scratch, attack, counter, *unit, *opponent, other, forward, reverse)) {
                 continue;
             }
             available[index * m_numUnitTypes + other] = available[other * m_numUnitTypes + index] = true;
