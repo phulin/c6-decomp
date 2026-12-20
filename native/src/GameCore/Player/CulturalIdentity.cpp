@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"

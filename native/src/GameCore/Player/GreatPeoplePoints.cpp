@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
 

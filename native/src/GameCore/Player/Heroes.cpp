@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Heroes.hpp"
 
 namespace GameCore::Player {

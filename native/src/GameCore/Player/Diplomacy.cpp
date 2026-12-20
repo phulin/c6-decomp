@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"
 #include "GameCore/Player/DiploActionPrereqOverride.hpp"

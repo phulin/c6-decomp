@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Manager.hpp"

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/ValueManager.hpp"

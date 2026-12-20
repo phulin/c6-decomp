@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Districts.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"

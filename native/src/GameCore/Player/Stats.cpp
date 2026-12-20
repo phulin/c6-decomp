@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

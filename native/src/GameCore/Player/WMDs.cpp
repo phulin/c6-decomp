@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"

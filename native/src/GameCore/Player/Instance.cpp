@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"

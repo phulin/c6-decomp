@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/IInstance.hpp"
 #include "GameCore/AI/PlayerComponent.hpp"
 #include "GameCore/Player/Component/IInstance.hpp"

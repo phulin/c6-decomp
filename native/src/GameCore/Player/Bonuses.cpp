@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Instance.hpp"

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"

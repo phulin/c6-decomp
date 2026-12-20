@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameAttribute.hpp"

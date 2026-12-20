@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Techs.hpp"

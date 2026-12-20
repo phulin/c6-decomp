@@ -2,6 +2,7 @@
 
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/TypedVariant.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
 #include <EASTL/map.h>
 
 namespace Data {
@@ -21,6 +22,11 @@ public:
     TypedVariantMap(const TypedVariantMap&);
     TypedVariantMap(TypedVariantMap&&);
     ~TypedVariantMap() override;
+    void Clear(const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
+    // Imported at XP2 PLT 0x1e73580. Callers pass a null filter and false.
+    void Copy(const TypedVariantMap& source,
+              const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter,
+              bool flag);
     // XP2 declaration 0x27bde50
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;

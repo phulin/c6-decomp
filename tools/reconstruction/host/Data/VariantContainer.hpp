@@ -2,6 +2,11 @@
 
 #include <memory>
 
+namespace Types {
+template<class K, class V, unsigned N, unsigned Growth, unsigned Flags, template<int, int> class Allocator>
+class ArrayMap;
+}
+
 namespace Data {
 
 class VariantChangedSignal;
