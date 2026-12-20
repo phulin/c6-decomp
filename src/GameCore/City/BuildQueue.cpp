@@ -58,6 +58,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 
 namespace GameCore::City {
@@ -799,12 +800,18 @@ bool BuildQueue::IsZoningPlotRiver(std::int32_t index) const {
     return world.map.GetPlot(plot) && world.plots.at(plot).river;
 }
 
-// Linux XP2 RVA 0x285e7d0
-void BuildQueue::ApplyZoningFeatureMultiplier(const GameCore::Map::IInstance::Plot& plot, std::int32_t& result_q8) const {
-    const auto feature = effects.districts->world.plots.at(plot.index).feature;
+namespace {
+void ApplyFeatureMultiplier(std::int32_t feature, const std::vector<std::int32_t>& factors,
+                            std::int32_t& result) {
     if (feature == -1) return;
-    const auto multiplier = district_feature_multipliers_q8.at(feature);
-    if (multiplier > Simulation::one) result_q8 = Simulation::Multiply(result_q8, multiplier);
+    const auto factor = factors.at(feature);
+    if (factor > Simulation::one) result = Simulation::Multiply(result, factor);
+}
+}
+
+void BuildQueue::ApplyZoningFeatureMultiplier(const GameCore::Map::IInstance::Plot& plot, std::int32_t& result_q8) const {
+    ApplyFeatureMultiplier(effects.districts->world.plots.at(plot.index).feature,
+                           district_feature_multipliers_q8, result_q8);
 }
 
 // Linux XP2 RVA 0x2853330
@@ -815,9 +822,11 @@ std::int32_t BuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t ind
     const auto* plot = map.GetPlot(GetZoningPlot(index));
     if (!plot) return Simulation::one;
     auto result = Simulation::one;
-    map.IterateNeighbors(plot->location.x, plot->location.y, 1, [&](const GameCore::Map::IInstance::Plot* neighbor) {
-        ApplyZoningFeatureMultiplier(*neighbor, result);
-    });
+    // Linux XP2 RVA 0x2858820 0x285e790 0x28588a0 0x285e7d0
+    auto visit = [&result, factors = district_feature_multipliers_q8, &work](const auto* neighbor) {
+        ApplyFeatureMultiplier(work.world.plots.at(neighbor->index).feature, factors, result);
+    };
+    map.IterateNeighbors(plot, 1, decltype(visit){visit});
     return result;
 }
 
@@ -1726,9 +1735,15 @@ bool BuildQueue::CanConstruct(std::int32_t index, Simulation::ConstructionResult
     if (def.blocks_coastal_flooding) {
         if (!world || !climate || !city) return block();
         const Simulation::BuildingTerrain terrain{*world, climate->GetTerrain()};
-        Simulation::CoastalBuildingSite site{terrain, city->key};
-        terrain.EnumerateCityCoastalLowlands(city->key, std::ref(site));
-        if (!site.found) return block();
+        bool found = false;
+        // Linux XP2 RVA 0x2855e00 0x285e390
+        auto visit = [key = city->key, &found, &terrain](Simulation::PlotCoord location) {
+            Simulation::CoastalBuildingSite site{terrain, key, found};
+            site(location);
+            found = site.found;
+        };
+        terrain.EnumerateCityCoastalLowlands(city->key, decltype(visit){visit});
+        if (!found) return block();
     }
     if (production.requirements && !production.requirements(index, queued)) return block();
     if (!queued) {
@@ -5092,12 +5107,8 @@ void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x285e5e0
 void Wonders::AdjacentFeature::operator()(const Plot* plot) {
-    const auto feature = world.plots.at(plot->index).feature;
-    if (feature == -1) return;
-    const auto factor = multipliers_q8.at(feature);
-    if (factor > one) result_q8 = Multiply(result_q8, factor);
+    GameCore::City::ApplyFeatureMultiplier(world.plots.at(plot->index).feature, multipliers_q8, result_q8);
 }
 
 }
@@ -5121,9 +5132,13 @@ std::int32_t BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(std::int32
     const auto& world = work->world.builder.yields;
     const auto* plot = world.map.GetPlot(GetConstructionPlot(index));
     if (!plot) return Simulation::one;
-    Simulation::Wonders::AdjacentFeature visit{world, wonder_feature_multipliers_q8};
-    world.map.IterateNeighbors(plot->location.x, plot->location.y, 1, std::ref(visit));
-    return visit.result_q8;
+    auto result = Simulation::one;
+    // Linux XP2 RVA 0x2858750 0x285e5a0 0x28587d0 0x285e5e0
+    auto visit = [&result, factors = wonder_feature_multipliers_q8, &world](const auto* neighbor) {
+        ApplyFeatureMultiplier(world.plots.at(neighbor->index).feature, factors, result);
+    };
+    world.map.IterateNeighbors(plot, 1, decltype(visit){visit});
+    return result;
 }
 
 // Linux XP2 RVA 0x2855900
@@ -5147,29 +5162,65 @@ std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield)
     return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
 }
 
-// Linux XP2 RVA 0x2bd7250
+namespace {
+// XP2 snapshots both the city ID and construction coordinates before enumeration.
+// The climate handler remains live so protection changes precede the event.
+struct CoastalReport {
+    CoastalConstruction coast;
+    WorkerCityID owner;
+    PlotCoord site;
+
+    void Send(BuildingEvent event, std::int32_t lowland, std::int32_t percent) const {
+        auto& climate = coast.climate;
+        if (climate.effects.report_coastal && climate.map) {
+            climate.effects.report_coastal(event, owner, coast.building, site,
+                                           climate.map->map.GetPlotXY(lowland), percent);
+        } else if (coast.production.report_coastal) {
+            coast.production.report_coastal(event, coast.building, coast.plot, lowland, percent);
+        }
+    }
+
+    // Linux XP2 RVA 0x2bd7250
+    void Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
+        if (coast.climate.GetTerrain().IsSubmerged(lowland)) return;
+        Send(started ? BuildingEvent::coastal_started : BuildingEvent::coastal_progress, lowland, percent);
+    }
+
+    // Linux XP2 RVA 0x2bd7510
+    void Complete(std::int32_t lowland) const {
+        if (coast.climate.GetTerrain().IsSubmerged(lowland)) return;
+        coast.climate.SetProtected(lowland, true);
+        Send(BuildingEvent::coastal_started, lowland, 100);
+    }
+
+    // Linux XP2 RVA 0x2bd77e0
+    void Removed(std::int32_t lowland) const {
+        if (coast.climate.GetTerrain().GetCoastalLowlands().IsProtected(lowland))
+            coast.climate.SetProtected(lowland, false);
+        const auto* completion = coast.production.definitions[coast.building].completion;
+        if (completion && completion->work && completion->work->shutting_down) return;
+        Send(BuildingEvent::coastal_removed, lowland, 0);
+    }
+};
+
+CoastalReport CaptureCoast(CoastalConstruction coast) {
+    const auto& production = coast.production;
+    const auto* city = production.wonders ? &production.wonders->city : production.city;
+    const auto* site = coast.climate.map ? coast.climate.map->map.GetPlot(coast.plot) : nullptr;
+    return {coast, city ? city->key : WorkerCityID{-1, UINT32_MAX}, site ? site->location : PlotCoord{-1, -1}};
+}
+}
+
 void CoastalConstruction::Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
-    if (climate.GetTerrain().IsSubmerged(lowland)) return;
-    if (production.report_coastal) production.report_coastal(
-        started ? BuildingEvent::coastal_started : BuildingEvent::coastal_progress, building, plot, lowland, percent);
+    CaptureCoast(*this).Changed(lowland, percent, started);
 }
 
-// Linux XP2 RVA 0x2bd7510
 void CoastalConstruction::Complete(std::int32_t lowland) const {
-    if (climate.GetTerrain().IsSubmerged(lowland)) return;
-    climate.SetProtected(lowland, true);
-    if (production.report_coastal)
-        production.report_coastal(BuildingEvent::coastal_started, building, plot, lowland, 100);
+    CaptureCoast(*this).Complete(lowland);
 }
 
-// Linux XP2 RVA 0x2bd77e0
 void CoastalConstruction::Removed(std::int32_t lowland) const {
-    const auto* tile = climate.GetTerrain().GetCoastalLowlands().GetCoastalLowLand(lowland);
-    if (tile && tile->protected_from_flooding) climate.SetProtected(lowland, false);
-    const auto* completion = production.definitions[building].completion;
-    if (completion && completion->work && completion->work->shutting_down) return;
-    if (production.report_coastal)
-        production.report_coastal(BuildingEvent::coastal_removed, building, plot, lowland, 0);
+    CaptureCoast(*this).Removed(lowland);
 }
 
 // Linux XP2 RVA 0x2bd51a0
@@ -5180,9 +5231,12 @@ void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot
     if (!record || !manager || !manager->map) return;
     const CoastalConstruction coast{*this, *manager, index, plot};
     const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-    terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
-        coast.Removed(terrain.world.map.GetPlotIndex(location));
-    });
+    const auto report = CaptureCoast(coast);
+    // Linux XP2 RVA 0x2bd52c0 0x2bd7770
+    auto visit = [report](PlotCoord location) {
+        report.Removed(report.coast.climate.map->map.GetPlotIndex(location));
+    };
+    terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
 }
 
 }
@@ -5220,9 +5274,12 @@ void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t 
     if (!record || !manager || !manager->map) return;
     const CoastalConstruction coast{*this, *manager, index, plot};
     const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-    terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
-        coast.Changed(terrain.world.map.GetPlotIndex(location), percent, started);
-    });
+    const auto report = CaptureCoast(coast);
+    // Linux XP2 RVA 0x2bd44d0 0x2bd71d0
+    auto visit = [report, percent, started](PlotCoord location) {
+        report.Changed(report.coast.climate.map->map.GetPlotIndex(location), percent, started);
+    };
+    terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
 }
 
 // Linux XP2 RVA 0x2bd4580
@@ -5247,9 +5304,12 @@ void BuildingProduction::OnConstructionComplete(GameCore::City::BuildQueue& queu
         const CoastalConstruction coast{*this, *manager, index, plot};
         manager->GetTerrain().ClearCoastalFlooding(record);
         const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-        terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
-            coast.Complete(terrain.world.map.GetPlotIndex(location));
-        });
+        const auto report = CaptureCoast(coast);
+        // Linux XP2 RVA 0x2bd4940 0x2bd74a0
+        auto visit = [report](PlotCoord location) {
+            report.Complete(report.coast.climate.map->map.GetPlotIndex(location));
+        };
+        terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
     }
     if (wonders && wonders->world.definitions.contains(index)) {
         auto& world = wonders->world;
@@ -6085,13 +6145,9 @@ void BuildQueue::GetProjectsCost(int* buffer, unsigned capacity) const {
 
 namespace Simulation {
 
-// XP2 pending 0x285f5d0
+// Linux XP2 RVA 0x285f5d0
 void ProgressUpdateParameters::Destruct() {
-    /* XP2 assembly
-    0x285f5d0: add    rdi,0x10
-    0x285f5d4: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x285f5d0);
+    std::destroy_at(this); // Non-deleting destructor for explicitly managed storage.
 }
 
 } // namespace Simulation
