@@ -173,6 +173,7 @@
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
@@ -3377,6 +3378,38 @@ void cultureTurns() {
           !f.gameplay.calls, "invalidated contract updates before release and the active civic stays queued");
     check(culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{62.5f},
           "three wildcard slots divide the prior best tenth by one, one and two");
+    {
+        Harvest::World harvest{city.builder, city.visibility};
+        Components::Context componentContext;
+        Components::Game registry{componentContext, {}};
+        registry.archaeology_index = 0;
+        registry.AddComponent(GameCore::Game::Archaeology::CreateComponent(harvest, collection, 0), "Archaeology");
+        auto* previous = std::exchange(f.game.components, &registry);
+        f.game.map_instance = &city.map;
+        auto& sites = GameCore::Game::Archaeology::Edit(registry)->records;
+        for (int index : {venue, f.local.center}) {
+            sites.emplace_back().location = f.map.GetPlotXY(index);
+            f.rules.plots.at(index).resource = 0;
+        }
+        auto& digger = units.units.try_emplace(2, 0, 0, 2u).first->second;
+        digger.operations.location = f.map.GetPlotXY(f.local.center);
+        digger.EditArchaeology().home_city = first;
+        int digs = 0;
+        auto listen = signals.unit_event.SubscribeHandle([&](AiEvent event, GameModifierAnalysis* trigger) {
+            if (event != global.indices.AI_EVENT_MANAGE_ARCHAEOLOGIST) return;
+            check(trigger->Plot && trigger->Plot->plot.index == f.local.center &&
+                  trigger->UnitList == std::vector<unsigned>{digger.GetID()}, "closest revealed site with a resource");
+            ++digs;
+        });
+        culture.DoTurnActivate(Control::ControlPriority{2}, true);
+        digger.SetAiController(7);
+        culture.DoTurnActivate(Control::ControlPriority{2}, true);
+        check(digs == 1 && !f.gameplay.calls, "assigned archaeologist receives no repeat signal");
+        units.units.erase(2);
+        for (int index : {venue, f.local.center}) f.rules.plots.at(index).resource = -1;
+        f.game.components = previous;
+        f.game.map_instance = nullptr;
+    }
     eras.dark[0] = false;
     scheduler.DoTurnDeactivate(true);
     scheduler.BeginTurn();
@@ -18244,6 +18277,111 @@ struct StrategicLifetimeTest {
         player.behavior_trees = nullptr;
     }
 
+    static void strategicReactions() {
+        using namespace Definitions;
+        Fixture f(Fixture::Startup::withControl);
+        UnitDefinitions defs(f.game);
+        MinorCityCenter center(f);
+        auto& ai = center.strategy;
+        auto& owner = f.game.players[0];
+        owner.game = &f.game;
+        owner.roster = &f.roster;
+        f.config.slots[0].SetAsAI();
+        f.turns.players[0].valid = true;
+        auto& global = defs.catalog.global_ai;
+        auto& indices = global.indices;
+        Game::GlobalParameters parameters;
+        Context::Globals::ms_pkParameters = &parameters;
+        indices.SETTLEMENT_CITY_MINIMUM_VALUE = CitySettlementPreferences{0};
+        indices.SETTLEMENT_CITY_VALUE_MULTIPLIER = CitySettlementPreferences{1};
+        indices.PSEUDOYIELD_UNIT_SETTLER = PseudoYieldTypes{0};
+        indices.AI_EVENT_DESIRE_SETTLE = AiEvent{1};
+        indices.AI_EVENT_MANAGE_GREAT_PERSON = AiEvent{2};
+        defs.addWeight("PSEUDOYIELD_UNIT_SETTLER", 1);
+        auto& writer = defs.addWeight("PSEUDOYIELD_GPP_WRITER", 1);
+        defs.append(GetGreatPersonClassDefinitions()).SetPseudoYieldReference(&writer);
+        defs.append(GetEraDefinitions()).SetChronologyIndex(3);
+        auto& units = f.roster.grants;
+        auto& unit = units.units.try_emplace(1, 0, 0, 1u).first->second;
+        unit.EditGreatPerson().Set(GreatPersonIndividualTypes{0}, GreatPersonClassTypes{0}, 1);
+        Player::Congress congress;
+        Player::Stats own{units.treasury, congress}, low{units.treasury, congress}, high{units.treasury, congress};
+        units.statistics = &own;
+        Player::Influence influence;
+        Player::Resources resources{Simulation::Economic{100}, {}};
+        Simulation::PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        Simulation::PlayerUpkeep firstMajor{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        Simulation::PlayerUpkeep secondMajor{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        Player::Diplomacy diplomacy;
+        diplomacy.player = 0;
+        upkeep.diplomacy = &diplomacy;
+        upkeep.stats = &own;
+        f.roster.manager.upkeep = &upkeep;
+        firstMajor.stats = &low;
+        secondMajor.stats = &high;
+        f.game.players[1].upkeep = &firstMajor;
+        f.game.players[2].upkeep = &secondMajor;
+        for (int id : {1, 2}) {
+            f.game.players[id].id = id;
+            f.game.players[id].game = &f.game;
+        }
+        f.game.lists.majors = {1, 2};
+        Simulation::Components::Context context;
+        Simulation::Components::Game components{context, {}};
+        components.great_people_index = 0;
+        components.AddComponent(Game::GreatPeople::CreateComponent(), "GreatPeople");
+        components.relations_index = 1;
+        components.AddComponent(std::make_unique<Game::DiplomaticRelations>(3), "DiplomaticRelations");
+        f.game.components = &components;
+        auto& relations = *Game::DiplomaticRelations::Edit(components);
+        Player::Diplomacy firstContact, secondContact;
+        firstContact.player = 1;
+        secondContact.player = 2;
+        relations.players[0] = &diplomacy;
+        relations.players[1] = &firstContact;
+        relations.players[2] = &secondContact;
+        relations.SetHasMet(0, 1, 1);
+        own.yields_q8[0] = 384;
+        low.yields_q8[0] = 512;
+        high.yields_q8[0] = 1024;
+        ai.Initialize(&owner);
+        ai.EditSettlementValues().resize(2);
+        ai.EditSettlementValues()[0] = 7;
+        ai.EditSettlementValues()[1] = 4;
+        ai.GetCityPlanner().m_expansionScore = 0;
+        ai.GetPseudoyieldPriorityBoosts()[1] = FixedPoint{0.5f};
+        ai.GetYieldSensitivities()[0] = FixedPoint{1.5f};
+        ai.GetYieldSensitivities()[1] = FixedPoint{-1};
+        ai.yieldSensitivityBoosts()[0] = ai.yieldSensitivityBoosts()[1] = FixedPoint{8};
+        std::vector<int> events;
+        auto& signals = owner.GetSignals();
+        auto listener = signals.unit_event.SubscribeHandle([&](AiEvent event, GameModifierAnalysis* trigger) {
+            if (event == AiEvent{1}) check(trigger->Count == 17 && trigger->UnitList.empty(), "era-scaled settlement floor");
+            if (event == AiEvent{2}) check(trigger->UnitList == std::vector<unsigned>{unit.GetID()}, "person ID");
+            events.push_back(int(event));
+        });
+        ai.DoTurnActivate(Control::ControlPriority{4}, false);
+        check(events.empty() && ai.yieldSensitivityBoosts()[0] == FixedPoint{8}, "reactivation leaves priorities alone");
+        ai.DoTurnActivate(Control::ControlPriority{4}, true);
+        check(events == std::vector<int>{1, 2}, "settlement precedes unassigned person");
+        check(ai.pseudoYieldAdjustments()[0] == FixedPoint{4}, "settler ratio has a floor of one");
+        check(ai.pseudoYieldAdjustments()[1].raw == -384, "unavailable class cancels priority");
+        check(!ai.yieldSensitivityBoosts()[0].raw && !ai.yieldSensitivityBoosts()[1].raw,
+              "one contact gives no deviation and negative weights reset");
+        relations.SetHasMet(0, 2, 1);
+        ai.GetCityPlanner().m_expansionScore = 1;
+        unit.SetAiController(42);
+        ai.DoTurnActivate(Control::ControlPriority{4}, true);
+        check(events.size() == 2 && !ai.pseudoYieldAdjustments()[0].raw &&
+              ai.yieldSensitivityBoosts()[0].raw == 678, "two met majors give a Q8 sample deviation of 362, and no repeat unit orders");
+        high.yields_q8[0] = low.yields_q8[0];
+        ai.DoTurnActivate(Control::ControlPriority{4}, true);
+        check(!ai.yieldSensitivityBoosts()[0].raw && !f.gameplay.calls && !f.map_random.calls,
+              "equal rival yields clear the boost without RNG");
+        ai.Uninitialize();
+        f.game.components = nullptr;
+    }
+
     static void victoryConditions() {
         using namespace Definitions;
         Fixture f(Fixture::Startup::withControl);
@@ -19388,6 +19526,7 @@ int main(int argc, char** argv) {
     GameCore::AI::StrategicLifetimeTest::cityLists();
     GameCore::AI::StrategicLifetimeTest::strategicArchive();
     GameCore::AI::StrategicLifetimeTest::victoryConditions();
+    GameCore::AI::StrategicLifetimeTest::strategicReactions();
     GameCore::AI::StrategicLifetimeTest::settlementRegions();
     cityManagerStartup();
     cityManagerPool();
