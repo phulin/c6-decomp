@@ -23,10 +23,10 @@ void container() {
     auto* lake = sites.Add();
     check(a->GetID() == 0x10000 && sea->GetID() == 0x20001 && !sites.FindLargest(false),
           "slot and serial, zero sizes cannot win");
-    a->Initialize(a->GetID(), TerrainClass::desert, f.defs);
-    b->Initialize(b->GetID(), TerrainClass::other, f.defs);
-    lake->Initialize(lake->GetID(), TerrainClass::water, f.defs);
-    sea->Initialize(sea->GetID(), TerrainClass::water, f.defs);
+    a->Initialize(a->GetID(), TerrainClass::desert);
+    b->Initialize(b->GetID(), TerrainClass::other);
+    lake->Initialize(lake->GetID(), TerrainClass::water);
+    sea->Initialize(sea->GetID(), TerrainClass::water);
     a->ChangePlotCount(5);
     b->ChangePlotCount(5);
     lake->ChangePlotCount(1);
@@ -42,7 +42,7 @@ void container() {
     check(sites.GetSizeNthSmallest(2, true) == -3 && sites.GetSizeNthSmallest(1, true) == 10,
           "negative plot count sorts below positive counts");
     lake->ChangePlotCount(4);
-    sites.SetAtPlot(1, *sea);
+    sites.SetAtPlot(1, sea);
     check(read.GetAtPlot({1, 0}) == sea && read.GetAtPlot(1) == sea &&
           !read.GetAtPlot(-1) && !read.GetAtPlot(512) && !read.GetAtPlot(0) &&
           read.Get(1) == sea && !read.Get(-1) && sites.Get(0x90001) == sea, "const lookups");
@@ -177,15 +177,15 @@ void plots() {
     }
     f.yields.plots[36].feature = 3;
     auto* t = b.current = sites.Add();
-    t->Initialize(t->id, TerrainClass::other, f.defs);
+    t->Initialize(t->id, TerrainClass::other);
     check(b.JoinTerritory(first, 2) && !t->plots && b.JoinTerritory(first, 3) &&
           !b.TerritoryValid(nullptr, first) && !b.TerritoryValid(&second, first), "only closed nodes join");
-    b.AddPlotToTerritory(sites, *t, first.location());
-    b.AddPlotToTerritory(sites, *t, second.location());
-    b.AddPlotToTerritory(sites, *t, third.location());
+    b.AddPlotToTerritory(&sites, t, first.location());
+    b.AddPlotToTerritory(&sites, t, second.location());
+    b.AddPlotToTerritory(&sites, t, third.location());
     check(t->plots == 3 && t->centroid == PlotCoord{3, 1} && t->coastal == 1 &&
           t->coastal_rough == 1 && t->river_edges == 1 && t->natural_wonders == 1 &&
-          t->GetFeatureCount(1) == 1 && t->GetFeatureCount(3) == 1 && t->total_features == 2,
+          t->GetFeatureCount(GameCore::FeatureTypes(1)) == 1 && t->GetFeatureCount(GameCore::FeatureTypes(3)) == 1 && t->total_features == 2,
           "unique plots, coastal hill, river flags and lowest wonder plot");
     check(t->boundaries.east == 4 && t->boundaries.north == 1 &&
           !t->boundaries.south && !t->boundaries.west, "bounds include initial zeros");
