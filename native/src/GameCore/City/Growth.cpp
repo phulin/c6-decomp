@@ -1,4 +1,5 @@
 #include "GameCore/Player/Instance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"

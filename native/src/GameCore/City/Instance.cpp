@@ -1,4 +1,5 @@
 #include "GameCore/Player/Instance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"

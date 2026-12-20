@@ -1,4 +1,5 @@
 #include "GameCore/City/CInstance.hpp"
+#include "FAutoVariableAccess.inl"
 
 namespace GameCore::City {
 
@@ -8,6 +9,7 @@ bool CInstance::IsDelayedDeath() const {
 }
 
 // Linux XP2 RVA 0x286d140
+// Linux XP2 RVA 0x286d170
 CInstance::~CInstance() = default;
 
 } // namespace GameCore::City
