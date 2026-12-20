@@ -415,6 +415,7 @@ void portals() {
     tiles.plots.at(coast->index).terrain = 15;
     tiles.plots.at(peak->index).terrain = 8;
     auto portal = CreateAmount<AddMountainPortal>(f, nullptr);
+    check(!portal->Apply({}, 1) && !portal->Remove({}, 1) && !routes.GetIndexedPortal(0), "missing portal subject");
     check(!portal->Apply(f.subject, 1) && routes.GetIndexedPortal(3) && !routes.GetIndexedPortal(4)
           && !routes.GetPortalAtPlot(coast) && !routes.GetPortalAtPlot(peak), "four eligible entrances");
     check(routes.GetPortalAtPlot(land)->HasSourceAt(center) &&

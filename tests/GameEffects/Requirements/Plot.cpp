@@ -121,6 +121,7 @@ void adjacent_rules() {
     auto terrain = std::make_shared<GameEffects::Requirements::PlotAdjacentTerrainTypeMatches>(f.data);
     auto resource = std::make_shared<GameEffects::Requirements::PlotAnyAdjacentResource>(f.data);
     auto tag = std::make_shared<GameEffects::Requirements::PlotImprovementTagMatches>(f.data);
+    check(terrain->Initialize(f.params) && tag->Initialize(f.params), "initial terrain and tag subscriptions");
     check(terrain->Initialize(f.params) && resource->Initialize(f.params) && tag->Initialize(f.params),
           "subscribe to plot changes");
     auto* next = f.neighbor(0);
@@ -159,7 +160,9 @@ void adjacent_rules() {
     resource.reset();
     check(observer.expired() && f.signals.resource_harvested.Empty() &&
           f.signals.player_resources_plot_visibility_changed.Empty(), "release resource subscriptions");
+    std::weak_ptr terrain_observer = terrain;
     terrain.reset();
+    check(terrain_observer.expired(), "annexation does not retain its requirement");
     check(f.signals.plot_annexed.Empty(), "both annexation listeners detached");
     f.defs.improvements = {{200}};
     f.plot.improvement = 0;
@@ -170,6 +173,50 @@ void adjacent_rules() {
     check(tag->IsMet() && tag->TestPlot(f.p) == GameEffects::RequirementState::NotMet, "pillaged and unrelated event");
     f.signals.improvement_destroyed.Emit(f.p, 0, 0, false);
     check(!tag->IsMet(), "refresh subject on destruction");
+    tag.reset();
+    check(f.signals.improvement_constructed.Empty() && f.signals.improvement_destroyed.Empty(),
+          "reinitialization and destruction release both improvement handles");
+}
+
+void registered_plot_events() {
+    Fixture f;
+    Simulation::Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::Terrain>();
+    row->SetTerrainType("TERRAIN_DESERT");
+    row->SetCollectionIndex(2);
+    const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(row));
+    f.defs.improvements = {{200}};
+    f.tags.hash_types.push_back({400, 0});
+    PlotConditions conditions{f.terrain, {}};
+    conditions.tags = &f.tags;
+    Simulation::Modifiers::EffectBindings bindings;
+    bindings.plot_conditions = &conditions;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool, std::move(bindings));
+    auto& system = effects.GetRequirementSystem();
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(1);
+    auto subject = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);
+    auto create = [&](const char* name, GameEffects::ArgumentList args) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>(name, GameCore::Utilities::MakeHash(name));
+        definition->arguments = std::move(args);
+        system.AddRequirementDefinition(definition);
+        return system.GetRequirement(owner, subject, name);
+    };
+    auto terrain = create("REQUIREMENT_PLOT_ADJACENT_TERRAIN_TYPE_MATCHES", {{"TerrainType", "TERRAIN_DESERT"}});
+    auto improvement = create("REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES", {{"Tag", "WOODS"}});
+    check(terrain && improvement && !terrain->IsMet() && !improvement->IsMet(), "registered plot types start unmatched");
+    f.other(0).terrain = 2;
+    f.plot.improvement = 0;
+    f.signals.plot_annexed.Emit(1, nullptr, f.neighbor(0), f.city.key);
+    f.signals.improvement_constructed.Emit(f.neighbor(0), GameCore::ImprovementInitializationParameters(0));
+    check(!terrain->IsMet() && !improvement->IsMet(), "typed subject rejects neighboring changes");
+    f.signals.plot_annexed.Emit(1, nullptr, f.p, f.city.key);
+    f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(0));
+    check(terrain->IsMet() && improvement->IsMet(), "definition arguments and subject plot resolve through live interfaces");
+    f.plot.resource = 0;
+    auto resource = create("REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES", {{"Tag", "WOODS"}});
+    check(resource && resource->IsMet(), "registered resource tag reads definition");
 }
 
 void registration() {
@@ -403,6 +450,8 @@ void adjacent_lifetimes() {
 void adjacency() {
     Fixture f;
     Probe probe(f.data);
+    probe.run(f.p, {GameEffects::RequirementState::NotMet});
+    check(probe.calls == 1, "zero range visits only the center before parameter processing");
     check(probe.AdjacentPlotRequirement_OnInitialize(f.params) &&
           probe.PlotRequirement_OnInitialize(f.params) && probe.TestPlot(nullptr) == GameEffects::RequirementState::NotMet, "range setup");
     check(probe.run(f.p, {GameEffects::RequirementState::AlwaysMet}) == GameEffects::RequirementState::AlwaysMet && probe.calls == 6 &&
@@ -422,6 +471,7 @@ void adjacency() {
     GameEffects::Requirements::PlotAdjacentToLake lake(f.data);
     GameEffects::Requirements::PlotAdjacentToMountain mountain(f.data);
     GameEffects::Requirements::PlotAdjacentToNaturalWonder wonder(f.data);
+    check(coast.Initialize(f.params) && wonder.Initialize(f.params), "initialize neighbor ranges");
     f.other(0).terrain = 1;
     f.cities.plots[f.neighbor(0)->index].landmass = 3;
     f.cities.landmass_sizes[3] = 2;
@@ -736,6 +786,7 @@ void resources() {
     GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches adjacent(f.data);
     GameEffects::Requirements::PlotResourceVisible visible(f.data);
     GameEffects::Requirements::PlotResourceTagMatches tag(f.data);
+    Simulation::Test::CheckFreshRequirement(tag);
     check(type->Initialize(f.params) && cls->Initialize(f.params) && any->Initialize(f.params) &&
           visible.Initialize(f.params) && tag.Initialize(f.params) && adjacent.Initialize(f.params),
           "resource subscriptions");
@@ -1135,6 +1186,7 @@ int main() try {
     test_constructors();
     capital_distance();
     adjacent_rules();
+    registered_plot_events();
     registration();
     physical();
     mobile_lake();
@@ -1154,5 +1206,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x254a590 PlotResourceTagMatches::PlotResourceTagMatches

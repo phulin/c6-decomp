@@ -70,7 +70,8 @@ def check_registry(native, slots, types):
     system = "GameEffects::RequirementSystem"
     owners = {owner: records[complete] for owner, (complete, _) in REGISTRY.items()}
     source = ''.join(f'#include "{ROOT}/src/{name}.cpp"\n'
-                     for name in ("GameEffects/RequirementSystem", "GameEffects/RequirementLibrary"))
+                     for name in ("GameEffects/RequirementSystem", "GameEffects/RequirementLibrary",
+                                  "GameEffects/Requirements/SimpleRequirement"))
     source += f'static_assert(!std::is_polymorphic_v<{system}>);\n'
     source += f'extern "C" void finish({system}* p) {{ p->~RequirementSystem(); }}\n'
     for owner, target in owners.items():
@@ -226,9 +227,9 @@ def modules(targets):
     # Several generated files contain only metadata. Their key functions live
     # with the gameplay implementation and emit the vtable there.
     metadata = {
-        "CityHasAnyWonder", "CityHasResourceTypeImproved", "GameClimateLevelAtLeast",
-        "GameEraAtLeast", "GameTurnAtLeast", "PlayerDistrictThreshold", "PlayerEraAtLeast",
-        "PlayerHasImprovement", "PlayerIsSuzerainOfX", "PlayerTypeMatches",
+        "CityHasAnyWonder", "CityHasResourceTypeImproved",
+        "PlayerDistrictThreshold", "PlayerEraAtLeast",
+        "PlayerHasImprovement", "PlayerIsSuzerainOfX",
         "PlotAdjacentTerrainTypeMatches", "PlotAnyAdjacentResource", "PlotImprovementTagMatches",
         "PlotNearCapital", "PlotWonderEra",
     }
@@ -306,13 +307,13 @@ def check_cleanup_paths(seen, transfers):
         "PlayerHasGivenInfluenceTokens", "PlayerIsAtPeace", "PlayerIsSuzerain", "PlayerIsSuzerainBonusEnabled",
         "AllianceSharesSecretSociety", "PlayerHasMostWMDCityHits", "PlayerIsDifferentSecretSociety",
         "PlayerIsSameSecretSociety", "PlayerHasAtLeastNumMilitaryUnits", "PlayerNukeLover",
-        "TeamHasMostWMDCityHits")}
+        "TeamHasMostWMDCityHits", "PlotAdjacentTerrainTypeMatches", "PlotImprovementTagMatches", "PlotHasFallout")}
     roots = {symbol(PREFIX + name, "D2") for name in ("SimpleRequirement", "ConstRequirement")}
     for owner, complete in seen.items():
         calls = list(trace(complete))
         require(roots.intersection(calls), f"{owner}: missing base teardown")
         if owner == "GameEffects::Requirements::RequirementSetIsMet":
-            disconnect = calls.index("_ZNKSt8functionIFvvEEclEv")
+            disconnect = calls.index("_ZN8GameCore7Message6Handle11UnsubscribeEv")
             release = next(i for i, call in enumerate(calls) if "SimpleRequirementSet" in call)
             require(disconnect < release, owner)
         if owner in handle_owners:

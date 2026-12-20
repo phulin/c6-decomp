@@ -88,6 +88,7 @@ void Manager::Reset() {
 }
 
 void Manager::changed(Simulation::PlotCoord location, Instance value) const {
+    if (signals) signals->fallout_changed.Emit(location, value.turns, value.prevents_work);
     if (signal) signal(location, value.turns, value.prevents_work);
     if (report_change) report_change(location, value.turns, value.prevents_work);
 }

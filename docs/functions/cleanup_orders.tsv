@@ -2,11 +2,11 @@ rva	implementation	test	status	limits
 0x206fd10	Data::TypedVariant::IsArray	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
 0x206fd20	Data::value_type	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
 0x206fd30	Data::TypedVariant::HasFlag	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
-0x238d670	GameEffects::Requirements::PlotHasFallout::OnInitialize	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
+0x238d670	GameEffects::Requirements::PlotHasFallout::OnInitialize	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Subscribe to the active effects signal bus. Reinitialization first disconnects old handles.
 0x238d7b0	GameEffects::Requirements::PlotHasFallout::~PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	-
-0x238d850	GameEffects::Requirements::PlotHasFallout::Test	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied plot and game interfaces.
-0x238d8d0	GameEffects::Requirements::PlotHasFallout::OnFalloutChanged	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied subject plot.
-0x238d930	GameEffects::Requirements::PlotHasFallout::OnUnitMoved	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied context and subject unit IDs.
+0x238d850	GameEffects::Requirements::PlotHasFallout::Test	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Query the subject plot index and context game fallout component. Missing interfaces or manager yield NotMet.
+0x238d8d0	GameEffects::Requirements::PlotHasFallout::OnFalloutChanged	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Compare the subject plot location before invalidating.
+0x238d930	GameEffects::Requirements::PlotHasFallout::OnUnitMoved	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Compare component IDs independently for context and subject.
 0x263d350	Data::TypedVariant::operator bool	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Supplied type, flags and payload.
 0x290ba60	Simulation::CleanupOrders::World::ObserverCanSeePlayer	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
 0x2b52e70	Simulation::CleanupOrders::World::FindProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Plot yield player slots and live player properties.
@@ -27,3 +27,5 @@ rva	implementation	test	status	limits
 0x2dab2c0	GameCore::Unit::Operations::Retrain::CanStart	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Always false.
 0x2dab2d0	GameCore::Unit::Operations::Retrain::Start	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Direct start requires bound movement services.
 0x2dab330	GameCore::Unit::Operations::Retrain::GetOperationHash	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2406830	GameEffects::Requirements::PlotHasFallout::OnInitialize $_252 operator()	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Forward the plot coordinate by value. Timer arguments are unused by the handler.
+0x2406930	GameEffects::Requirements::PlotHasFallout::OnInitialize $_253 operator()	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Forward the moved unit and borrowed coordinates.

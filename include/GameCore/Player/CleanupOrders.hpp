@@ -46,25 +46,17 @@ struct World {
 
 namespace GameEffects::Requirements {
 
-// Initialize once. The caller resolves the modifier interfaces and supplies both signal sources.
 struct PlotHasFallout final : SimpleRequirement {
-    using Changed = std::function<void(Simulation::PlotCoord, Simulation::CleanupOrders::Id, Simulation::CleanupOrders::Id)>;
-    using Moved = std::function<void(const GameCore::Unit::Instance&, Simulation::PlotCoord, Simulation::PlotCoord)>;
-    std::function<const GameCore::Map::IInstance::Plot*(const Simulation::Requirements::Object&)> plot{};
-    std::function<const GameCore::Game::Fallout::Manager*(const Simulation::Requirements::Object&)> game{};
-    std::function<std::optional<GameCore::Player::ComponentID>(const Simulation::Requirements::Object&)> unit{};
-    std::function<Simulation::Requirements::Unsubscribe(Changed)> subscribe_changed{};
-    std::function<Simulation::Requirements::Unsubscribe(Moved)> subscribe_moved{};
-
     // Linux XP2 RVA 0x2543620
     PlotHasFallout() = default;
     ~PlotHasFallout() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnFalloutChanged(Simulation::PlotCoord, Simulation::CleanupOrders::Id turns, Simulation::CleanupOrders::Id prevents_work);
-    void OnUnitMoved(const GameCore::Unit::Instance&, Simulation::PlotCoord from, Simulation::PlotCoord to);
+    void OnUnitMoved(GameCore::Unit::Instance*, const Simulation::PlotCoord& from, const Simulation::PlotCoord& to);
 private:
-    Simulation::Requirements::Unsubscribe stop_changed{}, stop_moved{};
+    GameCore::Message::Handle m_OnFalloutChangedHandle;
+    GameCore::Message::Handle m_OnUnitMovedEventHandle;
 
 public:
     static const char * GetTypeName();

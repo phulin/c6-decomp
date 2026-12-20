@@ -142,7 +142,7 @@ public:
     GameEffects::RequirementState TestPlot(const Plot*) override;
     virtual GameEffects::RequirementState TestAdjacentPlot(const Plot* center, const Plot* neighbor) = 0;
 private:
-    std::uint8_t minimum_ = 1, maximum_ = 1;
+    std::uint8_t minimum_{}, maximum_{};
 };
 
 struct PlotAdjacentFeatureTypeMatches final : AdjacentPlotRequirement {
@@ -155,6 +155,8 @@ struct PlotAdjacentFeatureTypeMatches final : AdjacentPlotRequirement {
 private:
     Int feature_ = -1;
     bool mutable_ = true;
+    GameCore::Message::Handle m_FeaturePlacedEventHandle;
+    GameCore::Message::Handle m_FeatureRemovedEventHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -365,6 +367,10 @@ struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
     void OnImprovementConstructedOrDestroyed(Int type);
 private:
     Int improvement_ = -1;
+    GameCore::Message::Handle m_ImprovementConstructedEventHandle;
+    GameCore::Message::Handle m_ImprovementDestroyedEventHandle;
+    GameCore::Message::Handle m_ImprovementPillagedEventHandle;
+    GameCore::Message::Handle m_ImprovementRepairedEventHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -378,7 +384,8 @@ struct PlotAdjacentResourceClassTypeMatches final : AdjacentPlotRequirement {
     GameEffects::RequirementState TestAdjacentPlot(const Plot*, const Plot* plot) override;
     void OnResourceHarvested();
 private:
-    std::string class_{};
+    GameCore::Message::Handle m_ResourceChangedEventHandle;
+    std::string m_ResourceClassType{};
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -435,17 +442,16 @@ public:
 // Linux XP2 RVA 0x2435500
 // Linux XP2 RVA 0x2435530
 struct PlotResourceTagMatches final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    // XP2 declaration 0x254a590
+    explicit PlotResourceTagMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 private:
-    std::string tag_{};
+    std::string m_Tag{};
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x254a590
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x238f820
@@ -516,6 +522,9 @@ struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
     void OnBuildingChanged(Int building);
 private:
     Int building_ = -1;
+    GameCore::Message::Handle m_BuildingConstructedEventHandle;
+    GameCore::Message::Handle m_BuildingDestroyedEventHandle;
+    GameCore::Message::Handle m_BuildingPillagedEventHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -530,6 +539,10 @@ struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
     void OnBuildingConstructed(const GameCore::City::Instance*, GameCore::BuildingTypes);
     void OnBuildingDestroyed(const GameCore::City::Instance*, GameCore::BuildingTypes);
     void OnBuildingPillageChanged(const GameCore::City::Instance*, GameCore::BuildingTypes);
+private:
+    GameCore::Message::Handle m_OnBuildingConstructedHandle;
+    GameCore::Message::Handle m_OnBuildingDestroyedHandle;
+    GameCore::Message::Handle m_OnBuildingPillagedHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -552,6 +565,8 @@ struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {
     void OnDistrictBuiltOrDestroyed(const Simulation::DistrictWork& district);
 private:
     Int district_ = -1;
+    GameCore::Message::Handle m_DistrictBuiltEventHandle;
+    GameCore::Message::Handle m_DistrictDestroyedEventHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
