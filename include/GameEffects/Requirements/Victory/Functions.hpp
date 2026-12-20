@@ -2,6 +2,7 @@
 
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
 #include <functional>
+#include <tuple>
 
 namespace GameEffects::Requirements::Victory {
 
@@ -11,10 +12,11 @@ using Game = Simulation::Initialization::Initializer;
 using Members = GameCore::Player::List;
 using Teams = GameCore::Player::TeamMap;
 using GetScoreFunction = std::function<unsigned int(GameCore::Player::Instance*)>;
-using TeamScoreVec = std::vector<std::pair<const Members*, int>>;
+using TeamScoreVec = std::vector<std::tuple<const Members*, int>>;
 
 unsigned CalcTeamPointsSum(const Members* members, const Bindings& data, Metric metric);
-// XP2 declaration 0x2392900
+unsigned CalcTeamPointsSum(const Members* members, GetScoreFunction scoringFunction);
+void CalculatePoints(TeamScoreVec& points, const Teams& teams, GetScoreFunction scoringFunction);
 void AddStatusIcon(const char* statusName, GameCore::TeamTypes subTeamID, GameEffects::LocalizedString& str,
                    const GameCore::Player::TeamMap& teamsMap, GetScoreFunction scoringFunction);
 void CalculatePoints(TeamScoreVec& points, const Teams& teams, const Bindings& data, Metric metric);

@@ -5,6 +5,7 @@
 #include <array>
 #include <optional>
 #include <span>
+#include <tuple>
 
 namespace GameEffects {
 
@@ -44,23 +45,28 @@ struct ScenarioBindings {
     unsigned GetAICitiesCaptured(int player, bool never_human) const;
 };
 
-struct PlayerPoints {
-    int player, points;
-    bool operator==(const PlayerPoints&) const = default;
-};
-using PlayerStandings = std::vector<PlayerPoints>;
+using PlayerStandings = std::vector<std::tuple<GameCore::Player::Instance*, int>>;
 using PlayerMetric = int (*)(const ScenarioBindings&, int);
+
+void AppendStatusIcon(GameEffects::LocalizedString&, const char* name, bool leading, std::size_t count);
 
 class ScenarioRequirement : public GameEffects::Requirements::SimpleRequirement {
 protected:
     explicit ScenarioRequirement(ScenarioBindings& data);
     ScenarioBindings& data_;
     static void Disconnect(std::span<Unsubscribe>);
-    static void Accumulate(PlayerStandings&, const PlayerStandings&);
-    static PlayerStandings Measure(const ScenarioBindings&, std::span<const int>, PlayerMetric);
-    static void KeepLeaders(PlayerStandings&);
-    static bool Includes(const PlayerStandings&, int);
-    static int LowestId(const PlayerStandings&);
+    GameCore::Player::List AliveMajors() const;
+
+    template<PlayerMetric Metric>
+    auto BindScore() const {
+        return fastdelegate::FastDelegate1<const GameCore::Player::Instance*, int>::Bind<
+            [](const ScenarioBindings& data, const GameCore::Player::Instance* player) {
+                return Metric(data, PlayerID(player));
+            }>(data_);
+    }
+
+private:
+    static int PlayerID(const GameCore::Player::Instance*);
 };
 
 } // namespace Simulation::Requirements

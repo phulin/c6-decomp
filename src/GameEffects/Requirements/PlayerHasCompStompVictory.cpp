@@ -121,72 +121,15 @@ int PlayerHasCompStompVictory::GetAICitiesCaptured(const Simulation::Requirement
     return static_cast<int>(data.GetAICitiesCaptured(player, true));
 }
 
-// XP2 pending 0x23805f0
-void PlayerHasCompStompVictory::AddStatusIcon(const char * statusName, GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString & str, const GameCore::Player::List & aliveMajorPlayers, GameEffects::Requirements::GetCompStompScoreFunction scoringFunction) const {
-    /* XP2 assembly
-    0x23805f0: push   rbp
-    0x23805f1: push   r15
-    0x23805f3: push   r14
-    0x23805f5: push   r12
-    0x23805f7: push   rbx
-    0x23805f8: sub    rsp,0x30
-    0x23805fc: mov    rbp,r8
-    0x23805ff: mov    r12,rcx
-    0x2380602: mov    r15d,edx
-    0x2380605: mov    r14,rsi
-    0x2380608: mov    rbx,rdi
-    0x238060b: xorps  xmm0,xmm0
-    0x238060e: movaps XMMWORD PTR [rsp],xmm0
-    0x2380612: mov    QWORD PTR [rsp+0x10],0x0
-    0x238061b: lea    rdi,[rsp+0x18]
-    0x2380620: mov    rsi,r9
-    0x2380623: call   1f187c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int> const&)@plt>
-    0x2380628: mov    rsi,rsp
-    0x238062b: lea    rcx,[rsp+0x18]
-    0x2380630: mov    rdi,rbx
-    0x2380633: mov    rdx,rbp
-    0x2380636: call   1e5a1b0 <GameEffects::Requirements::PlayerHasCompStompVictory::CalculatePoints(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x238063b: mov    rsi,rsp
-    0x238063e: call   1f49210 <GameEffects::Requirements::PlayerHasCompStompVictory::FilterByHighestScore(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&) const@plt>
-    0x2380643: mov    rsi,rsp
-    0x2380646: mov    edx,r15d
-    0x2380649: call   1f1e920 <GameEffects::Requirements::PlayerHasCompStompVictory::ContainsPlayer(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, GameCore::PlayerTypes) const@plt>
-    0x238064e: xor    edi,edi
-    0x2380650: test   al,al
-    0x2380652: je     238066a
-    0x2380654: mov    rax,QWORD PTR [rsp+0x8]
-    0x2380659: sub    rax,QWORD PTR [rsp]
-    0x238065d: xor    edi,edi
-    0x238065f: cmp    rax,0x10
-    0x2380663: sete   dil
-    0x2380667: add    edi,0x1
-    0x238066a: call   1f95c20 <GameEffects::SubRequirementStateIcon(GameEffects::SubRequirementState)@plt>
-    0x238066f: mov    rdi,r12
-    0x2380672: mov    rsi,rax
-    0x2380675: call   1f91940 <Localization::String::PushArgument(char const*)@plt>
-    0x238067a: mov    rdi,r12
-    0x238067d: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x2380682: mov    rdi,r12
-    0x2380685: mov    esi,eax
-    0x2380687: mov    rdx,r14
-    0x238068a: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x238068f: mov    rdi,rsp
-    0x2380692: call   1f7aaf0 <std::__1::__vector_base<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >::~__vector_base()@plt>
-    0x2380697: add    rsp,0x30
-    0x238069b: pop    rbx
-    0x238069c: pop    r12
-    0x238069e: pop    r14
-    0x23806a0: pop    r15
-    0x23806a2: pop    rbp
-    0x23806a3: ret
-    0x23806a4: jmp    23806a6
-    0x23806a6: mov    rbx,rax
-    0x23806a9: mov    rdi,rsp
-    0x23806ac: call   1f7aaf0 <std::__1::__vector_base<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >::~__vector_base()@plt>
-    0x23806b1: mov    rdi,rbx
-    0x23806b4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x23805f0);
+// Linux XP2 RVA 0x23805f0
+void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName, GameCore::PlayerTypes localPlayerID,
+    GameEffects::LocalizedString& str, const GameCore::Player::List& aliveMajorPlayers,
+    GetCompStompScoreFunction scoringFunction) const {
+    Simulation::Requirements::PlayerStandings points;
+    CalculatePoints(points, aliveMajorPlayers, scoringFunction);
+    FilterByHighestScore(points);
+    Simulation::Requirements::AppendStatusIcon(str, statusName,
+        ContainsPlayer(points, int(localPlayerID)), points.size());
 }
 
 // Linux XP2 RVA 0x23806c0
@@ -212,14 +155,17 @@ GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
     const auto owner = data_.Player(GetSubject());
     if (!owner) return GameEffects::RequirementState::NotMet;
     const auto& game = data_.world.game;
-    const auto& majors = game.GetAliveMajors();
+    const auto majors = AliveMajors();
     if (std::ranges::any_of(majors,
         // Linux XP2 RVA 0x24018b0
-        [&](int p) { return game.players.at(p).IsAI(game.config); }))
+        [&](const auto* p) { return p->IsAI(game.config); }))
         return GameEffects::RequirementState::NotMet;
-    if (std::ranges::find(majors, *owner) == majors.end()) return GameEffects::RequirementState::NotMet;
+    if (!std::ranges::any_of(majors,
+        // Linux XP2 RVA 0x24018c0
+        [&owner](const auto* p) { return p->GetID() == *owner; }))
+        return GameEffects::RequirementState::NotMet;
     Simulation::Requirements::PlayerStandings points;
-    CalculatePoints(points, majors, GetAICitiesCaptured);
+    CalculatePoints(points, majors, BindScore<GetAICitiesCaptured>());
     FilterByHighestScore(points);
     if (ContainsPlayer(points, *owner) && points.size() == 1) return GameEffects::RequirementState::Met;
     return ScoreTieBreaker(points, *owner);
@@ -227,29 +173,47 @@ GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
 
 // Linux XP2 RVA 0x2380a80
 void PlayerHasCompStompVictory::CalculatePoints(Simulation::Requirements::PlayerStandings& points,
-    std::span<const int> players, Simulation::Requirements::PlayerMetric metric) const {
-    const auto scores = Measure(data_, players, metric);
+    const GameCore::Player::List& players, GetCompStompScoreFunction metric) const {
+    Simulation::Requirements::PlayerStandings scores;
+    scores.reserve(players.size());
+    std::ranges::transform(players, std::back_inserter(scores),
+        // Linux XP2 RVA 0x2401910
+        [&metric](auto* player) { return std::tuple{player, metric(player)}; });
     AwardPoints(points, scores);
 }
 
 // Linux XP2 RVA 0x2380b70
 void PlayerHasCompStompVictory::FilterByHighestScore(Simulation::Requirements::PlayerStandings& scores) const {
-    KeepLeaders(scores);
+    const auto best = std::ranges::max_element(scores,
+        // Linux XP2 RVA 0x23f8f70
+        [](const auto& a, const auto& b) { return std::get<1>(a) < std::get<1>(b); });
+    if (best == scores.end()) return;
+    const int high = std::get<1>(*best);
+    std::erase_if(scores,
+        // Linux XP2 RVA 0x24018e0
+        [&high](const auto& row) { return std::get<1>(row) != high; });
 }
 
 // Linux XP2 RVA 0x2380c10
 bool PlayerHasCompStompVictory::ContainsPlayer(const Simulation::Requirements::PlayerStandings& scores, int player) const {
-    return Includes(scores, player);
+    return std::ranges::any_of(scores,
+        // Linux XP2 RVA 0x24018f0
+        [player](const auto& row) { return std::get<0>(row)->GetID() == player; });
 }
 
 // Linux XP2 RVA 0x2380c60
 GameEffects::RequirementState PlayerHasCompStompVictory::ScoreTieBreaker(const Simulation::Requirements::PlayerStandings& points, int owner) {
-    std::vector<int> tied;
-    for (auto row : points) tied.push_back(row.player);
+    GameCore::Player::List tied;
+    std::ranges::for_each(points,
+        // Linux XP2 RVA 0x24019e0
+        [&tied](const auto& row) { tied.push_back(std::get<0>(row)); });
     Simulation::Requirements::PlayerStandings scores;
-    CalculatePoints(scores, tied, GetCivScore);
+    CalculatePoints(scores, tied, BindScore<GetCivScore>());
     if (!ContainsPlayer(scores, owner)) return GameEffects::RequirementState::NotMet;
-    return scores.size() == 1 || LowestId(scores) == owner ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    const auto first = std::ranges::min_element(scores,
+        // Linux XP2 RVA 0x23f8f80
+        [](const auto& a, const auto& b) { return std::get<0>(a)->GetID() < std::get<0>(b)->GetID(); });
+    return std::get<0>(*first)->GetID() == owner ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380dc0
@@ -261,7 +225,15 @@ void PlayerHasCompStompVictory::OnCityConquered() { Invalidate(); }
 // Linux XP2 RVA 0x2380e70
 void PlayerHasCompStompVictory::AwardPoints(Simulation::Requirements::PlayerStandings& points,
     const Simulation::Requirements::PlayerStandings& scores) const {
-    Accumulate(points, scores);
+    std::ranges::for_each(scores,
+        // Linux XP2 RVA 0x2401930
+        [&points](const auto& row) {
+            const auto it = std::ranges::find_if(points,
+                // Linux XP2 RVA 0x24019d0
+                [&row](const auto& other) { return std::get<0>(other) == std::get<0>(row); });
+            if (it == points.end()) points.push_back(row);
+            else std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
+        });
 }
 
 // Linux XP2 RVA 0x2380eb0

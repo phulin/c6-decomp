@@ -1,5 +1,8 @@
 #pragma once
 
+#include <functional>
+#include <utility>
+
 namespace fastdelegate {
 
 namespace detail { class GenericClass; }
@@ -22,7 +25,33 @@ using DelegateClosure = ClosurePtr<RetType (GenericClass::*)(Params...),
 
 template<class Param1, class RetType>
 class FastDelegate1 {
-    detail::DelegateClosure<RetType, Param1> m_Closure;
+    using StaticFunction = RetType (*)(Param1);
+    using BoundFunction = RetType (*)(const void*, Param1);
+    StaticFunction function_ = nullptr;
+    const void* context_ = nullptr;
+    BoundFunction invoke_ = nullptr;
+
+public:
+    FastDelegate1() = default;
+    FastDelegate1(StaticFunction function) : function_(function) {}
+
+    // Borrow the receiver. Keep the invocation typed without converting a
+    // member function pointer to a free function pointer.
+    template<auto Function, class Receiver>
+    static FastDelegate1 Bind(const Receiver& receiver) {
+        FastDelegate1 delegate;
+        delegate.context_ = &receiver;
+        delegate.invoke_ = [](const void* context, Param1 arg) -> RetType {
+            return std::invoke(Function, *static_cast<const Receiver*>(context), std::forward<Param1>(arg));
+        };
+        return delegate;
+    }
+
+    RetType operator()(Param1 arg) const {
+        if (function_) return function_(std::forward<Param1>(arg));
+        if (!invoke_) throw std::bad_function_call();
+        return invoke_(context_, std::forward<Param1>(arg));
+    }
 };
 
 template<class Param1, class Param2, class RetType>
