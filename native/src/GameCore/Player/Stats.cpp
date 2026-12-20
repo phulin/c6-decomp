@@ -19,6 +19,15 @@
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include <algorithm>
 
 namespace GameCore::Player {
 
@@ -332,3 +341,230 @@ int Stats::GetNewFavor() const {
 
 // Linux XP2 RVA 0x24274d0
 int GameCore::Player::Stats::GetNumtTilesPillaged() const { return m_iTilesPillaged.get(); }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b84ba0
+bool Stats::IsWonderLostPlot(int iPlotIndex) const {
+    const auto& entries = m_aiWondersLostPlots.get();
+    return std::find(entries.begin(), entries.end(), iPlotIndex) != entries.end();
+}
+
+// Linux XP2 RVA 0x2b80280
+int Stats::GetNumCities() const {
+    return GetPlayer().GetCities().GetList().Size();
+}
+
+// Linux XP2 RVA 0x2b802a0
+int Stats::GetPopulation() const {
+    uint total = 0;
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        total += it->GetPopulation();
+    }
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2b80a10
+int Stats::GetNumCivicsCulturevated() const {
+    return !m_pPlayer ? 0 : GetPlayer().GetCulture().GetNumCivicsCompleted(false);
+}
+
+// Linux XP2 RVA 0x2b80ad0
+int Stats::GetNumTechsResearched() const {
+    return !m_pPlayer ? 0 : GetPlayer().GetTechs().GetNumTechsResearched(false);
+}
+
+// Linux XP2 RVA 0x2b81ab0
+int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
+    switch (eDomain) {
+    case DomainTypes::DOMAIN_SEA: return m_iNavalMilitaryStrength.get();
+    case DomainTypes::DOMAIN_AIR: return m_iAirMilitaryStrength.get();
+    case DomainTypes::DOMAIN_LAND: return m_iLandMilitaryStrength.get();
+    default: break;
+    }
+    return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) -
+                            (includeGold ? 0 : m_iMilitaryStrengthFromGold.get()));
+}
+
+// Linux XP2 RVA 0x2b81bf0
+void Stats::UpdateMaxMeleeStrengthTrained(int iNewUnitStrength) {
+    if (iNewUnitStrength > m_iMaxMeleeStrengthTrained.get()) m_iMaxMeleeStrengthTrained = iNewUnitStrength;
+}
+
+// Linux XP2 RVA 0x2b81c10
+void Stats::UpdateMaxRangedStrengthTrained(int iNewUnitStrength) {
+    if (iNewUnitStrength > m_iMaxRangedStrengthTrained.get()) m_iMaxRangedStrengthTrained = iNewUnitStrength;
+}
+
+// Linux XP2 RVA 0x2b81c50
+void Stats::IncrementNumUnitsConstructed(UnitTypes eUnit) {
+    const auto index = static_cast<uint>(eUnit);
+    if (index >= Definitions::GetUnitDefinitions().GetCount()) return;
+    auto& count = m_aiNumUnitsConstructed.edit()[index];
+    count = static_cast<int>(static_cast<uint>(count) + 1);
+}
+
+// Linux XP2 RVA 0x2b826f0
+void Stats::ProjectAdvanced(ProjectTypes eProject) {
+    IncrementNumProjectsAdvanced(eProject);
+}
+
+// Linux XP2 RVA 0x2b82700
+void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
+    const auto index = static_cast<uint>(eProject);
+    if (index >= m_aiNumProjectsAdvanced.get().size()) return;
+    auto& count = m_aiNumProjectsAdvanced.edit()[index];
+    count = static_cast<int>(static_cast<uint>(count) + 1);
+}
+
+// Linux XP2 RVA 0x2b83580
+FixedPoint Stats::GetTourism() const {
+    return CalculateTourism(false).Value();
+}
+
+// Linux XP2 RVA 0x2b81d00
+int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
+    const auto index = static_cast<uint>(eUnit);
+    return index < m_aiNumUnitsConstructed.get().size() ? m_aiNumUnitsConstructed.get()[index] : 0;
+}
+
+// Linux XP2 RVA 0x2b82740
+int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
+    const auto index = static_cast<uint>(eProject);
+    return index < m_aiNumProjectsAdvanced.get().size() ? m_aiNumProjectsAdvanced.get()[index] : 0;
+}
+
+// Linux XP2 RVA 0x2b80880
+int Stats::GetOverallHappiness() const {
+    uint total = 0;
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        total += static_cast<uint>(it->GetGrowth().GetHappiness());
+    }
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2b80bb0
+int Stats::GetNumBuildingsCompleted() const {
+    uint total = 0;
+    for (const auto* building : Definitions::GetBuildingDefinitions()) {
+        const auto type = BuildingTypes(building->GetCollectionIndex());
+        total += std::max(0, GetPlayer().GetCities().GetNumBuildings(type));
+    }
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2b813c0
+int Stats::GetNumReligiousUnits(bool includeHealers) const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if ((it->GetReligion().GetSpreadCharges() > 0 ||
+             (includeHealers && it->GetReligion().GetReligiousHealCharges() > 0)) && !it->IsDelayedDeath()) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b83210
+int Stats::GetNumGreatPeopleEarned() const {
+    return Game::GreatPeople::Get().GetNumPeopleReceived(GetPlayer().GetID());
+}
+
+// Linux XP2 RVA 0x2b811e0
+int Stats::GetNumCombatUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b812c0
+int Stats::GetNumLandUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81970
+int Stats::GetNumNavalUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b814f0
+int Stats::GetNumCorps() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81610
+int Stats::GetNumArmy() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81730
+int Stats::GetNumFleet() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81850
+int Stats::GetNumArmada() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81af0
+void Stats::UnitConstructed(Unit::Instance * pkUnit) {
+    if (IsUnitAffectMaxStrengthStats(pkUnit->GetType())) {
+        UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
+        UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
+        UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
+    }
+    IncrementNumUnitsConstructed(pkUnit->GetType());
+}
+
+// Linux XP2 RVA 0x2b81c90
+void Stats::UnitUpgraded(Unit::Instance * pkUnit) {
+    if (IsUnitAffectMaxStrengthStats(pkUnit->GetType())) {
+        UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
+        UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
+        UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
+    }
+}
+
+} // namespace GameCore::Player

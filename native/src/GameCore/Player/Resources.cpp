@@ -17,6 +17,12 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Improvement_ValidResource.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Units.hpp"
 
 namespace GameCore::Player {
 
@@ -102,6 +108,243 @@ void Resources::DoTurnResourceMaintenance() {
 // Linux XP2 RVA 0x2b70450
 int Resources::GetExtraAccumulationModifier(GameCore::ResourceTypes eResource) const {
     return eResource == ResourceTypes::NO_RESOURCE ? 0 : m_aiExtraAccumulationModifier.get()[static_cast<uint>(eResource)];
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b6c8b0
+ResourceTypes Resources::GetVisibleResource(ResourceTypes resource) const {
+    return IsResourceVisible(resource) ? resource : ResourceTypes(-1);
+}
+
+// Linux XP2 RVA 0x2b6cc40
+bool Resources::IsResourceExtractableAt(const Map::Plot::Instance * plot) const {
+    return GetResourceExtractableAt(plot) != ResourceTypes(-1);
+}
+
+// Linux XP2 RVA 0x2b6cf70
+int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes ownership, bool bSubtractReserved) const {
+    const auto index = static_cast<uint>(resource);
+    const auto kind = static_cast<uint>(ownership);
+    if (index >= Definitions::GetResourceDefinitions().GetCount() || kind >= 3) return 0;
+    const int amount = m_aResourceOwnership.get()[index][kind];
+    if (kind == 0 && bSubtractReserved && GetReservedResourceAmount(resource) > 0) {
+        return static_cast<int>(static_cast<uint>(amount) - GetReservedResourceAmount(resource));
+    }
+    return amount;
+}
+
+// Linux XP2 RVA 0x2b6d030
+int Resources::GetAvailableResourceAmount(ResourceTypes resource, bool bSubtractReserved) const {
+    if (static_cast<uint>(resource) >= Definitions::GetResourceDefinitions().GetCount()) return 0;
+    const uint owned = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, bSubtractReserved);
+    return static_cast<int>(owned + GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, bSubtractReserved));
+}
+
+// Linux XP2 RVA 0x2b6d090
+void Resources::ChangeAccumulatedResourcesPerTurn(ResourceTypes eResource, int iDelta) {
+    if (static_cast<uint>(eResource) < Definitions::GetResourceDefinitions().GetCount()) {
+        m_aAccumulatedResourcePerTurn.edit()[static_cast<int>(eResource)] += FixedPoint(iDelta);
+    }
+}
+
+// Linux XP2 RVA 0x2b6d5a0
+FixedPoint Resources::GetUnitResourceDemandPerTurn(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1) || static_cast<uint>(resource) >= Definitions::GetResourceDefinitions().size()) return FixedPoint(0);
+    return FixedPoint(GetPlayer().GetUnits().GetResourceDemandPerTurn(resource));
+}
+
+// Linux XP2 RVA 0x2b6d6c0
+void Resources::ChangePowerResourceDemandPerTurn(ResourceTypes resource, int iDelta) {
+    m_pPlayer->GetID();
+    m_aPowerResourceDemandPerTurn.edit()[static_cast<int>(resource)] += FixedPoint(iDelta);
+}
+
+// Linux XP2 RVA 0x2b6da30
+void Resources::EndImportResource(ResourceTypes resource, int amount) {
+    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, static_cast<int>(0u - amount));
+}
+
+// Linux XP2 RVA 0x2b70350
+int Resources::GetLuxuries(const City::Instance * pkCity) const {
+    int count = 0;
+    for (const auto& row : m_aLuxuryAllocations.get()) count += row.m_cityID == pkCity->GetID();
+    return count;
+}
+
+// Linux XP2 RVA 0x2b70470
+void Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource(int iChange) {
+    m_iExtraAmenitiesPerOwnedLuxuryResource = static_cast<int>(static_cast<uint>(m_iExtraAmenitiesPerOwnedLuxuryResource.get()) + iChange);
+    AllocateLuxuries();
+}
+
+// Linux XP2 RVA 0x2b704b0
+void Resources::ChangeExtraAmenitiesPerOwnedBonusResource(int iChange) {
+    m_iExtraAmenitiesPerOwnedBonusResource = static_cast<int>(static_cast<uint>(m_iExtraAmenitiesPerOwnedBonusResource.get()) + iChange);
+    AllocateLuxuries();
+}
+
+// Linux XP2 RVA 0x2b711e0
+void Resources::ChangeExtraAccumulationModifier(ResourceTypes eResource, int iDelta) {
+    if (eResource == ResourceTypes(-1)) return;
+    auto& value = m_aiExtraAccumulationModifier.edit()[static_cast<int>(eResource)];
+    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+}
+
+// Linux XP2 RVA 0x2b6d7f0
+void Resources::BeginExportResource(ResourceTypes resource, int amount) {
+    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, static_cast<int>(0u - amount));
+    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_EXPORTED, amount);
+}
+
+// Linux XP2 RVA 0x2b6d9a0
+void Resources::EndExportResource(ResourceTypes resource, int amount) {
+    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_EXPORTED, static_cast<int>(0u - amount));
+    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amount);
+}
+
+// Linux XP2 RVA 0x2b6d560
+int Resources::GetResourceImportedExtracted(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1)) return 0;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    return m_iImportResourceExtracted.get()[index];
+}
+
+// Linux XP2 RVA 0x2b6dae0
+void Resources::ChangeImportResourceExtracted(ResourceTypes resource, int amount) {
+    if (resource == ResourceTypes(-1)) return;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    auto& value = m_iImportResourceExtracted.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + amount);
+}
+
+// Linux XP2 RVA 0x2b6daa0
+int Resources::GetResourceExportedExtracted(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1)) return 0;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    return m_iExportResourceExtracted.get()[index];
+}
+
+// Linux XP2 RVA 0x2b6da50
+void Resources::ChangeExportResourceExtracted(ResourceTypes resource, int amount) {
+    if (resource == ResourceTypes(-1)) return;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    auto& value = m_iExportResourceExtracted.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + amount);
+}
+
+// Linux XP2 RVA 0x2b6db80
+int Resources::GetFreeResourcesExtracted(ResourceTypes resource) const {
+    if (resource == ResourceTypes(-1)) return 0;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    return m_iFreeResourcesExtracted.get()[index];
+}
+
+// Linux XP2 RVA 0x2b6db30
+void Resources::ChangeFreeResourcesExtracted(ResourceTypes resource, int amount) {
+    if (resource == ResourceTypes(-1)) return;
+    const auto index = Definitions::GetResourceDefinitions().FindIndex(static_cast<uint>(resource));
+    auto& value = m_iFreeResourcesExtracted.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + amount);
+}
+
+// Linux XP2 RVA 0x2b6cff0
+int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
+    const auto index = static_cast<uint>(eResource);
+    return index < m_aiReservedResources.get().size() ? m_aiReservedResources.get()[index] : 0;
+}
+
+// Linux XP2 RVA 0x2b710b0
+void Resources::ChangeReservedResourceAmount(ResourceTypes eResource, int iDelta) {
+    const auto index = static_cast<uint>(eResource);
+    if (index >= m_aiReservedResources.get().size()) return;
+    auto& value = m_aiReservedResources.edit()[index];
+    value = std::max(0, static_cast<int>(static_cast<uint>(value) + iDelta));
+}
+
+// Linux XP2 RVA 0x2b71100
+int Resources::IsBannedResource(ResourceTypes eResource) const {
+    const auto index = static_cast<uint>(eResource);
+    return index < m_aiBannedResources.get().size() ? m_aiBannedResources.get()[index] > 0 : 0;
+}
+
+// Linux XP2 RVA 0x2b71140
+void Resources::ChangeBannedResource(ResourceTypes eResource, int iDelta) {
+    const auto index = static_cast<uint>(eResource);
+    if (index >= m_aiBannedResources.get().size()) return;
+    auto& value = m_aiBannedResources.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+}
+
+// Linux XP2 RVA 0x2b6ffc0
+int Resources::IsNoCapResource(ResourceTypes eResource) const {
+    const auto index = static_cast<uint>(eResource);
+    return index < m_aiNoCapResources.get().size() ? m_aiNoCapResources.get()[index] > 0 : 0;
+}
+
+// Linux XP2 RVA 0x2b71190
+void Resources::ChangeNoCapResource(ResourceTypes eResource, int iDelta) {
+    const auto index = static_cast<uint>(eResource);
+    if (index >= m_aiNoCapResources.get().size()) return;
+    auto& value = m_aiNoCapResources.edit()[index];
+    value = static_cast<int>(static_cast<uint>(value) + iDelta);
+}
+
+// Linux XP2 RVA 0x2b6cd30
+ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, ImprovementTypes assumedImprovement, DistrictTypes assumedDistrict) const {
+    if (!plot || plot->GetResourceType() == ResourceTypes(-1) || plot->GetResourceCount() <= 0 ||
+        plot->GetOwner() != GetPlayer().GetID()) return ResourceTypes(-1);
+    const auto resource = plot->GetResourceType();
+    if (!IsResourceVisible(resource)) return ResourceTypes(-1);
+    if (assumedDistrict != DistrictTypes(-1)) return resource;
+    if (assumedImprovement == ImprovementTypes(-1)) return ResourceTypes(-1);
+    const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(assumedImprovement));
+    if (improvement) {
+        for (const auto* entry : improvement->GetValidResources()) {
+            const auto* valid = entry ? entry->GetResourceReference() : nullptr;
+            if (valid && ResourceTypes(valid->GetCollectionIndex()) == resource) return resource;
+        }
+    }
+    return ResourceTypes(-1);
+}
+
+// Linux XP2 RVA 0x2b6cc50
+ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedImprovement = ImprovementTypes(-1);
+    if (plot->GetImprovementType() != ImprovementTypes(-1) && !plot->IsImprovementPillaged()) {
+        assumedImprovement = plot->GetImprovementType();
+    }
+    auto assumedDistrict = DistrictTypes(-1);
+    if (plot->GetCityAttributes().GetDistrictType() != DistrictTypes(-1) && plot->GetCityAttributes().IsDistrictComplete()) {
+        const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district && !district->IsPillaged()) assumedDistrict = district->GetType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+
+// Linux XP2 RVA 0x2b6ce30
+ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, ImprovementTypes assumedImprovement) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedDistrict = DistrictTypes(-1);
+    if (plot->GetCityAttributes().GetDistrictType() != DistrictTypes(-1) && plot->GetCityAttributes().IsDistrictComplete()) {
+        const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district && !district->IsPillaged()) assumedDistrict = district->GetType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+
+// Linux XP2 RVA 0x2b6cee0
+ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, DistrictTypes assumedDistrict) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedImprovement = ImprovementTypes(-1);
+    // This overload retains only pillaged improvements in XP2.
+    if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
+        assumedImprovement = plot->GetImprovementType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
 }
 
 } // namespace GameCore::Player

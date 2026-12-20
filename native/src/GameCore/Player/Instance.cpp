@@ -87,6 +87,9 @@
 // Linux XP2 RVA 0x2b30eb0
 void GameCore::Player::Instance::InitializeCivilization() {
 }
+#include "GameCore/Game/Processor.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include <algorithm>
 
 namespace GameCore::Player {
 
@@ -1008,3 +1011,149 @@ int GameCore::Player::Instance::GetScoringScenario3() const { return m_iModified
 
 // Linux XP2 RVA 0x263d330
 int GameCore::Player::Instance::GetHealingFromDispersal() const { return m_iHealingFromDispersal.get(); }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2427bd0
+const Scoring & Instance::GetScoring() const {
+    return *m_pkScoring;
+}
+
+// Linux XP2 RVA 0x2870f70
+bool Instance::GetTerrainWorkImpassable(TerrainTypes eTerrain) const {
+    return m_aTerrainWorkImpassable.get()[static_cast<int>(eTerrain)] > 0;
+}
+
+// Linux XP2 RVA 0x2b31280
+ContinentTypes Instance::GetCapitalContinent() const {
+    return GetCities().GetHomeContinent();
+}
+
+// Linux XP2 RVA 0x2b31530
+bool Instance::IsHuman() const {
+    return Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(m_id.get())).IsHuman();
+}
+
+// Linux XP2 RVA 0x2b31580
+PlayerControlTypes Instance::GetControlType() const {
+    return IsHuman() ? PlayerControlTypes::HUMAN_CONTROL : PlayerControlTypes::AI_CONTROL;
+}
+
+// Linux XP2 RVA 0x2b315d0
+bool Instance::IsMinor() const {
+    return GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
+}
+
+// Linux XP2 RVA 0x2b315e0
+const Configuration::Player::Instance & Instance::GetConfiguration() const {
+    return Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(GetID()));
+}
+
+// Linux XP2 RVA 0x2b316e0
+bool Instance::IsTurnActiveComplete() const {
+    return IsTurnActive() && !Processor::NeedsTurnActivateUpdate(*this);
+}
+
+// Linux XP2 RVA 0x2b31760
+int Instance::GetScore() const {
+    return GetScoring().GetScore();
+}
+
+// Linux XP2 RVA 0x2b31af0
+TeamTypes Instance::GetTeam() const {
+    return GetConfiguration().GetTeam();
+}
+
+// Linux XP2 RVA 0x2b31fa0
+void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
+    ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
+    bool removed = false;
+    for (auto entry : m_aAllowedImprovements.get()) {
+        if (!removed && entry == eImprovement) removed = true;
+        else kept.push_back(entry);
+    }
+    m_aAllowedImprovements.edit() = kept;
+}
+
+// Linux XP2 RVA 0x2b32860
+::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesImprovement(ImprovementTypes eImprovement) const {
+    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
+    for (const auto& row : m_aPillageAdditionals.get()) {
+        if (row.m_eImprovementType == eImprovement) {
+            result.push_back(row.m_ePlunderType);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2b328f0
+::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesDistrict(DistrictTypes eDistrict) const {
+    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
+    for (const auto& row : m_aPillageAdditionals.get()) {
+        if (row.m_eDistrictType == eDistrict) {
+            result.push_back(row.m_ePlunderType);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2b32980
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountImprovement(ImprovementTypes eImprovement, PlunderTypes ePlunderType) const {
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
+    for (const auto& row : m_aPillageAdditionals.get()) {
+        if (row.m_eImprovementType == eImprovement && row.m_ePlunderType == ePlunderType) {
+            result.push_back(row.m_iAmount);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2b32a30
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountDistrict(DistrictTypes eDistrict, PlunderTypes ePlunderType) const {
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
+    for (const auto& row : m_aPillageAdditionals.get()) {
+        if (row.m_eDistrictType == eDistrict && row.m_ePlunderType == ePlunderType) {
+            result.push_back(row.m_iAmount);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2cd60b0
+void Instance::ChangeScoringScenario1(int iDelta) {
+    m_iModifiedScoringScenario1 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario1.get()) + iDelta);
+}
+
+// Linux XP2 RVA 0x2cd60d0
+void Instance::ChangeScoringScenario2(int iDelta) {
+    m_iModifiedScoringScenario2 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario2.get()) + iDelta);
+}
+
+// Linux XP2 RVA 0x2cd60f0
+void Instance::ChangeScoringScenario3(int iDelta) {
+    m_iModifiedScoringScenario3 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario3.get()) + iDelta);
+}
+
+// Linux XP2 RVA 0x2b316a0
+bool Instance::IsSimultaneousTurns() const {
+    if (!IsHuman()) return false;
+    const auto mode = Phase::Processor::GetPhaseTurnMode();
+    return mode == TurnModeTypes::TURNMODE_DYNAMIC ? m_bDynamicTurnsSimultaneousMode.get()
+                                                : mode == TurnModeTypes::TURNMODE_SIMULTANEOUS;
+}
+
+// Linux XP2 RVA 0x2b31700
+bool Instance::CanUnreadyTurn() const {
+    return !IsTurnActive() && IsSimultaneousTurns() && !Processor::NeedsTurnActivate(*this) &&
+           !Game::Processor::IsTurnProcessing();
+}
+
+// Linux XP2 RVA 0x2b31740
+bool Instance::IsAtWarWith(PlayerTypes ePlayer) const {
+    return GetDiplomacy().IsAtWarWith(ePlayer);
+}
+
+} // namespace GameCore::Player

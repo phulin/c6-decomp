@@ -7,6 +7,7 @@
 #include "GameCore/Player/InitializationParameters.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameCore::Player {
 
@@ -88,3 +89,206 @@ GameCore::PlayerTypes GameCore::Player::Manager::GetLocalPlayer() const { return
 
 // Linux XP2 RVA 0x2b53250
 void GameCore::Player::Manager::CreateComponents() {}
+
+namespace GameCore::Player {
+
+namespace {
+Manager* playerManager;
+}
+
+// Linux XP2 RVA 0x1fcc1b0
+Instance & Manager::GetPlayer(PlayerTypes ePlayer) {
+    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
+}
+
+// Linux XP2 RVA 0x256d6a0
+const Instance & Manager::GetPlayer(PlayerTypes ePlayer) const {
+    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
+}
+
+// Linux XP2 RVA 0x2423430
+Instance & Manager::EditPlayer(PlayerTypes ePlayer) {
+    return GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2003940
+const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) ? &GetPlayer(ePlayer) : nullptr;
+}
+
+// Linux XP2 RVA 0x2427d30
+Instance * Manager::EditValidPlayer(PlayerTypes ePlayer) {
+    return IsValid(ePlayer) ? &EditPlayer(ePlayer) : nullptr;
+}
+
+// Linux XP2 RVA 0x2004680
+const int * Manager::GetPlayerToIndex() const {
+    return m_aIDToIndex.data();
+}
+
+// Linux XP2 RVA 0x27aa4e0
+const PlayerTypes * Manager::GetPlayerToID() const {
+    return m_aIDToID.data();
+}
+
+// Linux XP2 RVA 0x2005000
+bool Manager::IsValidRange(PlayerTypes ePlayer) const {
+    return static_cast<uint>(ePlayer) < static_cast<uint>(PlayerTypes::MAX_PLAYER_ID);
+}
+
+// Linux XP2 RVA 0x2004fc0
+bool Manager::IsValid(PlayerTypes ePlayer) const {
+    return IsValidRange(ePlayer) && m_aIDToIndex[static_cast<int>(ePlayer)] != -1;
+}
+
+// Linux XP2 RVA 0x2b51f30
+List & Manager::EditTeamPlayers(TeamTypes eTeam) {
+    return m_aTeamPlayersMap[eTeam];
+}
+
+// Linux XP2 RVA 0x2b52940
+const List * Manager::GetTeamPlayers(TeamTypes eTeam) const {
+    const auto& teams = GetTeamPlayersMap();
+    const auto it = teams.find(eTeam);
+    return it == teams.end() ? nullptr : &it->second;
+}
+
+// Linux XP2 RVA 0x2b529b0
+TeamTypes Manager::GetListTeamID(const List * teamMembers) const {
+    return teamMembers && !teamMembers->empty() ? teamMembers->front()->GetTeam() : TeamTypes(-1);
+}
+
+// Linux XP2 RVA 0x2b52c60
+bool Manager::SetLocalPlayerToObserver() {
+    if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsAI(m_eLocalPlayer);
+    return true;
+}
+
+// Linux XP2 RVA 0x2b52c80
+bool Manager::SetLocalPlayerTo(PlayerTypes ePlayer) {
+    SetLocalPlayerAndObserver(ePlayer, m_eLocalObserver, false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2b52d60
+void Manager::InitializeLocalPlayer(PlayerTypes ePlayer) {
+    m_eLocalPlayer = ePlayer;
+    m_eLocalObserver = ePlayer == PlayerTypes::NO_PLAYER ? PlayerTypes::OBSERVER_ID : ePlayer;
+}
+
+// Linux XP2 RVA 0x2b52d90
+PlayerTypes Manager::GetFirstTurnActiveHuman() const {
+    for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (player->IsHuman() && player->IsTurnActive()) return player->GetID();
+    }
+    return PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x2b52fe0
+Manager::PropertyMap & Manager::EditDefaultProperties() {
+    return m_kDefaultProperties;
+}
+
+// Linux XP2 RVA 0x2b53260
+Manager & Manager::GetInstance() {
+    return *playerManager;
+}
+
+// Linux XP2 RVA 0x2b53270
+const Manager & Manager::Get() {
+    return *playerManager;
+}
+
+// Linux XP2 RVA 0x2b53280
+Manager & Manager::EditInstance() {
+    return *playerManager;
+}
+
+// Linux XP2 RVA 0x2b53290
+Manager & Manager::Edit() {
+    return *playerManager;
+}
+
+// Linux XP2 RVA 0x2b532a0
+bool Manager::HasInstance() {
+    return playerManager != nullptr;
+}
+
+// Linux XP2 RVA 0x2b532b0
+void Manager::SetInstance(Manager * pkInstance) {
+    if (playerManager == pkInstance) return;
+    delete playerManager;
+    playerManager = pkInstance;
+}
+
+// Linux XP2 RVA 0x2b52740
+bool Manager::IsAlive(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsAlive();
+}
+
+// Linux XP2 RVA 0x2b52780
+bool Manager::WasEverAlive(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).WasEverAlive();
+}
+
+// Linux XP2 RVA 0x2b527c0
+bool Manager::IsBarbarian(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsBarbarian();
+}
+
+// Linux XP2 RVA 0x2b52800
+bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsFreeCities();
+}
+
+// Linux XP2 RVA 0x2b52840
+bool Manager::IsMajor(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsMajor();
+}
+
+// Linux XP2 RVA 0x2b52880
+bool Manager::IsMinor(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsMinor();
+}
+
+// Linux XP2 RVA 0x2b528c0
+bool Manager::IsHuman(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsHuman();
+}
+
+// Linux XP2 RVA 0x2b52900
+bool Manager::IsAI(PlayerTypes ePlayer) const {
+    return IsValid(ePlayer) && GetPlayer(ePlayer).IsAI();
+}
+
+// Linux XP2 RVA 0x206e200
+int Manager::GetAliveMajorsCount() const {
+    return static_cast<int>(m_aAliveMajorCivs.size());
+}
+
+// Linux XP2 RVA 0x20b9e00
+int Manager::GetWasEverAliveCount() const {
+    return static_cast<int>(m_aWasEverAlivePlayers.size());
+}
+
+// Linux XP2 RVA 0x20e0680
+int Manager::GetAliveMinorsCount() const {
+    return static_cast<int>(m_aAliveMinorCivs.size());
+}
+
+// Linux XP2 RVA 0x2118ef0
+int Manager::GetWasEverAliveMajorsCount() const {
+    return static_cast<int>(m_aWasEverAliveMajorCivs.size());
+}
+
+// Linux XP2 RVA 0x2425460
+int Manager::GetWasEverAliveMinorsCount() const {
+    return static_cast<int>(m_aWasEverAliveMinorCivs.size());
+}
+
+// Linux XP2 RVA 0x2cdbbf0
+int Manager::GetAliveBarbariansCount() const {
+    return static_cast<int>(m_aAliveBarbarianCivs.size());
+}
+
+} // namespace GameCore::Player

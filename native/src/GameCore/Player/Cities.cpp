@@ -4,6 +4,11 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include <algorithm>
 
 namespace GameCore::Player {
 
@@ -58,3 +63,230 @@ int GameCore::Player::Cities::GetExtraStartingPopulationOffHomeContinent() const
 
 // Linux XP2 RVA 0x212a220
 GameCore::ContinentTypes GameCore::Player::Cities::GetHomeContinent() const { return m_eHomeContinent.get(); }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x1fcd080
+uint Cities::GetCount() const {
+    return m_kCities.Size();
+}
+
+// Linux XP2 RVA 0x242a020
+bool Cities::HasEverBuiltACity() const {
+    return m_uiPeakCities != 0;
+}
+
+// Linux XP2 RVA 0x28bcf90
+void Cities::SetHomeContinent(ContinentTypes eNewValue) {
+    m_eHomeContinent = eNewValue;
+}
+
+// Linux XP2 RVA 0x2a597e0
+City::Instance * Cities::Find(IDType id) const {
+    return m_kCities.Find(id);
+}
+
+// Linux XP2 RVA 0x2a5a1d0
+void Cities::ChangeExtraStartingPopulationOffHomeContinent(int iChange) {
+    if (iChange) m_iExtraStartingPopulationOffHomeContinent = static_cast<int>(
+        static_cast<uint>(m_iExtraStartingPopulationOffHomeContinent.get()) + iChange);
+}
+
+// Linux XP2 RVA 0x2a5a200
+void Cities::SetPopulationAfterConquest(int iPercent) {
+    if (iPercent) m_iPopulationAfterConquest = iPercent;
+}
+
+// Linux XP2 RVA 0x2a5a740
+void Cities::SetDistrictBuildingBanned(DistrictTypes eDistrict, bool bBan) {
+    if (eDistrict == DistrictTypes(-1)) return;
+    auto& entries = m_bannedDistrictBuildings.edit();
+    if (bBan) {
+        entries.push_back(eDistrict);
+    } else {
+        auto it = std::find(entries.begin(), entries.end(), eDistrict);
+        if (it != entries.end()) entries.erase(it);
+    }
+}
+
+// Linux XP2 RVA 0x2a5b280
+void Cities::DoTurnDeactivate() {
+    CheckUnhandledCityDecisions();
+}
+
+// Linux XP2 RVA 0x2a5c5b0
+const Instance & Cities::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x1fcd090
+RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::Begin() const {
+    return m_kCities.Begin();
+}
+
+// Linux XP2 RVA 0x1fcd0b0
+RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::End() const {
+    return m_kCities.End();
+}
+
+// Linux XP2 RVA 0x20a8d10
+RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::Begin() {
+    return m_kCities.Begin();
+}
+
+// Linux XP2 RVA 0x20a8d20
+RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::End() {
+    return m_kCities.End();
+}
+
+// Linux XP2 RVA 0x1fccc30
+BuildingTypes Cities::GetBuildBuilding(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index < 0 ? BuildingTypes(-1) : m_buildingBuildMap.get()[index];
+}
+
+// Linux XP2 RVA 0x1fe29e0
+bool Cities::CanEverConstruct(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index >= 0 && m_buildingBuildMap.get()[index] == eBuilding;
+}
+
+// Linux XP2 RVA 0x2a5a650
+bool Cities::IsCityProductionBanned(BuildingTypes eBuilding) const {
+    const auto& entries = m_bannedBuildings.get();
+    return std::find(entries.begin(), entries.end(), eBuilding) != entries.end();
+}
+
+// Linux XP2 RVA 0x2a5a6a0
+bool Cities::IsCityProductionBanned(DistrictTypes eDistrict) const {
+    const auto& entries = m_bannedDistricts.get();
+    return std::find(entries.begin(), entries.end(), eDistrict) != entries.end();
+}
+
+// Linux XP2 RVA 0x2a5a6f0
+bool Cities::IsCityProductionBanned(ProjectTypes eProject) const {
+    const auto& entries = m_bannedProjects.get();
+    return std::find(entries.begin(), entries.end(), eProject) != entries.end();
+}
+
+// Linux XP2 RVA 0x2a5a7e0
+bool Cities::IsDistrictBuildingBanned(DistrictTypes eDistrict) const {
+    const auto& entries = m_bannedDistrictBuildings.get();
+    return std::find(entries.begin(), entries.end(), eDistrict) != entries.end();
+}
+
+// Linux XP2 RVA 0x2a5af10
+bool Cities::HasCityOnContinent(ContinentTypes continent) const {
+    const auto& entries = m_aeSettledContinents.get();
+    return std::find(entries.begin(), entries.end(), continent) != entries.end();
+}
+
+// Linux XP2 RVA 0x2a59a90
+const City::Instance * Cities::GetOriginalCapitalCity() const {
+    const auto owner = m_pPlayer->GetID();
+    for (auto* player : Manager::GetInstance().GetWasEverAlive()) {
+        auto& cities = player->GetCities();
+        for (auto it = cities.Begin(); it != cities.End(); ++it) {
+            if (it->IsOriginalCapital() && it->GetOriginalOwner() == owner) return &*it;
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a59ba0
+City::Instance * Cities::EditOriginalCapitalCity() {
+    const auto owner = m_pPlayer->GetID();
+    for (auto* player : Manager::GetInstance().GetWasEverAlive()) {
+        auto& cities = player->EditCities();
+        for (auto it = cities.Begin(); it != cities.End(); ++it) {
+            if (it->IsOriginalCapital() && it->GetOriginalOwner() == owner) return &*it;
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a59930
+City::Instance * Cities::GetCapitalCity() const {
+    for (auto it = Begin(); it != End(); ++it) {
+        if (it->IsCapital()) return const_cast<City::Instance*>(&*it);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a599e0
+City::Instance * Cities::EditCapitalCity() {
+    for (auto it = Begin(); it != End(); ++it) {
+        if (it->IsCapital()) return &*it;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a5b040
+int Cities::GetNumOriginalCities() const {
+    int count = 0;
+    for (const auto& city : *this) count += city.GetOwner() == city.GetOriginalOwner();
+    return count;
+}
+
+// Linux XP2 RVA 0x2a5b0e0
+int Cities::GetNumOriginalCapitalsCaptured() const {
+    int count = 0;
+    for (const auto& city : *this) {
+        if (city.GetOwner() != city.GetOriginalOwner() && city.IsOriginalCapital()) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2a5af60
+int Cities::GetNumCapturedCityStates() const {
+    int count = 0;
+    for (const auto& city : *this) {
+        if (city.GetOwner() != city.GetOriginalOwner() &&
+            !Context::Globals::GetPlayer(city.GetOriginalOwner()).IsMajor() &&
+            !Context::Globals::GetPlayer(city.GetOriginalOwner()).IsBarbarian()) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2a5b4b0
+int Cities::GetNumBuildings(BuildingTypes eBuilding) const {
+    int count = 0;
+    for (auto it = Begin(); it != End(); ++it) count += it->GetBuildings().HasBuilding(eBuilding);
+    return count;
+}
+
+// Linux XP2 RVA 0x2a5b570
+void Cities::RemoveUnassignedProductionOverflow() {
+    for (auto it = Begin(); it != End(); ++it) {
+        auto* city = Find(it->GetID());
+        if (city && !city->GetBuildQueue().Front()) city->EditBuildQueue().ClearOverflow();
+    }
+}
+
+// Linux XP2 RVA 0x2a5b640
+void Cities::DoSetTurnComplete(Events::TurnRequest::RequestSubTypes eRequestType) {
+    using Request = Events::TurnRequest::RequestSubTypes;
+    if ((eRequestType == Request::UserForced || eRequestType == Request::TurnTimerExpired) && GetPlayer().IsHuman()) {
+        RemoveUnassignedProductionOverflow();
+    }
+}
+
+// Linux XP2 RVA 0x2a5a830
+bool Cities::HasSlotForGreatWork(GreatWorkListIndex iIndex) const {
+    for (auto it = Begin(); it != End(); ++it) {
+        if (it->GetBuildings().CanAddGreatWork(iIndex, nullptr)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a5a8f0
+void Cities::AddGreatWork(GreatWorkListIndex iIndex) {
+    for (auto it = Begin(); it != End(); ++it) {
+        if (it->GetBuildings().CanAddGreatWork(iIndex, nullptr)) {
+            it->EditBuildings().AddGreatWork(iIndex);
+            return;
+        }
+    }
+}
+
+} // namespace GameCore::Player
