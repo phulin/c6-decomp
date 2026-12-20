@@ -40,7 +40,7 @@ rva	implementation	test	status	limits
 0x23c36d0	GameEffects::Requirements::PlayerTourismLead::Test	tests/GameEffects/Requirements/Standing.cpp standings, live_tourism	implemented	Live tourism components or supplied Q8 query.
 0x23c37d0	GameEffects::Requirements::PlayerTourismLead::OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
 0x23c3820	GameEffects::Requirements::PlayerWallThreshold::GetTypeName	tests/GameEffects/Requirements/Standing.cpp walls	implemented	-
-0x23c3840	GameEffects::Requirements::PlayerWallThreshold::OnInitialize	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Host supplies resolved event inputs.
+0x23c3840	GameEffects::Requirements::PlayerWallThreshold::OnInitialize	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Game signals and supplied wall definitions.
 0x23c4350	GameEffects::Requirements::PlayerWallThreshold::Test	tests/GameEffects/Requirements/Standing.cpp walls	implemented	-
 0x23c45d0	GameEffects::Requirements::PlayerWallThreshold::OnCityBuilt	tests/GameEffects/Requirements/Standing.cpp walls	implemented	-
 0x23c4620	GameEffects::Requirements::PlayerWallThreshold::OnCityDestroyed	tests/GameEffects/Requirements/Standing.cpp walls	implemented	-
@@ -77,3 +77,18 @@ rva	implementation	test	status	limits
 0x2416e50	GameEffects::Requirements::PlayerWallThreshold::OnInitialize lambda OnBuildingPillageChanged	tests/GameEffects/Requirements/Standing.cpp walls	implemented	-
 0x241a520	GameEffects::Requirements::PlayerDiploVPLead::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
 0x241a600	GameEffects::Requirements::PlayerFavorLead::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
+0x23c4060	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_520 city_built copy	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Copies both weak pointer words and increments the non-null control block at +0x10.
+0x2416790	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_520 city_built move	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Transfers both weak pointer words into function storage and clears the source pair.
+0x23c40b0	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_520 city_built destructor	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Tail call releases the typed weak pointer.
+0x23c40c0	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_521 city_destroyed copy	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Copies both weak pointer words and increments the non-null control block at +0x10.
+0x2416930	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_521 city_destroyed move	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Transfers both weak pointer words into function storage and clears the source pair.
+0x23c4110	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_521 city_destroyed destructor	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Tail call releases the typed weak pointer.
+0x23c4120	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_522 building_constructed copy	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Copies both weak pointer words and increments the non-null control block at +0x10.
+0x2416ad0	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_522 building_constructed move	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Transfers both weak pointer words into function storage and clears the source pair.
+0x23c4170	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_522 building_constructed destructor	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Tail call releases the typed weak pointer.
+0x23c4180	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_523 building_destroyed copy	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Copies both weak pointer words and increments the non-null control block at +0x10.
+0x2416c70	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_523 building_destroyed move	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Transfers both weak pointer words into function storage and clears the source pair.
+0x23c41d0	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_523 building_destroyed destructor	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Tail call releases the typed weak pointer.
+0x23c41e0	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_524 building_pillage_changed copy	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Copies both weak pointer words and increments the non-null control block at +0x10.
+0x2416e10	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_524 building_pillage_changed move	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Transfers both weak pointer words into function storage and clears the source pair.
+0x23c4230	GameEffects::Requirements::PlayerWallThreshold::OnInitialize $_524 building_pillage_changed destructor	tests/GameEffects/Requirements/Standing.cpp walls	implemented	Tail call releases the typed weak pointer.

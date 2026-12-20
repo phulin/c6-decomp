@@ -4,12 +4,7 @@
 
 #include "GameEffects/Requirements/Player.hpp"
 
-namespace Simulation::Requirements {
-
-struct CitySignals;
-struct CityView;
-
-}
+namespace Simulation { struct DistrictWork; }
 
 namespace GameEffects::Requirements {
 
@@ -17,17 +12,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23ba460
 class PlayerDistrictThreshold : public Simulation::Requirements::PlayerRequirement {
 public:
-    PlayerDistrictThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::CitySignals& cities);
+    explicit PlayerDistrictThreshold(Simulation::Requirements::PlayerQueries queries);
     // Linux XP2 RVA 0x23b9b00
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD"; }
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
-    void OnCityBuilt(const Simulation::Requirements::CityView&);
-    void OnCityDestroyed(const Simulation::Requirements::CityView&);
-    void OnCityPopulationChanged(const Simulation::Requirements::CityView&, std::int32_t);
-    void OnDistrictConstructed(std::int32_t city_owner);
+    void OnCityBuilt(GameCore::City::Instance*);
+    void OnCityDestroyed(const GameCore::City::Instance*);
+    void OnCityPopulationChanged(const GameCore::City::Instance*, std::int32_t);
+    void OnDistrictConstructed(Simulation::DistrictWork* const&);
 private:
-    Simulation::Requirements::CitySignals& cities_;
     std::int32_t m_iDistrictPercentThreshold{};
     std::int32_t m_iMinNumberDistricts{};
     bool m_bAboveThreshold{};
