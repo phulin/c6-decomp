@@ -249,6 +249,8 @@ enum class TargetKind : Hash {
 struct TargetDefinition {
     Hash hash;
     std::string type;
+    std::string name{};
+    std::string description{};
 };
 
 }
@@ -340,14 +342,16 @@ struct ResolutionTarget {
     using Options = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     using Indices = std::array<std::uint32_t, 64>;
 
+    using Names = std::array<String::Basic, 64>;
+
     // Linux XP2 RVA 0x2c61860
     ResolutionTarget() = default;
     virtual const char* GetResolutionTypeString() const = 0;
     virtual std::string GetTargetTypeString(const Manager&) const = 0;
-    virtual String::Basic GetTargetStringForUI() const = 0;
+    virtual String::Basic GetTargetStringForUI(const Manager&) const = 0;
     virtual void FindResolutionOptions(const Manager&) = 0;
-    virtual void GetPossibleResolutionTargetStrings(PlayerTypes, Options<String::Basic>&) const = 0;
-    virtual void GetPossibleResolutionTargetStringsForUI(PlayerTypes, Options<String::Basic>&) const = 0;
+    virtual void GetPossibleResolutionTargetStrings(const Manager&, PlayerTypes, Options<String::Basic>&) const = 0;
+    virtual void GetPossibleResolutionTargetStringsForUI(const Manager&, PlayerTypes, Options<String::Basic>&) const = 0;
 
     // Each concrete target overrides just its own pair. The other overloads
     // retain the base hash conversion and the per-type static empty vector.
@@ -390,7 +394,7 @@ struct ResolutionTarget {
 
     virtual void GetPossibleResolutionTargetHashesFor(const Manager&, PlayerTypes, std::vector<std::uint32_t>&) = 0;
     virtual void SetPossibleResolutionTargetsByHashFor(const Manager&, PlayerTypes, std::span<const std::uint32_t>) = 0;
-    virtual void GetChosenTargetNames(std::array<std::string, 64>&) const = 0;
+    virtual void GetChosenTargetNames(const Manager&, Names&) const = 0;
     virtual int GetChosenTargetIndices(Indices&, const Manager* = nullptr) const = 0;
     virtual std::uint32_t GetFinalTargetIndex() const = 0;
 
@@ -511,8 +515,8 @@ public:
     using PossibleResolutionVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 
     template<class T>
-    void GetResolutionTargets(GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const;
-    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
+    void GetResolutionTargets(const Manager& manager, GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const;
+    void GetResolutionTargetsForUI(const Manager& manager, GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
     // XP2 declaration 0x2c58460
     // DWARF: void GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
     void GetChosenTargetsForUI(std::array<std::string, 64> & output) const;
@@ -520,9 +524,9 @@ public:
 
 // Linux XP2 RVA 0x2c58420
 template<class T>
-void Resolution::GetResolutionTargets(GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const {
+void Resolution::GetResolutionTargets(const Manager& manager, GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const {
     if (static_cast<unsigned int>(player) >= 64 || !target) return;
-    target->GetPossibleResolutionTargetStrings(player, output);
+    target->GetPossibleResolutionTargetStrings(manager, player, output);
 }
 
 struct Policy {
@@ -709,6 +713,9 @@ struct Manager final : GameCore::Game::Component::IInstance {
     std::vector<GameCore::Definition::Resolution> definitions;
     // Dense collection indices are positions in each ordered definition vector.
     std::map<Simulation::Congress::TargetKind, std::vector<Simulation::Congress::TargetDefinition>> target_definitions;
+    // Inputs from player configuration and live ReligionData::GetName.
+    std::map<PlayerTypes, std::string> civilization_names;
+    std::map<ReligionTypes, std::string> religion_names;
     std::vector<Simulation::Congress::Int> religions; // Live religion indices, in founding order.
     std::vector<Resolution> resolutions;
     std::vector<Resolution> resolutions_for_injection;
@@ -810,7 +817,7 @@ void Manager::GetPossibleResolutionTargets(
         GameCore::ResolutionTypes chosenResolution,
         ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     if (const auto* resolution = FindResolution(static_cast<Simulation::Congress::Int>(chosenResolution)))
-        resolution->GetResolutionTargets(choosingPlayer, output);
+        resolution->GetResolutionTargets(*this, choosingPlayer, output);
 }
 
 // Linux XP2 RVA 0x2c4d630
@@ -820,7 +827,7 @@ void Manager::GetPossibleResolutionTargetsForUI(
         GameCore::ResolutionTypes chosenResolution,
         ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     if (const auto* resolution = FindResolution(static_cast<Simulation::Congress::Int>(chosenResolution)))
-        resolution->GetResolutionTargetsForUI(choosingPlayer, output);
+        resolution->GetResolutionTargetsForUI(*this, choosingPlayer, output);
 }
 
 } // namespace GameCore::Congress

@@ -1309,7 +1309,7 @@ Simulation::Congress::Int Manager::GetResolutionIndex(Simulation::Congress::Int 
 // Linux XP2 RVA 0x2c4df90
 const Resolution* Manager::FindResolution(Simulation::Congress::Int type) const {
     const Simulation::Congress::Int id = GetResolutionIndex(type);
-    for (const auto& r : resolutions) if (r.GetResolutionType() == id) return &r;
+    for (const auto& r : resolutions) if (r.MatchesType(id)) return &r;
     return nullptr;
 }
 
@@ -1383,6 +1383,8 @@ bool Manager::GetActiveResolutions(std::vector<Simulation::Congress::Int>& resul
 
 // The vote, target query and two decision searches use the same predicate.
 // Linux XP2 RVA 0x2c4e840
+// Linux XP2 RVA 0x2c4e860
+// Linux XP2 RVA 0x2c4e880
 // Linux XP2 RVA 0x204da50
 // Linux XP2 RVA 0x204e8b0
 // Linux XP2 RVA 0x204ee70
@@ -2175,9 +2177,9 @@ void Resolution::LogOptionsChosen(GameCore::PlayerTypes player, int option, int 
 }
 
 // Linux XP2 RVA 0x2c58440
-void Resolution::GetResolutionTargetsForUI(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
+void Resolution::GetResolutionTargetsForUI(const Manager& manager, GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
     if (static_cast<unsigned int>(player) < 64 && target)
-        target->GetPossibleResolutionTargetStringsForUI(player, output);
+        target->GetPossibleResolutionTargetStringsForUI(manager, player, output);
 }
 
 // XP2 pending 0x2c58460
