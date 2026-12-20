@@ -8,6 +8,7 @@ rva	implementation	test	status	limits
 0x2a00150	GameCore::Game::NameManager::MarkCityNamedAsUsed	tests/GameCore/Game/NameManager.cpp usage	implemented	-
 0x2a00190	GameCore::Game::NameManager::GetPossibleCityNames	tests/GameCore/Game/NameManager.cpp catalog_queries	implemented	Requires rows in SortIndex order. Ties follow the supplied catalog.
 0x2a00460	GameCore::Game::NameManager::RemoveDuplicates	tests/GameCore/Game/NameManager.cpp usage	implemented	UnsortedUnique compares distinct element addresses, so equal text survives.
+0x2a02200	Collection::UnsortedUnique<String::Basic*>	tests/GameCore/Game/NameManager.cpp unique_slots, usage	implemented	DWARF 0x07f0bea6 Game_NameManager.cpp:32. Sort and unique operate on slot pointers (0x2a02298, 0x2a022a7), then swap matches into the output range. std::sort gives the same order for distinct pointers in one array. NameManager uses the same template on std::string*.
 0x2a004b0	GameCore::Game::NameManager::RemoveCityNamesInUse	tests/GameCore/Game/NameManager.cpp usage	implemented	-
 0x2a00500	GameCore::Game::NameManager::PickWeightedRandomName(names, depth, name)	tests/GameCore/Game/NameManager.cpp weighted	implemented	-
 0x2a00560	GameCore::Game::NameManager::CanUseUnusedCivilizationCityNames	tests/GameCore/Game/NameManager.cpp fallback	implemented	-
