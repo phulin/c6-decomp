@@ -1,3 +1,4 @@
+#include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -13,7 +14,7 @@
 #include "GameCore/Rules/Placement/ExpelOptions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2becf00
@@ -40,9 +41,36 @@ uint Instance::GetID() const { return 0xcd11f644; }
 namespace GameCore::Rules::Movement {
 
 // Linux XP2 RVA 0x2becea0
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Movement
 
 // Linux XP2 RVA 0x2becee0
 void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Movement {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2becde0
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bece60
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2beced0
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2becef0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2becf10
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Movement

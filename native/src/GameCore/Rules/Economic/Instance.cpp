@@ -1,3 +1,13 @@
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/Happiness.hpp"
+#include "GameCore/Definition/Happiness_XP1.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "FixedPointT.inl"
+#include <cmath>
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
@@ -86,7 +96,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2be2e60
@@ -124,9 +134,147 @@ bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
 namespace GameCore::Rules::Economic {
 
 // Linux XP2 RVA 0x2be2e10
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Economic
 
 // Linux XP2 RVA 0x2be2e40
 void GameCore::Rules::Economic::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Economic {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2be2d80
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2be2dd0
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2be2e30
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2be2e50
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2be2e70
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Economic
+
+namespace GameCore::Rules::Economic {
+
+// Linux XP2 RVA 0x2be31c0
+int Instance::GetAmenitiesNeeded(int population) {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xc7762424)) return 0;
+    const int perAmenity = std::max(1, Context::Globals::GetParameters()->CITY_POP_PER_AMENITY());
+    const int needed = (population + perAmenity - 1) / perAmenity;
+    return std::max(0, needed - Context::Globals::GetParameters()->CITY_AMENITIES_FOR_FREE());
+}
+
+// Linux XP2 RVA 0x2be3230
+int Instance::GetGrowthThreshold(int population) {
+    FixedPoint threshold(Context::Globals::GetParameters()->CITY_GROWTH_THRESHOLD());
+    --population;
+    threshold += FixedPoint(Context::Globals::GetParameters()->CITY_GROWTH_MULTIPLIER() * population);
+    threshold += FixedPoint(std::pow(static_cast<float>(population),
+                                    Context::Globals::GetParameters()->CITY_GROWTH_EXPONENT()));
+    threshold = AdjustForGameSpeed(threshold);
+    return threshold.AsInt();
+}
+
+// Linux XP2 RVA 0x2be3380
+int Instance::GetFoodConsumption(int population) {
+    return Context::Globals::GetParameters()->CITY_FOOD_CONSUMPTION_PER_POPULATION() * population;
+}
+
+// Linux XP2 RVA 0x2be33a0
+FixedPoint Instance::GetHousingSurplusReduction(int surplus) {
+    if (surplus < Context::Globals::GetParameters()->CITY_HOUSING_LEFT_ZERO_GROWTH()) return FixedPoint(0);
+    if (surplus <= Context::Globals::GetParameters()->CITY_HOUSING_LEFT_25PCT_GROWTH()) return FixedPoint(0.25f);
+    if (surplus == Context::Globals::GetParameters()->CITY_HOUSING_LEFT_50PCT_GROWTH()) return FixedPoint(0.5f);
+    return FixedPoint(1);
+}
+
+// Linux XP2 RVA 0x2be3500
+FixedPoint Instance::GetHappinessGrowthModifier(HappinessTypes type) {
+    const FixedPoint zero(0);
+    if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return zero;
+    const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
+    if (!row || !row->GetGrowthModifier().IsValid()) return zero;
+    return FixedPoint(row->GetGrowthModifier().Get());
+}
+
+// Linux XP2 RVA 0x2be3590
+FixedPoint Instance::GetHappinessNonFoodYieldModifier(const City::Instance& city,
+                                                     HappinessTypes type, YieldTypes yield) {
+    const FixedPoint zero(0);
+    if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return zero;
+    const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
+    if (!row || !row->GetNonFoodYieldModifier().IsValid()) return zero;
+    FixedPoint result(0);
+    const FixedPoint base(row->GetNonFoodYieldModifier().Get());
+    result = base + city.GetCityHappinessYieldModifier(type, yield);
+    return result;
+}
+
+// Linux XP2 RVA 0x2be3680
+int Instance::GetHappinessIdentityPerTurnChange(HappinessTypes type) {
+    if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return 0;
+    const auto hash = Types::GetHash(type);
+    const auto* row = Definitions::GetHappiness_XP1Definitions().Find(hash);
+    return row ? row->GetIdentityPerTurnChange() : 0;
+}
+
+// Linux XP2 RVA 0x2be36b0
+FixedPoint Instance::GetPowerYieldModifier(YieldTypes, const City::Instance&) { return FixedPoint(0); }
+
+// Linux XP2 RVA 0x2be36c0
+bool Instance::IsSpecialtyDistrict(DistrictTypes type) {
+    const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<uint>(type));
+    return row && row->IsRequiresPopulation();
+}
+
+// Linux XP2 RVA 0x2be38f0
+int Instance::GetDiplomaticActionCost(uint actionHash) {
+    const int cost = AdjustForGameSpeed(Definitions::GetDiplomaticActionDefinitions().Find(actionHash)->GetCost());
+    return cost - cost % Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+}
+
+// Linux XP2 RVA 0x2be5250
+int Instance::GetFavorCostOfVotes(int votes) {
+    const uint count = votes < 0 ? 0u - static_cast<uint>(votes) : static_cast<uint>(votes);
+    return static_cast<int>(AdjustForGameSpeed(5) * count * (count - 1));
+}
+
+// Linux XP2 RVA 0x2be5280
+int Instance::GetMaxVoteswithFavor(int favor) {
+    if (favor <= 0) return 1;
+    const float scaled = 4.0f * favor / AdjustForGameSpeed(5);
+    return static_cast<int>((std::sqrt(scaled + 1.0f) + 1.0f) * 0.5f);
+}
+
+// Linux XP2 RVA 0x2be5300
+int Instance::GetPlayerFavorForMemberSucceedEmergency(PlayerTypes player) {
+    const int favor = GetFavorForEmergency();
+    if (!Player::Manager::HasInstance()) return favor;
+    const int modifier = Player::Congress::Get(player).GetEmergencyMemberFavorModifier();
+    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
+}
+
+// Linux XP2 RVA 0x2be5350
+int Instance::GetPlayerFavorForTargetSucceedEmergency(PlayerTypes player) {
+    if (player == PlayerTypes::NO_PLAYER) return 0;
+    const int favor = GetFavorForEmergency();
+    if (!Player::Manager::HasInstance()) return favor;
+    const int modifier = Player::Congress::Get(player).GetEmergencyTargetFavorModifier();
+    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
+}
+
+} // namespace GameCore::Rules::Economic

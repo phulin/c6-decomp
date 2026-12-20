@@ -1,3 +1,5 @@
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Rules/Functions.hpp"
 
 namespace GameCore::Rules {
@@ -13,3 +15,12 @@ void Add(GameCore::FixedPointBufferVector * paOut, const GameCore::FixedPointBuf
 }
 
 } // namespace GameCore::Rules
+
+// Linux XP2 RVA 0x2bf5770
+void GameCore::Rules::Add(FixedPointBufferVector* output, const FixedPointBufferVector& add) {
+    const auto count = std::min(output->size(), add.size());
+    if (!count) return;
+    auto dst = output->begin();
+    auto src = add.begin();
+    for (uint i = 0; i < count; ++i) dst[i] = dst[i] + src[i];
+}

@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
@@ -82,7 +83,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2be2cb0
@@ -105,9 +106,50 @@ uint Instance::GetID() const { return 0xd3def9cc; }
 namespace GameCore::Rules::Districts {
 
 // Linux XP2 RVA 0x2be2c50
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Districts
 
 // Linux XP2 RVA 0x2be2c90
 void GameCore::Rules::Districts::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Districts {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2be2b90
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2be2c10
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2be2c80
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2be2ca0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2be2cc0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Districts
+
+namespace GameCore::Rules::Districts {
+
+// Linux XP2 RVA 0x2be2cf0
+bool Instance::IsActive(const District::Instance* district) {
+    return district && district->IsComplete() && !district->IsMarkedForDelete();
+}
+
+// Linux XP2 RVA 0x2be2d20
+bool Instance::IsFunctioning(const District::Instance* district) {
+    return IsActive(district) && district && !district->IsPillaged();
+}
+
+} // namespace GameCore::Rules::Districts

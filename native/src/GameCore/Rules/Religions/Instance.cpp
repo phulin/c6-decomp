@@ -1,5 +1,6 @@
+#include "GameCore/Rules/Religions/Functions.hpp"
 #include "GameCore/Rules/Religions/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bf2250
@@ -21,3 +22,33 @@ uint Instance::GetID() const { return 0x64423157; }
 
 // Linux XP2 RVA 0x2bf2230
 void GameCore::Rules::Religions::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Religions {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bf2130
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bf21b0
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bf21f0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bf2220
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bf2240
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bf2260
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Religions

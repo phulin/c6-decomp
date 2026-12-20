@@ -82,7 +82,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bf5a90
@@ -105,9 +105,36 @@ uint Instance::GetID() const { return 0x83626bbf; }
 namespace GameCore::Rules::Yields {
 
 // Linux XP2 RVA 0x2bf5a30
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Yields
 
 // Linux XP2 RVA 0x2bf5a70
 void GameCore::Rules::Yields::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Yields {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bf5970
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bf59f0
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bf5a60
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bf5a80
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bf5aa0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Yields

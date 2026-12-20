@@ -84,7 +84,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bf4040
@@ -107,9 +107,36 @@ uint Instance::GetID() const { return 0xe11b4906; }
 namespace GameCore::Rules::Units {
 
 // Linux XP2 RVA 0x2bf3fe0
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Units
 
 // Linux XP2 RVA 0x2bf4020
 void GameCore::Rules::Units::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Units {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bf3f20
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bf3fa0
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bf4010
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bf4030
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bf4050
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Units
