@@ -164,6 +164,7 @@ rva	implementation	test	status	limits
 0x2992700	GameCore::Game::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
 0x298a490	GameCore::Game::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
 0x298a560	GameCore::Game::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.
+0x298a660	GameCore::Game::GrievanceLogItem::~GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	DWARF String::Basic keys at +24 and +16 destruct in reverse declaration order, matching the call and tail jump.
 0x2be2670	GameCore::Rules::Diplomacy::Instance::Get	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Per-game rule manager replaces the global pointer. Returns null before creation.
 0x2988110	GameCore::Game::DiplomaticRelations::GetSymmetricDeal<bool>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
 0x2988140	GameCore::Game::DiplomaticRelations::GetSymmetricDealValue<bool>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset

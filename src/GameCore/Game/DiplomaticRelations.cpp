@@ -2720,20 +2720,8 @@ AutoVariableString GrievanceLogItem::toString() const {
     ::xp2::unimplemented(0x2988a30);
 }
 
-// XP2 pending 0x298a660
-void GrievanceLogItem::Destruct() {
-    /* XP2 assembly
-    0x298a660: push   rbx
-    0x298a661: mov    rbx,rdi
-    0x298a664: lea    rdi,[rbx+0x18]
-    0x298a668: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298a66d: add    rbx,0x10
-    0x298a671: mov    rdi,rbx
-    0x298a674: pop    rbx
-    0x298a675: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x298a660);
-}
+// Linux XP2 RVA 0x298a660
+GrievanceLogItem::~GrievanceLogItem() = default;
 
 } // namespace GameCore::Game
 
@@ -2770,6 +2758,6 @@ GrievanceLogItem::GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation
         Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description,
         std::string argument)
     : player(target), other(initiator), turn(stamp), amount(delta),
-      reason(std::move(description)), detail(std::move(argument)) {}
+      reason(description.c_str()), detail(argument.c_str()) {}
 
 } // namespace GameCore::Game

@@ -22,7 +22,7 @@ void OpenBorders::FromVariants(Instance& s, const Simulation::Diplomacy::Fields&
 std::unique_ptr<Instance> OpenBorders::Create(Simulation::Diplomacy::Id id) { return std::make_unique<OpenBorders>(id); }
 
 // Linux XP2 RVA 0x291b830
-Instance OpenBorders::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return OpenBorders{statement_type, from, to}; }
+OpenBorders OpenBorders::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return OpenBorders{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x291b8c0
 void OpenBorders::Register(Simulation::Diplomacy::StatementRegistry& registry) {

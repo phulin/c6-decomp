@@ -88,8 +88,8 @@ OStream& operator<<(OStream& out, const GameCore::Game::GrievanceLogItem& row) {
     WritePlayerID(out.bytes, row.other);
     Write(out.bytes, row.amount);
     Write(out.bytes, row.turn);
-    Simulation::MessageStream::WriteString(out.bytes, row.reason);
-    Simulation::MessageStream::WriteString(out.bytes, row.detail);
+    Simulation::MessageStream::WriteString(out.bytes, row.reason.c_str());
+    Simulation::MessageStream::WriteString(out.bytes, row.detail.c_str());
     return out;
 }
 
@@ -100,10 +100,13 @@ IStream& operator>>(IStream& in, GameCore::Game::GrievanceLogItem& row) {
     ReadPlayerID(in.bytes, row.other);
     Read(in.bytes, row.amount);
     Read(in.bytes, row.turn);
-    row.reason.clear();
-    row.detail.clear();
-    Simulation::MessageStream::ReadString(in.bytes, row.reason);
-    Simulation::MessageStream::ReadString(in.bytes, row.detail);
+    row.reason.Empty();
+    row.detail.Empty();
+    std::string key;
+    Simulation::MessageStream::ReadString(in.bytes, key);
+    row.reason.Assign(key.data(), key.size());
+    Simulation::MessageStream::ReadString(in.bytes, key);
+    row.detail.Assign(key.data(), key.size());
     return in;
 }
 

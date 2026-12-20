@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include <algorithm>
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -378,7 +379,7 @@ void archived_contact() {
           f.map_random.seed == 4048492502u && f.map_random.calls == 345951, "archived RNG unchanged");
     check(f.sessions.open.size() == 1 && f.sessions.open.front().pending.size() == 1, "one opening statement");
     const auto& session = f.sessions.open.front();
-    const auto& s = session.pending.front();
+    const auto& s = *session.pending.front();
     check(session.id == 1 && s.type == 3600420322u && s.subtype == 3069842052u, "recorded opening statement");
     check(s.from == 1 && s.to == 0 && s.initiator == 1 && s.hospitality_city == init::invalid &&
           f.completed == 1 && f.events == std::vector<Id>{0x133d411c, 0x892f171c}, "AI starts session after reports");
@@ -461,19 +462,19 @@ void hospitality() {
     check(c.FindClosest(0, *f.plot, true, 0)->key.id == 11, "unresolved owning city falls back");
     c.Meet(0, 1, f.plot, vis::no_source);
     check(f.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming), "pending invitation");
-    const auto& first = f.sessions.open.front().pending.front();
+    const auto& first = *f.sessions.open.front().pending.front();
     check(first.type == 0x411e77e0 && first.hospitality_city == PlotCoord{12,4}, "inclusive threshold");
     Fixture far;
     far.city(1, 2, {25,4});
     far.contacts.Meet(0, 1, far.plot, vis::no_source);
     check(far.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming) &&
-          far.sessions.open.front().pending.front().type == 0xd69a0de2, "city beyond threshold");
+          far.sessions.open.front().pending.front()->type == 0xd69a0de2, "city beyond threshold");
     Fixture tie;
     tie.city(0, 2, {17,4});
     tie.city(1, 3, {19,4});
     tie.contacts.Meet(1, 0, tie.plot, vis::no_source);
     check(tie.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming), "pending tied invitation");
-    const auto& second = tie.sessions.open.front().pending.front();
+    const auto& second = *tie.sessions.open.front().pending.front();
     check(second.type == 0x6c01793e && second.hospitality_city == PlotCoord{17,4} &&
           second.from == 1 && second.to == 0, "second player wins equal distance even as human");
 }

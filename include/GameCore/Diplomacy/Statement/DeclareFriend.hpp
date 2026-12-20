@@ -13,7 +13,7 @@ public:
     explicit DeclareFriend(Simulation::Diplomacy::Id);
     DeclareFriend(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
-    static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    static DeclareFriend Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
     static void Register(Simulation::Diplomacy::StatementRegistry&);
     ~DeclareFriend() override;
@@ -21,7 +21,7 @@ public:
 
     // XP2 declaration 0x2918ca0
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
+    bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const override;
 };
 
 } // namespace GameCore::Diplomacy::Statement

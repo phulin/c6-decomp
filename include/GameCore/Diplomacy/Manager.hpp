@@ -200,6 +200,7 @@ struct Instance {
     // XP2 declaration 0x2918110
     // XP2 declaration 0x2918120
     virtual ~Instance();
+    virtual bool GetNotificationText(Localization::String&, Localization::String&) const = 0;
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind);
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind,
              Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor = -1);
@@ -237,10 +238,10 @@ struct Instance {
     void FromVariants(const Simulation::Diplomacy::Fields&);
     void MeetingToVariants(Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance* = nullptr) const;
     void MeetingFromVariants(const Simulation::Diplomacy::Fields&);
-    Instance MakeResponse(Simulation::Diplomacy::Id reply) const;
-    Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub) const;
-    Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
-    Instance MeetingResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
+    std::unique_ptr<Instance> MakeResponse(Simulation::Diplomacy::Id reply) const;
+    std::unique_ptr<Instance> MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub) const;
+    std::unique_ptr<Instance> MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::unique_ptr<Instance> target) const;
+    std::unique_ptr<Instance> MeetingResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::unique_ptr<Instance> target) const;
     // XP2 declaration 0x29187a0
     // DWARF: virtual bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;
     bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;
@@ -253,6 +254,26 @@ struct Instance {
 
 namespace Simulation::Diplomacy {
 
+// Session copies need independent payloads, including when a FirstMeeting
+// carries a Greeting key. Copy the actual object without repeating key lookup.
+class StatementOwner {
+    using Statement = GameCore::Diplomacy::Statement::Instance;
+    std::unique_ptr<Statement> value;
+public:
+    StatementOwner() = default;
+    StatementOwner(std::unique_ptr<Statement>);
+    StatementOwner(const Statement&);
+    StatementOwner(const StatementOwner&);
+    StatementOwner(StatementOwner&&) noexcept = default;
+    StatementOwner& operator=(const StatementOwner&);
+    StatementOwner& operator=(StatementOwner&&) noexcept = default;
+    explicit operator bool() const { return bool(value); }
+    Statement& operator*() { return *value; }
+    const Statement& operator*() const { return *value; }
+    Statement* operator->() { return value.get(); }
+    const Statement* operator->() const { return value.get(); }
+};
+
 using StatementFactory = std::unique_ptr<GameCore::Diplomacy::Statement::Instance> (*)(Id);
 using StatementRegistry = std::map<Id, StatementFactory>;
 
@@ -263,7 +284,7 @@ namespace GameCore::Diplomacy::Session {
 struct Instance {
     Simulation::Diplomacy::Int from, to;
     Simulation::Diplomacy::Id id = Simulation::Diplomacy::MakeID(from, to);
-    std::list<GameCore::Diplomacy::Statement::Instance> pending{}, queued{}, history{};
+    std::list<Simulation::Diplomacy::StatementOwner> pending{}, queued{}, history{};
 
     Instance();
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient);
@@ -284,14 +305,14 @@ struct Instance {
     bool AddCommand(Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields* fields, GameCore::Diplomacy::Manager&);
     bool Close(Simulation::Diplomacy::Int actor, GameCore::Diplomacy::Manager&);
     void Process(Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields&);
-    bool Add(GameCore::Diplomacy::Statement::Instance statement, GameCore::Diplomacy::Manager& manager);
+    bool Add(Simulation::Diplomacy::StatementOwner statement, GameCore::Diplomacy::Manager& manager);
     [[nodiscard]] bool HasPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
-    [[nodiscard]] std::optional<GameCore::Diplomacy::Statement::Instance> RemoveNextPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction);
+    [[nodiscard]] Simulation::Diplomacy::StatementOwner RemoveNextPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction);
     void RemoveMatchingPendingStatement(const GameCore::Diplomacy::Statement::Instance& statement);
     void Validate(const GameCore::Diplomacy::Manager& manager);
     [[nodiscard]] bool HasQueuedStatements() const;
-    void AddToQueue(std::optional<GameCore::Diplomacy::Statement::Instance> statement);
-    void Process(std::optional<GameCore::Diplomacy::Statement::Instance> statement, GameCore::Diplomacy::Manager& manager);
+    void AddToQueue(Simulation::Diplomacy::StatementOwner statement);
+    void Process(Simulation::Diplomacy::StatementOwner statement, GameCore::Diplomacy::Manager& manager);
     bool ProcessQueue(GameCore::Diplomacy::Manager& manager);
 
 public:
@@ -382,7 +403,7 @@ struct Manager {
     [[nodiscard]] bool HasPendingControlStatements(Simulation::Diplomacy::Int control, Simulation::Diplomacy::Int direction) const;
     [[nodiscard]] bool HasQueuedSession(Simulation::Diplomacy::Int player) const;
     Simulation::Diplomacy::Int GetSessionMemberType(Simulation::Diplomacy::Id id) const;
-    bool RestoreSession(GameCore::Diplomacy::Statement::Instance);
+    bool RestoreSession(Simulation::Diplomacy::StatementOwner);
     void DismissMatching(const GameCore::Diplomacy::Statement::Instance&);
     void DismissMatching(Simulation::Diplomacy::Int player, const GameCore::Diplomacy::Statement::Instance&);
     bool RequestSession(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields = nullptr);
@@ -392,14 +413,14 @@ struct Manager {
     bool CloseSession(Simulation::Diplomacy::Id id);
     bool ProcessSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields&);
     bool ProcessStatement(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const Simulation::Diplomacy::Fields&);
-    bool RequestSession(GameCore::Diplomacy::Statement::Instance statement);
-    bool AddStatement(Simulation::Diplomacy::Id id, GameCore::Diplomacy::Statement::Instance statement);
+    bool RequestSession(Simulation::Diplomacy::StatementOwner statement);
+    bool AddStatement(Simulation::Diplomacy::Id id, Simulation::Diplomacy::StatementOwner statement);
     bool AbandonSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor);
     bool HandleCloseSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor);
     void CloseAllOpenSessions();
     void OnGameTurnEnded(Simulation::Diplomacy::Id turn);
     void ValidatePending(Simulation::Diplomacy::Int player);
-    bool ProcessStatement(std::optional<GameCore::Diplomacy::Statement::Instance> statement);
+    bool ProcessStatement(Simulation::Diplomacy::StatementOwner statement);
     bool ProcessPendingSessionStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction);
     void ProcessPending();
     void Process();

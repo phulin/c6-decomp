@@ -23,7 +23,7 @@ void DeclareFriend::FromVariants(Instance& s, const Simulation::Diplomacy::Field
 std::unique_ptr<Instance> DeclareFriend::Create(Simulation::Diplomacy::Id id) { return std::make_unique<DeclareFriend>(id); }
 
 // Linux XP2 RVA 0x2918db0
-Instance DeclareFriend::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return DeclareFriend{statement_type, from, to}; }
+DeclareFriend DeclareFriend::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return DeclareFriend{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x2918e40
 void DeclareFriend::Register(Simulation::Diplomacy::StatementRegistry& registry) {

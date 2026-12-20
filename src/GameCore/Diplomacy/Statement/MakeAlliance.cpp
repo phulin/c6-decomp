@@ -22,7 +22,7 @@ void MakeAlliance::FromVariants(Instance& s, const Simulation::Diplomacy::Fields
 std::unique_ptr<Instance> MakeAlliance::Create(Simulation::Diplomacy::Id id) { return std::make_unique<MakeAlliance>(id); }
 
 // Linux XP2 RVA 0x291a860
-Instance MakeAlliance::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return MakeAlliance{statement_type, from, to}; }
+MakeAlliance MakeAlliance::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return MakeAlliance{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x291a8f0
 void MakeAlliance::Register(Simulation::Diplomacy::StatementRegistry& registry) {

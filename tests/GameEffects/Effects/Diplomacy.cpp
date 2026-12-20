@@ -1206,7 +1206,7 @@ void Simple() {
           "equality below threshold");
     effect.SetModifierValue(3);
     Check(effect.Apply(f.other, 7) && f.Stamp(7) == 10 && f.sessions.open.size() == 1, "kudo and stamp");
-    const auto& kudo = f.sessions.open.front().pending.front();
+    const auto& kudo = *f.sessions.open.front().pending.front();
     Check(kudo.type == 0x601660d6 && kudo.reason == 0x7a5c1020 && kudo.ai_state == 3 &&
           f.board.trackers[1][7].GetName() == "Diplomatic modifier description", "hidden message uses modifier id hash");
     f.game.turn = 13;
@@ -1405,8 +1405,8 @@ void WarningAndBinding() {
     f.game.turn = 31;
     result.modifier->Activate();
     Check(f.Stamp(89) == 31 && f.sessions.open.size() == 1 &&
-          f.sessions.open.front().pending.front().type == 0x20592d83 &&
-          f.sessions.open.front().pending.front().ai_state == -1, "direct warning by diplomacy key");
+          f.sessions.open.front().pending.front()->type == 0x20592d83 &&
+          f.sessions.open.front().pending.front()->ai_state == -1, "direct warning by diplomacy key");
     f.game.turn = 60;
     GameEffects::Effects::DiplomacySimpleEffect effect;
     Check(effect.Initialize(f.Parameters(args)), "independent warning effect");

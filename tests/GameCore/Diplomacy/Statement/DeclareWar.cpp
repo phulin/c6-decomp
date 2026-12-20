@@ -213,8 +213,8 @@ void Statements() {
     auto& session = m.open.front();
     check(m.ProcessStatement(session.pending.front()) && sent.size() == 1 &&
           !g.relations.IsAtWar(0, 1), "queued action awaits delivery");
-    check(session.pending.size() == 1 && session.pending.front().from == 1 &&
-          session.pending.front().response == 0 && session.pending.front().subtype == 0xb6fa1284,
+    check(session.pending.size() == 1 && session.pending.front()->from == 1 &&
+          session.pending.front()->response == 0 && session.pending.front()->subtype == 0xb6fa1284,
           "automatic recipient acknowledgement");
     m.ProcessAction(0, 1, GameCore::Messages::DiplomacyAction{sent.back()}.fields);
     check(g.relations.IsAtWar(0, 1), "serialized action reaches the treaty state");
@@ -234,14 +234,14 @@ void PeaceFactories() {
     const auto [key, create] = GameCore::Diplomacy::Statement::MakePeace::Register();
     check(key == type && IsValidStatementType(key) && create(13)->type == 13,
           "peace registration supplies the type-only factory");
-    GameCore::Diplomacy::Statement::ProposeAction proposal{type};
+    GameCore::Diplomacy::Statement::MakePeace proposal{type};
     check(proposal.from == -1 && proposal.to == -1 && proposal.session == UINT32_MAX &&
           !proposal.proposed_action && !proposal.second_action && proposal.response == 0,
           "empty base proposal");
-    GameCore::Diplomacy::Statement::ProposeAction participants{type, 4, 2};
+    GameCore::Diplomacy::Statement::MakePeace participants{type, 4, 2};
     check(participants.GetInitiator() == 4 && participants.GetOtherPlayer(4) == 2 &&
           participants.GetOtherPlayer(2) == 4 && participants.GetOtherPlayer(3) == 4 &&
-          !participants.proposed_action, "base proposal assigns sender and resolves counterpart");
+          participants.proposed_action.has_value(), "peace proposal assigns sender and resolves counterpart");
     participants.SetInitiator(2);
     check(participants.GetInitiator() == 2 && participants.from == 4, "initiator is independent");
     GameCore::Diplomacy::Statement::MakePeace blank{type};
@@ -299,7 +299,8 @@ void PeaceVariants() {
     GameCore::Diplomacy::Statement::MakePeace::FromVariants(*decoded, {{0x88916b23, ActionFields{}}});
     check(decoded->proposed_action == peace.proposed_action, "failed action creation triggers peace fallback");
 
-    auto reply = peace.MakeResponse(positive);
+    auto reply_owner = peace.MakeResponse(positive);
+    auto& reply = *reply_owner;
     check(!reply.proposed_action && reply.from == 2 && reply.to == 4 && reply.initiator == 4,
           "base response builder reverses endpoints without copying the proposal");
     const auto payload = GameCore::Messages::DiplomacyStatement{reply}.fields;
@@ -336,7 +337,7 @@ void PeaceResponses() {
         m.ValidatePending(0);
         check(m.HasOpenSession(0, 1), "pending proposal validates through its action");
         auto& session = m.open.front();
-        proposal = session.pending.front();
+        proposal = dynamic_cast<GameCore::Diplomacy::Statement::MakePeace&>(*session.pending.front());
         session.pending.clear();
         std::vector<Simulation::Diplomacy::ActionValue> sent;
         m.broadcast_action = [&](Simulation::Diplomacy::ActionValue action, Id flags) {
@@ -348,10 +349,10 @@ void PeaceResponses() {
             return choice;
         };
         GameCore::Diplomacy::Statement::ProposeAction::Process(proposal, &session, m, g.world);
-        check(session.pending.size() == 1 && session.pending.front().from == 1 &&
-              session.pending.front().response == (choice == 1 ? positive : 0x164480cd) &&
-              session.pending.front().subtype == (choice == 1 ? 0x988a4fb4 : 0x6dce22fe) &&
-              !session.pending.front().proposed_action && sent.size() == Id(choice == 1) &&
+        check(session.pending.size() == 1 && session.pending.front()->from == 1 &&
+              session.pending.front()->response == (choice == 1 ? positive : 0x164480cd) &&
+              session.pending.front()->subtype == (choice == 1 ? 0x988a4fb4 : 0x6dce22fe) &&
+              !session.pending.front()->proposed_action && sent.size() == Id(choice == 1) &&
               proposal.proposed_action.has_value() == (choice != 1), "only one accepts and transfers ownership");
     }
     for (Id reply : {positive, 0x164480cdu, 0x8fb405fdu}) {
@@ -373,8 +374,8 @@ void PeaceResponses() {
         };
         GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
         check(count == 1 && !s.proposed_action && session.pending.size() == 1 &&
-              session.pending.front().response == reply &&
-              session.pending.front().subtype == (reply == positive ? 0xc20ef7ff : 0x374a9ab5),
+              session.pending.front()->response == reply &&
+              session.pending.front()->subtype == (reply == positive ? 0xc20ef7ff : 0x374a9ab5),
               "both negative replies also send the primary action for a nonhuman initiator");
     }
 
@@ -417,13 +418,13 @@ void Actions() {
     GameCore::Diplomacy::Action::SetWarState::Process(GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::holy, false), m, g.world);
     check(m.open.empty() && !g.relations.IsAtWar(0, 1), "same actor and rejected cause");
     GameCore::Diplomacy::Action::SetWarState::Process(a, m, g.world);
-    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0x64022fc2,
+    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front()->type == 0x64022fc2,
           "joint bypass and joint human notice");
     m.open.clear();
     peace.from = 0;
     peace.to = 1;
     GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
-    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0x19a71b70,
+    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front()->type == 0x19a71b70,
           "human peace proposal deferred");
     peace.flags = 1;
     GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
@@ -453,7 +454,7 @@ void Actions() {
     check(!g.relations.IsAtWar(0, 1), "human action waits for delivery");
     m.players[0].ai = true;
     g.terms.send_war_action(0, 1, War::surprise, true);
-    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0xeabd49ad,
+    check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front()->type == 0xeabd49ad,
           "treaty action dispatch");
 }
 

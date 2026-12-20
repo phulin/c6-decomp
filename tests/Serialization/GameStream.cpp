@@ -1317,7 +1317,7 @@ void archived_relations(std::istream& in, const char* catalog, const char* war_c
         if (war) {
             const auto& entry = game.grievance_log.front();
             check(entry.player == 1 && entry.other == 0 && entry.amount == 150 && entry.turn == 1 &&
-                  entry.reason == "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED" && entry.detail.empty(),
+                  entry.reason == "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED" && entry.detail.IsEmpty(),
                   "recorded declaration grievance");
         }
     };

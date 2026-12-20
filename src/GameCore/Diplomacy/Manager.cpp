@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <iterator>
 #include <stdexcept>
+#include <typeinfo>
 
 namespace GameCore::Player {
 
@@ -338,7 +339,7 @@ namespace GameCore::Diplomacy::Session {
 bool Instance::HasPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const {
     if (direction == Simulation::Diplomacy::either) return !pending.empty();
     for (const auto& statement : pending)
-        if ((direction == Simulation::Diplomacy::outgoing ? statement.from : statement.to) == player) return true;
+        if ((direction == Simulation::Diplomacy::outgoing ? statement->from : statement->to) == player) return true;
     return false;
 }
 
@@ -393,7 +394,7 @@ Simulation::Diplomacy::Id Instance::GetPendingStatementCount(Simulation::Diploma
 bool Instance::HasQueuedStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const {
     if (direction == Simulation::Diplomacy::either) return !queued.empty();
     for (const auto& s : queued)
-        if ((direction == Simulation::Diplomacy::outgoing ? s.GetFromPlayer() : s.GetToPlayer()) == player) return true;
+        if ((direction == Simulation::Diplomacy::outgoing ? s->GetFromPlayer() : s->GetToPlayer()) == player) return true;
     return false;
 }
 
@@ -424,12 +425,13 @@ bool Manager::HasQueuedSession(Simulation::Diplomacy::Int player) const {
 namespace GameCore::Diplomacy::Session {
 
 // Linux XP2 RVA 0x29176d0
-bool Instance::Add(GameCore::Diplomacy::Statement::Instance statement, GameCore::Diplomacy::Manager& manager) {
-    statement.SetSessionID(GetID());
-    if (statement.GetInitiator() == -1) statement.SetInitiator(from);
-    pending.push_back(statement);
-    if (statement.from == manager.local_player && manager.broadcast_statement)
-        manager.broadcast_statement(statement);
+bool Instance::Add(Simulation::Diplomacy::StatementOwner statement, GameCore::Diplomacy::Manager& manager) {
+    if (!statement) return false;
+    statement->SetSessionID(GetID());
+    if (statement->GetInitiator() == -1) statement->SetInitiator(from);
+    pending.push_back(std::move(statement));
+    if (pending.back()->from == manager.local_player && manager.broadcast_statement)
+        manager.broadcast_statement(*pending.back());
     return true;
 }
 
@@ -438,24 +440,25 @@ bool Instance::Add(GameCore::Diplomacy::Statement::Instance statement, GameCore:
 namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2911fa0
-bool Manager::RequestSession(GameCore::Diplomacy::Statement::Instance statement) {
+bool Manager::RequestSession(Simulation::Diplomacy::StatementOwner statement) {
     // The major check names the sender at both native call sites.
-    if (!IsDiplomacyAllowed(0) || !players.at(statement.from).major) return false;
-    if (!statement.response) statement.response = 0x7e9d1c4a;
-    if (players.at(statement.from).ai && players.at(statement.to).ai) {
-        Dispatch(statement, nullptr);
+    if (!statement || !IsDiplomacyAllowed(0) || !players.at(statement->from).major) return false;
+    if (!statement->response) statement->response = 0x7e9d1c4a;
+    if (players.at(statement->from).ai && players.at(statement->to).ai) {
+        Dispatch(*statement, nullptr);
         return true;
     }
-    if (FindOpenSession(statement.from, statement.to)) return false;
-    open.push_back({statement.from, statement.to});
-    return open.back().Add(statement, *this);
+    if (FindOpenSession(statement->from, statement->to)) return false;
+    open.push_back({statement->from, statement->to});
+    return open.back().Add(std::move(statement), *this);
 }
 
 // Linux XP2 RVA 0x2912a20
-bool Manager::AddStatement(Simulation::Diplomacy::Id id, GameCore::Diplomacy::Statement::Instance statement) {
-    if (statement.from != local_player && !players.at(statement.from).ai) return true;
+bool Manager::AddStatement(Simulation::Diplomacy::Id id, Simulation::Diplomacy::StatementOwner statement) {
+    if (!statement) return false;
+    if (statement->from != local_player && !players.at(statement->from).ai) return true;
     auto* s = FindOpenSession(id);
-    return s && s->Add(statement, *this);
+    return s && s->Add(std::move(statement), *this);
 }
 
 // Linux XP2 RVA 0x2912c30
@@ -499,18 +502,18 @@ void Instance::Validate(const GameCore::Diplomacy::Manager& manager) {
     if (!manager.players.contains(from)) return;
     for (auto it = pending.begin(); it != pending.end();) {
         bool valid;
-        if (manager.wars && GameCore::Diplomacy::Statement::DeclareWar::Registered(it->type)) valid = GameCore::Diplomacy::Statement::DeclareWar::IsValid();
-        else if (Simulation::Diplomacy::IsProposal(it->type) && (it->type == GameCore::Diplomacy::Statement::MakePeace::statement_type
+        if (manager.wars && GameCore::Diplomacy::Statement::DeclareWar::Registered((*it)->type)) valid = GameCore::Diplomacy::Statement::DeclareWar::IsValid();
+        else if (Simulation::Diplomacy::IsProposal((*it)->type) && ((*it)->type == GameCore::Diplomacy::Statement::MakePeace::statement_type
                                           ? manager.wars != nullptr : manager.proposals != nullptr))
-            valid = GameCore::Diplomacy::Statement::ProposeAction::IsValid(*it, manager);
-        else if (it->type == GameCore::Diplomacy::Statement::Defeat::statement_type) valid = GameCore::Diplomacy::Statement::Defeat::IsValid();
-        else if (it->type == GameCore::Diplomacy::Statement::Denounce::statement_type) valid = GameCore::Diplomacy::Statement::Denounce::IsValid();
-        else if (it->type == GameCore::Diplomacy::Statement::Greeting::statement_type) valid = GameCore::Diplomacy::Statement::Greeting::IsValid();
-        else if (it->type == GameCore::Diplomacy::Statement::Response::statement_type) valid = GameCore::Diplomacy::Statement::Response::IsValid();
-        else if (GameCore::Diplomacy::Statement::Warning::Registered(it->type)) valid = GameCore::Diplomacy::Statement::Warning::IsValid();
-        else if (Simulation::DealMessages::IsDeal(it->type)) valid = GameCore::Diplomacy::Statement::MakeDeal::IsValid();
-        else if (Simulation::Diplomacy::IsMeeting(it->type)) valid = GameCore::Diplomacy::Statement::FirstMeeting::IsValid();
-        else valid = !manager.valid || manager.valid(*it);
+            valid = GameCore::Diplomacy::Statement::ProposeAction::IsValid(**it, manager);
+        else if ((*it)->type == GameCore::Diplomacy::Statement::Defeat::statement_type) valid = GameCore::Diplomacy::Statement::Defeat::IsValid();
+        else if ((*it)->type == GameCore::Diplomacy::Statement::Denounce::statement_type) valid = GameCore::Diplomacy::Statement::Denounce::IsValid();
+        else if ((*it)->type == GameCore::Diplomacy::Statement::Greeting::statement_type) valid = GameCore::Diplomacy::Statement::Greeting::IsValid();
+        else if ((*it)->type == GameCore::Diplomacy::Statement::Response::statement_type) valid = GameCore::Diplomacy::Statement::Response::IsValid();
+        else if (GameCore::Diplomacy::Statement::Warning::Registered((*it)->type)) valid = GameCore::Diplomacy::Statement::Warning::IsValid();
+        else if (Simulation::DealMessages::IsDeal((*it)->type)) valid = GameCore::Diplomacy::Statement::MakeDeal::IsValid();
+        else if (Simulation::Diplomacy::IsMeeting((*it)->type)) valid = GameCore::Diplomacy::Statement::FirstMeeting::IsValid();
+        else valid = !manager.valid || manager.valid(**it);
         if (!valid) it = pending.erase(it);
         else ++it;
     }
@@ -538,11 +541,11 @@ void Manager::ValidatePending(Simulation::Diplomacy::Int player) {
 namespace GameCore::Diplomacy::Session {
 
 // Linux XP2 RVA 0x2917270
-std::optional<GameCore::Diplomacy::Statement::Instance> Instance::RemoveNextPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction) {
+Simulation::Diplomacy::StatementOwner Instance::RemoveNextPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction) {
     if (direction != Simulation::Diplomacy::outgoing) return {};
     for (auto it = pending.begin(); it != pending.end(); ++it) {
-        if (it->from != player || (other != -1 && it->to != other)) continue;
-        GameCore::Diplomacy::Statement::Instance result = *it;
+        if ((*it)->from != player || (other != -1 && (*it)->to != other)) continue;
+        auto result = std::move(*it);
         pending.erase(it);
         return result;
     }
@@ -556,24 +559,24 @@ void Instance::RemoveMatchingPendingStatement(const GameCore::Diplomacy::Stateme
 }
 
 // Linux XP2 RVA 0x2917970
-void Instance::Process(std::optional<GameCore::Diplomacy::Statement::Instance> statement, GameCore::Diplomacy::Manager& manager) {
+void Instance::Process(Simulation::Diplomacy::StatementOwner statement, GameCore::Diplomacy::Manager& manager) {
     if (!statement) return;
-    history.push_back(*statement);
-    RemoveMatchingPendingStatement(*statement);
-    manager.Dispatch(history.back(), this);
+    history.push_back(std::move(statement));
+    RemoveMatchingPendingStatement(*history.back());
+    manager.Dispatch(*history.back(), this);
 }
 
 // Linux XP2 RVA 0x2917b10
-void Instance::AddToQueue(std::optional<GameCore::Diplomacy::Statement::Instance> statement) {
-    if (statement) queued.push_back(*statement);
+void Instance::AddToQueue(Simulation::Diplomacy::StatementOwner statement) {
+    if (statement) queued.push_back(std::move(statement));
 }
 
 // Linux XP2 RVA 0x2917ac0
 bool Instance::ProcessQueue(GameCore::Diplomacy::Manager& manager) {
     if (!queued.empty()) {
-        GameCore::Diplomacy::Statement::Instance statement = queued.front();
+        auto statement = std::move(queued.front());
         queued.pop_front();
-        Process(statement, manager);
+        Process(std::move(statement), manager);
     }
     return false;
 }
@@ -583,7 +586,7 @@ bool Instance::ProcessQueue(GameCore::Diplomacy::Manager& manager) {
 namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x29119b0
-bool Manager::ProcessStatement(std::optional<GameCore::Diplomacy::Statement::Instance> statement) {
+bool Manager::ProcessStatement(Simulation::Diplomacy::StatementOwner statement) {
     if (!statement) return false;
     const auto& s = *statement;
     const auto send = [&](bool delivered) {
@@ -618,8 +621,8 @@ bool Manager::ProcessStatement(std::optional<GameCore::Diplomacy::Statement::Ins
         session = &open.back();
     }
     if (!GetActiveSession()) SetActiveSession(session->id);
-    if (GetActiveSession() == session) session->Process(s, *this);
-    else session->AddToQueue(s);
+    if (GetActiveSession() == session) session->Process(std::move(statement), *this);
+    else session->AddToQueue(std::move(statement));
     return true;
 }
 
@@ -629,7 +632,7 @@ bool Manager::ProcessPendingSessionStatement(Simulation::Diplomacy::Int player, 
     for (auto& s : open) {
         if (!Simulation::Diplomacy::Includes(s, player) || (other != -1 && !Simulation::Diplomacy::Includes(s, other))) continue;
         if (auto statement = s.RemoveNextPendingStatement(player, other, direction)) {
-            ProcessStatement(statement);
+            ProcessStatement(std::move(statement));
             return true;
         }
     }
@@ -1817,9 +1820,6 @@ namespace GameCore::Diplomacy::Statement {
 // Linux XP2 RVA 0x2918110
 // Linux XP2 RVA 0x2918120
 Instance::~Instance() = default;
-    /* XP2 assembly
-    0x2918120: ud2
-    */
 
 // XP2 pending 0x29187a0
 bool Instance::GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const {
@@ -2365,3 +2365,34 @@ Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int
 }
 
 } // namespace GameCore::Diplomacy::Session
+
+namespace Simulation::Diplomacy {
+
+namespace {
+using namespace GameCore::Diplomacy::Statement;
+
+// Session copies are a simulator operation. XP2 owns statement pointers
+// and has no virtual copy operation. Reject unknown leaves to avoid slicing.
+std::unique_ptr<Instance> CopyStatement(const Instance& source) {
+    return [&]<class... T>() -> std::unique_ptr<Instance> {
+        std::unique_ptr<Instance> copy;
+        const bool found = ((typeid(source) == typeid(T) &&
+                             (copy = std::make_unique<T>(static_cast<const T&>(source)))) || ...);
+        if (!found) throw std::invalid_argument("unknown diplomacy statement class");
+        return copy;
+    }.operator()<DeclareFriend, DeclareWar, Defeat, Delegation, Denounce, Embassy, FirstMeeting,
+                 Greeting, MakeAlliance, MakeDeal, MakeDemand, MakePeace, OpenBorders,
+                 RenewAlliance, Response, Warning>();
+}
+} // namespace
+
+StatementOwner::StatementOwner(std::unique_ptr<Statement> source) : value(std::move(source)) {}
+StatementOwner::StatementOwner(const Statement& source) : value(CopyStatement(source)) {}
+StatementOwner::StatementOwner(const StatementOwner& source) : value(source ? CopyStatement(*source) : nullptr) {}
+
+StatementOwner& StatementOwner::operator=(const StatementOwner& source) {
+    if (this != &source) value = source ? CopyStatement(*source) : nullptr;
+    return *this;
+}
+
+} // namespace Simulation::Diplomacy

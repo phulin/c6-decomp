@@ -26,6 +26,10 @@ BASES = {
     "GameCore::Unit::CInstance": ("0x2c12b40", "Unit/CInstance", "GameCore::Unit::Instance"),
     "GameCore::Diplomacy::Action::Instance": (
         "0x290e1c0", "Diplomacy/Manager", "GameCore::Diplomacy::Action::StatementResult"),
+    "GameCore::Diplomacy::Statement::Instance": (
+        "0x2918120", "Diplomacy/Manager", "GameCore::Diplomacy::Statement::DeclareWar"),
+    "GameCore::Diplomacy::Statement::ProposeAction": (
+        "0x291b9c0", "Diplomacy/Statement/DeclareWar", "GameCore::Diplomacy::Statement::MakePeace"),
     "GameCore::Game::History::IHistoricMomentDispatcher": (
         "0x29eda10", "Game/History/Manager", "GameCore::Game::History::DiplomaticVPChanged"),
     "GameCore::Player::Operations::BaseHandler": (
@@ -38,8 +42,6 @@ BASES = {
 # permits concrete base objects or uses different component hierarchies.
 NATIVE_ONLY = {
     "GameCore::City::Operations::BaseHandler": "0x28216a0",
-    "GameCore::Diplomacy::Statement::Instance": "0x2918120",
-    "GameCore::Diplomacy::Statement::ProposeAction": "0x291b9c0",
     "GameCore::Map::IInstance": "0x2a443f0",
     "GameCore::Player::Component::IInstance": "0x2a65390",
     "GameCore::SharedParameters::Instance": "0x2d51cd0",
@@ -59,12 +61,13 @@ def deleting_symbol(owner):
 def check_source(owner, complete, deleting, module):
     name = owner.split("::")[-1]
     source = (ROOT / "src/GameCore" / (module + ".cpp")).read_text()
-    body = " {" if name == "IHistoricMomentDispatcher" else " = default;"
+    body = " {" if name in ("IHistoricMomentDispatcher", "ProposeAction") else " = default;"
     require(f"// Linux XP2 RVA {complete}\n// Linux XP2 RVA {deleting}\n{name}::~{name}(){body}" in source,
             f"{owner}: missing paired destructor implementation")
     if owner != "Database::IDatabaseLogger":
         header = (ROOT / "include/GameCore" / (module + ".hpp")).read_text()
-        require(f"// XP2 declaration {deleting}\n    virtual ~{name}();" in header, owner)
+        signature = f"~{name}() override;" if name == "ProposeAction" else f"virtual ~{name}();"
+        require(f"// XP2 declaration {deleting}\n    {signature}" in header, owner)
 
 
 def check_derived(native, types, tables, edges, owner, derived):
@@ -150,7 +153,12 @@ def verify():
             if owner in NATIVE_ONLY:
                 continue
             _, module, derived = BASES[owner]
-            require(rows[2]["external"] == "__cxa_pure_virtual", owner)
+            if owner.startswith("GameCore::Diplomacy::Statement::"):
+                pure = {row["slot"] for row in rows if row["external"] == "__cxa_pure_virtual"}
+                expected = {"0x48"} if owner.endswith("ProposeAction") else {"0x18", "0x48", "0x50", "0x58", "0x60"}
+                require(pure == expected, owner)
+            else:
+                require(rows[2]["external"] == "__cxa_pure_virtual", owner)
             if owner != "Database::IDatabaseLogger":
                 dtor, = (m for m in types[owner]["members"] if m["name"].startswith("~"))
                 require(dtor["virtual"] and dtor["slot"] == 0

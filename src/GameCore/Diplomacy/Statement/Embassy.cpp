@@ -22,7 +22,7 @@ void Embassy::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fie
 std::unique_ptr<Instance> Embassy::Create(Simulation::Diplomacy::Id id) { return std::make_unique<Embassy>(id); }
 
 // Linux XP2 RVA 0x2919b50
-Instance Embassy::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Embassy{statement_type, from, to}; }
+Embassy Embassy::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Embassy{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x2919be0
 void Embassy::Register(Simulation::Diplomacy::StatementRegistry& registry) {

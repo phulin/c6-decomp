@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "String/Basic.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Rules/Diplomacy/Shared/Instance.hpp"
 
@@ -125,14 +126,14 @@ struct GrievanceLogItem {
     GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int initiator, Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description, std::string argument);
 
     Simulation::Diplomacy::Int player, other, turn, amount;
-    std::string reason, detail;
+    String::Basic reason, detail;
 
 public:
     // XP2 declaration 0x2988a30
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x298a660
-    void Destruct();
+    ~GrievanceLogItem();
 };
 
 } // namespace GameCore::Game
