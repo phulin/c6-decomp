@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Bonuses.hpp"
@@ -76,7 +77,8 @@ std::string gold_record(Id version) {
 }
 
 void gold() {
-    GameCore::Player::Treasury t{0};
+    Test::PlayerArchiveFixture sync;
+    GameCore::Player::Treasury t{0, &sync};
     t.Initialize(0, true);
     const auto archive_id = t.archive_id;
     TreasuryStream stream{t, improvements};
@@ -103,9 +105,13 @@ void gold() {
         if (version == 10) check(out.str() == gold_record(10), "treasury field order");
         if (version < 7) check(out.str().substr(28, 4) == bytes(0), "legacy scalar fallback");
     }
-    check(!signals && t.archive_id == archive_id, "silent load preserves archive binding");
+    check(!signals && t.archive_id == archive_id && sync.active->GetID() == archive_id &&
+          sync.value<FixedPointT<8>>("m_xGoldBalance").raw == -101 &&
+          sync.value<FixedPointT<8>>("m_xGoldRateChange").raw == 102,
+          "silent load updates registered values and preserves the archive binding");
 
-    t.dispersal_gold_q8 = {{0, 70}, {1, 80}};
+    t.ChangeGoldDispersalForImprovement(0, 70 - t.GetGoldDispersalForImprovmenet(0));
+    t.ChangeGoldDispersalForImprovement(1, 80 - t.GetGoldDispersalForImprovmenet(1));
     auto patch = gold_record(10).substr(0, 44) + bytes(3, second, 123, unknown, 99, 1, 0, 0);
     std::istringstream input(patch);
     stream.ReadTreasury(input);
@@ -126,7 +132,9 @@ struct Fixture : Test::ConstructionFixture {
     GameCore::Player::Instance& player = game.players[0];
     init::GrantPlayer& grant = grants.State(0);
     GameCore::Player::Influence influence;
-    GameCore::Player::Resources resources{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 2, 50}, std::nullopt}};
+    Test::PlayerArchiveFixture sync;
+    GameCore::Player::Resources resources{Economic{100},
+        {GameCore::Definition::Resource_Consumption{true, 0, 2, 50}, std::nullopt}, {}, &sync};
     PlayerUpkeep upkeep{techs, grant.techs, grant.treasury, culture, grant.culture, influence, resources};
     ResourcesStream stock{resources, defs};
     TreasuryStream gold{grant.treasury, improvements};
@@ -215,6 +223,9 @@ void stockpile(Fixture& f) {
     for (Id v = 16; v; --v) {
         std::istringstream in(resource_record(v) + "!");
         f.stock.ReadResources(in);
+        check(f.sync.active->GetID() == archive_id &&
+              f.sync.value<eastl::vector<int>>("m_iExportResourceExtracted")[0] == (v >= 12 ? -17 : 0),
+              "resource stream reuses the live archive columns");
         check(in.get() == '!' && r.archive_id == archive_id && &r.GetPlayer() == &f.player &&
               f.viewer.unlocked[0] == (v >= 3) && !f.viewer.unlocked[1] &&
               r.extra_per_owned_luxury == (v >= 4) && r.extra_per_owned_bonus == (v >= 5 ? -2 : 0) &&

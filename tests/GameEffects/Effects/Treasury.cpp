@@ -35,7 +35,7 @@ void CheckEffects() {
           "interest keeps fractions and removes the same percentage");
     auto dispersal = CreateAmount<AdjustGoldDispersal>(live, "1");
     Check(dispersal->Apply(live.recipient, 3) && dispersal->Remove(live.recipient, 3) &&
-          t.dispersal_gold_q8.empty(), "missing improvement skips both changes");
+          !t.GetGoldDispersalForImprovmenet(0), "missing improvement skips both changes");
     auto row = std::make_unique<GameCore::Definition::Improvement>();
     row->SetImprovementType("IMPROVEMENT_BARBARIAN_CAMP");
     row->SetCollectionIndex(3);

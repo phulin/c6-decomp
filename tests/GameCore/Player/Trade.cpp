@@ -17,6 +17,7 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 #include "Serialization/TradeGraphStream.hpp"
+#include "PlayerArchiveFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -63,25 +64,56 @@ struct Fixture {
     }
 };
 
+void ArchiveOwnership() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    {
+        GameCore::Player::Trade player(&sync);
+        check(sync.active->owner == &player && sync.active->header.m_typeName == "Player::Trade" &&
+              sync.fields.size() == 51 && sync.fields.front().name == "m_iOutgoingRouteCapacity" &&
+              sync.fields.back().name == "m_iDomesticTradeDisabledCount", "trade archive members");
+        player.Initialize(1, false, {3, 2, 1});
+        player.Initialize(2, true, {3, 2, 1});
+        player.ChangeOutgoingRouteCapacity(4);
+        player.ChangeFlatYieldBonus(gold, -257);
+        player.ChangeYieldForPlayer(gold, 63, 513);
+        player.ChangeYieldForPlayer(gold, 64, 1);
+        check(sync.value<int>("m_iOutgoingRouteCapacity") == 4 &&
+              sync.value<PlayerRates::Column>("m_axFlatYieldBonus")[gold].raw == -257 &&
+              sync.value<PlayerRates::Table>("m_axFlatYieldBonusPerPlayer")[63][gold].raw == 513 &&
+              sync.active->GetID() == 0x230002, "live trade values and owner ID");
+    }
+    check(sync.valid && sync.detached && sync.ids == std::vector<std::uint64_t>{UINT32_MAX, 0x230002},
+          "trade releases all 51 fields without an ID reset");
+    GameCore::Trade::CityRouteInfo survivor;
+    {
+        GameCore::Trade::CityRouteInfo source;
+        source.route.AdjustOriginYieldAmount(gold, -511);
+        source.route.AdjustDestinationYieldAmount(gold, 123);
+        survivor = source;
+    }
+    check(survivor.route.GetOriginYieldBonus(gold) == -511 &&
+          survivor.route.GetDestinationYieldBonus(gold) == 123, "both arrays survive source destruction");
+}
+
 void route_records() {
     GameCore::Trade::Route r(3);
     check(r.id == -1 && r.turn == -1 && r.trader == UnitID{} && r.origin == no_city &&
           r.destination == no_city && r.resource == -1 && !r.resource_amount && !r.finalizing &&
-          r.origin_bonus == Amounts(3) && r.destination_bonus == Amounts(3), "route definition count");
+          r.origin_bonus == eastl::vector<FixedPointT<8>>(3) && r.destination_bonus == eastl::vector<FixedPointT<8>>(3), "route definition count");
     r.Initialize(2, 4, trader, home, foreign, 3);
     r.SetResourceAttached(7, 12);
     r.SetFinalizing();
-    r.origin_bonus[2] = -257;
-    r.destination_bonus[0] = 513;
+    r.origin_bonus[2].raw = -257;
+    r.destination_bonus[0].raw = 513;
     GameCore::Trade::Route copy(r);
-    r.origin_bonus[2] = r.destination_bonus[0] = 0;
+    r.origin_bonus[2].raw = r.destination_bonus[0].raw = 0;
     check(copy.id == 2 && copy.turn == 4 && copy.trader == trader && copy.origin == home &&
           copy.destination == foreign && copy.resource == 7 && copy.resource_amount == 12 &&
-          copy.finalizing && copy.origin_bonus[2] == -257 && copy.destination_bonus[0] == 513,
+          copy.finalizing && copy.origin_bonus[2].raw == -257 && copy.destination_bonus[0].raw == 513,
           "route copy owns both yield arrays");
     GameCore::Trade::CityRouteInfo row;
     check(row.origin == no_city && row.destination == no_city && row.route.id == -1 &&
-          row.route.origin_bonus == Amounts(6), "default city record");
+          row.route.origin_bonus == eastl::vector<FixedPointT<8>>(6), "default city record");
     check(&(row.route = copy) == &row.route, "route assignment returns destination");
     row.origin = local;
     row.destination = abroad;
@@ -89,12 +121,12 @@ void route_records() {
     GameCore::Trade::CityRouteInfo moved(std::move(row));
     check(other.origin == local && other.destination == abroad && other.route.origin == home &&
           other.route.destination == foreign && moved.origin == local && moved.destination == abroad &&
-          moved.route.destination_bonus[0] == 513 && row.route.origin_bonus[2] == -257,
+          moved.route.destination_bonus[0].raw == 513 && row.route.origin_bonus[2].raw == -257,
           "city records preserve both endpoint pairs and copy the route even on move");
-    other.route.origin_bonus[2] = 3;
+    other.route.origin_bonus[2].raw = 3;
     check(&(row = other) == &row && &(moved = std::move(other)) == &moved &&
-          other.route.origin_bonus[2] == 3 && moved.route.origin_bonus[2] == 3 &&
-          row.route.origin_bonus[2] == 3 && copy.origin_bonus[2] == -257, "city record assignments");
+          other.route.origin_bonus[2].raw == 3 && moved.route.origin_bonus[2].raw == 3 &&
+          row.route.origin_bonus[2].raw == 3 && copy.origin_bonus[2].raw == -257, "city record assignments");
 
     Fixture f;
     auto& graph = f.game.graph;
@@ -196,14 +228,14 @@ void edge_state() {
     check(edge.IsValid() && edge.GetID() == 7 && edge.GetAutoArchive().GetID() == 0x7000dffffULL &&
           edge.active && edge.starts == 1 && edge.AdvancePathToNextPlot() == 5,
           "initialization replaces only ID, endpoints and archive identity");
-    edge.route.origin_bonus = {17};
+    edge.route.origin_bonus = {FixedPointT<8>::FromRaw(17)};
     edge.AddNewPath({10, 11, 12});
     edge.route.SetFinalizing();
     GameCore::Trade::Edge copy(edge);
     edge.AddNewPath(edge.path);
-    edge.route.origin_bonus[0] = 55;
+    edge.route.origin_bonus[0].raw = 55;
     check(edge.path.empty() && copy.path == Path{10, 11, 12} && copy.cursor == 1 && copy.forward &&
-          copy.starts == 1 && copy.active && copy.route.origin_bonus == Amounts{17} &&
+          copy.starts == 1 && copy.active && copy.route.origin_bonus.size() == 1 && copy.route.origin_bonus[0].raw == 17 &&
           copy.origin == from && copy.destination == to && !copy.GetAutoArchive().GetID() &&
           !copy.route.finalizing && !copy.GetAutoArchive().variables[8].onDeltaDesync,
           "path clear precedes copy even on alias and edge copy owns its vectors");
@@ -255,8 +287,8 @@ void player_state() {
     p.free_civic = p.free_tech = p.meeting_capacity = 2;
     p.majors_disabled = p.minors_disabled = p.domestic_disabled = 3;
     p.anyone_trade_to_favor = p.anyone_plunder_favor = 3;
-    p.rates[gold].origin_multiplier = 1;
-    p.rates[gold].origin_improvement[5] = 3;
+    p.rates.origin_multiplier[gold].raw = 1;
+    p.rates.origin_improvement[5][gold].raw = 3;
     p.Reset({3, 2, 1});
     check(p.archive_id == 0x230000 && p.GetPlayer() == 0 && p.units.size() == 1 && p.met.contains(1)
           && p.CountOutgoingRoutes(&f.game) == 1, "reset preserves parent and world");
@@ -265,7 +297,7 @@ void player_state() {
           !p.free_civic && !p.free_tech && !p.meeting_capacity && !p.majors_disabled &&
           !p.minors_disabled && !p.domestic_disabled && !p.forbid_domestic_land &&
           !p.forbid_international_land && !p.anyone_trade_to_favor && !p.anyone_plunder_favor &&
-          !p.granted_civic[63] && !p.granted_tech[0] && p.rates.empty() &&
+          !p.granted_civic[63] && !p.granted_tech[0] && p.rates.flat.size() == 3 && p.GetOriginYieldModifier(gold) == 256 &&
           p.definitions.yields == 3 && p.definitions.improvements == 2 && p.definitions.terrains == 1,
           "trade counters, boost flags and yield dimensions reset");
     p.capacity = 3;
@@ -565,9 +597,9 @@ void player_rates() {
           p.GetDestinationYieldPerTerrainForInternational(-1, 6) == 0, "destination_international_terrain");
     check(p.GetFlatYieldBonusForCityState(gold) == 28 &&
           p.GetFlatYieldBonusForCityState(-1) == 0, "city_state");
-    check(!p.rates.contains(3) && !p.rates.at(gold).origin_improvement.contains(5) &&
-          !p.rates.at(gold).origin_domestic_terrain.contains(7) && !p.rates.at(gold).per_player.contains(64),
-          "invalid writes leave sparse tables unchanged");
+    check(p.rates.flat.size() == 3 && p.rates.origin_improvement.size() == 5 &&
+          p.rates.origin_domestic_terrain.size() == 7 && p.rates.per_player.size() == 64,
+          "invalid writes leave table dimensions unchanged");
     p.ChangeFlatYieldBonus(gold, std::numeric_limits<Int>::max());
     check(p.GetFlatYieldBonus(gold) == std::numeric_limits<Int>::min(), "Q8 addition wraps");
     p.Reset({3, 5, 7});
@@ -778,7 +810,7 @@ void graph() {
     GameCore::Trade::Route r;
     r.Initialize(42, 10, trader, home, foreign, 3);
     check(r.id == 42 && r.turn == 10 && r.trader == trader && r.destination == foreign &&
-          r.origin == home && r.origin_bonus == Amounts(3), "initialize directed route");
+          r.origin == home && r.origin_bonus == eastl::vector<FixedPointT<8>>(3), "initialize directed route");
     r.AdjustOriginYieldAmount(2, 21);
     r.AdjustOriginYieldAmount(-1, 7);
     r.AdjustDestinationYieldAmount(2, -10);
@@ -789,7 +821,7 @@ void graph() {
     check(r.GetOriginYieldBonus(2) == std::numeric_limits<Int>::min() + 20, "32 bit wrap");
     r.finalizing = true;
     r.Initialize(1, 11, trader, home, foreign, 6);
-    check(r.origin_bonus == Amounts(6) && r.destination_bonus == Amounts(6) && !r.finalizing, "reset");
+    check(r.origin_bonus == eastl::vector<FixedPointT<8>>(6) && r.destination_bonus == eastl::vector<FixedPointT<8>>(6) && !r.finalizing, "reset");
     e.AddNewPathFromCacheResult(f.map, {{1, 0}});
     check(!g.GetPath(home, foreign), "discard short cache result");
     e.AddNewPathFromCacheResult(f.map, {{4, 0}, {-1, -1}, {3, 0}, {0, 0}});
@@ -1289,9 +1321,9 @@ void batch_yields() {
           g.CalculateOriginYieldsFromPath(home, no_city) == zero, "zero vectors sized by definitions");
     g.cities[1].m_vbConstructedTradingPosts[0] = true;
     g.cities[2].m_vbConstructedTradingPosts[0] = true;
-    f.p.rates[gold].foreign_post = 7;
-    f.p.rates[gold].own_post = 3;
-    f.p.rates[production].path_tile = -47;
+    f.p.rates.foreign_post[gold].raw = 7;
+    f.p.rates.own_post[gold].raw = 3;
+    f.p.rates.path_tile[production].raw = -47;
     g.plots[1].water = true;
     g.plots[1].multiple_domains = true;
     f.p.revealed = {0, 1, 2, 3, 4};
@@ -1308,13 +1340,13 @@ void batch_yields() {
     Add(total, {0, 2, 1, 4});
     check(total == Amounts{std::numeric_limits<Int>::min(), 5, 6}, "longer source truncated");
     g.district_rows.clear();
-    f.p.rates.clear();
-    auto& p = f.p.rates[production];
-    auto& q = f.q.rates[production];
-    p.origin_multiplier = 257;
-    p.international_multiplier = 384;
-    q.international_multiplier = 257;
-    q.destination_multiplier = 384;
+    f.p.rates.Reset(f.p.definitions);
+    auto& p = f.p.rates;
+    auto& q = f.q.rates;
+    p.origin_multiplier[production].raw = 257;
+    p.international_multiplier[production].raw = 384;
+    q.international_multiplier[production].raw = 257;
+    q.destination_multiplier[production].raw = 384;
     g.effects.preview = [&](GameCore::Trade::Route& r) { r.AdjustOriginYieldAmount(production, 257); };
     check(g.CalculateTradeRouteOriginYields(home, foreign, -1, true) == zero &&
           g.CalculateTradeRouteDestinationYields(home, foreign, -1, true) == zero &&
@@ -1326,7 +1358,7 @@ void batch_yields() {
     check(g.CalculateTradeRouteDestinationYields(home, local, -1, false) == Amounts{0, 257, 0} &&
           g.CalculateTradeRouteDestinationYield(home, local, production, -1, false) == 385,
           "batch compares owners, single yield compares complete city ids");
-    p.flat = 100;
+    p.flat[production].raw = 100;
     check(g.CalculateTradeRouteOriginYields(home, no_city, -1, false)[production] == 150 &&
           g.CalculateTradeRouteDestinationYields(no_city, foreign, -1, false) == zero,
           "invalid owner clearing falls through to modifier calculation");
@@ -1698,20 +1730,20 @@ void path_yields() {
           !counts.CalculateTransportationEfficiencyScore(nullptr), "transport weights");
     g.CountTransportationFeaturesAlongPath({0}, 0, counts, true);
     check(counts.own_posts == 2, "counts accumulate with optional start");
-    auto& rates = f.p.rates[gold];
-    rates.foreign_post = 3;
-    rates.own_post = 7;
-    rates.path_tile = 47;
+    auto& rates = f.p.rates;
+    rates.foreign_post[gold].raw = 3;
+    rates.own_post[gold].raw = 7;
+    rates.path_tile[gold].raw = 47;
     g.foreign_post_gold = 1;
     check(g.CalculateOriginYieldFromPath(home, foreign, gold) == 3 + 7 + 256 + 256 + 768,
           "post gold, five tiles plus half tile and capped efficiency");
     g.graph.AddPathToCity(home, foreign, {0, 1, 2, 3, 4});
     g.plots[1].multiple_domains = false;
     g.plots[2].road = -1;
-    rates.path_tile = 46;
+    rates.path_tile[gold].raw = 46;
     check(g.CalculateOriginYieldFromPath(home, foreign, gold) == 266 + 306,
           "per-tile floor, efficiency truncates before multiplication");
-    f.p.rates[production].path_tile = -47;
+    f.p.rates.path_tile[production].raw = -47;
     check(g.CalculateOriginYieldFromPath(home, foreign, production) == -512 &&
           !g.CalculateOriginYieldFromPath(no_city, foreign, gold), "negative floor and no efficiency");
     g.StartRoute(f.p.units.front(), home, foreign, -1);
@@ -1736,21 +1768,21 @@ void modifiers() {
     a.hexspace = {{home, 8, 7}, {local, 8, 7}};
     b.hexspace = {{local, 3, 9}, {home, 3, 9}};
     c.hexspace = {{foreign, 3, 9}, {home, 3, 9}};
-    auto& r = f.p.rates[gold];
-    r.flat = 1;
-    r.domestic = 2;
-    r.domestic_specialty = 3;
-    r.domestic_overseas = 4;
+    auto& r = f.p.rates;
+    r.flat[gold].raw = 1;
+    r.domestic[gold].raw = 2;
+    r.domestic_specialty[gold].raw = 3;
+    r.domestic_overseas[gold].raw = 4;
     a.m_axFlatYieldBonusForDomestic[gold].raw = 5;
     b.m_axFlatYieldBonusToOthersForDomestic[gold].raw = 6;
     a.m_axYieldPerLocalBonusResourceForDomestic[gold].raw = -7;
     a.m_axYieldPerDestinationStrategicResourceForDomestic[gold].raw = 8;
-    r.per_follower = 9;
-    r.origin_improvement[9] = 10;
-    r.origin_domestic_terrain[8] = 11;
-    r.destination_improvement[9] = 12;
-    r.destination_domestic_terrain[8] = 13;
-    f.p.rates[production].flat = 17;
+    r.per_follower[gold].raw = 9;
+    r.origin_improvement[9][gold].raw = 10;
+    r.origin_domestic_terrain[8][gold].raw = 11;
+    r.destination_improvement[9][gold].raw = 12;
+    r.destination_domestic_terrain[8][gold].raw = 13;
+    f.p.rates.flat[production].raw = 17;
     const auto origin = g.CalculateOriginYieldsFromModifiers(home, local, -1, false, -1);
     const auto dest = g.CalculateDestinationYieldsFromModifiers(home, local, -1, false, gold);
     check(origin[gold] == 1+2+6+4+5+6+24+27+10+11 && origin[production] == 17 &&
@@ -1767,30 +1799,30 @@ void modifiers() {
     f.q.city_state = true;
     f.q.minor_bonus = 3;
     g.dominance_gold = 1;
-    r.international = 2;
-    r.international_specialty = 3;
+    r.international[gold].raw = 2;
+    r.international_specialty[gold].raw = 3;
     g.culture = 4;
     g.science = 3;
     f.p.progress_divisor = 3;
     f.q.civics = 7;
     f.q.technologies = 6;
     check(!g.GetYieldBonusForProgressDifference(0, 4, 1), "exclude minor progress");
-    f.q.rates[gold].give_foreign = 5;
+    f.q.rates.give_foreign[gold].raw = 5;
     c.m_axFlatYieldBonusToOthers[gold].raw = 100;
-    r.international_overseas = 6;
-    r.cultural = 7;
+    r.international_overseas[gold].raw = 6;
+    r.cultural[gold].raw = 7;
     a.m_axFlatYieldBonusForInternational[gold].raw = 8;
     a.m_axYieldPerLocalBonusResourceForInternational[gold].raw = 9;
     a.m_axYieldPerDestinationLuxuryResourceForInternational[gold].raw = 10;
     a.m_axYieldPerDestinationStrategicResourceForInternational[gold].raw = 11;
     a.m_axYieldPerLocalLuxuryResourceForInternational[gold].raw = 12;
     a.m_axYieldPerLocalStrategicResourceForInternational[gold].raw = 13;
-    r.city_state_district = 14;
-    r.city_state = 15;
-    r.ally_origin = 16;
-    r.suzerain_origin = 17;
-    r.origin_international_terrain[8] = 18;
-    r.local_improvement[7] = 19;
+    r.city_state_district[gold].raw = 14;
+    r.city_state[gold].raw = 15;
+    r.ally_origin[gold].raw = 16;
+    r.suzerain_origin[gold].raw = 17;
+    r.origin_international_terrain[8][gold].raw = 18;
+    r.local_improvement[7][gold].raw = 19;
     constexpr Int total = 1+2+6+5+6+256+7+8+18+20+33+12+13+56+15+27+16+17+10+18+38;
     check(g.CalculateOriginYieldFromModifiers(home, foreign, gold, -1, false) == total,
           "foreign origin rates including unowned hexspace improvement and zero congress percent");
@@ -1798,10 +1830,10 @@ void modifiers() {
     check(g.CalculateOriginYieldFromModifiers(home, foreign, gold, -1, false) == total + 125,
           "positive congress percent");
     c.m_axFlatYieldBonusFromOthers[gold].raw = 23;
-    r.ally_destination = 24;
-    r.suzerain_destination = 25;
-    f.q.rates[gold].destination_improvement[9] = 26;
-    f.q.rates[gold].destination_international_terrain[8] = 27;
+    r.ally_destination[gold].raw = 24;
+    r.suzerain_destination[gold].raw = 25;
+    f.q.rates.destination_improvement[9][gold].raw = 26;
+    f.q.rates.destination_international_terrain[8][gold].raw = 27;
     check(g.CalculateDestinationYieldFromModifiers(home, foreign, gold, -1, false) == 125,
           "destination uses origin player's relationship bonuses");
     f.q.major = true;
@@ -1830,12 +1862,12 @@ void preview() {
         route.AdjustOriginYieldAmount(production, 257);
         route.AdjustDestinationYieldAmount(production, 512);
     };
-    auto& p = f.p.rates[production];
-    auto& q = f.q.rates[production];
-    p.origin_multiplier = 257;
-    p.international_multiplier = 384;
-    q.international_multiplier = 257;
-    q.destination_multiplier = 384;
+    auto& p = f.p.rates;
+    auto& q = f.q.rates;
+    p.origin_multiplier[production].raw = 257;
+    p.international_multiplier[production].raw = 384;
+    q.international_multiplier[production].raw = 257;
+    q.destination_multiplier[production].raw = 384;
     check(!g.CalculateTradeRouteOriginYield(home, foreign, production, -1, true) &&
           !g.CalculateTradeRouteDestinationYield(home, foreign, production, -1, true) &&
           !previews, "skip path suppresses temporary route");
@@ -1867,7 +1899,7 @@ void city_yields() {
     g.graph.EditEdge(0)->route.AdjustOriginYieldAmount(production, 31);
     g.graph.EditEdge(1)->route.AdjustOriginYieldAmount(production, 11);
     g.graph.EditEdge(2)->route.AdjustOriginYieldAmount(production, 19);
-    f.p.rates[production].flat = 40;
+    f.p.rates.flat[production].raw = 40;
     g.cities[0].m_axFlatYieldBonusFromOthers[production].raw = 20;
     check(g.graph.EditEdge(0)->route.GetOriginYieldAmount(g, production) == 71 &&
           g.graph.EditEdge(1)->route.GetDestinationYieldAmount(g, production) == 31, "live route query");
@@ -1910,6 +1942,7 @@ void city_yields() {
 
 int main() {
     try {
+        ArchiveOwnership();
         route_records();
         trader_state();
         vertices();
@@ -1949,11 +1982,8 @@ int main() {
     }
 }
 
-// XP2 test 0x2b33cd0 Trade::~Trade
 
-// XP2 test 0x2bfd7c0 CityRouteInfo::~CityRouteInfo
 
-// XP2 test 0x2c117a0 Route::~Route
 // XP2 test 0x2c11a50 Route::toString
 // XP2 test 0x2c11b40 Route::toLogString
 

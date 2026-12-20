@@ -11,8 +11,8 @@ namespace Simulation::Initialization {
 // flag during load, even when its upkeep managers have not been installed.
 struct PlayerTradeStream {
     using Definitions = std::span<const Hash>;
-    using Table = std::map<Id, Id> Simulation::Trade::PlayerRates::*;
-    using History = std::array<bool, 64>;
+    using Table = Simulation::Trade::PlayerRates::Table Simulation::Trade::PlayerRates::*;
+    using History = eastl::vector<bool>;
 
     const GameCore::Player::Instance& player;
     GameCore::Player::Trade& state;

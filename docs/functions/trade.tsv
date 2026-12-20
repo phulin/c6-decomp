@@ -92,3 +92,5 @@ rva	implementation	test	status	limits
 0x2c03de0	GameCore::Trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	-
 0x2c03f90	GameCore::Trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.
 0x2c0d710	GameCore::Trade::PathTransportationFeatures::PathTransportationFeatures	tests/GameCore/Player/Trade.cpp path_yields	implemented	All six counters initialized to zero.
+0x2bfd7c0	GameCore::Trade::CityRouteInfo::~CityRouteInfo	tests/GameCore/Player/Trade.cpp ArchiveOwnership, route_records	implemented	Tail jump to the contained route destructor. The two city keys have trivial lifetimes.
+0x2c117a0	GameCore::Trade::Route::~Route	tests/GameCore/Player/Trade.cpp ArchiveOwnership, route_records	implemented	Destroy the EASTL FixedPointT<8> destination vector at 0x48 before the origin vector at 0x28. Tests retain a separate copy.

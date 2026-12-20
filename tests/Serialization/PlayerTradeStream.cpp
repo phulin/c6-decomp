@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "Serialization/PlayerTradeStream.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -44,8 +45,9 @@ struct Fixture : Test::ConstructionFixture {
     GameCore::Player::Influence influence;
     GameCore::Player::Resources stock{Economic{100}, {}};
     PlayerUpkeep active{techs, roster.techs, roster.treasury, culture, roster.culture, influence, stock};
+    Test::PlayerArchiveFixture sync;
     GameCore::Trade::Manager manager{map};
-    GameCore::Player::Trade& state = manager.players[0];
+    GameCore::Player::Trade& state = manager.players.try_emplace(0, &sync).first->second;
     Stream stream{owner, state, ::yields, improvements, terrains};
 
     Fixture() {
@@ -91,7 +93,7 @@ void lists() {
     reject<std::runtime_error>([&] { s.ReadList(wire, row); });
     reject<std::runtime_error>([&] { s.ReadVersionedList(wire, row, 13, 12, {}); });
 
-    Stream::History fallback{}, flags{};
+    Stream::History fallback(64), flags(64);
     fallback[5] = true;
     std::stringstream history;
     put(history, 64);
@@ -113,10 +115,9 @@ void tables() {
     for (bool land : {false, true}) {
         const auto table = land ? &Rates::destination_domestic_terrain : &Rates::origin_improvement;
         const auto keys = land ? terrains : improvements;
-        auto& a = p.rates[0].*table;
-        auto& b = p.rates[1].*table;
-        a[1] = 17;
-        b[0] = -34;
+        auto& rows = p.rates.*table;
+        rows[1][0].raw = 17;
+        rows[0][1].raw = -34;
         std::stringstream wire;
         std::ostringstream expected;
         put(expected, 2, keys[0], 2, yields[0], 0, yields[1], -34,
@@ -132,7 +133,7 @@ void tables() {
         std::stringstream duplicate;
         put(duplicate, 3, 0, 1, yields[1], 21, 999, 1, 1, 345, keys[0], 1, yields[0], 7);
         check((land ? s.ReadTerrains(duplicate, table) : s.ReadImprovements(duplicate, table)) &&
-              duplicate.peek() == EOF && a.at(0) == 7 && a.at(1) == 17 && !b.contains(0),
+              duplicate.peek() == EOF && rows[0][0].raw == 7 && rows[1][0].raw == 17 && !rows[0][1].raw,
               "duplicate replaces entire row, missing keys retain rates and unknown keys consume a list");
         reject<std::runtime_error>([&] {
             if (land) s.ReadTerrains(duplicate, table);
@@ -143,10 +144,10 @@ void tables() {
             return land ? s.ReadVersionedTerrains(wire, table, version, 19, {777, -999})
                         : s.ReadVersionedImprovements(wire, table, version, 19, {777, -999});
         };
-        check(read_versioned(18) && wire.tellg() == 0 && a.at(0) == 777 && a.at(1) == 777 &&
-              b.at(0) == -999 && b.at(1) == -999, "versioned table fallback for each definition");
-        check(read_versioned(19) && wire.peek() == EOF && !a.contains(0) && a.at(1) == 17 &&
-              b.at(0) == -34 && !b.contains(1), "read versioned table");
+        check(read_versioned(18) && wire.tellg() == 0 && rows[0][0].raw == 777 && rows[1][0].raw == 777 &&
+              rows[0][1].raw == -999 && rows[1][1].raw == -999, "versioned table fallback for each definition");
+        check(read_versioned(19) && wire.peek() == EOF && !rows[0][0].raw && rows[1][0].raw == 17 &&
+              rows[0][1].raw == -34 && !rows[1][1].raw, "read versioned table");
         reject<std::runtime_error>([&] { read_versioned(20); });
     }
     f.no_draws();
@@ -221,6 +222,10 @@ void versions() {
         const auto bytes = body(v);
         std::istringstream in(bytes + "!");
         check(&f.stream.ReadTrade(in) == &in && in.get() == '!', "trade version alignment");
+        check(f.sync.active && f.sync.active->GetID() == p.archive_id &&
+              f.sync.value<Rates::Column>("m_axFlatYieldBonus")[0].raw == 101 &&
+              f.sync.value<Rates::Table>("m_axFlatYieldBonusPerPlayer")[63][1].raw == -263 * (v >= 12),
+              "trade stream reuses both registered vectors and nested tables");
         check(p.GetPlayer() == 0 && p.archive_id == (v % 2 ? 0x230000u : init::none) &&
               p.met.contains(7) && p.range_changed, "initialize trade only");
         check(p.capacity == -1 && p.last_capacity == (v >= 9 ? 2 : -1) &&
@@ -233,25 +238,25 @@ void versions() {
               p.forbid_international_land == -15 * (v >= 26), "counter versions");
         check(p.granted_civic[4] == (v == 35) && p.granted_tech[63] == (v == 35) &&
               !p.granted_civic[63] && !p.granted_tech[4], "first post history order");
-        const auto& r = p.rates.at(0);
-        check(r.flat == 101 && r.domestic == 102 && r.city_state == 103 * (v >= 30) &&
-              r.international == 104 && r.domestic_overseas == 105 * (v >= 5) &&
-              r.international_overseas == 106 * (v >= 5) && r.cultural == 107 * (v >= 34) &&
-              r.city_state_district == 108 * (v >= 6) && r.ally_origin == 109 * (v >= 8) &&
-              r.ally_destination == 110 * (v >= 8) && r.suzerain_origin == 111 * (v >= 33) &&
-              r.suzerain_destination == 112 * (v >= 33) && r.give_foreign == 113,
+        const auto& r = p.rates;
+        check(r.flat[0].raw == 101 && r.domestic[0].raw == 102 && r.city_state[0].raw == 103 * (v >= 30) &&
+              r.international[0].raw == 104 && r.domestic_overseas[0].raw == 105 * (v >= 5) &&
+              r.international_overseas[0].raw == 106 * (v >= 5) && r.cultural[0].raw == 107 * (v >= 34) &&
+              r.city_state_district[0].raw == 108 * (v >= 6) && r.ally_origin[0].raw == 109 * (v >= 8) &&
+              r.ally_destination[0].raw == 110 * (v >= 8) && r.suzerain_origin[0].raw == 111 * (v >= 33) &&
+              r.suzerain_destination[0].raw == 112 * (v >= 33) && r.give_foreign[0].raw == 113,
               "trade bonus order");
-        check(p.progress_divisor == -114 * (v >= 3) && r.domestic_specialty == 115 * (v >= 4) &&
-              r.foreign_post == 116 * (v >= 7) && r.own_post == 117 * (v >= 7) &&
-              r.path_tile == 118 * (v >= 25) && r.per_follower == 119 * (v >= 32) &&
-              r.international_multiplier == (v >= 27 ? 120 : 256) &&
-              r.origin_multiplier == (v >= 18 ? 121 : 256) &&
-              r.destination_multiplier == (v >= 18 ? 122 : 256), "trade modifier defaults");
+        check(p.progress_divisor == -114 * (v >= 3) && r.domestic_specialty[0].raw == 115 * (v >= 4) &&
+              r.foreign_post[0].raw == 116 * (v >= 7) && r.own_post[0].raw == 117 * (v >= 7) &&
+              r.path_tile[0].raw == 118 * (v >= 25) && r.per_follower[0].raw == 119 * (v >= 32) &&
+              r.international_multiplier[0].raw == (v >= 27 ? 120 : 256) &&
+              r.origin_multiplier[0].raw == (v >= 18 ? 121 : 256) &&
+              r.destination_multiplier[0].raw == (v >= 18 ? 122 : 256), "trade modifier defaults");
         check(p.GetYieldForPlayer(1, 63) == -263 * (v >= 12) &&
               p.GetOriginYieldPerImprovementAtDestination(0, 1) == 311 * (v >= 17) &&
               p.GetDestinationYieldPerImprovementAtDestination(1, 0) == -320 * (v >= 17) &&
               p.GetInternationalYieldPerImprovementAtOrigin(1, 1) == -331 * (v >= 31) &&
-              r.international_specialty == 340 * (v >= 13), "player and improvement rules");
+              r.international_specialty[0].raw == 340 * (v >= 13), "player and improvement rules");
         check(p.GetOriginYieldPerTerrainForDomestic(0, 0) == 410 * (v >= 20) &&
               p.GetDestinationYieldPerTerrainForDomestic(1, 1) == -421 * (v >= 20) &&
               p.GetOriginYieldPerTerrainForInternational(0, 1) == 431 * (v >= 19) &&

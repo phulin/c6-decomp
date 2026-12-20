@@ -309,7 +309,7 @@ void cache() {
           g.graph.GetPathToCity(last, home) == g.GetExistingPath(last, home), "directed lookup");
     check(!g.HasNewPath(home, last) && !g.HasAnyPath(home, last) && g.FindNewPath(home, last, path) &&
           path == Path{0, 1, 6, 7}, "reverse reuse is confined to path materialization");
-    f.p.rates[1].path_tile = 256;
+    f.p.rates.path_tile[1].raw = 256;
     check(g.CalculateOriginYieldFromPath(home, last, 1) == 1024 && !g.HasExistingPath(home, last),
           "preview can use reverse cache without creating an edge");
     check(!g.StartRoute(f.p.units.front(), home, last, -1) && !g.graph.GetEdge(home, last),

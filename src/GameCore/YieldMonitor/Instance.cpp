@@ -34,6 +34,7 @@ void Instance::Uninitialize() {
 
 // Linux XP2 RVA 0x2c662b0
 void Instance::RegisterEvents() {
+    // Linux XP2 RVA 0x2c66950
     const auto ignore = [] {};
     bindings.push_back({0x9ea4c222, &Instance::OnMessagesProcessed, ignore});
     bindings.push_back({0x5d706996, &Instance::OnTradeRouteActivityChanged, ignore});
@@ -117,7 +118,8 @@ void Instance::OnTradeRouteAdded(const GameCore::Trade::Route& route) {
 
 // Linux XP2 RVA 0x2c668b0
 void Instance::CheckForTradeYieldChanges() {
-    trade.IterateRoutes([this](const GameCore::Trade::Route& route) {
+    // Linux XP2 RVA 0x2c66a30
+    const auto visit = [this](const GameCore::Trade::Route& route) {
         const TradeYieldsKey key{route.GetOriginCity(), route.GetDestinationCity()};
         const auto row = std::lower_bound(trade_yields.begin(), trade_yields.end(), key);
         // The XP2 visitor only checks for end, even if the next key differs.
@@ -137,7 +139,8 @@ void Instance::CheckForTradeYieldChanges() {
         }
         if (changed && report_trade)
             report_trade(0x14deda5a, route.GetOriginCity(), route.GetDestinationCity());
-    });
+    };
+    trade.IterateRoutes(visit);
 }
 
 // Linux XP2 RVA 0x2c66450

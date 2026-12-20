@@ -21,24 +21,17 @@ Id definition_index(Definitions rows, Hash key) {
     return found == rows.end() ? -1 : Id(found - rows.begin());
 }
 
-// Transpose the simulator's sparse, yield-major tables at the wire boundary.
 Amounts collect(const PlayerTradeStream& stream, Table table, Id key) {
-    Amounts row(stream.yields.size());
-    for (const auto& [yield, rates] : stream.state.rates) {
-        if (Hash(yield) >= row.size()) continue;
-        const auto& values = rates.*table;
-        if (auto it = values.find(key); it != values.end()) row[yield] = it->second;
-    }
+    const auto& values = (stream.state.rates.*table).at(key);
+    Amounts row;
+    for (auto value : values) row.push_back(value.raw);
     return row;
 }
 
 void replace(const PlayerTradeStream& stream, Table table, Id key, const Amounts& row) {
-    if (row.size() != stream.yields.size()) throw std::invalid_argument("trade yield row size mismatch");
-    for (std::size_t i = 0; i < row.size(); ++i) {
-        if (row[i]) (stream.state.rates[i].*table)[key] = row[i];
-        else if (auto it = stream.state.rates.find(i); it != stream.state.rates.end())
-            (it->second.*table).erase(key);
-    }
+    auto& values = (stream.state.rates.*table).at(key);
+    if (row.size() != values.values.size()) throw std::invalid_argument("trade yield row size mismatch");
+    for (std::size_t i = 0; i < row.size(); ++i) values[i].raw = row[i];
 }
 
 bool write_table(const PlayerTradeStream& stream, std::ostream& out, Table table, Definitions rows) {
@@ -138,7 +131,7 @@ bool PlayerTradeStream::ReadVersionedTerrains(std::istream& in, Table table, Id 
 std::istream& PlayerTradeStream::ReadHistory(std::istream& in, History& history, Id version,
                                             Id first, const History& fallback) {
     if (version < first) history = fallback;
-    else if (MessageStream::ReadArray(in, history) != history.size())
+    else if (MessageStream::ReadArray(in, std::span<bool>(history.data(), history.size())) != history.size())
         throw std::invalid_argument("unexpected trading post history length");
     return in;
 }
@@ -154,7 +147,7 @@ constexpr Counter counters[]{
     {&GameCore::Player::Trade::meeting_capacity, 28}, {&GameCore::Player::Trade::forbid_domestic_land, 26},
     {&GameCore::Player::Trade::forbid_international_land, 26}
 };
-struct Rate { Id Rates::*field; Id first = 0; Id whole = 0; };
+struct Rate { Rates::Column Rates::*field; Id first = 0; Id whole = 0; };
 constexpr Rate bonuses[]{
     {&Rates::flat}, {&Rates::domestic}, {&Rates::city_state, 30}, {&Rates::international},
     {&Rates::domestic_overseas, 5}, {&Rates::international_overseas, 5}, {&Rates::cultural, 34},
@@ -189,13 +182,12 @@ std::ostream& PlayerTradeStream::WriteTrade(std::ostream& out) const {
     Write(out, state.capacity);
     Write(out, state.last_capacity);
     for (auto counter : counters) Write(out, state.*counter.field);
-    MessageStream::WriteArray(out, state.granted_civic);
-    MessageStream::WriteArray(out, state.granted_tech);
+    MessageStream::WriteArray(out, std::span<const bool>(state.granted_civic.data(), state.granted_civic.size()));
+    MessageStream::WriteArray(out, std::span<const bool>(state.granted_tech.data(), state.granted_tech.size()));
 
     const auto write_rate = [&](Rate rate) {
-        Amounts values(yields.size(), Rates{}.*rate.field);
-        for (const auto& [yield, row] : state.rates)
-            if (Hash(yield) < values.size()) values[yield] = row.*rate.field;
+        Amounts values;
+        for (auto value : state.rates.*rate.field) values.push_back(value.raw);
         YieldArrayStream{yields}.WriteYields(out, values);
     };
     for (auto rate : bonuses) write_rate(rate);
@@ -217,7 +209,7 @@ std::istream& PlayerTradeStream::ReadTrade(std::istream& in) const {
     Read(in, version);
     ReadPlayerID(in, owner);
     if (owner != player.id || owner < 0) throw std::invalid_argument("trade owner mismatch");
-    state.Initialize(owner, player.IsParticipant(), counts(*this));
+    state.Initialize(player, counts(*this));
     Read(in, state.capacity);
     if (version >= 9) Read(in, state.last_capacity);
     else state.last_capacity = state.capacity;
@@ -227,12 +219,12 @@ std::istream& PlayerTradeStream::ReadTrade(std::istream& in) const {
     ReadHistory(in, state.granted_tech, version, 35, state.granted_tech);
 
     const auto read_rate = [&](Rate rate) {
-        const Id initial = Rates{}.*rate.field;
+        const Id initial = rate.whole * 256;
         Amounts values(yields.size(), initial);
         if (rate.first) MessageStream::ReadVersionedYields(in, yields, values, version, rate.first, rate.whole);
         else YieldArrayStream{yields}.ReadYields(in, values);
         for (std::size_t i = 0; i < values.size(); ++i)
-            if (values[i] != initial) state.rates[i].*rate.field = values[i];
+            (state.rates.*rate.field)[i].raw = values[i];
     };
     for (auto rate : bonuses) read_rate(rate);
     if (version >= 3) Read(in, state.progress_divisor);

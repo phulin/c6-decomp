@@ -172,12 +172,12 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x21c1450
 Simulation::Int Resources::GetPowerResourceDemandPerTurn(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].power_demand_q8 : 0;
+    return Valid(id) ? power_demand_[id].raw : 0;
 }
 
 // Linux XP2 RVA 0x2b6d6c0
 void Resources::ChangePowerResourceDemandPerTurn(Simulation::Int id, Simulation::Int delta) {
-    if (Valid(id)) accounts_[id].power_demand_q8 = Simulation::add(accounts_[id].power_demand_q8, Simulation::q8(delta));
+    if (Valid(id)) power_demand_[id].raw = Simulation::add(power_demand_[id].raw, Simulation::q8(delta));
 }
 
 // Linux XP2 RVA 0x2b71900
@@ -298,7 +298,7 @@ void Resources::SupplementCityPowerWithResources(const Simulation::PowerNetwork&
 // Linux XP2 RVA 0x2b6eeb0
 void Resources::DoTurnResourceMaintenance(std::span<const Simulation::BuildingResourceCost> costs,
                                                 const Simulation::ResourceEffects& effects, const Simulation::PowerNetwork* power) {
-    for (auto& account : accounts_) account.power_demand_q8 = 0;
+    for (auto& value : power_demand_) value.raw = 0;
     PayResourceMaintenanceCosts(costs, effects, power);
     if (power) SupplementCityPowerWithResources(*power, effects);
 }

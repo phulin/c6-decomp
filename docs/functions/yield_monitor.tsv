@@ -26,3 +26,5 @@ rva	implementation	test	status	limits
 0x2c67a80	GameCore::YieldMonitor::Instance::TradeYields::operator=	tests/GameCore/YieldMonitor/Instance.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
 0x2c67ac0	GameCore::YieldMonitor::Instance::TradeYieldsKey::operator=	tests/GameCore/YieldMonitor/Instance.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
 0x2c67af0	GameCore::YieldMonitor::Instance::TradeYieldsKey::operator=	tests/GameCore/YieldMonitor/Instance.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c66950	GameCore::YieldMonitor::Instance::RegisterEvents cache callback	tests/GameCore/YieldMonitor/Instance.cpp events	implemented	Empty callback shared by four registrations. GNU ret.
+0x2c66a30	GameCore::YieldMonitor::Instance::CheckForTradeYieldChanges lambda operator()	tests/GameCore/YieldMonitor/Instance.cpp routes, unmatched	implemented	Lower bound with only an end check. Compare and update both signed Q8 amounts per yield, then send one 0x14deda5a report on any change. Host report hook supplied.

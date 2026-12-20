@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/YieldIndexList.hpp"
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
@@ -53,7 +54,7 @@ struct Route {
     Simulation::Trade::UnitID trader{};
     Simulation::Trade::CityID origin = Simulation::Trade::no_city, destination = Simulation::Trade::no_city;
     Simulation::Trade::Int resource = -1, resource_amount = 0;
-    Simulation::Trade::Amounts origin_bonus{}, destination_bonus{};
+    eastl::vector<FixedPointT<8>> origin_bonus{}, destination_bonus{};
     bool finalizing = false;
 
     void Initialize(Simulation::Trade::Int number, Simulation::Trade::Int start, Simulation::Trade::UnitID unit, Simulation::Trade::CityID from, Simulation::Trade::CityID to, Simulation::Trade::Int yields);
@@ -74,7 +75,7 @@ struct Route {
 
 public:
     // XP2 declaration 0x2c117a0
-    void Destruct();
+    ~Route();
     // XP2 declaration 0x2c11a50
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -95,7 +96,7 @@ struct CityRouteInfo {
 
 public:
     // XP2 declaration 0x2bfd7c0
-    void Destruct();
+    ~CityRouteInfo();
 };
 
 // Vertex payloads are two 32-bit words. Only the tag determines their meaning.
@@ -299,23 +300,47 @@ struct DefinitionCounts {
 };
 
 struct PlayerRates {
-    Int flat = 0, domestic = 0, international = 0;
-    Int domestic_specialty = 0, international_specialty = 0;
-    Int domestic_overseas = 0, international_overseas = 0;
-    Int give_foreign = 0, cultural = 0, city_state = 0, city_state_district = 0;
-    Int per_follower = 0;
-    Int ally_origin = 0, ally_destination = 0, suzerain_origin = 0, suzerain_destination = 0;
-    Int foreign_post = 0, own_post = 0, path_tile = 0;
-    Int origin_multiplier = 256, destination_multiplier = 256, international_multiplier = 256;
-    std::map<Int, Int> per_player{};
-    std::map<Int, Int> origin_improvement{}, destination_improvement{}, local_improvement{};
-    std::map<Int, Int> origin_domestic_terrain{}, destination_domestic_terrain{};
-    std::map<Int, Int> origin_international_terrain{}, destination_international_terrain{};
+    using Column = eastl::vector<FixedPointT<8>>;
+    using Table = eastl::vector<GameCore::YieldIndexList<FixedPointT<8>>>;
+    Column flat;
+    Column domestic;
+    Column city_state;
+    Column domestic_specialty;
+    Column international_specialty;
+    Column international;
+    Column domestic_overseas;
+    Column international_overseas;
+    Column cultural;
+    Column city_state_district;
+    Column ally_origin;
+    Column ally_destination;
+    Column suzerain_origin;
+    Column suzerain_destination;
+    Column give_foreign;
+    Column foreign_post;
+    Column own_post;
+    Column path_tile;
+    Column per_follower;
+    Column international_multiplier;
+    Column origin_multiplier;
+    Column destination_multiplier;
+    Table per_player;
+    Table origin_improvement;
+    Table destination_improvement;
+    Table local_improvement;
+    Table origin_domestic_terrain;
+    Table destination_domestic_terrain;
+    Table origin_international_terrain;
+    Table destination_international_terrain;
+
+    void Reset(DefinitionCounts);
 };
 
 }
 
 namespace GameCore::Player {
+
+struct Instance;
 
 struct Trade {
     Simulation::Trade::Int civics = 0, technologies = 0, progress_divisor = 0; // Excluding repeats.
@@ -326,7 +351,6 @@ struct Trade {
     std::optional<Simulation::Trade::Int> minor_bonus{};
     std::map<Simulation::Trade::Int, Simulation::Trade::Int> congress_percent{};
     std::set<Simulation::Trade::Int> met{}, war{}, allied{}, dominant{}, revealed{};
-    std::map<Simulation::Trade::Int, Simulation::Trade::PlayerRates> rates{};
     std::vector<GameCore::Unit::Trade> units{};
     // Bind the grant roster when units are owned by the gameplay world.
     Simulation::Initialization::GrantPlayer* roster = nullptr;
@@ -349,9 +373,11 @@ struct Trade {
     Simulation::Trade::Int founded_religion = -1;
     const Simulation::Religion::ReligionStats* religion = nullptr;
     Simulation::Trade::Int free_tech = 0, free_civic = 0, meeting_capacity = 0;
-    std::array<bool, 64> granted_tech{}, granted_civic{};
+    eastl::vector<bool> granted_civic, granted_tech;
+    Simulation::Trade::PlayerRates rates;
 
-    Trade();
+    Trade(Simulation::ArchiveSync* sync = nullptr);
+    void Initialize(const Instance&, Simulation::Trade::DefinitionCounts counts);
     void Initialize(Simulation::Trade::Int id, bool participant, Simulation::Trade::DefinitionCounts counts);
     void Reset(Simulation::Trade::DefinitionCounts counts);
     void Uninitialize();
@@ -464,7 +490,12 @@ struct Trade {
 
 public:
     // XP2 declaration 0x2b33cd0
-    void Destruct();
+    ~Trade();
+
+private:
+    // Release all registrations while the gameplay values are still alive.
+    FAutoArchiveClassContainer<Trade> m_syncArchive;
+    ParentPtr<const Instance> m_pPlayer;
 };
 
 } // namespace GameCore::Player

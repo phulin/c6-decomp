@@ -222,10 +222,10 @@ void prices() {
     f.builder.definitions.resize(2);
     f.builder.definitions[1].camp = true;
     f.builder.definitions[1].dispersal_gold = 20;
-    auto& bonuses = f.grants.players.at(0).treasury.dispersal_gold_q8;
-    bonuses[1] = 511;
+    auto& bonuses = f.grants.players.at(0).treasury;
+    bonuses.ChangeGoldDispersalForImprovement(1, 511);
     check(rules.GetRaidClanGoldReward(-1, 0) == 31, "floor dispersal bonus before scaling");
-    bonuses[1] = -20 * 256;
+    bonuses.ChangeGoldDispersalForImprovement(1, -20 * 256 - 511);
     check(!rules.GetRaidClanGoldReward(0, 0), "zero reward");
     check(rules.GetHireClanGoldCost(-1, 0, 0) == 118 && rules.GetHireClanGoldCost(0, -1, 1) == -1 &&
           rules.GetHireClanGoldCost(0, 0, -1) == -1, "hire scalar truncated to Q8 before multiplication");

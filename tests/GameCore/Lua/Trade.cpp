@@ -70,8 +70,8 @@ void tradeQueries() {
     manager.cities[1].districts[1] = 2;
     manager.district_rows = {{1, 2, 0, 0, 1.25f}};
     auto& player = manager.players.at(0);
-    player.rates[1].flat = 40;
-    player.rates[2].path_tile = -47;
+    player.rates.flat[1].raw = 40;
+    player.rates.path_tile[2].raw = -47;
     manager.cities[1].m_axFlatYieldBonusFromOthers[1].raw = -20;
 
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
@@ -207,7 +207,7 @@ void tradeQueries() {
     check(engine.depth == 0 && engine.acquisitions == 26, "gameplay Lua bypasses cache locks");
     player.capacity = 4;
     session.favor_per_partner = -2;
-    player.rates[1].flat = -50;
+    player.rates.flat[1].raw = -50;
     run(L, R"(
         assert(p:GetOutgoingRouteCapacity() == 4 and p:CalcFavorPerTurnFromTradePartners() == -2)
         assert(m:CalculateYieldFromOutgoingRoutes(0,7,1) == -19/256)

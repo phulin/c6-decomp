@@ -2,10 +2,10 @@ rva	implementation	test	status	limits
 0x2b9ffd0	Simulation::Initialization::TreasuryStream::WriteDeal	tests/Serialization/PlayerEconomyStream.cpp deal_key	implemented	Unsigned deal and item identifiers.
 0x2b9fe60	Simulation::Initialization::TreasuryStream::ReadDeal	tests/Serialization/PlayerEconomyStream.cpp deal_key	implemented	Deal lookup occurs outside the stream.
 0x2b99260	Simulation::Initialization::TreasuryStream::WriteTreasury	tests/Serialization/PlayerEconomyStream.cpp gold, archived	implemented	Version 10. Supply improvement hashes in collection order.
-0x2b99350	Simulation::Initialization::TreasuryStream::ReadTreasury	tests/Serialization/PlayerEconomyStream.cpp gold, archived	implemented	Versions 1 through 10. Existing deal keys retained before version 6. No archive synchronization.
+0x2b99350	Simulation::Initialization::TreasuryStream::ReadTreasury	tests/Serialization/PlayerEconomyStream.cpp gold, archived	implemented	Versions 1 through 10. Silent load into registered values. Existing deal keys retained before version 6.
 0x2b6bca0	Simulation::Initialization::ResourcesStream::WriteCityResource	tests/Serialization/PlayerEconomyStream.cpp city_resource	implemented	Uses the supplied resource catalog.
 0x2b6bcd0	Simulation::Initialization::ResourcesStream::ReadCityResource	tests/Serialization/PlayerEconomyStream.cpp city_resource	implemented	Unknown resource types resolve to -1.
 0x2b78e70	Simulation::Initialization::ResourcesStream::WriteRates	tests/Serialization/PlayerEconomyStream.cpp rates	implemented	Resource Q8 index list bound to accumulation rates.
 0x2b78e00	Simulation::Initialization::ResourcesStream::ReadRates	tests/Serialization/PlayerEconomyStream.cpp rates	implemented	Resets accumulation rates before reading indexed values.
 0x2b6b0f0	Simulation::Initialization::ResourcesStream::WriteResources	tests/Serialization/PlayerEconomyStream.cpp stockpile, archived	implemented	Version 16. Requires initialized visibility and matching resource order.
-0x2b6b310	Simulation::Initialization::ResourcesStream::ReadResources	tests/Serialization/PlayerEconomyStream.cpp stockpile, archived	implemented	Versions 1 through 16. Rejects malformed known ownership rows without three amounts. No archive synchronization.
+0x2b6b310	Simulation::Initialization::ResourcesStream::ReadResources	tests/Serialization/PlayerEconomyStream.cpp stockpile, archived	implemented	Versions 1 through 16. Read registered columns in place. Reject malformed known ownership rows without three amounts.

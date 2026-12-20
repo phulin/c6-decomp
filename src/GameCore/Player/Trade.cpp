@@ -4,6 +4,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "../Trade/PlayerState.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -198,13 +199,77 @@ void Trade::DecrementPlunderImmunity(Simulation::Trade::Int domain) {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b93ea0
-Trade::Trade() { Reset({}); }
+Trade::Trade(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "Player::Trade", sync) {
+    m_syncArchive.Register("m_iOutgoingRouteCapacity", &capacity);
+    m_syncArchive.Register("m_iNotifiedOutgoingRouteCapacity", &last_capacity);
+    m_syncArchive.Register("m_iExtraRouteRange", &extra_range);
+    m_syncArchive.Register("m_iImprovedRouteLevel", &improved_level);
+    m_syncArchive.Register("m_iImmediateTradingPostCount", &immediate_post);
+    m_syncArchive.Register("m_iExtraLandRangeRefuel", &extra_land);
+    m_syncArchive.Register("m_iExtraWaterRangeRefuel", &extra_water);
+    m_syncArchive.Register("m_iFreeTechBoostFirstTradingPostEachCiv", &free_tech);
+    m_syncArchive.Register("m_iFreeCivicBoostFirstTradingPostEachCiv", &free_civic);
+    m_syncArchive.Register("m_iTradeRouteCapacityIncreaseOnMeeting", &meeting_capacity);
+    m_syncArchive.Register("m_iForbidLandRouteDomestic", &forbid_domestic_land);
+    m_syncArchive.Register("m_iForbidLandRouteInternational", &forbid_international_land);
+    m_syncArchive.Register("m_vbCivReceivedCivicBoostFirstTradingPost", &granted_civic);
+    m_syncArchive.Register("m_vbCivReceivedTechBoostFirstTradingPost", &granted_tech);
+    m_syncArchive.Register("m_axFlatYieldBonus", &rates.flat);
+    m_syncArchive.Register("m_axFlatYieldBonusForDomestic", &rates.domestic);
+    m_syncArchive.Register("m_axFlatYieldBonusForCityState", &rates.city_state);
+    m_syncArchive.Register("m_axPerSpecialtyDistrictYieldBonusForDomestic", &rates.domestic_specialty);
+    m_syncArchive.Register("m_axPerSpecialtyDistrictYieldBonusForInternational", &rates.international_specialty);
+    m_syncArchive.Register("m_axFlatYieldBonusForInternational", &rates.international);
+    m_syncArchive.Register("m_axFlatYieldBonusForIntercontinentalDomestic", &rates.domestic_overseas);
+    m_syncArchive.Register("m_axFlatYieldBonusForIntercontinentalInternational", &rates.international_overseas);
+    m_syncArchive.Register("m_axFlatYieldBonusForCulturalDominance", &rates.cultural);
+    m_syncArchive.Register("m_axYieldBonusForDistrictsCityState", &rates.city_state_district);
+    m_syncArchive.Register("m_axOriginYieldForAllyRoute", &rates.ally_origin);
+    m_syncArchive.Register("m_axDestinationYieldForAllyRoute", &rates.ally_destination);
+    m_syncArchive.Register("m_axOriginYieldForSuzerainRoute", &rates.suzerain_origin);
+    m_syncArchive.Register("m_axDestinationYieldForSuzerainRoute", &rates.suzerain_destination);
+    m_syncArchive.Register("m_axFlatYieldBonusToOthers", &rates.give_foreign);
+    m_syncArchive.Register("m_iTechsCivicsPerYield", &progress_divisor);
+    m_syncArchive.Register("m_axYieldBonusPerTradingPostInForeignCity", &rates.foreign_post);
+    m_syncArchive.Register("m_axYieldBonusPerTradingPostInOwnCity", &rates.own_post);
+    m_syncArchive.Register("m_axYieldBonusPerPathTile", &rates.path_tile);
+    m_syncArchive.Register("m_axYieldBonusPerFollower", &rates.per_follower);
+    m_syncArchive.Register("m_axInternationalYieldModifier", &rates.international_multiplier);
+    m_syncArchive.Register("m_axOriginYieldModifier", &rates.origin_multiplier);
+    m_syncArchive.Register("m_axDestinationYieldModifier", &rates.destination_multiplier);
+    m_syncArchive.Register("m_axFlatYieldBonusPerPlayer", &rates.per_player);
+    m_syncArchive.Register("m_axFlatOriginYieldPerImprovementAtDestination", &rates.origin_improvement);
+    m_syncArchive.Register("m_axFlatDestinationYieldPerImprovementAtDestination", &rates.destination_improvement);
+    m_syncArchive.Register("m_axFlatInternationalYieldPerImprovementAtOrigin", &rates.local_improvement);
+    m_syncArchive.Register("m_axFlatOriginYieldPerTerrainForDomestic", &rates.origin_domestic_terrain);
+    m_syncArchive.Register("m_axFlatDestinationYieldPerTerrainForDomestic", &rates.destination_domestic_terrain);
+    m_syncArchive.Register("m_axFlatOriginYieldPerTerrainForInternational", &rates.origin_international_terrain);
+    m_syncArchive.Register("m_axFlatDestinationYieldPerTerrainForInternational", &rates.destination_international_terrain);
+    m_syncArchive.Register("m_iGainTilesEnRouteRadius", &gain_radius);
+    m_syncArchive.Register("m_iAnyonePlunderFavor", &anyone_plunder_favor);
+    m_syncArchive.Register("m_iAnyoneTradeToFavor", &anyone_trade_to_favor);
+    m_syncArchive.Register("m_iInternationalMajorsTradeDisabledCount", &majors_disabled);
+    m_syncArchive.Register("m_iInternationalMinorsTradeDisabledCount", &minors_disabled);
+    m_syncArchive.Register("m_iDomesticTradeDisabledCount", &domestic_disabled);
+    Reset({});
+}
 
 // Linux XP2 RVA 0x2b93e00
+void Trade::Initialize(const Instance& player, Simulation::Trade::DefinitionCounts counts) {
+    m_pPlayer = &player;
+    owner = player.GetID();
+    Reset(counts);
+    archive_id = player.IsParticipant() ? ComponentID{PlayerTypes(GetPlayer()), 0, ComponentID::PLAYER_TRADE}.GetBits() : UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
+}
+
+// Standalone scenarios have no live parent.
 void Trade::Initialize(Simulation::Trade::Int id, bool participant, Simulation::Trade::DefinitionCounts counts) {
+    m_pPlayer = nullptr;
     owner = id;
     Reset(counts);
-    archive_id = participant ? 0x230000u | static_cast<std::uint16_t>(GetPlayer()) : UINT32_MAX;
+    archive_id = participant ? ComponentID{PlayerTypes(GetPlayer()), 0, ComponentID::PLAYER_TRADE}.GetBits() : UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x2b95270
@@ -213,20 +278,22 @@ void Trade::Reset(Simulation::Trade::DefinitionCounts counts) {
     gain_radius = anyone_plunder_favor = anyone_trade_to_favor = 0;
     extra_land = extra_water = free_tech = free_civic = meeting_capacity = 0;
     forbid_domestic_land = forbid_international_land = 0;
-    granted_civic.fill(false);
-    granted_tech.fill(false);
-    // Empty sparse rows represent zero Q8 bonuses and unit multipliers.
+    granted_civic.assign(64, false);
+    granted_tech.assign(64, false);
     definitions = counts;
-    rates.clear();
+    rates.Reset(counts);
     progress_divisor = 0;
     majors_disabled = minors_disabled = domestic_disabled = 0;
 }
 
 // Linux XP2 RVA 0x2b95c40
-void Trade::Uninitialize() { archive_id = UINT32_MAX; }
+void Trade::Uninitialize() {
+    archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
+}
 
 // Linux XP2 RVA 0x2b97f60
-Simulation::Trade::Int Trade::GetPlayer() const { return owner; }
+Simulation::Trade::Int Trade::GetPlayer() const { return m_pPlayer.IsNULL() ? owner : m_pPlayer->GetID(); }
 
 // Linux XP2 RVA 0x2b95dd0
 Simulation::Trade::Int Trade::CountOutgoingRoutes(const GameCore::Trade::Manager* game) const {
@@ -337,18 +404,55 @@ bool Trade::IsAnyonePlunder() const { return anyone_plunder_favor > 0; }
 
 namespace Simulation::Trade {
 
+void PlayerRates::Reset(DefinitionCounts counts) {
+    if (counts.yields < 0 || counts.improvements < 0 || counts.terrains < 0)
+        throw std::invalid_argument("negative trade definition count");
+    flat.assign(counts.yields, FixedPointT<8>(0));
+    domestic.assign(counts.yields, FixedPointT<8>(0));
+    city_state.assign(counts.yields, FixedPointT<8>(0));
+    domestic_specialty.assign(counts.yields, FixedPointT<8>(0));
+    international_specialty.assign(counts.yields, FixedPointT<8>(0));
+    international.assign(counts.yields, FixedPointT<8>(0));
+    domestic_overseas.assign(counts.yields, FixedPointT<8>(0));
+    international_overseas.assign(counts.yields, FixedPointT<8>(0));
+    cultural.assign(counts.yields, FixedPointT<8>(0));
+    city_state_district.assign(counts.yields, FixedPointT<8>(0));
+    ally_origin.assign(counts.yields, FixedPointT<8>(0));
+    ally_destination.assign(counts.yields, FixedPointT<8>(0));
+    suzerain_origin.assign(counts.yields, FixedPointT<8>(0));
+    suzerain_destination.assign(counts.yields, FixedPointT<8>(0));
+    give_foreign.assign(counts.yields, FixedPointT<8>(0));
+    foreign_post.assign(counts.yields, FixedPointT<8>(0));
+    own_post.assign(counts.yields, FixedPointT<8>(0));
+    path_tile.assign(counts.yields, FixedPointT<8>(0));
+    per_follower.assign(counts.yields, FixedPointT<8>(0));
+    international_multiplier.assign(counts.yields, FixedPointT<8>(1));
+    origin_multiplier.assign(counts.yields, FixedPointT<8>(1));
+    destination_multiplier.assign(counts.yields, FixedPointT<8>(1));
+    const auto reset_table = [&](Table& table, int count) {
+        table.resize(count);
+        for (auto& row : table) row.values.assign(counts.yields, {});
+    };
+    reset_table(per_player, 64);
+    reset_table(origin_improvement, counts.improvements);
+    reset_table(destination_improvement, counts.improvements);
+    reset_table(local_improvement, counts.improvements);
+    reset_table(origin_domestic_terrain, counts.terrains);
+    reset_table(destination_domestic_terrain, counts.terrains);
+    reset_table(origin_international_terrain, counts.terrains);
+    reset_table(destination_international_terrain, counts.terrains);
+}
+
 namespace {
 bool within(Int index, Int size) { return index >= 0 && index < size; }
 
-const PlayerRates& read_rates(const GameCore::Player::Trade& player, Int yield) {
-    static const PlayerRates defaults{};
-    return within(yield, player.definitions.yields) ? lookup(player.rates, yield) : defaults;
+Int read_rate(const PlayerRates::Column& values, Int yield, Int fallback = 0) {
+    return unsigned(yield) < values.size() ? values[yield].raw : fallback;
 }
 
-void change_rate(GameCore::Player::Trade& player, Int yield, Int PlayerRates::*field, Int delta) {
-    if (!within(yield, player.definitions.yields)) return;
-    auto& value = player.rates[yield].*field;
-    value = add(value, delta);
+void change_rate(GameCore::Player::Trade& player, Int yield, PlayerRates::Column PlayerRates::*field, Int delta) {
+    auto& values = player.rates.*field;
+    if (unsigned(yield) < values.size()) values[yield].raw = add(values[yield].raw, delta);
 }
 } // namespace
 
@@ -453,7 +557,7 @@ void Trade::ChangeYieldBonusForProgressDifference(Simulation::Trade::Int divisor
 
 // Linux XP2 RVA 0x2b96210
 Simulation::Trade::Int Trade::GetFlatYieldBonus(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).flat;
+    return Simulation::Trade::read_rate(rates.flat, yield);
 }
 
 // Linux XP2 RVA 0x2b96260
@@ -463,8 +567,7 @@ void Trade::ChangeFlatYieldBonus(Simulation::Trade::Int yield, Simulation::Trade
 
 // Linux XP2 RVA 0x2b962d0
 Simulation::Trade::Int Trade::GetFlatYieldBonusForDomestic(Simulation::Trade::Int yield, bool overseas) const {
-    const auto& row = Simulation::Trade::read_rates(*this, yield);
-    return overseas ? row.domestic_overseas : row.domestic;
+    return Simulation::Trade::read_rate(overseas ? rates.domestic_overseas : rates.domestic, yield);
 }
 
 // Linux XP2 RVA 0x2b96330
@@ -474,7 +577,7 @@ void Trade::ChangeFlatYieldBonusForDomestic(Simulation::Trade::Int yield, bool o
 
 // Linux XP2 RVA 0x2b963e0
 Simulation::Trade::Int Trade::GetPerSpecialtyDistrictYieldBonusForDomestic(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).domestic_specialty;
+    return Simulation::Trade::read_rate(rates.domestic_specialty, yield);
 }
 
 // Linux XP2 RVA 0x2b96430
@@ -484,7 +587,7 @@ void Trade::ChangePerSpecialtyDistrictYieldBonusForDomestic(Simulation::Trade::I
 
 // Linux XP2 RVA 0x2b964a0
 Simulation::Trade::Int Trade::GetPerSpecialtyDistrictYieldBonusForInternational(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).international_specialty;
+    return Simulation::Trade::read_rate(rates.international_specialty, yield);
 }
 
 // Linux XP2 RVA 0x2b964f0
@@ -494,7 +597,7 @@ void Trade::ChangePerSpecialtyDistrictYieldBonusForInternational(Simulation::Tra
 
 // Linux XP2 RVA 0x2b96560
 Simulation::Trade::Int Trade::GetFlatYieldBonusForCulturalDominance(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).cultural;
+    return Simulation::Trade::read_rate(rates.cultural, yield);
 }
 
 // Linux XP2 RVA 0x2b965b0
@@ -504,8 +607,7 @@ void Trade::ChangeFlatYieldBonusForCulturalDominance(Simulation::Trade::Int yiel
 
 // Linux XP2 RVA 0x2b96620
 Simulation::Trade::Int Trade::GetFlatYieldBonusForInternational(Simulation::Trade::Int yield, bool overseas) const {
-    const auto& row = Simulation::Trade::read_rates(*this, yield);
-    return overseas ? row.international_overseas : row.international;
+    return Simulation::Trade::read_rate(overseas ? rates.international_overseas : rates.international, yield);
 }
 
 // Linux XP2 RVA 0x2b96680
@@ -516,7 +618,7 @@ void Trade::ChangeFlatYieldBonusForInternational(Simulation::Trade::Int yield, b
 
 // Linux XP2 RVA 0x2b96730
 Simulation::Trade::Int Trade::GetCityStateDistrictTradeRouteBonus(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).city_state_district;
+    return Simulation::Trade::read_rate(rates.city_state_district, yield);
 }
 
 // Linux XP2 RVA 0x2b96780
@@ -526,7 +628,7 @@ void Trade::ChangeCityStateDistrictTradeRouteBonus(Simulation::Trade::Int yield,
 
 // Linux XP2 RVA 0x2b967f0
 Simulation::Trade::Int Trade::GetOriginYieldForAllyRoute(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).ally_origin;
+    return Simulation::Trade::read_rate(rates.ally_origin, yield);
 }
 
 // Linux XP2 RVA 0x2b96840
@@ -536,7 +638,7 @@ void Trade::ChangeOriginYieldForAllyRoute(Simulation::Trade::Int yield, Simulati
 
 // Linux XP2 RVA 0x2b968b0
 Simulation::Trade::Int Trade::GetDestinationYieldForAllyRoute(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).ally_destination;
+    return Simulation::Trade::read_rate(rates.ally_destination, yield);
 }
 
 // Linux XP2 RVA 0x2b96900
@@ -546,7 +648,7 @@ void Trade::ChangeDestinationYieldForAllyRoute(Simulation::Trade::Int yield, Sim
 
 // Linux XP2 RVA 0x2b96970
 Simulation::Trade::Int Trade::GetOriginYieldForSuzerainRoute(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).suzerain_origin;
+    return Simulation::Trade::read_rate(rates.suzerain_origin, yield);
 }
 
 // Linux XP2 RVA 0x2b969c0
@@ -556,7 +658,7 @@ void Trade::ChangeOriginYieldForSuzerainRoute(Simulation::Trade::Int yield, Simu
 
 // Linux XP2 RVA 0x2b96a30
 Simulation::Trade::Int Trade::GetDestinationYieldForSuzerainRoute(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).suzerain_destination;
+    return Simulation::Trade::read_rate(rates.suzerain_destination, yield);
 }
 
 // Linux XP2 RVA 0x2b96a80
@@ -566,7 +668,7 @@ void Trade::ChangeDestinationYieldForSuzerainRoute(Simulation::Trade::Int yield,
 
 // Linux XP2 RVA 0x2b96af0
 Simulation::Trade::Int Trade::GetFlatYieldBonusToOthers(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).give_foreign;
+    return Simulation::Trade::read_rate(rates.give_foreign, yield);
 }
 
 // Linux XP2 RVA 0x2b96b40
@@ -577,7 +679,7 @@ void Trade::ChangeFlatYieldBonusToOthers(Simulation::Trade::Int yield, Simulatio
 // Linux XP2 RVA 0x2b96cd0
 Simulation::Trade::Int Trade::GetYieldPerTradingPostInForeignCity(Simulation::Trade::Int yield, const GameCore::Trade::Manager& game) const {
     if (!Simulation::Trade::within(yield, definitions.yields)) return 0;
-    return Simulation::Trade::add(Simulation::Trade::lookup(rates, yield).foreign_post, yield == game.gold ? Simulation::Trade::whole(game.foreign_post_gold) : 0);
+    return Simulation::Trade::add(rates.foreign_post[yield].raw, yield == game.gold ? Simulation::Trade::whole(game.foreign_post_gold) : 0);
 }
 
 // Linux XP2 RVA 0x2b96d50
@@ -588,7 +690,7 @@ void Trade::ChangeYieldPerTradingPostInForeignCity(Simulation::Trade::Int yield,
 // Linux XP2 RVA 0x2b96da0
 Simulation::Trade::Int Trade::GetYieldPerTradingPostInOwnCity(Simulation::Trade::Int yield, const GameCore::Trade::Manager& game) const {
     if (!Simulation::Trade::within(yield, definitions.yields)) return 0;
-    return Simulation::Trade::add(Simulation::Trade::lookup(rates, yield).own_post, yield == game.gold ? Simulation::Trade::whole(game.own_post_gold) : 0);
+    return Simulation::Trade::add(rates.own_post[yield].raw, yield == game.gold ? Simulation::Trade::whole(game.own_post_gold) : 0);
 }
 
 // Linux XP2 RVA 0x2b96e20
@@ -598,7 +700,7 @@ void Trade::ChangeYieldPerTradingPostInOwnCity(Simulation::Trade::Int yield, Sim
 
 // Linux XP2 RVA 0x2b96e70
 Simulation::Trade::Int Trade::GetInternationalYieldModifier(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).international_multiplier;
+    return Simulation::Trade::read_rate(rates.international_multiplier, yield, 256);
 }
 
 // Linux XP2 RVA 0x2b96ec0
@@ -608,7 +710,7 @@ void Trade::ChangeInternationalYieldModifier(Simulation::Trade::Int yield, Simul
 
 // Linux XP2 RVA 0x2b96f30
 Simulation::Trade::Int Trade::GetOriginYieldModifier(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).origin_multiplier;
+    return Simulation::Trade::read_rate(rates.origin_multiplier, yield, 256);
 }
 
 // Linux XP2 RVA 0x2b96f80
@@ -618,7 +720,7 @@ void Trade::ChangeOriginYieldModifier(Simulation::Trade::Int yield, Simulation::
 
 // Linux XP2 RVA 0x2b96ff0
 Simulation::Trade::Int Trade::GetDestinationYieldModifier(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).destination_multiplier;
+    return Simulation::Trade::read_rate(rates.destination_multiplier, yield, 256);
 }
 
 // Linux XP2 RVA 0x2b97040
@@ -629,13 +731,13 @@ void Trade::ChangeDestinationYieldModifier(Simulation::Trade::Int yield, Simulat
 // Linux XP2 RVA 0x2b971d0
 Simulation::Trade::Int Trade::GetYieldForPlayer(Simulation::Trade::Int yield, Simulation::Trade::Int player) const {
     if (!Simulation::Trade::within(player, 64)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).per_player, player);
+    return rates.per_player[player][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97250
 void Trade::ChangeYieldForPlayer(Simulation::Trade::Int yield, Simulation::Trade::Int player, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(player, 64) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].per_player[player];
+        auto& value = rates.per_player[player][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -643,13 +745,13 @@ void Trade::ChangeYieldForPlayer(Simulation::Trade::Int yield, Simulation::Trade
 // Linux XP2 RVA 0x2b972c0
 Simulation::Trade::Int Trade::GetOriginYieldPerImprovementAtDestination(Simulation::Trade::Int yield, Simulation::Trade::Int improvement) const {
     if (!Simulation::Trade::within(improvement, definitions.improvements)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).origin_improvement, improvement);
+    return rates.origin_improvement[improvement][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97340
 void Trade::ChangeOriginYieldPerImprovementAtDestination(Simulation::Trade::Int yield, Simulation::Trade::Int improvement, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(improvement, definitions.improvements) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].origin_improvement[improvement];
+        auto& value = rates.origin_improvement[improvement][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -657,13 +759,13 @@ void Trade::ChangeOriginYieldPerImprovementAtDestination(Simulation::Trade::Int 
 // Linux XP2 RVA 0x2b973b0
 Simulation::Trade::Int Trade::GetDestinationYieldPerImprovementAtDestination(Simulation::Trade::Int yield, Simulation::Trade::Int improvement) const {
     if (!Simulation::Trade::within(improvement, definitions.improvements)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).destination_improvement, improvement);
+    return rates.destination_improvement[improvement][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97430
 void Trade::ChangeDestinationYieldPerImprovementAtDestination(Simulation::Trade::Int yield, Simulation::Trade::Int improvement, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(improvement, definitions.improvements) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].destination_improvement[improvement];
+        auto& value = rates.destination_improvement[improvement][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -671,20 +773,20 @@ void Trade::ChangeDestinationYieldPerImprovementAtDestination(Simulation::Trade:
 // Linux XP2 RVA 0x2b974a0
 Simulation::Trade::Int Trade::GetInternationalYieldPerImprovementAtOrigin(Simulation::Trade::Int yield, Simulation::Trade::Int improvement) const {
     if (!Simulation::Trade::within(improvement, definitions.improvements)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).local_improvement, improvement);
+    return rates.local_improvement[improvement][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97520
 void Trade::ChangeInternationalYieldPerImprovementAtOrigin(Simulation::Trade::Int yield, Simulation::Trade::Int improvement, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(improvement, definitions.improvements) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].local_improvement[improvement];
+        auto& value = rates.local_improvement[improvement][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
 
 // Linux XP2 RVA 0x2b97590
 Simulation::Trade::Int Trade::GetYieldPerPathTile(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).path_tile;
+    return Simulation::Trade::read_rate(rates.path_tile, yield);
 }
 
 // Linux XP2 RVA 0x2b975e0
@@ -694,7 +796,7 @@ void Trade::ChangeYieldPerPathTile(Simulation::Trade::Int yield, Simulation::Tra
 
 // Linux XP2 RVA 0x2b97630
 Simulation::Trade::Int Trade::GetYieldPerFollower(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).per_follower;
+    return Simulation::Trade::read_rate(rates.per_follower, yield);
 }
 
 // Linux XP2 RVA 0x2b976d0
@@ -705,13 +807,13 @@ void Trade::ChangeYieldPerFollower(Simulation::Trade::Int yield, Simulation::Tra
 // Linux XP2 RVA 0x2b97720
 Simulation::Trade::Int Trade::GetOriginYieldPerTerrainForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int terrain) const {
     if (!Simulation::Trade::within(terrain, definitions.terrains)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).origin_domestic_terrain, terrain);
+    return rates.origin_domestic_terrain[terrain][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b977a0
 void Trade::ChangeOriginYieldPerTerrainForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int terrain, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(terrain, definitions.terrains) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].origin_domestic_terrain[terrain];
+        auto& value = rates.origin_domestic_terrain[terrain][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -719,13 +821,13 @@ void Trade::ChangeOriginYieldPerTerrainForDomestic(Simulation::Trade::Int yield,
 // Linux XP2 RVA 0x2b97810
 Simulation::Trade::Int Trade::GetDestinationYieldPerTerrainForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int terrain) const {
     if (!Simulation::Trade::within(terrain, definitions.terrains)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).destination_domestic_terrain, terrain);
+    return rates.destination_domestic_terrain[terrain][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97890
 void Trade::ChangeDestinationYieldPerTerrainForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int terrain, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(terrain, definitions.terrains) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].destination_domestic_terrain[terrain];
+        auto& value = rates.destination_domestic_terrain[terrain][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -733,13 +835,13 @@ void Trade::ChangeDestinationYieldPerTerrainForDomestic(Simulation::Trade::Int y
 // Linux XP2 RVA 0x2b97900
 Simulation::Trade::Int Trade::GetOriginYieldPerTerrainForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int terrain) const {
     if (!Simulation::Trade::within(terrain, definitions.terrains)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).origin_international_terrain, terrain);
+    return rates.origin_international_terrain[terrain][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97980
 void Trade::ChangeOriginYieldPerTerrainForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int terrain, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(terrain, definitions.terrains) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].origin_international_terrain[terrain];
+        auto& value = rates.origin_international_terrain[terrain][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
@@ -747,20 +849,20 @@ void Trade::ChangeOriginYieldPerTerrainForInternational(Simulation::Trade::Int y
 // Linux XP2 RVA 0x2b979f0
 Simulation::Trade::Int Trade::GetDestinationYieldPerTerrainForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int terrain) const {
     if (!Simulation::Trade::within(terrain, definitions.terrains)) return 0;
-    return Simulation::Trade::lookup(Simulation::Trade::read_rates(*this, yield).destination_international_terrain, terrain);
+    return rates.destination_international_terrain[terrain][yield].raw;
 }
 
 // Linux XP2 RVA 0x2b97a70
 void Trade::ChangeDestinationYieldPerTerrainForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int terrain, Simulation::Trade::Int delta) {
     if (Simulation::Trade::within(terrain, definitions.terrains) && Simulation::Trade::within(yield, definitions.yields)) {
-        auto& value = rates[yield].destination_international_terrain[terrain];
+        auto& value = rates.destination_international_terrain[terrain][yield].raw;
         value = Simulation::Trade::add(value, delta);
     }
 }
 
 // Linux XP2 RVA 0x2b97ea0
 Simulation::Trade::Int Trade::GetFlatYieldBonusForCityState(Simulation::Trade::Int yield) const {
-    return Simulation::Trade::read_rates(*this, yield).city_state;
+    return Simulation::Trade::read_rate(rates.city_state, yield);
 }
 
 // Linux XP2 RVA 0x2b97ef0
@@ -829,23 +931,23 @@ void Route::SetFinalizing() { finalizing = true; }
 // Linux XP2 RVA 0x2c11860
 void Route::AdjustOriginYieldAmount(Simulation::Trade::Int yield, Simulation::Trade::Int delta) {
     if (static_cast<unsigned>(yield) < origin_bonus.size())
-        origin_bonus[yield] = Simulation::Trade::add(origin_bonus[yield], delta);
+        origin_bonus[yield].raw = Simulation::Trade::add(origin_bonus[yield].raw, delta);
 }
 
 // Linux XP2 RVA 0x2c118c0
 void Route::AdjustDestinationYieldAmount(Simulation::Trade::Int yield, Simulation::Trade::Int delta) {
     if (static_cast<unsigned>(yield) < destination_bonus.size())
-        destination_bonus[yield] = Simulation::Trade::add(destination_bonus[yield], delta);
+        destination_bonus[yield].raw = Simulation::Trade::add(destination_bonus[yield].raw, delta);
 }
 
 // Linux XP2 RVA 0x2c11cb0
 Simulation::Trade::Int Route::GetOriginYieldBonus(Simulation::Trade::Int yield) const {
-    return static_cast<unsigned>(yield) < origin_bonus.size() ? origin_bonus[yield] : 0;
+    return static_cast<unsigned>(yield) < origin_bonus.size() ? origin_bonus[yield].raw : 0;
 }
 
 // Linux XP2 RVA 0x2c11d00
 Simulation::Trade::Int Route::GetDestinationYieldBonus(Simulation::Trade::Int yield) const {
-    return static_cast<unsigned>(yield) < destination_bonus.size() ? destination_bonus[yield] : 0;
+    return static_cast<unsigned>(yield) < destination_bonus.size() ? destination_bonus[yield].raw : 0;
 }
 
 // Linux XP2 RVA 0x2c11920
@@ -982,8 +1084,12 @@ OStream& operator<<(OStream& out, const GameCore::Trade::Route& route) {
     for (const auto city : {route.origin, route.destination})
         Write(out.bytes, GameCore::Player::ComponentID{GameCore::PlayerTypes(city.owner), city.id, GameCore::Player::ComponentID::CITY});
     Simulation::MessageStream::YieldArrayStream yields{out.yields};
-    yields.WriteYields(out.bytes, route.origin_bonus);
-    yields.WriteYields(out.bytes, route.destination_bonus);
+    Simulation::Trade::Amounts words;
+    for (const auto* bonuses : {&route.origin_bonus, &route.destination_bonus}) {
+        words.clear();
+        for (auto value : *bonuses) words.push_back(value.raw);
+        yields.WriteYields(out.bytes, words);
+    }
     return out;
 }
 
@@ -1007,8 +1113,12 @@ IStream& operator>>(IStream& in, GameCore::Trade::Route& route) {
     Simulation::MessageStream::YieldArrayStream yields{in.yields};
     route.origin_bonus.resize(in.yields.size());
     route.destination_bonus.resize(in.yields.size());
-    yields.ReadYields(in.bytes, route.origin_bonus);
-    yields.ReadYields(in.bytes, route.destination_bonus);
+    Simulation::Trade::Amounts words(in.yields.size());
+    for (auto* bonuses : {&route.origin_bonus, &route.destination_bonus}) {
+        for (std::size_t i = 0; i < words.size(); ++i) words[i] = (*bonuses)[i].raw;
+        yields.ReadYields(in.bytes, words);
+        for (std::size_t i = 0; i < words.size(); ++i) (*bonuses)[i].raw = words[i];
+    }
     return in;
 }
 
@@ -2876,148 +2986,18 @@ std::vector<const GameCore::City::Trade*> Manager::CityTrades() const {
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b33cd0
-void Trade::Destruct() {
-    /* XP2 assembly
-    0x2b33cd0: push   rbx
-    0x2b33cd1: mov    rbx,rdi
-    0x2b33cd4: lea    rdi,[rbx+0x860]
-    0x2b33cdb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b33ce0: lea    rdi,[rbx+0x848]
-    0x2b33ce7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33cec: lea    rdi,[rbx+0x830]
-    0x2b33cf3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33cf8: lea    rdi,[rbx+0x818]
-    0x2b33cff: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d04: lea    rdi,[rbx+0x800]
-    0x2b33d0b: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d10: lea    rdi,[rbx+0x7e8]
-    0x2b33d17: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d1c: lea    rdi,[rbx+0x7d0]
-    0x2b33d23: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d28: lea    rdi,[rbx+0x7a0]
-    0x2b33d2f: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d34: lea    rdi,[rbx+0x770]
-    0x2b33d3b: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d40: lea    rdi,[rbx+0x740]
-    0x2b33d47: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d4c: lea    rdi,[rbx+0x710]
-    0x2b33d53: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d58: lea    rdi,[rbx+0x6e0]
-    0x2b33d5f: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d64: lea    rdi,[rbx+0x6b0]
-    0x2b33d6b: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d70: lea    rdi,[rbx+0x680]
-    0x2b33d77: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d7c: lea    rdi,[rbx+0x650]
-    0x2b33d83: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d88: lea    rdi,[rbx+0x620]
-    0x2b33d8f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33d94: lea    rdi,[rbx+0x5f0]
-    0x2b33d9b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33da0: lea    rdi,[rbx+0x5c0]
-    0x2b33da7: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33dac: lea    rdi,[rbx+0x590]
-    0x2b33db3: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33db8: lea    rdi,[rbx+0x560]
-    0x2b33dbf: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33dc4: lea    rdi,[rbx+0x530]
-    0x2b33dcb: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33dd0: lea    rdi,[rbx+0x500]
-    0x2b33dd7: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ddc: lea    rdi,[rbx+0x4e8]
-    0x2b33de3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33de8: lea    rdi,[rbx+0x4b8]
-    0x2b33def: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33df4: lea    rdi,[rbx+0x488]
-    0x2b33dfb: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e00: lea    rdi,[rbx+0x458]
-    0x2b33e07: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e0c: lea    rdi,[rbx+0x428]
-    0x2b33e13: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e18: lea    rdi,[rbx+0x3f8]
-    0x2b33e1f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e24: lea    rdi,[rbx+0x3c8]
-    0x2b33e2b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e30: lea    rdi,[rbx+0x398]
-    0x2b33e37: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e3c: lea    rdi,[rbx+0x368]
-    0x2b33e43: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e48: lea    rdi,[rbx+0x338]
-    0x2b33e4f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e54: lea    rdi,[rbx+0x308]
-    0x2b33e5b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e60: lea    rdi,[rbx+0x2d8]
-    0x2b33e67: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e6c: lea    rdi,[rbx+0x2a8]
-    0x2b33e73: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e78: lea    rdi,[rbx+0x278]
-    0x2b33e7f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e84: lea    rdi,[rbx+0x248]
-    0x2b33e8b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e90: lea    rdi,[rbx+0x218]
-    0x2b33e97: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33e9c: lea    rdi,[rbx+0x1e8]
-    0x2b33ea3: call   1e7d380 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ea8: lea    rdi,[rbx+0x1b8]
-    0x2b33eaf: call   1e7d380 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33eb4: lea    rdi,[rbx+0x1a0]
-    0x2b33ebb: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ec0: lea    rdi,[rbx+0x188]
-    0x2b33ec7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ecc: lea    rdi,[rbx+0x170]
-    0x2b33ed3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ed8: lea    rdi,[rbx+0x158]
-    0x2b33edf: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ee4: lea    rdi,[rbx+0x140]
-    0x2b33eeb: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33ef0: lea    rdi,[rbx+0x128]
-    0x2b33ef7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33efc: lea    rdi,[rbx+0x110]
-    0x2b33f03: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f08: lea    rdi,[rbx+0xf8]
-    0x2b33f0f: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f14: lea    rdi,[rbx+0xe0]
-    0x2b33f1b: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f20: lea    rdi,[rbx+0xc8]
-    0x2b33f27: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f2c: lea    rdi,[rbx+0xb0]
-    0x2b33f33: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f38: lea    rdi,[rbx+0x98]
-    0x2b33f3f: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
-    0x2b33f44: mov    rdi,rbx
-    0x2b33f47: pop    rbx
-    0x2b33f48: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b33cd0);
-}
+// Linux XP2 RVA 0x2b33cd0
+Trade::~Trade() = default;
 
 } // namespace GameCore::Player
 
 namespace GameCore::Trade {
 
-// XP2 pending 0x2bfd7c0
-void CityRouteInfo::Destruct() {
-    /* XP2 assembly
-    0x2bfd7c0: jmp    1f980f0 <GameCore::Trade::Route::~Route()@plt>
-    */
-    ::xp2::unimplemented(0x2bfd7c0);
-}
+// Linux XP2 RVA 0x2bfd7c0
+CityRouteInfo::~CityRouteInfo() = default;
 
-// XP2 pending 0x2c117a0
-void Route::Destruct() {
-    /* XP2 assembly
-    0x2c117a0: push   rbx
-    0x2c117a1: mov    rbx,rdi
-    0x2c117a4: lea    rdi,[rbx+0x48]
-    0x2c117a8: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2c117ad: add    rbx,0x28
-    0x2c117b1: mov    rdi,rbx
-    0x2c117b4: pop    rbx
-    0x2c117b5: jmp    1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2c117a0);
-}
+// Linux XP2 RVA 0x2c117a0
+Route::~Route() = default;
 
 // XP2 pending 0x2c11a50
 AutoVariableString Route::toString() const {

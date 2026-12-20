@@ -1,3 +1,8 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -75,135 +80,159 @@ void Gold::ChangeSiphonedGold(Simulation::Int delta) noexcept {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b99570
-Treasury::Treasury(Simulation::Int player_id) noexcept : player_id_(player_id) {}
+Treasury::Treasury(Simulation::Int player_id, Simulation::ArchiveSync* sync)
+    : player_id_(player_id), m_syncArchive(*this, "PlayerTreasury", sync) {}
 
-// Linux XP2 RVA 0x2b9c7f0
-Simulation::Int Treasury::GetPlayer() const noexcept {
-    return player_id_;
+Treasury::Treasury(Instance& player, Simulation::ArchiveSync* sync)
+    : Treasury(player.GetID(), sync) {
+    m_pPlayer = &player;
 }
 
 // Linux XP2 RVA 0x2b99af0
+void Treasury::Initialize(Instance& player) {
+    m_pPlayer = &player;
+    player_id_ = player.GetID();
+    Reset();
+    archive_id = player.IsParticipant() ? ComponentID{PlayerTypes(GetPlayer()), 0, ComponentID::PLAYER_TREASURY}.GetBits() : UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
+}
+
+// Linux XP2 RVA 0x2b9c7f0
+Simulation::Int Treasury::GetPlayer() const noexcept {
+    return m_pPlayer.IsNULL() ? player_id_ : m_pPlayer->GetID();
+}
+
+// Standalone scenarios have no live parent.
 void Treasury::Initialize(Simulation::Int player_id, bool participant) {
+    m_pPlayer = nullptr;
     player_id_ = player_id;
     Reset();
-    archive_id = participant ? 0x240000u | static_cast<std::uint16_t>(GetPlayer()) : UINT32_MAX;
+    archive_id = participant ? ComponentID{PlayerTypes(GetPlayer()), 0, ComponentID::PLAYER_TREASURY}.GetBits() : UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x2b99b90
 void Treasury::Reset() {
-    balance_q8_ = 0;
-    rate_q8_ = 0;
-    excluding_trade_q8_ = 0;
-    income_q8_ = 0;
-    interest_percent_q8_ = 0;
-    maintenance_discount_per_unit = 0;
-    bankruptcy_amenities_ = 0;
-    upgrade_discount_ = 0;
-    wmd_maintenance_modifier = 0;
-    levied_upgrade_discount_ = 0;
-    dispersal_gold_q8.clear(); // missing entries in the sparse improvement table read as zero
-    deals_.clear();
+    m_xGoldBalance.edit().raw = 0;
+    m_xGoldRateChange.edit().raw = 0;
+    m_xCachedNetIncomeExcludingTrade.edit().raw = 0;
+    m_xCachedNetIncome.edit().raw = 0;
+    m_xGoldInterestPercent.edit().raw = 0;
+    m_iMaintDiscountPerUnit.edit() = 0;
+    m_iBankruptcyAmenities.edit() = 0;
+    m_iUnitUpgradeDiscountPercent.edit() = 0;
+    m_iMaintDiscountPerWMDModifier.edit() = 0;
+    m_iLeviedUnitUpgradeDiscountPercent.edit() = 0;
+    auto& dispersal = m_axGoldDispersalChange.edit();
+    dispersal.clear();
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        dispersal.resize(Definitions::GetImprovementDefinitions().GetCount());
+    m_aiGoldDiplomaticDeals.edit().clear();
 }
 
 // Linux XP2 RVA 0x2b99cf0
 void Treasury::Uninitialize() {
-    dispersal_gold_q8.clear();
-    deals_.clear();
+    m_axGoldDispersalChange.edit().clear();
+    m_aiGoldDiplomaticDeals.edit().clear();
     archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x24212f0
 void Treasury::ChangeGoldDispersalForImprovement(Simulation::Int type, Simulation::Int delta_q8) {
-    auto& amount = dispersal_gold_q8[type];
+    if (type < 0) return;
+    auto& values = m_axGoldDispersalChange.edit();
+    if (unsigned(type) >= values.size()) values.resize(std::size_t(type) + 1);
+    auto& amount = values[type].raw;
     amount = Simulation::Add(amount, delta_q8);
 }
 
 // Linux XP2 RVA 0x20a8db0
 Simulation::Int Treasury::GetMaintDiscountPerUnit() const noexcept {
-    return maintenance_discount_per_unit;
+    return m_iMaintDiscountPerUnit.m_value;
 }
 
 // Linux XP2 RVA 0x243b960
 void Treasury::SetMaintDiscountPerUnit(Simulation::Int value) noexcept {
-    maintenance_discount_per_unit = value;
+    m_iMaintDiscountPerUnit.edit() = value;
 }
 
 // Linux XP2 RVA 0x2422c10
 void Treasury::ChangeMaintDiscountPerUnit(Simulation::Int delta) noexcept {
-    SetMaintDiscountPerUnit(Simulation::Add(maintenance_discount_per_unit, delta));
+    SetMaintDiscountPerUnit(Simulation::Add(m_iMaintDiscountPerUnit.m_value, delta));
 }
 
 // Linux XP2 RVA 0x2b9cdc0
 Simulation::Int Treasury::GetMaintDiscountPerWMDModifier() const noexcept {
-    return wmd_maintenance_modifier;
+    return m_iMaintDiscountPerWMDModifier.m_value;
 }
 
 // Linux XP2 RVA 0x24290c0
 void Treasury::ChangeMaintDiscountPerWMDModifier(Simulation::Int delta) noexcept {
-    wmd_maintenance_modifier = Simulation::Add(wmd_maintenance_modifier, delta);
+    m_iMaintDiscountPerWMDModifier.edit() = Simulation::Add(m_iMaintDiscountPerWMDModifier.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2bf5460
 Simulation::Int Treasury::GetUnitUpgradeDiscountPercent() const noexcept {
-    return upgrade_discount_;
+    return m_iUnitUpgradeDiscountPercent.m_value;
 }
 
 // Linux XP2 RVA 0x243b490
 void Treasury::SetUnitUpgradeDiscountPercent(Simulation::Int value) noexcept {
-    upgrade_discount_ = value;
+    m_iUnitUpgradeDiscountPercent.edit() = value;
 }
 
 // Linux XP2 RVA 0x2421c20
 void Treasury::ChangeUnitUpgradeDiscountPercent(Simulation::Int delta) noexcept {
-    SetUnitUpgradeDiscountPercent(Simulation::Add(upgrade_discount_, delta));
+    SetUnitUpgradeDiscountPercent(Simulation::Add(m_iUnitUpgradeDiscountPercent.m_value, delta));
 }
 
 // Linux XP2 RVA 0x2bf5480
 Simulation::Int Treasury::GetLeviedUnitUpgradeDiscountPercent() const noexcept {
-    return levied_upgrade_discount_;
+    return m_iLeviedUnitUpgradeDiscountPercent.m_value;
 }
 
 // Linux XP2 RVA 0x243ce10
 void Treasury::SetLeviedUnitUpgradeDiscountPercent(Simulation::Int value) noexcept {
-    levied_upgrade_discount_ = value;
+    m_iLeviedUnitUpgradeDiscountPercent.edit() = value;
 }
 
 // Linux XP2 RVA 0x242c520
 void Treasury::ChangeLeviedUnitUpgradeDiscountPercent(Simulation::Int delta) noexcept {
-    SetLeviedUnitUpgradeDiscountPercent(Simulation::Add(levied_upgrade_discount_, delta));
+    SetLeviedUnitUpgradeDiscountPercent(Simulation::Add(m_iLeviedUnitUpgradeDiscountPercent.m_value, delta));
 }
 
 // Linux XP2 RVA 0x206f700
 Simulation::Int Treasury::GetGoldBalance() const noexcept {
-    return balance_q8_;
+    return m_xGoldBalance.m_value.raw;
 }
 
 // Linux XP2 RVA 0x2b9a3a0
 void Treasury::SetGoldBalance(Simulation::Int balance_q8) {
-    if (balance_q8 == balance_q8_) return;
-    balance_q8_ = balance_q8;
-    if (gold_report) gold_report(player_id_);
-    if (gold_signal) gold_signal(player_id_, balance_q8_ >> 8);
+    if (balance_q8 == m_xGoldBalance.m_value.raw) return;
+    m_xGoldBalance.edit().raw = balance_q8;
+    if (gold_report) gold_report(GetPlayer());
+    if (gold_signal) gold_signal(GetPlayer(), m_xGoldBalance.m_value.raw >> 8);
 }
 
 // Linux XP2 RVA 0x2b9a240
 void Treasury::ChangeGoldBalance(Simulation::Int delta_q8) {
-    SetGoldBalance(Simulation::Saturate(Simulation::Wide{balance_q8_} + delta_q8));
+    SetGoldBalance(Simulation::Saturate(Simulation::Wide{m_xGoldBalance.m_value.raw} + delta_q8));
 }
 
 // Linux XP2 RVA 0x2b9ad80
 void Treasury::MultiplyGoldBalance(Simulation::Int percent_q8) {
-    SetGoldBalance(Simulation::Saturate(Simulation::Percentage(balance_q8_, Simulation::Add(Simulation::full_percent, percent_q8))));
+    SetGoldBalance(Simulation::Saturate(Simulation::Percentage(m_xGoldBalance.m_value.raw, Simulation::Add(Simulation::full_percent, percent_q8))));
 }
 
 // Common comparison for the four city lookups in purchase.cpp.
 bool Treasury::CanAfford(std::optional<Simulation::Int> city_quote) const noexcept {
-    return city_quote && *city_quote <= (balance_q8_ >> 8);
+    return city_quote && *city_quote <= (m_xGoldBalance.m_value.raw >> 8);
 }
 
 // Linux XP2 RVA 0x2b3d410
 Simulation::Int Treasury::GetGoldRateChange() const noexcept {
-    return rate_q8_;
+    return m_xGoldRateChange.m_value.raw;
 }
 
 // Linux XP2 RVA 0x2b35590
@@ -214,42 +243,45 @@ void Treasury::ChangeGoldRateChange(Simulation::Int delta_q8) {
 // Linux XP2 RVA 0x2b9ac30
 void Treasury::SetGoldRateChange(Simulation::Int rate_q8) {
     if (rate_q8 == GetGoldRateChange()) return;
-    rate_q8_ = rate_q8;
-    if (gold_report) gold_report(player_id_);
-    if (gold_signal) gold_signal(player_id_, balance_q8_ >> 8);
+    m_xGoldRateChange.edit().raw = rate_q8;
+    if (gold_report) gold_report(GetPlayer());
+    if (gold_signal) gold_signal(GetPlayer(), m_xGoldBalance.m_value.raw >> 8);
 }
 
 // Linux XP2 RVA 0x2b9c960
 Simulation::Int Treasury::GetGoldInterestPercent() const noexcept {
-    return interest_percent_q8_;
+    return m_xGoldInterestPercent.m_value.raw;
 }
 
 // Linux XP2 RVA 0x2b9ad00
 void Treasury::ChangeGoldInterestPercent(Simulation::Int delta_q8) noexcept {
-    interest_percent_q8_ = std::max<Simulation::Int>(0, Simulation::Add(interest_percent_q8_, delta_q8));
+    m_xGoldInterestPercent.edit().raw = std::max<Simulation::Int>(0, Simulation::Add(m_xGoldInterestPercent.m_value.raw, delta_q8));
 }
 
 // Linux XP2 RVA 0x20a8d60
 Simulation::Int Treasury::GetLastIncome() const noexcept {
-    return income_q8_;
+    return m_xCachedNetIncome.m_value.raw;
 }
 
 // Linux XP2 RVA 0x206f350
 Simulation::Int Treasury::GetLastIncomeExcludingTrade() const noexcept {
-    return excluding_trade_q8_;
+    return m_xCachedNetIncomeExcludingTrade.m_value.raw;
 }
 
 // Linux XP2 RVA 0x271a2d0
 Simulation::Int Treasury::GetBankruptcyAmenities() const noexcept {
-    return bankruptcy_amenities_;
+    return m_iBankruptcyAmenities.m_value;
 }
 
 // Linux XP2 RVA 0x2b9b140
 void Treasury::ChangeGoldDiplomaticDeal(Simulation::GoldDealKey key, bool add, const Simulation::TreasuryInputs& inputs) {
     if (add) {
-        deals_.push_back(key);
+        m_aiGoldDiplomaticDeals.edit().push_back(key);
     } else {
-        std::erase(deals_, key);
+        auto& deals = m_aiGoldDiplomaticDeals.edit();
+        for (auto it = deals.begin(); it != deals.end();)
+            if (*it == key) it = deals.erase(it);
+            else ++it;
     }
     CalculateGoldYieldExcludingTrade(inputs);
 }
@@ -278,9 +310,9 @@ Simulation::GameAttribute Treasury::CalculateGoldYield(const Simulation::Treasur
     base = Simulation::Add(base, inputs.beliefs_q8);
     base = Simulation::Add(base, inputs.tokens_q8);
     base = Simulation::Add(base, inputs.tributaries_q8);
-    for (const auto& key : deals_) {
+    for (const auto& key : m_aiGoldDiplomaticDeals.m_value) {
         const auto item = inputs.deal_items.find(key);
-        if (item != inputs.deal_items.end() && item->second.to_player == player_id_) {
+        if (item != inputs.deal_items.end() && item->second.to_player == GetPlayer()) {
             base = Simulation::Add(base, Simulation::WholeToQ8(item->second.gold));
         }
     }
@@ -289,11 +321,11 @@ Simulation::GameAttribute Treasury::CalculateGoldYield(const Simulation::Treasur
     if (inputs.monopolies > 0) {
         base = Simulation::Add(base, Simulation::WholeToQ8(inputs.monopolies));
     }
-    if (interest_percent_q8_ > 0) {
-        const auto interest = static_cast<Simulation::Int>(Simulation::Percentage(balance_q8_, interest_percent_q8_));
+    if (m_xGoldInterestPercent.m_value.raw > 0) {
+        const auto interest = static_cast<Simulation::Int>(Simulation::Percentage(m_xGoldBalance.m_value.raw, m_xGoldInterestPercent.m_value.raw));
         base = Simulation::Add(base, std::min(interest, 1000 * Simulation::scale));
     }
-    base = Simulation::Add(base, rate_q8_);
+    base = Simulation::Add(base, m_xGoldRateChange.m_value.raw);
 
     result.modifier.total_q8 = Simulation::Add(inputs.tributaries_percent_q8, inputs.great_people_percent_q8);
     return result;
@@ -301,21 +333,21 @@ Simulation::GameAttribute Treasury::CalculateGoldYield(const Simulation::Treasur
 
 // Linux XP2 RVA 0x2b9a0c0
 Simulation::Int Treasury::CalculateGoldYieldExcludingTrade(const Simulation::TreasuryInputs& inputs) {
-    excluding_trade_q8_ = GetGoldYield(inputs);
-    for (const auto& key : deals_) {
+    m_xCachedNetIncomeExcludingTrade.edit().raw = GetGoldYield(inputs);
+    for (const auto& key : m_aiGoldDiplomaticDeals.m_value) {
         const auto item = inputs.deal_items.find(key);
         if (item == inputs.deal_items.end()) {
             continue;
         }
         const auto& deal = item->second;
         const auto amount = Simulation::WholeToQ8(deal.gold);
-        if (deal.to_player == player_id_) {
-            excluding_trade_q8_ = Simulation::Subtract(excluding_trade_q8_, amount);
-        } else if (deal.from_player == player_id_) {
-            excluding_trade_q8_ = Simulation::Add(excluding_trade_q8_, amount);
+        if (deal.to_player == GetPlayer()) {
+            m_xCachedNetIncomeExcludingTrade.edit().raw = Simulation::Subtract(m_xCachedNetIncomeExcludingTrade.m_value.raw, amount);
+        } else if (deal.from_player == GetPlayer()) {
+            m_xCachedNetIncomeExcludingTrade.edit().raw = Simulation::Add(m_xCachedNetIncomeExcludingTrade.m_value.raw, amount);
         }
     }
-    return excluding_trade_q8_;
+    return m_xCachedNetIncomeExcludingTrade.m_value.raw;
 }
 
 } // namespace GameCore::Player
@@ -509,9 +541,9 @@ Simulation::GameAttribute Treasury::CalculateTotalMaintenance(const Simulation::
     add(Simulation::Source::wmds, CalculateWMDMaintenance(inputs.wmds));
     Simulation::MaintenanceSteps details;
     Simulation::Int outgoing = 0;
-    for (const auto& key : deals_) {
+    for (const auto& key : m_aiGoldDiplomaticDeals.m_value) {
         const auto item = inputs.deal_items.find(key);
-        if (item == inputs.deal_items.end() || item->second.from_player != player_id_) continue;
+        if (item == inputs.deal_items.end() || item->second.from_player != GetPlayer()) continue;
         const auto& deal = item->second;
         const auto amount = Simulation::WholeToQ8(deal.gold);
         outgoing = Simulation::Add(outgoing, amount);
@@ -609,13 +641,13 @@ void Treasury::DisbandUnit(GameCore::Unit::Manager& manager, std::span<const Sim
 
 // Linux XP2 RVA 0x2b9a280
 Simulation::Int Treasury::ApplyBankruptcyPenalties(const std::function<void()>& disband) {
-    const auto balance = balance_q8_ >> 8;
+    const auto balance = m_xGoldBalance.m_value.raw >> 8;
     if (balance >= 0) return 0;
     const auto& rules = bankruptcy_rules;
     if (balance <= rules.amenity_line) {
-        bankruptcy_amenities_ = 1;
+        m_iBankruptcyAmenities.edit() = 1;
         const auto extra = Simulation::SubsequentPenalties(balance, rules.amenity_line, rules.amenity_interval);
-        bankruptcy_amenities_ = Simulation::Add(bankruptcy_amenities_, extra);
+        m_iBankruptcyAmenities.edit() = Simulation::Add(m_iBankruptcyAmenities.m_value, extra);
     }
     Simulation::Int attempts = 0;
     if (balance <= rules.disband_line) {
@@ -636,19 +668,19 @@ Simulation::Int Treasury::DoTaxForGold(const Simulation::TreasuryInputs& inputs,
     if (!inputs.gold_enabled) {
         return 0;
     }
-    income_q8_ = GetGoldYield(inputs);
-    income_q8_ = Simulation::Subtract(income_q8_, ApplySiphonLosses(inputs.cities));
-    income_q8_ = Simulation::Subtract(income_q8_, GetTotalMaintenance(inputs));
+    m_xCachedNetIncome.edit().raw = GetGoldYield(inputs);
+    m_xCachedNetIncome.edit().raw = Simulation::Subtract(m_xCachedNetIncome.m_value.raw, ApplySiphonLosses(inputs.cities));
+    m_xCachedNetIncome.edit().raw = Simulation::Subtract(m_xCachedNetIncome.m_value.raw, GetTotalMaintenance(inputs));
     CalculateGoldYieldExcludingTrade(inputs);
-    ChangeGoldBalance(income_q8_);
-    if (balance_q8_ < 0) {
+    ChangeGoldBalance(m_xCachedNetIncome.m_value.raw);
+    if (m_xGoldBalance.m_value.raw < 0) {
         const auto attempts = inputs.unit_manager && !disband
             ? ApplyBankruptcyPenalties([&] { DisbandUnit(*inputs.unit_manager, inputs.units); })
             : ApplyBankruptcyPenalties(disband);
         SetGoldBalance(0);
         return attempts;
     }
-    bankruptcy_amenities_ = 0;
+    m_iBankruptcyAmenities.edit() = 0;
     return 0;
 }
 
@@ -693,42 +725,7 @@ AutoVariableString Gold::toString() const {
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b99a40
-void Treasury::Destruct() {
-    /* XP2 assembly
-    0x2b99a40: push   rbx
-    0x2b99a41: mov    rbx,rdi
-    0x2b99a44: lea    rdi,[rbx+0x1b8]
-    0x2b99a4b: call   1f6f7e0 <FAutoVariable<Types::Vector<std::__1::pair<unsigned int, unsigned int>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a50: lea    rdi,[rbx+0x190]
-    0x2b99a57: call   1e9d180 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a5c: lea    rdi,[rbx+0x178]
-    0x2b99a63: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a68: lea    rdi,[rbx+0x160]
-    0x2b99a6f: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a74: lea    rdi,[rbx+0x148]
-    0x2b99a7b: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a80: lea    rdi,[rbx+0x130]
-    0x2b99a87: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a8c: lea    rdi,[rbx+0x118]
-    0x2b99a93: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99a98: lea    rdi,[rbx+0x100]
-    0x2b99a9f: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99aa4: lea    rdi,[rbx+0xe8]
-    0x2b99aab: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99ab0: lea    rdi,[rbx+0xd0]
-    0x2b99ab7: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99abc: lea    rdi,[rbx+0xb8]
-    0x2b99ac3: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99ac8: lea    rdi,[rbx+0xa0]
-    0x2b99acf: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
-    0x2b99ad4: lea    rdi,[rbx+0x98]
-    0x2b99adb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b99ae0: mov    rdi,rbx
-    0x2b99ae3: pop    rbx
-    0x2b99ae4: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b99a40);
-}
+// Linux XP2 RVA 0x2b99a40
+Treasury::~Treasury() = default;
 
 } // namespace GameCore::Player

@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Resources.hpp"
@@ -68,6 +69,35 @@ void ConsumptionDefinition() {
           row.GetCO2perkWh() == INT32_MIN, "independent signed consumption fields");
     row.SetIsAccumulate(false);
     Check(!row.IsAccumulate() && row.GetStockpileCap() == 55, "clear accumulation flag");
+}
+
+void ArchiveOwnership() {
+    using Visibility = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+    using Amounts = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    using Ownership = ::Types::Vector<Amounts, ::Types::LinearAlloc::Default<1, 0>>;
+    GameCore::Player::Instance player;
+    player.id = 4;
+    PlotYield::Player viewer;
+    Test::PlayerArchiveFixture sync;
+    {
+        GameCore::Player::Resources accounts{Economic{100}, {iron}, {}, &sync};
+        accounts.Initialize(player, viewer);
+        Check(sync.active->owner == &accounts && sync.active->header.m_typeName == "Player::Resources" &&
+              sync.fields.size() == 18 && sync.fields.front().name == "m_aFreeResourceVisibility" &&
+              sync.fields.back().name == "m_aiResourceStockpileCapModifier", "resource archive members");
+        viewer.unlocked[0] = true;
+        accounts.Stock()[0].amounts[1] = 7;
+        accounts.ChangeReservedResourceAmount(0, 3);
+        accounts.ChangeExportResourceExtracted(0, 2);
+        accounts.ChangeExportResourceExtracted(1, 4);
+        Check(sync.value<Visibility>("m_aFreeResourceVisibility")[0] &&
+              sync.value<Ownership>("m_aResourceOwnership")[0][1] == 7 &&
+              sync.value<Amounts>("m_aiReservedResources")[0] == 3 &&
+              sync.value<eastl::vector<int>>("m_iExportResourceExtracted")[0] == 2 &&
+              sync.active->GetID() == 0x200004, "resource columns share stock and viewer writes");
+    }
+    Check(sync.valid && sync.detached && sync.ids == std::vector<std::uint64_t>{0x200004, UINT32_MAX} &&
+          viewer.unlocked.size() == 0, "uninitialize before reverse release and viewer detachment");
 }
 
 void ResourceOwner() {
@@ -578,6 +608,7 @@ void Maintenance() {
 int main() {
     try {
         ConsumptionDefinition();
+        ArchiveOwnership();
         ResourceOwner();
         RateQueries();
         Advisor();
@@ -597,6 +628,3 @@ int main() {
         return 1;
     }
 }
-
-
-// XP2 test 0x2b6c440 Resources::~Resources

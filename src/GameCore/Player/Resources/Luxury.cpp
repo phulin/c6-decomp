@@ -87,27 +87,27 @@ Simulation::i32 Resource::GetHappinessInEra(std::optional<Simulation::i32> chron
 
 namespace GameCore::Player {
 
-Resources::Resources(std::span<const GameCore::Definition::Resource> definitions)
-    : Resources(Simulation::Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(definitions.size()), definitions) {}
+Resources::Resources(std::span<const GameCore::Definition::Resource> definitions, Simulation::ArchiveSync* sync)
+    : Resources(Simulation::Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(definitions.size()), definitions, sync) {}
 
 // Linux XP2 RVA 0x2b71100
 bool Resources::IsBannedResource(Simulation::i32 type) const noexcept {
-    return type >= 0 && std::cmp_less(type, stock_.size()) && stock_[type].bans > 0;
+    return type >= 0 && Valid(type) && bans_[type] > 0;
 }
 
 // Linux XP2 RVA 0x2b6ffc0
 bool Resources::IsNoCapResource(Simulation::i32 type) const noexcept {
-    return type >= 0 && std::cmp_less(type, stock_.size()) && stock_[type].no_cap > 0;
+    return type >= 0 && Valid(type) && no_cap_[type] > 0;
 }
 
 // Linux XP2 RVA 0x2b71140
 void Resources::ChangeBannedResource(Simulation::i32 type, Simulation::i32 delta) noexcept {
-    if (Valid(type)) stock_[type].bans = static_cast<Simulation::i32>(Simulation::i64{stock_[type].bans} + delta);
+    if (Valid(type)) bans_[type] = static_cast<Simulation::i32>(Simulation::i64{bans_[type]} + delta);
 }
 
 // Linux XP2 RVA 0x2b71190
 void Resources::ChangeNoCapResource(Simulation::i32 type, Simulation::i32 delta) noexcept {
-    if (Valid(type)) stock_[type].no_cap = static_cast<Simulation::i32>(Simulation::i64{stock_[type].no_cap} + delta);
+    if (Valid(type)) no_cap_[type] = static_cast<Simulation::i32>(Simulation::i64{no_cap_[type]} + delta);
 }
 
 void Resources::RefreshLuxuries(const Simulation::ResourceEffects& effects) {

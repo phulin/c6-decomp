@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -65,6 +66,42 @@ void CheckBalance() {
     treasury.gold_signal = {};
     treasury.SetGoldBalance(1);
     Check(events == std::vector<int>{257, 1, -1, -1, 1}, "change-only report precedes signed whole signal");
+}
+
+void ArchiveOwnership() {
+    using Deals = Types::Vector<Simulation::GoldDealKey, Types::LinearAlloc::Default<1, 0>>;
+    using Bonuses = Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>;
+    Simulation::Test::PlayerArchiveFixture sync;
+    {
+        GameCore::Player::Treasury money(0, &sync);
+        Check(sync.active->owner == &money && sync.active->header.m_typeName == "PlayerTreasury" &&
+              sync.fields.size() == 12 && sync.fields.front().name == "m_xGoldBalance" &&
+              sync.fields.back().name == "m_aiGoldDiplomaticDeals", "treasury archive members");
+        GameCore::Player::Instance owner;
+        owner.id = 3;
+        money.Initialize(owner);
+        owner.id = 7;
+        owner.ever_alive = true;
+        money.Initialize(owner);
+        money.ChangeGoldBalance(-17);
+        money.ChangeGoldDispersalForImprovement(2, 301);
+        money.ChangeGoldDiplomaticDeal({42, 9}, true, {});
+        Check(sync.value<FixedPointT<8>>("m_xGoldBalance").raw == -17 &&
+              sync.value<Bonuses>("m_axGoldDispersalChange").at(2).raw == 301 &&
+              sync.value<Deals>("m_aiGoldDiplomaticDeals").at(0) == Simulation::GoldDealKey{42, 9} &&
+              sync.active->variables[0].dirty && sync.active->GetID() == 0x240007, "live treasury storage");
+    }
+    Check(sync.valid && sync.detached && sync.ids == std::vector<std::uint64_t>{UINT32_MAX, 0x240007},
+          "treasury releases fields without uninitializing");
+    Simulation::Test::PlayerArchiveFixture failure;
+    failure.reject = 11;
+    try {
+        GameCore::Player::Treasury interrupted(1, &failure);
+    } catch (const std::runtime_error&) {
+        Check(failure.valid && failure.detached && failure.released == 11, "partial registration unwinds");
+        return;
+    }
+    Check(false, "missing registration failure");
 }
 
 void CheckLifecycle() {
@@ -225,13 +262,13 @@ void CheckMaintenance() {
     GameCore::City::Gold cities[]{{0, 0, buildings, districts}, {0, 0, buildings}};
     const Simulation::UnitUpkeep units[]{{3, 2, 1, 1}, {1, 12, 3, 1}, {0, 7, 7, 7}};
     const Simulation::WmdUpkeep wmds[]{{5, 2}, {-1, 1}};
-    treasury.maintenance_discount_per_unit = 1;
+    treasury.SetMaintDiscountPerUnit(1);
     Check(treasury.CalculateMaintenanceFromCities(cities) == 10 * gold,
         "only present districts with an unpillaged copy cost gold");
     Check(treasury.CalculateUnitMaintenance(units) == 17 * gold,
         "formation costs round halves up before applying the flat discount");
     Check(treasury.CalculateWMDMaintenance(wmds) == 10 * gold, "default full cost");
-    treasury.wmd_maintenance_modifier = 33;
+    treasury.ChangeMaintDiscountPerWMDModifier(33);
     Check(treasury.CalculateWMDMaintenance(wmds) == 840, "truncate percentage factor before cost");
     Check(treasury.GetTotalMaintenance({.cities = cities, .units = units, .wmds = wmds})
         == 27 * gold + 840, "aggregate upkeep retains fractions");
@@ -355,7 +392,7 @@ void CheckSiphoning() {
 
 void CheckPenalties() {
     GameCore::Player::Treasury treasury{0};
-    treasury.maintenance_discount_per_unit = 1;
+    treasury.SetMaintDiscountPerUnit(1);
     const Simulation::DisbandCandidate units[]{{1, 1, 0, 0}, {2, 2, 3, 1}, {3, 2, 1, 3},
         {4, 2, 5, 0}, {5, 2, 1, 0}};
     const std::span candidates{units};
@@ -500,6 +537,7 @@ void CheckGranaryEndpoints() {
 int main() {
     try {
         CheckBalance();
+        ArchiveOwnership();
         CheckLifecycle();
         CheckRateEvents();
         CheckCityQuote();
@@ -521,5 +559,3 @@ int main() {
 }
 
 // XP2 test 0x28890c0 Gold::toString
-
-// XP2 test 0x2b99a40 Treasury::~Treasury

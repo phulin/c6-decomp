@@ -251,10 +251,10 @@ void player_yield_products() {
     GameCore::Trade::Manager game{f.map};
     f.upkeep.trade.emplace(game, 0);
     auto& player = game.players[0];
-    auto& rates = player.rates[gold];
-    auto verify_product = [&](auto effect, Int PlayerRates::*field, Int delta, bool result, bool overseas = false) {
+    auto& rates = player.rates;
+    auto verify_product = [&](auto effect, PlayerRates::Column PlayerRates::*field, Int delta, bool result, bool overseas = false) {
         static_assert(std::is_base_of_v<PlayerEffect, decltype(effect)>);
-        auto& value = rates.*field;
+        auto& value = (rates.*field)[gold].raw;
         value = 13;
         f.definition->arguments = {{"Amount", "-1.00390625"}, {"YieldType", "YIELD_GOLD"}};
         if (overseas) f.definition->arguments.emplace_back("Intercontinental", "1");
@@ -267,7 +267,7 @@ void player_yield_products() {
               effect.Remove(subject) == result && value == 13, effect.GetTypeName());
         f.definition->arguments[1].value = "UNKNOWN";
         check(effect.Initialize(f.params) && effect.Apply(subject) == result && value == 13 &&
-              player.rates[0].*field == 0, "unresolved yield resets the previous index");
+              (player.rates.*field)[0].raw == 0, "unresolved yield resets the previous index");
         f.definition->arguments = {{"YieldType", "YIELD_GOLD"}};
         check(effect.Initialize(f.params) && effect.Apply(subject) == result && value == 13,
               "missing amount defaults to zero");
