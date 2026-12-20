@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2996c00	Simulation::Score::Eras::GetExtraScorePerPrideMoment	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized bonus vector
 0x2996c40	Simulation::Score::Eras::SetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
 0x2996c90	Simulation::Score::Eras::GetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
-0x2998080	Simulation::Score::Eras::ChangeEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Human check, event subscriber and quest notification supplied, omits logging and localized text
+0x2998080	Simulation::Score::Eras::ChangeEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Owned era component binds human check and quest delivery. External rows supply these subscribers. Logging excluded.
 0x299e170	GameCore::Game::Eras::PlayerScores::~PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	Implicit destructor releases only the EASTL vector at +0.
 0x299faa0	GameCore::Game::Eras::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-
 0x299fbe0	GameCore::Game::Eras::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-

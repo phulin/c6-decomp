@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2a13760	GameCore::Game::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	-
 0x2dd36f0	Simulation::RandomEvents::Manager::AddPlotYield	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Initialized yield indices. Visibility and reporting supplied.
 0x2dd4990	Simulation::RandomEvents::Manager::PopulateVolcanoEvents	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
-0x2dd4bd0	Simulation::RandomEvents::Manager::TriggerVolcanoEvent	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Name and notification subscribers supplied.
+0x2dd4bd0	Simulation::RandomEvents::Manager::TriggerVolcanoEvent	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Bound volcano and notification definitions deliver before history. Name subscriber supplied.
 0x2dd4d20	Simulation::RandomEvents::Manager::EruptVolcano	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
 0x2dd5260	Simulation::RandomEvents::Manager::SpreadVolcanoYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
 0x2dd5ce0	Simulation::RandomEvents::Manager::RemoveBonusResource	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Shared yield plot resource write and optional subscriber. Other resource builder effects external.
@@ -25,11 +25,11 @@ rva	implementation	test	status	limits
 0x2dd7620	Simulation::RandomEvents::Manager::SpreadNaturalWondersYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
 0x2dd78e0	Simulation::RandomEvents::Manager::SendNaturalWonderNotification	tests/GameCore/Map/Plot/Instance.cpp wonder_notifications	implemented	Live major roster and visibility. Notification subscriber supplies presentation. Logging excluded.
 0x2de7c60	Simulation::RandomEvents::Manager::PopulateRiverEvents	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
-0x2de7e60	Simulation::RandomEvents::Manager::TriggerRiverEvent	tests/GameCore/Game/RandomEvents.cpp flooding	implemented	River name from live model or supplied callback. Notification and prevention signal supplied.
+0x2de7e60	Simulation::RandomEvents::Manager::TriggerRiverEvent	tests/GameCore/Game/RandomEvents.cpp flooding	implemented	River name from live model or callback. Notification precedes history. Prevention signal supplied.
 0x2de8010	Simulation::RandomEvents::Manager::FloodRiver	tests/GameCore/Game/RandomEvents.cpp flooding	implemented	Live prevention or supplied owner when the corresponding definition list is empty. Bound damage and reporting.
 0x2de8410	Simulation::RandomEvents::Manager::SpreadRiverYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved feature and yield joins.
 0x29a91c0	Simulation::RandomEvents::Manager::PopulatePossibleNuclearAccidents	tests/GameCore/Game/RandomEvents.cpp accidents	implemented	Resolved settings, building definitions and owning city lookup
-0x29a9690	Simulation::RandomEvents::Manager::TriggerNuclearAccident	tests/GameCore/Game/RandomEvents.cpp accidents, tests/GameCore/Player/Processor.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. City lookup, individual damage, reports and notification recipients supplied
+0x29a9690	Simulation::RandomEvents::Manager::TriggerNuclearAccident	tests/GameCore/Game/RandomEvents.cpp accidents, tests/GameCore/Player/Processor.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. Bound damage manager supplies owning city identity before signal. Notification after report. Individual damage and report services supplied.
 0x29aa690	Simulation::RandomEvents::Manager::RollAccidentDamage	tests/GameCore/Game/RandomEvents.cpp accidents	implemented	Gameplay RNG and live map passability, damage callee supplied
 0x2a14060	GameCore::Game::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	Copy of modeled fields including the name and spread flag.
 0x2a143a0	GameCore::Game::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	Move of the name and copy of scalar fields. Moved-from string state is unspecified.

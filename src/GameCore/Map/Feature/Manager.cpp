@@ -1,3 +1,13 @@
+#include "Simulation/GameplayNotifications.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Definition/NamedVolcano.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "Simulation/Components/Map.hpp"
 #include "GameCore/Map/River/Manager.hpp"
@@ -757,432 +767,33 @@ Manager* Manager::CreateComponent(GameCore::Map::IInstance* owner) {
     return new Manager(owner);
 }
 
-// XP2 pending 0x2dd54e0
+// Linux XP2 RVA 0x2dd54e0
 void Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
-    /* XP2 assembly
-    0x2dd54e0: push   rbp
-    0x2dd54e1: push   r15
-    0x2dd54e3: push   r14
-    0x2dd54e5: push   r13
-    0x2dd54e7: push   r12
-    0x2dd54e9: push   rbx
-    0x2dd54ea: sub    rsp,0x358
-    0x2dd54f1: mov    r12d,r9d
-    0x2dd54f4: mov    QWORD PTR [rsp+0x10],r8
-    0x2dd54f9: mov    QWORD PTR [rsp+0x18],rcx
-    0x2dd54fe: mov    ebx,edx
-    0x2dd5500: mov    r14d,esi
-    0x2dd5503: mov    rbp,rdi
-    0x2dd5506: call   1ea8500 <GameCore::Game::RandomEvents::Get()@plt>
-    0x2dd550b: call   1f9baa0 <GameCore::Definitions::GetRandomEventDefinitions()@plt>
-    0x2dd5510: mov    rdi,rax
-    0x2dd5513: mov    esi,ebx
-    0x2dd5515: call   1e46530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::Find(unsigned int) const@plt>
-    0x2dd551a: mov    r15,rax
-    0x2dd551d: mov    rdi,rbp
-    0x2dd5520: mov    esi,r14d
-    0x2dd5523: call   1e193f0 <GameCore::Map::Feature::Manager::GetVolcano(GameCore::NamedVolcanoTypes) const@plt>
-    0x2dd5528: mov    rbx,rax
-    0x2dd552b: mov    rax,QWORD PTR [rbp+0x0]
-    0x2dd552f: lea    rdi,[rsp+0x8]
-    0x2dd5534: mov    QWORD PTR [rsp+0x20],rbp
-    0x2dd5539: mov    rsi,rbp
-    0x2dd553c: mov    r13d,r14d
-    0x2dd553f: mov    edx,r14d
-    0x2dd5542: call   QWORD PTR [rax+0x90]
-    0x2dd5548: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2dd554d: mov    rdi,rax
-    0x2dd5550: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2dd5555: mov    QWORD PTR [rsp+0x38],r15
-    0x2dd555a: test   r15,r15
-    0x2dd555d: je     2dd5b53
-    0x2dd5563: test   rbx,rbx
-    0x2dd5566: je     2dd5b53
-    0x2dd556c: mov    DWORD PTR [rsp+0x2c],eax
-    0x2dd5570: lea    rdi,[rsp+0x158]
-    0x2dd5578: call   1eeb740 <Localization::String::String()@plt>
-    0x2dd557d: lea    rdi,[rsp+0xd8]
-    0x2dd5585: call   1eeb740 <Localization::String::String()@plt>
-    0x2dd558a: mov    rbx,QWORD PTR [rsp+0x38]
-    0x2dd558f: mov    rdi,rbx
-    0x2dd5592: call   1e98870 <GameCore::Definition::RandomEvent::GetSeverity() const@plt>
-    0x2dd5597: test   eax,eax
-    0x2dd5599: mov    r15d,r13d
-    0x2dd559c: mov    r14,r12
-    0x2dd559f: mov    QWORD PTR [rsp+0x30],r14
-    0x2dd55a4: je     2dd5744
-    0x2dd55aa: mov    rdi,rbx
-    0x2dd55ad: call   1e98870 <GameCore::Definition::RandomEvent::GetSeverity() const@plt>
-    0x2dd55b2: cmp    eax,0x1
-    0x2dd55b5: jne    2dd58c6
-    0x2dd55bb: lea    rsi,[rip+0x1c70c5]        # 2f9c687 <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x337>
-    0x2dd55c2: lea    rdi,[rsp+0x58]
-    0x2dd55c7: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd55cc: lea    rdi,[rsp+0x158]
-    0x2dd55d4: lea    rsi,[rsp+0x58]
-    0x2dd55d9: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd55de: mov    rbx,QWORD PTR [rsp+0x18]
-    0x2dd55e3: lea    rdi,[rsp+0x58]
-    0x2dd55e8: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd55ed: lea    rsi,[rip+0x1c70c0]        # 2f9c6b4 <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x364>
-    0x2dd55f4: lea    rdi,[rsp+0x58]
-    0x2dd55f9: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd55fe: mov    rbp,QWORD PTR [rsp+0x10]
-    0x2dd5603: lea    rdi,[rsp+0xd8]
-    0x2dd560b: lea    rsi,[rsp+0x58]
-    0x2dd5610: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd5615: mov    r12,QWORD PTR [rsp+0x20]
-    0x2dd561a: lea    rdi,[rsp+0x58]
-    0x2dd561f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5624: mov    rax,QWORD PTR [r12]
-    0x2dd5628: lea    rdi,[rsp+0x258]
-    0x2dd5630: mov    rsi,r12
-    0x2dd5633: mov    edx,r15d
-    0x2dd5636: call   QWORD PTR [rax+0x88]
-    0x2dd563c: lea    rdi,[rsp+0xd8]
-    0x2dd5644: lea    rsi,[rsp+0x258]
-    0x2dd564c: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2dd5651: lea    rdi,[rsp+0x258]
-    0x2dd5659: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd565e: lea    rdi,[rsp+0xd8]
-    0x2dd5666: mov    esi,ebx
-    0x2dd5668: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd566d: lea    rdi,[rsp+0xd8]
-    0x2dd5675: mov    esi,ebp
-    0x2dd5677: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd567c: lea    rdi,[rsp+0xd8]
-    0x2dd5684: mov    esi,r14d
-    0x2dd5687: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd568c: lea    rdi,[rsp+0xd8]
-    0x2dd5694: mov    esi,DWORD PTR [rsp+0x390]
-    0x2dd569b: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd56a0: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2dd56a5: mov    rdi,rax
-    0x2dd56a8: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x2dd56ad: mov    rbx,rax
-    0x2dd56b0: mov    rdi,rbx
-    0x2dd56b3: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2dd56b8: mov    rbp,rax
-    0x2dd56bb: mov    rdi,rbx
-    0x2dd56be: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2dd56c3: mov    r13,rax
-    0x2dd56c6: cmp    rbp,r13
-    0x2dd56c9: je     2dd5a5f
-    0x2dd56cf: lea    r14,[rsp+0x8]
-    0x2dd56d4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2dd56e0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd56e4: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2dd56e9: mov    rdi,rax
-    0x2dd56ec: mov    rsi,r14
-    0x2dd56ef: call   1ee5be0 <GameCore::Map::Player::Visibility::Instance::IsRevealed(GameCore::PlotCoord const&) const@plt>
-    0x2dd56f4: test   al,al
-    0x2dd56f6: je     2dd5736
-    0x2dd56f8: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd56fc: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2dd5701: mov    ebx,eax
-    0x2dd5703: mov    esi,0xdc849c3b
-    0x2dd5708: lea    rdi,[rsp+0x48]
-    0x2dd570d: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2dd5712: mov    rdx,QWORD PTR [rsp+0x48]
-    0x2dd5717: lea    rdi,[rsp+0x58]
-    0x2dd571c: mov    esi,ebx
-    0x2dd571e: mov    rcx,r14
-    0x2dd5721: lea    r8,[rsp+0x158]
-    0x2dd5729: lea    r9,[rsp+0xd8]
-    0x2dd5731: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2dd5736: add    rbp,0x8
-    0x2dd573a: cmp    r13,rbp
-    0x2dd573d: jne    2dd56e0
-    0x2dd573f: jmp    2dd5a5f
-    0x2dd5744: lea    rsi,[rip+0x1c6ee2]        # 2f9c62d <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x2dd>
-    0x2dd574b: lea    rdi,[rsp+0x58]
-    0x2dd5750: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd5755: lea    rdi,[rsp+0x158]
-    0x2dd575d: lea    rsi,[rsp+0x58]
-    0x2dd5762: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd5767: mov    rbx,QWORD PTR [rsp+0x18]
-    0x2dd576c: lea    rdi,[rsp+0x58]
-    0x2dd5771: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5776: lea    rsi,[rip+0x1c6edd]        # 2f9c65a <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x30a>
-    0x2dd577d: lea    rdi,[rsp+0x58]
-    0x2dd5782: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd5787: mov    rbp,QWORD PTR [rsp+0x10]
-    0x2dd578c: lea    rdi,[rsp+0xd8]
-    0x2dd5794: lea    rsi,[rsp+0x58]
-    0x2dd5799: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd579e: mov    r12,QWORD PTR [rsp+0x20]
-    0x2dd57a3: lea    rdi,[rsp+0x58]
-    0x2dd57a8: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd57ad: mov    rax,QWORD PTR [r12]
-    0x2dd57b1: lea    rdi,[rsp+0x2d8]
-    0x2dd57b9: mov    rsi,r12
-    0x2dd57bc: mov    edx,r15d
-    0x2dd57bf: call   QWORD PTR [rax+0x88]
-    0x2dd57c5: lea    rdi,[rsp+0xd8]
-    0x2dd57cd: lea    rsi,[rsp+0x2d8]
-    0x2dd57d5: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2dd57da: lea    rdi,[rsp+0x2d8]
-    0x2dd57e2: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd57e7: lea    rdi,[rsp+0xd8]
-    0x2dd57ef: mov    esi,ebx
-    0x2dd57f1: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd57f6: lea    rdi,[rsp+0xd8]
-    0x2dd57fe: mov    esi,ebp
-    0x2dd5800: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd5805: lea    rdi,[rsp+0xd8]
-    0x2dd580d: mov    esi,r14d
-    0x2dd5810: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd5815: lea    rdi,[rsp+0xd8]
-    0x2dd581d: mov    esi,DWORD PTR [rsp+0x390]
-    0x2dd5824: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd5829: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2dd582e: mov    rdi,rax
-    0x2dd5831: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x2dd5836: mov    rbx,rax
-    0x2dd5839: mov    rdi,rbx
-    0x2dd583c: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2dd5841: mov    rbp,rax
-    0x2dd5844: mov    rdi,rbx
-    0x2dd5847: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2dd584c: mov    rbx,rax
-    0x2dd584f: cmp    rbp,rbx
-    0x2dd5852: je     2dd5a5f
-    0x2dd5858: lea    r14,[rsp+0x8]
-    0x2dd585d: nop    DWORD PTR [rax]
-    0x2dd5860: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd5864: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2dd5869: mov    rdi,rax
-    0x2dd586c: mov    rsi,r14
-    0x2dd586f: call   1ee5be0 <GameCore::Map::Player::Visibility::Instance::IsRevealed(GameCore::PlotCoord const&) const@plt>
-    0x2dd5874: test   al,al
-    0x2dd5876: je     2dd58b8
-    0x2dd5878: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd587c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2dd5881: mov    r13d,eax
-    0x2dd5884: mov    esi,0xab83acad
-    0x2dd5889: lea    rdi,[rsp+0x50]
-    0x2dd588e: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2dd5893: mov    rdx,QWORD PTR [rsp+0x50]
-    0x2dd5898: lea    rdi,[rsp+0x58]
-    0x2dd589d: mov    esi,r13d
-    0x2dd58a0: mov    rcx,r14
-    0x2dd58a3: lea    r8,[rsp+0x158]
-    0x2dd58ab: lea    r9,[rsp+0xd8]
-    0x2dd58b3: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2dd58b8: add    rbp,0x8
-    0x2dd58bc: cmp    rbx,rbp
-    0x2dd58bf: jne    2dd5860
-    0x2dd58c1: jmp    2dd5a5f
-    0x2dd58c6: mov    rdi,rbx
-    0x2dd58c9: call   1e98870 <GameCore::Definition::RandomEvent::GetSeverity() const@plt>
-    0x2dd58ce: cmp    eax,0x2
-    0x2dd58d1: mov    r12,QWORD PTR [rsp+0x20]
-    0x2dd58d6: jne    2dd5a5f
-    0x2dd58dc: lea    rsi,[rip+0x1c6dfe]        # 2f9c6e1 <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x391>
-    0x2dd58e3: lea    rdi,[rsp+0x58]
-    0x2dd58e8: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd58ed: lea    rdi,[rsp+0x158]
-    0x2dd58f5: lea    rsi,[rsp+0x58]
-    0x2dd58fa: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd58ff: mov    rbx,QWORD PTR [rsp+0x18]
-    0x2dd5904: mov    rbp,QWORD PTR [rsp+0x10]
-    0x2dd5909: mov    r14,QWORD PTR [rsp+0x30]
-    0x2dd590e: lea    rdi,[rsp+0x58]
-    0x2dd5913: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5918: lea    rsi,[rip+0x1c6def]        # 2f9c70e <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x3be>
-    0x2dd591f: lea    rdi,[rsp+0x58]
-    0x2dd5924: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2dd5929: lea    rdi,[rsp+0xd8]
-    0x2dd5931: lea    rsi,[rsp+0x58]
-    0x2dd5936: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2dd593b: lea    rdi,[rsp+0x58]
-    0x2dd5940: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5945: mov    rax,QWORD PTR [r12]
-    0x2dd5949: lea    rdi,[rsp+0x1d8]
-    0x2dd5951: mov    rsi,r12
-    0x2dd5954: mov    edx,r15d
-    0x2dd5957: call   QWORD PTR [rax+0x88]
-    0x2dd595d: lea    rdi,[rsp+0xd8]
-    0x2dd5965: lea    rsi,[rsp+0x1d8]
-    0x2dd596d: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2dd5972: lea    rdi,[rsp+0x1d8]
-    0x2dd597a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd597f: lea    rdi,[rsp+0xd8]
-    0x2dd5987: mov    esi,ebx
-    0x2dd5989: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd598e: lea    rdi,[rsp+0xd8]
-    0x2dd5996: mov    esi,ebp
-    0x2dd5998: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd599d: lea    rdi,[rsp+0xd8]
-    0x2dd59a5: mov    esi,r14d
-    0x2dd59a8: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd59ad: lea    rdi,[rsp+0xd8]
-    0x2dd59b5: mov    esi,DWORD PTR [rsp+0x390]
-    0x2dd59bc: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2dd59c1: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2dd59c6: mov    rdi,rax
-    0x2dd59c9: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x2dd59ce: mov    rbx,rax
-    0x2dd59d1: mov    rdi,rbx
-    0x2dd59d4: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2dd59d9: mov    rbp,rax
-    0x2dd59dc: mov    rdi,rbx
-    0x2dd59df: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2dd59e4: mov    r14,rax
-    0x2dd59e7: cmp    rbp,r14
-    0x2dd59ea: je     2dd5a5f
-    0x2dd59ec: lea    r13,[rsp+0x8]
-    0x2dd59f1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2dd5a00: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd5a04: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2dd5a09: mov    rdi,rax
-    0x2dd5a0c: mov    rsi,r13
-    0x2dd5a0f: call   1ee5be0 <GameCore::Map::Player::Visibility::Instance::IsRevealed(GameCore::PlotCoord const&) const@plt>
-    0x2dd5a14: test   al,al
-    0x2dd5a16: je     2dd5a56
-    0x2dd5a18: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2dd5a1c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2dd5a21: mov    ebx,eax
-    0x2dd5a23: mov    esi,0x458dcd81
-    0x2dd5a28: lea    rdi,[rsp+0x40]
-    0x2dd5a2d: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2dd5a32: mov    rdx,QWORD PTR [rsp+0x40]
-    0x2dd5a37: lea    rdi,[rsp+0x58]
-    0x2dd5a3c: mov    esi,ebx
-    0x2dd5a3e: mov    rcx,r13
-    0x2dd5a41: lea    r8,[rsp+0x158]
-    0x2dd5a49: lea    r9,[rsp+0xd8]
-    0x2dd5a51: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2dd5a56: add    rbp,0x8
-    0x2dd5a5a: cmp    r14,rbp
-    0x2dd5a5d: jne    2dd5a00
-    0x2dd5a5f: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2dd5a64: mov    rcx,QWORD PTR [rax]
-    0x2dd5a67: mov    esi,0x139cb572
-    0x2dd5a6c: mov    rdi,rax
-    0x2dd5a6f: call   QWORD PTR [rcx+0x48]
-    0x2dd5a72: mov    r14,rax
-    0x2dd5a75: test   r14,r14
-    0x2dd5a78: je     2dd5b39
-    0x2dd5a7e: mov    rdi,rsp
-    0x2dd5a81: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2dd5a86: mov    rbx,QWORD PTR [rsp+0x38]
-    0x2dd5a8b: mov    rdi,rsp
-    0x2dd5a8e: mov    esi,0x80
-    0x2dd5a93: call   1f07db0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Reserve(unsigned long)@plt>
-    0x2dd5a98: mov    rdi,rbx
-    0x2dd5a9b: call   1e98870 <GameCore::Definition::RandomEvent::GetSeverity() const@plt>
-    0x2dd5aa0: mov    r13d,eax
-    0x2dd5aa3: mov    rax,QWORD PTR [r12]
-    0x2dd5aa7: lea    rdi,[rsp+0x58]
-    0x2dd5aac: mov    rsi,r12
-    0x2dd5aaf: mov    edx,r15d
-    0x2dd5ab2: call   QWORD PTR [rax+0x88]
-    0x2dd5ab8: lea    rdi,[rsp+0x58]
-    0x2dd5abd: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2dd5ac2: mov    rbp,rax
-    0x2dd5ac5: mov    r9d,DWORD PTR [rsp+0x8]
-    0x2dd5aca: mov    ebx,DWORD PTR [rsp+0xc]
-    0x2dd5ace: sub    rsp,0x8
-    0x2dd5ad2: lea    rsi,[rip+0x1c6c62]        # 2f9c73b <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x3eb>
-    0x2dd5ad9: lea    rdi,[rsp+0x8]
-    0x2dd5ade: mov    eax,0x0
-    0x2dd5ae3: mov    edx,DWORD PTR [rsp+0x34]
-    0x2dd5ae7: mov    ecx,r13d
-    0x2dd5aea: mov    r8,rbp
-    0x2dd5aed: mov    ebp,DWORD PTR [rsp+0x398]
-    0x2dd5af4: push   rbp
-    0x2dd5af5: push   QWORD PTR [rsp+0x40]
-    0x2dd5af9: push   QWORD PTR [rsp+0x28]
-    0x2dd5afd: push   QWORD PTR [rsp+0x38]
-    0x2dd5b01: push   rbx
-    0x2dd5b02: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2dd5b07: add    rsp,0x30
-    0x2dd5b0b: lea    rdi,[rsp+0x58]
-    0x2dd5b10: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5b15: mov    rax,QWORD PTR [r14]
-    0x2dd5b18: mov    rbx,QWORD PTR [rax+0x10]
-    0x2dd5b1c: mov    rdi,rsp
-    0x2dd5b1f: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2dd5b24: mov    rcx,rax
-    0x2dd5b27: xor    eax,eax
-    0x2dd5b29: mov    rdi,r14
-    0x2dd5b2c: mov    rsi,rcx
-    0x2dd5b2f: call   rbx
-    0x2dd5b31: mov    rdi,rsp
-    0x2dd5b34: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2dd5b39: lea    rdi,[rsp+0xd8]
-    0x2dd5b41: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5b46: lea    rdi,[rsp+0x158]
-    0x2dd5b4e: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5b53: add    rsp,0x358
-    0x2dd5b5a: pop    rbx
-    0x2dd5b5b: pop    r12
-    0x2dd5b5d: pop    r13
-    0x2dd5b5f: pop    r14
-    0x2dd5b61: pop    r15
-    0x2dd5b63: pop    rbp
-    0x2dd5b64: ret
-    0x2dd5b65: jmp    2dd5c0b
-    0x2dd5b6a: mov    rbx,rax
-    0x2dd5b6d: lea    rdi,[rsp+0x1d8]
-    0x2dd5b75: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5b7a: jmp    2dd5c0e
-    0x2dd5b7f: mov    rbx,rax
-    0x2dd5b82: jmp    2dd5bd4
-    0x2dd5b84: jmp    2dd5c0b
-    0x2dd5b89: mov    rbx,rax
-    0x2dd5b8c: jmp    2dd5bd4
-    0x2dd5b8e: jmp    2dd5c0b
-    0x2dd5b90: jmp    2dd5c0b
-    0x2dd5b92: mov    rbx,rax
-    0x2dd5b95: lea    rdi,[rsp+0x258]
-    0x2dd5b9d: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5ba2: jmp    2dd5c0e
-    0x2dd5ba4: mov    rbx,rax
-    0x2dd5ba7: jmp    2dd5bd4
-    0x2dd5ba9: jmp    2dd5c0b
-    0x2dd5bab: mov    rbx,rax
-    0x2dd5bae: jmp    2dd5bd4
-    0x2dd5bb0: jmp    2dd5c0b
-    0x2dd5bb2: jmp    2dd5bf8
-    0x2dd5bb4: jmp    2dd5c0b
-    0x2dd5bb6: jmp    2dd5c0b
-    0x2dd5bb8: mov    rbx,rax
-    0x2dd5bbb: lea    rdi,[rsp+0x2d8]
-    0x2dd5bc3: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5bc8: jmp    2dd5c0e
-    0x2dd5bca: mov    rbx,rax
-    0x2dd5bcd: jmp    2dd5bd4
-    0x2dd5bcf: jmp    2dd5c0b
-    0x2dd5bd1: mov    rbx,rax
-    0x2dd5bd4: lea    rdi,[rsp+0x58]
-    0x2dd5bd9: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5bde: jmp    2dd5c0e
-    0x2dd5be0: jmp    2dd5c0b
-    0x2dd5be2: jmp    2dd5c0b
-    0x2dd5be4: mov    rbx,rax
-    0x2dd5be7: lea    rdi,[rsp+0x58]
-    0x2dd5bec: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5bf1: jmp    2dd5bfb
-    0x2dd5bf3: mov    rbx,rax
-    0x2dd5bf6: jmp    2dd5c1b
-    0x2dd5bf8: mov    rbx,rax
-    0x2dd5bfb: mov    rdi,rsp
-    0x2dd5bfe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2dd5c03: jmp    2dd5c0e
-    0x2dd5c05: jmp    2dd5c0b
-    0x2dd5c07: jmp    2dd5c0b
-    0x2dd5c09: jmp    2dd5c0b
-    0x2dd5c0b: mov    rbx,rax
-    0x2dd5c0e: lea    rdi,[rsp+0xd8]
-    0x2dd5c16: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5c1b: lea    rdi,[rsp+0x158]
-    0x2dd5c23: call   1e2f960 <Localization::String::~String()@plt>
-    0x2dd5c28: mov    rdi,rbx
-    0x2dd5c2b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dd54e0);
+    auto* game = Reporting::Notification::ActiveGame();
+    if (!game || !game->visibility || !Context::Globals::GetDefinitions()) return;
+    const auto* event = Definitions::GetRandomEventDefinitions().Find(unsigned(eEvent));
+    if (!event) return;
+    const int severity = event->GetSeverity();
+    constexpr unsigned types[]{0xab83acad, 0xdc849c3b, 0x458dcd81};
+    if (unsigned(severity) >= std::size(types)) return;
+    const auto* events = game->components ? Game::RandomEvents::Get(*game->components) : nullptr;
+    const auto* map = game->GetMap();
+    const auto* manager = dynamic_cast<const Simulation::MapTurn::VolcanoManager*>(this);
+    const auto* sites = manager ? &manager->world.volcanoes : events ? &events->world.volcanoes :
+        map ? map->GetTerrainBuilder().volcanoes : nullptr;
+    const auto* site = sites ? sites->GetVolcano(int(eVolcano)) : nullptr;
+    if (!site) return;
+    const auto kLocation = sites->GetVolcanoLocation(int(eVolcano), Rules().map);
+    const auto* row = Definitions::GetNamedVolcanoDefinitions().Find(unsigned(eVolcano));
+    const auto name = !site->custom_name.IsEmpty() ? site->custom_name.c_str() : row ? row->GetName() : "";
+    const auto key = "LOC_NOTIFICATION_VOLCANO_ERUPTS_SEV" + std::to_string(severity);
+    const Simulation::SavedText message{key + "_MESSAGE", {}};
+    const Simulation::SavedText summary{key + "_SUMMARY",
+        {{Simulation::SavedText{name, {}}}, {iTilesDamaged}, {iPopLost}, {iUnitsLost}, {iFertilityAdded}}};
+    for (int player : game->GetAliveMajors()) {
+        if (game->visibility->GetVisibility(player).IsRevealed(kLocation))
+            Reporting::Notification::Send(PlayerTypes(player), {types[severity]}, kLocation, message, summary);
+    }
 }
 
 // XP2 pending 0x2dd6060

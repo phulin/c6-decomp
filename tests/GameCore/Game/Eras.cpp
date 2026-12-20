@@ -1,3 +1,4 @@
+#include "GameplayNotificationFixture.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/GrowthSources.hpp"
 #include "ResearchFixture.hpp"
@@ -35,6 +36,32 @@ void check(bool ok, const char* reason) {
 }
 
 using Fixture = Simulation::Test::ErasFixture;
+
+void TestQuestNotices() {
+    Fixture f;
+    Test::GameplayNotifications notices(f.game, {0xb620cc6a});
+    auto eras = World::CreateComponent(f.game, f.people, nullptr);
+    eras->scores.current.resize(2);
+    f.config.slots[0] = {3, 1, 2, init::major};
+    f.processor.players[0].valid = true;
+    f.processor.turn = 81;
+    const auto& records = notices.manager.players[0].records;
+    eras->scores.ChangeEraScore(0, 1, 7);
+    eras->scores.ChangeEraScore(0, -1, 1);
+    eras->scores.ChangeEraScore(1, 1, 1);
+    check(records.empty() && notices.manager.players[1].records.empty(), "non-quest, deduction and nonhuman");
+    eras->scores.ChangeEraScore(0, 2, 1);
+    eras->SendQuestRecordedNotification(GameCore::PlayerTypes(0), Localization::Lookup("different"),
+                                         World::EraScoreTypes(1));
+    eras->scores.ChangeEraScore(0, 1, 20);
+    check(records.size() == 2 && records.front().Integer(0xf06a2af2) == 0 &&
+          records.front().parameters.GetSize() == 2 && records.front().Integer(0x876d1a64) == 1 &&
+          records.back().Integer(0x876d1a64) == 20 && records.front().added_turn == 81 &&
+          std::get<SavedText>(records.front().summary_arguments.at(0).value).key ==
+              "LOC_TECH_BOOST_DEDICATION_NOTIFICATION", "dedication duplicate compares player and score");
+    check(!records.back().blocks_turn_advancement && !notices.activations && !notices.blocks,
+          "quest does not stop the turn");
+}
 
 void TestScoreLog() {
     World::PlayerScores scores;
@@ -1033,6 +1060,7 @@ int main() {
     try {
         TestConstruction();
         TestScoreLog();
+        TestQuestNotices();
         TestEraCache();
         TestEmergencyGold();
         TestScoreSignals();
@@ -1054,7 +1082,6 @@ int main() {
 
 // XP2 test 0x2996140 Eras::InitializeLogging
 // XP2 test 0x2997910 Eras::LogTopGlobalMoments
-// XP2 test 0x2998b70 Eras::SendQuestRecordedNotification
 // XP2 test 0x299a620 Eras::LogGoldenAgesAndDarkAges
 // XP2 test 0x299ab90 Eras::LogPrideMoment
 // XP2 test 0x29945c0 PlayerChoices::toString

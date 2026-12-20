@@ -1,3 +1,5 @@
+#include "GameplayNotificationFixture.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -683,6 +685,56 @@ void test_rolls() {
           "zero chance still succeeds on zero draw");
 }
 
+void test_hero_notices() {
+    Fixture f;
+    Test::GameplayNotifications notices(f.game, {0x7ac5d0d8, 0x8f25ce4d, 0xccbd79ee, 0xd705417a});
+    auto& repository = notices.live.context.m_pkDefinitions;
+    repository = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::HeroClass>();
+    row->SetCollectionIndex(0);
+    row->SetHeroClassType("HERO_TEST");
+    row->SetName("LOC_TEST_HERO");
+    const auto& hero = *row;
+    const_cast<GameCore::Definition::HeroClassCollection&>(repository->GetHeroClassDefinitions()).push_back(std::move(row));
+    f.game.lists.alive = f.game.lists.ever_alive = f.game.allocation = {0, 1};
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(16, 12, true, false);
+    const auto location = f.p->location;
+    const auto& observer = notices.manager.players[1].records;
+    const auto& claimant = notices.manager.players[0].records;
+    f.owner.discovered = {true};
+    f.other_player.discovered = {false};
+    f.m.SendHeroClaimedByPlayerNotifications(owner, hero, location);
+    check(observer.empty() && claimant.empty(), "exclude owner and undiscovered hero");
+    f.other_player.discovered[0] = true;
+    f.config.slots[1].status = 2;
+    f.m.SendHeroClaimedByPlayerNotifications(owner, hero, location);
+    check(observer.empty(), "AI excluded before manager submission");
+    f.config.slots[1].status = 3;
+    f.m.SendHeroClaimedByPlayerNotifications(owner, hero, location);
+    f.m.SendHeroClaimedByPlayerNotifications(owner, hero, location);
+    check(observer.size() == 1 && observer.front().type == 0x7ac5d0d8 &&
+          observer.front().location == PlotCoord::Default() &&
+          observer.front().summary == "LOC_NOTIFICATION_HERO_CLAIMED_OTHER_UNMET_SUMMARY" &&
+          observer.front().summary_arguments.size() == 1, "hidden duplicate omits player and plot");
+    sight.EditVisibility(1).SetGroupVisibilityCount(Visibility::combined, f.p->index, 1);
+    auto& unit = *f.grants.State(0).CreateAt(2);
+    unit.hero_class = 0;
+    unit.operations.location = location;
+    f.m.SendHeroExpiredNotifications(unit, location, true);
+    f.m.SendHeroExpiredNotifications(unit, location, false);
+    check(observer.size() == 3 && std::next(observer.begin())->type == 0xccbd79ee &&
+          observer.back().type == 0x8f25ce4d && observer.back().location == location && claimant.empty(),
+          "death and expiration reach another player with current visibility");
+    f.m.SendCanFaithPurchaseHeroNotification(f.city, hero);
+    check(claimant.size() == 1 && claimant.front().type == 0xd705417a &&
+          claimant.front().location == f.city.GetLocation() && claimant.front().summary_arguments.size() == 2 &&
+          !notices.blocks && !notices.activations, "faith notice reaches city owner without blocking");
+}
+
 void test_discovery_signals() {
     Fixture f;
     auto& m = f.m;
@@ -952,6 +1004,7 @@ int main() {
         test_discovery();
         test_rolls();
         test_discovery_signals();
+        test_hero_notices();
         test_claims();
         test_creation();
         test_rewards();
@@ -963,10 +1016,7 @@ int main() {
 
 // XP2 test 0x2655c50 HeroesManager::InitializeLogging
 // XP2 test 0x2657a00 HeroesManager::LogEvent
-// XP2 test 0x2657c60 HeroesManager::SendHeroClaimedByPlayerNotifications
-// XP2 test 0x2658210 HeroesManager::SendHeroExpiredNotifications
 // XP2 test 0x2658530 HeroesManager::OnMetPlayer
-// XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
 // XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
 
 // XP2 test 0x269df60 HeroClaimData::toString

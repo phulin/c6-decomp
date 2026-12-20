@@ -520,9 +520,24 @@ void Manager::TriggerNuclearAccident(const PossibleEvent& event, GameCore::Game:
     for (Id player : alive_players) {
         if (const auto it = damage.totals.find(player); it != damage.totals.end()) accumulate(total, it->second);
     }
+    // Capture the owning city before the damage signal can reassign the plot.
+    const auto owner = damage_manager
+        ? TeleportOperations::GetOwningCity(damage_manager->builder.yields.plots.at(event.plot))
+        : GameCore::Player::ComponentID{};
     record_site(*this, event, record, event.plot, total, 0);
     damage.SendSignal(*this, event.type);
     if (effects.report_event) effects.report_event(event.type, event.plot, row->severity, false);
+    if (damage_manager && owner.IsValid()) {
+        const auto& players = damage_manager->builder.game.players;
+        const auto player = players.find(int(owner.GetOwner()));
+        if (player != players.end()) {
+            const auto& cities = player->second.cities;
+            const auto city = cities.find(owner.GetID());
+            if (city != cities.end())
+                fallout->SendNotification(&city->second, center->location, GameCore::RandomEventTypes(event.type),
+                                          total.tiles, total.population, total.units);
+        }
+    }
     if (effects.notify) effects.notify(event, false, total, 0);
 }
 
@@ -677,6 +692,8 @@ void Manager::TriggerRiverEvent(const PossibleEvent& event, GameCore::Game::Hist
     Id fertility = 0;
     if (!climate.GetAtmosphereModel().HaltFloodFertility())
         SpreadRiverYields(event.river, event.type, prevented, fertility, gameplay);
+    rivers->SendNotification(GameCore::NamedRiverTypes(event.river), GameCore::RandomEventTypes(event.type),
+                             protector != -1, damage.tiles, damage.population, damage.units, fertility);
     if (effects.notify) effects.notify(event, protector != -1, damage, fertility);
     const auto* site = rivers->GetRiver(event.river);
     if (!site) throw std::invalid_argument("missing river");
@@ -754,6 +771,9 @@ void Manager::TriggerVolcanoEvent(World::Volcanoes& sites, const PossibleEvent& 
     EruptVolcano(sites, event.volcano, event.type, record.start_turn, damage, gameplay);
     Id fertility = 0;
     SpreadVolcanoYields(sites, event.volcano, event.type, fertility, gameplay);
+    if (features)
+        features->SendNotification(GameCore::NamedVolcanoTypes(event.volcano), GameCore::RandomEventTypes(event.type),
+                                   damage.tiles, damage.population, damage.units, fertility);
     if (effects.notify) effects.notify(event, false, damage, fertility);
     const auto& map = map_rules(*this).map;
     const auto plot = map.GetPlotIndex(sites.GetVolcanoLocation(event.volcano, map));

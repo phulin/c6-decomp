@@ -1,3 +1,8 @@
+#include "Simulation/GameplayNotifications.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -780,6 +785,11 @@ void HeroesManager::ApplyHeroClassProgression(Simulation::Heroes::Unit* unit, co
     if (row.charges) unit->SetActionCharges(*row.charges);
 }
 
+static const Definition::HeroClass* hero_notice_class(int hero) {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return nullptr;
+    return Definitions::GetHeroClassDefinitions().At(unsigned(hero));
+}
+
 // Linux XP2 RVA 0x26567c0
 void HeroesManager::OnUnitInitialized(Simulation::Heroes::Unit* unit, Simulation::Heroes::CityRecord* city) {
     if (!unit || !unit->GetHero().IsHero() || !classes.contains(unit->hero_class)) return;
@@ -813,6 +823,8 @@ void HeroesManager::OnUnitInitialized(Simulation::Heroes::Unit* unit, Simulation
     }
     if (player.stats.GetNumUnitsConstructed(unit->type) > 0)
         owner.EditHeroes().SetHeroLastAppearanceEra(hero, era);
+    if (const auto* row = hero_notice_class(hero))
+        SendHeroClaimedByPlayerNotifications(owner, *row, unit->GetLocation());
     if (claimed_notice) claimed_notice(*unit, hero);
     Simulation::Heroes::game(*this).GetSignals().hero_created.Emit(unit, hero);
     if (initialized_signal) initialized_signal(*unit, hero);
@@ -920,8 +932,10 @@ void HeroesManager::OnUnitPropertyChanged(Simulation::Heroes::Unit* unit, std::u
     if (!unit || !unit->GetHero().IsHero() || key != Simulation::Heroes::lifespan) return;
     const auto& properties = unit->GetDynamicProperties();
     const auto it = properties.find(Simulation::Heroes::lifespan);
-    if (it != properties.end() && it->second.AsInt() == 0)
+    if (it != properties.end() && it->second.AsInt() == 0) {
         Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(unit, unit->hero_class);
+        SendHeroExpiredNotifications(*unit, unit->GetLocation(), false);
+    }
 }
 
 // If both units are heroes, XP2 considers only the attacker.
@@ -951,6 +965,7 @@ void HeroesManager::OnCombatOcurred(const GameCore::Combat::Results& result) con
             ResurrectKill(hero, other, result.GetLocation(), final_damage - damage);
     } else if (hero->health.IsDead()) {
         Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
+        SendHeroExpiredNotifications(*hero, result.GetLocation(), true);
     }
 }
 
@@ -1494,7 +1509,10 @@ void HeroesManager::OnCheckNewFaithPurchases(Simulation::Heroes::Int player, Sim
         const auto it = purchases.find({player, id});
         if (it == purchases.end() || !it->second || &it->second->queue != &city.queue) continue;
         const Simulation::Heroes::Int cost = Simulation::Heroes::whole(it->second->GetUnitPurchaseCost(Simulation::PurchaseYield::faith, type, 0));
-        if (cost > old_q8 && cost <= new_q8 && faith_notice) faith_notice(city, hero);
+        if (cost > old_q8 && cost <= new_q8) {
+            if (const auto* row = hero_notice_class(hero)) SendCanFaithPurchaseHeroNotification(city, *row);
+            if (faith_notice) faith_notice(city, hero);
+        }
     }
 }
 
@@ -1600,391 +1618,49 @@ void HeroesManager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::Play
     ::xp2::unimplemented(0x2657a00);
 }
 
-// XP2 pending 0x2657c60
-void HeroesManager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
-    /* XP2 assembly
-    0x2657c60: push   rbp
-    0x2657c61: push   r15
-    0x2657c63: push   r14
-    0x2657c65: push   r13
-    0x2657c67: push   r12
-    0x2657c69: push   rbx
-    0x2657c6a: sub    rsp,0x1a8
-    0x2657c71: mov    QWORD PTR [rsp+0x8],rcx
-    0x2657c76: mov    r15,rdx
-    0x2657c79: mov    r12,rsi
-    0x2657c7c: lea    rdi,[rsp+0x128]
-    0x2657c84: call   1eeb740 <Localization::String::String()@plt>
-    0x2657c89: lea    rdi,[rsp+0xa8]
-    0x2657c91: call   1eeb740 <Localization::String::String()@plt>
-    0x2657c96: lea    rsi,[rip+0x89983e]        # 2ef14db <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x2bb>
-    0x2657c9d: lea    rdi,[rsp+0x28]
-    0x2657ca2: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2657ca7: lea    rdi,[rsp+0x128]
-    0x2657caf: lea    rsi,[rsp+0x28]
-    0x2657cb4: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2657cb9: lea    rdi,[rsp+0x28]
-    0x2657cbe: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657cc3: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2657cc8: mov    rdi,rax
-    0x2657ccb: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x2657cd0: mov    rbp,rax
-    0x2657cd3: mov    rdi,rbp
-    0x2657cd6: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2657cdb: mov    rbx,rax
-    0x2657cde: mov    rdi,rbp
-    0x2657ce1: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2657ce6: mov    r13,rax
-    0x2657ce9: cmp    rbx,r13
-    0x2657cec: je     2657eed
-    0x2657cf2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2657d00: mov    r14,QWORD PTR [rbx]
-    0x2657d03: mov    rdi,r14
-    0x2657d06: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2657d0b: test   al,al
-    0x2657d0d: je     2657ee0
-    0x2657d13: mov    rdi,r14
-    0x2657d16: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657d1b: mov    ebp,eax
-    0x2657d1d: mov    rdi,r12
-    0x2657d20: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657d25: cmp    ebp,eax
-    0x2657d27: je     2657ee0
-    0x2657d2d: mov    rdi,r15
-    0x2657d30: call   1f87570 <GameCore::Definition::HeroClass::GetCollectionIndex() const@plt>
-    0x2657d35: mov    ebp,eax
-    0x2657d37: mov    rdi,r14
-    0x2657d3a: call   1e6a2b0 <GameCore::Player::Instance::GetHeroes() const@plt>
-    0x2657d3f: mov    rdi,rax
-    0x2657d42: mov    esi,ebp
-    0x2657d44: call   1f042f0 <GameCore::Player::Heroes::IsHeroDiscovered(GameCore::HeroClassTypes) const@plt>
-    0x2657d49: test   al,al
-    0x2657d4b: je     2657ee0
-    0x2657d51: mov    rdi,r14
-    0x2657d54: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2657d59: mov    rbp,rax
-    0x2657d5c: mov    rdi,r12
-    0x2657d5f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657d64: mov    rdi,rbp
-    0x2657d67: mov    esi,eax
-    0x2657d69: call   1fb9448 <GameCore::Player::Diplomacy::HasMet(GameCore::PlayerTypes) const@plt>
-    0x2657d6e: test   al,al
-    0x2657d70: je     2657dea
-    0x2657d72: lea    rbp,[rsp+0x28]
-    0x2657d77: mov    rdi,rbp
-    0x2657d7a: lea    rsi,[rip+0x899786]        # 2ef1507 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x2e7>
-    0x2657d81: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2657d86: lea    rdi,[rsp+0xa8]
-    0x2657d8e: mov    rsi,rbp
-    0x2657d91: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2657d96: mov    rdi,rbp
-    0x2657d99: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657d9e: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2657da3: mov    rbp,rax
-    0x2657da6: mov    rdi,r12
-    0x2657da9: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657dae: mov    rdi,rbp
-    0x2657db1: mov    esi,eax
-    0x2657db3: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x2657db8: mov    rdi,rax
-    0x2657dbb: call   1fb9510 <GameCore::Configuration::Player::Instance::GetPlayerName() const@plt>
-    0x2657dc0: lea    rdi,[rsp+0xa8]
-    0x2657dc8: mov    rsi,rax
-    0x2657dcb: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2657dd0: mov    rdi,r15
-    0x2657dd3: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x2657dd8: lea    rdi,[rsp+0xa8]
-    0x2657de0: mov    rsi,rax
-    0x2657de3: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2657de8: jmp    2657e2e
-    0x2657dea: lea    rbp,[rsp+0x28]
-    0x2657def: mov    rdi,rbp
-    0x2657df2: lea    rsi,[rip+0x89973a]        # 2ef1533 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x313>
-    0x2657df9: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2657dfe: lea    rdi,[rsp+0xa8]
-    0x2657e06: mov    rsi,rbp
-    0x2657e09: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2657e0e: mov    rdi,rbp
-    0x2657e11: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657e16: mov    rdi,r15
-    0x2657e19: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x2657e1e: lea    rdi,[rsp+0xa8]
-    0x2657e26: mov    rsi,rax
-    0x2657e29: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2657e2e: mov    rdi,r14
-    0x2657e31: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2657e36: mov    rdi,rax
-    0x2657e39: mov    rsi,QWORD PTR [rsp+0x8]
-    0x2657e3e: call   1f16c10 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::PlotCoord const&) const@plt>
-    0x2657e43: test   al,al
-    0x2657e45: je     2657e88
-    0x2657e47: mov    rdi,r14
-    0x2657e4a: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657e4f: mov    ebp,eax
-    0x2657e51: mov    esi,0x7ac5d0d8
-    0x2657e56: lea    rdi,[rsp+0x18]
-    0x2657e5b: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2657e60: mov    rdx,QWORD PTR [rsp+0x18]
-    0x2657e65: lea    rdi,[rsp+0x28]
-    0x2657e6a: mov    esi,ebp
-    0x2657e6c: mov    rcx,QWORD PTR [rsp+0x8]
-    0x2657e71: lea    r8,[rsp+0x128]
-    0x2657e79: lea    r9,[rsp+0xa8]
-    0x2657e81: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2657e86: jmp    2657ee0
-    0x2657e88: lea    rbp,[rsp+0x28]
-    0x2657e8d: mov    rdi,rbp
-    0x2657e90: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x2657e95: mov    rdi,r14
-    0x2657e98: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2657e9d: mov    r14,rbp
-    0x2657ea0: mov    ebp,eax
-    0x2657ea2: mov    esi,0x7ac5d0d8
-    0x2657ea7: lea    rdi,[rsp+0x10]
-    0x2657eac: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2657eb1: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2657eb6: lea    rdi,[rsp+0x20]
-    0x2657ebb: mov    esi,ebp
-    0x2657ebd: lea    rcx,[rsp+0x128]
-    0x2657ec5: lea    r8,[rsp+0xa8]
-    0x2657ecd: mov    r9,r14
-    0x2657ed0: call   1eea650 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, Data::TypedVariantVectorMap const&)@plt>
-    0x2657ed5: mov    rdi,r14
-    0x2657ed8: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2657edd: nop    DWORD PTR [rax]
-    0x2657ee0: add    rbx,0x8
-    0x2657ee4: cmp    r13,rbx
-    0x2657ee7: jne    2657d00
-    0x2657eed: lea    rdi,[rsp+0xa8]
-    0x2657ef5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657efa: lea    rdi,[rsp+0x128]
-    0x2657f02: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657f07: add    rsp,0x1a8
-    0x2657f0e: pop    rbx
-    0x2657f0f: pop    r12
-    0x2657f11: pop    r13
-    0x2657f13: pop    r14
-    0x2657f15: pop    r15
-    0x2657f17: pop    rbp
-    0x2657f18: ret
-    0x2657f19: jmp    2657f4c
-    0x2657f1b: jmp    2657f28
-    0x2657f1d: jmp    2657f4c
-    0x2657f1f: mov    rbx,rax
-    0x2657f22: jmp    2657f5c
-    0x2657f24: jmp    2657f4c
-    0x2657f26: jmp    2657f28
-    0x2657f28: mov    rbx,rax
-    0x2657f2b: lea    rdi,[rsp+0x28]
-    0x2657f30: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657f35: jmp    2657f4f
-    0x2657f37: jmp    2657f4c
-    0x2657f39: jmp    2657f4c
-    0x2657f3b: mov    rbx,rax
-    0x2657f3e: lea    rdi,[rsp+0x28]
-    0x2657f43: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2657f48: jmp    2657f4f
-    0x2657f4a: jmp    2657f4c
-    0x2657f4c: mov    rbx,rax
-    0x2657f4f: lea    rdi,[rsp+0xa8]
-    0x2657f57: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657f5c: lea    rdi,[rsp+0x128]
-    0x2657f64: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657f69: mov    rdi,rbx
-    0x2657f6c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2657c60);
+static void send_hero_notice(const Simulation::Initialization::Initializer& game, int id, unsigned type,
+                             PlotCoord location, const Simulation::SavedText& message, const Simulation::SavedText& summary) {
+    if (game.visibility && game.visibility->GetVisibility(id).IsValid(location) &&
+        game.visibility->GetVisibility(id).IsVisible(location))
+        Reporting::Notification::Send(PlayerTypes(id), {type}, location, message, summary);
+    else
+        Reporting::Notification::Send(PlayerTypes(id), {type}, message, summary);
 }
 
-// XP2 pending 0x2658210
+// Linux XP2 RVA 0x2657c60
+void HeroesManager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
+    auto* state = Reporting::Notification::ActiveGame();
+    if (!state || kClaimingPlayer.game != state) return;
+    const int owner = kClaimingPlayer.GetID();
+    for (int id : state->GetAlive()) {
+        if (!state->IsHuman(id) || id == owner || !players.contains(id) ||
+            !players.at(id).IsHeroDiscovered(kHeroInfo.GetCollectionIndex())) continue;
+        const auto* diplomacy = state->player_lifecycle.diplomacy;
+        const auto* relations = diplomacy ? &diplomacy->contacts.relations : nullptr;
+        Simulation::SavedText summary{"LOC_NOTIFICATION_HERO_CLAIMED_OTHER_UNMET_SUMMARY", {}};
+        if (relations && relations->player(id).HasMet(owner, *relations)) {
+            summary.key = "LOC_NOTIFICATION_HERO_CLAIMED_OTHER_SUMMARY";
+            const auto name = state->config.GetPlayerConfiguration(owner).GetPlayerName(state->config);
+            summary.arguments.push_back({Simulation::SavedText{std::string(name), {}}});
+        }
+        summary.arguments.push_back({Simulation::SavedText{kHeroInfo.GetName(), {}}});
+        send_hero_notice(*state, id, 0x7ac5d0d8, kLocation, {"LOC_NOTIFICATION_HERO_CLAIMED_OTHER_MESSAGE", {}}, summary);
+    }
+}
+
+// Linux XP2 RVA 0x2658210
 void HeroesManager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const {
-    /* XP2 assembly
-    0x2658210: push   rbp
-    0x2658211: push   r15
-    0x2658213: push   r14
-    0x2658215: push   r13
-    0x2658217: push   r12
-    0x2658219: push   rbx
-    0x265821a: sub    rsp,0x1b8
-    0x2658221: mov    ebx,ecx
-    0x2658223: mov    QWORD PTR [rsp+0x10],rdx
-    0x2658228: mov    rbp,rsi
-    0x265822b: lea    rdi,[rsp+0x138]
-    0x2658233: call   1eeb740 <Localization::String::String()@plt>
-    0x2658238: lea    rdi,[rsp+0xb8]
-    0x2658240: call   1eeb740 <Localization::String::String()@plt>
-    0x2658245: test   bl,bl
-    0x2658247: je     26582ad
-    0x2658249: lea    rsi,[rip+0x89936f]        # 2ef15bf <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x39f>
-    0x2658250: lea    rdi,[rsp+0x30]
-    0x2658255: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x265825a: lea    rdi,[rsp+0x138]
-    0x2658262: lea    rsi,[rsp+0x30]
-    0x2658267: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x265826c: lea    rdi,[rsp+0x30]
-    0x2658271: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658276: lea    rsi,[rip+0x89936d]        # 2ef15ea <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x3ca>
-    0x265827d: lea    rdi,[rsp+0x30]
-    0x2658282: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2658287: lea    rdi,[rsp+0xb8]
-    0x265828f: lea    rsi,[rsp+0x30]
-    0x2658294: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2658299: lea    rdi,[rsp+0x30]
-    0x265829e: call   1e2f960 <Localization::String::~String()@plt>
-    0x26582a3: mov    DWORD PTR [rsp+0xc],0xccbd79ee
-    0x26582ab: jmp    265830f
-    0x26582ad: lea    rsi,[rip+0x899361]        # 2ef1615 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x3f5>
-    0x26582b4: lea    rdi,[rsp+0x30]
-    0x26582b9: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x26582be: lea    rdi,[rsp+0x138]
-    0x26582c6: lea    rsi,[rsp+0x30]
-    0x26582cb: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x26582d0: lea    rdi,[rsp+0x30]
-    0x26582d5: call   1e2f960 <Localization::String::~String()@plt>
-    0x26582da: lea    rsi,[rip+0x899360]        # 2ef1641 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x421>
-    0x26582e1: lea    rdi,[rsp+0x30]
-    0x26582e6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x26582eb: lea    rdi,[rsp+0xb8]
-    0x26582f3: lea    rsi,[rsp+0x30]
-    0x26582f8: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x26582fd: lea    rdi,[rsp+0x30]
-    0x2658302: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658307: mov    DWORD PTR [rsp+0xc],0x8f25ce4d
-    0x265830f: mov    rdi,rbp
-    0x2658312: call   1f09dc0 <GameCore::Unit::Instance::GetHero() const@plt>
-    0x2658317: mov    rdi,rax
-    0x265831a: call   1e361b0 <GameCore::Unit::Hero::GetClassDefinition() const@plt>
-    0x265831f: mov    r13,rax
-    0x2658322: test   r13,r13
-    0x2658325: je     265849d
-    0x265832b: mov    rdi,r13
-    0x265832e: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x2658333: lea    rdi,[rsp+0xb8]
-    0x265833b: mov    rsi,rax
-    0x265833e: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2658343: mov    QWORD PTR [rsp+0x18],rbp
-    0x2658348: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x265834d: mov    rdi,rax
-    0x2658350: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x2658355: mov    rbp,rax
-    0x2658358: mov    rdi,rbp
-    0x265835b: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2658360: mov    rbx,rax
-    0x2658363: mov    rdi,rbp
-    0x2658366: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x265836b: mov    r12,rax
-    0x265836e: cmp    rbx,r12
-    0x2658371: mov    rbp,QWORD PTR [rsp+0x18]
-    0x2658376: je     265849d
-    0x265837c: nop    DWORD PTR [rax+0x0]
-    0x2658380: mov    r14,QWORD PTR [rbx]
-    0x2658383: mov    rdi,r14
-    0x2658386: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x265838b: test   al,al
-    0x265838d: je     2658490
-    0x2658393: mov    rdi,r14
-    0x2658396: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x265839b: mov    r15d,eax
-    0x265839e: mov    rdi,rbp
-    0x26583a1: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x26583a6: cmp    r15d,eax
-    0x26583a9: je     2658490
-    0x26583af: mov    rdi,r13
-    0x26583b2: call   1f87570 <GameCore::Definition::HeroClass::GetCollectionIndex() const@plt>
-    0x26583b7: mov    ebp,eax
-    0x26583b9: mov    rdi,r14
-    0x26583bc: call   1e6a2b0 <GameCore::Player::Instance::GetHeroes() const@plt>
-    0x26583c1: mov    rdi,rax
-    0x26583c4: mov    esi,ebp
-    0x26583c6: mov    rbp,QWORD PTR [rsp+0x18]
-    0x26583cb: call   1f042f0 <GameCore::Player::Heroes::IsHeroDiscovered(GameCore::HeroClassTypes) const@plt>
-    0x26583d0: test   al,al
-    0x26583d2: je     2658490
-    0x26583d8: mov    rdi,r14
-    0x26583db: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x26583e0: mov    rdi,rax
-    0x26583e3: mov    rsi,QWORD PTR [rsp+0x10]
-    0x26583e8: call   1f16c10 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::PlotCoord const&) const@plt>
-    0x26583ed: test   al,al
-    0x26583ef: je     2658433
-    0x26583f1: mov    rdi,r14
-    0x26583f4: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26583f9: mov    r14d,eax
-    0x26583fc: lea    rdi,[rsp+0x28]
-    0x2658401: mov    esi,DWORD PTR [rsp+0xc]
-    0x2658405: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x265840a: mov    rdx,QWORD PTR [rsp+0x28]
-    0x265840f: lea    rdi,[rsp+0x30]
-    0x2658414: mov    esi,r14d
-    0x2658417: mov    rcx,QWORD PTR [rsp+0x10]
-    0x265841c: lea    r8,[rsp+0x138]
-    0x2658424: lea    r9,[rsp+0xb8]
-    0x265842c: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2658431: jmp    2658490
-    0x2658433: lea    r15,[rsp+0x30]
-    0x2658438: mov    rdi,r15
-    0x265843b: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x2658440: mov    rdi,r14
-    0x2658443: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2658448: mov    r14d,eax
-    0x265844b: lea    rdi,[rsp+0x20]
-    0x2658450: mov    esi,DWORD PTR [rsp+0xc]
-    0x2658454: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2658459: mov    rdx,QWORD PTR [rsp+0x20]
-    0x265845e: lea    rdi,[rsp+0xb0]
-    0x2658466: mov    esi,r14d
-    0x2658469: lea    rcx,[rsp+0x138]
-    0x2658471: lea    r8,[rsp+0xb8]
-    0x2658479: mov    r9,r15
-    0x265847c: call   1eea650 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, Data::TypedVariantVectorMap const&)@plt>
-    0x2658481: mov    rdi,r15
-    0x2658484: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2658489: nop    DWORD PTR [rax+0x0]
-    0x2658490: add    rbx,0x8
-    0x2658494: cmp    r12,rbx
-    0x2658497: jne    2658380
-    0x265849d: lea    rdi,[rsp+0xb8]
-    0x26584a5: call   1e2f960 <Localization::String::~String()@plt>
-    0x26584aa: lea    rdi,[rsp+0x138]
-    0x26584b2: call   1e2f960 <Localization::String::~String()@plt>
-    0x26584b7: add    rsp,0x1b8
-    0x26584be: pop    rbx
-    0x26584bf: pop    r12
-    0x26584c1: pop    r13
-    0x26584c3: pop    r14
-    0x26584c5: pop    r15
-    0x26584c7: pop    rbp
-    0x26584c8: ret
-    0x26584c9: jmp    26584d5
-    0x26584cb: jmp    2658502
-    0x26584cd: jmp    26584d5
-    0x26584cf: jmp    2658502
-    0x26584d1: jmp    26584d5
-    0x26584d3: jmp    2658502
-    0x26584d5: mov    rbx,rax
-    0x26584d8: lea    rdi,[rsp+0x30]
-    0x26584dd: call   1e2f960 <Localization::String::~String()@plt>
-    0x26584e2: jmp    2658505
-    0x26584e4: jmp    2658502
-    0x26584e6: jmp    2658502
-    0x26584e8: mov    rbx,rax
-    0x26584eb: jmp    2658512
-    0x26584ed: jmp    2658502
-    0x26584ef: jmp    2658502
-    0x26584f1: mov    rbx,rax
-    0x26584f4: lea    rdi,[rsp+0x30]
-    0x26584f9: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x26584fe: jmp    2658505
-    0x2658500: jmp    2658502
-    0x2658502: mov    rbx,rax
-    0x2658505: lea    rdi,[rsp+0xb8]
-    0x265850d: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658512: lea    rdi,[rsp+0x138]
-    0x265851a: call   1e2f960 <Localization::String::~String()@plt>
-    0x265851f: mov    rdi,rbx
-    0x2658522: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2658210);
+    auto* state = Reporting::Notification::ActiveGame();
+    if (!state || state != &Simulation::Heroes::game(*this)) return;
+    const auto* row = hero_notice_class(pkHeroUnit.GetHero().GetClass());
+    if (!row) return;
+    const std::string key = bKilled ? "LOC_NOTIFICATION_HERO_KILLED_OTHER" : "LOC_NOTIFICATION_HERO_EXPIRED_OTHER";
+    for (int id : state->GetAlive()) {
+        if (!state->IsHuman(id) || id == pkHeroUnit.GetOwner() || !players.contains(id) ||
+            !players.at(id).IsHeroDiscovered(row->GetCollectionIndex())) continue;
+        send_hero_notice(*state, id, bKilled ? 0xccbd79ee : 0x8f25ce4d, kLocation,
+            {key + "_MESSAGE", {}}, {key + "_SUMMARY", {{Simulation::SavedText{row->GetName(), {}}}}});
+    }
 }
 
 // XP2 pending 0x2658530
@@ -1995,65 +1671,13 @@ void HeroesManager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, Game
     ::xp2::unimplemented(0x2658530);
 }
 
-// XP2 pending 0x2658840
+// Linux XP2 RVA 0x2658840
 void HeroesManager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
-    /* XP2 assembly
-    0x2658840: push   rbp
-    0x2658841: push   rbx
-    0x2658842: sub    rsp,0x118
-    0x2658849: mov    rbp,rdx
-    0x265884c: mov    rbx,rsi
-    0x265884f: lea    rsi,[rip+0x898e17]        # 2ef166d <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x44d>
-    0x2658856: lea    rdi,[rsp+0x98]
-    0x265885e: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2658863: lea    rsi,[rip+0x898e39]        # 2ef16a3 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x483>
-    0x265886a: lea    rdi,[rsp+0x18]
-    0x265886f: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2658874: mov    rdi,rbp
-    0x2658877: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x265887c: lea    rdi,[rsp+0x18]
-    0x2658881: mov    rsi,rax
-    0x2658884: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2658889: mov    rax,QWORD PTR [rbx]
-    0x265888c: mov    rdi,rbx
-    0x265888f: call   QWORD PTR [rax+0x30]
-    0x2658892: lea    rdi,[rsp+0x18]
-    0x2658897: mov    rsi,rax
-    0x265889a: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x265889f: mov    rdi,rbx
-    0x26588a2: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x26588a7: mov    ebp,eax
-    0x26588a9: lea    rdi,[rsp+0x8]
-    0x26588ae: mov    esi,0xd705417a
-    0x26588b3: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x26588b8: mov    rdi,rbx
-    0x26588bb: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x26588c0: mov    rdx,QWORD PTR [rsp+0x8]
-    0x26588c5: lea    rdi,[rsp+0x10]
-    0x26588ca: lea    r8,[rsp+0x98]
-    0x26588d2: lea    r9,[rsp+0x18]
-    0x26588d7: mov    esi,ebp
-    0x26588d9: mov    rcx,rax
-    0x26588dc: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x26588e1: lea    rdi,[rsp+0x18]
-    0x26588e6: call   1e2f960 <Localization::String::~String()@plt>
-    0x26588eb: lea    rdi,[rsp+0x98]
-    0x26588f3: call   1e2f960 <Localization::String::~String()@plt>
-    0x26588f8: add    rsp,0x118
-    0x26588ff: pop    rbx
-    0x2658900: pop    rbp
-    0x2658901: ret
-    0x2658902: mov    rbx,rax
-    0x2658905: jmp    2658914
-    0x2658907: mov    rbx,rax
-    0x265890a: lea    rdi,[rsp+0x18]
-    0x265890f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658914: lea    rdi,[rsp+0x98]
-    0x265891c: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658921: mov    rdi,rbx
-    0x2658924: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2658840);
+    using Simulation::SavedText;
+    Reporting::Notification::Send(PlayerTypes(kCity.GetOwner()), {0xd705417a}, kCity.GetLocation(),
+        {"LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_MESSAGE", {}},
+        {"LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_SUMMARY",
+            {{SavedText{kHeroInfo.GetName(), {}}}, {SavedText{kCity.GetName(), {}}}}});
 }
 
 // XP2 pending 0x2658930
