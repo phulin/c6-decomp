@@ -10,7 +10,6 @@ namespace {
 using namespace GameCore;
 using namespace GameCore::Game::Gossip;
 
-int plotConstructions;
 int liveNames;
 const Occurrence* base;
 const void* payload;
@@ -28,12 +27,6 @@ public:
 
 // Test doubles isolate the template calls from pending serialization,
 // localization and AI implementations. No stream bytes are interpreted.
-namespace GameCore {
-template<>
-TPlotCoord2<int>::TPlotCoord2() = default;
-PlotCoord::PlotCoord() { ++plotConstructions; }
-} // namespace GameCore
-
 namespace Types {
 template<>
 Ptr64Support::Storage<const char>::Storage() : ptr(nullptr) {}
@@ -177,6 +170,10 @@ void check(bool visible = false) {
     std::unique_ptr<Event> event(Event::Create(PlayerTypes{4}));
     assert(event->m_eType == kind && event->m_iGameTurn == -1);
     assert(event->m_eViewedPlayer == PlayerTypes{4});
+    if constexpr (std::is_same_v<T, PlotData>) {
+        assert(!empty->data.kCoord.IsValid());
+        assert(!event->data.kCoord.IsValid());
+    }
     event->m_eOtherPlayer = PlayerTypes{9};
     if constexpr (std::is_same_v<T, AgendaData> || std::is_same_v<T, OtherPlayerData>)
         event->data.eOtherPlayer = PlayerTypes{7};
@@ -263,5 +260,5 @@ int main() {
     check<UnitImprovementBuildingData, GossipTypes::GOSSIP_PILLAGE, 0x28>();
     check<AgendaData, GossipTypes::GOSSIP_AGENDA_KUDOS, 0x28>(true);
     check<RockConcertData, GossipTypes::GOSSIP_ROCK_CONCERT, 0x38>();
-    assert(liveNames == 0 && plotConstructions == 4);
+    assert(liveNames == 0);
 }
