@@ -1,3 +1,4 @@
+#include "Platform/Math.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -1560,7 +1561,7 @@ Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::F
     auto* record = player.Add(owner, grants.State(owner).religion, context);
     if (!record) return nullptr;
     auto& city = *record;
-    player.peak = std::max(player.peak, static_cast<Simulation::FoundCity::Hash>(player.cities.size()));
+    player.peak = Platform::Max(player.peak, static_cast<Simulation::FoundCity::Hash>(player.cities.size()));
     city.SetComponentID(owner, city.key.id);
     auto& order = grants.game.players.at(owner).city_order;
     const auto slot = city.key.id & 0xffffu;

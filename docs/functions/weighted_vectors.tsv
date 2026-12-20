@@ -1,4 +1,6 @@
 rva	implementation	test	status	limits
+0x282a330	GameCore::Utilities::operator<< WeightedVector<PlayerTypes, 1>::WeightedElement	tests/GameCore/Utilities/WeightedVector.cpp player_stream	implemented	Utilities_WeightedVector.h. Delegate to Write in player then signed weight order and return the original stream.
+0x282b770	GameCore::Utilities::operator>> WeightedVector<PlayerTypes, 1>::WeightedElement	tests/GameCore/Utilities/WeightedVector.cpp player_stream	implemented	Utilities_WeightedVector.h. Delegate to Read in player then signed weight order and return the original stream.
 0x2980620	GameCore::Utilities::WeightedVector<Civic, 1>::GetTotalWeight	tests/GameCore/Utilities/WeightedVector.cpp sum 0x2980620	implemented	Supplied random delegate. Uniform selection and removal require a nonempty vector.
 0x2976860	GameCore::Utilities::WeightedVector<Direction, 1>::GetTotalWeight	tests/GameCore/Utilities/WeightedVector.cpp sum 0x2976860	implemented	Supplied random delegate. Uniform selection and removal require a nonempty vector.
 0x29748a0	GameCore::Utilities::WeightedVector<Direction, 1>::ChooseByWeight	tests/GameCore/Utilities/WeightedVector.cpp weighted 0x29748a0	implemented	Supplied random delegate. Uniform selection and removal require a nonempty vector.

@@ -734,13 +734,9 @@ float GlobalParameters::AI_ZONE_OF_CONTROL_DISCOUNT() const {
     return m_AI_ZONE_OF_CONTROL_DISCOUNT;
 }
 
-// XP2 pending 0x2101ba0
+// Linux XP2 RVA 0x2101ba0
 float GlobalParameters::AI_DISCOUNT_RATE() const {
-    /* XP2 assembly
-    0x2101ba0: movss  xmm0,DWORD PTR [rdi+0x10]
-    0x2101ba5: ret
-    */
-    ::xp2::unimplemented(0x2101ba0);
+    return m_AI_DISCOUNT_RATE;
 }
 
 // Linux XP2 RVA 0x2127c50

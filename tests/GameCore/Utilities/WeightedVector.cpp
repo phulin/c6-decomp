@@ -1,4 +1,6 @@
-#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVectorStream.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include <sstream>
 
 #include <stdexcept>
 #include <string_view>
@@ -66,9 +68,37 @@ void remove(const char* rva) {
     if (selected != value<V>(2) || v.items.size() != 2 || v.items[0].value != value<V>(1) ||
         v.items[1].value != value<V>(3) || v.items[1].weight != 4) throw std::runtime_error(rva);
 }
+
+void player_stream() {
+    using Player = GameCore::PlayerTypes;
+    using Row = WeightedVector<Player, 1>::WeightedElement;
+    GameCore::AI::ValueManager definitions{};
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, definitions, {}};
+    const Row first{Player{-1}, 0x12345678}, second{Player{7}, -3};
+    if (&(out << first << second) != &out ||
+        bytes.str() != std::string("\xff\xff\xff\xff\x78\x56\x34\x12\x07\0\0\0\xfd\xff\xff\xff", 16))
+        throw std::runtime_error("weighted player bytes");
+    Serialization::IStream in{bytes, definitions, {}};
+    Row a{}, b{};
+    if (&(in >> a >> b) != &in || a.value != first.value || a.weight != first.weight ||
+        b.value != second.value || b.weight != second.weight)
+        throw std::runtime_error("weighted player fields");
+    std::istringstream truncated(bytes.str().substr(0, 4));
+    truncated.exceptions(std::ios::failbit);
+    Serialization::IStream partial{truncated, definitions, {}};
+    try {
+        partial >> b;
+        throw std::runtime_error("missing weight accepted");
+    } catch (const std::ios_base::failure&) {
+        if (b.value != first.value || b.weight != second.weight)
+            throw std::runtime_error("weighted player read order");
+    }
+}
 }
 
 int main() {
+    player_stream();
     sum<WeightedVector<Civic, 1>>("0x2980620");
     sum<WeightedVector<Direction, 1>>("0x2976860");
     weighted<WeightedVector<Direction, 1>>("0x29748a0");

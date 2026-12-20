@@ -1,3 +1,4 @@
+#include "Platform/Math.hpp"
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "Simulation/Requirements/Factory.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -262,8 +263,8 @@ PlotHasAnyDistrict::PlotHasAnyDistrict(Simulation::Requirements::PlotConditions&
 // Linux XP2 RVA 0x238e9b0
 bool PlotNearCapital::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
     GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
-    m_iMinDistance = std::max(0, args.GetNumericValue("MinDistance", 0) >> 8);
-    m_iMaxDistance = std::min(999, args.GetNumericValue("MaxDistance", 999 * 256) >> 8);
+    m_iMinDistance = Platform::Max(0, args.GetNumericValue("MinDistance", 0) >> 8);
+    m_iMaxDistance = Platform::Min(999, args.GetNumericValue("MaxDistance", 999 * 256) >> 8);
     events_.Clear();
     if (!data_.player || data_.player(GetSubject()) == -1 || !data_.city_signals) return false;
     events_.handles.push_back(data_.city_signals->capital_changed.Subscribe(

@@ -951,15 +951,18 @@ void Manager::Subscribe(Simulation::Research::BoostWorld& bindings) {
                 if (row.requirement_set.empty() || !game->requirement_set) continue;
                 auto set = game->requirement_set(player, row.requirement_set);
                 if (!set) continue;
-                auto unsubscribe = set->GetOnStateChanged().Subscribe(
-                    // Linux XP2 RVA 0x28452b0
-                    [this, row, &player, source = set.get()](const auto*, GameEffects::RequirementState,
-                                                            GameEffects::RequirementState state) {
-                        if (state == GameEffects::RequirementState::Met || state == GameEffects::RequirementState::AlwaysMet) {
-                            TriggerBoost(row, &player);
-                            RemoveRequirement(source);
-                        }
-                    });
+                // The signal copies the callback for dispatch. That copy keeps the set
+                // alive even when RemoveRequirement disconnects the original listener.
+                // Linux XP2 RVA 0x28417e0 0x2845230 0x2845270
+                // Linux XP2 RVA 0x28452b0
+                auto changed = [this, &row, set, &player](const auto*, GameEffects::RequirementState,
+                                                          GameEffects::RequirementState state) {
+                    if (state == GameEffects::RequirementState::Met || state == GameEffects::RequirementState::AlwaysMet) {
+                        TriggerBoost(row, &player);
+                        RemoveRequirement(set.get());
+                    }
+                };
+                auto unsubscribe = set->GetOnStateChanged().Subscribe(std::move(changed));
                 requirements.push_back({std::move(set), std::move(unsubscribe)});
             }
             break;

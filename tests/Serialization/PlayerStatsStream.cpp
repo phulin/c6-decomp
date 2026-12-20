@@ -1,3 +1,4 @@
+#include "Platform/Math.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameAttribute.hpp"
 #include "Serialization/PlayerStatsStream.hpp"
@@ -108,7 +109,21 @@ void arrays() {
     f.unchanged();
 }
 
+template<class T>
+void extrema(T low, T high) {
+    const T equal = high;
+    if (&Platform::Min(low, high) != &low || &Platform::Min(high, low) != &low ||
+        &Platform::Max(low, high) != &high || &Platform::Max(high, low) != &high ||
+        &Platform::Max(high, equal) != &equal || &Platform::Min(high, equal) != &equal)
+        throw std::runtime_error("Platform extrema preserve references and take the second tie");
+}
+
 void attributes() {
+    extrema(Q8::FromRaw(-1), Q8::FromRaw(0));
+    extrema(INT32_MIN, INT32_MAX);
+    const unsigned low = 1, high = UINT32_MAX, equal = high;
+    if (&Platform::Max(low, high) != &high || &Platform::Max(high, low) != &high ||
+        &Platform::Max(high, equal) != &equal) throw std::runtime_error("unsigned maximum");
     // A native XP2 attribute contains its own version, then two tracked
     // values. The priority precedes the unsigned ID in each step.
     ::GameAttribute value(true, Q8::FromRaw(-1025), Q8::FromRaw(6400));

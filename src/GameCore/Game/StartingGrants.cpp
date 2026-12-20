@@ -1,3 +1,4 @@
+#include "Platform/Math.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -1705,7 +1706,7 @@ void Instance::SetImmobile(bool value) {
 // Linux XP2 RVA 0x2c28c90
 void Instance::ChangeDisasterCharges(int change, Simulation::SkipTurn::Effects* reports) {
     const Simulation::Initialization::Id previous = disaster_charges;
-    disaster_charges = std::max(0, Simulation::Initialization::Id(Simulation::Initialization::Hash(previous) + Simulation::Initialization::Hash(change)));
+    disaster_charges = Platform::Max(0, Simulation::Initialization::Id(Simulation::Initialization::Hash(previous) + Simulation::Initialization::Hash(change)));
     if (change && reports)
         reports->Send(owner, id, {Simulation::SkipTurn::EventType(0xb2176dc4), 0, disaster_charges, previous});
 }

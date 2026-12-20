@@ -18,6 +18,7 @@ set_source_files_properties(
     src/GameCore/Barbarian/Instance.cpp
     src/GameCore/Barbarian/Manager.cpp
     src/GameCore/Boost/Manager.cpp
+    src/GameCore/Utilities/WeightedVectorStream.cpp
     src/GameCore/City/BuildQueue.cpp
     src/GameCore/City/BuildQueue/Wonders.cpp
     src/GameCore/City/Buildings/Relics.cpp

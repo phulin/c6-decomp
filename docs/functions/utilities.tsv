@@ -1,11 +1,16 @@
 rva	implementation	test	status	limits
+0x1fe7390	Platform::Min<FixedPointT<8>>	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Platform_Math.h. Strict comparison returns the second reference on ties. TrackedValue::Value.
+0x1fe73c0	Platform::Max<FixedPointT<8>>	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Platform_Math.h. Strict comparison returns the second reference on ties. TrackedValue::Value.
 0x21a3950	GameCore::SharedParameters::Instance::SetModifiers	tests/GameCore/Utilities.cpp main	implemented	-
+0x2426e40	Platform::Max<int>	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Platform_Math.h. Strict comparison returns the second reference on ties. ChangeDisasterCharges and PlotNearCapital.
+0x2426e50	Platform::Min<int>	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Platform_Math.h. Strict comparison returns the second reference on ties. PlotNearCapital.
 0x264cca0	GameCore::HashID::HashID	tests/GameCore/Utilities.cpp main	implemented	-
 0x270bba0	GameCore::HashID::operator unsigned int	tests/GameCore/Utilities.cpp main	implemented	-
 0x270c0c0	GameCore::SharedParameters::Instance::Instance	tests/GameCore/Utilities.cpp main	implemented	-
 0x27807f0	GameCore::HashID::HashID	tests/GameCore/Utilities.cpp main	implemented	-
 0x2817890	GameCore::HashID::SetInvalid	tests/GameCore/Utilities.cpp main	implemented	-
 0x2861ac0	GameCore::SharedParameters::Instance::operator=	tests/GameCore/Utilities.cpp main	implemented	-
+0x28e91e0	Platform::Max<unsigned int>	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Platform_Math.h. Strict comparison returns the second reference on ties. City creation peak count.
 0x2976db0	Simulation::Components::Component::InitializeNewGame	tests/GameCore/Utilities.cpp main	implemented	-
 0x2ce7870	GameCore::luaL_optbool	tests/GameCore/Utilities.cpp main	implemented	Caller supplies the optional converted Lua value.
 0x2d57760	GameCore::Utilities::GetLazyHasher	tests/GameCore/Utilities.cpp main	implemented	-
