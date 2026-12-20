@@ -1,3 +1,5 @@
+#include "Serialization/Bitfield.hpp"
+#include "GameCore/Map/Feature/FeatureYields.hpp"
 #include "MapStreamCatalog.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
@@ -148,6 +150,54 @@ void attributes() {
           city.GetPlayer() == 7 && city.purchased == WorkerCityID{7, 0xff000001} &&
           city.working == WorkerCityID{7, 0x12340005} && city.district_id == 0xfabc0202 &&
           live.owner == 7 && live.city_id == 0xff000001 && live.wonder == 0, "attribute restore");
+}
+
+void packed_flags() {
+    GameCore::AI::ValueManager definitions{};
+    std::stringstream data;
+    Serialization::OStream out{data, definitions, {}};
+    Serialization::IStream in{data, definitions, {}};
+    Serialization::Bitfield<24> flags;
+    static_assert(sizeof(flags) == 8);
+    flags.Add(true);
+    flags.Clear();
+    for (unsigned i = 1; i < 24; ++i) flags.Add((0x818102u >> i) & 1);
+    flags.Write(out);
+    check(data.str() == bytes({2, 129, 129}), "clear retains cursor, low bits first");
+    data << "x!";
+    flags.Read(in, 25);
+    for (unsigned i = 0; i < 24; ++i)
+        check(flags.GetNext() == bool((0x818102u >> i) & 1), "read packed flags");
+    check(data.get() == '!', "discard excess packed bytes");
+    data.str(bytes({255, 255, 42}));
+    flags.Read(in, 9);
+    flags.Add(false);
+    check(data.get() == 42 && flags.GetNext(), "partial byte read resets cursor");
+    data.str("");
+    flags.Write(out);
+    check(data.str() == bytes({254, 255, 0}), "retain unused bits and clear unused bytes");
+    flags.Read(in, 0);
+    check(!flags.GetNext(), "zero bit read resets storage");
+}
+
+void feature_yields() {
+    using GameCore::Map::Feature::FeatureYields;
+    GameCore::AI::ValueManager definitions{};
+    std::stringstream data;
+    for (int word : {7, 81, 2, 3, -1, -7, 5, 18, 32, 7, -1, 0}) wire::Write(data, word);
+    Serialization::IStream in{data, definitions, {}};
+    FeatureYields row;
+    check(&(in >> row) == &in && row.m_iPlotIndex == 81 && row.m_aExtraYields.size() == 2,
+          "feature plot and count");
+    FeatureYields moved(std::move(row));
+    row = std::move(moved);
+    check(int(row.m_aExtraYields[0].m_eYield) == -1 && row.m_aExtraYields[0].m_iAmount == -7 &&
+          int(row.m_aExtraYields[1].m_eYield) == 18 && row.m_aExtraYields[1].m_iAmount == 32,
+          "signed feature ordinals and amounts survive moves");
+    in >> row;
+    check(row.m_iPlotIndex == -1 && row.m_aExtraYields.empty(), "replace with empty list");
+    data.str(bytes({7,0,0,0, 1,0,0,0, 255,255,255,255}));
+    reject([&] { in >> row; });
 }
 
 void plots() {
@@ -782,6 +832,8 @@ int main(int argc, char** argv) try {
     else {
         definitions();
         attributes();
+        packed_flags();
+        feature_yields();
         plots();
         versions();
         properties();

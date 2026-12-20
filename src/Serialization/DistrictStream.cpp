@@ -1,3 +1,7 @@
+#include "GameCore/District/AppealYieldChange.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/DistrictStream.hpp"
@@ -772,3 +776,14 @@ In& DistrictStream::ReadDistricts(In& in) const {
     return in;
 }
 } // namespace Simulation::Initialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x291ccd0
+OStream& operator<<(OStream& out, const GameCore::District::AppealYieldChange& row) {
+    out << 15;
+    out << IndexToHash(unsigned(row.m_eYield), GameCore::Definitions::GetYieldDefinitions());
+    return out << row.m_iRequiredAppeal << row.m_iYieldChange;
+}
+
+} // namespace Serialization

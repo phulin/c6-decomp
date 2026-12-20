@@ -25,9 +25,14 @@ public:
     FeatureYields();
     // XP2 declaration 0x2de1c80
     GameCore::Map::Feature::FeatureYields & operator=(GameCore::Map::Feature::FeatureYields &&);
-private:
     int m_iPlotIndex;  // 0x0
     GameCore::Map::Feature::ExtraYieldList m_aExtraYields;  // 0x8
 };
 
 } // namespace GameCore::Map::Feature
+
+namespace Serialization {
+class IStream;
+IStream& operator>>(IStream&, GameCore::Map::Feature::ExtraYield&);
+IStream& operator>>(IStream&, GameCore::Map::Feature::FeatureYields&);
+} // namespace Serialization

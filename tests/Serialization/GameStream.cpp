@@ -1,3 +1,5 @@
+#include "GameCore/District/AppealYieldChange.hpp"
+#include "Serialization/TypeHelpers.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/LocalCommands.hpp"
@@ -1106,6 +1108,20 @@ std::string relation_bytes(const GameRelations& relations) {
     return bytes.str();
 }
 
+void appeal_record() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    add_definition(repo.yields, &GameCore::Definition::Yield::m_YieldTypeHash, 0x81234567);
+    std::ostringstream bytes, expected;
+    Serialization::OStream out{bytes, {}, {}};
+    for (int index : {0, int(0x81234567u), -2}) {
+        GameCore::District::AppealYieldChange row{GameCore::YieldTypes(index), -3, 41};
+        check(&(out << row) == &out, "appeal stream identity");
+        for (int word : {15, index == -2 ? -1 : int(0x81234567u), -3, 41}) Write(expected, word);
+    }
+    check(bytes.str() == expected.str(), "appeal record index, hash and missing yield");
+}
+
 void diplomatic_relations() {
     Fixture f;
     auto repo = stream_definitions(f);
@@ -1114,6 +1130,9 @@ void diplomatic_relations() {
     add_definition(repo.alliances, &def::Alliance::m_AllianceTypeHash, 777);
     add_definition(repo.technologies, &def::Technology::hash, 888);
 
+    check(Serialization::ValidateHash(0xaabbccddu, repo.wars) == 0xaabbccddu &&
+          Serialization::ValidateHash(0, repo.wars) == 0xaabbccddu &&
+          Serialization::ValidateHash(99, repo.wars) == UINT32_MAX, "war hash, ordinal and unresolved value");
     GameRelations game{3};
     GameCore::Player::Diplomacy players[3];
     for (Id id : {0, 1, 2}) {
@@ -1554,6 +1573,17 @@ void archived_stats_eras(std::istream& in, Fixture& f) {
 }
 
 void people_religion() {
+    auto filter = []<class T>() {
+        eastl::vector<T> values{T(-1), T(3), T(-2), T(-1), T(3), T(-1)};
+        Serialization::RemoveNullTypes(values);
+        check(values == eastl::vector<T>{T(3), T(-2), T(3)}, "remove only null types in order");
+        values.clear();
+        Serialization::RemoveNullTypes(values);
+        check(values.empty(), "empty type list");
+    };
+    filter.operator()<GameCore::BeliefTypes>();
+    filter.operator()<GameCore::BuildingTypes>();
+    filter.operator()<GameCore::UnitTypes>();
     Fixture f;
     auto repo = stream_definitions(f);
     namespace def = GameCore::Definition;
@@ -3675,7 +3705,7 @@ void participant_objects(MapHost& f, DistrictConstruction::World& sites,
             ++routes;
         } else if (auto* plot = dynamic_cast<owners::Improvement*>(object.get())) {
             check(plot->GeometryPlot() == global->grid.GetPlot(plot->GetPlotIndex()) &&
-                  plot->GetImprovement() >= 0, "map plot and improvement catalog");
+                  int(plot->GetImprovement()) >= 0, "map plot and improvement catalog");
             ++improvements;
         } else if (auto* event = dynamic_cast<owners::Emergency*>(object.get())) {
             const auto [target, type, start] = event->GetEmergency();
@@ -6384,6 +6414,7 @@ int main(int argc, char** argv) try {
     notification_stream();
     npc_service_registry();
     world_registry();
+    appeal_record();
     diplomatic_relations();
     inventory_stream();
     stats_eras();

@@ -473,11 +473,11 @@ OStream& operator<<(OStream& out, const GameCore::Trade::Graph& graph) {
     Write(out.bytes, graph.next_id);
     Write(out.bytes, static_cast<int>(graph.outgoing.size()));
     for (const auto& [origin, row] : graph.outgoing) {
-        origin.Write(out);
+        out << origin;
         Write(out.bytes, static_cast<int>(row.count));
         for (const auto& [destination, edge] : row.slots) {
             if (!edge) continue;
-            destination.Write(out);
+            out << destination;
             edge->Write(out);
         }
     }
@@ -493,13 +493,13 @@ IStream& operator>>(IStream& in, GameCore::Trade::Graph& graph) {
     Read(in.bytes, origins);
     for (int i = 0; i < origins; ++i) {
         GameCore::Trade::Vertex origin;
-        origin.Read(in);
+        in >> origin;
         auto& row = graph.outgoing[origin];
         int destinations;
         Read(in.bytes, destinations);
         for (int j = 0; j < destinations; ++j) {
             GameCore::Trade::Vertex destination;
-            destination.Read(in);
+            in >> destination;
             auto& edge = graph.edges.emplace_back();
             edge.graph = &graph;
             try {

@@ -911,6 +911,15 @@ void graph_archives() {
     const std::array<std::uint32_t, 6> yields{101, 102, 103, 104, 105, 106};
     std::stringstream bytes;
     Serialization::OStream out{bytes, definitions, yields};
+    const Vertex arbitrary(Vertex::Kind(0x8123), -4, 8);
+    std::stringstream vertexBytes;
+    Serialization::OStream writer{vertexBytes, definitions, yields};
+    Serialization::IStream reader{vertexBytes, definitions, yields};
+    Vertex decoded;
+    check(&(writer << arbitrary) == &writer &&
+          vertexBytes.str() == std::string("\1\0\0\0\x23\x81\xff\xff\xfc\xff\xff\xff\10\0\0\0", 16) &&
+          &(reader >> decoded) == &reader && decoded.kind == arbitrary.kind && decoded.city == arbitrary.city,
+          "vertex signed tag and payload words");
     saved->Write(out);
     const auto wire = bytes.str();
     check(wire.size() == 222 && wire[0] == 3 && wire[8] == 4 &&

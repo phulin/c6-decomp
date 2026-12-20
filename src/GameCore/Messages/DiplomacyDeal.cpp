@@ -1,3 +1,4 @@
+#include "Serialization/MemoryOStream.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -354,9 +355,9 @@ void ToVariants(const GameCore::Diplomacy::Deal::Instance& deal, Diplomacy::Deal
     put(0xe1b900b5, deal.enacted);
     put(0x856cee00, deal.demand);
     put(0xfd1276c8, deal.gift);
-    std::ostringstream body;
-    WriteDeal(body, deal);
-    put(0x9740dd19, body.str());
+    Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024> body;
+    WriteDeal(body.bytes, deal);
+    put(0x9740dd19, std::string(reinterpret_cast<const char*>(body.GetBytes()), body.GetOffset()));
 }
 
 // Linux XP2 RVA 0x2c69fb0

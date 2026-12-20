@@ -1036,8 +1036,8 @@ void Edge::Write(Serialization::OStream& out) const {
     for (const auto plot : path) Write(out.bytes, plot);
     Write(out.bytes, cursor);
     Write(out.bytes, forward);
-    origin.Write(out);
-    destination.Write(out);
+    out << origin;
+    out << destination;
 }
 
 namespace {
@@ -1058,8 +1058,8 @@ void read_edge_fields(Edge& edge, Serialization::IStream& in) {
     }
     Read(in.bytes, edge.cursor);
     Read(in.bytes, edge.forward);
-    edge.origin.Read(in);
-    edge.destination.Read(in);
+    in >> edge.origin;
+    in >> edge.destination;
 }
 
 void register_fields(Edge& edge) {
@@ -3235,3 +3235,19 @@ bool Vertex::operator<(Vertex other) const {
 }
 
 } // namespace GameCore::Trade
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bf7ef0
+OStream& operator<<(OStream& out, const GameCore::Trade::Vertex& vertex) {
+    vertex.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2bf7f70
+IStream& operator>>(IStream& in, GameCore::Trade::Vertex& vertex) {
+    vertex.Read(in);
+    return in;
+}
+
+} // namespace Serialization

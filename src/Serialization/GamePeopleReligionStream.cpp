@@ -1,3 +1,5 @@
+#include "Serialization/TypeHelpers.hpp"
+#include <EASTL/vector.h>
 #include "Serialization/GamePeopleReligionStream.hpp"
 
 #include "GameCore/Context/Globals.hpp"
@@ -126,8 +128,17 @@ void write_types(std::ostream& out, const auto& values, const auto& catalog) {
     write_rows(out, values, [&](auto& stream, int value) { WriteIndexToHash(stream, value, catalog); });
 }
 
-void read_types(std::istream& in, auto& values, const auto& catalog) {
-    read_rows(in, values, [&](auto& stream, int& value) { value = ReadHashToIndex(stream, catalog); });
+template<class Type>
+eastl::vector<Type> read_types(std::istream& in, const auto& catalog) {
+    eastl::vector<Type> values;
+    read_rows(in, values, [&](auto& stream, Type& value) { value = Type(ReadHashToIndex(stream, catalog)); });
+    return values;
+}
+
+void install_types(auto& destination, auto& values) {
+    Serialization::RemoveNullTypes(values);
+    destination.resize(values.size());
+    std::transform(values.begin(), values.end(), destination.begin(), [](auto value) { return int(value); });
 }
 } // namespace
 
@@ -198,12 +209,12 @@ std::istream& operator>>(std::istream& in, ReligionData& row) {
     Read(in, row.founded_turn);
     Read(in, row.holy_city);
     Simulation::MessageStream::ReadString(in, row.custom_name);
-    read_types(in, row.beliefs, Definitions::GetBeliefDefinitions());
-    read_types(in, row.enabled_buildings, Definitions::GetBuildingDefinitions());
-    std::erase(row.beliefs, -1);
-    std::erase(row.enabled_buildings, -1);
-    read_types(in, row.enabled_units, Definitions::GetUnitDefinitions());
-    std::erase(row.enabled_units, -1);
+    auto beliefs = read_types<BeliefTypes>(in, Definitions::GetBeliefDefinitions());
+    auto buildings = read_types<BuildingTypes>(in, Definitions::GetBuildingDefinitions());
+    install_types(row.beliefs, beliefs);
+    install_types(row.enabled_buildings, buildings);
+    auto units = read_types<UnitTypes>(in, Definitions::GetUnitDefinitions());
+    install_types(row.enabled_units, units);
     Read(in, row.anyone_condemns_favor);
     Read(in, row.condemn_prohibited);
     Read(in, row.auto_spreads);

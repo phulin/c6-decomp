@@ -1,3 +1,4 @@
+#include "Serialization/TypeHelpers.hpp"
 #include "Serialization/GameDiplomaticRelationsStream.hpp"
 
 #include "GameCore/Context/Globals.hpp"
@@ -35,8 +36,7 @@ void requireDefinitions() {
 
 std::uint32_t warHash(std::uint32_t value) {
     requireDefinitions();
-    const auto* war = defs::GetWarDefinitions().Find(value);
-    return war ? war->GetTypeHash() : UINT32_MAX;
+    return ValidateHash(value, defs::GetWarDefinitions());
 }
 
 bool readBool(std::istream& in) {
@@ -172,11 +172,22 @@ IStream& operator>>(IStream& in, GameCore::Game::DiplomaticRelations& game) {
     // Stage only until all fourteen vector shapes and the final log are
     // known. Keep the live component, its bound players and listeners.
     Relations saved(slots);
+    // Linux XP2 RVA 0x2980e80
+    auto pairIndex = [count = int(count)](int a, int b) {
+        const auto [low, high] = std::minmax(a, b);
+        return count - high * (high + 1) / 2 + low;
+    };
     auto vector = [&](auto load) {
         std::uint32_t size;
         Read(bytes, size);
         if (size != count) throw std::runtime_error("invalid diplomatic pair count");
-        for (std::uint32_t i = 0; i < count; ++i) load(saved.pairs[i], i);
+        // The wire visits the longest row first.
+        for (int high = slots - 1; high > 0; --high) {
+            for (int low = 0; low < high; ++low) {
+                const int i = pairIndex(low, high);
+                load(saved.pairs[i], i);
+            }
+        }
     };
     auto player = [&](int& id) {
         ReadPlayerID(bytes, id);

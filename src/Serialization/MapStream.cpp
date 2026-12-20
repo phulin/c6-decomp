@@ -1,3 +1,4 @@
+#include "Serialization/Bitfield.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/MapStream.hpp"
@@ -227,14 +228,27 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
     wire::Write(out, edges.cliff_crossings);
 
     const bool attributes = city.HasCityAttributes();
-    const auto flags = bit(live.pillaged, 0) | bit(route.movement.pillaged, 1)
-        | bit(route.movement.bridged, 2) | bit(map.game.starts.starting_plots.contains(index), 3)
-        | bit(edges.hills, 4) | bit(view.IsNEOfRiver(), 5) | bit(view.IsWOfRiver(), 6)
-        | bit(view.IsNWOfRiver(), 7) | bit(view.IsNEOfCliff(), 8) | bit(view.IsWOfCliff(), 9)
-        | bit(view.IsNWOfCliff(), 10) | bit(live.rough_feature, 11) | bit(edges.adjacent_to_land, 12)
-        | bit(live.impassable, 13) | bit(attributes, 14) | bit(feature.added, 15)
-        | bit(live.feature_volatile, 16);
-    for (unsigned i = 0; i < 3; ++i) wire::Write(out, std::uint8_t(flags >> (8 * i)));
+    Serialization::Bitfield<24> flags;
+    flags.Add(live.pillaged);
+    flags.Add(route.movement.pillaged);
+    flags.Add(route.movement.bridged);
+    flags.Add(map.game.starts.starting_plots.contains(index));
+    flags.Add(edges.hills);
+    flags.Add(view.IsNEOfRiver());
+    flags.Add(view.IsWOfRiver());
+    flags.Add(view.IsNWOfRiver());
+    flags.Add(view.IsNEOfCliff());
+    flags.Add(view.IsWOfCliff());
+    flags.Add(view.IsNWOfCliff());
+    flags.Add(live.rough_feature);
+    flags.Add(edges.adjacent_to_land);
+    flags.Add(live.impassable);
+    flags.Add(attributes);
+    flags.Add(feature.added);
+    flags.Add(live.feature_volatile);
+    Serialization::OStream output{out, map.build.yields.defs, {}};
+    flags.Write(output);
+    if (!out) throw std::runtime_error("plot flag write failed");
 
     const auto properties = plot_properties(live, feature);
     wire::Write(out, Hash(properties.size()));
@@ -298,24 +312,31 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     wire::Read(in, edges.river_crossings);
     wire::Read(in, edges.cliff_crossings);
 
-    Hash flags = read<std::uint16_t>(in);
-    if (version >= 5) flags |= Hash(read<std::uint8_t>(in)) << 16;
-    auto flag = [flags](unsigned i) { return (flags & (1u << i)) != 0; };
-    live.pillaged = flag(0);
-    route.movement.pillaged = flag(1);
-    route.movement.bridged = flag(2);
-    if (!routes && (flag(1) || flag(2))) throw std::logic_error("missing map route flags");
-    PlotViews::SetStartingPlot(map.game.starts, index, flag(3));
-    edges.hills = flag(4);
-    // Local edge masks use direction 3 (NE of), 1 (W of) and 2 (NW of).
-    edges.rivers = bit(flag(5), 3) | bit(flag(6), 1) | bit(flag(7), 2);
-    edges.cliffs = bit(flag(8), 3) | bit(flag(9), 1) | bit(flag(10), 2);
-    live.rough_feature = flag(11);
-    edges.adjacent_to_land = flag(12);
-    city.impassable = live.impassable = flag(13);
-    const bool attributes = flag(14);
-    feature.added = flag(15);
-    live.feature_volatile = flag(16);
+    Serialization::Bitfield<24> flags;
+    Serialization::IStream input{in, map.build.yields.defs, {}};
+    flags.Read(input, version >= 5 ? 24 : 16);
+    if (!in) throw std::runtime_error("short plot flags");
+    live.pillaged = flags.GetNext();
+    route.movement.pillaged = flags.GetNext();
+    route.movement.bridged = flags.GetNext();
+    if (!routes && (route.movement.pillaged || route.movement.bridged))
+        throw std::logic_error("missing map route flags");
+    PlotViews::SetStartingPlot(map.game.starts, index, flags.GetNext());
+    edges.hills = flags.GetNext();
+    auto edgeMask = [&] {
+        const bool ne = flags.GetNext();
+        const bool west = flags.GetNext();
+        const bool nw = flags.GetNext();
+        return bit(ne, 3) | bit(west, 1) | bit(nw, 2);
+    };
+    edges.rivers = edgeMask();
+    edges.cliffs = edgeMask();
+    live.rough_feature = flags.GetNext();
+    edges.adjacent_to_land = flags.GetNext();
+    city.impassable = live.impassable = flags.GetNext();
+    const bool attributes = flags.GetNext();
+    feature.added = flags.GetNext();
+    live.feature_volatile = flags.GetNext();
     if (version == 3 || version == 4) wire::Read(in, feature.added);
     if (version <= 5) live.feature_volatile = false;
 

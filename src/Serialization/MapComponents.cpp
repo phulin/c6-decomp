@@ -1,3 +1,4 @@
+#include "GameCore/Map/Feature/FeatureYields.hpp"
 #include "Serialization/MapStream.hpp"
 #include "Serialization/Array.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -576,3 +577,32 @@ bool Manager::Read(Serialization::IStream& in, unsigned) {
     return true;
 }
 } // namespace GameCore::Map::Terrain
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2dd1b00
+IStream& operator>>(IStream& in, GameCore::Map::Feature::ExtraYield& row) {
+    int version{}, ordinal{};
+    in >> version >> ordinal;
+    row.m_eYield = GameCore::YieldTypes(ordinal);
+    in >> row.m_iAmount;
+    if (!in.service && !in.bytes) throw std::runtime_error("short feature yield");
+    return in;
+}
+
+// Linux XP2 RVA 0x2dd1b80
+IStream& operator>>(IStream& in, GameCore::Map::Feature::FeatureYields& row) {
+    int version{};
+    in >> version >> row.m_iPlotIndex;
+    auto& yields = row.m_aExtraYields;
+    yields.clear();
+    unsigned count{};
+    in >> count;
+    if ((!in.service && !in.bytes) || count > in.GetSizeLeft() / 12)
+        throw std::runtime_error("short feature yield list");
+    yields.reserve(count);
+    for (unsigned i = 0; i < count; ++i) in >> yields.emplace_back();
+    return in;
+}
+
+} // namespace Serialization
