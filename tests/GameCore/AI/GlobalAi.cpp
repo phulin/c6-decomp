@@ -3,7 +3,3 @@
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
 // XP2 test 0x20fb220 GlobalAi::Edit
 // XP2 test 0x20fb230 GlobalAi::Edit
-// XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
-// XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
-// XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers

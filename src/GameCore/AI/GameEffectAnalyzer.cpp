@@ -3226,7 +3226,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION"), &cityDistrictProductionEffect);
     static AttachModifierEffect attach;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER"), &attach);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE"), &attach);
     static AddReligiousBuildingEffect addReligiousBuilding;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING"), &addReligiousBuilding);
     static AddReligiousBuildingMultEffect addReligiousBuildingMult;
@@ -3507,7 +3507,9 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK"), &attackWall);
     static AdjustUnitAttackWallWholeGamePromotionClassEffect attackWallWholeGamePromotionClass;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"), &attackWallWholeGamePromotionClass);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT"), nullptr);
+    static AdjustUnitExtraMovesEffect friendlyTerritoryMovement;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT"),
+                              &friendlyTerritoryMovement);
     static AdjustUnitGrantExperienceEffect grantExperience;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE"), &grantExperience);
     static AdjustUnitTerrainEffect ignoreTerrain;
