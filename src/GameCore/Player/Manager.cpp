@@ -5,6 +5,8 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Simulation/AutoplayEffects.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include <iterator>
 
@@ -41,6 +43,9 @@ void Manager::SetAsObserver(GameCore::PlayerTypes ePlayer, GameCore::Phase::Proc
     }
     processor.slot_status[id] = 4;
     processor.players[id].human = false;
+    if (hooks.config)
+        Reporting::ConfigurationEvent::Send({0x6d134254, Utilities::MakeHash("SLOT_STATUS")},
+                                            ePlayer, hooks.config->EditRootValues().values);
     if (hooks.control_changed) hooks.control_changed(id);
     processor.PlayerTypeChanged(id);
     if (processor.local_player == id) {

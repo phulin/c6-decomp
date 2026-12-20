@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
 #include "GameCore/Cache/Entry.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
@@ -36,6 +37,20 @@ struct Engine : GameCore::Interfaces::IEngineUtility1 {
     void ReleaseGameCoreLock() override {}
     std::string order;
     Data::TypedVariantMap last;
+    Data::TypedVariantMap* root = nullptr;
+    int SendConfigurationEvent(unsigned event, const Data::TypedVariantVectorMap& values,
+                               Data::TypedVariantMap* target) override {
+        check(event == 77 && target == root && values.GetVariant(0xa1e5a149).AsUnsigned() == 99,
+              "configuration type, subtype and original root");
+        if (values.GetSize() == 2) {
+            check(values.GetVariant(0xf06a2af2).AsInt() == -1, "signed configuration player");
+            order += 'P';
+        } else {
+            check(values.GetSize() == 1, "configuration subtype only");
+            order += 'G';
+        }
+        return 31;
+    }
     int SendEvent(unsigned event, const Data::TypedVariantMap& map) override {
         check(event == 42, "event hash");
         order += 'E';
@@ -142,6 +157,21 @@ void listeners() {
     }, {});
     Dispatcher::Send(8, nullptr);
     check(seen == 45, "cache send");
+}
+
+void configuration() {
+    namespace Config = GameCore::Reporting::ConfigurationEvent;
+    Engine engine;
+    Data::TypedVariantMap root;
+    engine.root = &root;
+    Services::ms_pkEngineUtility = &engine;
+    check(Config::IsEnabled() && !Config::IsSuspended() && Config::Send({77, 99}, root) == 31 &&
+          Config::Send({77, 99}, PlayerTypes(-1), root) == 31 && engine.order == "GP",
+          "configuration dispatch during load");
+    check(Config::Enable(false) && !Config::IsEnabled() && Config::Send({77, 99}, root) == -1 &&
+          Config::Send({77, 99}, PlayerTypes(0), root) == -1 && engine.order == "GP" &&
+          !Config::Enable(true), "configuration reporting disabled independently");
+    Services::ms_pkEngineUtility = nullptr;
 }
 
 void sends() {
@@ -286,6 +316,7 @@ int main() {
     Test::DefinitionContext fixture;
     auto& context = fixture.context;
     context.SetLoadingState(true);
+    configuration();
     check(IsSuspended() && Send(GameCore::Reporting::Event::Type(42)) == -1, "loading suspends events");
     context.SetLoadingState(false);
     check(!IsSuspended(), "loading ended");

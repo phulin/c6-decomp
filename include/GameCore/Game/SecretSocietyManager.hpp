@@ -27,6 +27,7 @@ inline constexpr Hash capability = 0x3d643d2e;
 struct Definition {
     Id governor = -1;
     Id city_state = 0, natural_wonder = 0, camp = 0, village = 0;
+    std::string name{};
 };
 
 }

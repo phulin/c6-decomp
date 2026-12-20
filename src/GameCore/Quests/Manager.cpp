@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/QuestText.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -1150,35 +1152,16 @@ void CommemorationAvailable::Construct() {
     ::xp2::unimplemented(0x2d2abf0);
 }
 
-// XP2 pending 0x2d2aca0
-GameCore::Reporting::Notification::Instance * CommemorationAvailable::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2aca0: mov    eax,edx
-    0x2d2aca2: mov    ecx,esi
-    0x2d2aca4: mov    edx,edi
-    0x2d2aca6: lea    rdi,[rip+0x53]        # 2d2ad00 <GameCore::Reporting::Notification::CommemorationAvailable::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2acad: lea    rsi,[rip+0xedc8cc]        # 3c07580 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2acb4: xor    r9d,r9d
-    0x2d2acb7: mov    r8d,eax
-    0x2d2acba: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2aca0);
+// Linux XP2 RVA 0x2d2aca0
+Instance CommemorationAvailable::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d2acc0
-void CommemorationAvailable::Register() {
-    /* XP2 assembly
-    0x2d2acc0: push   rax
-    0x2d2acc1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2acc6: mov    rcx,QWORD PTR [rax]
-    0x2d2acc9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2acd0: mov    rdx,QWORD PTR [rip+0xde84e9]        # 3b131c0 <GameCore::Reporting::Notification::CommemorationAvailable::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xde8520>
-    0x2d2acd7: mov    esi,0x403ba153
-    0x2d2acdc: mov    rdi,rax
-    0x2d2acdf: pop    rax
-    0x2d2ace0: jmp    rcx
-    */
-    ::xp2::unimplemented(0x2d2acc0);
+// Linux XP2 RVA 0x2d2acc0
+void CommemorationAvailable::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x403ba153});
 }
 
 // XP2 pending 0x2d2ad80

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/NotificationFactory.hpp"
+
 #include "XP2/Types.hpp"
 
 #include <functional>
@@ -47,9 +49,9 @@ public:
     GameCore::Diplomacy::SessionID GetSessionID() const;
     // XP2 declaration 0x2d2c430
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
     // XP2 declaration 0x2d2c450
-    static void Register();
+    static void Register(Manager&);
     // XP2 declaration 0x2d2c5a0
     void Destruct();
 };

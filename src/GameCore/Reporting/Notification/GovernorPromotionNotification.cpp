@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/GovernorPromotionNotification.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ GovernorPromotionNotification::GovernorPromotionNotification() {
     xp2::unimplemented(0x2d2d3c0);
 }
 
-// XP2 pending 0x2d2d480
-GameCore::Reporting::Notification::Instance * GovernorPromotionNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2d480: mov    eax,edx
-    0x2d2d482: mov    ecx,esi
-    0x2d2d484: mov    edx,edi
-    0x2d2d486: lea    rdi,[rip+0x53]        # 2d2d4e0 <GameCore::Reporting::Notification::GovernorPromotionNotification::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2d48d: lea    rsi,[rip+0xeda2ec]        # 3c07780 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2d494: xor    r9d,r9d
-    0x2d2d497: mov    r8d,eax
-    0x2d2d49a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d2d480);
+// Linux XP2 RVA 0x2d2d480
+Instance GovernorPromotionNotification::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d2d4a0
-void GovernorPromotionNotification::Register() {
-    /* XP2 assembly
-    0x2d2d4a0: push   rax
-    0x2d2d4a1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2d4a6: mov    rcx,QWORD PTR [rax]
-    0x2d2d4a9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2d4b0: mov    rdx,QWORD PTR [rip+0xde3151]        # 3b10608 <GameCore::Reporting::Notification::GovernorPromotionNotification::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xde3188>
-    0x2d2d4b7: mov    esi,0xe713cfb6
-    0x2d2d4bc: mov    rdi,rax
-    0x2d2d4bf: pop    rax
-    0x2d2d4c0: jmp    rcx
-    */
-    xp2::unimplemented(0x2d2d4a0);
+// Linux XP2 RVA 0x2d2d4a0
+void GovernorPromotionNotification::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xe713cfb6});
 }
 
 // XP2 pending 0x2d2d560

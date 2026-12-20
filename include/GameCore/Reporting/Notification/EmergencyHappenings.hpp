@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/NotificationFactory.hpp"
+
 #include "XP2/Types.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 
@@ -13,10 +15,10 @@ public:
 protected:
     // XP2 declaration 0x2d2c7b0
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
 public:
     // XP2 declaration 0x2d2c7d0
-    static void Register();
+    static void Register(Manager&);
     // XP2 declaration 0x2d2c8d0
     virtual ~EmergencyHappenings();
 };

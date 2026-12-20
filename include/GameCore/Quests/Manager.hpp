@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/NotificationFactory.hpp"
+
 #include "FAutoArchive.hpp"
 #include "GameCore/ParentPtr.hpp"
 
@@ -285,9 +287,9 @@ public:
     static void Construct();
     // XP2 declaration 0x2d2aca0
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
     // XP2 declaration 0x2d2acc0
-    static void Register();
+    static void Register(Manager&);
     // XP2 declaration 0x2d2ad80
     void Destruct();
 };

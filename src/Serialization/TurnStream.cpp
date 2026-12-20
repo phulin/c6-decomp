@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Simulation/TurnEffects.hpp"
 
@@ -259,6 +261,8 @@ void Processor::InitializePostLoad(GameCore::Configuration::Game::Instance& conf
         }
     }
     config.SetLastTurnPhaseType(type);
+    Reporting::ConfigurationEvent::Send({0x2e6f8494, Utilities::MakeHash("LAST_TURN_PHASE_TYPE")},
+                                        config.EditRootValues().values);
     effects.ReportLastTurnPhaseType(0x2e6f8494, config);
 }
 

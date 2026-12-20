@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/AcknowledgeEmergency.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ AcknowledgeEmergency::AcknowledgeEmergency() {
     xp2::unimplemented(0x2d28e10);
 }
 
-// XP2 pending 0x2d28eb0
-GameCore::Reporting::Notification::Instance * AcknowledgeEmergency::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d28eb0: mov    eax,edx
-    0x2d28eb2: mov    ecx,esi
-    0x2d28eb4: mov    edx,edi
-    0x2d28eb6: lea    rdi,[rip+0x53]        # 2d28f10 <GameCore::Reporting::Notification::AcknowledgeEmergency::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d28ebd: lea    rsi,[rip+0xede4bc]        # 3c07380 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d28ec4: xor    r9d,r9d
-    0x2d28ec7: mov    r8d,eax
-    0x2d28eca: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d28eb0);
+// Linux XP2 RVA 0x2d28eb0
+Instance AcknowledgeEmergency::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d28ed0
-void AcknowledgeEmergency::Register() {
-    /* XP2 assembly
-    0x2d28ed0: push   rax
-    0x2d28ed1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d28ed6: mov    rcx,QWORD PTR [rax]
-    0x2d28ed9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d28ee0: mov    rdx,QWORD PTR [rip+0xddfb39]        # 3b08a20 <GameCore::Reporting::Notification::AcknowledgeEmergency::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xddfb70>
-    0x2d28ee7: mov    esi,0x7dc3b971
-    0x2d28eec: mov    rdi,rax
-    0x2d28eef: pop    rax
-    0x2d28ef0: jmp    rcx
-    */
-    xp2::unimplemented(0x2d28ed0);
+// Linux XP2 RVA 0x2d28ed0
+void AcknowledgeEmergency::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x7dc3b971});
 }
 
 // XP2 pending 0x2d28fc0

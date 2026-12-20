@@ -121,3 +121,9 @@ rva	implementation	test	status	limits	assembly
 0x2d4acf0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
 0x2d4ae60	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
 0x2d4b000	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x263d870	GameCore::Reporting::ConfigurationEvent::Type::Type	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Type and subtype hashes.	-
+0x2d48f70	GameCore::Reporting::ConfigurationEvent::Enable	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Returns the previous flag.	-
+0x2d48f80	GameCore::Reporting::ConfigurationEvent::IsEnabled	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Enabled at startup, XP2 data 0x3c00648.	-
+0x2d48f90	GameCore::Reporting::ConfigurationEvent::IsSuspended	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Constant false.	-
+0x2d49030	GameCore::Reporting::ConfigurationEvent::Send	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Subtype map and mutable configuration root to engine slot +0x130. Unbound host returns -1.	-
+0x2d490c0	GameCore::Reporting::ConfigurationEvent::Send	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Subtype then signed player and mutable configuration root to engine slot +0x130. Unbound host returns -1.	-

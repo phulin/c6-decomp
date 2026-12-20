@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ConsiderCongress.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ ConsiderCongress::ConsiderCongress() {
     xp2::unimplemented(0x2d2b0b0);
 }
 
-// XP2 pending 0x2d2b1f0
-GameCore::Reporting::Notification::Instance * ConsiderCongress::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2b1f0: mov    eax,edx
-    0x2d2b1f2: mov    ecx,esi
-    0x2d2b1f4: mov    edx,edi
-    0x2d2b1f6: lea    rdi,[rip+0x53]        # 2d2b250 <GameCore::Reporting::Notification::ConsiderCongress::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2b1fd: lea    rsi,[rip+0xedc3dc]        # 3c075e0 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2b204: xor    r9d,r9d
-    0x2d2b207: mov    r8d,eax
-    0x2d2b20a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d2b1f0);
+// Linux XP2 RVA 0x2d2b1f0
+Instance ConsiderCongress::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d2b210
-void ConsiderCongress::Register() {
-    /* XP2 assembly
-    0x2d2b210: push   rax
-    0x2d2b211: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2b216: mov    rcx,QWORD PTR [rax]
-    0x2d2b219: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2b220: mov    rdx,QWORD PTR [rip+0xded929]        # 3b18b50 <GameCore::Reporting::Notification::ConsiderCongress::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xded960>
-    0x2d2b227: mov    esi,0x35600c64
-    0x2d2b22c: mov    rdi,rax
-    0x2d2b22f: pop    rax
-    0x2d2b230: jmp    rcx
-    */
-    xp2::unimplemented(0x2d2b210);
+// Linux XP2 RVA 0x2d2b210
+void ConsiderCongress::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x35600c64});
 }
 
 // XP2 pending 0x2d2b2e0

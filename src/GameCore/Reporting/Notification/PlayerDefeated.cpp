@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/PlayerDefeated.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ PlayerDefeated::PlayerDefeated() {
     xp2::unimplemented(0x2d313d0);
 }
 
-// XP2 pending 0x2d31520
-GameCore::Reporting::Notification::Instance * PlayerDefeated::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d31520: mov    r9,rcx
-    0x2d31523: mov    eax,edx
-    0x2d31525: mov    ecx,esi
-    0x2d31527: mov    edx,edi
-    0x2d31529: lea    rdi,[rip+0x50]        # 2d31580 <GameCore::Reporting::Notification::PlayerDefeated::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d31530: lea    rsi,[rip+0xed6319]        # 3c07850 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d31537: mov    r8d,eax
-    0x2d3153a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d31520);
+// Linux XP2 RVA 0x2d31520
+Instance PlayerDefeated::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, request);
 }
 
-// XP2 pending 0x2d31540
-void PlayerDefeated::Register() {
-    /* XP2 assembly
-    0x2d31540: push   rax
-    0x2d31541: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d31546: mov    rcx,QWORD PTR [rax]
-    0x2d31549: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d31550: mov    rdx,QWORD PTR [rip+0xded071]        # 3b1e5c8 <GameCore::Reporting::Notification::PlayerDefeated::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xded0a8>
-    0x2d31557: mov    esi,0x85ace716
-    0x2d3155c: mov    rdi,rax
-    0x2d3155f: pop    rax
-    0x2d31560: jmp    rcx
-    */
-    xp2::unimplemented(0x2d31540);
+// Linux XP2 RVA 0x2d31540
+void PlayerDefeated::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x85ace716});
 }
 
 // XP2 pending 0x2d31600
