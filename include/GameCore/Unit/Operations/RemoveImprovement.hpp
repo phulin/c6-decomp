@@ -3,18 +3,25 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
+namespace GameCore::Map::Improvement { struct Builder; }
+
 namespace GameCore::Unit::Operations {
 
 class RemoveImprovement : public GameCore::Unit::Operations::BaseHandler {
 public:
     // XP2 declaration 0x2da9d20
-    static void Register();
+    static bool Register(Simulation::UnitOperations::Registry&, Map::Improvement::Builder&);
     // XP2 declaration 0x2da9d50
-    static GameCore::Unit::Operations::RemoveImprovement * Create();
+    static std::unique_ptr<RemoveImprovement> Create(Map::Improvement::Builder&);
     // XP2 declaration 0x2da9dc0
-    static void Construct();
+    explicit RemoveImprovement(Map::Improvement::Builder&);
     // XP2 declaration 0x2da9df0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
+protected:
+    Map::Improvement::Builder& world;
+public:
     ~RemoveImprovement() override;
 };
 

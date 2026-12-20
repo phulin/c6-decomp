@@ -195,7 +195,8 @@ void PlantForest::Start(Manager& manager, const Node&, Simulation::SkipTurn::Sta
 namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc79b0
-RemoveImprovement::RemoveImprovement(GameCore::Map::Improvement::Builder& world) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world) {}
+RemoveImprovement::RemoveImprovement(GameCore::Map::Improvement::Builder& world)
+    : GameCore::Unit::Operations::RemoveImprovement(world) {}
 
 // Linux XP2 RVA 0x2dc7910
 std::unique_ptr<RemoveImprovement> RemoveImprovement::Create(GameCore::Map::Improvement::Builder& world) {
@@ -238,6 +239,27 @@ bool RemoveImprovement::CanStart(const GameCore::Unit::Operations::Manager& mana
     return plot.owner != -1 && other && other->suzerain == unit.owner;
 }
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2da9df0
+bool RemoveImprovement::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                                 std::optional<Simulation::PlotCoord> location, bool) const {
+    const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
+    if (!p) return false;
+    const auto& unit = Simulation::Builder::actor(world, manager);
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || unit.IsGreatPerson())
+        return false;
+    const auto& plot = world.yields.plots.at(p->index);
+    if (plot.improvement == -1 || !world.definitions.at(plot.improvement).IsRemovable()) return false;
+    if (world.HasFallout(p->index) && !world.CanWorkFallout(plot.owner, p->index)) return false;
+    if (plot.owner == unit.owner || world.game.plots.at(p->index).improvement_owner == unit.owner) return true;
+    if (plot.owner == -1) return false;
+    const auto* other = world.yields.players.GetValidPlayer(plot.owner);
+    return other && other->suzerain == unit.owner;
+}
+
 // Linux XP2 RVA 0x2da9f50
 void RemoveImprovement::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = Simulation::Builder::actor(world, manager);
@@ -254,7 +276,7 @@ void RemoveImprovement::Start(GameCore::Unit::Operations::Manager& manager, cons
     data.remove = true;
 }
 
-} // namespace GameCore::Unit::Operations::XP2
+} // namespace GameCore::Unit::Operations
 
 namespace GameCore::Definition {
 
@@ -840,9 +862,12 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Operations::Manage
         if (!result) return false;
         result->improvements.clear();
         result->plots.clear();
-        map.IterateRing(source->location.x, source->location.y, 1, [&](const Simulation::Builder::Plot* p) {
+        // Linux XP2 RVA 0x2dc4dc0 0x2dc4e00
+        auto collect = [this, &unit, source, type, target, result](const Simulation::Builder::Plot* p) {
             if (p) CollectAdjacent(unit, *source, *p, type, target, *result);
-        });
+        };
+        GameCore::Map::IInstance::Visitor visit(std::move(collect));
+        map.IterateRing(source->location.x, source->location.y, 1, visit);
         return !result->improvements.empty() && !result->plots.empty();
     }
     const auto* p = map.GetPlot(target);
@@ -1252,18 +1277,8 @@ std::string AdjacentParameters::toString() const {
     ::xp2::unimplemented(0x2dc3c50);
 }
 
-// XP2 pending 0x2dc5240
-void AdjacentParameters::Destruct() {
-    /* XP2 assembly
-    0x2dc5240: push   rbx
-    0x2dc5241: mov    rbx,rdi
-    0x2dc5244: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x2dc5249: mov    rdi,rbx
-    0x2dc524c: pop    rbx
-    0x2dc524d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc5240);
-}
+// Linux XP2 RVA 0x2dc5240
+AdjacentParameters::~AdjacentParameters() = default;
 
 } // namespace Simulation::Builder
 

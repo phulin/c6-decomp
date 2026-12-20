@@ -12,9 +12,9 @@ class ExecuteScript : public GameCore::Unit::Operations::BaseHandler {
 public:
     class ClassParameters;
     // XP2 declaration 0x2d9d0c0
-    static void Register();
+    static bool Register(Simulation::UnitOperations::Registry& registry, Lua::Host& host, const Simulation::Initialization::Initializer& game);
     // XP2 declaration 0x2d9d0f0
-    static GameCore::Unit::Operations::ExecuteScript * Create();
+    static std::unique_ptr<ExecuteScript> Create(Lua::Host& host, const Simulation::Initialization::Initializer& game);
     // XP2 declaration 0x2d9d130
     static GameCore::UnitOperationTypes GetOperationType();
     ExecuteScript(Lua::Host&, const Simulation::Initialization::Initializer&);

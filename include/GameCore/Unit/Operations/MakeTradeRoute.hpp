@@ -61,7 +61,7 @@ struct MakeTradeRoute : Simulation::UnitOperations::PreviewHandler {
         // DWARF: virtual AutoVariableString toString() const;
         std::string toString() const;
         // XP2 declaration 0x2da1180
-        void Destruct();
+        ~ClassParameters() override;
     };
 
     Simulation::TradeOperations::World& world;

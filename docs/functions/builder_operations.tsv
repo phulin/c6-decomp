@@ -41,7 +41,7 @@ rva	implementation	test	status	limits
 0x2da6650	GameCore::Unit::Operations::PlantForest::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
 0x2da6670	GameCore::Unit::Operations::PlantForest::GetOperationHash	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
 0x2da6680	Simulation::Builder::Planting::SetFeatureHasBeenAdded	tests/GameCore/Map/Route/Builder.cpp forest	implemented	-
-0x2da9f50	GameCore::Unit::Operations::XP2::RemoveImprovement::Start	tests/GameCore/Map/Route/Builder.cpp removal	implemented	Destruction uses the shared improvement subscribers.
+0x2da9f50	GameCore::Unit::Operations::RemoveImprovement::Start	tests/GameCore/Map/Route/Builder.cpp removal	implemented	Destruction uses the shared improvement subscribers.
 0x2daa070	GameCore::Unit::Operations::XP2::RemoveImprovement::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
 0x2dc3ab0	GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::Register	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
 0x2dc3ae0	GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::Create	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-

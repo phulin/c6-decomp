@@ -149,7 +149,7 @@ struct Upgrade : BaseHandler {
 public:
     [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     // XP2 declaration 0x2db9390
-    void Destruct();
+    ~Upgrade() override;
 };
 
 } // namespace GameCore::Unit::Operations

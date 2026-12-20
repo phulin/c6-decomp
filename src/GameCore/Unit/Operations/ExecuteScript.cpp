@@ -1,3 +1,4 @@
+#include "GameCore/Unit/ScriptParameters.hpp"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
@@ -6,48 +7,14 @@
 
 namespace GameCore::Unit::Operations {
 
-// XP2 pending 0x2d9d0c0
-void ExecuteScript::Register() {
-    /* XP2 assembly
-    0x2d9d0c0: push   r14
-    0x2d9d0c2: push   rbx
-    0x2d9d0c3: push   rax
-    0x2d9d0c4: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
-    0x2d9d0c9: mov    rbx,rax
-    0x2d9d0cc: mov    rax,QWORD PTR [rbx]
-    0x2d9d0cf: mov    r14,QWORD PTR [rax+0xb8]
-    0x2d9d0d6: call   1e8be30 <GameCore::Unit::Operations::ExecuteScript::Create()@plt>
-    0x2d9d0db: mov    rdi,rbx
-    0x2d9d0de: mov    rsi,rax
-    0x2d9d0e1: mov    rax,r14
-    0x2d9d0e4: add    rsp,0x8
-    0x2d9d0e8: pop    rbx
-    0x2d9d0e9: pop    r14
-    0x2d9d0eb: jmp    rax
-    */
-    xp2::unimplemented(0x2d9d0c0);
+// Linux XP2 RVA 0x2d9d0c0
+bool ExecuteScript::Register(Simulation::UnitOperations::Registry& registry, Lua::Host& host, const Simulation::Initialization::Initializer& game) {
+    return registry.Register(Create(host, game));
 }
 
-// XP2 pending 0x2d9d0f0
-GameCore::Unit::Operations::ExecuteScript * ExecuteScript::Create() {
-    /* XP2 assembly
-    0x2d9d0f0: push   rbx
-    0x2d9d0f1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d9d0f6: lea    rdx,[rip+0x1f8ba2]        # 2f95c9f <typeinfo name for GameCore::Unit::Operations::EvangelizeBelief+0x2f>
-    0x2d9d0fd: mov    edi,0x18
-    0x2d9d102: mov    ecx,0x1e
-    0x2d9d107: mov    r8d,0x33
-    0x2d9d10d: xor    r9d,r9d
-    0x2d9d110: mov    esi,eax
-    0x2d9d112: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d9d117: mov    rbx,rax
-    0x2d9d11a: mov    rdi,rbx
-    0x2d9d11d: call   1e59e70 <GameCore::Unit::Operations::ExecuteScript::ExecuteScript()@plt>
-    0x2d9d122: mov    rax,rbx
-    0x2d9d125: pop    rbx
-    0x2d9d126: ret
-    */
-    xp2::unimplemented(0x2d9d0f0);
+// Linux XP2 RVA 0x2d9d0f0
+std::unique_ptr<ExecuteScript> ExecuteScript::Create(Lua::Host& host, const Simulation::Initialization::Initializer& game) {
+    return std::make_unique<ExecuteScript>(host, game);
 }
 
 // XP2 pending 0x2d9d130
@@ -167,8 +134,8 @@ const ExecuteScript::ClassParameters* ExecuteScript::GetParameters(const Simulat
     return static_cast<const ClassParameters*>(input);
 }
 
-// XP2 pending 0x2d9d160
-bool ExecuteScript::ClassParameters::Write(Serialization::OStream & saveTo) const {
+// Linux XP2 RVA 0x2d9d160
+bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
     /* XP2 assembly
     0x2d9d160: push   r14
     0x2d9d162: push   rbx
@@ -192,11 +159,12 @@ bool ExecuteScript::ClassParameters::Write(Serialization::OStream & saveTo) cons
     0x2d9d1a0: pop    r14
     0x2d9d1a2: ret
     */
-    xp2::unimplemented(0x2d9d160);
+    WriteStream(out.bytes);
+    return true;
 }
 
-// XP2 pending 0x2d9d1b0
-bool ExecuteScript::ClassParameters::Read(Serialization::IStream & loadFrom) {
+// Linux XP2 RVA 0x2d9d1b0
+bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
     /* XP2 assembly
     0x2d9d1b0: push   r14
     0x2d9d1b2: push   rbx
@@ -220,7 +188,8 @@ bool ExecuteScript::ClassParameters::Read(Serialization::IStream & loadFrom) {
     0x2d9d1eb: pop    r14
     0x2d9d1ed: ret
     */
-    xp2::unimplemented(0x2d9d1b0);
+    ReadStream(in.bytes);
+    return true;
 }
 
 // Linux XP2 RVA 0x2d9d1f0
@@ -242,12 +211,17 @@ bool ExecuteScript::ClassParameters::Read(const Simulation::UnitOperations::Argu
     return Read(copy);
 }
 
-void ExecuteScript::ClassParameters::WriteStream(std::ostream&) const {
-    throw std::logic_error("ExecuteScript operation serialization unavailable");
+void ExecuteScript::ClassParameters::WriteStream(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, 1);
+    Simulation::MessageStream::Write(out, modifiers);
+    Simulation::UnitScript::WriteMap(out, kParameters);
 }
 
-void ExecuteScript::ClassParameters::ReadStream(std::istream&) {
-    throw std::logic_error("ExecuteScript operation deserialization unavailable");
+void ExecuteScript::ClassParameters::ReadStream(std::istream& in) {
+    int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, modifiers);
+    Simulation::UnitScript::ReadMap(in, kParameters);
 }
 
 bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,

@@ -312,7 +312,7 @@ struct SpyBaseHandler : BaseHandler {
 
 public:
     // XP2 declaration 0x2dadb20
-    void Destruct();
+    ~SpyBaseHandler() override;
 };
 
 struct SpyGainSources : SpyBaseHandler {

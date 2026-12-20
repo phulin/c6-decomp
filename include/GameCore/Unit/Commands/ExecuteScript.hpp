@@ -13,9 +13,9 @@ public:
     // DWARF: static GameCore::Unit::Commands::ExecuteScript::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
     static ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
     // XP2 declaration 0x2d80610
-    static void Register();
+    static void Register(Manager& manager, Lua::Host& host);
     // XP2 declaration 0x2d80690
-    static GameCore::Unit::Commands::ExecuteScript * Create();
+    static std::unique_ptr<ExecuteScript> Create(Lua::Host& host);
     explicit ExecuteScript(Lua::Host&);
     bool CanStart(const Simulation::UnitCommands::Actor*, const Command&, bool, Simulation::UnitCommands::Values*);
     void Start(Simulation::UnitCommands::Actor*, const Command&);
@@ -48,6 +48,9 @@ public:
     ~ClassParameters() override;
     std::string sFunctionName;
     Lua::Parameters kParameters;
+private:
+    void WriteFields(std::ostream&) const;
+    void ReadFields(std::istream&);
 };
 
 } // namespace GameCore::Unit::Commands

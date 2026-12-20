@@ -190,6 +190,10 @@ void parameters() {
     check(params.Read({{UnitOperations::Key::x, 1}}) && params.GetResource() == -1 &&
           !params.target.IsValid() && !params.origin.IsValid(), "missing coordinate pairs");
     auto made = handler.MakeParameters();
+    std::weak_ptr<ops::Parameters> lifetime = made;
+    made.reset();
+    check(lifetime.expired(), "release trade payload through shared base");
+    made = handler.MakeParameters();
     check(handler.GetParameters(made.get()) && handler.EditParameters(made.get()) == handler.GetParameters(made.get())
           && !handler.GetParameters(nullptr), "typed shared parameters");
     ops::Request request;
@@ -537,4 +541,3 @@ int main() {
 }
 
 // XP2 test 0x2da05f0 ClassParameters::toString
-// XP2 test 0x2da1180 ClassParameters::~ClassParameters

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Unit/Operations/RemoveImprovement.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Operations/BuildRoute.hpp"
 
@@ -238,7 +239,7 @@ struct AdjacentParameters final : SkipTurn::Parameters {
         // DWARF: virtual AutoVariableString toString() const;
         std::string toString() const;
         // XP2 declaration 0x2dc5240
-        void Destruct();
+        ~AdjacentParameters() override;
     };
 
 struct AdjacentPreview : Description {
@@ -280,8 +281,7 @@ struct RemoveImprovement {
 
 namespace GameCore::Unit::Operations::XP2 {
 
-struct RemoveImprovement final : GameCore::Unit::Operations::BaseHandler {
-    GameCore::Map::Improvement::Builder& world;
+struct RemoveImprovement final : GameCore::Unit::Operations::RemoveImprovement {
     explicit RemoveImprovement(GameCore::Map::Improvement::Builder&);
     static std::unique_ptr<RemoveImprovement> Create(GameCore::Map::Improvement::Builder&);
     static bool Register(Simulation::UnitOperations::Registry&, GameCore::Map::Improvement::Builder&);
@@ -290,7 +290,6 @@ struct RemoveImprovement final : GameCore::Unit::Operations::BaseHandler {
     [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
                   std::optional<Simulation::PlotCoord>, bool visible_only) const override;
-    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~RemoveImprovement() override;

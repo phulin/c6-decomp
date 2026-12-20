@@ -1265,6 +1265,14 @@ void operation() {
         ++lookups;
         return m;
     };
+    auto token = std::make_shared<int>(0);
+    std::weak_ptr<int> lifetime = token;
+    std::unique_ptr<GameCore::Unit::Operations::BaseHandler> owned =
+        GameCore::Unit::Operations::Upgrade::Create([token, resolve](Id owner) -> auto& { return resolve(owner); });
+    token.reset();
+    check(!lifetime.expired(), "registered resolver owns capture");
+    owned.reset();
+    check(lifetime.expired() && !lookups, "virtual deletion releases resolver without lookup");
     const auto prototype = GameCore::Unit::Operations::Upgrade::Create(resolve);
     check(GameCore::Unit::Operations::Upgrade::GetOperationHash() == 0xd25fe9ae && prototype->GetHash() == 0xd25fe9ae &&
           prototype->GetType() == -1, "operation factory");
@@ -1401,6 +1409,5 @@ int main() {
     }
 }
 
-// XP2 test 0x2db9390 Upgrade::~Upgrade
 
 // XP2 test 0x2c48b60 Manager::GetParent
