@@ -6,6 +6,7 @@
 #include "Database/Sqlite.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
+#include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 #include "GameCore/Scripting/ScriptHost.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -3407,6 +3408,48 @@ void test_world_builder_input() {
     expect(slots[4].status == 2 && slots[5].status == 0 && slots[5].position == invalid &&
            slots[5].color == 0 && slots[6].status == 3 && slots[6].color == none &&
            slots[6].position == invalid, "asymmetric RANDOM checks and native status fallthrough");
+
+    using Schema = GameCore::WorldBuilder::SerializationDatabase;
+    expect(!Schema::ColumnExists(&db, "PlayerAttributes", "Type") &&
+           !Schema::ColumnExists(&db, "bad'quote", "Type") && !slots[2].starting_era_name,
+           "missing table and failed pragma preparation leave the era unset");
+    execute(R"(
+        CREATE TABLE PlayerAttributes(ID, type, Name, Value);
+        INSERT INTO PlayerAttributes VALUES (2,'Era','WRONG_CASE',NULL);
+    )");
+    expect(Schema::ColumnExists(&db, "PlayerAttributes", "type") &&
+           !Schema::ColumnExists(&db, "PlayerAttributes", "Type") &&
+           PlayerReader::ReadConfiguration(&db, config) && !slots[2].starting_era_name,
+           "column names must match exactly even when SQLite accepts the spelling");
+    execute(R"(
+        DROP TABLE PlayerAttributes;
+        CREATE TABLE PlayerAttributes(ID, Type, Name);
+        INSERT INTO PlayerAttributes VALUES (2,'Era','INCOMPLETE');
+    )");
+    expect(Schema::ColumnExists(&db, "PlayerAttributes", "Type") &&
+           !Schema::ColumnExists(&db, "PlayerAttributes", "Value") &&
+           PlayerReader::ReadConfiguration(&db, config) && !slots[2].starting_era_name,
+           "failed attribute query does not reject player rows");
+    execute(R"(
+        ALTER TABLE PlayerAttributes ADD COLUMN Value;
+        INSERT INTO PlayerAttributes VALUES
+            (2,'eRa','ERA_LAST','IGNORED'),
+            (2,'Other','IGNORED','Era'),
+            (2,NULL,'IGNORED',NULL),
+            (3,'Era','CLOSED',NULL),
+            (5,'Era',NULL,'IGNORED'),
+            (6,'Era','ERA_FIRST',NULL),
+            (6,'ERA','undefined',NULL),
+            (-1,'Era','SCRATCH',NULL),
+            (64,'Era','ROW_ID',NULL),
+            (65,'Era','OUT_OF_RANGE',NULL);
+    )");
+    expect(PlayerReader::ReadConfiguration(&db, config) &&
+           slots[2].starting_era_name == "ERA_LAST" && !slots[3].starting_era_name &&
+           slots[5].starting_era_name == "" && !slots[6].starting_era_name,
+           "accepted slots apply Era names in query order, including default and unset values");
+    expect(config.fallback.starting_era_name == "SCRATCH",
+           "attribute binding uses the scratch slot ID instead of the Players row ID");
     expect(PlayerReader::ReadRequiredConfiguration(&db, config) &&
            slots[3].position == PlotCoord{4, 5} && slots[3].status == 2 && slots[3].color == 17 &&
            config.fallback.position == PlotCoord{6, 7},

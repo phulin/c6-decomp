@@ -10,6 +10,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
+#include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -147,6 +148,31 @@ bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     0x2d6fecb: ret
     */
     xp2::unimplemented(0x2d6fe60);
+}
+
+// These local helpers have bool results in DWARF. Both callers discard them,
+// and XP2 emits only the side effects.
+// Linux XP2 RVA 0x2d70b00
+static bool ApplyPlayerAttribute(GameCore::Configuration::Player::Instance& slot, const char* type,
+                                 const char* name, const char*) {
+    if (!type || strcasecmp(type, "Era")) return false;
+    slot.SetStartingEraTypeName(name);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d70440
+static bool ReadAttributes(IDatabasePtr db, GameCore::Configuration::Player::Instance& slot) {
+    if (!SerializationDatabase::ColumnExists(db, "PlayerAttributes", "Type")) return false;
+    std::unique_ptr<Database::IDatabaseQuery1> rows(db->Query(
+        "SELECT Type, Name, Value from PlayerAttributes WHERE ID=?", -1));
+    if (!rows) return false;
+    rows->Bind(1, slot.GetID());
+    while (rows->Step()) {
+        const char* type = rows->GetText(0);
+        const char* name = rows->GetText(1);
+        ApplyPlayerAttribute(slot, type, name, rows->GetText(2));
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d6fed0
@@ -395,6 +421,7 @@ bool Serializer::ReadConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDataba
         slot.SetHandicapTypeID(handicap ? Utilities::MakeHash(handicap) : Simulation::Initialization::none, kConfig);
         slot.SetStartingPosition(GetPositionFromText(rows->GetText(7)));
         slot.SetColor(static_cast<unsigned int>(GetPlayerColorFromText(rows->GetText(8))));
+        ReadAttributes(pkDatabase, slot);
     }
     return true;
 }
