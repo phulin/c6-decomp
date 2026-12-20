@@ -516,5 +516,3 @@ int main() {
 }
 
 // XP2 test 0x2dea3e0 Instance::toString
-
-// XP2 test 0x2de8600 Manager::SendNotification

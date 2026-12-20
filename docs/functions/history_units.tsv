@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x2656d80	GameCore::Game::HeroesManager::OnUnitPropertyChanged	tests/GameCore/Game/History/Units.cpp hero_producers	implemented	Live lifespan property. Low-lifespan notices, expiration notices and logs excluded.
-0x2657100	GameCore::Game::HeroesManager::OnCombatOcurred	tests/GameCore/Game/History/Units.cpp hero_results	implemented	Resolved results. Live hero resurrection and unit stats. Notices and logs excluded.
+0x2656d80	GameCore::Game::HeroesManager::OnUnitPropertyChanged	tests/GameCore/Game/History/Units.cpp hero_producers	implemented	Lifespan zero signals before sending the observer notice. Low-lifespan and owner notices and logging excluded.
+0x2657100	GameCore::Game::HeroesManager::OnCombatOcurred	tests/GameCore/Game/History/Units.cpp hero_results	implemented	Resolved results, live hero resurrection and unit stats. Death signal precedes observer notification at the battle location. Logs excluded.
 0x29e34a0	GameCore::Game::History::HeroCreated::Initialize	tests/GameCore/Game/History/Units.cpp subscriptions, hero_events	implemented	Game signal +0x1938.
 0x29e3510	GameCore::Game::History::HeroCreated::OnSignal	tests/GameCore/Game/History/Units.cpp hero_events, hero_producers	implemented	Bound hero classes and player statistics before construction count advances. Naval first shared with ordinary units.
 0x29e3730	GameCore::Game::History::HeroExpired::Initialize	tests/GameCore/Game/History/Units.cpp subscriptions, hero_events	implemented	Game signal +0x1950.

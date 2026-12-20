@@ -1,3 +1,5 @@
+#include "Serialization/SaveLabel.hpp"
+#include "Simulation/GameplayNotifications.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -205,6 +207,22 @@ Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people,
            Simulation::Initialization::ResearchComponents* graphs)
     : game(game), people(people),
       owned_scores(std::make_unique<Simulation::Score::Eras>()), scores(*owned_scores) {
+    scores.is_human = [this](int player) { return this->game.IsHuman(player); };
+    scores.quest_recorded = [this](int player, int score) {
+        // ChangeEraScore's relative jump table at 0x2f38e80.
+        static constexpr const char* keys[] = {
+            nullptr, "LOC_TECH_BOOST_DEDICATION_NOTIFICATION", "LOC_CIVIC_BOOST_DEDICATION_NOTIFICATION",
+            "LOC_RELIGIOUS_CONVERSION_DEDICATION_NOTIFICATION", "LOC_DISTRICT_COMPLETION_DEDICATION_NOTIFICATION",
+            "LOC_CORPS_KILL_DEDICATION_NOTIFICATION", "LOC_ARMY_KILL_DEDICATION_NOTIFICATION", nullptr,
+            "LOC_TRADE_ROUTE_DEDICATION_NOTIFICATION", "LOC_MAP_DISCOVERY_DEDICATION_NOTIFICATION",
+            "LOC_NAVAL_UNIT_KILL_DEDICATION_NOTIFICATION", "LOC_SCIENCE_BUILDING_DEDICATION_NOTIFICATION",
+            "LOC_CULTURE_BUILDING_DEDICATION_NOTIFICATION", "LOC_AERODROME_BUILDING_DEDICATION_NOTIFICATION",
+            "LOC_INDUSTRIAL_BUILDING_DEDICATION_NOTIFICATION", "LOC_SPY_MISSION_DEDICATION_NOTIFICATION",
+            "LOC_ARTIFACT_EXTRACTION_DEDICATION_NOTIFICATION", "LOC_GREATPERSON_EARNED_NOTIFICATION",
+            nullptr, nullptr, "LOC_GDR_KILL_OPPONENT_NOTIFICATION"};
+        if (unsigned(score) < std::size(keys) && keys[score])
+            SendQuestRecordedNotification(PlayerTypes(player), Localization::Lookup(keys[score]), EraScoreTypes(score));
+    };
     people.current_era = -1;
     if (graphs) {
         technologies = &graphs->techs;
@@ -1341,87 +1359,13 @@ void Eras::LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::Hi
     ::xp2::unimplemented(0x2997910);
 }
 
-// XP2 pending 0x2998b70
+// Linux XP2 RVA 0x2998b70
 void Eras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore) {
-    /* XP2 assembly
-    0x2998b70: push   rbp
-    0x2998b71: push   r14
-    0x2998b73: push   rbx
-    0x2998b74: sub    rsp,0x1e0
-    0x2998b7b: mov    r14d,ecx
-    0x2998b7e: mov    rbp,rdx
-    0x2998b81: mov    ebx,esi
-    0x2998b83: lea    rsi,[rip+0x5a1abf]        # 2f3a649 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa69>
-    0x2998b8a: lea    rdi,[rsp+0x160]
-    0x2998b92: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2998b97: lea    rsi,[rip+0x5a1ad3]        # 2f3a671 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa91>
-    0x2998b9e: lea    rdi,[rsp+0x60]
-    0x2998ba3: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2998ba8: lea    rdi,[rsp+0xe0]
-    0x2998bb0: mov    rsi,rbp
-    0x2998bb3: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2998bb8: lea    rdi,[rsp+0x60]
-    0x2998bbd: lea    rsi,[rsp+0xe0]
-    0x2998bc5: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2998bca: lea    rdi,[rsp+0xe0]
-    0x2998bd2: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998bd7: lea    rdi,[rsp+0x10]
-    0x2998bdc: mov    esi,0xb620cc6a
-    0x2998be1: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2998be6: lea    rdi,[rsp+0x20]
-    0x2998beb: mov    esi,0xf06a2af2
-    0x2998bf0: mov    edx,ebx
-    0x2998bf2: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
-    0x2998bf7: lea    rbp,[rsp+0x40]
-    0x2998bfc: mov    esi,0x876d1a64
-    0x2998c01: mov    rdi,rbp
-    0x2998c04: mov    edx,r14d
-    0x2998c07: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
-    0x2998c0c: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2998c11: mov    QWORD PTR [rsp],rbp
-    0x2998c15: lea    rdi,[rsp+0x18]
-    0x2998c1a: lea    rcx,[rsp+0x160]
-    0x2998c22: lea    r8,[rsp+0x60]
-    0x2998c27: lea    r9,[rsp+0x20]
-    0x2998c2c: mov    esi,ebx
-    0x2998c2e: call   1eb2c80 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
-    0x2998c33: lea    rdi,[rsp+0x40]
-    0x2998c38: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2998c3d: lea    rdi,[rsp+0x20]
-    0x2998c42: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2998c47: lea    rdi,[rsp+0x60]
-    0x2998c4c: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998c51: lea    rdi,[rsp+0x160]
-    0x2998c59: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998c5e: add    rsp,0x1e0
-    0x2998c65: pop    rbx
-    0x2998c66: pop    r14
-    0x2998c68: pop    rbp
-    0x2998c69: ret
-    0x2998c6a: mov    rbx,rax
-    0x2998c6d: lea    rdi,[rsp+0x40]
-    0x2998c72: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2998c77: jmp    2998c7c
-    0x2998c79: mov    rbx,rax
-    0x2998c7c: lea    rdi,[rsp+0x20]
-    0x2998c81: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2998c86: jmp    2998c9f
-    0x2998c88: jmp    2998c9c
-    0x2998c8a: mov    rbx,rax
-    0x2998c8d: lea    rdi,[rsp+0xe0]
-    0x2998c95: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998c9a: jmp    2998c9f
-    0x2998c9c: mov    rbx,rax
-    0x2998c9f: lea    rdi,[rsp+0x60]
-    0x2998ca4: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998ca9: lea    rdi,[rsp+0x160]
-    0x2998cb1: call   1e2f960 <Localization::String::~String()@plt>
-    0x2998cb6: mov    rdi,rbx
-    0x2998cb9: call   1f76d40 <_Unwind_Resume@plt>
-    0x2998cbe: mov    rbx,rax
-    0x2998cc1: jmp    2998ca9
-    */
-    ::xp2::unimplemented(0x2998b70);
+    if (Reporting::Notification::ActiveGame() != &game) return;
+    Reporting::Notification::Send(ePlayer, {0xb620cc6a},
+        {"LOC_NOTIFICATION_QUEST_RECORDED_MESSAGE", {}},
+        {"LOC_NOTIFICATION_QUEST_RECORDED_SUMMARY", {{::Serialization::SaveLabel(szEra)}}},
+        {0xf06a2af2, int(ePlayer)}, {0x876d1a64, int(eScore)});
 }
 
 // XP2 pending 0x299a620

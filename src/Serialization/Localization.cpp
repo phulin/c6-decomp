@@ -1,7 +1,7 @@
 #include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
 #include "Serialization/StringStream.hpp"
-#include "Serialization/SavedText.hpp"
+#include "Serialization/SaveLabel.hpp"
 
 #include <bit>
 #include <string_view>
@@ -54,7 +54,6 @@ String& operator<<(String& label, float value) {
 } // namespace Localization
 
 namespace Serialization {
-namespace {
 
 // SavedText is the current XP2 wire representation also used by city names.
 // Preserve argument bits, names and base text without composing the string.
@@ -87,6 +86,7 @@ Simulation::SavedText SaveLabel(const Localization::String& label, unsigned dept
     return text;
 }
 
+namespace {
 Localization::String LoadLabel(const Simulation::SavedText& text) {
     auto label = MakeLabel(text.key);
     for (const auto& saved : text.arguments) {

@@ -1,3 +1,4 @@
+#include "Simulation/GameplayNotifications.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -344,6 +345,23 @@ static Player::ComponentID send_to_player(PlayerTypes player, Type type, Simulat
     return Simulation::Reporting::deliver(
         {slot.manager, decisions, slot.update, slot.effects, slot.update.automatic, stream.game.GetMap()},
         {Simulation::DecisionType(type.m_hType), type.m_hSubType}, fields, nullptr, values);
+}
+
+Simulation::Initialization::Initializer* ActiveGame() {
+    auto* context = Context::Globals::GetContext();
+    return context ? &context->GetStream().game : nullptr;
+}
+
+// Preserve the host's localization inputs for the same submission paths as
+// the string overloads. A hidden hero supplies an empty parameter map.
+Player::ComponentID Send(PlayerTypes player, Type type, const Simulation::SavedText& message,
+                         const Simulation::SavedText& summary) {
+    return send_to_player(player, type, {.message_text = &message, .summary_text = &summary}, {});
+}
+
+Player::ComponentID Send(PlayerTypes player, Type type, const Simulation::SavedText& message,
+                         const Simulation::SavedText& summary, const Value& first, const Value& second) {
+    return send_to_player(player, type, {.message_text = &message, .summary_text = &summary}, {&first, &second});
 }
 
 Player::ComponentID Send(PlayerTypes player, Type type, const Simulation::PlotCoord& location,

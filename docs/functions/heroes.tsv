@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2656140	GameCore::Game::HeroesManager::DoTurn	tests/GameCore/Game/HeroesManager.cpp test_claims, tests/GameCore/Player/Processor.cpp test_world_heroes	implemented	Tracking totals only, formatting and log delivery excluded
 0x2656770	GameCore::Game::HeroesManager::GetHeroClaimPlayer	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	-
 0x26567b0	GameCore::Game::HeroesManager::OnGameStarted	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Supplied startup signal
-0x26567c0	GameCore::Game::HeroesManager::OnUnitInitialized	tests/GameCore/Game/HeroesManager.cpp test_creation	implemented	Resolved progression definitions and external signals, logs omitted
+0x26567c0	GameCore::Game::HeroesManager::OnUnitInitialized	tests/GameCore/Game/HeroesManager.cpp test_creation	implemented	Resolved progression and bound hero definitions. Claim notice before creation signal, logs omitted.
 0x2656bb0	GameCore::Game::HeroesManager::OnUnitDestroyed	tests/GameCore/Game/HeroesManager.cpp test_creation	implemented	Bound culture and archaeology for death rewards
 0x2656cf0	GameCore::Game::HeroesManager::OnUnitTriggerGoodyHut	tests/GameCore/Game/HeroesManager.cpp test_discovery_signals	implemented	Live village plot after modifier execution
 0x2656f70	GameCore::Game::HeroesManager::OnEncounterUnit	tests/GameCore/Game/HeroesManager.cpp test_discovery	implemented	Bound major player
@@ -37,7 +37,7 @@ rva	implementation	test	status	limits
 0x26575b0	GameCore::Game::HeroesManager::OnFindNewContinent	tests/GameCore/Game/HeroesManager.cpp test_rolls	implemented	First discovery via visibility
 0x2657600	GameCore::Game::HeroesManager::OnUnitFindWonder	tests/GameCore/Game/HeroesManager.cpp test_discovery_signals	implemented	Live treasury. Floating text omitted.
 0x2657720	GameCore::Game::HeroesManager::OnUnitFindNewContinent	tests/GameCore/Game/HeroesManager.cpp test_discovery_signals	implemented	Live treasury. Floating text omitted.
-0x2657840	GameCore::Game::HeroesManager::OnCheckNewFaithPurchases	tests/GameCore/Game/HeroesManager.cpp test_event_listeners	implemented	Live player cities, queue, city purchase contexts and signed Q8 totals. Host emits purchase check and consumes notice.
+0x2657840	GameCore::Game::HeroesManager::OnCheckNewFaithPurchases	tests/GameCore/Game/HeroesManager.cpp test_event_listeners	implemented	Live cities, training queue and signed Q8 crossing. Sends through bound hero definitions. Standalone observers supported.
 0x2657b50	GameCore::Game::HeroesManager::ApplyHeroClassProgression	tests/GameCore/Game/HeroesManager.cpp test_creation	implemented	Live combat and charge state
 0x2657f80	GameCore::Game::HeroesManager::CreateHeroEpicGreatWork	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	Resolved epic type and live culture
 0x2658020	GameCore::Game::HeroesManager::CreateHeroAntiquitySite	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	Bound archaeology and artifact hash

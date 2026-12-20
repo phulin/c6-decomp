@@ -1,3 +1,6 @@
+#include "GameCore/Definition/District.hpp"
+#include "GameplayNotificationFixture.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
 #include "GameComponentFixture.hpp"
 #include "PlotRows.hpp"
 #include "ConstructionFixture.hpp"
@@ -118,6 +121,61 @@ void lifecycle() {
     check(world.GetRealism() == 0 && events.triggerable.empty() && world.choices.events.empty() &&
           world.choices.weights.empty(), "valid zero realism index triggers compilation");
     events.history.emplace_back();
+    {
+        Test::GameplayNotifications notices(host.game, {0xab83acad, 0x5257bcaf, 0x86a4c53d, 0x2dbbe750});
+        auto& repository = notices.live.context.m_pkDefinitions;
+        repository = std::make_unique<GameCore::Definition::Repository>();
+        auto& rows = const_cast<GameCore::Definition::RandomEventCollection&>(repository->GetRandomEventDefinitions());
+        for (int i = 0; i < 4; ++i) {
+            auto row = std::make_unique<GameCore::Definition::RandomEvent>();
+            row->SetCollectionIndex(i);
+            row->SetSeverity(i);
+            rows.push_back(std::move(row));
+        }
+        host.game.components = &game;
+        host.game.lists.majors = host.game.lists.ever_alive = host.game.allocation = {0, 1};
+        GameCore::Map::Player::Visibility::Manager sight{host.game};
+        host.game.visibility = &sight;
+        sight.Initialize(5, 5, false, false);
+        sight.EditVisibility(0).SetGroupRevealed(Visibility::combined, 12, true);
+        world.volcanoes.normal = {{5, 12, 3}};
+        using Event = GameCore::RandomEventTypes;
+        using Volcano = GameCore::NamedVolcanoTypes;
+        using River = GameCore::NamedRiverTypes;
+        const auto& records = notices.manager.players[0].records;
+        const auto location = f.grid.GetPlotXY(12);
+        f.features.SendNotification(Volcano(6), Event(0), 2, 3, 4, 5);
+        f.rivers.SendNotification(River(4), Event(1), true, 2, 3, 4, 5);
+        f.fallout.SendNotification(nullptr, location, Event(2), 2, 3, 4);
+        f.fallout.SendNotification(&host.city, location, Event(3), 2, 3, 4);
+        check(records.empty(), "missing volcano, absent mitigation, missing city and invalid severity");
+        f.features.SendNotification(Volcano(5), Event(0), 2, 3, 4, 5);
+        f.rivers.SendNotification(River(4), Event(1), false, 2, 3, 4, 5);
+        f.fallout.SendNotification(&host.city, location, Event(2), 2, 3, 4);
+        f.fallout.SendNotification(&host.city, location, Event(2), 5, 3, 4);
+        check(records.size() == 3 && notices.manager.players[1].records.empty() &&
+              records.front().type == 0xab83acad && records.front().location == location &&
+              std::next(records.begin())->type == 0x5257bcaf && std::next(records.begin())->location == f.grid.GetPlotXY(8) &&
+              records.back().type == 0x86a4c53d && records.back().location == location,
+              "any revealed floodplain qualifies, duplicate accident suppressed");
+        check(std::get<int>(std::next(records.begin())->summary_arguments.at(4).value) == 5 &&
+              std::get<int>(records.back().summary_arguments.at(1).value) == 2 &&
+              !notices.blocks && !notices.activations, "fertility and first damage kept without blocking");
+        auto district = std::make_unique<GameCore::Definition::District>();
+        district->SetDistrictType("DISTRICT_TEST_DAM");
+        district->SetName("LOC_TEST_DAM");
+        const_cast<GameCore::Definition::DistrictCollection&>(repository->GetDistrictDefinitions()).push_back(std::move(district));
+        f.rivers.districts = {{0, true}};
+        PlotYield::DistrictState dam{0, true, false, false, 1};
+        f.map.plots.at(12).district = &dam;
+        f.events.definitions = {{1, floodplain, 1}};
+        GameCore::Game::HistoricalEvent flood;
+        f.events.TriggerRiverEvent({1, 1, 4}, flood, f.rng);
+        check(records.size() == 4 && records.back().type == 0x2dbbe750 &&
+              std::get<SavedText>(records.back().summary_arguments.at(1).value).key == "LOC_TEST_DAM" &&
+              !f.rng.calls, "mitigated flood resolves dam and suppresses damage rolls");
+        host.game.components = nullptr;
+    }
     c->Uninitialize();
     check(world.realism == 0 && events.history.size() == 1, "empty shutdown");
     c->Reset();
