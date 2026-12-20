@@ -1516,6 +1516,13 @@ bool Instance::Initialize(Connection configuration, Connection gameplay) {
     return true;
 }
 
+// Cache::Context::~Instance calls Uninitialize even after the explicit
+// shutdown pass. Only the live monitor and player table exist here.
+static void UninitializeCache(Simulation::Initialization::GameStream& stream) {
+    auto& state = *stream.game.components->state;
+    Cache::Game::Instance::Uninitialize(state.yield_monitor.get(), stream.cached_players);
+}
+
 // Linux XP2 RVA 0x290c460
 void Instance::Uninitialize() {
     /* XP2 assembly
@@ -1608,6 +1615,7 @@ void Instance::Uninitialize() {
     */
     if (!m_Initialized) return;
     m_Initialized = false;
+    if (game_stream) UninitializeCache(*game_stream);
     GetTuner().Uninitialize();
     ReleaseManagers();
     ReleaseGame(true);
@@ -1615,6 +1623,7 @@ void Instance::Uninitialize() {
     m_pGameplayDatabase.reset();
     m_pConfigurationDatabase.reset();
     UnRegisterAutoArchiveTypes();
+    Globals::SetEngineUtility(nullptr);
 }
 
 // Linux XP2 RVA 0x290c5d0
@@ -1990,6 +1999,9 @@ void Instance::StartupGame() {
     LoadCatalogs();
     if (m_pkGame) return;
 
+    // ShutdownGame retains the factories. Preserve them if a simulator
+    // component or tutorial factory fails during a restart.
+    auto previousFactories = archiveFactories;
     m_pkGame.reset(CreateGame());
     Globals::ms_pkCurrentGame = m_pkGame.get();
     try {
@@ -2013,7 +2025,7 @@ void Instance::StartupGame() {
         GetTuner().Initialize();
     } catch (...) {
         GetTuner().Uninitialize();
-        UnRegisterAutoArchiveTypes();
+        archiveFactories.swap(previousFactories);
         ReleaseGame(false);
         throw;
     }
@@ -2164,8 +2176,10 @@ void Instance::ReleaseGame(bool release_rules_first) {
     if (m_pkGame) {
         auto& owner = *m_pkGame->components;
         if (release_rules_first) GameCore::Rules::Manager::Set(owner, nullptr);
-        if (game_stream) game_stream->Uninitialize();
+        if (game_stream && (!release_rules_first || game_stream->game.IsInitialized()))
+            game_stream->Uninitialize();
         if (!release_rules_first) {
+            if (game_stream) UninitializeCache(*game_stream);
             ReleaseManagers();
             GameCore::Rules::Manager::Set(owner, nullptr);
         }
@@ -2275,10 +2289,8 @@ void Instance::ShutdownGame() {
     GetTuner().Uninitialize();
     if (m_pkWorldBuilder) m_pkWorldBuilder->ShutdownGame();
     if (m_pkScriptingManager) m_pkScriptingManager->ShutdownGame();
-    if (m_pkGame) {
-        auto& state = *m_pkGame->components->state;
-        Cache::Game::Instance::Uninitialize(state.yield_monitor.get(), GetStream().cached_players);
-    } else ReleaseManagers();
+    if (m_pkGame) UninitializeCache(GetStream());
+    else ReleaseManagers();
     ReleaseGame(false);
     m_pkDefinitions.reset();
     DetachCapabilities();
