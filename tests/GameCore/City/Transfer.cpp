@@ -439,6 +439,7 @@ void diplomaticValues() {
     Test::DefinitionContext context(f.game);
     context.context.m_pkDefinitions = std::make_unique<def::Repository>();
     auto& owner = f.game.players[0];
+    f.game.turn_state(0).valid = true;
     owner.id = 0;
     owner.game = &f.game;
     owner.ever_alive = true;
@@ -543,6 +544,10 @@ void diplomaticValues() {
     addTrigger(0, minorLevel, majorLevel, &warm, &cold);
     addTrigger(0, minorLevel, majorLevel, nullptr, &warm);
     addTrigger(1, minorLevel, majorLevel, nullptr, &warm);
+    addTrigger(4, minorLevel, majorLevel, &warm, &cold);
+    addTrigger(5, minorLevel, majorLevel, &cold, &warm);
+    addTrigger(6, minorLevel, majorLevel, &warm, &cold);
+    addTrigger(7, minorLevel, majorLevel, &cold, &warm);
     GameCore::AI::TriggeredTransition triggered;
     check(triggered.Next() == -1 && triggered.Trigger() == GameCore::AI::DiplomaticTriggers{-1},
           "invalid trigger before setup");
@@ -596,6 +601,18 @@ void diplomaticValues() {
           "next initialization can change the state");
     check(allowed == ActionList{DiplomaticActions{0}} && responses.empty(),
           "borrowed lists reflect replacement, including clearing responses");
+    GameCore::AI::DiplomaticState movedState{std::move(state)};
+    check(state.GetOpponent() == none && allowed.empty() && movedState.GetOpponent() == free &&
+          movedState.GetAllowedActions() == ActionList{DiplomaticActions{0}}, "move constructs from a clean state");
+    state.Initialize(PlayerTypes{0}, major, true);
+    state = std::move(movedState);
+    check(movedState.GetOpponent() == major && movedState.GetResponseActions().size() == 2 &&
+          state.GetOpponent() == free && state.GetDiplomaticBonus() == FixedPoint{-1}, "assignment exchanges state lists");
+    GameCore::AI::StateVector destination;
+    destination.Initialize(1);
+    destination = std::move(*statesByOpponent);
+    check(destination.size() == 64 && destination[63].GetOpponent() == free &&
+          statesByOpponent->size() == 64 && state.GetOpponent() == none, "inline move leaves default source slots");
     statesByOpponent->Uninitialize();
     check(statesByOpponent->begin() == statesByOpponent->end(), "release all live slots");
     statesByOpponent->Initialize(64);
@@ -670,6 +687,10 @@ void diplomaticValues() {
         actionJob->Execute(3);
         check(actionJob->IsReady() && separate.GetAllianceValue() == FixedPoint{-20} && separate.GetWarCost() == FixedPoint{83} &&
               cost(separate) == FixedPoint{10}, "explicit pass recomputes values and clamps trust");
+        GameCore::AI::ActionEvalVector movedActions;
+        movedActions = std::move(*actionJob);
+        check(movedActions.IsReady() && movedActions[1].GetOpponent() == major && cost(movedActions[1]) == FixedPoint{10} &&
+              actionJob->IsReady() && !separate.IsInitialized(), "job move transfers cached actions and copies readiness");
         actionJob->Uninitialize();
         roster.grants.statistics = nullptr;
         f.game.GetSignals().players_met.Emit(0, 5);
@@ -769,6 +790,18 @@ void diplomaticValues() {
               "peace restores state, self-transition suppresses repeat dispatch");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
               "diplomatic setup, evaluation and event transitions consume no gameplay RNG");
+        signals.friendship_declared.Emit(&f.game.players[1], &owner);
+        signals.friendship_ended.Emit(&owner, &f.game.players[1]);
+        signals.alliance_declared.Emit(&owner, &f.game.players[1], 0);
+        signals.alliance_ended.Emit(&f.game.players[1], &owner, 0);
+        signals.player_introduced.Emit(&owner, 0);
+        check(events.size() == 6 && events[2] == events[0] && events[3] == events[1] &&
+              events[4] == events[0] && events[5] == events[1], "friendship and alliance dispatch in either role");
+        destination[63].Activate(true);
+        destination[63].Uninitialize(&ai);
+        check(destination[63].IsValid() && destination[63].GetOpponent() == none &&
+              destination[63].GetStateIndex() == -1 && destination[63].GetAllowedActions().empty() &&
+              !destination[63].HasChangedState(), "reset clears relationship data but retains active byte");
         observer.Unsubscribe();
         strategy.pseudoYieldAdjustments().assign(1, FixedPoint::FromRaw(-1));
         check(normalized(free) == 25 && normalized(major) == 339, "strict sign reversal and strategic addition");

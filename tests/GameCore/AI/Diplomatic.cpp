@@ -33,6 +33,17 @@ int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
 int sqlite3_close(sqlite3*);
 }
 
+namespace GameCore::AI {
+struct DiplomaticLifecycleTest {
+    static const FAutoArchive& archive(const Diplomatic& ai) { return ai.m_syncArchive; }
+    static auto& requests(Diplomatic& ai) {
+        auto& field = ai.m_syncArchive.variables.at(16);
+        using Items = ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>;
+        return *static_cast<Items*>(const_cast<void*>(field.value));
+    }
+};
+}
+
 namespace {
 using namespace GameCore;
 using namespace GameCore::AI;
@@ -54,6 +65,78 @@ Player::Instance& bind(init::Initializer& game, Diplomatic& ai, int id, unsigned
     return player;
 }
 
+struct ContractProbe final : Control::Contract {
+    bool valid = false;
+    int updates = 0, executions = 0;
+    bool Validate(const Diplomatic&) const override { return valid; }
+    bool Update(const Diplomatic&) override { ++updates; return true; }
+    bool Execute(Diplomatic&) override { ++executions; return true; }
+};
+
+void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai) {
+    const auto& archive = DiplomaticLifecycleTest::archive(ai);
+    check(archive.variables.size() == 23 && archive.variables.front().name == "m_priority" &&
+          archive.variables[16].name == "m_requestedItems" && archive.variables[19].name == "m_managedContracts" &&
+          archive.variables.back().name == "m_minTroublingForce", "ordered diplomatic archive registration");
+    ai.Initialize(&player);
+    ai.SetTradeWithHuman(true);
+    ai.TrackTradedFavor(37);
+    ai.AdjustBaseDiplomacy(PlayerTypes{3}, 3);
+    ai.Initialize(&player);
+    ai.PostAutoArchiveCreate(&player);
+    auto& signals = player.GetSignals();
+    check(archive.debug_full_payload_delta_union && !ai.GetTradeWithHuman() && !ai.GetFavorTradedThisTurn() &&
+          !ai.GetDiplomaticScore(PlayerTypes{3}) && signals.start_new_turn.count == 1 &&
+          signals.received_new_contract.count == 1, "repeated initialization clears transient state and binds once");
+    signals.influence_given_to.Emit(3, 8);
+    signals.influence_received_from.Emit(3, -3);
+    const auto& base = archive.variables[3];
+    check(base.name == "m_baseDiploScores" && base.dirty &&
+          (*static_cast<const ::Types::InlineVector<FixedPoint, 64>*>(base.value))[3] == FixedPoint{5} &&
+          !ai.GetDiplomaticScore(PlayerTypes{3}), "influence updates only the base Q8 score");
+
+    Control::Handle handle;
+    check(!signals.received_new_contract.Dispatch(handle), "null contract rejected");
+    auto* probe = new ContractProbe;
+    handle.Subscribe(probe);
+    check(!signals.received_new_contract.Dispatch(handle) && probe->m_numHandles == 1, "invalid contract rejected");
+    probe->valid = true;
+    probe->SetStatus(Control::Contract::ContractProgress::CP_ACCEPTED);
+    check(signals.received_new_contract.Dispatch(handle) && probe->m_numHandles == 2, "controller retains valid contract");
+
+    auto& requests = DiplomaticLifecycleTest::requests(ai);
+    for (int age : {50, 49, 51, 0}) requests.emplace_back().GameTurn = game.GetCurrentGameTurn() - age;
+    ai.TrackTradedFavor(7);
+    signals.turn_activate.Emit(2, true);
+    signals.turn_activate.Emit(3, false);
+    check(ai.GetFavorTradedThisTurn() == 7 && requests.size() == 4 && !probe->updates,
+          "other priority and repeated activation leave work pending");
+    signals.turn_activate.Emit(3, true);
+    check(!ai.GetFavorTradedThisTurn() && requests.size() == 2 && requests[0].GameTurn == game.GetCurrentGameTurn() - 49 &&
+          requests[1].GameTurn == game.GetCurrentGameTurn() && probe->updates == 2 && probe->executions == 1 &&
+          ai.GetDiploActionEvaluators().IsReady(), "inclusive expiry and two updates around one contract execution");
+    check(signals.start_new_turn.Dispatch(Control::ControlPriority{1}) && !ai.GetDiploActionEvaluators().IsReady(),
+          "next turn resets job readiness");
+    probe->SetStatus(Control::Contract::ContractProgress::CP_COMPLETED);
+    signals.turn_activate.Emit(3, true);
+    check(probe->m_numHandles == 1 && probe->updates == 2 && probe->executions == 1,
+          "completed request released before either update");
+    ai.Uninitialize();
+    ai.Uninitialize();
+    check(archive.GetID() == UINT32_MAX && signals.influence_given_to.Empty() && signals.influence_received_from.Empty() &&
+          !signals.received_new_contract.count && !signals.start_new_turn.count && game.GetSignals().alliance_ended.Empty(),
+          "idempotent teardown detaches archive ID and player and game handlers");
+
+    auto controller = std::make_unique<Diplomatic>();
+    controller->Initialize(&player);
+    std::unique_ptr<IDiplomatic> baseController = std::move(controller);
+    check(!baseController->GetDiplomaticScore(PlayerTypes{3}) && !game.GetSignals().friendship_ended.Empty(),
+          "live virtual diplomatic controller");
+    baseController.reset();
+    check(game.GetSignals().friendship_ended.Empty() && signals.influence_received_from.Empty() &&
+          !signals.received_new_contract.count && !signals.start_new_turn.count, "virtual deletion disconnects live handles");
+}
+
 void synthetic(Simulation::Test::DefinitionContext& fixture) {
     fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
     auto row = std::make_unique<Definition::DiplomaticAction>();
@@ -67,6 +150,7 @@ void synthetic(Simulation::Test::DefinitionContext& fixture) {
     player.ai_control = &control;
     control.players = game.player_view.storage;
     control.initialized = true;
+    lifecycle(game, player, ai);
     ai.Initialize(&player);
     ValueManager values{};
     const auto encode = [&] {
@@ -580,17 +664,8 @@ int main(int argc, char** argv) {
     Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
-// XP2 test 0x205d5a0 Diplomatic::Diplomatic
-// XP2 test 0x205e370 Diplomatic::~Diplomatic
-// XP2 test 0x205e600 Diplomatic::~Diplomatic
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
-// XP2 test 0x20612d0 Diplomatic::ReceiveContract
-// XP2 test 0x2062170 Diplomatic::OnDeclaredFriend
-// XP2 test 0x2062230 Diplomatic::OnDeclaredFriendEnded
-// XP2 test 0x20622b0 Diplomatic::OnAlliance
-// XP2 test 0x2062330 Diplomatic::OnAllianceEnded
-// XP2 test 0x2062500 Diplomatic::OnPlayerIntroduced
 // XP2 test 0x2062510 Diplomatic::OnEmergencyAllianceOffered
 // XP2 test 0x2062670 Diplomatic::OnEmergencyAllianceStarted
 // XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
@@ -598,5 +673,4 @@ int main(int argc, char** argv) {
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
-// XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
 // XP2 test 0x2063e00 Diplomatic::GetBestAction

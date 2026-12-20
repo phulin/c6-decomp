@@ -1,4 +1,6 @@
 #include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -717,9 +719,35 @@ void registered_favor() {
     congress->ChangeSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1), 3);
     Game g;
     g.orders.BindGame(f.game);
+    auto& from = f.game.players.at(sender);
+    auto& to = f.game.players.at(city);
+    if (!from.player_signals) from.player_signals = std::make_unique<GameCore::Player::Signals>();
+    if (!to.player_signals) to.player_signals = std::make_unique<GameCore::Player::Signals>();
+    std::string order;
+    int amount = 1;
+    auto gameEvent = f.game.GetSignals().gave_influence_token.SubscribeHandle(
+        [&](int a, int b, int delta, int, bool) {
+            check(a == sender && b == city && delta == amount, "game sees adjusted envoy delta");
+            order += 'G';
+        });
+    auto sent = from.GetSignals().influence_given_to.SubscribeHandle([&](int other, int delta) {
+        check(other == city && delta == amount, "sender sees recipient and signed delta");
+        order += 'S';
+    });
+    auto received = to.GetSignals().influence_received_from.SubscribeHandle([&](int other, int delta) {
+        check(other == sender && delta == amount, "recipient sees sender and signed delta");
+        order += 'R';
+    });
     g.orders.players.at(city).minor_bonus = 1;
     g.orders.SetTokensReceived(city, sender, 1);
     check(congress->favor == 3, "envoy award resolves sender's registered Congress component");
+    g.orders.SetTokensReceived(city, sender, 1);
+    g.orders.players.at(city).modifier[sender] = 100;
+    amount = 2;
+    g.orders.SetVirtualTokensReceived(city, sender, 1);
+    amount = -2;
+    g.orders.SetVirtualTokensReceived(city, sender, 0);
+    check(order == "GSRGSRGSR" && !f.gameplay.calls, "game before both players, no repeat or random draw");
 }
 
 void real_changes() {

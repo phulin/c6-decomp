@@ -33,12 +33,9 @@ public:
     AutoVariableString toString() const;
     DiplomaticState();
     ~DiplomaticState();
-    // XP2 declaration 0x2095de0
     DiplomaticState(GameCore::AI::DiplomaticState && rhs);
-    // XP2 declaration 0x2095ef0
     GameCore::AI::DiplomaticState & operator=(GameCore::AI::DiplomaticState && rhs);
     void Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, bool allowSecondStateChange);
-    // XP2 declaration 0x2096140
     void Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy);
     void InitializeSignals(GameCore::AI::Diplomatic * ownerDiplomacy);
 private:

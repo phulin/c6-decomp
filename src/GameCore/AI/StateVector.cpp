@@ -32,27 +32,18 @@ const GameCore::AI::DiplomaticState & StateVector::operator[](int i) const {
 // Linux XP2 RVA 0x20974c0
 StateVector::~StateVector() = default;
 
-// XP2 pending 0x2076720
-GameCore::AI::StateVector & StateVector::operator=(GameCore::AI::StateVector &&) {
-    /* XP2 assembly
-    0x2076720: push   r14
-    0x2076722: push   rbx
-    0x2076723: push   rax
-    0x2076724: mov    r14,rsi
-    0x2076727: mov    rbx,rdi
-    0x207672a: call   1e8ae10 <Platform::Job::operator=(Platform::Job const&)@plt>
-    0x207672f: lea    rdi,[rbx+0x28]
-    0x2076733: lea    rsi,[r14+0x28]
-    0x2076737: call   1e504e0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::operator=(Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >&&)@plt>
-    0x207673c: mov    al,BYTE PTR [r14+0x3250]
-    0x2076743: mov    BYTE PTR [rbx+0x3250],al
-    0x2076749: mov    rax,rbx
-    0x207674c: add    rsp,0x8
-    0x2076750: pop    rbx
-    0x2076751: pop    r14
-    0x2076753: ret
-    */
-    xp2::unimplemented(0x2076720);
+// Linux XP2 RVA 0x2076720
+GameCore::AI::StateVector & StateVector::operator=(GameCore::AI::StateVector && rhs) {
+    Platform::Job::operator=(rhs);
+    if (this != &rhs) {
+        // Distinct inline allocators cannot transfer the block. Move each
+        // element into empty storage and retain the source slot count.
+        m_states.clear();
+        m_states.resize(rhs.m_states.size());
+        std::move(rhs.m_states.begin(), rhs.m_states.end(), m_states.begin());
+    }
+    m_isUpdated = rhs.m_isUpdated;
+    return *this;
 }
 
 // Linux XP2 RVA 0x2082590

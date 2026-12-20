@@ -27,6 +27,7 @@ class Research {
     // The Diplomatic managed-contract variable also uses Research as its XP2 owner tag.
     friend struct Diplomatic;
     using ContractList = ::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>;
+    static FAutoVariable<ContractList, Research> diplomaticContracts(FAutoArchive&);
     static ContractList& contracts(FAutoVariable<ContractList, Research>&);
     static const ContractList& contracts(const FAutoVariable<ContractList, Research>&);
     friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Research&);

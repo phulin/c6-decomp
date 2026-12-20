@@ -13,6 +13,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -599,7 +600,12 @@ void EnvoyOrders::BindGame(Initialization::Initializer& world) {
 void EnvoyOrders::Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy) {
     if (game) game->GetSignals().gave_influence_token.Emit(sender, recipient, delta, previous, levy);
     if (signals.game) signals.game(sender, recipient, delta, previous, levy);
+    // 0x2b22952..0x2b229ab. Both players receive the signed, adjusted delta.
+    if (game && game->players.at(sender).player_signals)
+        game->players.at(sender).GetSignals().influence_given_to.Emit(recipient, delta);
     if (signals.sent) signals.sent(sender, recipient, delta);
+    if (game && game->players.at(recipient).player_signals)
+        game->players.at(recipient).GetSignals().influence_received_from.Emit(sender, delta);
     if (signals.received) signals.received(recipient, sender, delta);
     if (signals.report) signals.report(0x65c1d0a2, recipient);
 }

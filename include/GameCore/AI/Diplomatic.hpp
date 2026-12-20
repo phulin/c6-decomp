@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/AI/IDiplomatic.hpp"
+
 #include "GameCore/AI/TradeItem.hpp"
 #include "Database/Interfaces.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -64,7 +66,9 @@ enum class DiplomaticPreference : int { DISFAVORED = -1, NEUTRAL = 0, FAVORED = 
 
 enum class TradeItemDesirability : int { DESIRED, NEUTRAL, DISFAVORED, POOR, FORBIDDEN };
 
-struct Diplomatic {
+struct Diplomatic : IDiplomatic {
+    friend struct DiplomaticLifecycleTest;
+    void DisconnectSignals();
 private:
     FAutoArchiveClassContainer<Diplomatic> m_syncArchive{*this, "AI::Diplomatic"}; // 0x8
     GameCore::Player::Instance* m_pPlayer = nullptr; // 0xa0
@@ -73,13 +77,21 @@ private:
     GameCore::Message::Handle m_turnActivatedSignal; // 0xd0
     GameCore::Message::Handle m_startTurnSignal; // 0xe0
     GameCore::Message::Handle m_offTurnSignal; // 0xf0
+    GameCore::Message::Handle m_gaveInfluenceSignal;
+    GameCore::Message::Handle m_receivedInfluenceSignal;
     GameCore::Message::Handle m_warStartedSignal; // 0x120
     GameCore::Message::Handle m_warEndedSignal; // 0x130
     GameCore::Message::Handle m_dealEnactedSignal; // 0x140
     GameCore::Message::Handle m_dealRenegedSignal; // 0x150
     GameCore::Message::Handle m_denouncementHandle; // 0x160
     GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
+    GameCore::Message::Handle m_declaredFriendHandle;
+    GameCore::Message::Handle m_declaredFriendEndedHandle;
+    GameCore::Message::Handle m_allianceHandle;
+    GameCore::Message::Handle m_allianceEndedHandle;
+    GameCore::Message::Handle m_receivedContractSignal;
     GameCore::Message::Handle m_playerRevivedSignal; // 0x1d0
+    GameCore::Message::Handle m_playerIntroducedSignal;
     GameCore::Message::Handle m_changedDiplomaticStateSignal; // 0x1f0
     FAutoVariable<bool, Diplomatic> m_doneOffTurn; // 0x230
     using Scores = ::Types::InlineVector<FixedPoint, 64>;
@@ -89,6 +101,7 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_modTagQuery; // 0xab8
     FAutoVariable<ActionEvalVector, Diplomatic> m_diploActionEvaluator; // 0xac0
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
+    FAutoVariable<bool, Diplomatic> m_canAcceptPeace; // 0x5f90
     using Preferences = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     template<class T>
     using PartnerActions = ::Types::Vector<
@@ -107,11 +120,8 @@ private:
     FAutoVariable<::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_excludedItems; // 0x6120
     FAutoVariable<int, Diplomatic> m_favorTradedThisTurn; // 0x6148
     FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, Research> m_managedContracts; // 0x6160
-    FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend = [] {
-        FAutoVariable<PlayerTypes, Diplomatic> value;
-        value.m_value = PlayerTypes{-1};
-        return value;
-    }(); // 0x6188
+    FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend; // 0x6188
+    std::vector<std::pair<FixedPoint, Localization::String>> m_toolTipStrings; // 0x61a0
     FAutoVariable<FixedPoint, Diplomatic> m_minForceToNotice; // 0x61b8
     FAutoVariable<FixedPoint, Diplomatic> m_minTroublingForce; // 0x61d0
     bool m_tradeWithHuman = false; // 0x61e8
@@ -140,11 +150,8 @@ public:
     bool HasAnalyzedDiplomaticRelations() const;
     void InitializeLists(const GameCore::Player::Instance * player);
     void InitArchive();
-    // XP2 declaration 0x205d5a0
-    static void Construct();
-    // XP2 declaration 0x205e370
-    // XP2 declaration 0x205e600
-    void Destruct();
+    Diplomatic();
+    ~Diplomatic() override;
     void Initialize(GameCore::Player::Instance * pPlayer);
     void Uninitialize();
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
@@ -157,28 +164,22 @@ public:
     void AnalyzeDiplomaticPartners();
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
     void CalculateThreatAndTrust();
-    // XP2 declaration 0x20612d0
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     void OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2);
     void ReinitializeStates(const GameCore::Player::Instance * revivedPlayer);
     // DWARF: virtual std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
-    std::vector<std::pair<FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
+    std::vector<std::pair<FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const override;
     void GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar);
     void MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second);
     void OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &);
     void OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &);
     void OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
     void OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
-    // XP2 declaration 0x2062170
     void OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
-    // XP2 declaration 0x2062230
     void OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
-    // XP2 declaration 0x20622b0
     void OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c);
-    // XP2 declaration 0x2062330
     void OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c);
     void OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState);
-    // XP2 declaration 0x2062500
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
     // XP2 declaration 0x2062510
     void OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
@@ -188,10 +189,10 @@ public:
     void ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount);
     // XP2 declaration 0x2062a30
     void OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
-    const char * GetDiplomaticState(GameCore::PlayerTypes player) const;
-    int GetDiplomaticStateIndex(GameCore::PlayerTypes player) const;
-    void AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount);
-    void AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility);
+    const char * GetDiplomaticState(GameCore::PlayerTypes player) const override;
+    int GetDiplomaticStateIndex(GameCore::PlayerTypes player) const override;
+    void AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) override;
+    void AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) override;
     GameCore::PlayerTypes GetPlayerId() const;
     // XP2 declaration 0x2062cb0
     bool WillUseNukesAgainst(GameCore::PlayerTypes player) const;
@@ -215,7 +216,6 @@ public:
     const ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>& excludedItems() const;
     void SetExcludedItem(std::int32_t other, std::uint32_t type, std::uint32_t subtype);
     GameCore::AI::CityDisposition DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const;
-    // XP2 declaration 0x2063bc0
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
     void InitializePostLoad();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -241,11 +241,11 @@ public:
     const GameCore::Player::Instance * GetPlayer() const;
     int GetFavorTradedThisTurn() const;
     bool IsMajorThreat(GameCore::PlayerTypes opponent) const;
-    int GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const;
-    bool WantsToBefriend(GameCore::PlayerTypes player) const;
-    GameCore::FixedPoint GetMinimalForceStrengthToWatch() const;
-    GameCore::FixedPoint GetMinimalForceStrengthToWorry() const;
-    int GetDiplomaticScore(GameCore::PlayerTypes player) const;
+    int GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const override;
+    bool WantsToBefriend(GameCore::PlayerTypes player) const override;
+    GameCore::FixedPoint GetMinimalForceStrengthToWatch() const override;
+    GameCore::FixedPoint GetMinimalForceStrengthToWorry() const override;
+    int GetDiplomaticScore(GameCore::PlayerTypes player) const override;
     GameCore::FixedPoint GetThreatValue(GameCore::PlayerTypes opponent) const;
     int GetNumMajorsMet() const;
     void SetTradeWithHuman(bool trade);
