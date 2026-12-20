@@ -1,3 +1,5 @@
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -143,6 +145,17 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
     }
     emit(10);
     check(ai.GetMostUsedSpyMission() == Op{13}, "strictly larger later count wins");
+    AI::CongressSupport selectors;
+    AI::GameModifierAnalysis selection;
+    const auto spy = Utilities::MakeHash("SpyOperationType");
+    check(!selectors.FindTarget(spy, minor, 1, selection), "no spy selector before initialization");
+    selectors.Initialize();
+    check(!selectors.FindTarget(Utilities::MakeHash("SpyOperation"), minor, 1, selection) &&
+          selectors.FindTarget(spy, minor, 1, selection) && selection.UnitOperation == Op{13} &&
+          selectors.FindTarget(spy, game.players[1], 2, selection) && selection.UnitOperation == Op{2},
+          "stock spy chooser uses each owner's most frequent mission for either option");
+    selectors.Uninitialize();
+    check(!selectors.FindTarget(spy, minor, 1, selection), "spy selector released on teardown");
     ai.Uninitialize();
     ai.Uninitialize();
     emit(10);

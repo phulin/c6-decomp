@@ -1327,7 +1327,55 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
             diplomacy->HasMet(int(state.GetOpponent()), *world))
             state.Activate(true);
     }
-    // Stock minor and Free Cities states have no autonomous diplomatic actions.
+    const auto& game = *m_pPlayer->game;
+    const int owner = m_pPlayer->GetID();
+    // Major orders are external. Stock minor and Free Cities states reach
+    // the same scan but their allowed lists are empty.
+    if (!game.IsHuman(owner) && !game.IsMajor(owner)) {
+        const auto* context = game.player_lifecycle.diplomacy;
+        const auto* sessions = context ? &context->contacts.sessions : diplomacy ? diplomacy->manager : nullptr;
+        std::array<bool, 64> acted{};
+        for (;;) {
+            FixedPoint best{};
+            bool favored = false;
+            DiplomaticActions chosen{-1};
+            int partner = -1;
+            for (int id : game.GetAlive()) {
+                if (unsigned(id) >= acted.size() || unsigned(id) >= states.size() || acted[id]) continue;
+                const auto& state = std::as_const(states)[id];
+                if (!state.IsValid() || state.HasChangedState()) continue;
+                if (sessions && sessions->HasPendingSessionStatements(owner, id, 2)) continue;
+                for (auto action : state.GetAllowedActions()) {
+                    const auto& handler = GetDiploActionEvaluators()[id];
+                    if (!handler.IsInitialized()) continue;
+                    const auto value = handler.Desirability(action, nullptr, nullptr, DealDirection{0});
+                    if (unsigned(action) >= m_actionPreference.m_value.size() ||
+                        GetActionDesirability(action) == DiplomaticPreference::DISFAVORED ||
+                        GetPartnerActionPreference(PlayerTypes{id}, action) == DiplomaticPreference::DISFAVORED ||
+                        value <= FixedPoint{}) continue;
+                    if (!context || !context->proposals.world.action_valid ||
+                        !context->proposals.world.action_valid(owner, int(action), id, false, false, false, nullptr, true))
+                        continue;
+                    if (!handler.IsReady(action, true)) {
+                        m_diploActionEvaluator.edit()[id].PrepareForAction(action);
+                        continue;
+                    }
+                    const bool preferred = GetActionDesirability(action) == DiplomaticPreference::FAVORED ||
+                        GetPartnerActionPreference(PlayerTypes{id}, action) == DiplomaticPreference::FAVORED;
+                    if (chosen == DiplomaticActions{-1} || (preferred && !favored) ||
+                        (preferred == favored && value > best)) {
+                        chosen = action;
+                        best = value;
+                        favored = preferred;
+                        partner = id;
+                    }
+                }
+            }
+            if (chosen == DiplomaticActions{-1}) break;
+            m_diploActionEvaluator.edit()[partner].TakeAction(chosen);
+            acted[partner] = true;
+        }
+    }
     AnalyzeDiplomaticPartners();
     for (auto& handle : contracts)
         if (handle.get()) handle->Update(*this);

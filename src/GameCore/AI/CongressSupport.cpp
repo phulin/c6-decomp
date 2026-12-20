@@ -1,3 +1,4 @@
+#include "GameCore/AI/Espionage.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/AI/CongressSupport.hpp"
 
@@ -28,389 +29,32 @@ CongressSupport::CongressSupport() = default;
 
 // Linux XP2 RVA 0x209ca10
 void CongressSupport::Initialize() {
-    /* XP2 assembly
-    0x209ca10: push   r14
-    0x209ca12: push   rbx
-    0x209ca13: sub    rsp,0x48
-    0x209ca17: mov    r14,rdi
-    0x209ca1a: mov    rdx,QWORD PTR [rip+0x1a69ae7]        # 3b06508 <GameCore::AI::CongressSupport::BorderControlTarget(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a694c8>
-    0x209ca21: lea    rdi,[rsp+0x10]
-    0x209ca26: xor    ecx,ecx
-    0x209ca28: mov    rsi,r14
-    0x209ca2b: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209ca30: lea    rdi,[rip+0xd6bc85]        # 2e086bc <typeinfo name for GameCore::AI::StateVector+0x80c>
-    0x209ca37: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ca3c: mov    DWORD PTR [rsp+0xc],eax
-    0x209ca40: lea    rsi,[rsp+0xc]
-    0x209ca45: mov    rdi,r14
-    0x209ca48: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ca4d: lea    rbx,[rsp+0x10]
-    0x209ca52: mov    rdi,rax
-    0x209ca55: mov    rsi,rbx
-    0x209ca58: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209ca5d: mov    rdi,rbx
-    0x209ca60: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209ca65: mov    rdx,QWORD PTR [rip+0x1a6d6ac]        # 3b0a118 <GameCore::AI::CongressSupport::District(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a6cfb8>
-    0x209ca6c: lea    rdi,[rsp+0x10]
-    0x209ca71: xor    ecx,ecx
-    0x209ca73: mov    rsi,r14
-    0x209ca76: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209ca7b: lea    rdi,[rip+0xd5de98]        # 2dfa91a <_fini+0x946>
-    0x209ca82: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ca87: mov    DWORD PTR [rsp+0xc],eax
-    0x209ca8b: lea    rsi,[rsp+0xc]
-    0x209ca90: mov    rdi,r14
-    0x209ca93: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ca98: lea    rbx,[rsp+0x10]
-    0x209ca9d: mov    rdi,rax
-    0x209caa0: mov    rsi,rbx
-    0x209caa3: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209caa8: mov    rdi,rbx
-    0x209caab: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cab0: mov    rdx,QWORD PTR [rip+0x1a6f5f9]        # 3b0c0b0 <GameCore::AI::CongressSupport::FeatureType(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a6ebf0>
-    0x209cab7: lea    rdi,[rsp+0x10]
-    0x209cabc: xor    ecx,ecx
-    0x209cabe: mov    rsi,r14
-    0x209cac1: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cac6: lea    rdi,[rip+0xee4274]        # 2f80d41 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x581>
-    0x209cacd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cad2: mov    DWORD PTR [rsp+0xc],eax
-    0x209cad6: lea    rsi,[rsp+0xc]
-    0x209cadb: mov    rdi,r14
-    0x209cade: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cae3: lea    rbx,[rsp+0x10]
-    0x209cae8: mov    rdi,rax
-    0x209caeb: mov    rsi,rbx
-    0x209caee: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209caf3: mov    rdi,rbx
-    0x209caf6: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cafb: mov    rdx,QWORD PTR [rip+0x1a7ebee]        # 3b1b6f0 <GameCore::AI::CongressSupport::Government(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7dff0>
-    0x209cb02: lea    rdi,[rsp+0x10]
-    0x209cb07: xor    ecx,ecx
-    0x209cb09: mov    rsi,r14
-    0x209cb0c: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cb11: lea    rdi,[rip+0xe73ce4]        # 2f107fc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCities, GameCore::Cache::Player::Cities>+0x2ac>
-    0x209cb18: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cb1d: mov    DWORD PTR [rsp+0xc],eax
-    0x209cb21: lea    rsi,[rsp+0xc]
-    0x209cb26: mov    rdi,r14
-    0x209cb29: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cb2e: lea    rbx,[rsp+0x10]
-    0x209cb33: mov    rdi,rax
-    0x209cb36: mov    rsi,rbx
-    0x209cb39: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cb3e: mov    rdi,rbx
-    0x209cb41: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cb46: mov    rdx,QWORD PTR [rip+0x1a6fe03]        # 3b0c950 <GameCore::AI::CongressSupport::GreatPersonClass(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a6f030>
-    0x209cb4d: lea    rdi,[rsp+0x10]
-    0x209cb52: xor    ecx,ecx
-    0x209cb54: mov    rsi,r14
-    0x209cb57: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cb5c: lea    rdi,[rip+0xec4d4d]        # 2f618b0 <Serialization::CurrentVersion+0xec>
-    0x209cb63: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cb68: mov    DWORD PTR [rsp+0xc],eax
-    0x209cb6c: lea    rsi,[rsp+0xc]
-    0x209cb71: mov    rdi,r14
-    0x209cb74: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cb79: lea    rbx,[rsp+0x10]
-    0x209cb7e: mov    rdi,rax
-    0x209cb81: mov    rsi,rbx
-    0x209cb84: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cb89: mov    rdi,rbx
-    0x209cb8c: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cb91: mov    rdx,QWORD PTR [rip+0x1a7f190]        # 3b1bd28 <GameCore::AI::CongressSupport::GreatPersonPatronage(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7e338>
-    0x209cb98: lea    rdi,[rsp+0x10]
-    0x209cb9d: xor    ecx,ecx
-    0x209cb9f: mov    rsi,r14
-    0x209cba2: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cba7: lea    rdi,[rip+0xd6bb22]        # 2e086d0 <typeinfo name for GameCore::AI::StateVector+0x820>
-    0x209cbae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cbb3: mov    DWORD PTR [rsp+0xc],eax
-    0x209cbb7: lea    rsi,[rsp+0xc]
-    0x209cbbc: mov    rdi,r14
-    0x209cbbf: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cbc4: lea    rbx,[rsp+0x10]
-    0x209cbc9: mov    rdi,rax
-    0x209cbcc: mov    rsi,rbx
-    0x209cbcf: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cbd4: mov    rdi,rbx
-    0x209cbd7: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cbdc: mov    rdx,QWORD PTR [rip+0x1a73d05]        # 3b108e8 <GameCore::AI::CongressSupport::GreatWorkObjectType(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a72928>
-    0x209cbe3: lea    rdi,[rsp+0x10]
-    0x209cbe8: xor    ecx,ecx
-    0x209cbea: mov    rsi,r14
-    0x209cbed: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cbf2: lea    rdi,[rip+0xd6baec]        # 2e086e5 <typeinfo name for GameCore::AI::StateVector+0x835>
-    0x209cbf9: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cbfe: mov    DWORD PTR [rsp+0xc],eax
-    0x209cc02: lea    rsi,[rsp+0xc]
-    0x209cc07: mov    rdi,r14
-    0x209cc0a: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cc0f: lea    rbx,[rsp+0x10]
-    0x209cc14: mov    rdi,rax
-    0x209cc17: mov    rsi,rbx
-    0x209cc1a: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cc1f: mov    rdi,rbx
-    0x209cc22: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cc27: mov    rdx,QWORD PTR [rip+0x1a7830a]        # 3b14f38 <GameCore::AI::CongressSupport::GrievancesType(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a76d18>
-    0x209cc2e: lea    rdi,[rsp+0x10]
-    0x209cc33: xor    ecx,ecx
-    0x209cc35: mov    rsi,r14
-    0x209cc38: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cc3d: lea    rdi,[rip+0xd6bab2]        # 2e086f6 <typeinfo name for GameCore::AI::StateVector+0x846>
-    0x209cc44: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cc49: mov    DWORD PTR [rsp+0xc],eax
-    0x209cc4d: lea    rsi,[rsp+0xc]
-    0x209cc52: mov    rdi,r14
-    0x209cc55: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cc5a: lea    rbx,[rsp+0x10]
-    0x209cc5f: mov    rdi,rax
-    0x209cc62: mov    rsi,rbx
-    0x209cc65: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cc6a: mov    rdi,rbx
-    0x209cc6d: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cc72: mov    rdx,QWORD PTR [rip+0x1a7fe1f]        # 3b1ca98 <GameCore::AI::CongressSupport::MigrationTarget(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7e788>
-    0x209cc79: lea    rdi,[rsp+0x10]
-    0x209cc7e: xor    ecx,ecx
-    0x209cc80: mov    rsi,r14
-    0x209cc83: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cc88: lea    rdi,[rip+0xd6ba76]        # 2e08705 <typeinfo name for GameCore::AI::StateVector+0x855>
-    0x209cc8f: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cc94: mov    DWORD PTR [rsp+0xc],eax
-    0x209cc98: lea    rsi,[rsp+0xc]
-    0x209cc9d: mov    rdi,r14
-    0x209cca0: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cca5: lea    rbx,[rsp+0x10]
-    0x209ccaa: mov    rdi,rax
-    0x209ccad: mov    rsi,rbx
-    0x209ccb0: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209ccb5: mov    rdi,rbx
-    0x209ccb8: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209ccbd: mov    rdx,QWORD PTR [rip+0x1a750e4]        # 3b11da8 <GameCore::AI::CongressSupport::MinorCivBonus(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a738b8>
-    0x209ccc4: lea    rdi,[rsp+0x10]
-    0x209ccc9: xor    ecx,ecx
-    0x209cccb: mov    rsi,r14
-    0x209ccce: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209ccd3: lea    rdi,[rip+0xd6ba3b]        # 2e08715 <typeinfo name for GameCore::AI::StateVector+0x865>
-    0x209ccda: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ccdf: mov    DWORD PTR [rsp+0xc],eax
-    0x209cce3: lea    rsi,[rsp+0xc]
-    0x209cce8: mov    rdi,r14
-    0x209cceb: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ccf0: lea    rbx,[rsp+0x10]
-    0x209ccf5: mov    rdi,rax
-    0x209ccf8: mov    rsi,rbx
-    0x209ccfb: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cd00: mov    rdi,rbx
-    0x209cd03: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cd08: mov    rdx,QWORD PTR [rip+0x1a78f31]        # 3b15c40 <GameCore::AI::CongressSupport::MostCommonLuxury(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a773b0>
-    0x209cd0f: lea    rdi,[rsp+0x10]
-    0x209cd14: xor    ecx,ecx
-    0x209cd16: mov    rsi,r14
-    0x209cd19: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cd1e: lea    rdi,[rip+0xd6b9fe]        # 2e08723 <typeinfo name for GameCore::AI::StateVector+0x873>
-    0x209cd25: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cd2a: mov    DWORD PTR [rsp+0xc],eax
-    0x209cd2e: lea    rsi,[rsp+0xc]
-    0x209cd33: mov    rdi,r14
-    0x209cd36: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cd3b: lea    rbx,[rsp+0x10]
-    0x209cd40: mov    rdi,rax
-    0x209cd43: mov    rsi,rbx
-    0x209cd46: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cd4b: mov    rdi,rbx
-    0x209cd4e: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cd53: mov    rdx,QWORD PTR [rip+0x1a81ace]        # 3b1e828 <GameCore::AI::CongressSupport::PlayerOrDiploLeader(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7fd48>
-    0x209cd5a: lea    rdi,[rsp+0x10]
-    0x209cd5f: xor    ecx,ecx
-    0x209cd61: mov    rsi,r14
-    0x209cd64: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cd69: lea    rdi,[rip+0xd6b9c4]        # 2e08734 <typeinfo name for GameCore::AI::StateVector+0x884>
-    0x209cd70: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cd75: mov    DWORD PTR [rsp+0xc],eax
-    0x209cd79: lea    rsi,[rsp+0xc]
-    0x209cd7e: mov    rdi,r14
-    0x209cd81: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cd86: lea    rbx,[rsp+0x10]
-    0x209cd8b: mov    rdi,rax
-    0x209cd8e: mov    rsi,rbx
-    0x209cd91: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cd96: mov    rdi,rbx
-    0x209cd99: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cd9e: mov    rdx,QWORD PTR [rip+0x1a7290b]        # 3b0f6b0 <GameCore::AI::CongressSupport::Policy(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a70a80>
-    0x209cda5: lea    rdi,[rsp+0x10]
-    0x209cdaa: xor    ecx,ecx
-    0x209cdac: mov    rsi,r14
-    0x209cdaf: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cdb4: lea    rdi,[rip+0xee4e45]        # 2f81c00 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>+0x2a0>
-    0x209cdbb: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cdc0: mov    DWORD PTR [rsp+0xc],eax
-    0x209cdc4: lea    rsi,[rsp+0xc]
-    0x209cdc9: mov    rdi,r14
-    0x209cdcc: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cdd1: lea    rbx,[rsp+0x10]
-    0x209cdd6: mov    rdi,rax
-    0x209cdd9: mov    rsi,rbx
-    0x209cddc: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cde1: mov    rdi,rbx
-    0x209cde4: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cde9: mov    rdx,QWORD PTR [rip+0x1a792f8]        # 3b160e8 <GameCore::AI::CongressSupport::PowerBuilding(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a773e8>
-    0x209cdf0: lea    rdi,[rsp+0x10]
-    0x209cdf5: xor    ecx,ecx
-    0x209cdf7: mov    rsi,r14
-    0x209cdfa: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cdff: lea    rdi,[rip+0xd6b942]        # 2e08748 <typeinfo name for GameCore::AI::StateVector+0x898>
-    0x209ce06: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ce0b: mov    DWORD PTR [rsp+0xc],eax
-    0x209ce0f: lea    rsi,[rsp+0xc]
-    0x209ce14: mov    rdi,r14
-    0x209ce17: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ce1c: lea    rbx,[rsp+0x10]
-    0x209ce21: mov    rdi,rax
-    0x209ce24: mov    rsi,rbx
-    0x209ce27: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209ce2c: mov    rdi,rbx
-    0x209ce2f: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209ce34: mov    rdx,QWORD PTR [rip+0x1a805b5]        # 3b1d3f0 <GameCore::AI::CongressSupport::Project(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7e3f0>
-    0x209ce3b: lea    rdi,[rsp+0x10]
-    0x209ce40: xor    ecx,ecx
-    0x209ce42: mov    rsi,r14
-    0x209ce45: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209ce4a: lea    rdi,[rip+0xd97259]        # 2e340aa <typeinfo name for std::__1::__function::__base<int (int, GameCore::Definition::Project const* const&)>+0x2ca>
-    0x209ce51: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ce56: mov    DWORD PTR [rsp+0xc],eax
-    0x209ce5a: lea    rsi,[rsp+0xc]
-    0x209ce5f: mov    rdi,r14
-    0x209ce62: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ce67: lea    rbx,[rsp+0x10]
-    0x209ce6c: mov    rdi,rax
-    0x209ce6f: mov    rsi,rbx
-    0x209ce72: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209ce77: mov    rdi,rbx
-    0x209ce7a: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209ce7f: mov    rdx,QWORD PTR [rip+0x1a7c85a]        # 3b196e0 <GameCore::AI::CongressSupport::ReligiousTarget(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a7a010>
-    0x209ce86: lea    rdi,[rsp+0x10]
-    0x209ce8b: xor    ecx,ecx
-    0x209ce8d: mov    rsi,r14
-    0x209ce90: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209ce95: lea    rdi,[rip+0xd6b8ba]        # 2e08756 <typeinfo name for GameCore::AI::StateVector+0x8a6>
-    0x209ce9c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cea1: mov    DWORD PTR [rsp+0xc],eax
-    0x209cea5: lea    rsi,[rsp+0xc]
-    0x209ceaa: mov    rdi,r14
-    0x209cead: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209ceb2: lea    rbx,[rsp+0x10]
-    0x209ceb7: mov    rdi,rax
-    0x209ceba: mov    rsi,rbx
-    0x209cebd: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cec2: mov    rdi,rbx
-    0x209cec5: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209ceca: mov    rdx,QWORD PTR [rip+0x1a77ca7]        # 3b14b78 <GameCore::AI::CongressSupport::SpyOperation(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a753a8>
-    0x209ced1: lea    rdi,[rsp+0x10]
-    0x209ced6: xor    ecx,ecx
-    0x209ced8: mov    rsi,r14
-    0x209cedb: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cee0: lea    rdi,[rip+0xd6b87f]        # 2e08766 <typeinfo name for GameCore::AI::StateVector+0x8b6>
-    0x209cee7: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209ceec: mov    DWORD PTR [rsp+0xc],eax
-    0x209cef0: lea    rsi,[rsp+0xc]
-    0x209cef5: mov    rdi,r14
-    0x209cef8: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cefd: lea    rbx,[rsp+0x10]
-    0x209cf02: mov    rdi,rax
-    0x209cf05: mov    rsi,rbx
-    0x209cf08: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cf0d: mov    rdi,rbx
-    0x209cf10: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cf15: mov    rdx,QWORD PTR [rip+0x1a6969c]        # 3b065b8 <GameCore::AI::CongressSupport::TradingPartners(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a66dc8>
-    0x209cf1c: lea    rdi,[rsp+0x10]
-    0x209cf21: xor    ecx,ecx
-    0x209cf23: mov    rsi,r14
-    0x209cf26: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cf2b: lea    rdi,[rip+0xd6b845]        # 2e08777 <typeinfo name for GameCore::AI::StateVector+0x8c7>
-    0x209cf32: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cf37: mov    DWORD PTR [rsp+0xc],eax
-    0x209cf3b: lea    rsi,[rsp+0xc]
-    0x209cf40: mov    rdi,r14
-    0x209cf43: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cf48: lea    rbx,[rsp+0x10]
-    0x209cf4d: mov    rdi,rax
-    0x209cf50: mov    rsi,rbx
-    0x209cf53: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cf58: mov    rdi,rbx
-    0x209cf5b: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cf60: mov    rdx,QWORD PTR [rip+0x1a76371]        # 3b132d8 <GameCore::AI::CongressSupport::UnitBuildYield(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a73988>
-    0x209cf67: lea    rdi,[rsp+0x10]
-    0x209cf6c: xor    ecx,ecx
-    0x209cf6e: mov    rsi,r14
-    0x209cf71: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cf76: lea    rdi,[rip+0xd6b80a]        # 2e08787 <typeinfo name for GameCore::AI::StateVector+0x8d7>
-    0x209cf7d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cf82: mov    DWORD PTR [rsp+0xc],eax
-    0x209cf86: lea    rsi,[rsp+0xc]
-    0x209cf8b: mov    rdi,r14
-    0x209cf8e: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cf93: lea    rbx,[rsp+0x10]
-    0x209cf98: mov    rdi,rax
-    0x209cf9b: mov    rsi,rbx
-    0x209cf9e: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cfa3: mov    rdi,rbx
-    0x209cfa6: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cfab: mov    rdx,QWORD PTR [rip+0x1a771de]        # 3b14190 <GameCore::AI::CongressSupport::UnitPromotionClass(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)+0x1a74640>
-    0x209cfb2: lea    rdi,[rsp+0x10]
-    0x209cfb7: xor    ecx,ecx
-    0x209cfb9: mov    rsi,r14
-    0x209cfbc: call   1f96a90 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)> GameCore::Message::Slot<GameCore::AI::CongressSupport, bool, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&>(GameCore::AI::CongressSupport*, bool (GameCore::AI::CongressSupport::*)(GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&))@plt>
-    0x209cfc1: lea    rdi,[rip+0xd6b7ce]        # 2e08796 <typeinfo name for GameCore::AI::StateVector+0x8e6>
-    0x209cfc8: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x209cfcd: mov    DWORD PTR [rsp+0xc],eax
-    0x209cfd1: lea    rsi,[rsp+0xc]
-    0x209cfd6: mov    rdi,r14
-    0x209cfd9: call   1e570e0 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x209cfde: lea    rbx,[rsp+0x10]
-    0x209cfe3: mov    rdi,rax
-    0x209cfe6: mov    rsi,rbx
-    0x209cfe9: call   1f04280 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::operator=(std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>&&)@plt>
-    0x209cfee: mov    rdi,rbx
-    0x209cff1: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209cff6: add    rsp,0x48
-    0x209cffa: pop    rbx
-    0x209cffb: pop    r14
-    0x209cffd: ret
-    0x209cffe: jmp    209d024
-    0x209d000: jmp    209d024
-    0x209d002: jmp    209d024
-    0x209d004: jmp    209d024
-    0x209d006: jmp    209d024
-    0x209d008: jmp    209d024
-    0x209d00a: jmp    209d024
-    0x209d00c: jmp    209d024
-    0x209d00e: jmp    209d024
-    0x209d010: jmp    209d024
-    0x209d012: jmp    209d024
-    0x209d014: jmp    209d024
-    0x209d016: jmp    209d024
-    0x209d018: jmp    209d024
-    0x209d01a: jmp    209d024
-    0x209d01c: jmp    209d024
-    0x209d01e: jmp    209d024
-    0x209d020: jmp    209d024
-    0x209d022: jmp    209d024
-    0x209d024: mov    rbx,rax
-    0x209d027: lea    rdi,[rsp+0x10]
-    0x209d02c: call   1e0e3e0 <std::__1::function<bool (GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&)>::~function()@plt>
-    0x209d031: mov    rdi,rbx
-    0x209d034: call   1f76d40 <_Unwind_Resume@plt>
-    */
     const auto add = [this](const char* name, auto selector) {
         m_selectorFunctions[Utilities::MakeHash(name)] =
             [this, selector](const Player::Instance& owner, int option, GameModifierAnalysis& output) {
                 return (this->*selector)(owner, option, output);
             };
     };
+    add("BorderControlTarget", &CongressSupport::BorderControlTarget);
+    add("District", &CongressSupport::District);
+    add("FeatureType", &CongressSupport::FeatureType);
+    add("Government", &CongressSupport::Government);
     add("GreatPersonClass", &CongressSupport::GreatPersonClass);
+    add("GreatPersonPatronage", &CongressSupport::GreatPersonPatronage);
     add("GreatWorkObjects", &CongressSupport::GreatWorkObjectType);
+    add("GrievancesType", &CongressSupport::GrievancesType);
+    add("MigrationTarget", &CongressSupport::MigrationTarget);
+    add("MinorCivBonus", &CongressSupport::MinorCivBonus);
+    add("MostCommonLuxury", &CongressSupport::MostCommonLuxury);
+    add("PlayerOrDiploLeader", &CongressSupport::PlayerOrDiploLeader);
     add("Policy", &CongressSupport::Policy);
+    add("PowerBuilding", &CongressSupport::PowerBuilding);
+    add("Project", &CongressSupport::Project);
+    add("ReligiousTarget", &CongressSupport::ReligiousTarget);
+    add("SpyOperationType", &CongressSupport::SpyOperation);
+    add("TradingPartners", &CongressSupport::TradingPartners);
+    add("UnitBuildYield", &CongressSupport::UnitBuildYield);
+    add("UnitPromotionType", &CongressSupport::UnitPromotionClass);
 }
 
 // XP2 pending 0x209d040
@@ -2994,22 +2638,10 @@ bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance & owner, 
     xp2::unimplemented(0x209f6d0);
 }
 
-// XP2 pending 0x209f7d0
-bool CongressSupport::SpyOperation(const GameCore::Player::Instance & owner, int option, GameCore::AI::GameModifierAnalysis & output) {
-    /* XP2 assembly
-    0x209f7d0: push   rbx
-    0x209f7d1: mov    rbx,rcx
-    0x209f7d4: mov    rdi,rsi
-    0x209f7d7: call   1e75fa0 <GameCore::Player::Instance::GetEspionageAI() const@plt>
-    0x209f7dc: mov    rdi,rax
-    0x209f7df: call   1e0fd20 <GameCore::AI::Espionage::GetMostUsedSpyMission() const@plt>
-    0x209f7e4: mov    DWORD PTR [rbx+0x54],eax
-    0x209f7e7: cmp    eax,0xffffffff
-    0x209f7ea: setne  al
-    0x209f7ed: pop    rbx
-    0x209f7ee: ret
-    */
-    xp2::unimplemented(0x209f7d0);
+// Linux XP2 RVA 0x209f7d0
+bool CongressSupport::SpyOperation(const Player::Instance& owner, int, GameModifierAnalysis& output) {
+    output.UnitOperation = owner.GetEspionageAI().GetMostUsedSpyMission();
+    return output.UnitOperation != UnitOperationTypes{-1};
 }
 
 // XP2 pending 0x209f7f0
