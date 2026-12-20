@@ -7272,9 +7272,9 @@ void cityStateOpening(int monumentCulture) {
                   build.HasAnalyzedSurroundings() && !definitions.global_ai.AreJobsRunning() &&
                   build.evaluators.size() == 37 && build.evaluators[0].GetEvaluation().Owned &&
                   std::ranges::count(build.plots, true, &AICities::PlotEvaluation::owned) == 7 &&
-                  build.UnitValue(0) == AICities::invalid_value && build.UnitValue(1) == warriorValue &&
+                  build.UnitValue(0) == (100 - 45) * 256 && build.UnitValue(1) == warriorValue &&
                   build.BuildingValue(0, nullptr) == monumentValue && city->queue.IsEmpty(),
-                  "joined city analysis prices Warrior and Monument before any order");
+                  "joined city analysis prices Settler, Warrior and Monument before any order");
         }
     };
     player.ai_control = &control;

@@ -1,3 +1,9 @@
+#include "GameCore/Definition/Project_XP2.hpp"
+#include "GameCore/Definition/Project_BuildingCost.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Simulation/Combat/MeleeUnit.hpp"
@@ -1404,9 +1410,9 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
               planned.size() == 1 && ValueManager::NetValue(type, {}, 0, 21, &plot, f.record).raw == 43 * 256,
               "owner amenities add after the stream and before builder charge costs");
         modifiers[0][1].SubjectRequirementHash = 1;
-        AiMapChanges rejected;
-        check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, rejected).raw == invalid_value &&
-              !rejected.size(), "unresolved requirements block the entire bid before plot changes");
+        AiMapChanges uncached;
+        check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, uncached).raw == 50 * 256 &&
+              uncached.size() == 1, "a subject cache miss still visits the owner before proposing the plot");
         modifiers[0].clear();
 
         using GameCore::Utilities::MakeHash;
@@ -4289,6 +4295,173 @@ void treeJobs() {
     owner.EditCities()->production = nullptr;
 }
 
+void valueManagerUnlocks() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    Fixture f;
+    UnitDefinitions definitions{f.game};
+    definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    f.costs.build_units = {0};
+    scores(f.ai().unitValues(), {60 * 256});
+    auto& unit = definitions.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_WARRIOR"); });
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    owner.game = &f.game;
+    owner.game_era = 2;
+    {
+        GameCore::Congress::Manager session;
+        GameCore::Diplomacy::Manager diplomacy;
+        Simulation::Components::Context context;
+        Simulation::Components::Game registry(context, {});
+        auto component = std::make_unique<GameCore::Emergency::Manager>(session, diplomacy);
+        auto& rule = component->definitions[0];
+        registry.AddComponent(std::move(component), "EmergencyManager");
+        registry.emergency_index = 0;
+        f.game.components = &registry;
+        f.turns.players[0].valid = true;
+        GameCore::Player::Congress congress;
+        auto stats = GameCore::Player::Stats::Construct(units, congress);
+        upkeep.stats = &stats;
+        bool ignore = true;
+        const auto bid = [&](int target) {
+            return ValueManager::Value(GameCore::EmergencyTypes{0}, {}, 0, 1, owner,
+                                       GameCore::PlayerTypes{target}, ignore).AsInt();
+        };
+        check(bid(0) == -1000 && !ignore, "missing emergency clears favored override");
+        auto& event = session.emergencies.entries.emplace_back(-1, 0);
+        check(bid(-1) == -1000 && !ignore, "nonmember emergency");
+        event.target = 0;
+        check(bid(0) == 100 && ignore, "nonhostile target");
+        rule.hostile = true;
+        stats.history.military = 10;
+        stats.history.gold_strength = 10;
+        check(bid(0) == -1000 && ignore, "military excludes treasury");
+        stats.history.gold_strength = 9;
+        check(bid(0) == -1 && ignore, "stronger target");
+        rule.goal_trigger = 0xda9861cd;
+        check(bid(0) == -1000, "religious emergency ignores military");
+        rule.goal_trigger = 0;
+        rule.trigger = 0x63e0b202;
+        units.treasury.SetGoldBalance(255);
+        check(bid(0) == -1000, "treasury strength truncates fractional gold");
+        units.treasury.SetGoldBalance(256);
+        check(bid(0) == -1, "one whole gold beats zero opposition");
+        event.end = 8;
+        check(!bid(0) && ignore, "active hostile target");
+        event.members = {0};
+        event.target = -1;
+        check(!bid(-1) && !ignore, "active untargeted emergency");
+        event.end = -1;
+        check(bid(-1) == 50 && !ignore, "pending untargeted emergency");
+        upkeep.stats = nullptr;
+        f.game.components = nullptr;
+    }
+    {
+        using GameCore::FixedPoint;
+        definitions.addWeight("PSEUDOYIELD_SPACE_RACE", 1);
+        auto& predecessor = definitions.append(GetProjectDefinitions());
+        auto& launch = definitions.append(GetProjectDefinitions());
+        launch.SetIsSpaceRace(true);
+        GameCore::Definition::ProjectPrereq prerequisite;
+        prerequisite.SetPrereqProjectReference(&predecessor);
+        launch.prereq_projects.push_back(&prerequisite);
+        auto& tech = definitions.append(GetTechnologyDefinitions());
+        tech.SetEraReference(1);
+        const auto bid = [&] {
+            return ValueManager::Value(GameCore::TechTypes(tech.GetCollectionIndex()), {}, 1, 2, owner, nullptr);
+        };
+        check(bid() == FixedPoint{4}, "technology before project unlock");
+        GameCore::Definition::ProjectReferenceCollection projects;
+        projects.push_back(&predecessor);
+        projects.push_back(&launch);
+        tech.SetProjectCollection(std::move(projects));
+        check(bid() == FixedPoint{5} + FixedPoint{4} * FixedPoint{0.1f},
+              "technology adds ordinary project and squared space project depth");
+        GameCore::Definition::UnitUpgrade upgrade;
+        auto& base = definitions.append(GetUnitDefinitions());
+        upgrade.SetUnitReference(&base);
+        unit.m_BaseUnitCollection.push_back(&upgrade);
+        GameCore::Definition::UnitReferenceCollection unlocked;
+        unlocked.push_back(&unit);
+        tech.SetUnitCollection(std::move(unlocked));
+        check(bid() == FixedPoint{505} + FixedPoint{4} * FixedPoint{0.1f},
+              "no owned base units leaves capped city average intact");
+        {
+            namespace ops = Simulation::SkipTurn;
+            struct Effects final : ops::Effects, Combat::HealthEffects {
+                std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+                void Send(int, unsigned, ops::Event) override {}
+                void ProcessPending() override {}
+                void UpdateEndTurnBlockingState(int) override {}
+                void Kill(Combat::MeleeUnit&, bool, int) override { throw std::runtime_error("unexpected kill"); }
+                void DamageChanged(const Combat::MeleeUnit&, int, int, int) override {}
+                bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+                void ClearOperations(Combat::MeleeUnit&) override {}
+                void UnitHealed(const Combat::MeleeUnit&, int, int) override {}
+            } effects;
+            const auto without = bid();
+            units.units.try_emplace(1, 0, 1, 1u);
+            check(bid().raw == invalid_value, "owned upgrade requires the live cost rules");
+            GameCore::Unit::Manager lifetime{f.cities};
+            GameCore::Player::Congress congress;
+            auto stats = GameCore::Player::Stats::Construct(units, congress);
+            CityTraining live{f.grants, stats, 0, first, center, &f.cities};
+            ResourceClimate climate;
+            Components::Context context;
+            Components::Game registry(context, {});
+            auto upgrades = std::make_unique<GameCore::Unit::Upgrade::Manager>(
+                lifetime, f.training, live, climate, effects, effects,
+                [](auto&) -> GameCore::Unit::Experience& { throw std::runtime_error("unexpected XP lookup"); });
+            upgrades->rules.base_cost = 0;
+            f.costs.entries[1].cost = 20;
+            registry.unit_upgrade_index = registry.GetComponentCount();
+            registry.AddComponent(std::move(upgrades), "UnitUpgrade");
+            f.game.components = &registry;
+            check(bid() == without + FixedPoint{40}, "capped average less half of twenty gold per upgrade");
+            units.units.try_emplace(2, 0, 1, 2u);
+            f.costs.entries[0].cost = 100;
+            check(bid() == without + FixedPoint{40}, "two expensive upgrades each earn the twenty point floor");
+            units.units.clear();
+            f.game.components = nullptr;
+        }
+        definitions.addWeight("PSEUDOYIELD_TOURISM", 2);
+        GameCore::ObjectPairing::Manager pairing;
+        ImprovementCapture capture{0, false, f.map, pairing};
+        f.roster.manager.improvements = &capture;
+        f.game.map_instance = &city.map;
+        auto& improvement = definitions.append(GetImprovementDefinitions());
+        GameCore::Definition::Improvement_Tourism tourism;
+        tourism.SetImprovementReference(&improvement);
+        tourism.SetTourismSource("TOURISMSOURCE_APPEAL");
+        tourism.SetScalingFactor(50);
+        GameCore::Definition::Improvement_TourismReferenceCollection links;
+        links.push_back(&tourism);
+        tech.SetImprovementTourismCollection(std::move(links));
+        const auto before = bid();
+        capture.improvement_plots.push_back(f.local.center);
+        auto& tile = f.rules.plots.at(f.local.center);
+        tile.appeal = 6;
+        check(bid() == before, "tourism skips a changed improvement");
+        tile.improvement = int(improvement.GetCollectionIndex());
+        check(bid() == before + FixedPoint{6}, "technology prices owned improvement tourism once");
+        tile.improvement = -1;
+        f.game.map_instance = nullptr;
+        f.roster.manager.improvements = nullptr;
+        unit.m_BaseUnitCollection.m_Items.clear();
+    }
+    check(!f.gameplay.calls && f.queue.IsEmpty(), "valuation alone does not issue orders or advance RNG");
+    f.roster.manager.upkeep = nullptr;
+    units.unit_manager = nullptr;
+}
+
 void harvestValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -4779,6 +4952,15 @@ void traderValues() {
     check(scoutValue() == 2 * 256, "base explorer uses the explorer weight");
     eras.ChangePlayerEraScorePerSpySuccessfulMission(0, 3);
     check(scoutValue() == 5 * 256, "explorer weights one plus three half-value golden age points");
+    auto& settler = definitions.addWeight("PSEUDOYIELD_UNIT_SETTLER", 2);
+    scout.SetPseudoYieldReference(&settler);
+    f.queue.units_q8.resize(2);
+    f.queue.units_q8[1] = 4 * 256 + 127;
+    check(scoutValue() == 5 * 256, "settler weight alone does not include queue progress");
+    scout.SetIsFoundCity(true);
+    check(scoutValue() == 9 * 256 && !f.gameplay.calls, "a founder adds whole progress after the income stream");
+    scout.SetIsFoundCity(false);
+    scout.SetPseudoYieldReference(&explorer);
     f.game.components = nullptr;
     check(scoutValue() == invalid_value, "missing era component invalidates the explorer estimate");
 }
@@ -5580,8 +5762,8 @@ void plotYieldModifiers() {
     check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 9, site, f.record, changes).raw == 13 * 256 + 128 &&
           changes.size() == 1, "player and single plot effects add to a real improvement forecast");
     mods[0].SubjectRequirementHash = MakeHash("UNKNOWN_SET");
-    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 9, site, f.record, changes).raw == invalid_value &&
-          !f.gameplay.calls && f.queue.IsEmpty(), "uncached plot requirements invalidate the bid without orders or RNG");
+    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 9, site, f.record, changes).raw == 13 * 256 + 128 &&
+          !f.gameplay.calls && f.queue.IsEmpty(), "a subject cache miss leaves the plot effect unfiltered");
     defs.active.effects = nullptr;
     defs.catalog.game.map_instance = nullptr;
 }
@@ -6065,6 +6247,29 @@ void buildingValues() {
           !changes.size() && ValueManager::NetValue(type, {}, 12, 12, owner, f.record, noPlot).GetRaw() == invalid_value &&
           ValueManager::NetValue(type, {}, 2, 12, owner, f.record, center).GetRaw() == invalid_value,
           "ordinary building leaves the map unchanged, placement and expired horizon are unsupported");
+    {
+        auto& project = append(GetProjectDefinitions());
+        project.SetProjectType("PROJECT_CONVERSION");
+        auto& extension = append(GetProject_XP2Definitions());
+        extension.SetProjectType("PROJECT_CONVERSION");
+        extension.SetCreateBuilding("BUILDING_GRANARY");
+        extension.SetCreateBuildingReference(&granary);
+        ValueManager::ModList empty;
+        const auto conversion = [&] {
+            return ValueManager::Value(GameCore::ProjectTypes{0}, {}, 2, 12, owner, f.record, &empty).raw;
+        };
+        check(conversion() == score, "created building adds its full city bid");
+        GameCore::Definition::Project_BuildingCost consumed;
+        consumed.SetConsumedBuildingReference(&granary);
+        GameCore::Definition::Project_BuildingCostReferenceCollection costs;
+        costs.push_back(&consumed);
+        extension.SetBuildingCostCollectionReference(std::move(costs));
+        check(conversion() == invalid_value, "missing consumed building invalidates conversion");
+        f.record.buildings.entries[0].location = f.local.center;
+        check(!conversion(), "consuming the same building cancels the project gain");
+        f.record.buildings.entries[0].location = -1;
+        extension.SetBuildingCostCollectionReference({});
+    }
     evaluator.Execute(0);
     int best = 0;
     check(ai.GetBestBuilding(best, true, false) == 0 && best == score && ai.BuildingValue(0, nullptr) == score &&
@@ -11599,6 +11804,36 @@ void tradeInfluenceValues() {
     check(score(caravansaries, 7) == 19 && score(internal) == 36 && score(external) == 12 &&
           ValueManager::Value(GameCore::PolicyTypes{0}, {}, 1, 5, owner, &cards) == FixedPoint{12},
           "live capacity and strategy weight flow through policy modifier valuation");
+    check(ValueManager::Value(GameCore::CommemorationTypes{0}, owner, &cards) == FixedPoint{0} &&
+          !ValueManager::Value(GameCore::CommemorationTypes{0}, owner, nullptr).raw,
+          "commemoration turns zero and one cancel recurring income, absent lists score zero");
+    {
+        auto& global = rules.defs.catalog.global_ai;
+        rules.defs.append(GameCore::Definitions::GetBuildingDefinitions());
+        rules.defs.append(GameCore::Definitions::GetImprovementDefinitions());
+        rules.defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+        auto& buildings = global.m_buildingModifiers.emplace_back();
+        auto& improvements = global.m_improvementModifiers.emplace_back();
+        check(rules.initialize(buildings.emplace_back(), "BUILDING_ROUTE", route, "2", "YIELD_GOLD") &&
+              rules.initialize(improvements.emplace_back(), "IMPROVEMENT_ROUTE", route, "2", "YIELD_GOLD"),
+              "initialize independent owner effects");
+        f.ai();
+        const auto* site = city.map.BorrowPlot(f.local.center);
+        AiMapChanges plan;
+        plan.emplace_back();
+        const auto building = [&] {
+            return ValueManager::Value(GameCore::BuildingTypes{0}, {}, 1, 5, owner, f.record, PlotCoord::Default(), plan);
+        };
+        const auto improvement = [&] {
+            return ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 1, 5, site, f.record, plan);
+        };
+        check(building() == FixedPoint{12} && improvement() == FixedPoint{16},
+              "both forecasts dispatch a bound owner route effect through the catalog");
+        trade.capacity = 0;
+        check(!building().raw && improvement() == FixedPoint{4},
+              "removing capacity clears only the route contribution");
+        trade.capacity = 3;
+    }
     analysis.TimeHorizon = 1;
     check(score(caravansaries) == 3 && !score(internal) && !score(external) && !score(influencePoints),
           "only timed route income retains equal endpoints");
@@ -11653,6 +11888,11 @@ void tradeInfluenceValues() {
     check(!score(rivalToken), "non-giver ignores a rival-government suzerain");
     levy[0].level = Influence::CivilizationLevel{true, false};
     check(score(first) == 31 && score(rivalToken) == 15, "one threshold per minor or per rival suzerain");
+    ValueManager::ModList celebration;
+    check(rules.initialize(celebration.emplace_back(), "CELEBRATION", firstToken, "1", "", "", nullptr),
+          "initialize one-time commemoration effect");
+    check(ValueManager::Value(GameCore::CommemorationTypes{0}, owner, &celebration) == FixedPoint{31},
+          "commemorations award a one-time envoy bonus at turn zero");
     levy[2].suzerain = 3;
     check(score(rivalToken) == 30, "rival discounts and truncates each matching minor separately");
     orders.players.at(0).policies = &other;
@@ -14234,6 +14474,12 @@ void districtIncome() {
     check(ValueManager::Value(GameCore::ProjectTypes{1}, {}, 2, 12, owner, f.record, nullptr).raw == 80 * 256 &&
           ValueManager::Value(GameCore::ProjectTypes{0}, {}, 2, 12, owner, f.record, nullptr).raw == 360 * 256,
           "space project scores squared prerequisite depth and an expired dependent still contributes 200");
+    GameCore::Definition::Resource fuel;
+    defs.addWeight("PSEUDOYIELD_NUCLEAR_WEAPON", 2);
+    launch.SetPrereqResourceReference(&fuel);
+    check(ValueManager::Value(GameCore::ProjectTypes{0}, {}, 2, 12, owner, f.record, nullptr).raw == 860 * 256,
+          "resource-dependent successor adds the weighted nuclear bonus before discount");
+    launch.SetPrereqResourceReference(nullptr);
     launch.prereq_projects.m_Items.clear();
     research.antecedant_project_collection_reference.m_Items.clear();
     district.m_ProjectCollection.m_Items.pop_back();
@@ -18953,6 +19199,7 @@ int main(int argc, char** argv) {
     cultureTurns();
     greatWorkPlanning();
     culturePoliciesAndGreatWorks();
+    valueManagerUnlocks();
     harvestValues();
     luxuryValues();
     plotYieldModifiers();
