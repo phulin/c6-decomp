@@ -1,0 +1,34 @@
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Reporting/Status/Functions.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+#include <cassert>
+
+int main() {
+    using namespace GameCore;
+    using namespace Reporting::Notification;
+    using Severity = Notifications::Severity::Types;
+    const uint hashes[] = {0xfbd0c5d4, 0x28f649bb, 0x386ff61e, 0xba9f3062, 0x6e897878};
+    for (uint i = 0; i < 5; ++i) {
+        assert(GetSeverityTypeFromHash(hashes[i]) == Severity(i));
+        assert(GetSeverityTypeFromHash(i) == Severity(i));
+    }
+    assert(GetSeverityTypeFromHash(5) == Severity::NO_SEVERITY);
+    assert(GetSeverityTypeFromHash(0xffffffff) == Severity::NO_SEVERITY);
+    assert(Reporting::Event::Enable(false));
+    assert(!Reporting::Event::IsEnabled());
+    assert(Reporting::ConfigurationEvent::Enable(false));
+    assert(Reporting::Status::IsEnabled());
+    assert(Reporting::Status::Enable(false));
+    assert(!Reporting::Event::Enable(true));
+    assert(!Reporting::ConfigurationEvent::IsEnabled());
+    assert(!Reporting::ConfigurationEvent::Enable(true));
+    assert(!Reporting::Status::Enable(true));
+    PoolType pool;
+    pool.push_back(nullptr);
+    pool.Clear();
+    assert(pool.empty());
+    pool.Clear();
+}

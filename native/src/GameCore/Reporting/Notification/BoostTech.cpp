@@ -1,0 +1,34 @@
+#include "GameCore/Reporting/Notification/BoostTech.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType boostTechPool;
+}
+
+// Linux XP2 RVA 0x2d29230
+bool BoostTech::IsDuplicate(const Instance& kCompareTo) const {
+    return GetType() == kCompareTo.GetType() &&
+        int(GetParameters().GetVariant(0x772a31a3)) == int(kCompareTo.GetParameters().GetVariant(0x772a31a3));
+}
+
+// Linux XP2 RVA 0x2d292c0
+void BoostTech::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_TECH_BOOST, &Create);
+}
+
+// Linux XP2 RVA 0x2d292f0
+void BoostTech::Unregister() {
+    boostTechPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d292a0
+Instance* BoostTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new BoostTech(); },
+        &boostTechPool, eType, ePlayer, bIsAuto, pkParameters);
+}
+
+} // namespace GameCore::Reporting::Notification

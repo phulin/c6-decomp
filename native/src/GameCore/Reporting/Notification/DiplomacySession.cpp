@@ -1,4 +1,204 @@
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
 
 // Linux XP2 RVA 0x2d2bf30
 bool GameCore::Reporting::Notification::DiplomacySession::IsDuplicate(const GameCore::Reporting::Notification::Instance &) const { return false; }
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType diplomacySessionPool;
+}
+
+// Linux XP2 RVA 0x2d2be30
+bool DiplomacySession::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2bb30
+void DiplomacySession::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = false;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+    m_kTarget = Player::ComponentID(GetOtherPlayer(), 0, Player::ComponentID::PLAYER);
+}
+
+// Linux XP2 RVA 0x2d2bda0
+Diplomacy::Statement::Types::Type DiplomacySession::GetStatementType() const {
+    const auto* value = m_kParameters.FindVariant(0xbaef29be);
+    return Diplomacy::Statement::Types::Type(value ? uint(*value) : uint(-1));
+}
+
+// Linux XP2 RVA 0x2d2c450
+void DiplomacySession::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION, &Create);
+}
+
+// Linux XP2 RVA 0x2d2c480
+void DiplomacySession::Unregister() {
+    diplomacySessionPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2c180
+void DiplomacySession::OnAdd() {
+    Diplomacy::Deal::Manager::OnNotificationAdded(this);
+}
+
+// Linux XP2 RVA 0x2d2c430
+Instance* DiplomacySession::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new DiplomacySession(); },
+        &diplomacySessionPool, eType, ePlayer, bIsAuto, pkParameters);
+}
+
+// Linux XP2 RVA 0x2d2bdd0
+PlayerTypes DiplomacySession::GetFromPlayer() const {
+    const auto* value = m_kParameters.FindVariant(0x9c594aff);
+    return value ? PlayerTypes(uint(*value)) : PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x2d2be00
+PlayerTypes DiplomacySession::GetToPlayer() const {
+    const auto* value = m_kParameters.FindVariant(0x18383f56);
+    return value ? PlayerTypes(uint(*value)) : PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x2d2bb90
+PlayerTypes DiplomacySession::GetOtherPlayer() const {
+    const auto to = GetToPlayer();
+    return to == GetPlayerID() ? GetFromPlayer() : to;
+}
+
+// Linux XP2 RVA 0x2d2bed0
+std::unique_ptr<Diplomacy::Statement::Instance> DiplomacySession::CreateStatement() const {
+    const auto* value = m_kParameters.FindVariant(0xbaef29be);
+    if (!value) return {};
+    std::unique_ptr<Diplomacy::Statement::Instance> statement(
+        Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value))));
+    if (statement) statement->FromVariants(m_kParameters);
+    return statement;
+}
+
+// Linux XP2 RVA 0x2d2be40
+bool DiplomacySession::IsNeeded() const {
+    const auto statement = CreateStatement();
+    using Type = Diplomacy::Statement::Types::Type;
+    if (statement && (statement->GetType() == Type(0x84e9dc8a) ||
+                      statement->GetType() == Type(0x134ca13e)))
+        return static_cast<Diplomacy::Statement::MakeDeal*>(statement.get())->HasDealItems();
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2bf40
+void DiplomacySession::ExpireIfSupersededBy(const Instance& entry) {
+    if (entry.GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) return;
+    const auto& other = static_cast<const DiplomacySession&>(entry);
+    const auto statement = other.GetStatementType();
+    if (other.GetFromPlayer() != GetFromPlayer()) return;
+    const auto group = Diplomacy::Statement::Groups::Group(0x54a5044);
+    if (!Diplomacy::Manager::IsStatementTypeInGroup(statement, group) ||
+        !Diplomacy::Manager::IsStatementTypeInGroup(GetStatementType(), group) ||
+        GetAddedTurn() < other.GetAddedTurn()) m_bIsExpired = true;
+}
+
+// Linux XP2 RVA 0x2d2c190
+void DiplomacySession::DismissMatching(const Diplomacy::Statement::Instance* statement) {
+    DismissMatching(statement->GetFromPlayer(), statement);
+    DismissMatching(statement->GetToPlayer(), statement);
+}
+
+// Linux XP2 RVA 0x2d2bfd0
+void DiplomacySession::Activate(bool) {
+    if (IsExpired()) return;
+    const auto to = GetToPlayer();
+    if (!Player::Manager::GetInstance().IsAlive(to)) return;
+    const auto& player = Player::Manager::GetInstance().GetPlayer(to);
+    const auto& game = Game::GetInstance();
+    if ((player.IsHuman() && game.IsPaused()) || !player.IsTurnActive()) return;
+    m_bIsExpired = true;
+    ActivateStatement();
+}
+
+// Linux XP2 RVA 0x2d2c060
+void DiplomacySession::ActivateStatement() const {
+    const auto* value = m_kParameters.FindVariant(0xbaef29be);
+    if (!value) return;
+    auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value)));
+    if (!statement) return;
+    statement->FromVariants(m_kParameters);
+    Messages::DiplomacySession message(Diplomacy::Session::CommandTypes::Type(0x476d2e1a), statement);
+    Messages::Manager::BroadcastMessage(message);
+}
+
+// Linux XP2 RVA 0x2d2c1c0
+void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Statement::Instance* statement) {
+    eastl::list<Player::NotificationID> matches;
+    Player::Manager::GetInstance().IsValid(player);
+    for (auto* entry : Manager::Get().GetPlayerNotifications(player).GetList()) {
+        if (entry->GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) continue;
+        const auto candidate = static_cast<DiplomacySession*>(entry)->CreateStatement();
+        if (candidate && candidate->GetFromPlayer() == statement->GetFromPlayer() &&
+            candidate->GetToPlayer() == statement->GetToPlayer() &&
+            candidate->GetType() == statement->GetType() &&
+            candidate->GetSubType() == statement->GetSubType())
+            matches.push_back(entry->GetID());
+    }
+    for (const auto& id : matches) Manager::Edit().Dismiss(id);
+}
+
+// Linux XP2 RVA 0x2d2bbc0
+bool DiplomacySession::IsExpired() const {
+    if (m_bIsExpired) return true;
+    const auto type = GetStatementType();
+    const auto& players = Player::Manager::GetInstance();
+    if (!players.IsAlive(GetFromPlayer()) && !players.IsAlive(GetToPlayer())) return true;
+    if (!players.IsAlive(GetFromPlayer()) && uint(type) != 0x7ad627c) return true;
+    if (players.GetPlayer(GetToPlayer()).GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
+        const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
+        if (m_iAddedOnTurn < turn) return true;
+        if (m_iAddedOnTurn == turn && !Diplomacy::Manager::IsStatementTypeInGroup(
+                type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
+    }
+    const auto* value = m_kParameters.FindVariant(0xbaef29be);
+    if (value && uint(*value) == 0x84e9dc8a) {
+        auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(0x84e9dc8a));
+        if (statement) {
+            statement->FromVariants(m_kParameters);
+            const auto& data = static_cast<Diplomacy::Statement::MakeDeal*>(statement)->GetDealData();
+            if (data.GetSize()) {
+                Diplomacy::Deal::ValidationResult result;
+                {
+                    Diplomacy::Deal::Instance deal;
+                    deal.FromVariants(data);
+                    GetLock();
+                    result = deal.IsValid(nullptr);
+                    ReleaseLock();
+                }
+                if (result != Diplomacy::Deal::ValidationResult::VALID) return true;
+            }
+        }
+    }
+    return m_bIsExpired;
+}
+
+} // namespace GameCore::Reporting::Notification

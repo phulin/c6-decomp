@@ -6,6 +6,20 @@
 
 namespace GameCore::Reporting::Status {
 
+namespace {
+bool enabled = true;
+}
+
+// Linux XP2 RVA 0x2d4c300
+bool Enable(bool state) {
+    return std::exchange(enabled, state);
+}
+
+// Linux XP2 RVA 0x2d4c310
+bool IsEnabled() {
+    return enabled;
+}
+
 // Linux XP2 RVA 0x2d4c320
 bool IsSuspended() {
     return Context::Globals::IsUnserializing();

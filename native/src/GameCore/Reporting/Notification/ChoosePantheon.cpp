@@ -1,0 +1,53 @@
+#include "GameCore/Reporting/Notification/ChoosePantheon.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType choosePantheonPool;
+}
+
+// Linux XP2 RVA 0x2d29fc0
+bool ChoosePantheon::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d29f40
+void ChoosePantheon::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_PANTHEON;
+}
+
+// Linux XP2 RVA 0x2d29ff0
+void ChoosePantheon::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_PANTHEON, &Create);
+}
+
+// Linux XP2 RVA 0x2d2a020
+void ChoosePantheon::Unregister() {
+    choosePantheonPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d29fd0
+Instance* ChoosePantheon::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new ChoosePantheon(); },
+        &choosePantheonPool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d29f70
+bool ChoosePantheon::IsExpired() const {
+    const auto& player = GetPlayer();
+    return !player.IsHuman() || player.GetReligion().HasCreatedPantheon() ||
+        !player.GetReligion().CanCreatePantheon(true);
+}
+
+} // namespace GameCore::Reporting::Notification

@@ -1,0 +1,68 @@
+#include "GameCore/Reporting/Notification/ConsiderGovernmentChange.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType considerGovernmentChangePool;
+}
+
+// Linux XP2 RVA 0x2d2b520
+ConsiderGovernmentChange::ConsiderGovernmentChange() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_GOVERNMENT_CHANGE) {}
+
+// Linux XP2 RVA 0x2d2b570
+bool ConsiderGovernmentChange::IsExpired() const {
+    const auto& player = GetPlayer();
+    const auto& culture = player.GetCulture();
+    const bool starting = Player::Initializer::GetStartingGovernmentNotification(
+        *Context::Globals::GetConfiguration(), player);
+    if (!player.GetCities().GetCount() || !culture.CivicCompletedThisTurn()) return true;
+    const bool unlocked = culture.CivicUnlocksGovernment(culture.GetCivicCompletedThisTurn());
+    return !(starting || unlocked) || culture.GovernmentChangeConsidered();
+}
+
+// Linux XP2 RVA 0x2d2b5f0
+bool ConsiderGovernmentChange::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2b600
+bool ConsiderGovernmentChange::IsNeeded() const {
+    return Instance::IsNeeded();
+}
+
+// Linux XP2 RVA 0x2d2b540
+void ConsiderGovernmentChange::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_GOVERNMENT_CHANGE;
+}
+
+// Linux XP2 RVA 0x2d2b630
+void ConsiderGovernmentChange::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CONSIDER_GOVERNMENT_CHANGE, &Create);
+}
+
+// Linux XP2 RVA 0x2d2b660
+void ConsiderGovernmentChange::Unregister() {
+    considerGovernmentChangePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2b610
+Instance* ConsiderGovernmentChange::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new ConsiderGovernmentChange(); },
+        &considerGovernmentChangePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+} // namespace GameCore::Reporting::Notification

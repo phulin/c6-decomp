@@ -1,0 +1,57 @@
+#include "GameCore/Reporting/Notification/ChooseReligion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType chooseReligionPool;
+}
+
+// Linux XP2 RVA 0x2d2a1c0
+bool ChooseReligion::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2a0f0
+void ChooseReligion::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_RELIGION;
+}
+
+// Linux XP2 RVA 0x2d2a1f0
+void ChooseReligion::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_RELIGION, &Create);
+}
+
+// Linux XP2 RVA 0x2d2a220
+void ChooseReligion::Unregister() {
+    chooseReligionPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2a1d0
+Instance* ChooseReligion::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseReligion(); },
+        &chooseReligionPool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d2a120
+bool ChooseReligion::IsExpired() const {
+    const auto& player = GetPlayer();
+    const auto* religion = player.GetReligion().GetReligionCreated();
+    if (!player.IsHuman() || religion || player.GetReligion().GetNumBeliefsEarned() <= 0) return true;
+    if (int(player.GetReligion().GetReligionTypeCreated()) <= 0) return false;
+    const int beliefs = player.GetReligion().GetReligionCreated()->m_Beliefs.size();
+    return beliefs >= player.GetReligion().GetNumBeliefsEarned();
+}
+
+} // namespace GameCore::Reporting::Notification

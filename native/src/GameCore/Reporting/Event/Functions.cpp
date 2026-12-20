@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
@@ -11,9 +12,71 @@
 
 namespace GameCore::Reporting::Event {
 
+namespace {
+bool enabled = true;
+}
+
+// Linux XP2 RVA 0x2d49170
+bool Enable(bool state) {
+    return std::exchange(enabled, state);
+}
+
+// Linux XP2 RVA 0x2d49180
+bool IsEnabled() {
+    return enabled;
+}
+
 // Linux XP2 RVA 0x2d49190
 bool IsSuspended() {
     return Context::Globals::IsUnserializing();
+}
+
+// Linux XP2 RVA 0x2d491a0
+void AddID(const Player::ComponentID& id, ParameterMap& parameters) {
+    uint key;
+    if (id.GetType() == Player::ComponentID::UNIT) key = 0xf0548bb7;
+    else if (id.GetType() == Player::ComponentID::CITY) key = 0x23739f42;
+    else if (id.GetType() == Player::ComponentID::DISTRICT) key = 0xf343dc5a;
+    else if (id.GetType() == Player::ComponentID::PLAYER_NOTIFICATION) key = 0xeab69e5a;
+    else if (id.GetType() == Player::ComponentID::FORMATION) key = 0xb4f9542d;
+    else return;
+    parameters.SetVariant(key, id, ::Data::VariantValueType(0x400), 0x1000000);
+}
+
+// Linux XP2 RVA 0x2d49230
+void AddIDs(const Player::ComponentID& first, const Player::ComponentID& second, ParameterMap& parameters) {
+    using ID = Player::ComponentID;
+    const auto type = ::Data::VariantValueType(0x400);
+    uint unit = 0xf0548bb7;
+    uint city = 0x23739f42;
+    uint district = 0xf343dc5a;
+    if (first.GetType() == ID::UNIT) {
+        parameters.SetVariant(unit, first, type, 0x1000000);
+        unit = 0x8753bb21;
+    } else if (first.GetType() == ID::CITY) {
+        parameters.SetVariant(city, first, type, 0x1000000);
+        city = 0x5474afd4;
+    } else if (first.GetType() == ID::DISTRICT) {
+        parameters.SetVariant(district, first, type, 0x1000000);
+        district = 0x8444eccc;
+    } else if (first.GetType() == ID::PLAYER_NOTIFICATION) {
+        parameters.SetVariant(0xeab69e5a, first, type, 0x1000000);
+    } else if (first.GetType() == ID::GOVERNOR) {
+        parameters.SetVariant(0x064207e2, first, type, 0x1000000);
+    }
+    if (second.GetType() == ID::UNIT) parameters.SetVariant(unit, second, type, 0x1000000);
+    else if (second.GetType() == ID::CITY) parameters.SetVariant(city, second, type, 0x1000000);
+    else if (second.GetType() == ID::DISTRICT) parameters.SetVariant(district, second, type, 0x1000000);
+}
+
+// Linux XP2 RVA 0x2d493f0
+void AddLocation(const PlotCoord& location, uint key, ParameterMap& parameters) {
+    parameters.SetVariant(key, location, ::Data::VariantValueType(0), 0x1000000);
+}
+
+// Linux XP2 RVA 0x2d49410
+void AddLocation(const PlotCoord& location, ParameterMap& parameters) {
+    parameters.SetVariant(0x8c468e3c, location, ::Data::VariantValueType(0), 0x1000000);
 }
 
 } // namespace GameCore::Reporting::Event

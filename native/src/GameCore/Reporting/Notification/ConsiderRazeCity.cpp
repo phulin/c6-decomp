@@ -1,0 +1,55 @@
+#include "GameCore/Reporting/Notification/ConsiderRazeCity.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+
+namespace GameCore::Reporting::Notification {
+
+namespace {
+PoolType considerRazeCityPool;
+}
+
+// Linux XP2 RVA 0x2d2b760
+bool ConsiderRazeCity::IsExpired() const {
+    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city)
+        if (city->GetJustConqueredFrom() != PlayerTypes::NO_PLAYER) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2b820
+bool ConsiderRazeCity::IsValidForPhase() const {
+    return Phase::Processor::IsAllowTacticalCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2b730
+void ConsiderRazeCity::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_RAZE_CITY;
+}
+
+// Linux XP2 RVA 0x2d2b850
+void ConsiderRazeCity::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CONSIDER_RAZE_CITY, &Create);
+}
+
+// Linux XP2 RVA 0x2d2b880
+void ConsiderRazeCity::Unregister() {
+    considerRazeCityPool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2b830
+Instance* ConsiderRazeCity::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* { return new ConsiderRazeCity(); },
+        &considerRazeCityPool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+} // namespace GameCore::Reporting::Notification
