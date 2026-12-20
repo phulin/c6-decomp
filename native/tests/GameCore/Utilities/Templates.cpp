@@ -1,0 +1,176 @@
+#include "RecycledIDContainer.inl"
+#include "GameCore/Utilities/Queue.inl"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/ParentPtr.inl"
+#include <cassert>
+#include <memory>
+
+namespace {
+struct Catalog {
+    unsigned count;
+    unsigned GetCount() const { return count; }
+};
+Catalog catalog{3};
+const Catalog& definitions() { return catalog; }
+
+template<class T>
+using List = GameCore::IndexList<T, Catalog, definitions, void>;
+
+void lists() {
+    List<int> values(3);
+    const auto& ref = values;
+    assert(values.end() - values.begin() == 3 && ref[0] == 3);
+    values[-1] = 17;
+    assert(ref[3] == 17 && !ref.IsValidIndex(-1) && ref.IsValidIndex(2));
+    values.Reset();
+    assert(ref[2] == 0 && ref[-1] == 0);
+    enum class Choice { empty, selected };
+    List<Choice> choices;
+    choices.Initialize(Choice::selected);
+    choices.edit()[0] = Choice::empty;
+    choices.Reset();
+    assert(choices[0] == Choice::selected);
+    List<std::unique_ptr<int>> objects;
+    objects.Reset();
+    objects[0] = std::make_unique<int>(19);
+    objects.Reset();
+    assert(*objects[0] == 19 && !objects[1]);
+    GameCore::ParentPtr<Catalog> ptr;
+    assert(ptr.IsNULL());
+    ptr = &catalog;
+    const auto copy = ptr;
+    assert(ptr == copy && !(ptr != copy) && copy.get() == ptr.edit());
+    assert(&*ptr == &*copy && ptr->count == copy->count);
+}
+}
+
+namespace {
+using namespace GameCore::Utilities;
+
+struct Roll {
+    unsigned calls = 0;
+    unsigned short bound = 0;
+    unsigned short answer = 0;
+    unsigned short draw(unsigned short n, const char* name) {
+        assert(name && *name == 'R');
+        ++calls;
+        bound = n;
+        return answer;
+    }
+};
+
+void weights() {
+    Roll roll;
+    GameCore::Random::RandomNumberDelegate rnd(&roll, &Roll::draw);
+    WeightedVector<int, 1> w;
+    assert(w.ChooseByWeight(&rnd, "Roll") == 0 && roll.bound == 0);
+    assert(w.push_back(3, 2) == 0);
+    w.push_back(1, 3);
+    w.push_back(2, 3);
+    roll.answer = 2;
+    assert(w.ChooseByWeight(&rnd, "Roll") == 1 && roll.bound == 8);
+    w.StableSortItems();
+    assert(w.GetElement(0) == 1 && w.GetElement(1) == 2);
+    w.SetWeight(0, 65536);
+    assert(w.ChooseByWeight(&rnd, "Roll") == 1 && roll.bound == 5);
+    assert(w.ChooseAtRandom(&rnd, "Roll") == 3 && roll.bound == 3);
+    roll.answer = 1;
+    assert(w.RemoveAtRandom(&rnd, "Roll") == 2 && roll.calls == 5);
+    assert(w.size() == 2 && w.GetElement(1) == 3);
+    w.clear();
+    w.reserve(8);
+    assert(w.size() == 0);
+}
+
+struct Name { const char* text; };
+
+AutoVariableString& operator<<(AutoVariableString& result, const Name& name) {
+    result += name.text;
+    return result;
+}
+
+void queues() {
+    Queue<Name, 4> names;
+    names.PushBack(Name{"one"});
+    names.PushBack(Name{"two"});
+    assert(names.toString() == "{(one), (two)}");
+    const int source[] = {1, 2, 3};
+    Queue<int, 4> q(nullptr, 3), range(source, 3);
+    assert(q.IsEmpty() && !q.Front());
+    q.PushBack(5);
+    q.PushFront(range);
+    q.PushBack(range);
+    assert(q.GetSize() == 7 && !q.GetAt(7) && q.Contains(3));
+    q.RemoveByValue(2);
+    assert(q.Contains(2) && q.GetSize() == 6);
+    q.Remove(range);
+    assert(q.GetSize() == 1 && *q.Front() == 5);
+    q.PushFront(8);
+    q.InsertAt(1, 7);
+    assert(q.Swap(0, 2) && !q.Swap(1, 1));
+    assert(q.Move(2, 0) && q.Move(0, 1) && !q.Move(3, 2));
+    assert(*q.GetAt(0) == 5 && *q.GetAt(1) == 8);
+    q.RemoveAt(100);
+    assert(q.GetSize() == 2);
+    q.Remove(q.Front());
+    assert(*q.Front() == 8);
+    q.PopBack();
+    q.PopFront();
+    q = range;
+    assert(!(q != range));
+    q.PopFront();
+    assert(q != range && *q.Front() == 2);
+    q.Clear();
+    assert(q.IsEmpty());
+}
+}
+
+namespace {
+struct Object {
+    static inline unsigned live;
+    int value;
+    Object() { ++live; }
+    ~Object() { --live; }
+};
+
+void recycled() {
+    RecycledIDContainer<Object, 8, 16> slots;
+    static_assert(sizeof(slots) == 72);
+    assert(!slots.Capacity() && slots.BeginFreeEntryIndex() == ~0u);
+    slots.Reserve(9);
+    assert(slots.Capacity() == 16);
+    auto* last = slots.AddAt(15);
+    assert(last == slots.AddAt(0x1000f) && Object::live == 1 && last->value == 0);
+    last->value = 15;
+    Object* first;
+    auto id = slots.Add(&first);
+    assert(id == 0x10000 && slots.Find(0) == first && !slots.Find(~0u));
+    assert(slots.GetAtIndex(-1) == nullptr && slots.FreeSize() == 14);
+    slots.AddAt(5)->value = 5;
+    assert(slots.NextFreeEntryIndex(4) == 6 && slots.GetLastIndex() == 15);
+    const auto& view = slots;
+    int index;
+    assert(view.BeginIndex(&index) == first && index == 1);
+    assert(view.NextIndex(&index)->value == 5 && index == 6);
+    auto it = slots.begin();
+    auto before = it++;
+    assert(&*before == first && it->value == 5);
+    assert(slots.Remove(it)->value == 15);
+    assert(slots.Add(nullptr) == 0x20005);
+    slots.Remove(id);
+    assert(!slots.Find(id) && slots.BeginFreeEntryIndex() == 0);
+    assert(view.begin()->value == 0 && slots.Size() == 2);
+    slots.Clear();
+    assert(!Object::live && slots.Capacity() == 16 && slots.Add(nullptr) == id);
+    slots.Destroy();
+    assert(!slots.Size() && !slots.Capacity() && !Object::live);
+}
+}
+
+int main() {
+    lists();
+    queues();
+    weights();
+    recycled();
+}
