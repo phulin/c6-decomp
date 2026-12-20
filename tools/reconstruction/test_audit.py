@@ -115,6 +115,8 @@ class AuditTest(unittest.TestCase):
                 self.assertEqual(audit.signature("X", self.method, fn)[0], "mismatch")
         fn = dict(self.fn, params=[dict(type="std::uint32_t")])
         self.assertEqual(audit.signature("X", self.method, fn)[0], "mechanical")
+        self.assertEqual(audit.fixed_width("uint32"), "unsigned int")
+        self.assertEqual(audit.fixed_width("Other::uint32"), "Other::uint32")
         self.assertEqual(audit.compare("X", self.method, [fn, self.fn], True)[0], "exact")
         self.assertEqual(audit.compare("X", self.method, [fn, self.fn])[0], "ambiguous")
 

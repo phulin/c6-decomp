@@ -45,8 +45,15 @@ def family(name):
         name = simpler
 
 
+# Global scalar typedefs from XP2 Platform_BaseTypes.h (DWARF aliases.jsonl).
+# Keep signedness and platform widths distinct, and leave user namespaces alone.
+SCALARS = {"int32": "int", "uint32": "unsigned int", "uint": "unsigned int",
+           "int16": "short", "uint16": "unsigned short", "uint8": "unsigned char"}
+
+
 def fixed_width(text):
-    return re.sub(r"(?<![\w:])(?:std::)?(u?int(?:8|16|32|64))(?:_t)?\b", r"\1", text)
+    text = re.sub(r"(?<![\w:])(?:std::)?(u?int(?:8|16|32|64))(?:_t)?\b", r"\1", text)
+    return SCALARS.get(text, text)
 
 
 def add_type(errors, label, expected, actual):
@@ -362,6 +369,8 @@ def audit(args):
                                           signature=sig, classification=state, reasons=errors))
             counts["methods"][state] += 1
             counts["signature"][sig] += 1
+            if addr:
+                counts["addressed_signature"][sig] += 1
             counts["declarations"][decl] += 1
             counts["addressed" if addr else "no_body"][state] += 1
             write(stream, **r, native=m, ast=facts if not check_decl else [], declarations=candidates,
