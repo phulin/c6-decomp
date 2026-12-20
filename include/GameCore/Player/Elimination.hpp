@@ -45,8 +45,6 @@ struct Instance final : IInstance {
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf13f0
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2bf18f0
-    // DWARF: Localization::String GetWarmongerLevel(int iWarmongerPoints);
     Localization::String GetWarmongerLevel(int iWarmongerPoints);
 };
 

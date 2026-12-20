@@ -1005,91 +1005,27 @@ void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, s
 
 namespace GameCore::Quests {
 
-// XP2 pending 0x26a78c0
-void Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
-    /* XP2 assembly
-    0x26a78c0: push   rbp
-    0x26a78c1: push   r15
-    0x26a78c3: push   r14
-    0x26a78c5: push   r13
-    0x26a78c7: push   r12
-    0x26a78c9: push   rbx
-    0x26a78ca: push   rax
-    0x26a78cb: mov    r12d,ecx
-    0x26a78ce: mov    r13d,edx
-    0x26a78d1: mov    ebp,esi
-    0x26a78d3: mov    r15,rdi
-    0x26a78d6: lea    rsi,[rip+0x755475]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26a78dd: mov    QWORD PTR [rsp],r8
-    0x26a78e1: mov    rdi,r8
-    0x26a78e4: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26a78e9: lea    r14,[r15+0xd8]
-    0x26a78f0: mov    rdi,r14
-    0x26a78f3: call   1f70b50 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::begin() const@plt>
-    0x26a78f8: mov    rbx,rax
-    0x26a78fb: mov    rdi,r14
-    0x26a78fe: call   1eaccb0 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::end() const@plt>
-    0x26a7903: cmp    rbx,rax
-    0x26a7906: je     26a7939
-    0x26a7908: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26a7910: cmp    DWORD PTR [rbx],0x1
-    0x26a7913: jne    26a7930
-    0x26a7915: cmp    DWORD PTR [rbx+0x8],ebp
-    0x26a7918: jne    26a7930
-    0x26a791a: cmp    DWORD PTR [rbx+0x4],r13d
-    0x26a791e: jne    26a7930
-    0x26a7920: cmp    DWORD PTR [rbx+0xc],r12d
-    0x26a7924: je     26a7948
-    0x26a7926: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26a7930: add    rbx,0x24
-    0x26a7934: cmp    rax,rbx
-    0x26a7937: jne    26a7910
-    0x26a7939: add    rsp,0x8
-    0x26a793d: pop    rbx
-    0x26a793e: pop    r12
-    0x26a7940: pop    r13
-    0x26a7942: pop    r14
-    0x26a7944: pop    r15
-    0x26a7946: pop    rbp
-    0x26a7947: ret
-    0x26a7948: add    r15,0x128
-    0x26a794f: mov    rdi,r15
-    0x26a7952: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7957: mov    rdi,rax
-    0x26a795a: call   1f8a820 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26a795f: mov    rbp,rax
-    0x26a7962: mov    rdi,r15
-    0x26a7965: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a796a: mov    rdi,rax
-    0x26a796d: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7972: mov    rdi,rbp
-    0x26a7975: mov    rsi,rax
-    0x26a7978: mov    edx,r12d
-    0x26a797b: call   26a79c0 <std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const* eastl::find_if<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestName(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_0>(std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestName(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_0)>
-    0x26a7980: mov    rbp,rax
-    0x26a7983: mov    rdi,r15
-    0x26a7986: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a798b: mov    rdi,rax
-    0x26a798e: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7993: cmp    rbp,rax
-    0x26a7996: je     26a7939
-    0x26a7998: mov    rdi,QWORD PTR [rbp+0x0]
-    0x26a799c: test   rdi,rdi
-    0x26a799f: je     26a7939
-    0x26a79a1: mov    rax,QWORD PTR [rdi]
-    0x26a79a4: mov    rax,QWORD PTR [rax+0x18]
-    0x26a79a8: mov    rsi,rbx
-    0x26a79ab: mov    rdx,QWORD PTR [rsp]
-    0x26a79af: add    rsp,0x8
-    0x26a79b3: pop    rbx
-    0x26a79b4: pop    r12
-    0x26a79b6: pop    r13
-    0x26a79b8: pop    r14
-    0x26a79ba: pop    r15
-    0x26a79bc: pop    rbp
-    0x26a79bd: jmp    rax
-    */
-    ::xp2::unimplemented(0x26a78c0);
+namespace {
+std::pair<const QuestData*, const Logic::BaseQuest*> FindActiveQuest(
+    const Manager& manager, GameCore::PlayerTypes actor, GameCore::PlayerTypes from, GameCore::QuestTypes type) {
+    const auto q = std::ranges::find_if(manager.current, [&](const QuestData& item) {
+        return item.m_eState == QuestStates::ACTIVE && item.m_eActor == actor &&
+               item.m_eClient == from && item.m_eType == type;
+    });
+    if (q == manager.current.end()) return {nullptr, nullptr};
+    const auto logic = std::ranges::find_if(manager.logic, [&](const auto& quest) {
+        return manager.MatchesType(static_cast<Simulation::Quests::Id>(type), quest);
+    });
+    if (logic == manager.logic.end() || !*logic) return {nullptr, nullptr};
+    return {&*q, logic->get()};
+}
+} // namespace
+
+// Linux XP2 RVA 0x26a78c0
+void Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
+    sText = "";
+    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest); data && quest)
+        quest->GetName(*data, sText);
 }
 
 // XP2 pending 0x26a7a10
@@ -1179,91 +1115,11 @@ void Manager::GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::
     ::xp2::unimplemented(0x26a7a10);
 }
 
-// XP2 pending 0x26a7b60
-void Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
-    /* XP2 assembly
-    0x26a7b60: push   rbp
-    0x26a7b61: push   r15
-    0x26a7b63: push   r14
-    0x26a7b65: push   r13
-    0x26a7b67: push   r12
-    0x26a7b69: push   rbx
-    0x26a7b6a: push   rax
-    0x26a7b6b: mov    r12d,ecx
-    0x26a7b6e: mov    r13d,edx
-    0x26a7b71: mov    ebp,esi
-    0x26a7b73: mov    r15,rdi
-    0x26a7b76: lea    rsi,[rip+0x7551d5]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26a7b7d: mov    QWORD PTR [rsp],r8
-    0x26a7b81: mov    rdi,r8
-    0x26a7b84: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26a7b89: lea    r14,[r15+0xd8]
-    0x26a7b90: mov    rdi,r14
-    0x26a7b93: call   1f70b50 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::begin() const@plt>
-    0x26a7b98: mov    rbx,rax
-    0x26a7b9b: mov    rdi,r14
-    0x26a7b9e: call   1eaccb0 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::end() const@plt>
-    0x26a7ba3: cmp    rbx,rax
-    0x26a7ba6: je     26a7bd9
-    0x26a7ba8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26a7bb0: cmp    DWORD PTR [rbx],0x1
-    0x26a7bb3: jne    26a7bd0
-    0x26a7bb5: cmp    DWORD PTR [rbx+0x8],ebp
-    0x26a7bb8: jne    26a7bd0
-    0x26a7bba: cmp    DWORD PTR [rbx+0x4],r13d
-    0x26a7bbe: jne    26a7bd0
-    0x26a7bc0: cmp    DWORD PTR [rbx+0xc],r12d
-    0x26a7bc4: je     26a7be8
-    0x26a7bc6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26a7bd0: add    rbx,0x24
-    0x26a7bd4: cmp    rax,rbx
-    0x26a7bd7: jne    26a7bb0
-    0x26a7bd9: add    rsp,0x8
-    0x26a7bdd: pop    rbx
-    0x26a7bde: pop    r12
-    0x26a7be0: pop    r13
-    0x26a7be2: pop    r14
-    0x26a7be4: pop    r15
-    0x26a7be6: pop    rbp
-    0x26a7be7: ret
-    0x26a7be8: add    r15,0x128
-    0x26a7bef: mov    rdi,r15
-    0x26a7bf2: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7bf7: mov    rdi,rax
-    0x26a7bfa: call   1f8a820 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26a7bff: mov    rbp,rax
-    0x26a7c02: mov    rdi,r15
-    0x26a7c05: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7c0a: mov    rdi,rax
-    0x26a7c0d: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7c12: mov    rdi,rbp
-    0x26a7c15: mov    rsi,rax
-    0x26a7c18: mov    edx,r12d
-    0x26a7c1b: call   26a7c60 <std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const* eastl::find_if<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestReward(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_2>(std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestReward(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_2)>
-    0x26a7c20: mov    rbp,rax
-    0x26a7c23: mov    rdi,r15
-    0x26a7c26: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7c2b: mov    rdi,rax
-    0x26a7c2e: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7c33: cmp    rbp,rax
-    0x26a7c36: je     26a7bd9
-    0x26a7c38: mov    rdi,QWORD PTR [rbp+0x0]
-    0x26a7c3c: test   rdi,rdi
-    0x26a7c3f: je     26a7bd9
-    0x26a7c41: mov    rax,QWORD PTR [rdi]
-    0x26a7c44: mov    rax,QWORD PTR [rax+0x28]
-    0x26a7c48: mov    rsi,rbx
-    0x26a7c4b: mov    rdx,QWORD PTR [rsp]
-    0x26a7c4f: add    rsp,0x8
-    0x26a7c53: pop    rbx
-    0x26a7c54: pop    r12
-    0x26a7c56: pop    r13
-    0x26a7c58: pop    r14
-    0x26a7c5a: pop    r15
-    0x26a7c5c: pop    rbp
-    0x26a7c5d: jmp    rax
-    */
-    ::xp2::unimplemented(0x26a7b60);
+// Linux XP2 RVA 0x26a7b60
+void Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
+    sText = "";
+    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest); data && quest)
+        quest->GetReward(*data, sText);
 }
 
 } // namespace GameCore::Quests

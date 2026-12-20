@@ -242,11 +242,9 @@ private:
     void cancel_upgraded_units(Simulation::Quests::Id actor);
 
 public:
-    // XP2 declaration 0x26a78c0
     void GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
     // XP2 declaration 0x26a7a10
     void GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
-    // XP2 declaration 0x26a7b60
     void GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
 };
 

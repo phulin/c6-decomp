@@ -410,6 +410,31 @@ void TestRegistration() {
           !m.Find(0xffff1234), "quest lookup by index or hash");
     Check(m.MatchesType(6, m.logic[6]) && !m.MatchesType(6, m.logic[5]) &&
           !m.MatchesType(6, m.fallback), "find the selected logic by type");
+    {
+        struct TextQuest final : SendTradeRoute {
+            void GetName(const QuestData& q, String::Basic& out) const override {
+                out = q.m_iID == 3 ? "route" : "wrong quest";
+            }
+            void GetReward(const QuestData&, String::Basic& out) const override { out = "token"; }
+        };
+        auto saved = std::move(m.logic[6]);
+        m.logic[6] = std::make_unique<TextQuest>();
+        list = {{2,1,0,6,1,0,-1,0,-1}, {1,0,1,6,2,0,-1,0,-1},
+                {1,1,0,6,3,0,-1,0,-1}, {1,1,0,6,4,0,-1,0,-1}};
+        String::Basic text("stale");
+        m.GetActiveQuestName(PlayerTypes(0), PlayerTypes(1), GameCore::QuestTypes(6), text);
+        Check(text == "route", "first active actor-client match");
+        m.GetActiveQuestReward(PlayerTypes(0), PlayerTypes(1), GameCore::QuestTypes(6), text);
+        Check(text == "token", "active quest reward dispatch");
+        m.logic[6].reset();
+        m.GetActiveQuestReward(PlayerTypes(0), PlayerTypes(1), GameCore::QuestTypes(6), text);
+        Check(text == "", "missing quest logic clears reward");
+        list.clear();
+        m.logic[6] = std::move(saved);
+        text = "stale";
+        m.GetActiveQuestName(PlayerTypes(0), PlayerTypes(1), GameCore::QuestTypes(6), text);
+        Check(text == "", "missing quest clears name");
+    }
     Check(m.logic.size() == 8 && !m.fallback && m.archive_id == 0x8ffffu,
           "one slot per definition");
     std::vector<Id> reports;
@@ -1236,9 +1261,7 @@ int main() {
     }
 }
 
-// XP2 test 0x26a78c0 Manager::GetActiveQuestName
 // XP2 test 0x26a7a10 Manager::GetActiveQuestDescription
-// XP2 test 0x26a7b60 Manager::GetActiveQuestReward
 
 // XP2 test 0x2d2abf0 CommemorationAvailable::CommemorationAvailable
 // XP2 test 0x2d2aca0 CommemorationAvailable::Create

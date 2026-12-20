@@ -1,3 +1,5 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -148,6 +150,25 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override { trace.emplace_back("update"); }
 };
+
+void test_warmonger_level() {
+    Test::DefinitionContext host;
+    auto& repo = host.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::EraCollection&>(repo->GetEraDefinitions());
+    GameCore::Rules::Players::Instance rules;
+    check(!rules.GetWarmongerLevel(0).base.length, "empty era list");
+    for (int points : {5, 10}) {
+        auto row = std::make_unique<GameCore::Definition::Era>();
+        row->SetWarmongerPoints(points);
+        row->m_WarmongerLevelDescription = points == 5 ? "LOW" : "HIGH";
+        rows.push_back(std::move(row));
+    }
+    for (int points : {-1, 5, 6, 11}) {
+        const auto name = rules.GetWarmongerLevel(points);
+        check(std::string_view(name.base.buffer.get(), name.base.length) == (points <= 5 ? "LOW" : "HIGH"),
+              "first inclusive threshold or final era");
+    }
+}
 
 void test_introduction() {
     GameCore::Rules::Manager registry;
@@ -959,6 +980,7 @@ void test_victory() {
 
 int main() {
     try {
+        test_warmonger_level();
         test_introduction();
         test_new_game_defeat();
         test_alive();
@@ -983,4 +1005,3 @@ int main() {
 // XP2 test 0x2bf13b0 Instance::Instance
 // XP2 test 0x2bf13e0 Instance::Read
 // XP2 test 0x2bf13f0 Instance::Write
-// XP2 test 0x2bf18f0 Instance::GetWarmongerLevel

@@ -41,6 +41,13 @@ struct SimpleModifierDefinition : public IModifierDefinition {
     SimpleModifierDefinition(ModifierId&& id, ModifierTypeId type, const ModifierFlags& flags,
         ArgumentList&& arguments, RequirementSetId&& owner, RequirementSetId&& subject,
         std::uint16_t owner_limit, std::uint16_t subject_limit);
+    SimpleModifierDefinition(const SimpleModifierDefinition&) = default;
+    SimpleModifierDefinition(SimpleModifierDefinition&&) noexcept = default;
+    SimpleModifierDefinition& operator=(const SimpleModifierDefinition&) = default;
+    SimpleModifierDefinition& operator=(SimpleModifierDefinition&&) noexcept = default;
+    // Linux XP2 RVA 0x2430c20
+    // Linux XP2 RVA 0x2430c60
+    ~SimpleModifierDefinition() override = default;
     std::string id;
     bool permanent = false, run_once = false, new_only = false, repeatable = false;
     std::uint16_t owner_limit = 0, subject_limit = 0;
@@ -65,11 +72,6 @@ struct SimpleModifierDefinition : public IModifierDefinition {
     std::uint16_t GetSubjectStackLimit() const override;
     const std::string& GetOwnerRequirementSetId() const override;
     const std::string& GetSubjectRequirementSetId() const override;
-
-public:
-    // XP2 declaration 0x2430c20
-    // XP2 declaration 0x2430c60
-    void Destruct();
 };
 
 } // namespace GameEffects
@@ -88,6 +90,8 @@ struct ModifierObject : Simulation::Requirements::ModifierObject {
     ModifierObject();
     bool Equals(const ModifierObject& other) const;
     explicit ModifierObject(Simulation::Modifiers::Id id);
+    // Linux XP2 RVA 0x23358c0
+    // Linux XP2 RVA 0x2335910
     virtual ~ModifierObject() = default;
     virtual bool Equal(const ModifierObject& other) const;
     virtual bool Less(const ModifierObject& other) const;
@@ -120,9 +124,6 @@ private:
 
 public:
     class LookupKeyHasher;
-    // XP2 declaration 0x23358c0
-    // XP2 declaration 0x2335910
-    void Destruct();
 };
 
 } // namespace GameEffects::Objects
@@ -157,6 +158,8 @@ namespace GameEffects::Collections {
 class SimpleCollection : public std::enable_shared_from_this<SimpleCollection> {
 public:
     SimpleCollection();
+    // Linux XP2 RVA 0x24309e0
+    // Linux XP2 RVA 0x2430a20
     virtual ~SimpleCollection() = default;
     bool Initialize(Simulation::Modifiers::Object owner);
     const Simulation::Modifiers::Object& GetOwner() const;
@@ -181,21 +184,18 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x24309e0
-    // XP2 declaration 0x2430a20
-    void Destruct();
 };
 
 struct Owner final : SimpleCollection {
+    // Linux XP2 RVA 0x243e8c0
+    Owner() = default;
+    // Linux XP2 RVA 0x24309c0
+    ~Owner() override = default;
     bool GetItems(Simulation::Modifiers::Objects& out) override;
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24309c0
-    void Destruct();
-    // XP2 declaration 0x243e8c0
-    static void Construct();
 };
 
 } // namespace GameEffects::Collections
@@ -468,8 +468,6 @@ public:
     // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x23307d0
-    // DWARF: static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
     static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
 };
 

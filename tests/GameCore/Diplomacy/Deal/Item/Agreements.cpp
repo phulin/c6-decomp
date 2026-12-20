@@ -1,3 +1,5 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -256,6 +258,20 @@ void Proposal() {
           term->from == -1 && !term->stored_type && !term->IsEnacted(), "agreement constructor");
     term->SetAgreementType(A::open_borders);
     Check(term->GetAgreementType() == A::open_borders && !term->IsBidirectional(), "one-way access");
+    {
+        Simulation::Test::DefinitionContext host;
+        auto& repo = host.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        auto row = std::make_unique<GameCore::Definition::DiplomaticAction>();
+        row->m_DiplomaticActionTypeHash = A::open_borders;
+        row->m_Name = "BORDERS";
+        const_cast<GameCore::Definition::DiplomaticActionCollection&>(
+            repo->GetDiplomaticActionDefinitions()).push_back(std::move(row));
+        char buffer[8]{};
+        Check(!term->GetSubTypeNameID(nullptr, 8) && term->GetSubTypeNameID(buffer, 8) == buffer &&
+              std::string_view(buffer) == "BORDERS", "agreement display name");
+        term->SetAgreementType(UINT32_MAX);
+        Check(term->GetSubTypeNameID(buffer, 8) == buffer && !*buffer, "missing agreement clears buffer");
+    }
     A a{c};
     DealTermSetup::ConfigureAgreement(a, 0, 1, 30, A::open_borders);
     A b{c};
@@ -724,6 +740,5 @@ int main() {
 
 // XP2 test 0x2c6b6e0 Agreements::ItemDescription
 // XP2 test 0x2c6d1b0 Agreements::GetSubTypeID
-// XP2 test 0x2c6d1f0 Agreements::GetSubTypeNameID
 // XP2 test 0x2c6d230 Agreements::GetValueTypeID
 // XP2 test 0x2c6d2d0 Agreements::GetValueTypeNameID

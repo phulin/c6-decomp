@@ -31,6 +31,7 @@ namespace Simulation::Contact { struct Manager; }
 namespace Simulation::Modifiers::Collections { struct DiplomaticRoster; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::TeleportOperations { struct World; }
+namespace GameCore::Rules::Espionage::Shared { struct Instance; }
 
 namespace Simulation::SpyOperations {
 
@@ -139,12 +140,8 @@ struct Espionage {
     [[nodiscard]] Simulation::SpyOperations::Id GetStolenGreatWork() const;
 
 public:
-    // XP2 declaration 0x2c16490
-    // DWARF: Localization::String GetLootName() const;
     Localization::String GetLootName() const;
-    // XP2 declaration 0x2c16600
-    // DWARF: Localization::String GetPursuingSpyName() const;
-    Localization::String GetPursuingSpyName() const;
+    Localization::String GetPursuingSpyName(GameCore::Rules::Espionage::Shared::Instance& rules) const;
     // XP2 declaration 0x2c16680
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
