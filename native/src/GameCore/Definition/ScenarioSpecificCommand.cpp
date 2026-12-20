@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ScenarioSpecificCommand.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226dc90
 void GameCore::Definition::ScenarioSpecificCommand::SetDatabaseRowId(int32 rowId) {

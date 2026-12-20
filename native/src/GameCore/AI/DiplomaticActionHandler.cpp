@@ -8,6 +8,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 

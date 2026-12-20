@@ -1,6 +1,7 @@
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

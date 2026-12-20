@@ -1,7 +1,7 @@
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2245290
 void GameCore::Definition::RandomEvent::SetDatabaseRowId(int32 rowId) {

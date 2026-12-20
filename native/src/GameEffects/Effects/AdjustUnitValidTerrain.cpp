@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitValidTerrain.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -21,5 +22,18 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a9cd0
 const char * AdjustUnitValidTerrain::GetTypeName() { return "EFFECT_ADJUST_UNIT_VALID_TERRAIN"; }
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a9d70
+bool AdjustUnitValidTerrain::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Valid = args.GetBooleanValue("Valid", false);
+    return m_Terrain != GameCore::TerrainTypes(-1);
+}
 
 } // namespace GameEffects::Effects

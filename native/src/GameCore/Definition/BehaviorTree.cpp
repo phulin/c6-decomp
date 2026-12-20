@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2222de0
 void GameCore::Definition::BehaviorTree::SetDatabaseRowId(int32 rowId) {

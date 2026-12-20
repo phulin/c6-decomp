@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerDefaultDefeat.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Victory.hpp"

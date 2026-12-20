@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/UnitTransferCityAsGiftAndApplyModifier.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"

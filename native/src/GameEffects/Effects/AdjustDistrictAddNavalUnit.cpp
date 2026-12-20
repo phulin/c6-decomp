@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictAddNavalUnit.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -21,5 +22,17 @@ const char * AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT
 
 // Linux XP2 RVA 0x23cfbf0
 void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23cfc00
+bool AdjustDistrictAddNavalUnit::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eDistrict = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

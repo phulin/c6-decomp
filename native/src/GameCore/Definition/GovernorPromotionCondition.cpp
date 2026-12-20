@@ -1,7 +1,7 @@
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2237060
 void GameCore::Definition::GovernorPromotionCondition::SetDatabaseRowId(int32 rowId) {

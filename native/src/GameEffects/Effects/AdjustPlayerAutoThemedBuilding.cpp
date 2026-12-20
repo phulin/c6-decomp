@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerAutoThemedBuilding.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +25,17 @@ const char * AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x234e180
 void AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234e190
+bool AdjustPlayerAutoThemedBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

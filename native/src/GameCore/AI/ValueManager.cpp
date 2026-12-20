@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -126,6 +128,15 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x21d3750
 GameCore::FixedPoint ValueManager::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
     return player->GetTargets().GetKnowledgeBase().GetTradeKnowledge().GetBestTradeCity().m_xTotalValue;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21d3720
+GameCore::UnitTypes ValueManager::GetBuilderType() {
+    return Types::GetIndex(UnitTypes{0x11d57532});
 }
 
 } // namespace GameCore::AI

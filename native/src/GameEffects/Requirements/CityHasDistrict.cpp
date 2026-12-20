@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CityHasDistrict.hpp"
+#include "GameEffects/ICityInterface.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -19,5 +20,28 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b0340
 const char * CityHasDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_DISTRICT"; }
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23b0350
+void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.Description("Test if a city contains at least 1 instance of the District.");
+    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Argument("DistrictType")
+        .Description("The type of the district to check for.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_DISTRICT")
+        .IsRequired();
+    info.Argument("ExactMatch")
+        .Description("Whether or not the district must be an exact match or if it can be a replacement district.")
+        .ArgumentType("bool")
+        .DefaultValue("false");
+    info.Argument("MustBeFunctioning")
+        .Description("Require the district to be functioning (not pillaged).")
+        .ArgumentType("bool")
+        .DefaultValue("true");
+}
 
 } // namespace GameEffects::Requirements

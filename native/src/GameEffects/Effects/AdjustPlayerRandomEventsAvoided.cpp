@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerRandomEventsAvoided.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,5 +27,17 @@ const char * AdjustPlayerRandomEventsAvoided::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23d4230
 void AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d4240
+bool AdjustPlayerRandomEventsAvoided::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Event = GameCore::RandomEventTypes(
+        args.GetDefinitionIndex("RandomEventType", GameCore::Definitions::GetRandomEventDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

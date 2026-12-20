@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Map.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223e690
 void GameCore::Definition::Map::SetDatabaseRowId(int32 rowId) {

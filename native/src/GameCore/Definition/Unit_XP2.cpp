@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21c11c0
 int32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceAmount() const {

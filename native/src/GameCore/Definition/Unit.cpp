@@ -8,7 +8,7 @@
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fcccb0
 uint32 GameCore::Definition::Unit::GetCollectionIndex() const {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedOcean.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22403a0
 void GameCore::Definition::NamedOcean::SetDatabaseRowId(int32 rowId) {

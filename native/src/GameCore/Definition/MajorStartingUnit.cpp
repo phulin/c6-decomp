@@ -3,7 +3,7 @@
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223e2a0
 void GameCore::Definition::MajorStartingUnit::SetDatabaseRowId(int32 rowId) {

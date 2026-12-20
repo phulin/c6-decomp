@@ -2,6 +2,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "Localization/String.hpp"
 
 namespace GameCore::Cache::Player {
 

@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "FixedPointT.hpp"
@@ -192,6 +194,24 @@ uint BuildQueue::GetDistrictListSize() const {
 // Linux XP2 RVA 0x270b6d0
 uint BuildQueue::GetProjectListSize() const {
     return m_kValues.m_aiProjectProgress.size();
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x270aa60
+bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
+    const auto index = static_cast<unsigned>(GameCore::Types::GetIndex(eBuilding));
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    return index < plots.size() && plots[index] >= 0;
+}
+
+// Linux XP2 RVA 0x270b1a0
+int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
+    const auto index = static_cast<unsigned>(GameCore::Types::GetIndex(eBuilding));
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    return index < plots.size() ? plots[index] : -1;
 }
 
 } // namespace GameCore::Cache::City

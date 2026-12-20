@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 
 #include <memory>

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x214f220
 uint32 GameCore::Definition::UnitAiType::GetCollectionIndex() const {

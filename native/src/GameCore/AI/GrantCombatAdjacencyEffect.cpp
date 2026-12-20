@@ -3,6 +3,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 

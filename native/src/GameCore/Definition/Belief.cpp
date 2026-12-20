@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Belief.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20e90f0
 uint32 GameCore::Definition::Belief::GetTypeHash() const {

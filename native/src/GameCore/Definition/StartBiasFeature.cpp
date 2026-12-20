@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226e570
 void GameCore::Definition::StartBiasFeature::SetDatabaseRowId(int32 rowId) {

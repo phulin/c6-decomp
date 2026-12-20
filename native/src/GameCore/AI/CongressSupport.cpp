@@ -11,7 +11,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::AI {
 

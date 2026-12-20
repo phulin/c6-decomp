@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AddCultureBombTrigger.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -21,5 +22,22 @@ const char * AddCultureBombTrigger::GetTypeName() { return "EFFECT_ADD_CULTURE_B
 
 // Linux XP2 RVA 0x23439f0
 void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2343a00
+bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    const auto& improvements = GameCore::Definitions::GetImprovementDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    m_eDistrict = GameCore::DistrictTypes(args.GetDefinitionIndex("DistrictType", districts, -1));
+    m_eImprovement = GameCore::ImprovementTypes(args.GetDefinitionIndex("ImprovementType", improvements, -1));
+    m_bCaptureOwned = args.GetBooleanValue("CaptureOwnedTerritory", true);
+    return true;
+}
 
 } // namespace GameEffects::Effects

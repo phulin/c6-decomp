@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ProposalType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2244170
 void GameCore::Definition::ProposalType::SetDatabaseRowId(int32 rowId) {

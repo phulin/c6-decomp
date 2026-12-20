@@ -1,6 +1,6 @@
 #include "GameCore/Definition/TurnTimer.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22732a0
 void GameCore::Definition::TurnTimer::SetDatabaseRowId(int32 rowId) {

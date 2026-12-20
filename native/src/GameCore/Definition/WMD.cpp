@@ -1,6 +1,6 @@
 #include "GameCore/Definition/WMD.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20df540
 int32 GameCore::Definition::WMD::GetBlastRadius() const {

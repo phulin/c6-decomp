@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2227860
 void GameCore::Definition::Building_TourismBomb_XP2::SetDatabaseRowId(int32 rowId) {

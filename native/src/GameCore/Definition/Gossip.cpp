@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Gossip.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2235ca0
 void GameCore::Definition::Gossip::SetDatabaseRowId(int32 rowId) {

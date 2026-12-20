@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_Notification.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2245f90
 void GameCore::Definition::RandomEvent_Notification::SetDatabaseRowId(int32 rowId) {

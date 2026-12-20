@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
@@ -77,6 +79,20 @@ void Religious::ChoosePantheon() {
 // Linux XP2 RVA 0x2ca03e0
 void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
     m_favoredReligion.edit() = rel;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2171ea0
+void Religious::InitializeBeliefAnalyzers() {
+    const auto count = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+        ? Definitions::GetBeliefDefinitions().GetCount() : 0u;
+    auto& beliefs = m_beliefAnalyzers.edit();
+    beliefs.resize(count);
+    for (unsigned i = 0; i < count; ++i)
+        beliefs[i].Initialize(static_cast<BeliefTypes>(i), m_player);
 }
 
 } // namespace GameCore::AI

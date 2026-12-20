@@ -1,7 +1,7 @@
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2222660
 void GameCore::Definition::BarbarianTribeName::SetDatabaseRowId(int32 rowId) {

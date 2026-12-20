@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CityTransferTypeMatches.hpp"
+#include "GameEffects/ICityInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -15,5 +16,19 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23779b0
 const char * CityTransferTypeMatches::GetTypeName() { return "REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES"; }
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23779c0
+void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.CommonName("CityTransferTypeMatches");
+    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Description("Requirement for filtering city acquisitions by type");
+    info.Argument("TransferType")
+        .Description("BY_COMBAT, BY_GIFT, BY_LIBERATION, BY_CULTURAL_IDENTITY, BY_SETTLER")
+        .ArgumentType("text");
+}
 
 } // namespace GameEffects::Requirements

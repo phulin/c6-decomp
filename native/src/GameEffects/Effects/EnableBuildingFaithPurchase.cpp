@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/EnableBuildingFaithPurchase.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -18,5 +19,17 @@ const char * EnableBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_
 
 // Linux XP2 RVA 0x2369500
 void EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369510
+bool EnableBuildingFaithPurchase::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eDistrict = GameCore::DistrictTypes(args.GetDefinitionIndex("DistrictType", districts, -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

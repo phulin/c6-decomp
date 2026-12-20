@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21d6800
 int32 GameCore::Definition::Resource_Harvest::GetAmount() const {

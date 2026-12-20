@@ -1,7 +1,7 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x203b950
 uint32 GameCore::Definition::GreatWorkObjectType::GetCollectionIndex() const {

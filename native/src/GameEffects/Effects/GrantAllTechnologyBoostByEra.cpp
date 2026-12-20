@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantAllTechnologyBoostByEra.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -20,5 +21,19 @@ const char * GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_
 
 // Linux XP2 RVA 0x2369ad0
 void GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369ae0
+bool GrantAllTechnologyBoostByEra::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantBoostWithGreatPerson.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -15,5 +16,19 @@ const char * GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOO
 
 // Linux XP2 RVA 0x23adfa0
 void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23adfb0
+bool GrantBoostWithGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bTechBoost = args.GetBooleanValue("TechBoost", true);
+    m_bOtherPlayers = args.GetBooleanValue("OtherPlayers", true);
+    m_eGreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClass", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -33,6 +34,22 @@ void PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::GetTypeInfo(GameEff
     info.Argument("UnitPromotionClass")
         .IsRequired();
     info.Argument("UnitAbilityType");
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370840
+bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_DistrictType = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_UnitPromotionClassTypes = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("UnitPromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
+    m_UnitAbilityType = GameCore::UnitAbilityTypes(
+        args.GetDefinitionIndex("UnitAbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), -1));
+    return int(m_DistrictType) != -1 && int(m_UnitPromotionClassTypes) != -1;
 }
 
 } // namespace GameEffects::Effects

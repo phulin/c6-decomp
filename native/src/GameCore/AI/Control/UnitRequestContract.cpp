@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -24,5 +25,23 @@ bool UnitRequestContract::Update(const GameCore::AI::Economic &) { return true; 
 
 // Linux XP2 RVA 0x200bd40
 bool UnitRequestContract::Update(const GameCore::AI::Religious &) { return true; }
+
+} // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200b800
+bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) const {
+    if (GetDistrict() != DistrictTypes{-1} || !Context::Globals::GetContext() ||
+        !Context::Globals::GetDefinitions()) return false;
+    constexpr unsigned gold = 0xb761634a;
+    if (GetUnit() != UnitTypes{-1}) {
+        const auto* unit = Definitions::GetUnitDefinitions().At(unsigned(GetUnit()));
+        return unit && unit->GetPurchaseYieldHash() == gold;
+    }
+    if (GetBuilding() == BuildingTypes{-1}) return false;
+    const auto* building = Definitions::GetBuildingDefinitions().At(unsigned(GetBuilding()));
+    return building && !building->IsRequiresPlacement() && building->GetPurchaseYieldHash() == gold;
+}
 
 } // namespace GameCore::AI::Control

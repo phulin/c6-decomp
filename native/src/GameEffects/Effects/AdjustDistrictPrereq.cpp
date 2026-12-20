@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictPrereq.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -33,5 +34,21 @@ const char * AdjustDistrictPrereq::GetTypeName() { return "EFFECT_ADJUST_DISTRIC
 
 // Linux XP2 RVA 0x23d0060
 void AdjustDistrictPrereq::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d0070
+bool AdjustDistrictPrereq::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eDistrict = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_eCivic = GameCore::CivicTypes(
+        args.GetDefinitionIndex("CivicType", GameCore::Definitions::GetCivicDefinitions(), -1));
+    m_eTech = GameCore::TechTypes(
+        args.GetDefinitionIndex("TechType", GameCore::Definitions::GetTechnologyDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

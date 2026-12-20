@@ -5,6 +5,7 @@
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
 
 namespace GameCore::Map {
 

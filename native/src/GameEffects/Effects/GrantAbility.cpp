@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantAbility.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +20,17 @@ const char * GrantAbility::GetTypeName() { return "EFFECT_GRANT_ABILITY"; }
 
 // Linux XP2 RVA 0x2369920
 void GrantAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369930
+bool GrantAbility::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ability = GameCore::UnitAbilityTypes(
+        args.GetDefinitionIndex("AbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

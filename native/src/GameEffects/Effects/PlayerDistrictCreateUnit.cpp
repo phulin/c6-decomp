@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerDistrictCreateUnit.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -36,6 +37,20 @@ void PlayerDistrictCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370a20
+bool PlayerDistrictCreateUnit::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_UnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    m_DistrictType = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    return true;
 }
 
 } // namespace GameEffects::Effects

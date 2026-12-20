@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/WarKnowledge.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
@@ -40,5 +41,21 @@ void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::C
 
 // Linux XP2 RVA 0x2003ff0
 GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fff7d0
+void WarKnowledge::BuildingPillaged(GameCore::BuildingTypes building, bool mine) {
+    const int value = Definitions::GetBuildingDefinitions().At(unsigned(building))->GetCost() >> 2;
+    m_currentTally += FixedPointT<8>(mine ? -value : value);
+}
+
+// Linux XP2 RVA 0x1fff840
+void WarKnowledge::DistrictPillaged(GameCore::DistrictTypes district, bool mine) {
+    const int value = Definitions::GetDistrictDefinitions().At(unsigned(district))->GetCost() >> 2;
+    m_currentTally += FixedPointT<8>(mine ? -value : value);
+}
 
 } // namespace GameCore::AI

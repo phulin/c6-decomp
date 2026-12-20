@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AgendaTag.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2220ff0
 void GameCore::Definition::AgendaTag::SetDatabaseRowId(int32 rowId) {

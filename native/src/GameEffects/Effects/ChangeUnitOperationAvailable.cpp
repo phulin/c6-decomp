@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/ChangeUnitOperationAvailable.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -19,5 +20,18 @@ const char * ChangeUnitOperationAvailable::GetTypeName() { return "EFFECT_CHANGE
 
 // Linux XP2 RVA 0x23d97f0
 void ChangeUnitOperationAvailable::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d9800
+bool ChangeUnitOperationAvailable::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eOperationType = GameCore::UnitOperationTypes(
+        args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
+    m_bAvailable = args.GetBooleanValue("Available", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

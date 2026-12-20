@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Calendar.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2228410
 void GameCore::Definition::Calendar::SetDatabaseRowId(int32 rowId) {

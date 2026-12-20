@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AddReligiousBuilding.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +31,17 @@ const char * AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_
 
 // Linux XP2 RVA 0x23443a0
 void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23443b0
+bool AddReligiousBuilding::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Building = static_cast<GameCore::BuildingTypes>(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

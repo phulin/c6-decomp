@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -9,6 +12,18 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2bc6260
 void WMDs::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2bc63c0
+int WMDs::GetAllWMDCounts() const {
+    unsigned int total = 0;
+    for (const auto& row : Definitions::GetWMDDefinitions())
+        total += GetWeaponCount(static_cast<WMDTypes>(row->GetCollectionIndex()));
+    return static_cast<int>(total);
 }
 
 } // namespace GameCore::Player

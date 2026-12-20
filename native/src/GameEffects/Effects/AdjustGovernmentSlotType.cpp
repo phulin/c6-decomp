@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGovernmentSlotType.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -16,5 +17,17 @@ const char * AdjustGovernmentSlotType::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x234ceb0
 void AdjustGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234cec0
+bool AdjustGovernmentSlotType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_GovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("GovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

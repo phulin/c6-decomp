@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2096ab0
 uint32 GameCore::Definition::DiplomaticState::GetCollectionIndex() const {

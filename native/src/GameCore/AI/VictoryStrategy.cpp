@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/VictoryStrategy.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -43,6 +44,48 @@ void VictoryStrategy::Uninitialize() {
     m_nextTurnChangeAllowed.clear();
     m_pseudoYieldPriorities.clear();
     m_yieldPriorities.clear();
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21d89f0
+void VictoryStrategy::InitializePostLoad() {
+    if (m_pursuingStrategies.empty()) return;
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i)
+        if (m_pursuingStrategies.at(i)) StartStrategy(*strategies.At(i), false);
+}
+
+// Linux XP2 RVA 0x21d8fd0
+void VictoryStrategy::DoTurnActivate() {
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+        if (!strategies.At(i)->GetVictoryReference() || !m_meetsExclusiveCondition[i] ||
+            (!m_pursuingStrategies[i] && !m_mustChangeState[i])) continue;
+        for (unsigned j = 0; j < strategies.GetCount(); ++j)
+            if (i != j && strategies.At(j)->GetVictoryReference())
+                m_mustChangeState[j] = m_pursuingStrategies[j];
+        break;
+    }
+    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+        if (!m_mustChangeState[i]) continue;
+        if (m_pursuingStrategies[i]) {
+            EndStrategy(*strategies.At(i), true);
+            m_pursuingStrategies[i] = false;
+        } else if (!m_forbiddenStrategies[i]) {
+            StartStrategy(*strategies.At(i), true);
+            m_pursuingStrategies[i] = true;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21d9ea0
+bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    return iStrategyIndex >= 0 && unsigned(iStrategyIndex) < strategies.GetCount() &&
+           unsigned(iStrategyIndex) < m_pursuingStrategies.size() && m_pursuingStrategies[iStrategyIndex];
 }
 
 } // namespace GameCore::AI

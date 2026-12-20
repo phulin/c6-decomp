@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Era.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20368d0
 int32 GameCore::Definition::Era::GetChronologyIndex() const {

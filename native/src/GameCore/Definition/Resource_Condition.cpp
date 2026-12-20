@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Resource_Condition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226c4f0
 void GameCore::Definition::Resource_Condition::SetDatabaseRowId(int32 rowId) {

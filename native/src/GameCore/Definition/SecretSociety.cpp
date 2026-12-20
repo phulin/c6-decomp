@@ -1,7 +1,7 @@
 #include "GameCore/Definition/SecretSociety.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Governor.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2118ee0
 uint32 GameCore::Definition::SecretSociety::GetCollectionIndex() const {

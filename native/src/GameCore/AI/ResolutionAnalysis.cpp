@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ResolutionAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -32,6 +33,22 @@ void ResolutionAnalysis::Execute() {
 // Linux XP2 RVA 0x2037ab0
 GameCore::FixedPoint ResolutionAnalysis::Value() const {
     return m_value;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2028af0
+void ResolutionAnalysis::Initialize(GameCore::ResolutionTypes resolution, const GameCore::Player::Instance * player) {
+    if (resolution != ResolutionTypes{-1})
+        (void)Definitions::GetResolutionDefinitions().At(unsigned(resolution));
+    m_resolution = resolution;
+    m_player = player;
+    m_value = 0;
+    m_bestOption = -1;
+    m_optionOneValue = 0;
+    m_optionTwoValue = 0;
 }
 
 } // namespace GameCore::AI

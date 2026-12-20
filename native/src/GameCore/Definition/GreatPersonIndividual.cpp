@@ -6,7 +6,7 @@
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20591d0
 uint32 GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const {

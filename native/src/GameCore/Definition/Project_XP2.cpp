@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fe2860
 bool GameCore::Definition::Project_XP2::IsUnlocksFromEffect() const {

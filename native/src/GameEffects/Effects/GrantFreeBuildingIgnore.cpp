@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantFreeBuildingIgnore.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -33,5 +34,17 @@ const char * GrantFreeBuildingIgnore::GetTypeName() { return "EFFECT_GRANT_BUILD
 
 // Linux XP2 RVA 0x236a2e0
 void GrantFreeBuildingIgnore::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236a2f0
+bool GrantFreeBuildingIgnore::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Building = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

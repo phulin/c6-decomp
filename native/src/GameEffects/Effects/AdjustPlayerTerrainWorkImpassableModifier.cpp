@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTerrainWorkImpassableModifier.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,5 +27,18 @@ const char * AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d5400
 void AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d5410
+bool AdjustPlayerTerrainWorkImpassableModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bValid = args.GetBooleanValue("Ignore", false);
+    m_eTerrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

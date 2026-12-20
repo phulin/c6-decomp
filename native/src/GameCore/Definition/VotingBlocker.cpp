@@ -1,6 +1,6 @@
 #include "GameCore/Definition/VotingBlocker.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2038ed0
 bool GameCore::Definition::VotingBlocker::IsNoDownvote() const {

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Feature_YieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21d6750
 int32 GameCore::Definition::Feature_YieldChange::GetYieldChange() const {

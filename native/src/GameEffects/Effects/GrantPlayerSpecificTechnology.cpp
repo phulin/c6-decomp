@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerSpecificTechnology.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -20,5 +21,17 @@ const char * GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT
 
 // Linux XP2 RVA 0x236c200
 void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236c210
+bool GrantPlayerSpecificTechnology::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TechType = GameCore::TechTypes(
+        args.GetDefinitionIndex("TechType", GameCore::Definitions::GetTechnologyDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

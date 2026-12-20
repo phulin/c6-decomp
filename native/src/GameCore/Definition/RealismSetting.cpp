@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22462d0
 void GameCore::Definition::RealismSetting::SetDatabaseRowId(int32 rowId) {

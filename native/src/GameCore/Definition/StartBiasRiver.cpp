@@ -1,7 +1,7 @@
 #include "GameCore/Definition/StartBiasRiver.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226ea50
 void GameCore::Definition::StartBiasRiver::SetDatabaseRowId(int32 rowId) {

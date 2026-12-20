@@ -1,7 +1,7 @@
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x216a5e0
 uint32 GameCore::Definition::UnitAiInfo::GetAiTypeHash() const {

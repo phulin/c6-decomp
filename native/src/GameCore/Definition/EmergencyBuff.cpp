@@ -1,7 +1,7 @@
 #include "GameCore/Definition/EmergencyBuff.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2231a00
 void GameCore::Definition::EmergencyBuff::SetDatabaseRowId(int32 rowId) {

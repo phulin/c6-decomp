@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21d5ba0
 int32 GameCore::Definition::Government_SlotCount::GetNumSlots() const {

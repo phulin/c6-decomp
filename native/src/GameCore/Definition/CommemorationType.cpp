@@ -1,7 +1,7 @@
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2112850
 uint32 GameCore::Definition::CommemorationType::GetCollectionIndex() const {

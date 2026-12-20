@@ -1,7 +1,7 @@
 #include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21b7320
 uint32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetTypeHash() const {

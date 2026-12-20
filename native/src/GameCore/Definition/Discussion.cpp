@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2038e00
 uint32 GameCore::Definition::Discussion::GetCollectionIndex() const {

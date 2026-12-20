@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x210f9b0
 uint32 GameCore::Definition::AiScoutUse::GetCollectionIndex() const {

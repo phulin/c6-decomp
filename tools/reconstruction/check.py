@@ -56,7 +56,7 @@ def verify_symbols(archive, expected):
     print(f"Verified {len(expected)} unique XP2 symbols in {archive}")
 
 
-def check(tree, build, ports=None, jobs=3, tests=()):
+def check(tree, build, ports=None, jobs=3, tests=(), headers_only=False):
     if not (build / "build.ninja").exists():
         raise SystemExit("Configure the existing target/cpp Debug build first (see AGENTS.md)")
     tree, build = tree.resolve(), build.resolve()
@@ -98,7 +98,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     paths = set()
     expected = {}
     table = native / "ports.tsv"
-    if table.exists():
+    if not headers_only and table.exists():
         with table.open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
                 path = (native / row["output"]).resolve()
@@ -108,28 +108,27 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")
                 expected[row["linkage"]] = row["rva"]
-    for path in sorted((native / "src").rglob("*.cpp")):
+    for path in ([] if headers_only else sorted((native / "src").rglob("*.cpp"))):
         if path in paths:
             continue
         obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
         objects.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
+    staged = []
     if ports:
         staged, extra = port_sources(ports)
         if expected.keys() & extra.keys():
             raise ValueError("staged definitions overlap installed native symbols")
         expected.update(extra)
-        paths.update(staged)
-    if paths:
-        paths = sorted(paths)
-        for i in range(0, len(paths), 60):
-            name = f"batch_{i // 60}"
-            update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in paths[i:i + 60]))
+    for prefix, batch in (("batch", sorted(paths)), ("candidate", staged)):
+        for i in range(0, len(batch), 60):
+            name = f"{prefix}_{i // 60}"
+            update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in batch[i:i + 60]))
             obj = f"reconstruction/{name}.o"
             objects.append(obj)
             ninja += f"build {obj}: object reconstruction/{name}.cpp | {quote(wrapper)}\n"
     if objects:
-        archive = "reconstruction/libxp2.a"
+        archive = "reconstruction/candidates.a" if ports else "reconstruction/libxp2.a"
         targets.append(archive)
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
     binaries = []
@@ -147,7 +146,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     update(manifest, ninja)
     rc = subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
     if not rc and expected:
-        verify_symbols(work / "libxp2.a", expected)
+        verify_symbols(build / archive, expected)
     if not rc:
         for binary in binaries:
             subprocess.run([binary], cwd=ROOT, check=True)
@@ -163,7 +162,10 @@ if __name__ == "__main__":
     p.add_argument("-j", type=int, default=3)
     p.add_argument("--test", type=Path, action="append", default=[], help="test file under native/tests")
     p.add_argument("--tests", action="store_true", help="build and run every native test")
+    p.add_argument("--headers-only", action="store_true")
     args = p.parse_args()
+    if args.headers_only and (args.test or args.tests or args.ports):
+        p.error("headers-only cannot include tests or staged definitions")
     if args.tests:
         args.test.extend((ROOT / "native/tests").rglob("*.cpp"))
-    raise SystemExit(check(args.tree, args.build, args.ports, args.j, args.test))
+    raise SystemExit(check(args.tree, args.build, args.ports, args.j, args.test, args.headers_only))

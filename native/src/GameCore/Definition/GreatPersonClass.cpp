@@ -3,7 +3,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20a1080
 uint32 GameCore::Definition::GreatPersonClass::GetCollectionIndex() const {

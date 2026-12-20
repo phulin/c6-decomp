@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2112160
 int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const {

@@ -1,6 +1,6 @@
 #include "GameCore/Player/DistrictCreateUnit.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Player {
 

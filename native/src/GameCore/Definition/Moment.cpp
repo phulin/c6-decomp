@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223eee0
 void GameCore::Definition::Moment::SetDatabaseRowId(int32 rowId) {

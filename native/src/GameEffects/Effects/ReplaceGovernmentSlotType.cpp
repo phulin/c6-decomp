@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/ReplaceGovernmentSlotType.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -22,6 +23,21 @@ void ReplaceGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("ReplacedGovernmentSlotType")
         .ArgumentType("database")
         .IsRequired();
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23aee10
+bool ReplaceGovernmentSlotType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eAddedGovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("AddedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+    m_eReplacedGovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("ReplacedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+    m_bReplacesAll = args.GetBooleanValue("ReplacesAll", false);
+    return true;
 }
 
 } // namespace GameEffects::Effects

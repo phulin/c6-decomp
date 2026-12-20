@@ -3,6 +3,7 @@
 #include "GameCore/Cache/PlayerStats/EventStream/Entry.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "TrackedValue.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x27ea510
 void GameCore::Cache::Player::Stats::Uninitialize() {

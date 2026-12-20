@@ -1,0 +1,11 @@
+#include "GameCore/Game/Capabilities/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+
+namespace GameCore::Game::Capabilities {
+
+// Linux XP2 RVA 0x2965930
+bool HasInstance() {
+    return Manager::HasInstance();
+}
+
+} // namespace GameCore::Game::Capabilities

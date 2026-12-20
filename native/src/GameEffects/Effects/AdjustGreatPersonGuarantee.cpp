@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGreatPersonGuarantee.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -24,5 +25,18 @@ const char * AdjustGreatPersonGuarantee::GetTypeName() { return "EFFECT_ADJUST_G
 
 // Linux XP2 RVA 0x234cf80
 void AdjustGreatPersonGuarantee::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234cf90
+bool AdjustGreatPersonGuarantee::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_GreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    m_Era = GameCore::EraTypes(args.GetDefinitionIndex("EraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

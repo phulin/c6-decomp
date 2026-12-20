@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AddReligiousUnit.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,5 +31,17 @@ const char * AddReligiousUnit::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_UNIT
 
 // Linux XP2 RVA 0x2344600
 void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2344610
+bool AddReligiousUnit::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Unit = static_cast<GameCore::UnitTypes>(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

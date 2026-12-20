@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitAdvancedCoastalRaid.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Manager.hpp"

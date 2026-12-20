@@ -1,5 +1,6 @@
 """Transfer audited XP2 definitions and record Clang 6 diagnostics for rejected bodies."""
 import argparse
+import csv
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from functools import lru_cache
@@ -34,11 +35,11 @@ def definition(row, spell, header):
     a, = row["ast"]
     m = row["native"]
     name, owner, rva = m["name"], row["owner"], row["rva"]
-    if a["operation"] or a["simulation"] or a["body_simulation"]:
+    if a.get("operation") or a["simulation"] or a["body_simulation"]:
         return None
-    if a["variadic"] or a["ref"] or a["volatile"] or a["kind"] not in ("method", "ctor", "dtor"):
+    if a["variadic"] or a["ref"] or a["volatile"] or a["kind"] not in ("method", "ctor", "dtor", "function"):
         return None
-    if not IDENT.fullmatch(owner) or not re.fullmatch(r"~?\w+", name):
+    if (owner and not IDENT.fullmatch(owner)) or not re.fullmatch(r"~?\w+", name):
         return None
     if not m.get("linkage") or m.get("artificial") or not a["body_start_byte"]:
         return None
@@ -65,7 +66,8 @@ def definition(row, spell, header):
     result = spell(m["type"]) + " " if m["type"] else ""
     ns = header.rpartition("/")[0].replace("/", "::")
     relative = owner.removeprefix(ns + "::")
-    sig = f"{result}{relative}::{name}({args})" + (" const" if m["const"] else "")
+    prefix = "" if a["kind"] == "function" else relative + "::"
+    sig = f"{result}{prefix}{name}({args})" + (" const" if m["const"] else "")
     declaration = contents(BASE / "generated/include" / header).decode()
     for field in re.findall(r"GameCore::Optional<[^;]+> (m_\w+);", declaration):
         body = body.replace(field + ".reset()", field + ".Clear()")
@@ -104,6 +106,33 @@ def collect(audit, tree, ports):
             candidates[rva] = dict(rva=rva, owner=row["owner"], method=row["method"], header=header,
                                    linkage=row["native"]["linkage"], evidence="source",
                                    source=row["ast"][0]["file"], output=path, body=body, status="staged")
+    # Namespace functions are separate DWARF subprograms. Require one
+    # implemented record and an unambiguous source definition at the same RVA.
+    free = {hex(addr):m for m in rows(tree / "free-functions.jsonl") if m["header"]
+            for addr in m["rvas"]}
+    implemented = set()
+    for path in (ROOT / "docs/functions").glob("*.tsv"):
+        with path.open() as stream:
+            implemented.update(r["rva"] for r in csv.DictReader(stream, delimiter="\t")
+                               if r["status"] == "implemented")
+    for a in rows(BASE / "source-ast/functions.jsonl"):
+        if not a["rva"] or a["kind"] != "function":
+            continue
+        rva = hex(a["rva"])
+        if rva in manual or rva in candidates or rva not in implemented:
+            continue
+        f = free.get(rva)
+        if not f or a["owner"] != f["namespace"] or a["name"] != f["short_name"]:
+            continue
+        if len(a["params"]) != len(f["params"]):
+            continue
+        row = dict(ast=[a], native=dict(f, name=f["short_name"]), owner=a["owner"], rva=rva)
+        body = definition(row, spell, f["header"])
+        if body:
+            candidates[rva] = dict(rva=rva, owner=row["owner"], method=a["name"], header=f["header"],
+                                   linkage=f["linkage"], evidence="source", source=a["file"],
+                                   output=(a["file"] if a["file"].startswith("src/GameCore/Definition/Repository/")
+                                           else "src/" + f["header"][:-4] + ".cpp"), body=body, status="staged")
     duplicates = Counter(r["linkage"] for r in candidates.values())
     for r in candidates.values():
         if duplicates[r["linkage"]] > 1:
@@ -131,8 +160,17 @@ def emit(out, candidates, headers):
                 deps.update(INCLUDE.findall(contents(ROOT / row["source"]).decode()))
         deps.intersection_update(headers)
         text = "\n".join(r["body"] for r in group)
+        if path.startswith("src/GameCore/Definition/Repository/"):
+            for collection in re.findall(r"GameCore::Definition::(\w+Collection)\b", text):
+                deps.update(complete.get("GameCore/Definition/" + collection + ".hpp", ()))
+            for template in ("ScalerPropertyBuilder", "CollectionPropertyBuilder",
+                             "DefinitionCollection", "DefinitionCollectionWithTypeIndex",
+                             "DefinitionReferenceCollection"):
+                deps.add(f"GameCore/Definition/{template}.inl")
+        if "Definitions::Get" in text:
+            deps.add("GameCore/Definitions/Functions.hpp")
         if "MakeHash(" in text:
-            deps.add("GameCore/Utilities/MakeHash.hpp")
+            deps.add("GameCore/Utilities/Functions.hpp")
         # Destructors and library templates can require complete objects.
         deps.update(complete.get(header, ()))
         if header.startswith("GameCore/WorldBuilder/"):
@@ -183,7 +221,6 @@ def rejected(log, locations):
 
 def publish(out, dest):
     """Install only verified, currently listed definitions and preserve existing edits."""
-    import csv
     by_path = defaultdict(list)
     table = dest / "ports.tsv"
     previous = []
@@ -202,7 +239,8 @@ def publish(out, dest):
             raise ValueError(f"invalid destination {file}")
         text = (out / file).read_text()
         addresses = {r["rva"] for r in records}
-        if addresses & seen or Counter(TAG.findall(chr(10).join(line for line in text.splitlines() if line.startswith("//")))) != Counter(addresses):
+        markers = [match[1] for line in text.splitlines() if (match := TAG.match(line))]
+        if addresses & seen or Counter(markers) != Counter(addresses):
             raise ValueError(f"unexpected or duplicate addresses in {file}")
         seen.update(addresses)
         previous.extend({key:r[key] for key in fields} for r in records)
@@ -234,6 +272,9 @@ def migrate(jobs, reuse=False, install=False):
     print(f"Checking {len(candidates)} definitions", flush=True)
     for attempt in range(1, 10):
         locations = emit(out, candidates, headers)
+        if not locations:
+            print("No additional transferable definitions")
+            return
         log = out / f"check-{attempt}.log"
         with log.open("w") as stream:
             result = subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
