@@ -9,6 +9,7 @@ import re
 from render import render, enum_decl, infer_access
 from templates import canonicalize
 from strings import refine
+from packing import recover_layouts
 
 ROOT = Path(__file__).resolve().parents[2]
 IDENT = re.compile(r"[a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*")
@@ -377,6 +378,7 @@ def generate(source, out):
             records.append(o)
             problems.append(dict(name=o["name"], reason="incomplete stream layout"))
     refine(records, incomplete, problems)
+    recover_layouts(records, aliases)
     infer_access(records, problems)
     functions = rows(source, "functions") if (source / "functions.jsonl").exists() else []
     tree = Tree(records, rows(source, "enums"), aliases, incomplete,
