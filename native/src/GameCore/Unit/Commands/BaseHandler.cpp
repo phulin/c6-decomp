@@ -1,4 +1,9 @@
 #include "GameCore/Unit/Commands/BaseHandler.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/SharedParameters/Instance.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
@@ -27,5 +32,45 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7d0c0
 BaseHandler::BaseHandler() = default;
+
+// Linux XP2 RVA 0x2d7d1f0
+uint BaseHandler::GetHash() const {
+    return m_uiCommandTypeHash;
+}
+
+// Linux XP2 RVA 0x2d7d200
+bool BaseHandler::GetResults(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d7e7a0
+bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
+    pkRequest->pkParameters = MakeParameters();
+    if (const auto* flags = kParameters.FindVariant(0xc65a8ea6u))
+        pkRequest->iFlags = flags->GetValue().m_iValue;
+    if (pkRequest->pkParameters) {
+        if (const auto* modifiers = kParameters.FindVariant(0x97b20a17u))
+            pkRequest->pkParameters->uiModifiers = modifiers->GetValue().m_uiValue;
+        pkRequest->pkParameters->Read(kParameters);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d7e870
+SharedParameters::InstanceRef BaseHandler::MakeParameters() const {
+    return {};
+}
+
+// Linux XP2 RVA 0x2d7e720
+void BaseHandler::Register(GameCore::UnitCommandTypes eRegistration) {
+    m_eCommandType = eRegistration;
+}
+
+// Linux XP2 RVA 0x2d7e730
+void BaseHandler::Start(GameCore::Unit::Instance* unit, const Command&) {
+    if (unit->GetOwner() != Context::Globals::GetLocalPlayer()) return;
+    const Reporting::Event::Type event(0xfc7db95eu, GetHash());
+    Reporting::Event::Send(event, unit->GetComponentID(), 0, 0);
+}
 
 } // namespace GameCore::Unit::Commands

@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/Cancel.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -25,5 +27,33 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7eff0
 GameCore::Unit::Commands::Cancel * Cancel::Create() { return new Cancel(); }
+
+// Linux XP2 RVA 0x2d7ef70
+void Cancel::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d7f030
+Cancel::Cancel() {
+    m_uiCommandTypeHash = Types::CANCEL;
+}
+
+// Linux XP2 RVA 0x2d7f050
+bool Cancel::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* kResults) {
+    return !pkUnit->IsAutomated() && pkUnit->HasPendingOperations();
+}
+
+// Linux XP2 RVA 0x2d7f080
+void Cancel::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    Operations::Manager::Edit().Clear(pkUnit);
+    BaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d7f0c0
+Request Cancel::MakeRequest() {
+    Request request;
+    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::CANCEL);
+    return request;
+}
 
 } // namespace GameCore::Unit::Commands

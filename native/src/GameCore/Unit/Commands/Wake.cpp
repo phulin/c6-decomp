@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/Wake.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -24,5 +26,28 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d920e0
 GameCore::Unit::Commands::Wake * Wake::Create() { return new Wake(); }
+
+// Linux XP2 RVA 0x2d92060
+void Wake::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d92120
+Wake::Wake() {
+    m_uiCommandTypeHash = Types::WAKE;
+}
+
+// Linux XP2 RVA 0x2d92140
+bool Wake::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    return pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT &&
+           !pkUnit->GetEspionage().IsEscapingSpy() && !pkUnit->IsAutomated() && pkUnit->IsWaiting();
+}
+
+// Linux XP2 RVA 0x2d92190
+void Wake::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (pkUnit->HasPendingOperations()) Operations::Manager::Edit().Clear(pkUnit);
+    Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+    BaseHandler::Start(pkUnit, kCommand);
+}
 
 } // namespace GameCore::Unit::Commands

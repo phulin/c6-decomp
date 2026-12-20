@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Unit/Commands/BaseHandler.hpp"
@@ -18,5 +21,114 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d8b5c0
 void Manager::Uninitialize() { UnregisterCommands(); }
+
+// Linux XP2 RVA 0x2d8b3c0
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d8b3e0
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d8b400
+void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2d8b480
+Manager* Manager::CreateComponent() {
+    return new Manager();
+}
+
+// Linux XP2 RVA 0x2d8b590
+void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
+    Uninitialize();
+    m_aHandlers.reserve(16);
+    RegisterCommands();
+}
+
+// Linux XP2 RVA 0x2d8b770
+void Manager::Start(GameCore::Unit::Instance* pkUnit, const Request& kInputRequest) {
+    if (auto* handler = GetHandler(kInputRequest.eCommand)) handler->Start(pkUnit, kInputRequest);
+}
+
+// Linux XP2 RVA 0x2d8b9f0
+void Manager::Execute(GameCore::Unit::Instance* pkUnit, const Request& kCommandRequest) {
+    if (CanStart(pkUnit, kCommandRequest, false, nullptr)) Start(pkUnit, kCommandRequest);
+}
+
+// Linux XP2 RVA 0x2d8b650
+BaseHandler* Manager::GetHandler(GameCore::UnitCommandTypes eCommand) {
+    const auto index = static_cast<uint>(eCommand);
+    return index < m_aHandlers.size() ? m_aHandlers[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b680
+const BaseHandler* Manager::GetHandler(GameCore::UnitCommandTypes eCommand) const {
+    const auto index = static_cast<uint>(eCommand);
+    return index < m_aHandlers.size() ? m_aHandlers[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b6b0
+BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) {
+    const auto id = GetHandlerIDFromHash(hCommand);
+    return id != UnitCommandTypes::NO_COMMAND ? GetHandler(id) : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b6e0
+const BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) const {
+    const auto id = GetHandlerIDFromHash(hCommand);
+    return id != UnitCommandTypes::NO_COMMAND ? GetHandler(id) : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b710
+GameCore::UnitCommandTypes Manager::GetHandlerIDFromHash(Types::TypeHash hCommand) const {
+    const auto found = m_kHandlerMap.find(hCommand);
+    return found != m_kHandlerMap.end() ? (*found).second : UnitCommandTypes::NO_COMMAND;
+}
+
+// Linux XP2 RVA 0x2d8ba30
+bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
+    pkRequest->eCommand = GetHandlerIDFromHash(hCommand);
+    if (pkRequest->eCommand == UnitCommandTypes::NO_COMMAND) return false;
+    const auto* handler = GetHandler(pkRequest->eCommand);
+    return handler && handler->MakeRequest(kParameters, pkRequest);
+}
+
+// Linux XP2 RVA 0x2d8ba80
+bool Manager::MakeParameters(Request* pkRequest) const {
+    if (pkRequest->eCommand == UnitCommandTypes::NO_COMMAND) return false;
+    const auto* handler = GetHandler(pkRequest->eCommand);
+    if (!handler) return false;
+    pkRequest->pkParameters = handler->MakeParameters();
+    return true;
+}
+
+// Linux XP2 RVA 0x2d8b5f0
+void Manager::UnregisterCommands() {
+    for (auto* handler : m_aHandlers) delete handler;
+    m_aHandlers.clear();
+    m_kHandlerMap.clear();
+}
+
+// Linux XP2 RVA 0x2d8bc30
+void Manager::Register(BaseHandler* handler) {
+    uint index = 0;
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it, ++index) {
+        if ((*it)->GetHash() == handler->GetHash()) {
+            delete *it;
+            *it = handler;
+            handler->Register(static_cast<UnitCommandTypes>(index));
+            return;
+        }
+    }
+    const auto id = static_cast<UnitCommandTypes>(m_aHandlers.size());
+    handler->Register(id);
+    m_aHandlers.push_back(handler);
+    m_kHandlerMap[handler->GetHash()] = id;
+}
 
 } // namespace GameCore::Unit::Commands

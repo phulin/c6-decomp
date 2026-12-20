@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/XP2/Upgrade.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -25,6 +26,11 @@ namespace GameCore::Unit::Commands::XP2 {
 // Linux XP2 RVA 0x2d94210
 Upgrade::Upgrade()
     : GameCore::Unit::Commands::Upgrade() {}
+
+// Linux XP2 RVA 0x2d94120
+void Upgrade::Register() {
+    Manager{}.Edit().Register(Create());
+}
 
 } // namespace GameCore::Unit::Commands::XP2
 

@@ -1,4 +1,8 @@
 #include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Commands/BaseHandler.hpp"
@@ -30,5 +34,123 @@ namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281afa0
 void Manager::Uninitialize() { UnregisterCommands(); }
+
+// Linux XP2 RVA 0x281ada0
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x281adc0
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x281ade0
+void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x281ae60
+Manager* Manager::CreateComponent() {
+    return new Manager();
+}
+
+// Linux XP2 RVA 0x281af70
+void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
+    Uninitialize();
+    m_aHandlers.reserve(8);
+    RegisterCommands();
+}
+
+// Linux XP2 RVA 0x281b030
+BaseHandler* Manager::GetHandler(GameCore::CityCommandTypes eCommand) {
+    if (eCommand == CityCommandTypes::NO_CITY_COMMAND) return nullptr;
+    return m_aHandlers[static_cast<uint>(eCommand)];
+}
+
+// Linux XP2 RVA 0x281b050
+const BaseHandler* Manager::GetHandler(GameCore::CityCommandTypes eCommand) const {
+    if (eCommand == CityCommandTypes::NO_CITY_COMMAND) return nullptr;
+    return m_aHandlers[static_cast<uint>(eCommand)];
+}
+
+// Linux XP2 RVA 0x281b070
+BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) {
+    const auto id = GetHandlerIDFromHash(hCommand);
+    return id != CityCommandTypes::NO_CITY_COMMAND ? GetHandler(id) : nullptr;
+}
+
+// Linux XP2 RVA 0x281b0a0
+const BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) const {
+    const auto id = GetHandlerIDFromHash(hCommand);
+    return id != CityCommandTypes::NO_CITY_COMMAND ? GetHandler(id) : nullptr;
+}
+
+// Linux XP2 RVA 0x281b0d0
+GameCore::CityCommandTypes Manager::GetHandlerIDFromHash(Types::TypeHash hCommand) const {
+    const auto found = m_kHandlerMap.find(hCommand);
+    return found != m_kHandlerMap.end() ? (*found).second : CityCommandTypes::NO_CITY_COMMAND;
+}
+
+// Linux XP2 RVA 0x281b130
+Types::TypeHash Manager::GetHash(GameCore::CityCommandTypes eCommand) const {
+    const auto index = static_cast<uint>(eCommand);
+    if (index < m_aHandlers.size()) return static_cast<Types::TypeHash>(m_aHandlers[index]->GetHash());
+    return static_cast<Types::TypeHash>(m_kHandlerMap.find(index) != m_kHandlerMap.end() ? index : ~0u);
+}
+
+// Linux XP2 RVA 0x281b310
+bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
+    pkRequest->eCommand = GetHandlerIDFromHash(hCommand);
+    if (pkRequest->eCommand == CityCommandTypes::NO_CITY_COMMAND) return false;
+    const auto* handler = GetHandler(pkRequest->eCommand);
+    return handler && handler->MakeRequest(kParameters, pkRequest);
+}
+
+// Linux XP2 RVA 0x281b360
+bool Manager::MakeParameters(GameCore::CityCommandTypes eCommandType, Request* pkRequest) const {
+    if (eCommandType == CityCommandTypes::NO_CITY_COMMAND) return false;
+    const auto* handler = GetHandler(pkRequest->eCommand);
+    if (!handler) return false;
+    pkRequest->eCommand = eCommandType;
+    pkRequest->pkParameters = handler->MakeParameters();
+    return true;
+}
+
+// Linux XP2 RVA 0x281afd0
+void Manager::UnregisterCommands() {
+    for (auto* handler : m_aHandlers) delete handler;
+    m_aHandlers.clear();
+    m_kHandlerMap.clear();
+}
+
+// Linux XP2 RVA 0x281b3e0
+void Manager::Register(BaseHandler* handler) {
+    uint index = 0;
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it, ++index) {
+        if ((*it)->GetHash() == handler->GetHash()) {
+            delete *it;
+            *it = handler;
+            handler->Register(static_cast<CityCommandTypes>(index));
+            return;
+        }
+    }
+    const auto id = static_cast<CityCommandTypes>(m_aHandlers.size());
+    handler->Register(id);
+    m_aHandlers.push_back(handler);
+    m_kHandlerMap[handler->GetHash()] = id;
+}
+
+// Linux XP2 RVA 0x281b1b0
+void Manager::Start(GameCore::City::Instance* city, District::Instance* district, const Request& request) {
+    auto* handler = GetHandler(request.eCommand);
+    if (!handler) return;
+    handler->Start(city, district, request);
+    if (handler->UpdatesEndTurnBlockingState()) {
+        auto& player = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+        Player::Processor::UpdateEndTurnBlockingState(player);
+    }
+}
 
 } // namespace GameCore::City::Commands
