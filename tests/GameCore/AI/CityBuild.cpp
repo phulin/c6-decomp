@@ -282,6 +282,9 @@ struct TargetsTest {
     }
 };
 
+using BoostPredicate = std::function<bool(const Definition::Boost&, const Player::Instance&)>;
+void checkBoostSupport(Player::Instance&, BoostPredicate (*lookup)(BoostSupportFunctions&, const char*));
+
 struct ImprovementTimingTest {
     static void boostTurns(Player::Instance& player, BehaviorTree::Manager& trees, Random& gameplay,
                            unsigned syntheticLeader) {
@@ -317,6 +320,13 @@ struct ImprovementTimingTest {
               "research initializes the leader boost list and selects just the first reference");
         Targets targets;
         player.external_targets = &targets;
+        checkBoostSupport(player, [](BoostSupportFunctions& functions, const char* name) {
+            ::Types::Vector<BoostSupport, ::Types::LinearAlloc::Default<1, 0>> list;
+            list.push_back(BoostSupport{});
+            list[0].TestFunctionHash = Utilities::MakeHash(name);
+            functions.SetUpFunctions(list);
+            return list[0].BoostTestFunction;
+        });
         science.m_treeAnalyzer.Execute(0);
         auto& signals = player.GetSignals();
         signals.turn_activate.Emit(2, true);
