@@ -57,8 +57,8 @@ enum class Event { command, operation, embarked, levied, processed, unit_signal,
 
 namespace GameCore::Unit::Upgrade {
 
-// Bind one player's production, formation and stats views to the same starting
-// roster as the lifetime manager. Experience objects must survive delayed death.
+// Target lookup uses the game roster. Replacement also needs the owner's
+// production, formation and stats views. Experience survives delayed death.
 struct Manager : public GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
@@ -72,9 +72,16 @@ struct Manager : public GameCore::Game::Component::IInstance {
             Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
             std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience);
 
+    Manager(GameCore::Unit::Manager&, Simulation::ResourceClimate&, Simulation::Combat::HealthEffects&,
+            Simulation::SkipTurn::Effects&, std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)>);
+
     GameCore::Unit::Manager& lifetime;
-    Simulation::UnitTraining& training;
-    Simulation::CityTraining& live;
+    Simulation::Initialization::StartingGrants& grants;
+    struct Execution {
+        Simulation::UnitTraining& training;
+        Simulation::CityTraining& live;
+    };
+    [[nodiscard]] const Execution& RequireExecution(Simulation::UnitUpgrade::Id owner) const;
     Simulation::ResourceClimate& climate;
     Simulation::Combat::HealthEffects& health;
     Simulation::SkipTurn::Effects& effects;
@@ -111,6 +118,8 @@ struct Manager : public GameCore::Game::Component::IInstance {
 
 private:
     friend struct GameCore::Unit::Operations::Upgrade;
+    std::optional<Execution> execution;
+    [[nodiscard]] bool CanReplace(Simulation::UnitUpgrade::Id owner) const;
     [[nodiscard]] bool Valid(Simulation::UnitUpgrade::Id owner) const;
     [[nodiscard]] const Simulation::TrainingDefinition* Definition(Simulation::UnitUpgrade::Id type) const;
     [[nodiscard]] const GameCore::Map::Plot::CityAttributes* Plot(const Simulation::UnitUpgrade::Unit&) const;

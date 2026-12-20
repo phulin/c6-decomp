@@ -784,7 +784,7 @@ void Tactical::PlotMakeFormationMoves() {
         const auto& moving = roster.movement.units.at(id);
         if (!plot || !Simulation::Fortify::IsCombat(moving) || unit->military_formation == 2) continue;
         const auto rank = unit->military_formation == 0 ? 1 : 2;
-        const auto& training = game.commands->worlds.formation->military(m_pPlayer->id).training;
+        const auto& training = game.commands->worlds.formation->military(m_pPlayer->id).RequireExecution(m_pPlayer->id).training;
         if (!training.CanFormMilitaryFormation(moving.GetDomain(), rank, nullptr)) continue;
 
         const auto layer = unit->GetLocationLayer(game.grants->occupants);

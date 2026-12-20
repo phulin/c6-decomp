@@ -921,13 +921,7 @@ void Military::UpgradeUnits() {
     for (auto& unit : units->units.Native()) {
         if (unit.operations.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
         const auto* upgrades = game.components ? Unit::Upgrade::Manager::Get(*game.components) : nullptr;
-        if (!upgrades) {
-            // A cityless roster has no CityTraining to back the upgrade
-            // component. Without a first upgrade edge there is no candidate.
-            if (game.grants && unsigned(unit.type) < game.grants->types.size() &&
-                game.grants->types[unit.type].upgrades.empty()) continue;
-            throw std::logic_error("missing unit upgrade manager");
-        }
+        if (!upgrades) throw std::logic_error("missing unit upgrade manager");
         const int target = upgrades->GetUpgradeUnitType(&unit);
         if (target == -1) continue;
         if (!m_player->grand_strategic_ai) throw std::logic_error("missing military upgrade efficiencies");

@@ -308,7 +308,7 @@ namespace Simulation::UnitCommands {
 
 bool TryUpgradeCommand(GameCore::Unit::Upgrade::Manager& upgrades, GameCore::Unit::Instance& unit,
                        const GameCore::Unit::Commands::Request& request) {
-    auto& grants = upgrades.live.grants;
+    auto& grants = upgrades.grants;
     auto& game = grants.game;
     auto& movement = grants.players.at(unit.owner).movement.units.at(unit.id);
     SkipTurn::Context context{};

@@ -1,5 +1,6 @@
 #include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "Simulation/GameCommand.hpp"
@@ -671,6 +672,28 @@ void test_hotseat_camps() {
               &session.units().GetExperience(*rival).unit == rival &&
               &session.units().GetExperience(patrol).unit == &patrol,
               "per-player unit IDs cannot alias the other side's experience");
+
+        using Upgrades = GameCore::Unit::Upgrade::Manager;
+        auto* upgrades = Upgrades::Edit(*game.components);
+        check(upgrades && upgrades == session.game.GetComponentByName("UnitUpgrade") &&
+              &upgrades->grants == &session.units() && &upgrades->experience(patrol) == &session.units().GetExperience(patrol) &&
+              upgrades->GetUpgradeUnitType(&patrol) == -1, "cityless patrol uses the game upgrade component");
+        auto* freeUnit = minor.EditUnits()->CreateAt(patrol.GetID());
+        check(freeUnit && freeUnit->GetOwner() == 62, "Free Cities unit slot");
+        freeUnit->type = patrol.GetType();
+        auto& grants = *game.grants;
+        const auto random = session.game.gameplay;
+        // Give both units the same synthetic edge and only Free Cities a replacement.
+        const int target = patrol.GetType() == 2 ? 1 : 2;
+        grants.types.at(patrol.GetType()).upgrades = {target};
+        grants.players.at(62).build_units.at(target) = 3;
+        check(upgrades->GetUpgradeUnitType(&patrol) == target && upgrades->GetUpgradeUnitType(freeUnit) == 3 &&
+              !upgrades->CanUpgrade(&patrol, true) && upgrades->CanUpgrade(freeUnit, true) &&
+              !upgrades->CanUpgrade(freeUnit, false) && !upgrades->StartXP2(*freeUnit) &&
+              !freeUnit->operations.IsDelayedDeath(), "owner replacements never authorize an unsupported upgrade");
+        grants.types.at(3).tech = 0;
+        check(upgrades->GetUpgradeUnitType(freeUnit) == -1 && upgrades->GetUpgradeUnitType(&patrol) == target &&
+              same_random(random, session.game.gameplay), "live prerequisite blocks only the replacement without RNG");
     }
     // Use the same terrain, sight and seed with and without a trainable defender.
     unsigned scoutReveals = 0;

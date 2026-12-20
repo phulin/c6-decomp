@@ -42,9 +42,17 @@ std::unique_ptr<Manager> Manager::CreateComponent(
 Manager::Manager(GameCore::Unit::Manager& lifetime, Simulation::UnitTraining& training, Simulation::CityTraining& live,
         Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
         std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
-    : lifetime(lifetime), training(training), live(live), climate(climate), health(health),
+    : Manager(lifetime, climate, health, effects, std::move(experience)) {
+    if (&live.grants != &grants) throw std::invalid_argument("mismatched upgrade roster");
+    execution.emplace(training, live);
+}
+
+Manager::Manager(GameCore::Unit::Manager& lifetime, Simulation::ResourceClimate& climate,
+        Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
+        std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
+    : lifetime(lifetime), grants(lifetime.world.grants), climate(climate), health(health),
       effects(effects), experience(std::move(experience)),
-      abilities(live.grants.abilities), unit_tags(live.grants.unit_tags) {}
+      abilities(grants.abilities), unit_tags(grants.unit_tags) {}
 
 // Linux XP2 RVA 0x2c496c0
 Manager::~Manager() = default;
@@ -137,50 +145,66 @@ Id Rules::GetUpgradeCost(const Initialization::StartingGrants& grants,
 namespace GameCore::Unit::Upgrade {
 
 bool Manager::Valid(Simulation::UnitUpgrade::Id owner) const {
-    const auto& players = live.grants.game.processor.players;
-    return owner == live.owner && static_cast<Simulation::UnitUpgrade::Hash>(owner) < players.size() &&
-           players[owner].valid && live.grants.players.contains(owner);
+    const auto& players = grants.game.processor.players;
+    return static_cast<Simulation::UnitUpgrade::Hash>(owner) < players.size() &&
+           players[owner].valid && grants.players.contains(owner);
+}
+
+bool Manager::CanReplace(Simulation::UnitUpgrade::Id owner) const {
+    return execution && execution->live.owner == owner;
+}
+
+const Manager::Execution& Manager::RequireExecution(Simulation::UnitUpgrade::Id owner) const {
+    if (!CanReplace(owner)) throw std::logic_error("missing unit upgrade production");
+    return *execution;
 }
 
 const Simulation::TrainingDefinition* Manager::Definition(Simulation::UnitUpgrade::Id type) const {
+    if (!execution) return nullptr;
+    const auto& training = execution->training;
     return static_cast<Simulation::UnitUpgrade::Hash>(type) < training.definitions.size() ? &training.definitions[type] : nullptr;
 }
 
 // Linux XP2 RVA 0x2c48bd0
 Simulation::UnitUpgrade::Id Manager::GetUpgradeUnitType(const Simulation::UnitUpgrade::Unit* unit) const {
-    if (!unit || static_cast<Simulation::UnitUpgrade::Hash>(unit->type) >= live.grants.types.size() || !Valid(unit->owner)) return -1;
-    return live.grants.GetAvailableUpgrade(unit->owner, live.grants.types[unit->type]);
+    if (!unit) return -1;
+    const auto* definition = unit->GetDefinition(grants);
+    if (!definition) return -1;
+    const auto owner = unit->GetOwner();
+    return Valid(owner) ? grants.GetAvailableUpgrade(owner, *definition) : -1;
 }
 
 // Linux XP2 RVA 0x2c48c40
 Simulation::UnitUpgrade::Id Manager::GetUpgradeCost(const Simulation::UnitUpgrade::Unit* unit) const {
     if (!unit) return 0;
     const auto target = GetUpgradeUnitType(unit);
-    if (!Valid(unit->owner)) return 0;
+    if (!CanReplace(unit->owner) || !Valid(unit->owner)) return 0;
     const Simulation::UnitUpgrade::Id discount = unit->veteran.GetUpgradeDiscount();
-    return rules.GetUpgradeCost(live.grants, training.player, unit->owner, unit->type, target,
+    return rules.GetUpgradeCost(grants, execution->training.player, unit->owner, unit->type, target,
                                 discount, unit->military_formation, unit);
 }
 
 // Linux XP2 RVA 0x2c49340
 Simulation::UnitUpgrade::Id Manager::ResourceForUpgrade(const Simulation::UnitUpgrade::Unit* unit) const {
+    if (!unit || !CanReplace(unit->owner)) return -1;
     const auto* target = Definition(GetUpgradeUnitType(unit));
     return target ? target->strategic_resource : -1;
 }
 
 // Linux XP2 RVA 0x2c49160
 Simulation::UnitUpgrade::Id Manager::GetUpgradeResourceCost(const Simulation::UnitUpgrade::Unit& unit) const {
+    if (!CanReplace(unit.owner)) return 0;
     const auto* source = Definition(unit.type);
     if (!source) return 0;
     const auto type = GetUpgradeUnitType(&unit);
     const auto* target = Definition(type);
     if (!target || target->strategic_resource == -1) return 0;
     Simulation::UnitUpgrade::Id cost = target->strategic_resource == source->strategic_resource ? 0
-        : training.player.GetResourceCost(type, unit.military_formation);
-    const auto& owner = live.grants.players.at(unit.owner);
+        : execution->training.player.GetResourceCost(type, unit.military_formation);
+    const auto& owner = grants.players.at(unit.owner);
     if (unit.levied) {
         const Simulation::UnitUpgrade::Id discount = owner.treasury.GetLeviedUnitUpgradeDiscountPercent();
-        cost = Simulation::UnitUpgrade::discounted(live.grants, Simulation::UnitUpgrade::q8(cost), discount, rules.levy_minimum) >> 8;
+        cost = Simulation::UnitUpgrade::discounted(grants, Simulation::UnitUpgrade::q8(cost), discount, rules.levy_minimum) >> 8;
     }
     if (cost <= 0) return 0;
     const Simulation::UnitUpgrade::Id reduction = Simulation::UnitUpgrade::multiply(owner.GetUpgradeCostModifier(), Simulation::UnitUpgrade::q8(cost)) >> 8;
@@ -205,7 +229,7 @@ Id Territory::GetDiplomaticTerritory(Id owner, const GameCore::Map::Plot::CityAt
 namespace GameCore::Unit::Upgrade {
 
 const GameCore::Map::Plot::CityAttributes* Manager::Plot(const Simulation::UnitUpgrade::Unit& unit) const {
-    const auto* map = live.grants.game.map;
+    const auto* map = grants.game.map;
     const auto* plot = map ? map->GetPlot(unit.operations.location) : nullptr;
     return plot ? &lifetime.world.plots.at(plot->index) : nullptr;
 }
@@ -221,18 +245,19 @@ const GameCore::City::BuildQueue* Manager::Queue(const GameCore::City::Placement
 }
 
 GameCore::Player::Resources& Manager::Resources() const {
-    if (!training.resources) throw std::logic_error("missing upgrade stockpile");
-    return *training.resources;
+    if (!execution->training.resources) throw std::logic_error("missing upgrade stockpile");
+    return *execution->training.resources;
 }
 
 // Linux XP2 RVA 0x2c48ce0
 bool Manager::CanUpgrade(const Simulation::UnitUpgrade::Unit* unit, bool visible_only, Simulation::UnitUpgrade::Details* details) const {
-    if (!unit || live.grants.game.IsBarbarian(unit->owner)) return false;
+    if (!unit || grants.game.IsBarbarian(unit->owner)) return false;
     const auto target = GetUpgradeUnitType(unit);
     if (target == -1) return false;
     if (details) details->target = target;
     if (visible_only) return true;
-    const auto& player = live.grants.players.at(unit->owner);
+    if (!CanReplace(unit->owner)) return false;
+    const auto& player = grants.players.at(unit->owner);
     bool valid = Simulation::UnitUpgrade::q8(GetUpgradeCost(unit)) <= player.treasury.GetGoldBalance();
     if (!valid && details) details->failures.push_back(Simulation::UnitUpgrade::Failure::gold);
     const auto* plot = Plot(*unit);
@@ -245,7 +270,7 @@ bool Manager::CanUpgrade(const Simulation::UnitUpgrade::Unit* unit, bool visible
     if (!row || row->strategic_resource == -1 || ignore_strategic) return valid;
     const auto* queue = Queue(lifetime.world, plot);
     if (!queue || !row->resource_cost || queue->CanIgnoreStrategicResourceRequirements() ||
-        (live.grants.game.players.at(unit->owner).GetIgnoreStrategicResourceLevied() &&
+        (grants.game.players.at(unit->owner).GetIgnoreStrategicResourceLevied() &&
          unit->levied)) return valid;
     const Simulation::UnitUpgrade::Id resource = row->strategic_resource;
     const Simulation::UnitUpgrade::Id available = Resources().GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true);
@@ -262,7 +287,7 @@ bool Manager::CanUpgrade(const Simulation::UnitUpgrade::Unit* unit, bool visible
 // Linux XP2 RVA 0x2d918b0
 bool Manager::CanStart(const Simulation::UnitUpgrade::Unit* unit, bool visible_only, Simulation::UnitUpgrade::Details* details) const {
     if (!unit || !Valid(unit->owner)) return false;
-    const auto& movement = live.grants.players.at(unit->owner).movement;
+    const auto& movement = grants.players.at(unit->owner).movement;
     return movement.units.at(unit->id).CanMove() && CanUpgrade(unit, visible_only, details);
 }
 
@@ -341,7 +366,7 @@ bool Instance::AddAbilityCount(UnitAbilityTypes ability) {
 namespace GameCore::Unit::Upgrade {
 
 bool Manager::ChangeAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index, Simulation::UnitUpgrade::Id delta) {
-    return Simulation::UnitUpgrade::ChangeCount(live.grants, unit, index, delta, ability_report);
+    return Simulation::UnitUpgrade::ChangeCount(grants, unit, index, delta, ability_report);
 }
 
 } // namespace GameCore::Unit::Upgrade
@@ -375,24 +400,24 @@ bool AddAbilityCount(Initialization::StartingGrants& grants, Unit& unit, Id inde
 namespace GameCore::Unit::Upgrade {
 
 bool Manager::AddAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) {
-    return Simulation::UnitUpgrade::AddAbilityCount(live.grants, unit, index, ability_report);
+    return Simulation::UnitUpgrade::AddAbilityCount(grants, unit, index, ability_report);
 }
 
 void Manager::Send(Simulation::UnitUpgrade::Event event, Simulation::UnitUpgrade::Unit& unit) const {
     if (event == Simulation::UnitUpgrade::Event::unit_signal)
-        live.grants.game.GetSignals().unit_initialized.Emit(&unit, nullptr);
+        grants.game.GetSignals().unit_initialized.Emit(&unit, nullptr);
     if (notify) notify(event, unit);
 }
 
 // Linux XP2 RVA 0x2c12ca0
 bool Manager::IsEmbarked(const Simulation::UnitUpgrade::Unit& unit) const {
-    const auto& moving = live.grants.players.at(unit.owner).movement.units.at(unit.id);
+    const auto& moving = grants.players.at(unit.owner).movement.units.at(unit.id);
     return moving.activity != Simulation::SkipTurn::intercept && moving.embarked;
 }
 
 // Linux XP2 RVA 0x2c28a70
 void Manager::SetEmbarked(Simulation::UnitUpgrade::Unit& unit, bool value) {
-    auto& moving = live.grants.players.at(unit.owner).movement.units.at(unit.id);
+    auto& moving = grants.players.at(unit.owner).movement.units.at(unit.id);
     unit.health.embarked = value;
     if (moving.embarked == value) return;
     moving.embarked = value;
@@ -407,13 +432,13 @@ void Manager::SetLevied(Simulation::UnitUpgrade::Unit& unit, bool value) {
 
 // Adapt the starting roster to the shared movement unit setter.
 void Manager::SetOriginalOwner(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id owner) {
-    live.grants.players.at(unit.owner).movement.units.at(unit.id).SetOriginalOwner(owner);
+    grants.players.at(unit.owner).movement.units.at(unit.id).SetOriginalOwner(owner);
 }
 
 // Shared sequence in the three handlers. The operation reads the price after
 // replacement, and has different transfer rules for charges, XP and abilities.
 Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simulation::UnitUpgrade::Id target, bool operation) {
-    auto& grants = live.grants;
+    if (!CanReplace(old.GetOwner())) return {nullptr, false};
     auto& player = grants.players.at(old.owner);
     auto& movement = player.movement;
     Send(operation ? Simulation::UnitUpgrade::Event::operation : Simulation::UnitUpgrade::Event::command, old);
@@ -448,7 +473,7 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
         xp.SetVeteranName(name);
     }
     if (damage > 0) next->health.SetDamage(damage, health);
-    if (formation != -1) live.SetMilitaryFormation(*next, formation);
+    if (formation != -1) execution->live.SetMilitaryFormation(*next, formation);
     if (level > 0) Simulation::UnitUpgrade::SetLevel(xp, level);
     if (points > 0) xp.ChangeExperience(points);
     if (modifier > 0) xp.ChangeGeneralExperienceModifier(modifier >> 8);
@@ -488,8 +513,8 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
 }
 
 void Manager::Record(Simulation::UnitUpgrade::Unit& next) {
-    const auto& mover = live.grants.players.at(next.owner).movement.units.at(next.id);
-    live.stats.UnitUpgraded({next.health, next.type, mover.domain, mover.ranged_combat, mover.bombard_combat,
+    const auto& mover = grants.players.at(next.owner).movement.units.at(next.id);
+    execution->live.stats.UnitUpgraded({next.health, next.type, mover.domain, mover.ranged_combat, mover.bombard_combat,
                              0, 0, next.levied, next.military_formation == -1});
     Send(Simulation::UnitUpgrade::Event::upgraded, next);
 }
@@ -510,17 +535,17 @@ Simulation::UnitUpgrade::Unit* Manager::StartXP2(Simulation::UnitUpgrade::Unit& 
     const Simulation::UnitUpgrade::Id target = GetUpgradeUnitType(&old);
     const auto [next, levied] = Replace(old, target, false);
     if (!next) return nullptr;
-    if (live.grants.game.IsMajor(old.owner)) {
+    if (grants.game.IsMajor(old.owner)) {
         const auto* row = Definition(target);
         if (row && row->strategic_resource != -1) {
             const auto* queue = Queue(lifetime.world, Plot(*next));
             if (queue && !queue->CanIgnoreStrategicResourceRequirements() &&
-                !(live.grants.game.players.at(old.owner).GetIgnoreStrategicResourceLevied() &&
+                !(grants.game.players.at(old.owner).GetIgnoreStrategicResourceLevied() &&
                   levied)) {
                 const Simulation::UnitUpgrade::Id resource = row->strategic_resource;
                 const Simulation::UnitUpgrade::Id cost = GetUpgradeResourceCost(old);
                 Resources().ChangeResourceAmount(resource, Simulation::ResourceOwnership::Owned, -cost,
-                                                 training.resource_effects);
+                                                 execution->training.resource_effects);
                 climate.ConsumeResource(old.owner, resource, cost, 3, true);
             }
         }
@@ -556,7 +581,7 @@ bool Upgrade::CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
 // Linux XP2 RVA 0x2db8e90
 void Upgrade::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& manager = resolve(actor.context.owner);
-    auto& old = manager.live.grants.players.at(actor.context.owner).units.at(actor.context.unit_id);
+    auto& old = manager.grants.players.at(actor.context.owner).units.at(actor.context.unit_id);
     const Simulation::UnitUpgrade::Id target = manager.GetUpgradeUnitType(&old);
     if (auto* next = manager.Replace(old, target, true).unit) {
         manager.Send(Simulation::UnitUpgrade::Event::unit_signal, *next);
@@ -593,7 +618,7 @@ GameCore::Game::Instance & Manager::EditParent() {
 }
 
 bool Manager::CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const {
-    return live.grants.CanHaveAbility(unit, index);
+    return grants.CanHaveAbility(unit, index);
 }
 
 } // namespace GameCore::Unit::Upgrade
