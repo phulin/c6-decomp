@@ -63,6 +63,16 @@ class TemplateTest(unittest.TestCase):
         self.assertEqual(child["members"][0]["decl"], "T values[N];")
         self.assertEqual(child["members"][1]["type"], "typename Vector<T>::iterator")
 
+    def test_allocator_iterator_bases(self):
+        owner = "Types::CustomIterableBlockAllocator<X>"
+        aliases = []
+        for name in ("iterator", "const_iterator"):
+            ty = f"{owner}::iterator_mixin<{owner}::{name}_base>"
+            aliases.append(dict(kind="typedef", name=name, type=ty, decl=f"using {name} = {ty};"))
+        (result,), _ = canonicalize([record(owner, parameter("T", "X"), *aliases)])
+        self.assertEqual([m["decl"] for m in result["members"] if m["kind"] == "nested"],
+                         ["class iterator_base;", "class const_iterator_base;"])
+
     def test_nested_template(self):
         outer = record("Allocator<X>", parameter("T", "X"))
         child = record("Allocator<X>::rebind<Y>", parameter("U", "Y"), field("a", "X"), field("b", "Y"))

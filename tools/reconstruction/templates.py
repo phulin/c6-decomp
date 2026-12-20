@@ -552,6 +552,14 @@ def _dependencies(path, members, issues):
         # before the owner aliases referenced by the nested declaration.
         members.sort(key=lambda m: m["kind"] != "typedef")
     if path == "Types::CustomIterableBlockAllocator":
+        # DWARF names these incomplete nested classes only as arguments
+        # of iterator_mixin. The aliases need them at instantiation time.
+        for name in ("iterator_base", "const_iterator_base"):
+            if (not any(m["name"] == name for m in members)
+                    and any("::" + name + ">" in m.get("type", "") for m in members)):
+                members.append(dict(kind="nested", access="private", name=name,
+                                    qualified=path + "::" + name, decl=f"class {name};"))
+                issues.add("inferred nested forward declaration for " + name)
         for m in members:
             if m["kind"] == "typedef" and "iterator_mixin<" in m["type"]:
                 for key in ("type", "decl"):
