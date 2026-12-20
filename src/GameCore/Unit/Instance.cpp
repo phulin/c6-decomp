@@ -3,6 +3,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/Validation.hpp"
 
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Rebase.hpp"
@@ -332,38 +333,17 @@ Hero& Instance::EditHero() {
     return *archive.fields.hero;
 }
 
-// XP2 pending 0x2c26a70
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2c26a70: push   rbx
-    0x2c26a71: mov    rbx,rdi
-    0x2c26a74: call   1e0da80 <GameCore::Unit::Instance::~Instance()@plt>
-    0x2c26a79: mov    rdi,rbx
-    0x2c26a7c: pop    rbx
-    0x2c26a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c26a70);
+// Linux XP2 RVA 0x2c26a70
+void Instance::Delete(Instance* unit) {
+    std::unique_ptr<Instance> owned(unit);
+    Simulation::Initialization::ReleaseUnit(*owned, owned->roster ? owned->roster->unit_validation : nullptr);
 }
 
-// XP2 pending 0x2c26a90
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2c26a90: test   esi,esi
-    0x2c26a92: sete   al
-    0x2c26a95: ret
-    */
-    ::xp2::unimplemented(0x2c26a90);
-}
+// Linux XP2 RVA 0x2c26a90
+bool Instance::IsKindOf(unsigned int uiType) const { return uiType == 0; }
 
-// XP2 pending 0x2c26aa0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2c26aa0: test   esi,esi
-    0x2c26aa2: sete   al
-    0x2c26aa5: ret
-    */
-    ::xp2::unimplemented(0x2c26aa0);
-}
+// Linux XP2 RVA 0x2c26aa0
+bool Instance::IsFinalKindOf(unsigned int uiType) const { return uiType == 0; }
 
 // XP2 pending 0x2c29880
 bool Instance::RestoreVisualState() {

@@ -158,14 +158,14 @@ struct VenueModifiers {
 namespace GameCore::Unit {
 
 struct RockBand {
+    // The roster can move a unit or restore its generation from a stream.
+    GameCore::Player::ComponentID parent{};
     Simulation::CultureOperations::Id level = 1, sales = 0;
     bool max_level = false, max_promotions = false;
     Simulation::CultureOperations::VenueModifiers levels{}, tourism{};
     Simulation::CultureOperations::Id peace = 0, loyalty = 0, range = 0, range_percent = 0, convert = 0;
-    std::map<Simulation::CultureOperations::Id, Simulation::CultureOperations::Id> yields{};
     std::vector<Simulation::CultureOperations::Id> concerts{};
-    // The roster can move a unit or restore its generation from a stream.
-    GameCore::Player::ComponentID parent{};
+    std::map<Simulation::CultureOperations::Id, Simulation::CultureOperations::Id> yields{};
 
     RockBand();
     void Reset();
@@ -211,12 +211,14 @@ struct RockBand {
     [[nodiscard]] bool GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) const;
 
 public:
+    RockBand(const RockBand&) = default;
+    RockBand(RockBand&&) = default;
     // XP2 declaration 0x2c2d2e0
-    GameCore::Unit::RockBand & Assign(const GameCore::Unit::RockBand &);
+    RockBand& operator=(const RockBand&);
     // XP2 declaration 0x2c3d4b0
-    void Destruct();
+    ~RockBand();
     // XP2 declaration 0x2c3d510
-    GameCore::Unit::RockBand & Assign(GameCore::Unit::RockBand &&);
+    RockBand& operator=(RockBand&&) noexcept;
     // XP2 declaration 0x2c454e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

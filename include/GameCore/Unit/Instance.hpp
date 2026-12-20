@@ -206,7 +206,7 @@ public:
     GameCore::PlotCoord GetAiGoal() const;
     GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
     // XP2 declaration 0x2c26a70
-    void Destruct();
+    static void Delete(Instance* unit);
     // XP2 declaration 0x2c26a90
     bool IsKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2c26aa0

@@ -356,6 +356,12 @@ void activation() {
     }
     f.yields.plots.at(45).resource = 1;
     std::vector<ActivationPlot> plots{ActivationPlot{999}};
+    blocked = true;
+    visits.clear();
+    state.GetActivationPlots(f.w, unit, plots, 1);
+    check(plots.empty() && visits == std::vector<Id>{44, 54, 43},
+          "hidden artifact skips placement and vetoed revealed artifacts append nothing");
+    blocked = false;
     state.GetActivationPlots(f.w, unit, plots, 0);
     check(plots == std::vector{ActivationPlot{44}}, "zero radius replaces output with center");
     state.GetActivationPlots(f.w, unit, plots, 1);

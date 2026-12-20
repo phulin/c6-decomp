@@ -53,7 +53,7 @@ struct Trade {
 
 public:
     // XP2 declaration 0x2c3e040
-    void Destruct();
+    ~Trade();
     // XP2 declaration 0x2c48860
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

@@ -168,12 +168,12 @@ struct Experience {
 
 public:
     // XP2 declaration 0x2c180e0
-    void Destruct();
+    ~Experience();
     // XP2 declaration 0x2c18dd0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x2c3b410
-    GameCore::Unit::Experience & Assign(const GameCore::Unit::Experience &);
+    Experience& operator=(const Experience&);
 };
 
 } // namespace GameCore::Unit

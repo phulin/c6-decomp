@@ -1287,120 +1287,14 @@ TourismBomb::~TourismBomb() = default;
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x2c2d2e0
-GameCore::Unit::RockBand & RockBand::Assign(const GameCore::Unit::RockBand &) {
-    /* XP2 assembly
-    0x2c2d2e0: push   r14
-    0x2c2d2e2: push   rbx
-    0x2c2d2e3: push   rax
-    0x2c2d2e4: mov    rbx,rsi
-    0x2c2d2e7: mov    r14,rdi
-    0x2c2d2ea: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c2d2ef: movups xmm0,XMMWORD PTR [rbx+0x8]
-    0x2c2d2f3: movups xmm1,XMMWORD PTR [rbx+0x18]
-    0x2c2d2f7: movups xmm2,XMMWORD PTR [rbx+0x28]
-    0x2c2d2fb: movups XMMWORD PTR [r14+0x8],xmm0
-    0x2c2d300: movups XMMWORD PTR [r14+0x18],xmm1
-    0x2c2d305: movups XMMWORD PTR [r14+0x28],xmm2
-    0x2c2d30a: lea    rdi,[r14+0x38]
-    0x2c2d30e: lea    rsi,[rbx+0x38]
-    0x2c2d312: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c2d317: lea    rdi,[r14+0x50]
-    0x2c2d31b: lea    rsi,[rbx+0x50]
-    0x2c2d31f: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c2d324: lea    rdi,[r14+0x68]
-    0x2c2d328: lea    rsi,[rbx+0x68]
-    0x2c2d32c: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c2d331: mov    rdi,r14
-    0x2c2d334: sub    rdi,0xffffffffffffff80
-    0x2c2d338: mov    rsi,rbx
-    0x2c2d33b: sub    rsi,0xffffffffffffff80
-    0x2c2d33f: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c2d344: lea    rdi,[r14+0x98]
-    0x2c2d34b: lea    rsi,[rbx+0x98]
-    0x2c2d352: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2c2d357: lea    rdi,[r14+0xb0]
-    0x2c2d35e: add    rbx,0xb0
-    0x2c2d365: mov    rsi,rbx
-    0x2c2d368: call   1f989f0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x2c2d36d: mov    rax,r14
-    0x2c2d370: add    rsp,0x8
-    0x2c2d374: pop    rbx
-    0x2c2d375: pop    r14
-    0x2c2d377: ret
-    */
-    ::xp2::unimplemented(0x2c2d2e0);
-}
+// Linux XP2 RVA 0x2c2d2e0
+RockBand& RockBand::operator=(const RockBand&) = default;
 
-// XP2 pending 0x2c3d4b0
-void RockBand::Destruct() {
-    /* XP2 assembly
-    0x2c3d4b0: push   rbx
-    0x2c3d4b1: mov    rbx,rdi
-    0x2c3d4b4: lea    rdi,[rbx+0xb0]
-    0x2c3d4bb: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x2c3d4c0: lea    rdi,[rbx+0x98]
-    0x2c3d4c7: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c3d4cc: mov    rdi,rbx
-    0x2c3d4cf: sub    rdi,0xffffffffffffff80
-    0x2c3d4d3: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c3d4d8: lea    rdi,[rbx+0x68]
-    0x2c3d4dc: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c3d4e1: lea    rdi,[rbx+0x50]
-    0x2c3d4e5: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c3d4ea: lea    rdi,[rbx+0x38]
-    0x2c3d4ee: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2c3d4f3: mov    rdi,rbx
-    0x2c3d4f6: pop    rbx
-    0x2c3d4f7: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2c3d4b0);
-}
+// Linux XP2 RVA 0x2c3d4b0
+RockBand::~RockBand() = default;
 
-// XP2 pending 0x2c3d510
-GameCore::Unit::RockBand & RockBand::Assign(GameCore::Unit::RockBand &&) {
-    /* XP2 assembly
-    0x2c3d510: push   r14
-    0x2c3d512: push   rbx
-    0x2c3d513: push   rax
-    0x2c3d514: mov    rbx,rsi
-    0x2c3d517: mov    r14,rdi
-    0x2c3d51a: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c3d51f: movups xmm0,XMMWORD PTR [rbx+0x8]
-    0x2c3d523: movups xmm1,XMMWORD PTR [rbx+0x18]
-    0x2c3d527: movups xmm2,XMMWORD PTR [rbx+0x28]
-    0x2c3d52b: movups XMMWORD PTR [r14+0x8],xmm0
-    0x2c3d530: movups XMMWORD PTR [r14+0x18],xmm1
-    0x2c3d535: movups XMMWORD PTR [r14+0x28],xmm2
-    0x2c3d53a: lea    rdi,[r14+0x38]
-    0x2c3d53e: lea    rsi,[rbx+0x38]
-    0x2c3d542: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2c3d547: lea    rdi,[r14+0x50]
-    0x2c3d54b: lea    rsi,[rbx+0x50]
-    0x2c3d54f: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2c3d554: lea    rdi,[r14+0x68]
-    0x2c3d558: lea    rsi,[rbx+0x68]
-    0x2c3d55c: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2c3d561: mov    rdi,r14
-    0x2c3d564: sub    rdi,0xffffffffffffff80
-    0x2c3d568: mov    rsi,rbx
-    0x2c3d56b: sub    rsi,0xffffffffffffff80
-    0x2c3d56f: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2c3d574: lea    rdi,[r14+0x98]
-    0x2c3d57b: lea    rsi,[rbx+0x98]
-    0x2c3d582: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2c3d587: lea    rdi,[r14+0xb0]
-    0x2c3d58e: add    rbx,0xb0
-    0x2c3d595: mov    rsi,rbx
-    0x2c3d598: call   1ee6210 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&&)@plt>
-    0x2c3d59d: mov    rax,r14
-    0x2c3d5a0: add    rsp,0x8
-    0x2c3d5a4: pop    rbx
-    0x2c3d5a5: pop    r14
-    0x2c3d5a7: ret
-    */
-    ::xp2::unimplemented(0x2c3d510);
-}
+// Linux XP2 RVA 0x2c3d510
+RockBand& RockBand::operator=(RockBand&&) noexcept = default;
 
 // XP2 pending 0x2c454e0
 AutoVariableString RockBand::toString() const {
