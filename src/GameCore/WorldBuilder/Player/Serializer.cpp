@@ -415,6 +415,7 @@ bool Serializer::ReadConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDataba
         slot.SetCivilizationTypeName(rows->GetText(1));
         slot.SetLeaderTypeName(rows->GetText(2));
         slot.SetCivilizationLevelTypeName(rows->GetText(3));
+        slot.SetCivilizationDefaults();
         slot.SetAgendaTypeName(rows->GetText(4));
         slot.SetSlotStatus(static_cast<int>(GetSlotType(rows->GetText(5))), &kConfig);
         const char* handicap = rows->GetText(6);

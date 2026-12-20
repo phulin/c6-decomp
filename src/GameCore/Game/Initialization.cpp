@@ -286,25 +286,6 @@ void Instance::SetAgendaTypeName(const char* name) {
 // Linux XP2 RVA 0x28ebc50
 void Instance::SetLeaderName(const char* text) { display_name = text ? text : ""; }
 
-// Linux XP2 RVA 0x28ebae0
-bool Instance::SetLeaderDefaults(const GameCore::Configuration::Game::Instance& config) {
-    const Simulation::Initialization::Hash type = GetLeaderTypeID();
-    if (Simulation::Initialization::missing(type)) {
-        SetLeaderName(nullptr);
-        SetAgendaTypeName(nullptr);
-        return true;
-    }
-    const auto row = config.leader_display_names.find(type);
-    if (row != config.leader_display_names.end() && IsNullOrEmpty(display_name.c_str()))
-        SetLeaderName(row->second.c_str());
-
-    const char* name = GetLeaderTypeName(false);
-    const auto& rows = config.historical_agendas;
-    const auto match = name ? rows.find(name) : rows.end();
-    SetAgendaTypeName(match == rows.end() ? nullptr : match->second.c_str());
-    return true;
-}
-
 } // namespace GameCore::Configuration::Player
 
 namespace GameCore::Configuration::Game {

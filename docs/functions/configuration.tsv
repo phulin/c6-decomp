@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x28eb740	GameCore::Configuration::Player::Instance::GetLeaderTypeName	tests/GameCore/Game/Initialization.cpp test_slot_names	implemented	Absent and empty type names distinguished. Well-typed strings.
 0x28eb9d0	GameCore::Configuration::Player::Instance::SetColor	tests/GameCore/Game/Initialization.cpp test_slot_values	implemented	Decoded slot values.
 0x28eb9f0	GameCore::Configuration::Player::Instance::SetAgendaTypeName	tests/GameCore/Game/Initialization.cpp test_slot_defaults	implemented	ASCII keyword comparison.
-0x28ebae0	GameCore::Configuration::Player::Instance::SetLeaderDefaults	tests/GameCore/Game/Initialization.cpp test_slot_defaults	implemented	Host supplies definition display names and first HistoricalAgendas row per leader type. Database errors excluded.
+0x28ebae0	GameCore::Configuration::Player::Instance::SetLeaderDefaults	tests/GameCore/Game/Initialization.cpp test_slot_defaults, tests/GameCore/Configuration/Game/Resolver.cpp test_live_defaults	implemented	Live leader name and first HistoricalAgendas row from gameplay query 0x2f25e34. Missing query clears agenda defensively. Supplied data retained for isolated setup.
 0x28ebc50	GameCore::Configuration::Player::Instance::SetLeaderName	tests/GameCore/Game/Initialization.cpp test_slot_names	implemented	Decoded slot values.
 0x28ebc70	GameCore::Configuration::Player::Instance::GetLeaderName	tests/GameCore/Game/Initialization.cpp test_slot_names	implemented	Decoded slot values.
 0x28ebcb0	GameCore::Configuration::Player::Instance::GetLeaderRandomPoolID	tests/GameCore/Game/Initialization.cpp test_slot_names	implemented	Decoded slot values.

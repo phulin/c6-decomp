@@ -1,3 +1,8 @@
+#include "Database/Sqlite.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/Censorship/Functions.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Game/PossibleEvent.hpp"
@@ -10,6 +15,12 @@
 
 #include <iostream>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_close(sqlite3*);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
 
 namespace {
 using namespace Simulation;
@@ -322,6 +333,86 @@ void test_defaults() {
     expect(slot.leader_name == "first" && slot.level == major, "major fallback definition zero");
 }
 
+void test_live_defaults() {
+    using namespace GameCore::Definition;
+    using Globals = GameCore::Context::Globals;
+    struct RestoreContext {
+        decltype(Globals::ms_pkCurrentContext) previous = Globals::ms_pkCurrentContext;
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto database = [](const char* sql) {
+        sqlite3* raw = nullptr;
+        expect(sqlite3_open(":memory:", &raw) == 0, "open player fixture");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        expect(sqlite3_exec(raw, sql, nullptr, nullptr, nullptr) == 0, "prepare player fixture");
+        return db;
+    };
+    auto gameplay = database(R"(
+        CREATE TABLE CivilizationLeaders(CivilizationType, LeaderType);
+        INSERT INTO CivilizationLeaders VALUES ('X','Z'), ('B','Z'), ('X','A');
+        CREATE TABLE HistoricalAgendas(LeaderType, AgendaType);
+        INSERT INTO HistoricalAgendas VALUES ('Z','FIRST'), ('Z','SECOND');
+        PRAGMA query_only=ON;
+    )");
+    auto map = database(R"(
+        CREATE TABLE Players(ID, CivilizationType, LeaderType, CivilizationLevelType,
+                             AgendaType, Status, Handicap, StartingPosition, Color, Initialized);
+        INSERT INTO Players VALUES
+            (0,'UNDEFINED','Z','OLD','MAP_AGENDA','AI',NULL,NULL,'MAP_COLOR',1),
+            (1,'X','UNDEFINED','OLD',NULL,'AI',NULL,NULL,NULL,1),
+            (2,'RANDOM','Z','OLD',NULL,'AI',NULL,NULL,NULL,1);
+        PRAGMA query_only=ON;
+    )");
+    Test::DefinitionContext live;
+    live.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(gameplay.get());
+    auto& repo = live.context.m_pkDefinitions = std::make_unique<Repository>();
+    auto civ = std::make_unique<Civilization>();
+    civ->SetCivilizationType("X");
+    civ->SetStartingCivilizationLevelType("LEVEL_X");
+    civ->SetDescription("Long X");
+    civ->SetName("Short X");
+    civ->SetAdjective("Xian");
+    const_cast<CivilizationCollection&>(repo->GetCivilizationDefinitions()).push_back(std::move(civ));
+    auto& leaders = const_cast<LeaderCollection&>(repo->GetLeaderDefinitions());
+    for (const char* name : {"Z", "A"}) {
+        auto row = std::make_unique<Leader>();
+        row->SetLeaderType(name);
+        row->SetName(name);
+        row->SetCollectionIndex(leaders.size());
+        leaders.push_back(std::move(row));
+    }
+
+    GameCore::Configuration::Player::Instance slot;
+    slot.SetCivilizationTypeName("UNDEFINED");
+    slot.SetLeaderTypeName("Z");
+    slot.SetCivilizationShortDescription("Custom");
+    slot.SetColor(17);
+    expect(slot.SetCivilizationDefaults() && slot.civilization_name == "X" && slot.color == none &&
+           slot.description == "Long X" && slot.short_description == "Custom" &&
+           slot.civilization_adjective == "Xian" && slot.display_name == "Z" &&
+           slot.agenda_name == "FIRST", "first linked civilization and agenda, preserve custom text");
+    slot.SetLeaderName("Custom leader");
+    slot.SetLeaderTypeName("A");
+    expect(slot.SetLeaderDefaults() && slot.display_name == "Custom leader" && slot.agenda == none,
+           "missing historical agenda clears the prior value");
+    slot.SetCivilizationTypeName("UNDEFINED");
+    slot.SetLeaderTypeName("UNKNOWN");
+    expect(slot.SetCivilizationDefaults() && !slot.civilization && !slot.leader && !slot.leader_name &&
+           slot.display_name.empty(), "no link leaves undefined civilization and clears leader");
+    slot.SetCivilizationTypeName("UNLINKED");
+    slot.level = major;
+    expect(slot.SetCivilizationDefaults() && slot.leader_name == "Z", "major fallback uses leader index zero");
+
+    Database::SQLiteConnection db(map.get());
+    const auto& slots = live.config.slots;
+    expect(GameCore::WorldBuilder::Player::Serializer::ReadConfiguration(&db, live.config) &&
+           slots[0].civilization_name == "X" && slots[0].level == MakeHash("LEVEL_X") &&
+           slots[0].agenda_name == "MAP_AGENDA" && slots[0].color == MakeHash("MAP_COLOR") &&
+           slots[1].leader_name == "A" && slots[1].display_name == "A" &&
+           slots[2].leader == none && slots[2].leader_name == "" && !live.gameplay.calls,
+           "map overrides after defaults, sorted leader lookup and random civilization reset");
+}
+
 void test_custom() {
     Fixture f;
     auto& setup = f.setup;
@@ -622,6 +713,7 @@ int main() {
         test_in_use();
         test_picks();
         test_defaults();
+        test_live_defaults();
         test_custom();
         test_resolution();
         test_possible_city_states();
