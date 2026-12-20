@@ -45,7 +45,15 @@ class BufferIOPath : public Buffer<SIZE, WIDE_CHAR> {};
 namespace Path {
 
 // XP2 DWARF 0x0b5d4e28, 0x0b5c9eac, 0x0b5c936b.
-class FixedBuffer : public String::BufferIOPath<260> {};
+class FixedBuffer : public String::BufferIOPath<260> {
+public:
+    // Linux XP2 RVA 0x28e8b00
+    FixedBuffer() = default;
+    // Linux XP2 RVA 0x2907af0
+    FixedBuffer(const FixedBuffer&) = default;
+    // Linux XP2 RVA 0x2d4d820
+    FixedBuffer& operator=(const FixedBuffer&) = default;
+};
 static_assert(sizeof(FixedBuffer) == 0x420);
 
 } // namespace Path

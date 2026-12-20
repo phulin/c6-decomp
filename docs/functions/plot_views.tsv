@@ -40,8 +40,8 @@ rva	implementation	test	status	limits
 0x2a4f620	Simulation::PlotViews::GetTerrainClassType	tests/GameCore/Map/Plot/Instance.cpp terrain_flags	implemented	Initialized terrain-to-class table.
 0x2bc80f0	GameCore::Map::Plot::CityAttributes::Update	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Decoded reflection fields. Changed component keys invalidate resolved views.
 0x2bc82a0	Simulation::PlotYield::Plot::IsInternalOnlyDistrict	tests/GameCore/Map/Plot/Instance.cpp terrain_flags	implemented	Resolved district and definition.
-0x2bc8310	Simulation::PlotViews::GetCity	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Bound city manager.
-0x2bc8320	Simulation::PlotViews::GetDistrict	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Bound district manager.
+0x2bc8310	GameCore::Map::Plot::CityAttributes::GetCity	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Dispatches a CityID through the supplied simulation manager.
+0x2bc8320	GameCore::Map::Plot::CityAttributes::GetDistrict	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Dispatches a DistrictID through the supplied manager, which returns a CaptureDistrict view.
 0x2bc8340	GameCore::Map::Plot::CityAttributes::AreAllDomainsValid	tests/GameCore/Map/Plot/Instance.cpp attributes, tests/GameCore/City/Founding.cpp test_recorded_plot_purchase	implemented	-
 0x2bc83b0	GameCore::Map::Plot::CityAttributes::SetDomainTypeValid	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Domain enum overload.
 0x2bc8c60	GameCore::Map::Plot::Instance::GetSerializationVersion	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	-
@@ -106,3 +106,17 @@ rva	implementation	test	status	limits
 0x2d66fb0	GameCore::Map::Plot::Instance::GetRouteEra	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Signed byte at plot offset 0x48. Missing sparse era entries read as -1. Copies retain their own byte.
 0x2d67050	GameCore::Map::Plot::CityAttributes::SetWorkingCity	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Raw city ID overload.
 0x2dd90f0	Simulation::PlotYield::Plot::SetFeatureAsVolatile	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
+0x243be60	GameCore::Map::Plot::ICityAttributes::ICityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes, workers	implemented	Copy construction installs the abstract interface without data. Virtual lookups take the simulator world explicitly.
+0x27bbb20	GameCore::Map::Plot::ICityAttributes::ICityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes, workers	implemented	Move construction installs the abstract interface without data. Virtual lookups take the simulator world explicitly.
+0x27bbc10	GameCore::Map::Plot::ICityAttributes::ICityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes, workers	implemented	Default construction installs the abstract interface without data. Virtual lookups take the simulator world explicitly.
+0x2426880	GameCore::Map::Plot::CityAttributes::CityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Copy from a plot retains the source IDs, mask and effect key. The simulator copies its additional plot fields too. Wonder remains on the live yield plot.
+0x27bbae0	GameCore::Map::Plot::CityAttributes::CityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Move during sparse vector growth retains the source IDs, mask and effect key. The simulator copies its additional plot fields too. Wonder remains on the live yield plot.
+0x27bbbf0	GameCore::Map::Plot::CityAttributes::CityAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Sparse slot construction calls Initialize. Live wonder and resolved property views are reset by the overload with a live plot.
+0x2a49e70	GameCore::Map::Plot::IInstance::IInstance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Copy construction installs the interface vtable without copying data.
+0x2bcaaf0	GameCore::Map::Plot::IInstance::IInstance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Default construction of the abstract plot base.
+0x2a4a070	GameCore::Map::Plot::IInstance::operator=	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	No field writes. Returns the destination base.
+0x2a49e80	GameCore::Map::Plot::IInstance::~IInstance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Empty base destructor after concrete property release.
+0x2a49e90	GameCore::Map::Plot::IInstance::~IInstance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Abstract deleting destructor entry is an unreachable compiler trap. The virtual destructor and pure kind queries express this in C++. Tests delete through the base into the concrete implementation.
+0x2a4a020	GameCore::Map::Plot::Instance::operator=	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	EASTL element assignment copies the plot fields and links. The simulator snapshots live component values, rebinds immutable view references and retains shared property ownership.
+0x2bc8d20	GameCore::Map::Plot::Instance::~Instance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Releases the snapshot and its property reference before the base. Live map tables remain externally owned. XP2 deletes the property pointer directly.
+0x2bc8d50	GameCore::Map::Plot::Instance::~Instance	tests/GameCore/Map/Plot/Instance.cpp initialize	implemented	Compiler-generated deleting destructor calls the complete destructor then frees the object.

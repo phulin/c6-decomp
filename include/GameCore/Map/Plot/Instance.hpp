@@ -3,6 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
+#include "GameCore/Map/Plot/IInstance.hpp"
 #include "GameCore/Map/Plot/RiverInfo.hpp"
 #include "GameCore/Map/Route/Instance.hpp"
 #include "GameCore/Map/Improvement/Instance.hpp"
@@ -30,8 +31,6 @@ void DeallocateAttributes(GameCore::City::Placement&, const GameCore::Map::Plot:
 [[nodiscard]] GameCore::Player::ComponentID DistrictID(Id owner, Hash id);
 [[nodiscard]] const GameCore::City::Instance* FindCity(const TeleportOperations::World&, GameCore::Player::ComponentID);
 [[nodiscard]] const CaptureDistrict* FindDistrict(const TeleportOperations::World&, GameCore::Player::ComponentID);
-[[nodiscard]] const GameCore::City::Instance* GetCity(const TeleportOperations::World&, GameCore::Player::ComponentID);
-[[nodiscard]] const CaptureDistrict* GetDistrict(const TeleportOperations::World&, GameCore::Player::ComponentID);
 
 [[nodiscard]] Id GetTerrainClassType(std::span<const Id> by_terrain, Id terrain);
 [[nodiscard]] bool IsRouteBridged(const UnitPillage::Route&);
@@ -82,7 +81,9 @@ enum class Types : int {
 
 namespace GameCore::Map::Plot {
 
-struct Instance {
+struct Instance final : IInstance {
+    bool IsKindOf(unsigned int type) const override;
+    bool IsFinalKindOf(unsigned int type) const override;
     GameCore::Map::Terrain::Builder& terrain;
     const GameCore::Map::IInstance::Plot& plot;
     std::span<GameCore::Map::Region::Instance* const> regions{};
@@ -154,13 +155,13 @@ private:
 
 public:
     // XP2 declaration 0x2a4a020
-    GameCore::Map::Plot::Instance & Assign(const GameCore::Map::Plot::Instance &);
+    Instance& operator=(const Instance&);
     // XP2 declaration 0x2bc84a0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x2bc8d20
     // XP2 declaration 0x2bc8d50
-    void Destruct();
+    ~Instance() override;
     [[nodiscard]] const Improvement::Instance GetImprovement() const;
     [[nodiscard]] Improvement::Instance EditImprovement();
     [[nodiscard]] ImprovementTypes GetImprovementType() const;

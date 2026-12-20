@@ -2,9 +2,19 @@
 
 #include "XP2/Types.hpp"
 
+#include <type_traits>
+
 template<class T>
 struct TFGXInt2 {
     T i, j;
+
+    // Linux XP2 RVA 0x2d08df0
+    TFGXInt2& operator+=(const TFGXInt2& rhs) {
+        using Unsigned = std::make_unsigned_t<T>;
+        i = static_cast<T>(Unsigned(i) + Unsigned(rhs.i));
+        j = static_cast<T>(Unsigned(j) + Unsigned(rhs.j));
+        return *this;
+    }
 
     // Linux XP2 RVA 0x2d07500
     TFGXInt2() : i(0), j(0) {}
@@ -21,6 +31,7 @@ struct HEXVec_i {
     HEXVec_i();
     HEXVec_i(int ii, int jj);
     HEXVec_i(const HEXVec_i& other);
+    HEXVec_i& operator=(const HEXVec_i&) = default;
 };
 
 namespace Hex {

@@ -261,6 +261,16 @@ void restore(const char* assets) {
 } // namespace
 
 int main() {
+    Path::FixedBuffer source, assigned;
+    check(!*source.c_str(), "default path is empty");
+    source.assign(L"scripts/α.lua");
+    const Path::FixedBuffer copied(source);
+    check(&(assigned = copied) == &assigned, "path assignment returns destination");
+    source.assign(L"new");
+    assigned = assigned;
+    check(std::wstring_view(copied.c_str()) == L"scripts/α.lua" &&
+          std::wstring_view(assigned.c_str()) == copied.c_str() &&
+          assigned.c_str() != copied.c_str() && copied.c_str() != source.c_str(), "independent path storage");
     lifetime();
     nullThread();
     restore(std::getenv("C6_ASSETS_DIR"));

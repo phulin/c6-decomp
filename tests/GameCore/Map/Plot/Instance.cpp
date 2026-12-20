@@ -19,6 +19,9 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "Simulation/MapTurn/VolcanoManager.hpp"
 
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+
 #include <iostream>
 #include <stdexcept>
 #include <utility>
@@ -147,7 +150,20 @@ void attributes() {
           a.GetDistrict() == ComponentID{PlayerTypes(7), 6, ComponentID::DISTRICT} && a.AreAllDomainsValid(0x10000) &&
           a.GetPlotYieldEffect() == 0xdeadbeef && f.live.GetOwner() == 7 && f.live.city_id == 5 &&
           f.live.GetWonderType() == -1234 && f.live.IsOwned(), "reflection, signed short mask");
+    using Attributes = GameCore::Map::Plot::CityAttributes;
+    static_assert(std::is_abstract_v<GameCore::Map::Plot::ICityAttributes>);
+    const Attributes empty;
+    check(!empty.IsValid() && !empty.purchased && !empty.working && empty.district_id == UINT32_MAX &&
+          !empty.valid_domains && !empty.yield_effect, "empty city attributes");
+    Attributes copied(a);
+    Attributes moved(std::move(copied));
     a.Initialize(f.live);
+    for (const auto* record : {&copied, &moved}) {
+        check(record->working == WorkerCityID{7, 4} && record->purchased == WorkerCityID{7, 5} &&
+              record->district_id == 6 && record->valid_domains == INT16_MIN &&
+              record->yield_effect == 0xdeadbeef && record->attributes == 1,
+              "copy and move retain packed IDs and mask independently of live reset");
+    }
     check(!a.working && !a.purchased && a.district_id == UINT32_MAX && !a.valid_domains &&
           !a.yield_effect && !a.IsValid() && a.attributes == 1 &&
           !f.live.IsOwned() && f.live.GetWonderType() == -1 && f.live.terrain == 0, "attributes only");
@@ -208,10 +224,16 @@ void workers() {
     check(!FindCity(manager, key) && !FindDistrict(manager, district.key), "unmapped player");
     py::Player viewer;
     f.yields.players.slots[0] = {0, &viewer};
-    check(FindCity(manager, key) == &city && GetCity(manager, key) == &city &&
-          !FindCity(manager, {}) && !GetCity(manager, {PlayerTypes(0), UINT32_MAX, ComponentID::CITY}), "city manager dispatch");
-    check(FindDistrict(manager, district.key) == &district && GetDistrict(manager, district.key) == &district &&
-          !FindDistrict(manager, {}) && !GetDistrict(manager, {PlayerTypes(0), 43, ComponentID::DISTRICT}), "district manager dispatch");
+    const GameCore::Map::Plot::ICityAttributes& attributes = a;
+    GameCore::Player::DistrictID id;
+    id.SetOwner(PlayerTypes(0));
+    id.SetID(45);
+    check(FindCity(manager, key) == &city && attributes.GetCity(manager, {PlayerTypes(0), 3}) == &city &&
+          !FindCity(manager, {}) && !attributes.GetCity(manager, {PlayerTypes(0), UINT32_MAX}), "city manager dispatch");
+    check(FindDistrict(manager, district.key) == &district && attributes.GetDistrict(manager, id) == &district &&
+          !FindDistrict(manager, {}), "district manager dispatch");
+    id.SetID(43);
+    check(!attributes.GetDistrict(manager, id), "missing district");
 }
 
 void terrain_flags() {
@@ -805,6 +827,29 @@ void initialize() {
     const GameCore::Map::Plot::Instance saved{f.view};
     check(saved.GetRegion() == &region && saved.GetArea() == &*f.build.areas.find(5) &&
           saved.CopiedFields()->tile.properties.get() == properties, "copy shares resolved pointers");
+    using View = GameCore::Map::Plot::Instance;
+    using Interface = GameCore::Map::Plot::IInstance;
+    static_assert(std::is_abstract_v<Interface> && std::has_virtual_destructor_v<Interface>);
+    {
+        View assigned(f.terrain, *f.map.GetPlot(i == 0 ? 1 : 0));
+        Interface& base = assigned;
+        check(&(base = saved) == &base && &assigned.plot != &saved.plot, "base assignment leaves geometry alone");
+        check(&(assigned = f.view) == &assigned && &assigned.plot == &f.p &&
+              assigned.GetRegion() == &region && assigned.GetAreaID() == 5 &&
+              assigned.CopiedFields()->tile.properties.get() == properties, "assignment from live map");
+        assigned.ChangeRiverCrossingCount(-1);
+        check(&(assigned = assigned) == &assigned && assigned.GetRiverCrossingCount() == 2 &&
+              saved.GetRiverCrossingCount() == 3 && f.view.GetRiverCrossingCount() == 3, "independent and self assignment");
+        assigned = saved;
+        check(assigned.GetRiverCrossingCount() == 3 && assigned.CopiedFields() != saved.CopiedFields(),
+              "snapshot assignment copies values");
+        const auto refs = f.live.properties.use_count();
+        std::unique_ptr<Interface> owned = std::make_unique<View>(assigned);
+        check(owned->IsKindOf(0) && owned->IsFinalKindOf(0) && !owned->IsKindOf(1) && !owned->IsFinalKindOf(1) &&
+              f.live.properties.use_count() == refs + 1, "derived plot dispatch and shared property reference");
+        owned.reset();
+        check(f.live.properties.use_count() == refs, "virtual deletion drops the copied property reference");
+    }
     const auto identity = GameCore::Map::Plot::Instance::Initialize(f.terrain, i, 65537, 32768, owners);
     const auto& fields = *saved.CopiedFields();
     check(saved.GetRegion() == &region && saved.GetAreaID() == 5 && saved.IsUnit() &&
@@ -856,7 +901,4 @@ int main() {
     }
 }
 
-// XP2 test 0x2a4a020 Instance::operator=
 // XP2 test 0x2bc84a0 Instance::toString
-// XP2 test 0x2bc8d20 Instance::~Instance
-// XP2 test 0x2bc8d50 Instance::~Instance
