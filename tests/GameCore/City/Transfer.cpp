@@ -1209,6 +1209,117 @@ void stockContact() {
               "reverse AI cost must strictly exceed the original value to cancel adjusted desirability");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "both alliance passes preserve gameplay RNG");
+        {
+            namespace Deal = GameCore::Diplomacy::Deal;
+            using Deal::Item::Gold;
+            using Deal::Item::Favor;
+            using Deal::Item::Captive;
+            const PlayerTypes any{-1}, self{0}, partner{1};
+            using Deal::Item::Agreements;
+            Agreements alliance(deals);
+            alliance.SetPlayers(1, 0);
+            alliance.SetDuration(30);
+            alliance.SetAgreementType(Agreements::alliance);
+            alliance.SetValueType({3, alliances.At(1)->GetAllianceTypeHash()});
+            check(ai.EvaluateDealItem(alliance, false).raw == 512,
+                  "single-action alliance halves the incoming cultural score in Q8");
+            alliance.SetPlayers(0, 1);
+            check(ai.EvaluateDealItem(alliance, false) == -25,
+                  "outgoing alliance halves the cultural action cost");
+            auto goldRow = std::make_unique<def::Yield>();
+            goldRow->SetYieldType("YIELD_GOLD");
+            goldRow->SetCollectionIndex(0);
+            goldRow->SetDefaultValue(1.0f);
+            const_cast<def::YieldCollection&>(rows::GetYieldDefinitions()).push_back(std::move(goldRow));
+            auto& treasury = deals.players.at(0).treasury;
+            const int cash = treasury.GetGoldBalance();
+            treasury.SetGoldBalance(80 * 256);
+            Deal::Instance offer(deals, 0, 1);
+            auto change = ai.GetGoldToBalance(self, partner, offer, FixedPoint::FromRaw(-2688), false, false);
+            check(change.size() == 1 && change[0]->GetAmount() == 11 && change[0]->GetFromPlayer() == 0 &&
+                  !change[0]->GetDeal() && !offer.GetItemCount(), "Q8 half gold rounds up without editing the proposal");
+            const auto emergency = ai.GetGoldToBalance(self, partner, offer, -81, false, true);
+            check(ai.GetGoldToBalance(self, partner, offer, -81, false, false).empty() &&
+                  emergency.size() == 1 && emergency.front()->GetAmount() == 80,
+                  "insufficient gold rejects except for an emergency");
+            deals.gold_duration = true;
+            const auto originalDiscount = std::exchange(global.m_defaultAiDiscount, FixedPoint{3});
+            gold[0].beliefs_q8 = 3 * 256;
+            treasury.CalculateGoldYieldExcludingTrade(gold[0]);
+            auto small = ai.GetGoldToBalance(self, partner, offer, -5, false, false);
+            check(small.size() == 2 && small[0]->GetAmount() == 5 && !small[1]->GetAmount() &&
+                  small[1]->GetDuration() == 30, "five points suppress timed gold and retain both candidates");
+            auto large = ai.GetGoldToBalance(self, partner, offer, -100, false, false);
+            check(large.size() == 2 && large[1]->GetAmount() == 3 && large[0]->GetAmount() > 0 &&
+                  (ai.EvaluateDealItem(*large[0], false) + ai.EvaluateDealItem(*large[1], false) + 100).Abs().raw <= 128,
+                  "price the stream before rounding residual cash");
+            deals.gold_duration = false;
+            global.m_defaultAiDiscount = originalDiscount;
+            gold[0].beliefs_q8 = 0;
+            treasury.CalculateGoldYieldExcludingTrade(gold[0]);
+            auto* timed = offer.AddItem(Gold::type);
+            timed->SetPlayers(0, 1);
+            timed->SetAmount(1000);
+            timed->SetDuration(30);
+            auto* incoming = offer.AddItem(Favor::type);
+            incoming->SetPlayers(1, 0);
+            incoming->SetAmount(3);
+            eastl::vector<int> invalid{7};
+            check(ai.EvaluateDeal(offer, &invalid).raw == AICities::invalid_value && invalid.size() == 2 &&
+                  invalid.back() == 0 && ai.EvaluateDeal(offer, nullptr).raw == AICities::invalid_value + 2685,
+                  "invalid indices append and only a requested report overrides the total");
+            check(!ai.TryBuildDeal(offer, 0, 0, false, any, true) && offer.GetItemCount() == 2 &&
+                  offer.GetItems().front().get() == incoming && offer.GetItems().back()->GetAmount() == 10 &&
+                  ai.EvaluateDeal(offer, nullptr).raw == 125, "failed final tolerance leaves replacement gold in the deal");
+            offer.ClearItems();
+
+            ::Types::Vector<GameCore::AI::TradeItem, ::Types::LinearAlloc::Default<1, 0>> requests;
+            Deal::Instance foreign(deals, 1, 2);
+            check(!ai.CanBuildDeal(foreign, 30, requests, 0, true, any, false) && requests.empty(),
+                  "a nonparticipant cannot build even emergency deals");
+            congress[1].favor = 8;
+            ai.SetExcludedItem(1, Favor::type, 0);
+            ai.SetExcludedItem(2, Favor::type, 0);
+            ai.SetExcludedItem(1, Favor::type, 0);
+            check(!ai.CanBuildDeal(offer, 30, requests, 0, false, any, false) && requests.empty(),
+                  "exclusion suppresses the only qualifying request");
+            ai.ClearExcludedItem(partner, Favor::type, 0);
+            check(!ai.IsItemExcluded(partner, Favor::type, 0) && ai.IsItemExcluded(PlayerTypes{2}, Favor::type, 0),
+                  "erase all exact matches and preserve another opponent");
+            ai.ClearExcludedItem(PlayerTypes{2}, Favor::type, 0);
+            check(ai.CanBuildDeal(offer, 30, requests, 0, false, any, false) &&
+                  requests.size() == 1 && requests[0].ItemType == Favor::type &&
+                  requests[0].OtherPlayer == partner && requests[0].GameTurn == f.game.GetCurrentGameTurn() &&
+                  offer.GetItemCount() == 2 && offer.GetItems()[0]->GetDeal() == &offer &&
+                  offer.GetItems()[0]->GetAmount() == 8 && offer.GetItems()[1]->GetAmount() == 28 &&
+                  ai.EvaluateDeal(offer, nullptr).raw == -8, "request solver and rounded outgoing cash");
+            offer.ClearItems();
+            check(ai.TryBuildDeal(offer, 30, 0, false, any, false), "unrestricted success stores requests");
+            offer.ClearItems();
+            check(!ai.TryBuildDeal(offer, 30, 0, false, any, false), "stored request blocks repetition");
+            ai.ClearRequestedItems();
+            congress[1].favor = 3;
+
+            auto& spy = prison[0].spies.emplace_back();
+            spy.m_eOwningPlayer = partner;
+            spy.m_iNameIndex = 31;
+            spy.m_iLevel = 1;
+            auto& expensive = prison[0].spies.emplace_back();
+            expensive.m_eOwningPlayer = partner;
+            expensive.m_iNameIndex = 32;
+            expensive.m_iLevel = 2;
+            check(ai.TryBuildDeal(offer, 100, 100, false, partner, false) && offer.GetItemCount() == 1 &&
+                  offer.GetItems()[0]->GetType() == Captive::type && offer.GetItems()[0]->GetFromPlayer() == 0 &&
+                  ai.EvaluateDeal(offer, nullptr) == -100, "weighted solver selects captive within budget");
+            offer.ClearItems();
+            check(ai.TryBuildDeal(offer, 200, 200, false, partner, false) && offer.GetItemCount() == 1 &&
+                  offer.GetItems()[0]->GetValueType().AsInt() == 32 && ai.EvaluateDeal(offer, nullptr) == -200,
+                  "larger budget chooses the more valuable captive from the same inventory");
+            offer.ClearItems();
+            prison[0].spies.clear();
+            treasury.SetGoldBalance(cash);
+            check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws, "deal building consumes no draws");
+        }
         other.GetDiplomaticAI().Uninitialize();
         other.m_pkDiplomaticAi = nullptr;
         ai.Uninitialize();
