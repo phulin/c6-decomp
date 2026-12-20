@@ -1,7 +1,7 @@
 #include "GameCore/AI/HadFriendlyMeetingRequirement.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {

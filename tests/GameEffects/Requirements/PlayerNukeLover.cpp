@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameEffects/Requirements/PlayerNukeLover.hpp"
 #include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"

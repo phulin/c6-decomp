@@ -1,3 +1,5 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -29,6 +31,8 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
@@ -1068,7 +1072,7 @@ void Culture::SetCivic(const GameCore::Game::Culture& game, Simulation::Civics::
     if (parent && parent->player_signals) EditPlayer().GetSignals().civic_completed.Emit(id);
     emit(player_acquired);
     if (parent && parent->player_signals && AI::GlobalAi::IsInstanced())
-        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.AI_EVENT_GAIN_CIVIC, nullptr);
+        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.events.AI_EVENT_GAIN_CIVIC, nullptr);
     emit(ai_gain_civic);
     if (parent) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());
     emit(unit_costs);

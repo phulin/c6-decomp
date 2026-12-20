@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustFullAccessStrategicEffect.hpp"
 
 #include "GameCore/City/GrowthSources.hpp"

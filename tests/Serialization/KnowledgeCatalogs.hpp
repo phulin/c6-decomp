@@ -7,7 +7,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "Serialization/MessageStream.hpp"
 
 namespace GameCore::Definition {

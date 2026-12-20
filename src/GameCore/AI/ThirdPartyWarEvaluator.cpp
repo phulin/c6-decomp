@@ -18,7 +18,7 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::Desirability(const GameCore::Player
     const auto* relations = eval::Relations(owner);
     if (!diplomacy || !relations || !diplomacy->NumMajorCivWars(*relations) ||
         eval::AtWar(owner, other.GetID(), relations)) return eval::invalid;
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_THIRD_PARTY_WAR;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_THIRD_PARTY_WAR;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     value += FixedPoint{50 * diplomacy->NumMajorCivWars(*relations)};
     value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);

@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Rebase.hpp"
 #include "Simulation/TurnUnit.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Manager.hpp"

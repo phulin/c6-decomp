@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustParadropEffect.hpp"
 
 #include "GameCore/Definition/PseudoYield.hpp"

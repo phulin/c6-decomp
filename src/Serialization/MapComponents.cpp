@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Feature/FeatureYields.hpp"
 #include "Serialization/MapStream.hpp"
 #include "Serialization/Array.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Lua/IUnit.hpp"

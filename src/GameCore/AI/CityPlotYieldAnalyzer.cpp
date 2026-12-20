@@ -1,7 +1,8 @@
 #include "GameCore/AI/CityPlotYieldAnalyzer.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

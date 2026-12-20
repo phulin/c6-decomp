@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
 
 #include "GameCore/AI/Governors.hpp"

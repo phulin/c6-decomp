@@ -1,4 +1,5 @@
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definitions/Functions.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "Simulation/CityWorkers.hpp"
 #include "GameCore/City/Citizens.hpp"
 

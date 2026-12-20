@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

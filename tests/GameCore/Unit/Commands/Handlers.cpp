@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/EventManager.hpp"

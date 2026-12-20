@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/AI/AdjustNoGreatPersonPtsEffect.hpp"
 
 #include "GameCore/Game/DiplomaticRelations.hpp"

@@ -33,6 +33,7 @@
 #include <optional>
 #include <vector>
 
+namespace Simulation::CityTransfer { struct Roster; }
 namespace Simulation::CityRangeAttack { struct DistrictStrength; }
 
 namespace Simulation::AICities {

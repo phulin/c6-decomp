@@ -7,6 +7,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

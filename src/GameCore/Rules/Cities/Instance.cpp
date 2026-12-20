@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

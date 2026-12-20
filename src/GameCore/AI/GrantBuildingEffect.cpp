@@ -1,6 +1,6 @@
 #include "GameCore/AI/GrantBuildingEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

@@ -1,9 +1,10 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 #include <iostream>

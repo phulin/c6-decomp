@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"

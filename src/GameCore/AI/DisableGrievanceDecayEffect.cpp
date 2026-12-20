@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/DisableGrievanceDecayEffect.hpp"
 
 #include "GameCore/AI/Diplomatic.hpp"

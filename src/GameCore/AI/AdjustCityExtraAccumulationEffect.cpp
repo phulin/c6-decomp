@@ -1,6 +1,7 @@
 #include "GameCore/AI/AdjustCityExtraAccumulationEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

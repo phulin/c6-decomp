@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

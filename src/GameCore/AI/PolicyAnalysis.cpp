@@ -12,7 +12,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameCore::AI {

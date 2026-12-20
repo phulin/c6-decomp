@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Player/Trade.hpp"

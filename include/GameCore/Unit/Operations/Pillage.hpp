@@ -1,11 +1,13 @@
 #pragma once
 
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "XP2/Types.hpp"
 #include "Simulation/Movement/Plot.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"
 
+namespace Simulation { struct DistrictWork; }
 namespace Simulation::UnitOperations { struct PillageParameters; }
 namespace Simulation::UnitOperations { struct RepairParameters; }
 namespace Simulation::CoastalRaid { struct World; }

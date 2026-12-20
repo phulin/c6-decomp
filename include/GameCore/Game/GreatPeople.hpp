@@ -12,7 +12,8 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/GreatPeople.hpp"
+#include "Simulation/PlotYield/Player.hpp"
 #include "Simulation/Economic.hpp"
 #include "GameCore/Random.hpp"
 
@@ -23,6 +24,7 @@
 #include <span>
 #include <vector>
 
+namespace Simulation { struct DistrictWork; }
 namespace GameCore::Unit { struct Instance; }
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Game { struct Signals; }

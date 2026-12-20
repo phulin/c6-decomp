@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Utility.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 
 #include <stdexcept>
 #include <string_view>

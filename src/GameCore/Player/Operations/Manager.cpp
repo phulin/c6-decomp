@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Culture.hpp"

@@ -1,7 +1,12 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "PlotRows.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Resource.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Resources.hpp"
 

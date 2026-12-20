@@ -1,6 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <algorithm>

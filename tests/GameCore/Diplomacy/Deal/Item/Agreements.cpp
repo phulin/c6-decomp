@@ -1,4 +1,8 @@
 #include "DefinitionContext.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"

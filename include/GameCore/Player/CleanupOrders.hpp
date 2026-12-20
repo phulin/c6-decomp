@@ -8,6 +8,7 @@
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
+namespace Simulation { struct WorkerPlot; }
 namespace GameCore::Map::Player::Visibility { struct Instance; }
 
 namespace Simulation::CleanupOrders {

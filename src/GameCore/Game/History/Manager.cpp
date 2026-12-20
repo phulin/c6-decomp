@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/History/Manager.hpp"

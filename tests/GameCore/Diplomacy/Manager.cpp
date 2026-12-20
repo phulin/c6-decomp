@@ -1,4 +1,13 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/Response.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Localization/String.hpp"
+#include "Simulation/Diplomacy/Deal.hpp"
+#include "Simulation/Diplomacy/MeetingEffects.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
@@ -9,7 +18,6 @@
 #include "GameCore/Player/Diplomacy/Actions.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 #include <iostream>
 #include <limits>

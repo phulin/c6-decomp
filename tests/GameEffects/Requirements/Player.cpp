@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "ThresholdFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Repository.hpp"

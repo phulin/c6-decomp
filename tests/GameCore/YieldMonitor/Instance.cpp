@@ -1,7 +1,8 @@
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <iostream>

@@ -1,7 +1,7 @@
 #include "GameCore/AI/CityHasPantheonRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {

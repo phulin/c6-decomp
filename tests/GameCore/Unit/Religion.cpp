@@ -6,8 +6,10 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameEffects/Requirements/Religion.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 
 #include <array>
 #include <iostream>

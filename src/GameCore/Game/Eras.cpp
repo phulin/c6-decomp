@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Serialization/SaveLabel.hpp"
 #include "Simulation/GameplayNotifications.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

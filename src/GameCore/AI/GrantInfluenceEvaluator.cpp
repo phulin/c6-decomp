@@ -1,3 +1,6 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/GrantInfluenceEvaluator.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"

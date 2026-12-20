@@ -1,10 +1,11 @@
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Diplomacy/Deal/Functions.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Messages/Factory.hpp"

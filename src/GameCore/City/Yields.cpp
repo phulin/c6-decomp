@@ -1,3 +1,9 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/DistrictYields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -5,9 +11,10 @@
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Yields.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Treasury.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/YieldIndexList.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
 
@@ -17,6 +24,11 @@
 #include <tuple>
 
 namespace Simulation {
+
+std::size_t CityYieldCount(const GameCore::Map::Improvement::Yields& rules) {
+    return rules.defs.yields.empty() ? 6 : rules.defs.yields.size();
+}
+
 namespace {
 using Index = CityYields::Index;
 using Hash = CityYields::Hash;

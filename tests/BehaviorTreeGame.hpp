@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Game/Stats.hpp"
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"

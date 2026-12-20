@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/PlotYieldData.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 

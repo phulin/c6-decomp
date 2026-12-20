@@ -1,3 +1,7 @@
+#include "Simulation/DistrictYields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

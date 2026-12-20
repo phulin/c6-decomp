@@ -1,4 +1,9 @@
 #include "GameCore/Player/Diplomacy/Actions.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/Deal.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 

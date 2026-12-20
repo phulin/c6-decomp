@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Serialization/TypeHelpers.hpp"
 #include "Serialization/GameDiplomaticRelationsStream.hpp"
 

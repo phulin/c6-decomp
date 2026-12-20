@@ -1,3 +1,6 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

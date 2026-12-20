@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameEffects/Effects/AdjustPlayerNoOccupationPenalties.hpp"
 
 #include "GameCore/Player/Instance.hpp"

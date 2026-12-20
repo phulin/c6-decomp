@@ -1,4 +1,13 @@
+#include "Simulation/FoundCity/Parameters.hpp"
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
@@ -34,7 +43,6 @@
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -1274,10 +1282,10 @@ void religious_bonuses() {
     };
     check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 12, "best eligible faith, last district type");
     auto& player = f.grants.State(0).religion;
-    player.strength_by_religion.clear();
-    player.strength_by_religion.push_back(0);
-    player.strength_by_religion.push_back(-2);
-    player.strength_by_religion.push_back(9);
+    player.Values().strength_by_religion.clear();
+    player.Values().strength_by_religion.push_back(0);
+    player.Values().strength_by_religion.push_back(-2);
+    player.Values().strength_by_religion.push_back(9);
     check(!rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious), "negative ignored");
     rules.religion_index = [](Id type) { return type + 1; };
     check(rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious) == 9 * 256 &&

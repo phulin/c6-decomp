@@ -1,7 +1,8 @@
 #include "GameCore/AI/AdjustPlayerTradeRouteFavorEffect.hpp"
 
 #include "GameCore/AI/TradeAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/FeatureUnitMovementsPropertyBuilder.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
 
 namespace GameCore::Definition {
 

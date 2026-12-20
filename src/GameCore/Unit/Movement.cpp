@@ -1,4 +1,5 @@
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/Planning/PlotsOnly.hpp"
@@ -9,7 +10,6 @@
 #include "Simulation/Movement/Reporter.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

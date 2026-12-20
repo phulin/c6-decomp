@@ -1,7 +1,7 @@
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {

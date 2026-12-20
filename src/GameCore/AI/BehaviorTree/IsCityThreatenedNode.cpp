@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"

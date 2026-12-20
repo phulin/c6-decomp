@@ -1,5 +1,6 @@
 #include "GameCore/City/Commands/WMDStrike.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

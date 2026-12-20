@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Operations/Manager.hpp"

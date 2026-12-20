@@ -1,6 +1,10 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/CityIsOwnerCapitalContinentRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"

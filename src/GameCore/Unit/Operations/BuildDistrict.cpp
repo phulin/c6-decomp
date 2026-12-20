@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "Serialization/Hash.hpp"
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"

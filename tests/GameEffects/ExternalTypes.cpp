@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"

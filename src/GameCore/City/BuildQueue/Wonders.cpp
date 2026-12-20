@@ -1,4 +1,7 @@
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/UnitTraining.hpp"

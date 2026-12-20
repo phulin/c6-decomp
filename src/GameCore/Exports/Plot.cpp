@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
 #include "GameCore/Exports/Plot.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/DistrictID.hpp"

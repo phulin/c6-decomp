@@ -1,4 +1,7 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

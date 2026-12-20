@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Player/Culture.hpp"

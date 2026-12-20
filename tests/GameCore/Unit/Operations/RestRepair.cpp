@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/DistrictYields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/City/Buildings.hpp"

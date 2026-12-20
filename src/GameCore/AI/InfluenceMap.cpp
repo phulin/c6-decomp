@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

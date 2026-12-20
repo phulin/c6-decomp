@@ -1,5 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AdjacencyBonusTypes.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Lua/IEnums.hpp"

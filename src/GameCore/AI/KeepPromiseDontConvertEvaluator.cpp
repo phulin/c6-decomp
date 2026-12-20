@@ -7,7 +7,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x208bff0
 GameCore::FixedPoint KeepPromiseDontConvertEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
     auto cost = DiploActions::GetActionCost(owner, other, diplo, action);
     cost -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, false);
     cost -= DiploActions::GetTrustValue(owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);

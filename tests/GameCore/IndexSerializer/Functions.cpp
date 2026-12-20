@@ -1,7 +1,7 @@
 #include "GameCore/IndexSerializer/Functions.hpp"
 
 #include "DefinitionContext.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/Repository.hpp"
 
 #include <sstream>

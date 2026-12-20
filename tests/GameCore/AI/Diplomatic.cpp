@@ -1,4 +1,11 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -16,7 +23,6 @@
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/Repository.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -174,7 +180,7 @@ void emergencySignals(init::Initializer& game, Player::Instance& player, Diploma
     const auto* saved = std::exchange(Context::Globals::ms_pkParameters, &active.parameters);
     constexpr PlayerTypes target{3};
     constexpr DiplomaticActions trade{0};
-    active.GetGlobalAi().indices.DIPLOACTION_PROPOSE_TRADE = trade;
+    active.GetGlobalAi().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE = trade;
     auto& instance = manager.add(3, 0);
     instance.start = 7;
     ai.Initialize(&player);
@@ -321,14 +327,14 @@ void convertDealAction() {
     Context::Globals::ms_pkCurrentGame = savedGame;
 
     auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices;
-    indices.DIPLOACTION_THIRD_PARTY_WAR = DiplomaticActions{10};
-    indices.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{11};
-    indices.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{12};
-    indices.DIPLOACTION_MAKE_PEACE = DiplomaticActions{13};
-    indices.DIPLOACTION_JOINT_WAR = DiplomaticActions{14};
-    indices.DIPLOACTION_DEFENSIVE_PACT = DiplomaticActions{15};
-    indices.DIPLOACTION_RESEARCH_AGREEMENT = DiplomaticActions{16};
-    indices.DIPLOACTION_ALLIANCE = DiplomaticActions{17};
+    indices.diplomacy.DIPLOACTION_THIRD_PARTY_WAR = DiplomaticActions{10};
+    indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{11};
+    indices.diplomacy.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{12};
+    indices.diplomacy.DIPLOACTION_MAKE_PEACE = DiplomaticActions{13};
+    indices.diplomacy.DIPLOACTION_JOINT_WAR = DiplomaticActions{14};
+    indices.diplomacy.DIPLOACTION_DEFENSIVE_PACT = DiplomaticActions{15};
+    indices.diplomacy.DIPLOACTION_RESEARCH_AGREEMENT = DiplomaticActions{16};
+    indices.diplomacy.DIPLOACTION_ALLIANCE = DiplomaticActions{17};
 
     check(Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xb4f62da2u)}) == DiplomaticActions{10} &&
           Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xd836ccfcu)}) == DiplomaticActions{11} &&
@@ -414,16 +420,16 @@ void dealValuesAndActions(Simulation::Test::DefinitionContext& fixture) {
     auto& global = Context::Globals::GetGame()->GetGlobalAi();
     global.Initialize();
     auto& indices = global.indices;
-    indices.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{0};
-    indices.DIPLOACTION_DIPLOMATIC_DELEGATION = DiplomaticActions{1};
-    indices.DIPLOACTION_DECLARE_FRIENDSHIP = DiplomaticActions{2};
-    indices.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{3};
-    indices.DIPLOACTION_KEEP_PROMISE_DONT_SPY = DiplomaticActions{5};
-    indices.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT = DiplomaticActions{6};
-    indices.DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR = DiplomaticActions{7};
-    indices.DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS = DiplomaticActions{8};
-    indices.DIPLOACTION_DECLARE_SURPRISE_WAR = DiplomaticActions{9};
-    indices.DIPLOACTION_DECLARE_FORMAL_WAR = DiplomaticActions{10};
+    indices.diplomacy.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{0};
+    indices.diplomacy.DIPLOACTION_DIPLOMATIC_DELEGATION = DiplomaticActions{1};
+    indices.diplomacy.DIPLOACTION_DECLARE_FRIENDSHIP = DiplomaticActions{2};
+    indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{3};
+    indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_SPY = DiplomaticActions{5};
+    indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT = DiplomaticActions{6};
+    indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR = DiplomaticActions{7};
+    indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS = DiplomaticActions{8};
+    indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR = DiplomaticActions{9};
+    indices.diplomacy.DIPLOACTION_DECLARE_FORMAL_WAR = DiplomaticActions{10};
 
     auto& game = fixture.game;
     Diplomatic ai;

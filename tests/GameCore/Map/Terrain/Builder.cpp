@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Definition/FeatureValidTerrainsPropertyBuilder.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "PlotRows.hpp"

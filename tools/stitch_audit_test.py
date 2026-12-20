@@ -110,6 +110,28 @@ class StitchAudit(unittest.TestCase):
         self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x40\tcopy\n")
         self.assertIn("wrong membership or example", str(self.check()["problems"]))
 
+    def test_split_declaration_header(self):
+        self.write("docs/scaffold_declarations.tsv", "module\towner\theader\nNative/A\tNative\tNative/B\n")
+        self.assertIn("missing method evidence for scaffold ownership", self.check()["problems"])
+        self.write("target/classes/methods.tsv", "owner\trva\nNative\t0x10\n")
+        self.assertIn("0x10: declaration outside expected module Native/B", self.check()["problems"])
+        header = self.root / "include/Native/A.hpp"
+        header.write_text(header.read_text().replace("// XP2 declaration 0x10\n", ""))
+        self.write("include/Native/B.hpp", "// XP2 declaration 0x10\n")
+        self.assertEqual(self.check()["problems"], [])
+        for folder, role in (("src", "pending"), ("tests", "test")):
+            self.write(f"{folder}/Native/A.cpp", f"// XP2 {role} 0x20\n")
+            self.write(f"{folder}/Native/B.cpp", f"// XP2 {role} 0x10\n")
+            self.assertIn(f"0x10: {role} outside expected module Native/A", self.check()["problems"])
+
+    def test_split_declaration_requires_unique_known_owner(self):
+        self.write("docs/scaffold_declarations.tsv", "module\towner\theader\n"
+                   "Native/A\tUnknown\tNative/B\nNative/A\tUnknown\tNative/C\n")
+        self.write("target/classes/methods.tsv", "owner\trva\nNative\t0x10\n")
+        errors = "\n".join(self.check()["problems"])
+        self.assertIn("duplicate or incomplete declaration mapping", errors)
+        self.assertIn("declaration mapping without scaffold method", errors)
+
     def test_split_owner(self):
         with (self.root / "docs/scaffold_import.tsv").open("a") as output:
             output.write("split-owner\tNative\tA\n")

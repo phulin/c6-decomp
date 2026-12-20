@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"

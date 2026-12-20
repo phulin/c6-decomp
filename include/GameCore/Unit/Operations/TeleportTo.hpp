@@ -8,6 +8,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 
+namespace Simulation::Initialization { struct UnitType; }
 namespace Simulation::TeleportOperations {
 
 using UnitOperations::Hash;

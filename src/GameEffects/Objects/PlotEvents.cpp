@@ -1,6 +1,8 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Objects/PlotEvents.hpp"

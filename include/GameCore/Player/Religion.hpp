@@ -4,15 +4,14 @@
 #include "GameCore/ParentPtr.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include <memory>
-#include "Simulation/Religion/Faith.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "Simulation/Religion/Signals.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include <cstdint>
-#include <functional>
+#include <memory>
 #include <span>
 #include <vector>
 
@@ -21,6 +20,7 @@ namespace GameCore::Game { struct Religion; struct ReligionData; }
 namespace GameCore::Player { struct Instance; }
 namespace GameCore::Unit { struct Instance; }
 namespace Simulation::RangedOperations { struct PromotionClasses; }
+namespace Simulation::Religion { struct FaithEffects; struct FaithInputs; struct FaithYield; struct MajorDiplomacy; }
 namespace Simulation::ReligiousActions { struct Rules; }
 namespace Simulation::World { struct Religion; }
 
@@ -78,35 +78,9 @@ struct Religion {
     std::shared_ptr<Message::ISignal> activation_endpoint;
     Message::Handle m_kGreatPersonActivatedHandle;
 
-    int& faith_rate_change = m_xFaithRateChange.m_value.raw;
-    int& beliefs_earned = m_iNumBeliefsEarned.m_value;
-    int& great_person_founder = m_eGreatPersonFounder.m_value;
-    Simulation::PlotCoord& holy_city = m_kHolyCityCoord.m_value;
-    std::vector<Simulation::Religion::BeliefYield>& belief_yields = m_BeliefYields.m_value;
-    std::vector<Simulation::WorshipModifier>& worship_modifiers = m_BuildingYieldModifiers.m_value;
-    int& building_discount = m_iReligionBuildingDiscount.m_value;
-    int& spread_distance = m_iSpreadDistance.m_value;
-    int& combat_loss = m_iCombatLoss.m_value;
-    int& launched_inquisition = m_bInquisition.m_value;
-    bool& all_follower_beliefs = m_bGainsAllFollowerBeliefs.m_value;
-    bool& majority_founder_belief = m_bFounderBeliefOfMajorityReligion.m_value;
-    int& faith_per_peaceful_founder = m_iFaithPerPeacefulReligionFounder.m_value;
-    int& spread_modifier = m_iSpreadMultiplier.m_value;
-    int& spread_tech = m_eSpreadEnhancingTech.m_value;
-    int& tech_modifier = m_iTechEnabledSpreadMultiplier.m_value;
-    int& natural_wonder_relic = m_iNaturalWonderRelic.m_value;
-    int& dispersal_faith = m_iFaithFromDispersal.m_value;
-    int& great_person_pressure = m_iReligiousPressurePerGreatPersonActivated.m_value;
-    int& start_inquisition_charges = m_iStartInquisitionCharges.m_value;
-    int& trade_destination = m_iSpreadTradeRoutePressureDestinationModifier.m_value;
-    int& trade_origin = m_iSpreadTradeRoutePressureOriginModifier.m_value;
-    int& faith_harvest = m_iAddFaithHarvestModifier.m_value;
-    int& faith_chop = m_iAddFaithChopModifier.m_value;
-    int& faith_barbarian_plunder = m_iAddFaithBarbarianPlunderModifier.m_value;
-    int& adopts_ally_religions = m_bAdoptsAllyFoundedReligions.m_value;
-    int& ally_capital_as_holy_city = m_bTreatAllyCapitalAsHolyCity.m_value;
-    int& holy_sites_as_holy_cities = m_bTreatHolySitesAsHolyCity.m_value;
-    WallAttackClasses& strength_by_religion = m_aUnitsReligionStrengthByReligion.m_value;
+    struct ArchiveValues;
+    [[nodiscard]] ArchiveValues Values();
+    [[nodiscard]] bool HasReligionStrengthEntries() const;
 
     // The player and its action world stay bound until Uninitialize.
     void Initialize(Instance&, const Simulation::ReligiousActions::Rules&, Simulation::Religion::GreatPersonActivated&,

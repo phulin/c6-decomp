@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "Simulation/Components/Game.hpp"

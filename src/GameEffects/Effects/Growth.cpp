@@ -1,3 +1,6 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/City/UnitTraining.hpp"

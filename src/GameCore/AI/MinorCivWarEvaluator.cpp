@@ -8,7 +8,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x208b430
 GameCore::FixedPoint MinorCivWarEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
     namespace eval = Simulation::WarEvaluation;
-    const auto preference = eval::Preference(*diplo, other, GlobalAi::Get().indices.DIPLOACTION_DECLARE_WAR_MINOR_CIV);
+    const auto preference = eval::Preference(*diplo, other, GlobalAi::Get().indices.diplomacy.DIPLOACTION_DECLARE_WAR_MINOR_CIV);
     if (preference == DiplomaticPreference::DISFAVORED) return eval::invalid;
     const auto level = other.GetLevel(other.game->config);
     if (level == Simulation::Initialization::major || level == Simulation::Initialization::barbarian) return 0;

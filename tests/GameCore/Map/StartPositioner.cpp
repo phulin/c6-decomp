@@ -6,6 +6,9 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

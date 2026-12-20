@@ -1,3 +1,6 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -6,6 +9,8 @@
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "EnvoyOrdersFixture.hpp"
@@ -890,7 +895,7 @@ void city_effects() {
     g.relations.effects.sight = &sight;
     auto& faith = f.grants.State(city).religion;
     faith.is_major = false;
-    faith.adopts_ally_religions = true;
+    faith.Values().adopts_ally_religions = true;
     o.players.at(city).faith = &faith;
     f.religions.religions.Edit().push_back({1, sender, {3, 3}});
     auto& target = f.cities.players[city];

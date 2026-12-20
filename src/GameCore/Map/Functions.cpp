@@ -1,6 +1,5 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"

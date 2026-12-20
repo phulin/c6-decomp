@@ -2,6 +2,7 @@
 #include "GameCore/Player/Processor.hpp"
 #include "Serialization/MessageStream.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Initialization.hpp"

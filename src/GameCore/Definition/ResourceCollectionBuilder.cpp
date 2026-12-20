@@ -1,5 +1,5 @@
 #include "Database/Interfaces.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include <memory>
 #include "GameCore/Definition/ResourceCollectionBuilder.hpp"
 

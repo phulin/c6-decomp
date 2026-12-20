@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Instance.hpp"

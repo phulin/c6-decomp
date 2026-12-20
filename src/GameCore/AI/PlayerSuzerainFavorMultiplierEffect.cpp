@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/PlayerSuzerainFavorMultiplierEffect.hpp"
 
 #include "GameCore/AI/InfluenceAnalysis.hpp"

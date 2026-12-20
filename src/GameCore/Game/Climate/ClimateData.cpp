@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/DroughtID.hpp"

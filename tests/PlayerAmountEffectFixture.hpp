@@ -1,5 +1,9 @@
 #pragma once
 
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 

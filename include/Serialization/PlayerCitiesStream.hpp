@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/BuildingOverrides.hpp"

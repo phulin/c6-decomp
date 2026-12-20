@@ -1,3 +1,6 @@
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "Simulation/GameCommand.hpp"
+#include "Simulation/SyncRandomVariable.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -236,6 +239,8 @@ const GameCore::Game::GlobalParameters& Instance::GetParameters() {
 Instance::~Instance() {
     while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
 }
+
+Instance::Instance() = default;
 
 Instance::Instance(const Instance& other)
     : parameters(other.parameters), cities(other.cities), initialized(other.initialized),

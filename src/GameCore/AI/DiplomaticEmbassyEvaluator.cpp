@@ -12,7 +12,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20885b0
 GameCore::FixedPoint DiplomaticEmbassyEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_RESIDENT_EMBASSY;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY;
     auto value = DiploActions::GetActionCost(owner, other, diplo, action);
     value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
     return value;
@@ -20,7 +20,7 @@ GameCore::FixedPoint DiplomaticEmbassyEvaluator::Cost(const GameCore::Player::In
 
 // Linux XP2 RVA 0x2088610
 GameCore::FixedPoint DiplomaticEmbassyEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_RESIDENT_EMBASSY;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
     if ((ms_bForceDelegationWithHuman && !owner.game->IsHuman(owner.GetID()) && other.game->IsHuman(other.GetID())) ||

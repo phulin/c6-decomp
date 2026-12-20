@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
 #include "GameCore/Unit/Operations/WMDStrike.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
 #include "GameCore/Definition/Improvement_ValidFeatureCollectionBuilder.hpp"
 #include "GameCore/Definition/Improvement_ValidFeatureFeatureReferencePropertyBuilder.hpp"
@@ -201,7 +204,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Project.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {

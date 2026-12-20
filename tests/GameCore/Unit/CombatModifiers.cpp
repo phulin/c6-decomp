@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameEffects/Instance.hpp"

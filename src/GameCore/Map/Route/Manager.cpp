@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/Map.hpp"

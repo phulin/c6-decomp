@@ -1,6 +1,6 @@
 # Linux XP2 plot yields
 
-The [plot query records](functions/plot_yield.tsv) and [definition and effect records](functions/plot_definitions.tsv) list the implemented addresses and test limits. The main query, [Rules::GetYield](../src/GameCore/Map/Plot/Yields.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/GameCore/Map/Plot/Yields.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
+The [plot query records](functions/plot_yield.tsv) and [definition and effect records](functions/plot_definitions.tsv) list the implemented addresses and test limits. The main query, [Rules::GetYield](../src/GameCore/Map/Plot/Yields.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/GameCore/Map/Improvement/Yields.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
 
 ## Callers and inputs
 

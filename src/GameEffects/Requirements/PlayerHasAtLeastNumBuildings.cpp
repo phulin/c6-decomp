@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/PlayerHasAtLeastNumBuildings.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"

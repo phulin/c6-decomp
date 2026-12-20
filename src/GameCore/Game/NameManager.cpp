@@ -4,6 +4,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Espionage.hpp"

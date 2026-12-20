@@ -1,9 +1,11 @@
 #pragma once
 
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
+namespace Simulation::CityTransfer { struct World; }
 namespace GameCore::Diplomacy::Deal::Item { struct Agreements; }
 
 namespace Simulation::Deals {

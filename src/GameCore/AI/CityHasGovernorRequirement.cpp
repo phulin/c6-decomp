@@ -1,6 +1,7 @@
 #include "GameCore/AI/CityHasGovernorRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

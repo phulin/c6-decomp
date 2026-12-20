@@ -2,7 +2,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 namespace GameEffects::Effects {
 

@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

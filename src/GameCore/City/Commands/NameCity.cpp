@@ -1,4 +1,5 @@
 #include "GameCore/City/Commands/NameCity.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "Serialization/MessageStream.hpp"

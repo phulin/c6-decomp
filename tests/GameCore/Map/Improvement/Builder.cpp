@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
@@ -8,6 +9,8 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -19,7 +22,8 @@
 #include "GameEffects/Effects/Culture.hpp"
 
 #include <sstream>
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "Simulation/Builder/Placement.hpp"

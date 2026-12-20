@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
@@ -222,7 +223,7 @@
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Definition/StartEra.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"

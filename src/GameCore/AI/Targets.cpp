@@ -1,5 +1,7 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "Simulation/Movement/Relations.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -786,7 +788,7 @@ void Targets::CityDestroyed(GameCore::City::Instance * city) {
 
 // Linux XP2 RVA 0x21ab060
 void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger) {
-    if (!trigger || !GlobalAi::IsInstanced() || aiEvent != GlobalAi::Get().indices.AI_EVENT_UNIT_CAPTURED ||
+    if (!trigger || !GlobalAi::IsInstanced() || aiEvent != GlobalAi::Get().indices.events.AI_EVENT_UNIT_CAPTURED ||
         trigger->UnitList.empty()) return;
     const auto* units = m_player->GetUnits();
     if (!units) return;

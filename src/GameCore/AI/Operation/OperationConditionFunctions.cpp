@@ -1,3 +1,6 @@
+#include "GameCore/City/Founding.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
 #include "GameCore/Player/Instance.hpp"
 

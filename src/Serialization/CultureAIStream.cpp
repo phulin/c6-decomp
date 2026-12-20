@@ -15,7 +15,6 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "Serialization/BoostStream.hpp"
 #include "Simulation/CityAIStream.hpp"
 

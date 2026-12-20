@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustGreatPersonPtsPercentEffect.hpp"
 
 #include "GameCore/Game/GreatPeople.hpp"

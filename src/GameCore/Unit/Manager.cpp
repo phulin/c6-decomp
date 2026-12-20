@@ -4,6 +4,8 @@
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

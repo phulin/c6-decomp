@@ -1,3 +1,7 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/History/Religion.hpp"
 
 #include "GameCore/Unit/Operations/Apostle.hpp"
@@ -84,13 +88,13 @@ void belief_added() {
     f.game.game_attached = true;
     check(d.Initialize() && !r.belief_added.Empty(), "belief subscription");
     // Pantheon selection uses a separate XP2 signal despite sharing a host callback.
-    f.grants.State(0).religion.beliefs_earned = 3;
+    f.grants.State(0).religion.Values().beliefs_earned = 3;
     r.FoundPantheon(f.grants.State(0).religion, beliefs[2], f.faith, f);
     check(f.faith.players.at(0).GetPantheon() == 2 && f.list.empty(), "separate pantheon signal");
     r.religions.Edit().push_back({1, 0, {1, 2}});
-    f.grants.State(0).religion.beliefs_earned = 2;
+    f.grants.State(0).religion.Values().beliefs_earned = 2;
     r.AddBelief(0, beliefs[0], f);
-    f.grants.State(0).religion.beliefs_earned = 3;
+    f.grants.State(0).religion.Values().beliefs_earned = 3;
     r.AddBelief(0, beliefs[0], f);
     d.OnSignal(-1, 1, 1);
     d.OnSignal(0, -1, 1);
@@ -106,7 +110,7 @@ void belief_added() {
     stop();
     f.expect(0, 0x785b330f, 0, {{religion_key, 1}, {0xfff6ad73, 1}});
     d.OnSignal(0, 1, 2);
-    f.grants.State(1).religion.beliefs_earned = 3;
+    f.grants.State(1).religion.Values().beliefs_earned = 3;
     d.OnSignal(1, 2, 0);
     d.OnSignal(1, 2, 2);
     f.expect(1, 0x4b477ed1, 1, {{religion_key, 2}, {0xfff6ad73, 0}});

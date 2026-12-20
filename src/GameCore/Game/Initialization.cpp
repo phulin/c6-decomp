@@ -1,4 +1,7 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -51,7 +54,6 @@
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include <algorithm>

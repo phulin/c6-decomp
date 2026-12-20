@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Simulation/Messages/Types.hpp"
 #include "GameCore/Messages/BaseMessage.hpp"
 
 #include "XP2/Types.hpp"
@@ -22,9 +23,6 @@ namespace Simulation::CityOperations { struct Cache; struct Codec; }
 namespace Simulation::CityCommandRequests { struct World; }
 
 namespace Simulation::Messages {
-
-using Id = std::int32_t;
-using Hash = std::uint32_t;
 
 struct PauseState {
     bool paused = false;

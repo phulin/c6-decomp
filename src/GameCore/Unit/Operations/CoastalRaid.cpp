@@ -1,5 +1,8 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -177,7 +180,7 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     grants.game.GetSignals().unit_initialized.Emit(next, nullptr);
     if (captured) captured(*next);
     if (player && player->player_signals && GameCore::AI::GlobalAi::IsInstanced())
-        player->GetSignals().unit_event.Emit(GameCore::AI::GlobalAi::Get().indices.AI_EVENT_UNIT_CAPTURED, &analysis);
+        player->GetSignals().unit_event.Emit(GameCore::AI::GlobalAi::Get().indices.events.AI_EVENT_UNIT_CAPTURED, &analysis);
     if (notify) notify(*victim, *next);
     return 1;
 }

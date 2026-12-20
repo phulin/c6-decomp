@@ -1,7 +1,8 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/AI/AdjustPlayerResourceStockpileCapEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

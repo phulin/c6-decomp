@@ -1,3 +1,5 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/Player/Elimination.hpp"

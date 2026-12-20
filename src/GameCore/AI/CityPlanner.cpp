@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/AI/CityPlanner.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
@@ -17,6 +19,7 @@
 #include <algorithm>
 #include <array>
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

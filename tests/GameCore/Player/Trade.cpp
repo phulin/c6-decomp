@@ -1,4 +1,8 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Trade/VertexToIndex.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"

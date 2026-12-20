@@ -1,3 +1,8 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/AdjustCityGrowthEffect.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -7,7 +12,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {

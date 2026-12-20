@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeDistrictReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.hpp"
@@ -250,7 +253,6 @@
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {

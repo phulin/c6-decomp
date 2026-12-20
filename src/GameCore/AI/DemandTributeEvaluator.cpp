@@ -13,7 +13,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2087ed0
 GameCore::FixedPoint DemandTributeEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_DEMAND_TRIBUTE;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_DEMAND_TRIBUTE;
     auto value = DiploActions::GetActionCost(owner, other, diplo, action);
     value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
     return value;
@@ -21,7 +21,7 @@ GameCore::FixedPoint DemandTributeEvaluator::Cost(const GameCore::Player::Instan
 
 // Linux XP2 RVA 0x2087f40
 GameCore::FixedPoint DemandTributeEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_DEMAND_TRIBUTE;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_DEMAND_TRIBUTE;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     if (diplo->WantsToBefriend(PlayerTypes{other.GetID()})) value += -10;
 

@@ -7,6 +7,7 @@
 #include <optional>
 #include <span>
 
+namespace Simulation::PlotYield { struct Plot; }
 namespace Simulation { struct BuildingDefinition; }
 namespace GameCore::Tag { struct Repository; }
 namespace Simulation { struct DistrictWork; }

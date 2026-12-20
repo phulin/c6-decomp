@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"

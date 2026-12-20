@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/ProductionRules.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Transfer.hpp"

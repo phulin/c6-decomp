@@ -1,5 +1,5 @@
 #include "Serialization/Stream.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "GameCore/Shared/GameSummaryRepository.hpp"
 

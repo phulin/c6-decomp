@@ -2,7 +2,8 @@
 
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "Simulation/YieldAnalysis.hpp"

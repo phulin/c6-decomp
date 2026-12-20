@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/MapStream.hpp"
 #include "Serialization/MessageStream.hpp"
 

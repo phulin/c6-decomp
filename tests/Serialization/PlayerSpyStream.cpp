@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "Serialization/PlayerSpyStream.hpp"
 

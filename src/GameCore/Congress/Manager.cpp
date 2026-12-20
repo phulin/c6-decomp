@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Congress/ResolutionPlayerTarget.hpp"

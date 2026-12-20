@@ -1,3 +1,21 @@
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Religion/Faith.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -3617,7 +3635,7 @@ void TacticalScenario::zombieHorde(GameCore::AI::GlobalAi& global) {
     MovementOrders orders{f, a, rules, influence};
     AI::Tactical tactical;
     check(tactical.Initialize(&player) && std::ranges::any_of(tactical.priorities(), [](const auto& move) {
-        return move.GetType() == AI::GlobalAi::Get().indices.MOVE_ZOMBIE_HORDE && move.GetType() != AI::MoveType{-1};
+        return move.GetType() == AI::GlobalAi::Get().indices.tactics.MOVE_ZOMBIE_HORDE && move.GetType() != AI::MoveType{-1};
     }), "zombie tactical controller uses the Portugal move");
     const auto calls = f.gameplay.GetCallCount();
     const auto seed = f.gameplay.GetSeed();
@@ -3682,7 +3700,7 @@ void TacticalScenario::zombieHorde(GameCore::AI::GlobalAi& global) {
     std::fill(priorities.begin(), priorities.end(), AI::Move{});
     Probe::assign(tactical);
     check(!unit.HasProcessedTurn(), "disabled moves skip the configured horde");
-    global.indices.MOVE_ZOMBIE_HORDE = AI::MoveType{-1};
+    global.indices.tactics.MOVE_ZOMBIE_HORDE = AI::MoveType{-1};
     Probe::assign(tactical);
     check(unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id},
           "missing horde index matches disabled rows without invoking missing camp or hut moves");

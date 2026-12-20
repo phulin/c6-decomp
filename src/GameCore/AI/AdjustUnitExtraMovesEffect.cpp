@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
 #include "GameCore/Player/Instance.hpp"
 

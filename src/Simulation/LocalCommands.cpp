@@ -1,6 +1,8 @@
 #include "Simulation/LocalCommands.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
+#include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "Simulation/TurnEffects.hpp"
 

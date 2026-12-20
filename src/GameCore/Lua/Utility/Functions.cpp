@@ -56,6 +56,7 @@
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"

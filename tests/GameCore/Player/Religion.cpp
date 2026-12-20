@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "PlayerArchiveFixture.hpp"
 #include "Simulation/Requirements/Signal.hpp"
 #include "GameCore/Player/BeliefYield.hpp"
@@ -195,7 +197,7 @@ struct FaithFixture : Fixture, PantheonEffects {
         current = old;
         if (alter_on_signal) {
             world.players.at(player).faith_q8 += 5;
-            owner.faith_rate_change = 300;
+            owner.Values().faith_rate_change = 300;
         }
     }
     void BalanceSignal(Id player, Q8 value) override {
@@ -351,9 +353,9 @@ void holy_city_strength() {
     GameCore::City::Religion other{&captured};
     GameCore::City::Religion* cities[]{&f.state, &other};
     f.game.ever_alive_cities = cities;
-    f.owner.holy_city = f.view.location;
-    displaced.holy_city = captured.location;
-    rival.holy_city = {6, 2};
+    f.owner.Values().holy_city = f.view.location;
+    displaced.Values().holy_city = captured.location;
+    rival.Values().holy_city = {6, 2};
     f.state.majority = 2;
     other.majority = 1;
     ReligionStats stats{f.owner, f.game};
@@ -426,7 +428,7 @@ void belief_yields() {
     f.game.ever_alive_cities = cities;
 
     for (Id kind = 0; kind < 6; ++kind) p.AddBeliefYield(BeliefYieldType(kind), kind, 1, 1, 1);
-    check(p.belief_yields.size() == 6 && p.belief_yields[4].district == 1, "ordered belief append");
+    check(p.Values().belief_yields.size() == 6 && p.Values().belief_yields[4].district == 1, "ordered belief append");
     const Id expected[]{2, 6, 1, 4, 3, 1};
     for (Id kind = 0; kind < 6; ++kind) {
         check(p.GetYieldFromBeliefs(kind, f.game) == expected[kind] * unit, "belief dispatch table");
@@ -475,7 +477,7 @@ void faith_yield() {
     check(!zero.base && !zero.modifier_percent && !p.GetFaithYield(f.game, in), "anarchy suppresses all");
     FaithInputs empty{f.world};
     empty.great_people_percent = 3200;
-    p.belief_yields.clear();
+    p.Values().belief_yields.clear();
     check(p.GetFaithYield(f.game, empty) == -22, "no cities, negative percentage product toward zero");
 }
 
@@ -537,8 +539,8 @@ void faith_notifications() {
 void turn_spread() {
     Fixture f;
     GameCore::Player::Religion foreign{9};
-    foreign.spread_distance = 0;
-    f.owner.spread_distance = 1;
+    foreign.Values().spread_distance = 0;
+    f.owner.Values().spread_distance = 1;
     f.city.population = 1;
     f.state.entries = {city_row(2, 1, 100)};
     f.state.majority = 2;
@@ -879,9 +881,13 @@ void construction() {
     f.processor.players[0].valid = f.processor.players[1].valid = true;
     auto owner = GameCore::Player::Religion::Construct(&f.game.players[1]);
     check(&owner.GetPlayer() == &f.game.players[1] && owner.id == 1 && owner.archive_id == UINT32_MAX &&
-          !owner.m_kGreatPersonActivatedHandle.get() && owner.strength_by_religion.empty() && owner.belief_yields.empty() &&
-          owner.worship_modifiers.empty() && !owner.spread_distance && !owner.spread_tech &&
-          !owner.great_person_founder && !owner.start_inquisition_charges &&
+          !owner.m_kGreatPersonActivatedHandle.get() &&
+          owner.Values().strength_by_religion.empty() &&
+          owner.Values().belief_yields.empty() &&
+          owner.Values().worship_modifiers.empty() &&
+          !owner.Values().spread_distance &&
+          !owner.Values().spread_tech &&
+          !owner.Values().great_person_founder && !owner.Values().start_inquisition_charges &&
           !f.faith.players[1].pantheon && !f.faith.players[1].faith_q8,
           "construction zeroes archive fields before registration, subscription and reset");
     check(GameCore::Player::Religion::Construct(nullptr).id == none, "unbound religion player");
@@ -1077,7 +1083,7 @@ void majority_and_conquest() {
     f.owner.suzerain = 4;
     s.OnPlayerGaveInfluenceToken(f.game);
     check(s.CanConvert(f.game) && s.majority == none, "no adoption effect");
-    f.owner.adopts_ally_religions = true;
+    f.owner.Values().adopts_ally_religions = true;
     s.OnPlayerGaveInfluenceToken(f.game);
     check(!s.CanConvert(f.game) && s.majority == none, "major skips token recompute");
     f.owner.is_major = false;
@@ -1240,20 +1246,20 @@ void outgoing_pressure() {
     check(s.HasHolySite() && s.GetPressureFromCity(f.game) == 512, "building holy site");
     f.view.buildings = {};
     f.view.districts = sites;
-    owner.holy_sites_as_holy_cities = true;
+    owner.Values().holy_sites_as_holy_cities = true;
     check(s.HasHolySite() && s.GetPressureFromCity(f.game) == 1024, "district treated as holy city");
     f.view.districts = {};
     owner.suzerain = 4;
-    owner.ally_capital_as_holy_city = true;
+    owner.Values().ally_capital_as_holy_city = true;
     check(s.GetPressureFromCity(f.game) == 1024, "suzerain founded");
     owner.suzerain = 5;
     check(s.GetPressureFromCity(f.game) == 256, "different religion");
     f.view.location = {2, 2};
-    owner.spread_modifier = -10;
-    owner.tech_modifier = 20;
+    owner.Values().spread_modifier = -10;
+    owner.Values().tech_modifier = 20;
     owner.has_spread_tech = true;
     check(owner.GetSpreadModifier() == -10, "no tech id");
-    owner.spread_tech = 10;
+    owner.Values().spread_tech = 10;
     check(owner.GetSpreadModifier() == 10, "tech bonus");
     owner.has_spread_tech = false;
     check(owner.GetSpreadModifier() == -10, "tech required");
@@ -1286,7 +1292,7 @@ void incoming_and_forecast() {
     GameCore::City::Religion* cities[]{&target, &source};
     game.ever_alive_cities = cities;
     game.alive_cities = cities;
-    source_owner.spread_distance = 1;
+    source_owner.Values().spread_distance = 1;
     record.alliance = true;
     check(!source_owner.GetAdjacentCityReligiousPressure(1, source, target, game) &&
           record.first == 4 && record.second == 5 && record.queries == "A",
@@ -1308,13 +1314,13 @@ void incoming_and_forecast() {
     record.queries.clear();
     check(target.GetTotalPressureOnCity(1, game) == 286 && record.queries == "AOB",
           "inclusive range, source excluded by location, both trade directions");
-    source_owner.spread_distance = 0;
+    source_owner.Values().spread_distance = 0;
     check(target.GetTotalPressureOnCity(1, game) == 30 &&
           !target.GetTotalPressureOnCity(2, game), "routes extend beyond spread range");
     record.outgoing = -30;
     check(!target.GetTotalPressureOnCity(1, game), "skip net negative sources");
     record.outgoing = record.reverse = 0;
-    source_owner.spread_distance = 1;
+    source_owner.Values().spread_distance = 1;
 
     game.rules.adjacent_distance = 1;
     source_view.location = {5, 2};

@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Tag/Repository.hpp"

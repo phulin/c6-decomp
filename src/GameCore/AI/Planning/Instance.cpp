@@ -1,4 +1,5 @@
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

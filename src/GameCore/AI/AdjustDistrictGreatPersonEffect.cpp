@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustDistrictGreatPersonEffect.hpp"
 
 #include "GameCore/Definition/GreatPersonClass.hpp"

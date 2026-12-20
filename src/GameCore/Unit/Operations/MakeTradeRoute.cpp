@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Game/Initialization.hpp"

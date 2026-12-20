@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustScienceVictoryPointsEffect.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"

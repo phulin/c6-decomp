@@ -1,6 +1,7 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Operations/XP2/RestRepair.hpp"

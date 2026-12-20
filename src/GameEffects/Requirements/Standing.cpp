@@ -1,3 +1,5 @@
+#include "Simulation/Score/Player.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
 #include "GameCore/City/Buildings.hpp"

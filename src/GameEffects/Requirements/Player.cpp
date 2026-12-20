@@ -1,3 +1,4 @@
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -9,6 +10,7 @@
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"

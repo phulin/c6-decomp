@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantGreatPersonEffect.hpp"
 
 #include "GameCore/Definition/GreatPersonClass.hpp"

@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustPurchasePlotEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"

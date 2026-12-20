@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustCitySpyYieldEffect.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
 #include "GameCore/Definition/Feature_FloodplainCollectionBuilder.hpp"
 #include "GameCore/Definition/Feature_RemoveCollectionBuilder.hpp"
@@ -203,7 +206,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Techs.hpp"
 

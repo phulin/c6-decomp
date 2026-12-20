@@ -1,3 +1,8 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "Simulation/PlotYield/GreatPeople.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Statistics.hpp"

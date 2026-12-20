@@ -1,3 +1,4 @@
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/AI/BehaviorTree/IsAtWarNode.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"

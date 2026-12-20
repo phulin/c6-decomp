@@ -1,5 +1,5 @@
 #include "Database/Interfaces.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
 #include <memory>
 #include "GameCore/Definition/Resource_ValidFeatureCollectionBuilder.hpp"
 

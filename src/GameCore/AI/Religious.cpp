@@ -1,11 +1,15 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -40,7 +44,8 @@
 #include "GameCore/BoundedKnapsack.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
@@ -884,7 +889,7 @@ bool Religious::DoTurn(GameCore::AI::Control::ControlPriority priority) {
     const auto* heroes = game && game->components ? Game::HeroesManager::Edit(*game->components) : nullptr;
     const int faithYield = faithYieldIndex();
     int religiousPseudo = -1;
-    if (game && game->global_ai) religiousPseudo = static_cast<int>(game->GetGlobalAi().indices.PSEUDOYIELD_UNIT_RELIGIOUS);
+    if (game && game->global_ai) religiousPseudo = static_cast<int>(game->GetGlobalAi().indices.pseudo_yields.PSEUDOYIELD_UNIT_RELIGIOUS);
     if (religiousPseudo < 0) religiousPseudo = ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_RELIGIOUS");
 
     UnitTypes bestUnit{-1};

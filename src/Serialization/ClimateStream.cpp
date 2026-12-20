@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "Serialization/ClimateStream.hpp"
 
 #include "GameCore/Context/Globals.hpp"

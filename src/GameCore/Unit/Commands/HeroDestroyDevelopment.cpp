@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Commands/HeroDestroyDevelopment.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"

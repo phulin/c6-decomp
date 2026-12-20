@@ -1,3 +1,4 @@
+#include "Simulation/Score/Player.hpp"
 #include "RequirementFixture.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/City/Transfer.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Simulation/Initialization/UnitType.hpp"

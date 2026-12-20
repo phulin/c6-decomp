@@ -1,6 +1,7 @@
 #include "GameCore/Player/CasusBelliData.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/MessageData.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Random.hpp"
 
 #include <iostream>

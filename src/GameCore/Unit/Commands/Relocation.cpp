@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Commands/Relocation.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include "Simulation/UnitPlacement.hpp"

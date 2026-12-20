@@ -6,6 +6,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Activation.hpp"
 
+namespace Simulation { struct DistrictYields; }
 namespace Simulation::RestRepair {
 
 namespace ops = SkipTurn;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "XP2/Types.hpp"
 #include "Simulation/Movement/PathCallbacks.hpp"
 #include "FAutoArchive.hpp"

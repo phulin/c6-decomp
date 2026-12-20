@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustCityTradeYieldPerDestStrategicInternational.hpp"
 
 #include "GameCore/AI/TradeAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Utilities.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

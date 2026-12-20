@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

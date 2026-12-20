@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -8,6 +10,7 @@
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -20,7 +23,7 @@
 
 #include "Serialization/GameLinkedStream.hpp"
 #include "Serialization/Stream.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 #include <sstream>
 #include <iostream>

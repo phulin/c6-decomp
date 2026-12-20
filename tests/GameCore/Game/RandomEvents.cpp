@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameplayNotificationFixture.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"

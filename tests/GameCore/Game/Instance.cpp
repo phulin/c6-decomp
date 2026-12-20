@@ -1,3 +1,8 @@
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/GameCommand.hpp"
+#include "Simulation/SyncRandomVariable.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -33,6 +38,8 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -304,21 +311,21 @@ void test_hotseat_rules(const char* path) {
     run(session, std::string("hotseat-rules 9 6 \"") + path + "\"");
     const auto& indices = session.game.GetGlobalAi().indices;
     using namespace GameCore::AI;
-    check(indices.MOVE_FIRST_TURN_SETTLER == MoveType{0} && indices.MOVE_TO_SAFETY == MoveType{1} &&
-          indices.MOVE_PROMOTE_UNIT == MoveType{17} && indices.MOVE_PLUNDER_TRADER == MoveType{23} &&
-          indices.MOVE_AIR_REBASE == MoveType{28} && indices.MOVE_AIR_ASSAULT == MoveType{29} &&
-          indices.MOVE_BARBARIAN_RAMPAGE == MoveType{32} && indices.MOVE_RELIGIOUS_HEAL == MoveType{33} &&
-          indices.MOVE_ATTACK_SUPPORT_FORMATION == MoveType{34} && indices.MOVE_ROCKBAND == MoveType{35} &&
-          indices.MOVE_ZOMBIE_HORDE == MoveType{-1}, "stock moves use row order including late expansion rows");
-    check(indices.TARGET_MY_CITY == AiTargetType{0} && indices.TARGET_NEUTRAL_CIVILIAN == AiTargetType{5} &&
-          indices.TARGET_CIVILIAN == AiTargetType{6} && indices.TARGET_RELIGIOUS_UNIT == AiTargetType{7} &&
-          indices.TARGET_SCRIPT_SUPPLIED == AiTargetType{18} && indices.TARGET_DISASTER_CAPABLE == AiTargetType{-1},
+    check(indices.tactics.MOVE_FIRST_TURN_SETTLER == MoveType{0} && indices.tactics.MOVE_TO_SAFETY == MoveType{1} &&
+          indices.tactics.MOVE_PROMOTE_UNIT == MoveType{17} && indices.tactics.MOVE_PLUNDER_TRADER == MoveType{23} &&
+          indices.tactics.MOVE_AIR_REBASE == MoveType{28} && indices.tactics.MOVE_AIR_ASSAULT == MoveType{29} &&
+          indices.tactics.MOVE_BARBARIAN_RAMPAGE == MoveType{32} && indices.tactics.MOVE_RELIGIOUS_HEAL == MoveType{33} &&
+          indices.tactics.MOVE_ATTACK_SUPPORT_FORMATION == MoveType{34} && indices.tactics.MOVE_ROCKBAND == MoveType{35} &&
+          indices.tactics.MOVE_ZOMBIE_HORDE == MoveType{-1}, "stock moves use row order including late expansion rows");
+    check(indices.tactics.TARGET_MY_CITY == AiTargetType{0} && indices.tactics.TARGET_NEUTRAL_CIVILIAN == AiTargetType{5} &&
+          indices.tactics.TARGET_CIVILIAN == AiTargetType{6} && indices.tactics.TARGET_RELIGIOUS_UNIT == AiTargetType{7} &&
+          indices.tactics.TARGET_SCRIPT_SUPPLIED == AiTargetType{18} && indices.tactics.TARGET_DISASTER_CAPABLE == AiTargetType{-1},
           "stock target literals and missing disaster target");
-    check(indices.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{17} &&
-          indices.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{5} && indices.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
-          indices.YIELD_INNER == CitySiteConditions{3} &&
-          indices.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{3} &&
-          indices.DEFAULT_NAVAL_SCOUTS == AiScoutUseType{1} && indices.ROUTE_RAILROAD == GameCore::RouteTypes{4},
+    check(indices.pseudo_yields.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{17} &&
+          indices.events.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{5} && indices.events.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
+          indices.settlement.YIELD_INNER == CitySiteConditions{3} &&
+          indices.settlement.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{3} &&
+          indices.tactics.DEFAULT_NAVAL_SCOUTS == AiScoutUseType{1} && indices.ROUTE_RAILROAD == GameCore::RouteTypes{4},
           "stock AI indices from the active rules catalog");
     const auto& params = session.game.GetParameters();
     const auto* world = session.capital(0).districts.world;
@@ -775,12 +782,12 @@ void test_hotseat_camps() {
                       &Factory::Get() == game.game.components->GetComponentByName("BehaviorTreeFactory"),
                       "active game resolves its own behavior tree factory");
                 const auto& ids = GameCore::AI::GlobalAi::Get().indices;
-                check(ids.MOVE_TO_SAFETY == GameCore::AI::MoveType{0} &&
-                      ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
-                      ids.MOVE_BARBARIAN_RAMPAGE == GameCore::AI::MoveType{14} &&
-                      ids.MOVE_PROMOTE_UNIT == GameCore::AI::MoveType{-1} &&
-                      ids.TARGET_MY_CITY == GameCore::AI::AiTargetType{10} &&
-                      ids.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{0},
+                check(ids.tactics.MOVE_TO_SAFETY == GameCore::AI::MoveType{0} &&
+                      ids.tactics.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
+                      ids.tactics.MOVE_BARBARIAN_RAMPAGE == GameCore::AI::MoveType{14} &&
+                      ids.tactics.MOVE_PROMOTE_UNIT == GameCore::AI::MoveType{-1} &&
+                      ids.tactics.TARGET_MY_CITY == GameCore::AI::AiTargetType{10} &&
+                      ids.pseudo_yields.PSEUDOYIELD_UNIT_EXPLORER == GameCore::PseudoYieldTypes{0},
                       "camp indices survive the temporary behavior tree database switch");
                 if (interval == 1) {
                     const auto before = game.game.gameplay;
@@ -789,14 +796,14 @@ void test_hotseat_camps() {
                         for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat 9 6", "step"})
                             run(nested, line);
                         const auto& empty = nested.game.GetGlobalAi().indices;
-                        check(&empty != &ids && empty.MOVE_EXPLORE == GameCore::AI::MoveType{-1} &&
-                              empty.TARGET_MY_CITY == GameCore::AI::AiTargetType{-1} &&
+                        check(&empty != &ids && empty.tactics.MOVE_EXPLORE == GameCore::AI::MoveType{-1} &&
+                              empty.tactics.TARGET_MY_CITY == GameCore::AI::AiTargetType{-1} &&
                               &GameCore::AI::GlobalAi::Get().indices == &ids,
                               "nested game has no camp definitions and restores the active game after its step");
                     }
                     check(&GameCore::AI::GlobalAi::Get() == &game.game.GetGlobalAi() &&
-                          ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
-                          ids.MOVE_WANDER_NEAR_CAMP == GameCore::AI::MoveType{11} &&
+                          ids.tactics.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
+                          ids.tactics.MOVE_WANDER_NEAR_CAMP == GameCore::AI::MoveType{11} &&
                           &owner.GetReligiousAI() == &religion && owner.GetSignals().do_turn.size() == 3 &&
                           same_random(before, game.game.gameplay),
                           "nested teardown preserves the spawning game's move bindings, signals and random stream");

@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/PlotPropertyMatches.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"

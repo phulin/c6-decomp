@@ -1,3 +1,5 @@
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "Platform/Math.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameAttribute.hpp"

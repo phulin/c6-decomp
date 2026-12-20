@@ -3,6 +3,9 @@
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"

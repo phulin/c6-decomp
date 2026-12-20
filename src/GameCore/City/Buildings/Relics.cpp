@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"

@@ -1,4 +1,6 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Collections/PlayerImprovements.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"

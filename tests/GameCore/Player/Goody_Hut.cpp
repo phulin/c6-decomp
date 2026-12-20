@@ -1,3 +1,5 @@
+#include "Simulation/Stats/Units.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include <algorithm>
 #include "PlotRows.hpp"
 #include "GameCore/Unit/Activation.hpp"

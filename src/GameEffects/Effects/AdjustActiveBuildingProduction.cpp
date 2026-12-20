@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 namespace GameEffects::Effects {
 

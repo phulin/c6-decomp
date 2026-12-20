@@ -1,6 +1,6 @@
 #include "GameCore/Cache/City/Culture.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Culture.hpp"
 
 namespace GameCore::Cache::City {

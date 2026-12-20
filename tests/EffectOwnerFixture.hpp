@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "TerrainFixture.hpp"
 #include "GameCore/City/Districts.hpp"

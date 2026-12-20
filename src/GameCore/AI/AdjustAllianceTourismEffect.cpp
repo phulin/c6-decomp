@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/AI/AdjustAllianceTourismEffect.hpp"
 
 #include "GameCore/City/Culture.hpp"

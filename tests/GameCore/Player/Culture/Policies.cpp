@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "PlayerAmountEffectFixture.hpp"

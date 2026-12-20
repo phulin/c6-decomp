@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Requirements/PlayerHasFeature.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"

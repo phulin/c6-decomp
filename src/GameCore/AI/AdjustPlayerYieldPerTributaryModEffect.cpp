@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustPlayerYieldPerTributaryModEffect.hpp"
 
 #include "GameCore/AI/InfluenceAnalysis.hpp"

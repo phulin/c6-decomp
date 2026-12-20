@@ -1,3 +1,12 @@
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/PlotYield/PlotEffects.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -26,6 +35,8 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -72,7 +83,14 @@
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AdjacencyBonusTypes.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "Simulation/PlotYield/GreatPeople.hpp"
+#include "Simulation/PlotYield/WorkerQuery.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -5272,7 +5290,7 @@ GameCore::FixedPoint ValueManager::WarValue(GameCore::FixedPoint discountRate, i
     FixedPoint value{};
     for (const auto& target : targets) {
         if (int(target.TargetId.GetOwner()) != int(opponent) ||
-            (target.TargetType != indices.TARGET_CIVILIAN && target.TargetType != indices.TARGET_NEUTRAL_CIVILIAN))
+            (target.TargetType != indices.tactics.TARGET_CIVILIAN && target.TargetType != indices.tactics.TARGET_NEUTRAL_CIVILIAN))
             continue;
         if (!game.grants) continue;
         const auto owner = game.grants->players.find(int(opponent));

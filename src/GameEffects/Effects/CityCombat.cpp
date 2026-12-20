@@ -1,7 +1,10 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 

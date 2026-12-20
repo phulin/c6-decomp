@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"

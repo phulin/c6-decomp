@@ -1,4 +1,6 @@
 #include "Serialization/Bitfield.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/MapStream.hpp"

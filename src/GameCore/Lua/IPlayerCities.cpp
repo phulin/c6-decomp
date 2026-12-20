@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/Parameters.hpp"
 #include "GameCore/Lua/IPlayerCities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Lua/ICity.hpp"

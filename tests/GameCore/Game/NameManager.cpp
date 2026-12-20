@@ -1,3 +1,4 @@
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "Collection/UnsortedUnique.hpp"
 #include "String/Basic.hpp"

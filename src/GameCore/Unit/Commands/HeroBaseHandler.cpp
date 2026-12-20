@@ -1,4 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/ProductionRules.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

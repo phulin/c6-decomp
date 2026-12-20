@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/BuildingOverrides.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/HeroesManager.hpp"

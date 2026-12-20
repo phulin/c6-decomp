@@ -2,6 +2,7 @@
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 
+namespace Simulation::PlotYield { struct Improvement; }
 namespace Simulation::Builder {
 
 // Visitors retain the result across the entire center-inclusive neighborhood.

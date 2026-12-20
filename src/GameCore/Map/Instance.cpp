@@ -1,3 +1,8 @@
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/Map/CityContainer.hpp"

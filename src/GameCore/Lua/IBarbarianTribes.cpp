@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"
 #include "GameCore/Game/Initialization.hpp"

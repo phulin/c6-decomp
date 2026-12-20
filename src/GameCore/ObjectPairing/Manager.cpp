@@ -2,6 +2,7 @@
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"

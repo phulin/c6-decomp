@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/Religion/Statistics.hpp"
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,8 +1,16 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/PlotYield/Plot.hpp"
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/CityTransfer/Destroy.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -10,7 +18,6 @@
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Combat/CityAttack.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Combat/UnitProposal.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -125,7 +132,7 @@ Id ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus(const Unit& uni
     if ((type != RangedOperations::Type::religious && unit.religious_strength > 0) || unit.owner == -1)
         return 0;
     const auto& player = actions.lifetime.world.grants.players.at(unit.owner).religion;
-    if (player.strength_by_religion.empty() || unit.religion == -1) return 0;
+    if (!player.HasReligionStrengthEntries() || unit.religion == -1) return 0;
     const auto index = religion_index ? religion_index(unit.religion) : unit.religion;
     return Id(Hash(std::max(0, player.GetUnitsReligionStrengthByReligion(unit.religion, index))) << 8);
 }

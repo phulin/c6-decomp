@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantYieldEffect.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"

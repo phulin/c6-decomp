@@ -2,7 +2,6 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"

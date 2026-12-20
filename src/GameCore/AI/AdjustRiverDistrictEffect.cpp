@@ -2,7 +2,8 @@
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Map/Instance.hpp"

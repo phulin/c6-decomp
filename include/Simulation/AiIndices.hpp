@@ -1,229 +1,27 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "Simulation/AiIndices/PseudoYieldIndices.hpp"
+#include "Simulation/AiIndices/DiplomacyIndices.hpp"
+#include "Simulation/AiIndices/AiEventIndices.hpp"
+#include "Simulation/AiIndices/SettlementIndices.hpp"
+#include "Simulation/AiIndices/TacticalIndices.hpp"
+
+namespace GameCore {
+enum class UnitTypes : int;
+enum class RouteTypes : int;
+}
 
 namespace Simulation {
 
 // XP2 stores these in GameCore and GameCore::AI globals. Each active game
 // owns its own set so switching sessions also switches definition indices.
 struct AiIndices {
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CLEAR_BANDIT_CAMPS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CITY_BASE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CITY_DEFENSES{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CITY_DEFENDING_UNITS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CITY_ORIGINAL_CAPITAL{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CITY_POPULATION{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GOVERNOR{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_ADMIRAL{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_ENGINEER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_MERCHANT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_PROPHET{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_SCIENTIST{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_WRITER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_ARTIST{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_HAPPINESS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_INFLUENCE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_IMPROVEMENT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_ENVIRONMENT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_ARCHAEOLOGIST{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_AIR_COMBAT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_TRADE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_UNIT_SPY{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_DISTRICT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_WONDER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_SCULPTURE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_PORTRAIT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_LANDSCAPE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_RELIGIOUS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_ARTIFACT{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_WRITING{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_MUSIC{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_GREATWORK_RELIC{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_RESOURCE_LUXURY{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_CIVIC{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_SPACE_RACE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_NUMBER{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_VALUE{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_TECHNOLOGY{-1};
-    GameCore::PseudoYieldTypes PSEUDOYIELD_TOURISM{-1};
-
-    GameCore::AI::DiplomaticActions DIPLOACTION_RESIDENT_EMBASSY{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DEMAND_TRIBUTE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_OPEN_BORDERS{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DEFENSIVE_PACT{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_JOINT_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_THIRD_PARTY_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_RESEARCH_AGREEMENT{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_REQUEST_ASSISTANCE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DENOUNCE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_MAKE_PEACE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DIPLOMATIC_DELEGATION{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_FRIENDSHIP{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_GRANT_INFLUENCE_TOKEN{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_GIFT_UNIT{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_MILITARY_REQUEST{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_WAR_MINOR_CIV{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_SURPRISE_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_FORMAL_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_HOLY_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_LIBERATION_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_RECONQUEST_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_PROTECTORATE_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_COLONIAL_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_TERRITORIAL_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_GOLDEN_AGE_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_DECLARE_IDEOLOGICAL_WAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_PROPOSE_TRADE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_RESEARCH{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_MILITARY{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_ECONOMIC{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_CULTURAL{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_RELIGIOUS{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_ALLIANCE_TEAMUP{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_VIEW_TRADE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_VIEW_DEMAND{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_USE_NUCLEAR_WEAPON{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_LIBERATE_CITY{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_PROMISE_DONT_SPY{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_PROMISE_DONT_CONVERT{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_DONT_ATTACK_CITY_STATE{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_DONT_ATTACK_ALLY{-1};
-    GameCore::AI::DiplomaticActions DIPLOACTION_PROPOSE_PEACE_DEAL{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_ALLIED{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_DECLARED_FRIEND{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_FRIENDLY{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_NEUTRAL{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_UNFRIENDLY{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_DENOUNCED{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_NO_INFLUENCE{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_INFLUENTIAL{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_MAX_INFLUENCE{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR_WITH_MINOR{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_AWARE{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_PATRON{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_PROTECTOR{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR_WITH_MAJOR{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_MINOR_MINOR{-1};
-    GameCore::AI::DiplomaticStates DIPLO_STATE_MINOR_MINOR_WAR{-1};
-
-
+    PseudoYieldIndices pseudo_yields;
+    DiplomacyIndices diplomacy;
     GameCore::UnitTypes UNIT_BUILDER{-1};
-
-    GameCore::AI::AiEvent AI_EVENT_GAIN_TECH{-1};
-    GameCore::AI::AiEvent AI_EVENT_GAIN_CIVIC{-1};
-    GameCore::AI::AiEvent AI_EVENT_UNIT_CAPTURED{-1};
-    GameCore::AI::AiEvent AI_EVENT_DESIRE_SETTLE{-1};
-    GameCore::AI::AiEvent AI_EVENT_MANAGE_GREAT_PERSON{-1};
-    GameCore::AI::AiEvent AI_EVENT_MANAGE_SPY{-1};
-    GameCore::AI::AiEvent AI_EVENT_MANAGE_ARCHAEOLOGIST{-1};
-    GameCore::AI::AiEvent AI_EVENT_NEEDS_RAILROAD{-1};
-    GameCore::AI::AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED{-1};
-    GameCore::AI::AiEvent AI_EVENT_FOUNDED_RELIGION{-1};
-
-    GameCore::AI::CitySiteConditions NEAREST_ENEMY_CITY{-1};
-    GameCore::AI::CitySiteConditions NEAREST_FRIENDLY_CITY{-1};
-    GameCore::AI::CitySiteConditions NEW_RESOURCES{-1};
-    GameCore::AI::CitySiteConditions YIELD_INNER{-1};
-    GameCore::AI::CitySiteConditions YIELD_TOTAL{-1};
-    GameCore::AI::CitySiteConditions COAST{-1};
-    GameCore::AI::CitySiteConditions FRESH_WATER{-1};
-    GameCore::AI::CitySiteConditions SPECIFIC_RESOURCE{-1};
-    GameCore::AI::CitySiteConditions SPECIFIC_FEATURE{-1};
-    GameCore::AI::CitySiteConditions RESOURCE_CLASS{-1};
-    GameCore::AI::CitySiteConditions FOREIGN_CONTINENT{-1};
-    GameCore::AI::CitySiteConditions CULTURAL_PRESSURE{-1};
-
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED{-1};
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY{-1};
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_DECAY_TURNS{-1};
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_DECAY_AMOUNT{-1};
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_CITY_MINIMUM_VALUE{-1};
-    GameCore::AI::CitySettlementPreferences SETTLEMENT_CITY_VALUE_MULTIPLIER{-1};
-
-    GameCore::AI::MoveType MOVE_FIRST_TURN_SETTLER{-1};
-    GameCore::AI::MoveType MOVE_TO_SAFETY{-1};
-    GameCore::AI::MoveType MOVE_EXPLORE{-1};
-    GameCore::AI::MoveType MOVE_END_TURN{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_HIGH_PRIORITY{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_MEDIUM_PRIORITY{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_LOW_PRIORITY{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_CIVILIANS{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_ENEMY_DISTRICT{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_LEADER_FORMATION{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_SUPPORT_FORMATION{-1};
-    GameCore::AI::MoveType MOVE_BUILDER_OUTSIDE_RING{-1};
-    GameCore::AI::MoveType MOVE_DEFEND_CAMP{-1};
-    GameCore::AI::MoveType MOVE_ATTACK_CAMP{-1};
-    GameCore::AI::MoveType MOVE_HEAL{-1};
-    GameCore::AI::MoveType MOVE_MAKE_MILITARY_FORMATION{-1};
-    GameCore::AI::MoveType MOVE_CHASE_TARGET{-1};
-    GameCore::AI::MoveType MOVE_WANDER{-1};
-    GameCore::AI::MoveType MOVE_PILLAGE_IMPROVEMENT{-1};
-    GameCore::AI::MoveType MOVE_PILLAGE_DISTRICT{-1};
-    GameCore::AI::MoveType MOVE_PLUNDER_TRADER{-1};
-    GameCore::AI::MoveType MOVE_GATHER_GOODY_HUT{-1};
-    GameCore::AI::MoveType MOVE_GREAT_PERSON{-1};
-    GameCore::AI::MoveType MOVE_PROMOTE_UNIT{-1};
-    GameCore::AI::MoveType MOVE_ROCKBAND{-1};
-    GameCore::AI::MoveType MOVE_MISSIONARIES{-1};
-    GameCore::AI::MoveType MOVE_WANDER_NEAR_CAMP{-1};
-    GameCore::AI::MoveType MOVE_RELIGIOUS_COMBAT{-1};
-    GameCore::AI::MoveType MOVE_RELIGIOUS_HEAL{-1};
-    GameCore::AI::MoveType MOVE_WANDER_NEAR_CITY{-1};
-    GameCore::AI::MoveType MOVE_COASTAL_RAID{-1};
-    GameCore::AI::MoveType MOVE_FOUND_NATIONAL_PARK{-1};
-    GameCore::AI::MoveType MOVE_AIR_DEPLOY{-1};
-    GameCore::AI::MoveType MOVE_AIR_ASSAULT{-1};
-    GameCore::AI::MoveType MOVE_AIR_REBASE{-1};
-    GameCore::AI::MoveType MOVE_BARBARIAN_RAMPAGE{-1};
-    GameCore::AI::MoveType MOVE_ZOMBIE_HORDE{-1};
-
-    GameCore::AI::AiScoutUseType DEFAULT_LAND_SCOUTS{-1};
-    GameCore::AI::AiScoutUseType DEFAULT_NAVAL_SCOUTS{-1};
-    GameCore::AI::AiScoutUseType LAND_SCOUTS_PER_PRIMARY_REGION{-1};
-    GameCore::AI::AiScoutUseType LAND_SCOUTS_PER_SECONDARY_REGION{-1};
-    GameCore::AI::AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION{-1};
-
-    GameCore::AI::AiTargetType TARGET_MY_CITY{-1};
-    GameCore::AI::AiTargetType TARGET_ENEMY_COMBAT_DISTRICT{-1};
-    GameCore::AI::AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT{-1};
-    GameCore::AI::AiTargetType TARGET_NEUTRAL_CITY{-1};
-    GameCore::AI::AiTargetType TARGET_BARBARIAN_CAMP{-1};
-    GameCore::AI::AiTargetType TARGET_NEUTRAL_CIVILIAN{-1};
-    GameCore::AI::AiTargetType TARGET_RELIGIOUS_UNIT{-1};
-    GameCore::AI::AiTargetType TARGET_TRADER{-1};
-    GameCore::AI::AiTargetType TARGET_CIVILIAN{-1};
-    GameCore::AI::AiTargetType TARGET_LOW_PRIORITY_UNIT{-1};
-    GameCore::AI::AiTargetType TARGET_MEDIUM_PRIORITY_UNIT{-1};
-    GameCore::AI::AiTargetType TARGET_HIGH_PRIORITY_UNIT{-1};
-    GameCore::AI::AiTargetType TARGET_ENEMY_IMPROVEMENT{-1};
-    GameCore::AI::AiTargetType TARGET_SETTLE_LOCATION{-1};
-    GameCore::AI::AiTargetType TARGET_GOODY_HUT{-1};
-    GameCore::AI::AiTargetType TARGET_ALLY_SUPPORT{-1};
-    GameCore::AI::AiTargetType TARGET_AIR_UNIT{-1};
-    GameCore::AI::AiTargetType TARGET_NAVAL_SUPERIORITY{-1};
-    GameCore::AI::AiTargetType TARGET_SCRIPT_SUPPLIED{-1};
-    GameCore::AI::AiTargetType TARGET_DISASTER_CAPABLE{-1};
-
+    AiEventIndices events;
+    SettlementIndices settlement;
+    TacticalIndices tactics;
     GameCore::RouteTypes ROUTE_RAILROAD{-1};
 };
 

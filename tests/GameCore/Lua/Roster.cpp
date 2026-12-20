@@ -1,3 +1,8 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Unit.hpp"

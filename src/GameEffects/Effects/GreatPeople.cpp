@@ -9,7 +9,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/Instance.hpp"

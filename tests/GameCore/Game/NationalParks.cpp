@@ -1,3 +1,5 @@
+#include "Simulation/DistrictYields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/City/Growth.hpp"

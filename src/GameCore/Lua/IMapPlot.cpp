@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/City/GrowthSources.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"

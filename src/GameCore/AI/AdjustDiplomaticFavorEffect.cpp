@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustDiplomaticFavorEffect.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"

@@ -6,7 +6,7 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "Serialization/GameStream.hpp"
 
@@ -172,12 +172,12 @@ void DiplomaticActionHandler::Execute(const uint32_t nThreadID) {
 
 static auto otherWarActions(const Simulation::AiIndices& indices) {
     return std::array{
-        indices.DIPLOACTION_DECLARE_COLONIAL_WAR, indices.DIPLOACTION_DECLARE_FORMAL_WAR,
-        indices.DIPLOACTION_DECLARE_HOLY_WAR, indices.DIPLOACTION_DECLARE_LIBERATION_WAR,
-        indices.DIPLOACTION_DECLARE_PROTECTORATE_WAR, indices.DIPLOACTION_DECLARE_RECONQUEST_WAR,
-        indices.DIPLOACTION_DECLARE_TERRITORIAL_WAR, indices.DIPLOACTION_DECLARE_WAR_MINOR_CIV,
-        indices.DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, indices.DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION,
-        indices.DIPLOACTION_DECLARE_IDEOLOGICAL_WAR};
+        indices.diplomacy.DIPLOACTION_DECLARE_COLONIAL_WAR, indices.diplomacy.DIPLOACTION_DECLARE_FORMAL_WAR,
+        indices.diplomacy.DIPLOACTION_DECLARE_HOLY_WAR, indices.diplomacy.DIPLOACTION_DECLARE_LIBERATION_WAR,
+        indices.diplomacy.DIPLOACTION_DECLARE_PROTECTORATE_WAR, indices.diplomacy.DIPLOACTION_DECLARE_RECONQUEST_WAR,
+        indices.diplomacy.DIPLOACTION_DECLARE_TERRITORIAL_WAR, indices.diplomacy.DIPLOACTION_DECLARE_WAR_MINOR_CIV,
+        indices.diplomacy.DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, indices.diplomacy.DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION,
+        indices.diplomacy.DIPLOACTION_DECLARE_IDEOLOGICAL_WAR};
 }
 
 // Linux XP2 RVA 0x2085cc0
@@ -185,7 +185,7 @@ void DiplomaticActionHandler::ChangeDesirability(GameCore::AI::DiplomaticActions
     if (unsigned(action) >= m_desirability.size()) return;
     m_desirability[unsigned(action)] += value;
     const auto& indices = GlobalAi::Get().indices;
-    if (action == indices.DIPLOACTION_DECLARE_SURPRISE_WAR)
+    if (action == indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR)
         for (const auto related : otherWarActions(indices)) ChangeDesirability(related, value);
 }
 
@@ -194,7 +194,7 @@ void DiplomaticActionHandler::ChangeCost(GameCore::AI::DiplomaticActions action,
     if (unsigned(action) >= m_cost.size()) return;
     m_cost[unsigned(action)] += value;
     const auto& indices = GlobalAi::Get().indices;
-    if (action == indices.DIPLOACTION_DECLARE_SURPRISE_WAR)
+    if (action == indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR)
         for (const auto related : otherWarActions(indices)) ChangeCost(related, value);
 }
 

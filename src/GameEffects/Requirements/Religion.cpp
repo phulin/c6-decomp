@@ -1,6 +1,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Instance.hpp"

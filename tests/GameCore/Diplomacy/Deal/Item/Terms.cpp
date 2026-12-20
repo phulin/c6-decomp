@@ -1,4 +1,10 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -13,7 +19,6 @@
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <iostream>

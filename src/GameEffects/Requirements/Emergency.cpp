@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/Requirements/Player.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -5,7 +6,7 @@
 #include "GameEffects/Requirements/Emergency.hpp"
 
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 
 #include <stdexcept>

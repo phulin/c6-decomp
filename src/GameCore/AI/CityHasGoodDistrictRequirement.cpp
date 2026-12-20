@@ -1,8 +1,9 @@
+#include "Simulation/DistrictYields.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"

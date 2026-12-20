@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/CivilizationLeader.hpp"
 #include "GameCore/Definition/CivilizationLeaderCollectionBuilder.hpp"
 #include "GameCore/Definition/CivilizationLevelCollectionBuilder.hpp"
@@ -241,7 +242,7 @@
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/StartEra.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {

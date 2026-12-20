@@ -1,6 +1,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"

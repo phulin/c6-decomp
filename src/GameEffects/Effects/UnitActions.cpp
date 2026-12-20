@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

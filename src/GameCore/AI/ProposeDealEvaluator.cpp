@@ -1,4 +1,7 @@
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -37,7 +40,7 @@ GameCore::FixedPoint ProposeDealEvaluator::Desirability(const GameCore::Player::
         }
         value = std::max(value, diplo->EvaluateDealItem(*item, false));
     }
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_PROPOSE_TRADE;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE;
     value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
     value += DiploActions::GetActionWorth(owner, other, &owner.GetDiplomaticAI(), action);
     return value;
@@ -49,7 +52,7 @@ bool ProposeDealEvaluator::IsReady(const GameCore::Player::Instance & owner, con
     const auto& ai = owner.GetDiplomaticAI();
     const int target = other.GetID();
     if (game.IsHuman(target) && ai.GetTradeWithHuman()) return true;
-    const auto worth = DiploActions::GetActionWorth(owner, other, &ai, GlobalAi::Get().indices.DIPLOACTION_PROPOSE_TRADE);
+    const auto worth = DiploActions::GetActionWorth(owner, other, &ai, GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE);
     const int delay = Context::Globals::GetParameters()->AI_TURNS_BETWEEN_TRADES();
     const int turn = game.GetCurrentGameTurn();
     const int last = owner.GetDiplomacy()->GetLastTurnOfferedDeal(target);
@@ -77,7 +80,7 @@ void ProposeDealEvaluator::TakeAction(GameCore::Player::Instance & owner, const 
     if (!deal) return;
     deal->ClearItems();
     auto& ai = owner.GetDiplomaticAI();
-    const auto worth = DiploActions::GetActionWorth(owner, opponent, &ai, GlobalAi::Get().indices.DIPLOACTION_PROPOSE_TRADE);
+    const auto worth = DiploActions::GetActionWorth(owner, opponent, &ai, GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE);
     FixedPoint delta(20);
     if (owner.game->IsHuman(opponent.GetID()) && ai.GetTradeWithHuman()) {
         delta = 5000;

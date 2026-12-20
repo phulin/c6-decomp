@@ -1,3 +1,6 @@
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameComponentFixture.hpp"

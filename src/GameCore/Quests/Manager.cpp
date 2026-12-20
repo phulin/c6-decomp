@@ -21,7 +21,8 @@
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
 #include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
 #include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"

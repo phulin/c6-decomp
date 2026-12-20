@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"

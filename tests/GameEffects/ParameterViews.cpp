@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Destroy.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Route/Builder.hpp"

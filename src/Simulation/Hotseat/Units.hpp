@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

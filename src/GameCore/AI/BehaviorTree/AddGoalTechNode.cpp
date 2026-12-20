@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
 #include "GameCore/Player/Instance.hpp"

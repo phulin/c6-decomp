@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustTradeRouteTourismEffect.hpp"
 
 #include "GameCore/AI/TradeAnalysis.hpp"

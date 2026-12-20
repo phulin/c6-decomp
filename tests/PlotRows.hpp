@@ -1,6 +1,8 @@
 #pragma once
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 namespace PlotRows {
 

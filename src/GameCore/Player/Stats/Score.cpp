@@ -1,3 +1,6 @@
+#include "GameCore/Player/Treasury.hpp"
+#include "Simulation/PlotYield/GreatPeople.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts/Production.hpp"

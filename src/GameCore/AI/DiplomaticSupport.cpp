@@ -1,4 +1,9 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
+#include "GameCore/Diplomacy/Action/SetDenounced.hpp"
+#include "GameCore/Diplomacy/Action/SetFriend.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -37,7 +42,7 @@ void DiplomaticSupport::Initialize() {
     bind(m_transitionFunctions, "OnOfferAlliance", &DiplomaticSupport::OnOfferAlliance);
     bind(m_transitionFunctions, "OnWarDeclared", &DiplomaticSupport::OnWarDeclared);
 
-    auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices;
+    auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices.diplomacy;
     const auto resolve = [](const char* name) {
         return Types::GetIndex(static_cast<DiplomaticActions>(Utilities::MakeHash(name)));
     };

@@ -5,7 +5,7 @@
 #include "GameCore/Unit/Commands/NameUnit.hpp"
 #include "GameCore/LuaUtility.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/Stream.hpp"
 
 #include <memory>

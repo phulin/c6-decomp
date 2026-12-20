@@ -1,7 +1,9 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Requirements/Continent.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Stats.hpp"

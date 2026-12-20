@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"

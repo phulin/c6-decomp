@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Definition/MinorCivBonus.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"

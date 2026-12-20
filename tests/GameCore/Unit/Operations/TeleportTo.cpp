@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/Stream.hpp"
 
 #include <sstream>

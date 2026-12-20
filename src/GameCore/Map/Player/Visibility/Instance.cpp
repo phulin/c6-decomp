@@ -1,6 +1,8 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "Simulation/Combat/Healing.hpp"
 #include "Simulation/TurnUnit.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

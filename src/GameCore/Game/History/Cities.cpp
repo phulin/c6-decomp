@@ -1,3 +1,6 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/History/Cities.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

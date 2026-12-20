@@ -1,8 +1,10 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Influence.hpp"
 
+namespace Simulation::PlotYield { struct Plot; }
 namespace Simulation {
 struct ImprovementCapture;
 struct BuildingWork;

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "PlotRows.hpp"
 #include "Serialization/PlayerFaithStream.hpp"
@@ -165,8 +167,9 @@ void religion_versions() {
     for (int v = 1; v <= 20; ++v) {
         Fixture f;
         auto& p = f.player;
-        p.worship_modifiers = {{1, 55, false}};
-        p.strength_by_religion.assign(1, 45);
+        auto values = p.Values();
+        values.worship_modifiers = {{1, 55, false}};
+        values.strength_by_religion.assign(1, 45);
         p.archive_id = 193;
         p.has_spread_tech = true;
         p.WallAttackCountsByClass().assign(3, 70);
@@ -174,25 +177,35 @@ void religion_versions() {
         std::istringstream in(bytes + "!");
         f.religion.ReadReligion(in);
         check(in.get() == '!' && f.faith.players[0].GetFaithBalance() == -774 &&
-              f.faith.players[0].GetPantheon() == 1 && p.faith_rate_change == 77 &&
-              p.beliefs_earned == 2 && p.holy_city == PlotCoord{-3, 9} &&
-              p.belief_yields.at(0).district == 0 && p.worship_modifiers.at(0).percent == (v >= 9 ? 15 : 55) &&
-              p.building_discount == (v >= 9 ? 11 : 0) && p.spread_distance == 13 &&
-              p.combat_loss == (v >= 11 ? 14 : 0) && p.launched_inquisition == -15 &&
-              p.all_follower_beliefs == (v >= 3) && p.majority_founder_belief == (v >= 10) &&
-              p.faith_per_peaceful_founder == (v >= 7 ? 17 : 0), "faith, beliefs and inquisition versions");
-        check(p.faith_harvest == (v >= 6 ? 18 : 0) && p.faith_chop == (v >= 6 ? 19 : 0) &&
-              p.faith_barbarian_plunder == (v >= 6 ? 20 : 0) && p.adopts_ally_religions == (v >= 2 ? -21 : 0) &&
-              p.AdoptsAllyFoundedReligions() == (v >= 2) && p.ally_capital_as_holy_city == (v >= 2 ? 22 : 0) &&
-              p.holy_sites_as_holy_cities == (v >= 13 ? 23 : 0) && p.spread_modifier == (v >= 4 ? 24 : 0) &&
-              p.spread_tech == (v >= 4 ? 0 : -1) && p.tech_modifier == (v >= 4 ? 25 : 0) &&
-              p.natural_wonder_relic == (v >= 8 ? 26 : 0) && p.dispersal_faith == (v >= 12 ? 27 : 0) &&
-              p.great_person_pressure == (v >= 18 ? 28 : 0), "spread and faith modifiers");
+              f.faith.players[0].GetPantheon() == 1 && values.faith_rate_change == 77 &&
+              values.beliefs_earned == 2 && values.holy_city == PlotCoord{-3, 9} &&
+              values.belief_yields.at(0).district == 0 &&
+              values.worship_modifiers.at(0).percent == (v >= 9 ? 15 : 55) &&
+              values.building_discount == (v >= 9 ? 11 : 0) && values.spread_distance == 13 &&
+              values.combat_loss == (v >= 11 ? 14 : 0) && values.launched_inquisition == -15 &&
+              values.all_follower_beliefs == (v >= 3) &&
+              values.majority_founder_belief == (v >= 10) &&
+              values.faith_per_peaceful_founder == (v >= 7 ? 17 : 0), "faith, beliefs and inquisition versions");
+        check(values.faith_harvest == (v >= 6 ? 18 : 0) &&
+              values.faith_chop == (v >= 6 ? 19 : 0) &&
+              values.faith_barbarian_plunder == (v >= 6 ? 20 : 0) &&
+              values.adopts_ally_religions == (v >= 2 ? -21 : 0) &&
+              p.AdoptsAllyFoundedReligions() == (v >= 2) &&
+              values.ally_capital_as_holy_city == (v >= 2 ? 22 : 0) &&
+              values.holy_sites_as_holy_cities == (v >= 13 ? 23 : 0) &&
+              values.spread_modifier == (v >= 4 ? 24 : 0) &&
+              values.spread_tech == (v >= 4 ? 0 : -1) &&
+              values.tech_modifier == (v >= 4 ? 25 : 0) &&
+              values.natural_wonder_relic == (v >= 8 ? 26 : 0) &&
+              values.dispersal_faith == (v >= 12 ? 27 : 0) &&
+              values.great_person_pressure == (v >= 18 ? 28 : 0), "spread and faith modifiers");
         check(f.player.WallAttackCount() == (v >= 19 ? 29 : 0) &&
               std::ranges::equal(p.WallAttackCountsByClass(), v >= 20 ? Ids{30, -31} : Ids{0, 0}) &&
-              p.start_inquisition_charges == (v >= 15 ? 32 : -1) && p.trade_destination == (v >= 17 ? 33 : 0) &&
-              p.trade_origin == (v >= 17 ? -34 : 0) && p.great_person_founder == (v >= 14 ? 0 : -1) &&
-              std::ranges::equal(p.strength_by_religion, (v >= 16 ? Ids{35, 36, -37} : Ids{45})) &&
+              values.start_inquisition_charges == (v >= 15 ? 32 : -1) &&
+              values.trade_destination == (v >= 17 ? 33 : 0) &&
+              values.trade_origin == (v >= 17 ? -34 : 0) &&
+              values.great_person_founder == (v >= 14 ? 0 : -1) &&
+              std::ranges::equal(values.strength_by_religion, (v >= 16 ? Ids{35, 36, -37} : Ids{45})) &&
               p.has_spread_tech && p.archive_id == 193, "wall counters, trade pressure, founder, retained state");
         if (v == 20) {
             std::ostringstream out;
@@ -391,16 +404,16 @@ void player_body() {
         return part == actual && part != Part::religion && part != Part::great_people_points;
     };
     f.faith.players[0] = {1, 12777};
-    f.player.beliefs_earned = 5;
+    f.player.Values().beliefs_earned = 5;
     f.points.SetBonusPointsPerTurn(1, 177);
     std::stringstream wire;
     stream.WritePlayer(wire, p, records, write);
     f.faith.players[0] = {};
-    f.player.beliefs_earned = 0;
+    f.player.Values().beliefs_earned = 0;
     f.points.Reset();
     stream.ReadPlayer(wire, p, records, read);
     check(wire.peek() == EOF && f.faith.players[0].GetFaithBalance() == 12777 &&
-          f.faith.players[0].GetPantheon() == 1 && f.player.beliefs_earned == 5 &&
+          f.faith.players[0].GetPantheon() == 1 && f.player.Values().beliefs_earned == 5 &&
           f.points.GetBonusPointsPerTurn(1) == 177, "player component dispatch");
     std::stringstream bad;
     f.player.id = 1;
@@ -436,15 +449,16 @@ void archived() {
         Read(std::cin, f.player.id);
         f.owner.id = f.player.id;
         // Supply initialized prior state for the version 15 self-copy.
-        f.player.strength_by_religion.assign(25, 0);
+        f.player.Values().strength_by_religion.assign(25, 0);
         f.religion.ReadReligion(std::cin);
         f.gp.ReadPoints(std::cin);
         if (f.owner.id == 0)
             check(f.faith.players[0].GetFaithBalance() == 1023823 && f.points.GetPointsTotal(0) == 1455616,
                   "archived Q8 balances");
         if (f.owner.id == 1)
-            check(f.player.holy_city == PlotCoord{79, 14} && f.player.worship_modifiers.size() == 3 &&
-                  f.player.belief_yields.at(0).kind == Kind::foreign_cities, "archived holy city and yields");
+            check(f.player.Values().holy_city == PlotCoord{79, 14} &&
+                  f.player.Values().worship_modifiers.size() == 3 &&
+                  f.player.Values().belief_yields.at(0).kind == Kind::foreign_cities, "archived holy city and yields");
         f.religion.WriteReligion(std::cout);
         f.gp.WritePoints(std::cout);
     }

@@ -1,3 +1,4 @@
+#include "Simulation/FoundCity/Player.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -10,7 +11,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
 
 #include <algorithm>

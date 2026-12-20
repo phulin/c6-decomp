@@ -1,3 +1,5 @@
+#include "Simulation/FoundCity/Parameters.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
 #include "GameCore/Definition/Happiness.hpp"

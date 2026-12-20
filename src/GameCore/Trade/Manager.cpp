@@ -1,6 +1,6 @@
 #include "GameCore/Trade/Manager.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/EventManager.hpp"

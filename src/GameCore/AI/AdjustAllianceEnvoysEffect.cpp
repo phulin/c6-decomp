@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustAllianceEnvoysEffect.hpp"
 
 #include "GameCore/AI/InfluenceAnalysis.hpp"

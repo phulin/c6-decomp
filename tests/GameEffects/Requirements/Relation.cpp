@@ -1,4 +1,7 @@
 #include "RequirementFixture.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "EnvoyRequirementFixture.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
@@ -6,7 +9,6 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 #include <iostream>
 #include <stdexcept>

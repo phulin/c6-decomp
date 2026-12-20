@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "Simulation/Movement/Unit.hpp"
 #include "Simulation/Combat/Healing.hpp"

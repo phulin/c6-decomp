@@ -5,7 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"

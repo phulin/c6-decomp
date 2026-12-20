@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "Simulation/GameplayNotifications.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
@@ -15,7 +16,9 @@
 #include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Game/RandomEvents/Damage.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "Simulation/MapTurn/VolcanoManager.hpp"

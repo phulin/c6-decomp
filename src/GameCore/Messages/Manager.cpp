@@ -1,4 +1,8 @@
 #include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Messages/DiplomacyAction.hpp"
+#include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Messages/DiplomacyStatement.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/TurnEffects.hpp"
 
@@ -6,7 +10,6 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"

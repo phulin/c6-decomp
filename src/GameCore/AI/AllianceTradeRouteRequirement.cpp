@@ -1,8 +1,9 @@
+#include "Simulation/FoundCity/Player.hpp"
 #include "GameCore/AI/AllianceTradeRouteRequirement.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {

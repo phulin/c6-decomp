@@ -1,4 +1,8 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "Serialization/Stream.hpp"
 
 #include "GameCore/Combat/Ranged.hpp"

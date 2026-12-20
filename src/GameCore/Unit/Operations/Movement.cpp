@@ -5,7 +5,7 @@
 #include "GameCore/Unit/Operations/Movement.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 
 #include <algorithm>
 #include <stdexcept>

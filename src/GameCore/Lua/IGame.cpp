@@ -1,4 +1,6 @@
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"

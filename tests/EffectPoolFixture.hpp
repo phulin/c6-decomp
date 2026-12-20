@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/Religion.hpp"
 #include "EffectOwnerFixture.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Belief.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/ExploreMapEffect.hpp"
 
 #include "GameCore/AI/Targets.hpp"

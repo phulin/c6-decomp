@@ -1,5 +1,8 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "Serialization/Hash.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "FAutoVariable.hpp"
 #include "Serialization/CityStream.hpp"

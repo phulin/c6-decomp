@@ -1,3 +1,6 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Player/WMDs.hpp"

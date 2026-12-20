@@ -4,7 +4,6 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include <memory>

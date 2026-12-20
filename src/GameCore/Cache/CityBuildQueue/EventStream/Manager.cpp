@@ -3,7 +3,7 @@
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {

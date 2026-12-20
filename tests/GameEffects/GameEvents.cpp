@@ -1,4 +1,5 @@
 #include "GameEffects/ObjectPoolComparer.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Requirements/City.hpp"

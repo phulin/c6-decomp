@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -11,6 +13,11 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "ResearchFixture.hpp"
@@ -839,7 +846,7 @@ void remove_start() {
     auto harvest = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromHarvest>(live, "33");
     auto feature = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>(live, "60");
     check(!harvest->Apply(live.recipient, 1) && !feature->Apply(live.recipient, 1) &&
-          f.roster().religion.faith_chop == 60, "both grants return false and persist");
+          f.roster().religion.Values().faith_chop == 60, "both grants return false and persist");
     f.game.players[0].chop_behaviors = {{forest, false, types.gold, 7}};
     f.w.features[forest].yields = {{types.production, 10}, {types.food, 10}};
     f.remove.Start(m, {}, data);

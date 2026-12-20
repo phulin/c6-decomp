@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/Yields.hpp"

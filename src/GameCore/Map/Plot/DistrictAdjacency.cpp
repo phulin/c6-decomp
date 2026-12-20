@@ -1,4 +1,7 @@
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <algorithm>

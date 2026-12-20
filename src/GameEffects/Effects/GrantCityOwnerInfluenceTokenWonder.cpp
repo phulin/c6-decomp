@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/GrantCityOwnerInfluenceTokenWonder.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "FixedPointT.hpp"
 
 namespace GameEffects::Effects {

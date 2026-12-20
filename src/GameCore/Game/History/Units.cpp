@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Game/History/Units.hpp"
 #include "GameCore/Game/Initialization.hpp"

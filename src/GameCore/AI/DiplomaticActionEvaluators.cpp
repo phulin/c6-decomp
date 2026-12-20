@@ -115,7 +115,7 @@ void DiplomaticActionEvaluators::Initialize() {
         }
         return AllianceTypes{-1};
     };
-    const auto& id = GlobalAi::Get().indices;
+    const auto& id = GlobalAi::Get().indices.diplomacy;
     Associate<DiplomaticEmbassyEvaluator>(id.DIPLOACTION_RESIDENT_EMBASSY, false);
     Associate<DemandTributeEvaluator>(id.DIPLOACTION_DEMAND_TRIBUTE, false);
     Associate<OpenBordersEvaluator>(id.DIPLOACTION_OPEN_BORDERS, false);

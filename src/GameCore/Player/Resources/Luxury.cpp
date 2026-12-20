@@ -8,7 +8,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"
 
 #include <algorithm>

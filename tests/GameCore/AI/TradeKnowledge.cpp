@@ -1,4 +1,13 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Trade/MovementPathFinder.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -11,7 +20,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -175,11 +183,11 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
     using Globals = GameCore::Context::Globals;
     auto* prior = std::exchange(Globals::ms_pkCurrentGame, &active);
     ai->indices.ROUTE_RAILROAD = GameCore::RouteTypes{4};
-    ai->indices.AI_EVENT_NEEDS_RAILROAD = GameCore::AI::AiEvent{7};
+    ai->indices.events.AI_EVENT_NEEDS_RAILROAD = GameCore::AI::AiEvent{7};
     economy.UnlockNewTradeRoute(GameCore::RouteTypes{4});
     int railRequests = 0;
     auto rail = owner.GetSignals().unit_event.SubscribeHandle([&](auto event, const auto* analysis) {
-        if (event != ai->indices.AI_EVENT_NEEDS_RAILROAD || analysis->City != &world.city ||
+        if (event != ai->indices.events.AI_EVENT_NEEDS_RAILROAD || analysis->City != &world.city ||
             analysis->CityId.GetID() != local.id || analysis->Count != 900 || !unit.HasProcessedTurn())
             throw std::runtime_error("railroad request payload or ordering");
         ++railRequests;

@@ -1,3 +1,4 @@
+#include "Simulation/Score/Player.hpp"
 #include "GameEffects/Requirements/TeamHasAncientRivalsVictory.hpp"
 #include "GameCore/City/Founding.hpp"
 

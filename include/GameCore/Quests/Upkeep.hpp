@@ -4,7 +4,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Treasury.hpp"
 
@@ -13,7 +12,8 @@
 #include <optional>
 #include <span>
 
-namespace GameCore::Player { struct Quests; }
+namespace GameCore::Game { struct Religion; }
+namespace GameCore::Player { struct Quests; struct Religion; }
 namespace Simulation::DismissalCommands { struct State; }
 namespace GameCore::Diplomacy::Deal { class Manager; }
 

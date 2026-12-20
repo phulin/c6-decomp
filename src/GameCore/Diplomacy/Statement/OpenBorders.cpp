@@ -1,5 +1,9 @@
 #include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Action/SetOpenBorders.hpp"
+#include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
+#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "Localization/String.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 

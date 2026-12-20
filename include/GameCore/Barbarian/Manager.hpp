@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/City/ProductionItem.hpp"
 #include "AutoVariableString.hpp"
@@ -8,7 +9,8 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/PlotYield/PropertyMap.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/ParentPtr.hpp"
@@ -29,6 +31,7 @@
 #include <variant>
 #include <vector>
 
+namespace Simulation::PlotYield { struct CityState; }
 namespace GameCore::AI::BehaviorTree { class Manager; }
 namespace GameCore::Game::Capabilities { class Manager; }
 namespace GameCore::Game { struct DiplomaticRelations; }

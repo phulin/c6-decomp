@@ -2,7 +2,6 @@
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"

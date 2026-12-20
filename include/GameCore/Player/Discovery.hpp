@@ -1,6 +1,5 @@
 #pragma once
 
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 namespace Simulation::Initialization { struct StartingGrants; }

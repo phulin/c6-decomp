@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/DistrictYields.hpp"
 #include "GameCore/District/Turn.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Yields.hpp"

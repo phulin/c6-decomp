@@ -1,9 +1,6 @@
 #pragma once
 
-#include "Localization/String.hpp"
-
-#include "XP2/Types.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 

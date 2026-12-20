@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/DefaultMakeObject.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameCore/City/Founding.hpp"

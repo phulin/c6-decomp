@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustAllianceResearchAgreementEffect.hpp"
 
 #include "GameCore/AI/Diplomatic.hpp"

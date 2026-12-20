@@ -1,5 +1,5 @@
 #include "GameCore/AI/MilitaryDefense.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include <utility>
 
 namespace GameCore::AI {

@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Cache/EventStreamPolicy.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

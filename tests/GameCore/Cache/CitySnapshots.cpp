@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"

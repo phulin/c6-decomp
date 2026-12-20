@@ -1,3 +1,4 @@
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Initialization.hpp"

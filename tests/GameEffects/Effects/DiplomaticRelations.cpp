@@ -1,4 +1,5 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
 #include "PlayerAmountEffectFixture.hpp"

@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Districts.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustSpyBonusEffect.hpp"
 
 #include "GameCore/Definition/Unit.hpp"

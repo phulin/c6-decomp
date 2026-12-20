@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "ResearchFixture.hpp"
 #include "DefinitionContext.hpp"

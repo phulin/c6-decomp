@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"

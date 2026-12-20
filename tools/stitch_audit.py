@@ -116,18 +116,35 @@ def resolutions(root, problems):
 
 
 def check_owners(root, evidence, owners, scaffold, documented, problems):
-    if not owners:
-        return
+    # Source and test modules retain their inventory paths. A declaration may
+    # move to the native owner's header independently of those two files.
+    splits = {}
+    for row in read_rows(root / "docs/scaffold_declarations.tsv"):
+        key = row["module"], row["owner"]
+        if key in splits or not row["header"]:
+            problems.append(f"{key}: duplicate or incomplete declaration mapping")
+        splits[key] = row["header"]
+    headers = scaffold.copy()
+    used = set()
     classes = {r["owner"]: r for r in read_rows(evidence / "classes.tsv")}
     modules = defaultdict(set)
     targets = defaultdict(dict)
-    for method in read_tsv(evidence / "methods.tsv"):
+    methods = evidence / "methods.tsv"
+    if (owners or splits) and not methods.is_file():
+        problems.append("missing method evidence for scaffold ownership")
+    for method in read_tsv(methods) if methods.is_file() else ():
         address = method["rva"]
         if address in scaffold:
             name = method["owner"]
             modules[name].add(scaffold[address])
+            key = scaffold[address], name
+            if key in splits:
+                headers[address] = splits[key]
+                used.add(key)
             if name in owners and address not in documented:
                 targets[scaffold[address]][address] = owners[name]["target"].split("::")[-1]
+    for key in sorted(splits.keys() - used):
+        problems.append(f"{key}: declaration mapping without scaffold method")
     for name, row in owners.items():
         native = classes.get(name)
         if not native or row["dwarf"] != f"{Path(native['file']).name}:{native['line']}":
@@ -137,15 +154,23 @@ def check_owners(root, evidence, owners, scaffold, documented, problems):
 
     # For split native classes, require the selected simulator type in
     # the header and its qualifier in each pending definition.
-    for module, names in targets.items():
+    by_header = defaultdict(set)
+    for names in targets.values():
+        for address, name in names.items():
+            by_header[headers[address]].add(name)
+    for module, names in by_header.items():
         header = root / "include" / (module + ".hpp")
-        source = root / "src" / (module + ".cpp")
-        if not header.exists() or not source.exists():
-            problems.append(f"{module}: missing owner files")
+        if not header.exists():
+            problems.append(f"{module}: missing owner header")
             continue
         declarations = set(re.findall(r"\b(?:struct|class|union)\s+(?:\w+::)*(\w+)", header.read_text()))
-        for name in set(names.values()) - declarations:
+        for name in names - declarations:
             problems.append(f"{module}: missing owner class {name}")
+    for module, names in targets.items():
+        source = root / "src" / (module + ".cpp")
+        if not source.exists():
+            problems.append(f"{module}: missing owner source")
+            continue
         markers = []
         for line in source.read_text().splitlines():
             if line.startswith("// XP2 pending "):
@@ -156,6 +181,7 @@ def check_owners(root, evidence, owners, scaffold, documented, problems):
                 if name and not re.search(r"\b" + re.escape(name) + r"(?:<|::)", line):
                     problems.append(f"{address}: missing definition on {name}")
             markers.clear()
+    return headers
 
 
 def primary(address, home, tag, problems):
@@ -181,7 +207,7 @@ def audit(root, evidence, output=None):
     scaffold, documented = expected_addresses(root, problems)
     expected = scaffold.keys() | documented.keys()
     decisions = resolutions(root, problems)
-    check_owners(root, evidence, decisions["owners"], scaffold, documented, problems)
+    headers = check_owners(root, evidence, decisions["owners"], scaffold, documented, problems)
     symbols = classification.symbols(evidence.parent / "graph/symbols.tsv")
     found = collect(root, problems)
     for address in (expected | decisions["outside"].keys()) - symbols.keys():
@@ -208,8 +234,8 @@ def audit(root, evidence, output=None):
         if declarations:
             if address not in scaffold:
                 problems.append(f"{address}: declaration without original scaffold")
-            elif any(e[0] != scaffold[address] for e in declarations):
-                problems.append(f"{address}: declaration outside expected module {scaffold[address]}")
+            elif any(e[0] != headers[address] for e in declarations):
+                problems.append(f"{address}: declaration outside expected module {headers[address]}")
 
         mixed_roles = ("implementation",) if pending else ("pending", "test")
         if any(entries[role] for role in mixed_roles):

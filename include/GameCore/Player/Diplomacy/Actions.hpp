@@ -4,6 +4,7 @@
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
+namespace Simulation::Diplomacy { struct ProposalEffects; }
 namespace GameCore::Player { struct Culture; }
 namespace GameCore::Game { struct Culture; }
 

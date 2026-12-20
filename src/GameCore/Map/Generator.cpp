@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/LuaUtility.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Map/Generator.hpp"

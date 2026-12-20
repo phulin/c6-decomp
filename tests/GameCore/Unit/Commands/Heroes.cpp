@@ -1,3 +1,8 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Unit/Commands/HeroKillWeakerUnit.hpp"
 #include "GameCore/Unit/Commands/HeroNavalGoldRaid.hpp"
 #include "GameCore/Unit/Commands/HeroRestoreUnitMoves.hpp"

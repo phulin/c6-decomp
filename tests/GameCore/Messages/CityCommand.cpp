@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Commands/NameCity.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Citizens.hpp"

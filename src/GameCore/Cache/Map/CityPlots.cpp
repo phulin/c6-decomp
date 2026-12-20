@@ -1,7 +1,9 @@
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 #include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 namespace GameCore::Cache::Map {

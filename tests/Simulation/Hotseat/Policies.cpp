@@ -1,4 +1,7 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Processor.hpp"

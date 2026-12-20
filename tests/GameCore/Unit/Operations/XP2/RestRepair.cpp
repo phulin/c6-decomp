@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"

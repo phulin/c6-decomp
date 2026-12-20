@@ -1,4 +1,9 @@
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/AI/MakeAllianceEvaluator.hpp"
 
 // XP2 test 0x2089940 MakeAllianceEvaluator::IsReady
@@ -48,9 +53,9 @@ void TestDiplomaticAllianceEvaluators() {
     row->SetCollectionIndex(0);
     row->m_ActionCollection.push_back(actions.At(3));
     alliances.push_back(std::move(row));
-    global.indices.DIPLOACTION_DECLARE_FRIENDSHIP = DiplomaticActions{0};
-    global.indices.DIPLOACTION_ALLIANCE = DiplomaticActions{1};
-    global.indices.DIPLOACTION_REQUEST_ASSISTANCE = DiplomaticActions{2};
+    global.indices.diplomacy.DIPLOACTION_DECLARE_FRIENDSHIP = DiplomaticActions{0};
+    global.indices.diplomacy.DIPLOACTION_ALLIANCE = DiplomaticActions{1};
+    global.indices.diplomacy.DIPLOACTION_REQUEST_ASSISTANCE = DiplomaticActions{2};
     global.InitializeAnalyzers();
     for (int i = 0; i < 4; ++i)
         check(global.GetAllianceModifierAnalyzers(i).size() == 1, "one alliance in each level");

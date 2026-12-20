@@ -8,7 +8,7 @@
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"

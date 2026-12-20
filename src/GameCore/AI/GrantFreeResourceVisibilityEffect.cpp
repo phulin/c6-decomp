@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/AI/GrantFreeResourceVisibilityEffect.hpp"
 
 #include "GameCore/Game/Initialization.hpp"

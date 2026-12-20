@@ -1,3 +1,6 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "PlayerArchiveFixture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/Districts/Production.hpp"

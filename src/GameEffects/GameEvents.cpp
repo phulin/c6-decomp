@@ -1,3 +1,5 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ObjectPoolComparer.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

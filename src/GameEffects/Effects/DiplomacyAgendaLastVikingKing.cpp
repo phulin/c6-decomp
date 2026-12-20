@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaLastVikingKing.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Founding.hpp"

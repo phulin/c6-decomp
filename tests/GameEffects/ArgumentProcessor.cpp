@@ -39,7 +39,8 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 

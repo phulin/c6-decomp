@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

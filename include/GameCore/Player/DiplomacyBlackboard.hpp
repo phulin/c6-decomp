@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Simulation/Diplomacy/Types.hpp"
 #include "XP2/Types.hpp"
 
 #include <array>
@@ -10,12 +11,6 @@
 #include <vector>
 
 namespace GameCore { class Random; }
-
-namespace Simulation::Diplomacy {
-
-using Int = std::int32_t;
-using Id = std::uint32_t;
-}
 
 namespace GameCore::Player {
 

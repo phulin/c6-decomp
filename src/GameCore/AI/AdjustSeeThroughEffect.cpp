@@ -9,7 +9,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Simulation/UnitModifierValue.hpp"
 
 namespace GameCore::AI {

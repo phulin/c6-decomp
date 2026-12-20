@@ -4,7 +4,8 @@
 #include "GameCore/Rules/Appeal/Shared/Instance.hpp"
 
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/PlotYield/Types.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
 namespace GameCore::City { struct Placement; }

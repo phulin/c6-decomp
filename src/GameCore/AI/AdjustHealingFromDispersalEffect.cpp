@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustHealingFromDispersalEffect.hpp"
 
 #include "GameCore/AI/Targets.hpp"

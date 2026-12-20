@@ -1,3 +1,5 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

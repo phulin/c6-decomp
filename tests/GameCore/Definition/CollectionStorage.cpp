@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/TurnPhase.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Map/Route/Builder.hpp"

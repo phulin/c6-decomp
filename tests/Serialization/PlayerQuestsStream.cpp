@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include <algorithm>
 #include "Serialization/PlayerQuestsStream.hpp"
 #include "Simulation/TurnUnit.hpp"

@@ -1,4 +1,9 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "RequirementFixture.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -9,7 +14,6 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
 
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/RequirementSystem.hpp"

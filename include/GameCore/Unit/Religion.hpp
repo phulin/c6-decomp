@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 #include <functional>

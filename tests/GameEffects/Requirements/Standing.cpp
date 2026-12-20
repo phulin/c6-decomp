@@ -1,3 +1,7 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "ThresholdFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"

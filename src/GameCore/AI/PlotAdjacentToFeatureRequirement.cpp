@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Feature.hpp"
 #include "GameCore/AI/PlotAdjacentToFeatureRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"

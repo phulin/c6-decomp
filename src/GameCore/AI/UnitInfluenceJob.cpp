@@ -1,3 +1,4 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"

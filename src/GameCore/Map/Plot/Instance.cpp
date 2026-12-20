@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
 #include "GameCore/City/GrowthSources.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

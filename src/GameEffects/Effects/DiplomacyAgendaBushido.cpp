@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Initialization.hpp"

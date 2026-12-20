@@ -1,4 +1,7 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Lua/GameSignals.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"

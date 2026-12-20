@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameEffects/Requirements/EraIs.hpp"

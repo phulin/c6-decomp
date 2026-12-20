@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "Serialization/PlayerFaithStream.hpp"
 #include "Serialization/Hash.hpp"
@@ -157,92 +158,94 @@ In& PlayerReligionStream::ReadWorshipModifier(In& in, WorshipModifier& row) {
 
 // Linux XP2 RVA 0x2b5d1a0
 Out& PlayerReligionStream::WriteReligion(Out& out) const {
+    const auto values = player.Values();
     const auto& balance = world.players.at(player.id);
     Write(out, religion_version);
     Write(out, balance.faith_q8);
-    Write(out, player.faith_rate_change);
+    Write(out, values.faith_rate_change);
     WriteBelief(out, balance.pantheon);
-    Write(out, player.beliefs_earned);
-    Write(out, player.holy_city);
-    write_count(out, player.belief_yields.size());
-    for (const auto& row : player.belief_yields) WriteBeliefYield(out, row);
-    write_count(out, player.worship_modifiers.size());
-    for (const auto& row : player.worship_modifiers) WriteWorshipModifier(out, row);
-    Write(out, player.building_discount);
-    Write(out, player.spread_distance);
-    Write(out, player.combat_loss);
-    Write(out, player.launched_inquisition);
-    Write(out, player.all_follower_beliefs);
-    Write(out, player.majority_founder_belief);
-    Write(out, player.faith_per_peaceful_founder);
-    Write(out, player.faith_harvest);
-    Write(out, player.faith_chop);
-    Write(out, player.faith_barbarian_plunder);
-    Write(out, player.adopts_ally_religions);
-    Write(out, player.ally_capital_as_holy_city);
-    Write(out, player.holy_sites_as_holy_cities);
-    Write(out, player.spread_modifier);
-    Research::Stream::WriteTechnology(out, techs, player.spread_tech);
-    Write(out, player.tech_modifier);
-    Write(out, player.natural_wonder_relic);
-    Write(out, player.dispersal_faith);
-    Write(out, player.great_person_pressure);
+    Write(out, values.beliefs_earned);
+    Write(out, values.holy_city);
+    write_count(out, values.belief_yields.size());
+    for (const auto& row : values.belief_yields) WriteBeliefYield(out, row);
+    write_count(out, values.worship_modifiers.size());
+    for (const auto& row : values.worship_modifiers) WriteWorshipModifier(out, row);
+    Write(out, values.building_discount);
+    Write(out, values.spread_distance);
+    Write(out, values.combat_loss);
+    Write(out, values.launched_inquisition);
+    Write(out, values.all_follower_beliefs);
+    Write(out, values.majority_founder_belief);
+    Write(out, values.faith_per_peaceful_founder);
+    Write(out, values.faith_harvest);
+    Write(out, values.faith_chop);
+    Write(out, values.faith_barbarian_plunder);
+    Write(out, values.adopts_ally_religions);
+    Write(out, values.ally_capital_as_holy_city);
+    Write(out, values.holy_sites_as_holy_cities);
+    Write(out, values.spread_modifier);
+    Research::Stream::WriteTechnology(out, techs, values.spread_tech);
+    Write(out, values.tech_modifier);
+    Write(out, values.natural_wonder_relic);
+    Write(out, values.dispersal_faith);
+    Write(out, values.great_person_pressure);
     Write(out, player.WallAttackCount());
     write_array(out, promotion_classes, player.WallAttackCountsByClass());
-    Write(out, player.start_inquisition_charges);
-    Write(out, player.trade_destination);
-    Write(out, player.trade_origin);
-    WriteIndividual(out, player.great_person_founder);
-    write_count(out, player.strength_by_religion.size());
-    for (Id value : player.strength_by_religion) Write(out, value);
+    Write(out, values.start_inquisition_charges);
+    Write(out, values.trade_destination);
+    Write(out, values.trade_origin);
+    WriteIndividual(out, values.great_person_founder);
+    write_count(out, values.strength_by_religion.size());
+    for (Id value : values.strength_by_religion) Write(out, value);
     return out;
 }
 
 // Linux XP2 RVA 0x2b5d3d0
 In& PlayerReligionStream::ReadReligion(In& in) const {
+    auto values = player.Values();
     auto& balance = world.players.at(player.id);
     const auto version = take(in);
     auto field = [&](Id since, Id fallback = 0) { return version >= since ? take(in) : fallback; };
     Read(in, balance.faith_q8);
-    Read(in, player.faith_rate_change);
+    Read(in, values.faith_rate_change);
     ReadBelief(in, balance.pantheon);
-    Read(in, player.beliefs_earned);
-    Read(in, player.holy_city);
-    read_list(in, player.belief_yields, [&](auto& row) { ReadBeliefYield(in, row); });
+    Read(in, values.beliefs_earned);
+    Read(in, values.holy_city);
+    read_list(in, values.belief_yields, [&](auto& row) { ReadBeliefYield(in, row); });
     // Both versioned vectors default to themselves. There is no reset here.
     if (version >= 9)
-        read_list(in, player.worship_modifiers, [&](auto& row) { ReadWorshipModifier(in, row); });
-    player.building_discount = field(9);
-    Read(in, player.spread_distance);
-    player.combat_loss = field(11);
-    Read(in, player.launched_inquisition);
-    player.all_follower_beliefs = version >= 3 && take<bool>(in);
-    player.majority_founder_belief = version >= 10 && take<bool>(in);
-    player.faith_per_peaceful_founder = field(7);
-    player.faith_harvest = field(6);
-    player.faith_chop = field(6);
-    player.faith_barbarian_plunder = field(6);
-    player.adopts_ally_religions = field(2);
-    player.ally_capital_as_holy_city = field(2);
-    player.holy_sites_as_holy_cities = field(13);
-    player.spread_modifier = field(4);
-    if (version >= 4) Research::Stream::ReadTechnology(in, techs, player.spread_tech);
-    else player.spread_tech = -1;
-    player.tech_modifier = field(4);
-    player.natural_wonder_relic = field(8);
-    player.dispersal_faith = field(12);
-    player.great_person_pressure = field(18);
+        read_list(in, values.worship_modifiers, [&](auto& row) { ReadWorshipModifier(in, row); });
+    values.building_discount = field(9);
+    Read(in, values.spread_distance);
+    values.combat_loss = field(11);
+    Read(in, values.launched_inquisition);
+    values.all_follower_beliefs = version >= 3 && take<bool>(in);
+    values.majority_founder_belief = version >= 10 && take<bool>(in);
+    values.faith_per_peaceful_founder = field(7);
+    values.faith_harvest = field(6);
+    values.faith_chop = field(6);
+    values.faith_barbarian_plunder = field(6);
+    values.adopts_ally_religions = field(2);
+    values.ally_capital_as_holy_city = field(2);
+    values.holy_sites_as_holy_cities = field(13);
+    values.spread_modifier = field(4);
+    if (version >= 4) Research::Stream::ReadTechnology(in, techs, values.spread_tech);
+    else values.spread_tech = -1;
+    values.tech_modifier = field(4);
+    values.natural_wonder_relic = field(8);
+    values.dispersal_faith = field(12);
+    values.great_person_pressure = field(18);
     player.WallAttackCount() = field(19);
     player.WallAttackCountsByClass().resize(promotion_classes.size());
     if (version >= 20) read_array(in, promotion_classes, player.WallAttackCountsByClass());
     else std::ranges::fill(player.WallAttackCountsByClass(), 0);
-    player.start_inquisition_charges = field(15, -1);
-    player.trade_destination = field(17);
-    player.trade_origin = field(17);
-    if (version >= 14) ReadIndividual(in, player.great_person_founder);
-    else player.great_person_founder = -1;
+    values.start_inquisition_charges = field(15, -1);
+    values.trade_destination = field(17);
+    values.trade_origin = field(17);
+    if (version >= 14) ReadIndividual(in, values.great_person_founder);
+    else values.great_person_founder = -1;
     if (version >= 16)
-        read_list(in, player.strength_by_religion, [&](Id& value) { Read(in, value); });
+        read_list(in, values.strength_by_religion, [&](Id& value) { Read(in, value); });
     return in;
 }
 

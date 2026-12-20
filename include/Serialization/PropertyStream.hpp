@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/PropertyMap.hpp"
 
 #include <iosfwd>
 
