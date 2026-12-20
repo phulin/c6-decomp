@@ -1,3 +1,4 @@
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -2570,6 +2571,11 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         cityPopulation(cityPopulation&&) = default;
     };
     std::vector<cityPopulation> population;
+    const auto* alliances = game.components && game.components->relations_index != UINT32_MAX
+        ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+    if (!alliances && game.player_lifecycle.diplomacy)
+        alliances = &game.player_lifecycle.diplomacy->contacts.relations;
+    if (!alliances) alliances = relations;
     std::vector<Player::ComponentID> victims, returning_spies;
     for (const int index : plots) {
         const auto* plot = map.grid.GetPlot(index);
@@ -2604,14 +2610,22 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
                     city->queue.GetBuildingProductionCost(building));
                 city->queue.RemoveBuilding(building);
             }
-            auto* districts = city->queue.effects.districts;
+            auto* districts = city->EditDistricts().production;
             auto* work = districts ? districts->EditDistrictAt(location) : nullptr;
-            if (work && work->IsComplete() && !sight.tiles.defs.districts.at(work->GetType()).internal_only) {
-                districts->SetPillaged(work->GetType(), location, true, owner, -1, city->queue);
+            auto* cityWorld = territory;
+            if (!cityWorld) {
+                if (auto* roster = game.GameGetPlayer(city->GetOwner())->roster)
+                    cityWorld = &roster->player.world;
+            }
+            const auto* definition = work && work->IsComplete()
+                ? Definitions::GetDistrictDefinitions().At(work->GetType()) : nullptr;
+            if (work && work->IsComplete() && !(definition ? definition->IsInternalOnly()
+                    : sight.tiles.defs.districts.at(work->GetType()).internal_only)) {
+                districts->SetPillaged(work, true, owner, -1, city->queue);
                 if (auto* state = work->combat; state && state->garrison_max > 0 && work->IsComplete()) {
-                    if (territory && territory->damage) {
-                        state->SetDamage(Simulation::TurnDistrict::garrison, state->garrison_max, *territory->damage);
-                        state->SetDamage(Simulation::TurnDistrict::outer, state->outer_max, *territory->damage);
+                    if (cityWorld && cityWorld->damage) {
+                        state->SetDamage(Simulation::TurnDistrict::garrison, state->garrison_max, *cityWorld->damage);
+                        state->SetDamage(Simulation::TurnDistrict::outer, state->outer_max, *cityWorld->damage);
                     } else {
                         state->garrison_damage = state->garrison_max;
                         state->outer_damage = state->outer_max;
@@ -2620,7 +2634,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
                 const bool center = city->GetLocation() == location;
                 if (work->IsPillaged()) {
                     Simulation::PlayerEffects::Grants orders{*game.GameGetPlayer(city->GetOwner())};
-                    if (territory) orders.report_order = territory->city_rules.at(city->GetOwner()).report_order;
+                    if (cityWorld) orders.report_order = cityWorld->city_rules.at(city->GetOwner()).report_order;
                     for (const auto& project : Definitions::GetProjectDefinitions()) {
                         const auto* required = project->GetPrereqDistrictReference();
                         if (required ? int(required->GetCollectionIndex()) == work->GetType() : center)
@@ -2631,7 +2645,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
             }
             if (work) {
                 Simulation::CityTransfer::CityRules local;
-                auto& rules = territory ? territory->city_rules.at(city->GetOwner()) : local;
+                auto& rules = cityWorld ? cityWorld->city_rules.at(city->GetOwner()) : local;
                 rules.RemoveDistrict(*city, work->GetType());
             }
             city->queue.CheckActiveProduction();
@@ -2639,10 +2653,14 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         if (row->IsAffectImprovements() && tile.GetImprovementType() != -1)
             map.GetImprovementBuilder().SetImprovementPillaged(location.x, location.y, true, eAttackingPlayer);
         if (row->IsAffectRoutes()) {
-            // The standalone map can share the pillage world before it owns a route builder.
             auto* builder = map.GetRouteBuilder();
-            auto* routes = builder ? &builder->map : game.GetSignals().pillage;
-            if (routes && routes->routes.at(index).IsRoute()) routes->SetRoutePillaged(*plot, true);
+            if (!builder && game.operation_worlds) builder = game.operation_worlds->routes;
+            if (builder) {
+                if (builder->map.routes.at(index).IsRoute())
+                    builder->SetRoutePillaged(location.x, location.y, true);
+            } else if (auto* routes = game.GetSignals().pillage; routes && routes->routes.at(index).IsRoute()) {
+                routes->SetRoutePillaged(*plot, true);
+            }
         }
         if (row->IsAffectUnits()) {
             for (unsigned layer = 0; layer <= 3; ++layer) {
@@ -2650,7 +2668,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
                     if (layer == 2) {
                         const auto* unit = lookupUnit(*this, key);
                         if (!unit) continue;
-                        if (unit->owner == owner || (relations && relations->IsAllied(unit->owner, owner))) {
+                        if (unit->owner == owner || (alliances && alliances->IsAllied(unit->owner, owner))) {
                             returning_spies.push_back(key);
                             continue;
                         }
@@ -2659,7 +2677,9 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
                 }
             }
         }
-        auto* fallout = game.components ? Game::Fallout::Manager::GetInstance(*game.components) : map.fallout;
+        auto* fallout = game.components && game.components->fallout_index != UINT32_MAX
+            ? Game::Fallout::Manager::GetInstance(*game.components) : nullptr;
+        if (!fallout) fallout = map.fallout;
         if (fallout) fallout->AddFallout(index, row->GetFalloutDuration());
     }
     for (const auto& entry : population) {
@@ -2687,8 +2707,10 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         auto* unit = lookupUnit(*this, key);
         if (!unit) continue;
         const auto services = unit->unit_services.lock();
-        if (!services || !services->spies) throw std::logic_error("missing espionage manager for blast evacuation");
-        auto& spies = *services->spies;
+        auto* missions = game.operation_worlds ? game.operation_worlds->spies : nullptr;
+        if (!missions && services) missions = services->spies;
+        if (!missions) throw std::logic_error("missing espionage manager for blast evacuation");
+        auto& spies = *missions;
         auto& actor = combatActor(*this, *unit);
         auto& spy = *spies.unit(actor.orders).spy;
         auto& spyOwner = *game.GameGetPlayer(unit->owner);
@@ -2696,20 +2718,23 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         if (operation != -1) spies.AbortMission(operation, actor.orders);
         const int turn = game.GetCurrentGameTurn();
         const auto* capital = Simulation::Elimination::World::GetCapitalCity(spyOwner, map.build.game, unit->owner);
-        spies.players.at(unit->owner).MoveSpyOffMap(spy, sight.units.types.at(unit->type).hash,
-                                                   ranged::add(turn, 1), capital->GetLocation());
+        if (!capital) throw std::logic_error("missing capital for blast evacuation");
+        auto* records = spyOwner.EditEspionage();
+        if (!records) records = &spies.players.at(unit->owner);
+        records->MoveSpyOffMap(spy, sight.units.types.at(unit->type).hash,
+                               ranged::add(turn, 1), capital->GetLocation());
     }
     game.GetSignals().nuke_used.Emit(owner, kLocation, int(eWMD));
     Reporting::Event::Send(0x9cc603a8, kLocation, owner, int(eWMD));
     for (const int other : affected) {
         if (other == owner) continue;
-        auto* diplomacy = player.EditDiplomacy();
+        const auto* diplomacy = player.GetDiplomacy();
         if (!diplomacy) continue;
-        auto* wars = diplomacy->state ? &diplomacy->state->proposals.world :
-            diplomacy->manager ? diplomacy->manager->wars : nullptr;
+        auto* state = diplomacy->state ? diplomacy->state : game.player_lifecycle.diplomacy;
+        auto* wars = state ? &state->proposals.world : diplomacy->manager ? diplomacy->manager->wars : nullptr;
         constexpr auto surprise = Simulation::Diplomacy::War::surprise;
         if (wars && diplomacy->CanDeclareWarOn(other, surprise, false, false, -1, *wars))
-            diplomacy->DeclareWarOn(other, surprise, false, false, false, *wars);
+            player.EditDiplomacy()->DeclareWarOn(other, surprise, false, false, false, *wars);
     }
     return true;
 }
