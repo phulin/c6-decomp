@@ -32,9 +32,6 @@ public:
 
     Id type = -1;
     Hash hash;
-private:
-    // XP2 declaration 0x2819470
-    void DeleteAbstract();
 };
 
 } // namespace GameCore::City::Commands

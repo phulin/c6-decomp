@@ -1,3 +1,3 @@
 #include "GameCore/City/Commands/BaseHandler.hpp"
 
-// XP2 test 0x2819470 BaseHandler::~BaseHandler
+// Concrete handler deletion is checked by handler_lifetimes in Manager.cpp.

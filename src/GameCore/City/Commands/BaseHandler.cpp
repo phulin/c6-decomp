@@ -6,6 +6,7 @@ namespace GameCore::City::Commands {
 BaseHandler::BaseHandler() = default;
 
 // Linux XP2 RVA 0x2705d00
+// Linux XP2 RVA 0x2819470
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x2819290
@@ -21,14 +22,6 @@ BaseHandler::Id BaseHandler::GetType() const {
 // Linux XP2 RVA 0x2705d30
 BaseHandler::Hash BaseHandler::GetHash() const {
     return hash;
-}
-
-// XP2 pending 0x2819470
-void BaseHandler::DeleteAbstract() {
-    /* XP2 assembly
-    0x2819470: ud2
-    */
-    xp2::unimplemented(0x2819470);
 }
 
 } // namespace GameCore::City::Commands
