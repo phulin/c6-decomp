@@ -359,13 +359,20 @@ void Espionage::InitializeSignals() {
             DoTurnActivate(Control::ControlPriority{priority}, first);
         }, &activationEndpoint);
     }
-    const auto* worlds = m_player->game ? m_player->game->operation_worlds : nullptr;
-    if (!worlds || !worlds->spies) return;
-
-    auto& signals = worlds->spies->mission_success;
+    const auto* game = m_player->game;
+    if (!game) return;
     std::size_t slot = 0;
     auto subscribe = [&](Message::Handle& handle, unsigned hash, EspionageAct act) {
-        handle = signals[hash].SubscribeHandle(
+        // Registration can outlive the Worlds argument. Each live handler
+        // publishes on its own spy world, even without a retained Worlds.
+        auto* spies = game->operation_worlds ? game->operation_worlds->spies : nullptr;
+        if (game->operations) {
+            const auto* handler = game->operations->GetHandlerFromHash(hash);
+            if (const auto* spy = dynamic_cast<const Unit::Operations::SpyBaseHandler*>(handler))
+                spies = &spy->world;
+        }
+        if (!spies) return;
+        handle = spies->mission_success[hash].SubscribeHandle(
             [this, act](int player, const City::Instance* city, bool detected) {
                 // The host publishes a read-only city. XP2 takes a mutable pointer but only reads its owner.
                 OnSpyMissionCompleted(act, PlayerTypes{player}, const_cast<City::Instance*>(city), detected);
