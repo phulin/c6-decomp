@@ -3,7 +3,7 @@
 import re
 
 
-LOCAL_POINTER_RETURN = re.compile(r"\)::\w+\* (?=(?:eastl|std)::)")
+LOCAL_POINTER_RETURN = re.compile(r"\)(?: const)?::\w+\* (?=(?:eastl|std)::)")
 
 
 def callable_name(name):
@@ -18,10 +18,12 @@ def callable_name(name):
             if name.startswith("(*fastdelegate::detail::horrible_cast<", i):
                 return name[i + 2:]
             # F(int)::Item* eastl::move<...> starts with the enclosing
-            # function of the local return type. Ignore nested parameters.
+            # function of the local return type. It can also enclose a
+            # lambda's operator()(...) const. Skip nested arguments.
             if match := LOCAL_POINTER_RETURN.search(name, i):
                 end = match.start()
-                if name.count("(", i, end) == name.count(")", i, end) + 1:
+                if (name.count("(", i, end) == name.count(")", i, end) + 1
+                        and name.count("<", i, end) == name.count(">", i, end)):
                     return name[match.end():]
             break
         if not depth and name.startswith("operator", i):
