@@ -16,12 +16,12 @@ python3 -B tools/reconstruction/port.py \
 ```
 
 Choose a new output directory for each run. The tool refuses existing
-directories and paths under `game`. It writes one `src/<owner>.cpp` per
+directories and paths under the source, include, test and tool directories. It writes one `src/<owner>.cpp` per
 accepted owner and a `ports.jsonl` decision log. Each audited method has
 one row. Source or record addresses outside the native method table have
 additional rows with reason `no-native-method`. Skips include the first
 failed check and retain the audit reasons. Staged rows name the original
-source, output path and any native field. The summary counts rows, including
+source, XP2 linkage, output path and any native field. The summary counts rows, including
 declarations without an RVA. A run with no accepted bodies emits only the log.
 
 ## Evidence and limits

@@ -3,7 +3,10 @@
 ## Scope
 
 Reconstruct simulation-relevant functions from the pinned Linux Gathering Storm
-XP2 build as a standalone C++20 simulator. Work one native function at a time:
+XP2 build as a standalone library. Target C++17 as supported by Clang 6
+and libc++ 6. The existing simulator still depends on some C++20 features.
+Use the [native declaration tools](tools/reconstruction/README.md) for migration.
+Work one native function at a time and
 preserve call boundaries, ownership, types, numeric widths, rounding, ordered
 state changes and gameplay RNG; add direct checks and record limits as functions
 land. Use DWARF for ownership, signatures and inheritance. Keep major-civilization
@@ -20,8 +23,9 @@ gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbaria
 The `include`, `src` and `tests` trees share the same module paths. Follow
 native ownership under `GameCore`, `GameEffects`, `Hex` and related directories.
 Use PascalCase for class and topic files, including simulator integrations.
-Declare XP2 types in their native namespaces. Keep helpers and the hotseat
-driver under `Simulation`. Use PascalCase for nested namespaces.
+Use generated XP2 declarations and native namespaces for migrated code.
+Keep the hotseat driver outside the native library. Use PascalCase for nested
+namespaces.
 
 Use the generated [runtime worklist](docs/runtime_worklist.md) as the current
 queue. Keep historical sampling totals separate. [Function records](docs/functions/)

@@ -6,6 +6,12 @@ Set `max_output_tokens` or `max_tokens`, whichever the tool supports for limitin
 
 Batch independent file reads and searches into a single tool call when practical.
 
+# C++ compatibility
+
+Use only C++17 language and library features supported by Clang 6 and
+libc++ 6 for new C++, including generated headers and tests. Avoid adding
+dependencies on C++20 facilities still present in the simulator.
+
 # Test builds
 
 Use incremental builds only for testing. Keep one persistent Ninja build in

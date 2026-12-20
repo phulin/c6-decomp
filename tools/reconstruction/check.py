@@ -1,5 +1,6 @@
 """Check the declaration tree and optionally compile staged bodies with Clang 6."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import shlex
@@ -19,16 +20,36 @@ def update(path, text):
 
 def port_sources(ports):
     paths = set()
+    expected = {}
     with (ports / "ports.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if row["status"] == "staged":
                 path = (ports / row["output"]).resolve()
                 if not path.is_relative_to((ports / "src").resolve()) or path.suffix != ".cpp":
                     raise ValueError(f"invalid staged source path {path}")
+                name = row["linkage"]
+                if not name or name in expected:
+                    raise ValueError(f"missing or duplicate expected linkage {name!r}")
+                expected[name] = row["rva"]
                 paths.add(path)
     if not paths:
         raise ValueError("no staged sources")
-    return sorted(paths)
+    return sorted(paths), expected
+
+
+def verify_symbols(archive, expected):
+    # One strong definition per XP2 symbol. The compiler can emit additional
+    # definitions such as multiple destructor variants and weak inline bodies.
+    output = subprocess.check_output(["nm", "-g", "--defined-only", archive], text=True)
+    found = Counter(words[-1] for line in output.splitlines()
+                    if len(words := line.split()) == 3 and words[-2] == "T")
+    errors = [dict(rva=rva, linkage=name, count=found[name]) for name, rva in expected.items()
+              if found[name] != 1]
+    update(archive.with_suffix(".symbols.json"),
+           json.dumps(dict(expected=len(expected), errors=errors), indent=2) + "\n")
+    if errors:
+        raise ValueError(f"{len(errors)} linkage failures, first {errors[0]}")
+    print(f"Verified {len(expected)} unique XP2 symbols in {archive}")
 
 
 def check(tree, build, ports=None, jobs=3):
@@ -57,14 +78,14 @@ rule object
   deps = gcc
   description = Compiling $in
 rule archive
-  command = ar rcs $out.tmp $in && mv $out.tmp $out
+  command = ar rcs $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
   description = Archiving $out
 build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
 """
     targets = ["reconstruction/XP2.stamp"]
     if ports:
         objects = []
-        paths = port_sources(ports)
+        paths, expected = port_sources(ports)
         for i in range(0, len(paths), 60):
             name = f"batch_{i // 60}"
             update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in paths[i:i + 60]))
@@ -74,7 +95,10 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         targets.append("reconstruction/libxp2.a")
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
     update(manifest, ninja)
-    return subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
+    rc = subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
+    if not rc and ports:
+        verify_symbols(work / "libxp2.a", expected)
+    return rc
 
 
 if __name__ == "__main__":
