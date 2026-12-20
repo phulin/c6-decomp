@@ -54,16 +54,21 @@ void DiplomaticActionEvaluators::Associate(DiplomaticActions action, bool reeval
 template<class Evaluator, class Type>
 void DiplomaticActionEvaluators::BindTypedAction(DiplomaticActions action, Type type, bool reevaluateForDeals) {
     const int i = static_cast<int>(action);
+    // Linux XP2 RVA 0x20925d0 0x2092b50 0x20931b0
     m_costs[i] = [type](const Player::Instance& a, const Player::Instance& b, const Diplomatic* c) {
         return Evaluator::Cost(a, b, c, type);
     };
+    // Linux XP2 RVA 0x2092710 0x2092c90 0x20932e0
     m_desirabilities[i] = [type](const Player::Instance& a, const Player::Instance& b, const Diplomatic* c) {
         return Evaluator::Desirability(a, b, c, type);
     };
+    // Linux XP2 RVA 0x2092820 0x2092da0 0x20933f0
     m_isReadies[i] = [type](const Player::Instance& a, const Player::Instance& b, bool prep) {
-        return Evaluator::IsReady(a, b, prep, type);
+        if constexpr (std::is_same_v<Evaluator, ProposeAllianceEvaluator>) return false;
+        else return Evaluator::IsReady(a, b, prep, type);
     };
     m_prepareActions[i] = &Evaluator::PrepareAction;
+    // Linux XP2 RVA 0x2092920 0x2092ec0 0x20934f0
     m_takeActions[i] = [type](Player::Instance& a, const Player::Instance& b) {
         Evaluator::TakeAction(a, b, type);
     };

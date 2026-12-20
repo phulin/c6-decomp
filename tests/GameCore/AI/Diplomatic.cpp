@@ -586,9 +586,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
-// XP2 test 0x20617f0 Diplomatic::GetDiplomaticModifiers
-// XP2 test 0x2061fb0 Diplomatic::OnDealEnacted
-// XP2 test 0x2062020 Diplomatic::OnDealReneged
 // XP2 test 0x2062170 Diplomatic::OnDeclaredFriend
 // XP2 test 0x2062230 Diplomatic::OnDeclaredFriendEnded
 // XP2 test 0x20622b0 Diplomatic::OnAlliance
@@ -603,5 +600,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
 // XP2 test 0x2063e00 Diplomatic::GetBestAction
-// XP2 test 0x2064fb0 Diplomatic::EvaluateDealItemDesirability
-// XP2 test 0x2067fd0 Diplomatic::ProcessDeal
