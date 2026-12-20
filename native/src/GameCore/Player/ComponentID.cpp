@@ -110,3 +110,17 @@ bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x208e9e0
+bool ComponentID::IsValid() const {
+    return m_eOwner != -1 && m_nID != INVALID_ID;
+}
+
+// Linux XP2 RVA 0x2166b20
+GameCore::Player::ComponentID::Type ComponentID::GetType() const {
+    return static_cast<Type>(m_eType);
+}
+
+} // namespace GameCore::Player

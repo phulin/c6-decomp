@@ -1,4 +1,6 @@
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Game/Techs.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -29,5 +31,71 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8a800
 Techs::~Techs() = default;
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2189570
+const GameCore::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
+    return m_kResearchQueue.get();
+}
+
+// Linux XP2 RVA 0x2421250
+void Techs::ChangeFreeTechBoostWonderEra(int iChange) {
+    m_iFreeTechBoostWonderEra.edit() += iChange;
+}
+
+// Linux XP2 RVA 0x2422400
+void Techs::ChangeModifiedBoost(int iBoost) {
+    m_iModifiedBoost.edit() += iBoost;
+}
+
+// Linux XP2 RVA 0x2b3d430
+GameCore::FixedPoint Techs::GetScienceRateChange() const {
+    return m_xScienceRateChange.get();
+}
+
+// Linux XP2 RVA 0x2b8a940
+void Techs::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x2b8e280
+const GameCore::Player::Instance & Techs::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b8e6a0
+GameCore::Player::Instance & Techs::EditPlayer() {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b8e860
+int Techs::GetModifiedBoost() const {
+    return m_iModifiedBoost.get();
+}
+
+// Linux XP2 RVA 0x2b8e8e0
+int Techs::GetFreeTechBoostWonderEra() const {
+    return m_iFreeTechBoostWonderEra.get();
+}
+
+// Linux XP2 RVA 0x2b8acb0
+int Techs::GetResearchCost(GameCore::TechTypes eTech) const {
+    const auto index = Types::GetIndex(eTech);
+    return Game::Techs::Get().GetTechCost(index, false);
+}
+
+// Linux XP2 RVA 0x2b8b8d0
+int Techs::GetTurnsLeft() const {
+    const auto tech = GetResearchingTech();
+    return tech == TechTypes::NO_TECH ? -1 : GetTurnsLeft(tech);
+}
+
+// Linux XP2 RVA 0x2b8c830
+uint Techs::NumTechs() const {
+    return Game::Techs::Get().GetNumTechs();
+}
 
 } // namespace GameCore::Player

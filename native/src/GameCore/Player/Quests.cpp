@@ -1,4 +1,5 @@
 #include "GameCore/Player/Quests.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Quest.hpp"
@@ -46,6 +47,16 @@ void Quests::Uninitialize() {
 const GameCore::Player::Instance & Quests::GetPlayer() const {
     if (m_pPlayer.IsNULL()) throw std::logic_error("unbound player quests");
     return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b5cd50
+bool Quests::CanProposeQuests() const {
+    return GetPlayer().GetInfluence().CanReceiveInfluence();
+}
+
+// Linux XP2 RVA 0x2b5cd70
+bool Quests::CanCompleteQuests() const {
+    return GetPlayer().GetInfluence().CanGiveInfluence();
 }
 
 } // namespace GameCore::Player

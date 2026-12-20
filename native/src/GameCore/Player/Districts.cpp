@@ -50,3 +50,142 @@ void Districts::SetDistrictUnlockTech(GameCore::DistrictTypes district, GameCore
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x20a11b0
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::begin() const {
+    return m_kDistricts.begin();
+}
+
+// Linux XP2 RVA 0x20a11c0
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::end() const {
+    return m_kDistricts.end();
+}
+
+// Linux XP2 RVA 0x20bd0a0
+const GameCore::Player::Districts::DistrictList & Districts::GetList() const {
+    return m_kDistricts;
+}
+
+// Linux XP2 RVA 0x21433b0
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
+    return m_kDistricts.Begin();
+}
+
+// Linux XP2 RVA 0x21433c0
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::End() const {
+    return m_kDistricts.End();
+}
+
+// Linux XP2 RVA 0x24243e0
+void Districts::ChangeEnvoysNonSpecialty(int iDelta) {
+    m_iEnvoysNonSpecialty.edit() += iDelta;
+}
+
+// Linux XP2 RVA 0x2424410
+void Districts::AddFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature) {
+    m_aFeatureRequiredForSpecialtyDistricts.edit()[static_cast<size_t>(eFeature)] += 1;
+}
+
+// Linux XP2 RVA 0x2424430
+void Districts::RemoveFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature) {
+    m_aFeatureRequiredForSpecialtyDistricts.edit()[static_cast<size_t>(eFeature)] += -1;
+}
+
+// Linux XP2 RVA 0x2424460
+void Districts::AddFreeBuildingWhenSpecialtyDistrictConstructed() {
+    m_iFreeBuildingWhenSpecialtyDistrictConstructed.edit() += 1;
+}
+
+// Linux XP2 RVA 0x2424480
+void Districts::RemoveFreeBuildingWhenSpecialtyDistrictConstructed() {
+    m_iFreeBuildingWhenSpecialtyDistrictConstructed.edit() += -1;
+}
+
+// Linux XP2 RVA 0x24244b0
+void Districts::ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.edit()[static_cast<size_t>(eDistrict)] += iDelta;
+}
+
+// Linux XP2 RVA 0x24244f0
+void Districts::AddDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictCannotBeBuiltAdjacentToCity.edit()[static_cast<size_t>(eDistrict)] += 1;
+}
+
+// Linux XP2 RVA 0x2424510
+void Districts::RemoveDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictCannotBeBuiltAdjacentToCity.edit()[static_cast<size_t>(eDistrict)] += -1;
+}
+
+// Linux XP2 RVA 0x2424540
+void Districts::ChangeSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_aSpecificDistrictGrantEnvoys.edit()[static_cast<size_t>(eDistrict)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2428160
+uint Districts::GetCount() const {
+    return m_kDistricts.Size();
+}
+
+// Linux XP2 RVA 0x2ae12a0
+GameCore::District::Instance * Districts::CreateAt(GameCore::IDType listID) {
+    return m_kDistricts.AddAt(listID);
+}
+
+// Linux XP2 RVA 0x2ae12f0
+int Districts::GetCost(GameCore::DistrictTypes eDistrict) const {
+    return m_aCurrentDistrictCost.get()[static_cast<size_t>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2ae4310
+const GameCore::Player::Instance & Districts::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ae43e0
+GameCore::Player::Instance & Districts::EditPlayer() {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ae4830
+bool Districts::GetFreeBuildingWhenSpecialtyDistrictConstructed() {
+    return m_iFreeBuildingWhenSpecialtyDistrictConstructed.get() > 0;
+}
+
+// Linux XP2 RVA 0x2ae4840
+int Districts::GetEnvoysNonSpecialty() {
+    return m_iEnvoysNonSpecialty.get();
+}
+
+// Linux XP2 RVA 0x2c8f590
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::Begin() {
+    return m_kDistricts.Begin();
+}
+
+// Linux XP2 RVA 0x2c8f5d0
+RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Districts::End() {
+    return m_kDistricts.End();
+}
+
+// Linux XP2 RVA 0x2ae1280
+GameCore::District::Instance * Districts::Create(GameCore::PlotCoord kLocation, GameCore::DistrictTypes eDistrictType, GameCore::City::Instance * pkOwner) {
+    return Create(kLocation.x, kLocation.y, eDistrictType, pkOwner);
+}
+
+// Linux XP2 RVA 0x2ae20b0
+bool Districts::GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict) {
+    return eDistrict != DistrictTypes::NO_DISTRICT && m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.get()[static_cast<size_t>(eDistrict)] > 0;
+}
+
+// Linux XP2 RVA 0x2ae20e0
+int Districts::GetSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict) {
+    return eDistrict == DistrictTypes::NO_DISTRICT ? 0 : m_aSpecificDistrictGrantEnvoys.get()[static_cast<size_t>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2ae2100
+bool Districts::GetDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) const {
+    return eDistrict != DistrictTypes::NO_DISTRICT && m_aDistrictCannotBeBuiltAdjacentToCity.get()[static_cast<size_t>(eDistrict)] > 0;
+}
+
+} // namespace GameCore::Player

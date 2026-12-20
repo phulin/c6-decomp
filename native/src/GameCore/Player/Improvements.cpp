@@ -33,3 +33,17 @@ namespace GameCore::Player {
 Improvements::~Improvements() = default;
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x27dcaf0
+uint Improvements::GetImprovementPlotListSize() const {
+    return m_aiImprovements.get().size();
+}
+
+// Linux XP2 RVA 0x2b1cff0
+void Improvements::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+}
+
+} // namespace GameCore::Player

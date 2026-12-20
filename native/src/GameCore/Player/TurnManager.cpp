@@ -1,4 +1,6 @@
 #include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -54,5 +56,28 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ba0b20
 TurnManager::~TurnManager() = default;
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ba0b10
+TurnManager::TurnManager(GameCore::Player::Instance * pPlayer)
+    : m_pPlayer(pPlayer) {}
+
+// Linux XP2 RVA 0x2ba0b30
+void TurnManager::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+}
+
+// Linux XP2 RVA 0x2ba1750
+void TurnManager::DoBeginTurn() {
+    m_pPlayer->GetAiControlManager().BeginTurn();
+}
+
+// Linux XP2 RVA 0x2ba17b0
+void TurnManager::DoSetTurnComplete(GameCore::Events::TurnRequest::RequestSubTypes eRequestType) {
+    m_pPlayer->EditCities().DoSetTurnComplete(eRequestType);
+}
 
 } // namespace GameCore::Player

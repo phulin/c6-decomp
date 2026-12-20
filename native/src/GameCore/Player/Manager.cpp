@@ -17,3 +17,17 @@ bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2667930
+GameCore::PlayerTypes Manager::GetLocalObserver() const {
+    return m_eLocalObserver;
+}
+
+// Linux XP2 RVA 0x2b52d80
+void Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
+    m_eLocalObserver = ePlayer;
+}
+
+} // namespace GameCore::Player
