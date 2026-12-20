@@ -1,0 +1,117 @@
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
+#include "String/BasicT.inl"
+
+namespace GameCore::Rules {
+
+static Manager* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bec250
+Manager::~Manager() { Uninitialize(); }
+
+// Linux XP2 RVA 0x2bec2c0
+void Manager::Initialize() {
+    CreateRules();
+    InitializeRules();
+}
+
+// Linux XP2 RVA 0x2bec2e0
+void Manager::Uninitialize() { UninitializeRules(); }
+
+// Linux XP2 RVA 0x2bec2f0
+void Manager::CreateRules() {
+    for (auto& entry : m_kRegistry) entry.m_pkRule = entry.m_kCreator();
+}
+
+// Linux XP2 RVA 0x2bec330
+void Manager::InitializeRules() {
+    for (auto& entry : m_kRegistry)
+        if (entry.m_pkRule) entry.m_pkRule->Initialize();
+}
+
+// Linux XP2 RVA 0x2bec370
+void Manager::InitializePostLoad() {
+    for (auto& entry : m_kRegistry)
+        if (entry.m_pkRule) entry.m_pkRule->InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x2bec3b0
+void Manager::UninitializeRules() {
+    for (auto& entry : m_kRegistry)
+        if (entry.m_pkRule) entry.m_pkRule->Uninitialize();
+    m_kRegistry.clear();
+}
+
+// Linux XP2 RVA 0x2bec430
+IInstance* Manager::GetRules(uint id) {
+    for (auto& entry : m_kRegistry)
+        if (entry.m_uiID == id) return entry.m_pkRule;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2bec460
+void Manager::Read(::Serialization::IStream& stream) {
+    uint version, id;
+    stream >> version;
+    if (version == 1) {
+        uint count;
+        stream >> count;
+        stream >> id;
+        if (id == Placement::Get().GetID()) Placement::Get().Read(stream);
+    } else {
+        do {
+            stream >> id;
+            if (auto* rule = GetRules(id)) rule->Read(stream);
+        } while (id != 0);
+    }
+}
+
+// Linux XP2 RVA 0x2bec510
+void Manager::Write(::Serialization::OStream& stream) {
+    stream << 1u;
+    stream << 1u;
+    Placement::Get().Write(stream);
+}
+
+// Linux XP2 RVA 0x2bec560
+void Manager::Register(const char* name, CreateRuleFunc creator) {
+    if (!name) return;
+    const uint id = Utilities::MakeHash(name);
+    for (auto& entry : m_kRegistry) {
+        if (entry.m_uiID == id) {
+            entry.m_uiID = id;
+            entry.m_szID = name;
+            entry.m_kCreator = creator;
+            return;
+        }
+    }
+    Entry entry;
+    entry.m_uiID = id;
+    entry.m_szID = name;
+    entry.m_kCreator = creator;
+    m_kRegistry.push_back(std::move(entry));
+}
+
+// Linux XP2 RVA 0x2bec650
+void Manager::Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Manager;
+}
+
+// Linux XP2 RVA 0x2bec6a0
+Manager& Manager::Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bec6b0
+void Manager::Set(Manager* instance) {
+    if (ms_pkInstance == instance) return;
+    delete ms_pkInstance;
+    ms_pkInstance = instance;
+}
+
+// Linux XP2 RVA 0x2bec7e0
+Manager::Entry::Entry() : m_pkRule(nullptr), m_uiID(0) {}
+
+} // namespace GameCore::Rules

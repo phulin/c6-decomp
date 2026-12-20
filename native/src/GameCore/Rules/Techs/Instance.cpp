@@ -1,5 +1,6 @@
+#include "GameCore/Rules/Techs/Functions.hpp"
 #include "GameCore/Rules/Techs/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bf23e0
@@ -21,3 +22,33 @@ uint Instance::GetID() const { return 0xe09a3f3c; }
 
 // Linux XP2 RVA 0x2bf23c0
 void GameCore::Rules::Techs::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Techs {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bf22c0
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bf2340
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bf2380
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bf23b0
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bf23d0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bf23f0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Techs

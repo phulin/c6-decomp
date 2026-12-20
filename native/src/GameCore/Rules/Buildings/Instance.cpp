@@ -1,5 +1,6 @@
+#include "GameCore/Rules/Buildings/Functions.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bd3fe0
@@ -21,3 +22,33 @@ uint Instance::GetID() const { return 0x216c57b7; }
 
 // Linux XP2 RVA 0x2bd3fc0
 void GameCore::Rules::Buildings::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Buildings {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bd3ec0
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bd3f40
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bd3f80
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bd3fb0
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bd3fd0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bd3ff0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Buildings

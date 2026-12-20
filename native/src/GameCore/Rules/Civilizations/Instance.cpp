@@ -1,5 +1,6 @@
+#include "GameCore/Rules/Civilizations/Functions.hpp"
 #include "GameCore/Rules/Civilizations/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bd87b0
@@ -21,3 +22,33 @@ uint Instance::GetID() const { return 0x2ea66215; }
 
 // Linux XP2 RVA 0x2bd8790
 void GameCore::Rules::Civilizations::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Civilizations {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bd8690
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bd8710
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bd8750
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bd8780
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bd87a0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bd87c0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Civilizations

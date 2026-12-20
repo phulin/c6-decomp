@@ -1,5 +1,6 @@
+#include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Civics/Instance.hpp"
-#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
 // Linux XP2 RVA 0x2bd8620
@@ -21,3 +22,33 @@ uint Instance::GetID() const { return 0x2a09e61f; }
 
 // Linux XP2 RVA 0x2bd8600
 void GameCore::Rules::Civics::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Civics {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bd8500
+IInstance* Create() {
+    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bd8580
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bd85c0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bd85f0
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bd8610
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bd8630
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Civics

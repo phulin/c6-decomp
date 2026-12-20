@@ -1,3 +1,8 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingReplace.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Rules/Buildings/Shared/Instance.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
 
@@ -5,5 +10,30 @@ namespace GameCore::Rules::Buildings::Shared {
 
 // Linux XP2 RVA 0x26ac030
 Instance::Instance() = default;
+
+// Linux XP2 RVA 0x26ac040
+bool Instance::AreSameOrReplacement(BuildingTypes first, BuildingTypes second) {
+    if (first == second) return true;
+    const auto replaces = [](BuildingTypes base, BuildingTypes other) {
+        const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<uint>(base));
+        if (!row) return false;
+        for (const auto* link : row->GetReplacedByCollection()) {
+            if (!link) continue;
+            const auto* replacement = link->GetReplacementBuildingReference();
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(other))
+                return true;
+        }
+        return false;
+    };
+    return replaces(first, second) || replaces(second, first);
+}
+
+// Linux XP2 RVA 0x26ac150
+BuildingTypes Instance::GetGenericEquivalent(BuildingTypes type) {
+    const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<uint>(type));
+    for (const auto* link : row->GetReplacesCollection())
+        return static_cast<BuildingTypes>(link->GetBaseBuildingReference()->GetCollectionIndex());
+    return type;
+}
 
 } // namespace GameCore::Rules::Buildings::Shared
