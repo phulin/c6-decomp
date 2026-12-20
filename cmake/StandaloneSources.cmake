@@ -3,6 +3,8 @@ set_source_files_properties(
     src/Serialization/DiplomaticStream.cpp
     src/Serialization/EconomicAIStream.cpp
     src/Serialization/GameQuestStream.cpp
+    src/Serialization/MemoryOStream.cpp
+    src/Platform/MemoryBuffer.cpp
     src/Serialization/ModifierStream.cpp
     src/Data/TypedVariant.cpp
     src/GameCore/AI/CityBuild.cpp

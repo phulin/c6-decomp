@@ -1,0 +1,27 @@
+rva	implementation	test	status	limits
+0x291ccd0	Serialization::operator<<(District::AppealYieldChange)	tests/Serialization/GameStream.cpp appeal_record	implemented	Version 15 at 0x2f30b08. GetYieldDefinitions and IndexToHash preserve known hashes. The ordinary district save omits this transient list.
+0x2980e80	Serialization::operator>>(DiplomaticRelations) pairIndex	tests/Serialization/GameStream.cpp diplomatic_relations, archived_relations	implemented	Reverse triangular index within validated player limits. Applied in wire order on the v16 tables. No older save conversion.
+0x2a17670	Serialization::RemoveNullTypes<eastl::vector<GameCore::BeliefTypes>>	tests/Serialization/GameStream.cpp people_religion, archived_people_religion	implemented	Stable remove/erase of -1. ReligionData stores the remaining ordinals as integers.
+0x2a176c0	Serialization::RemoveNullTypes<eastl::vector<GameCore::BuildingTypes>>	tests/Serialization/GameStream.cpp people_religion, archived_people_religion	implemented	Stable remove/erase of -1 after both belief and building vectors were read.
+0x2a17710	Serialization::RemoveNullTypes<eastl::vector<GameCore::UnitTypes>>	tests/Serialization/GameStream.cpp people_religion, archived_people_religion	implemented	Stable remove/erase of -1 after reading enabled units.
+0x2a46cb0	Serialization::MemoryOStream::~MemoryOStream	tests/GameCore/Messages/DiplomacyDeal.cpp TestMemoryStream, TestOfferFields	implemented	Member and base destruction by C++ RAII. Host buffer frees through its allocator.
+0x2bcab00	Serialization::Bitfield<24>::Bitfield	tests/Serialization/MapStream.cpp packed_flags, plots	implemented	DWARF 0x092a1bd7. Three bytes followed by an aligned unsigned cursor.
+0x2bcab10	Serialization::Bitfield<24>::Add	tests/Serialization/MapStream.cpp packed_flags, plots	implemented	Replace one bit, low bit first. Added bounds exception outside native storage.
+0x2bcab50	Serialization::Bitfield<24>::Write	tests/Serialization/MapStream.cpp packed_flags, plots	implemented	Always writes three bytes.
+0x2bcabb0	Serialization::Bitfield<24>::Read	tests/Serialization/MapStream.cpp packed_flags, versions	implemented	Consume ceil(bits/8) bytes using unsigned arithmetic, retain first three whole bytes then reset cursor.
+0x2bcac20	Serialization::Bitfield<24>::GetNext	tests/Serialization/MapStream.cpp packed_flags, plots	implemented	Advance once per access. Added bounds exception outside native storage.
+0x2bcae90	Serialization::Bitfield<24>::Clear	tests/Serialization/MapStream.cpp packed_flags	implemented	Zero storage only, preserve cursor.
+0x2bf7ef0	Serialization::operator<<(Trade::Vertex)	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Delegate to Vertex::Write and return the original stream.
+0x2bf7f70	Serialization::operator>>(Trade::Vertex)	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Delegate to Vertex::Read and return the original stream.
+0x2bfd0b0	Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024>::HeapMemoryOStream	tests/GameCore/Messages/DiplomacyDeal.cpp TestMemoryStream, TestOfferFields	implemented	DWARF 0x09801a9d. Pool 51. Use an allocator base for safe lifetime through buffer destruction. Simulator byte adapter and heap replace native ABI and pool accounting.
+0x2c02570	Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024>::~HeapMemoryOStream	tests/GameCore/Messages/DiplomacyDeal.cpp TestMemoryStream	implemented	Deleting destructor via owning pointer to MemoryOStream. C++ supplies delete.
+0x2c02590	Serialization::MemoryOStream::IsMemoryStream	tests/GameCore/Messages/DiplomacyDeal.cpp TestMemoryStream	implemented	True.
+0x2d34e60	Serialization::operator<<(GameSummary::Repository) string closure	tests/Serialization/GameStream.cpp summary_records, archived_summary	implemented	Clear shared scratch string, assign nonempty C string, insert string.
+0x2d35450	Serialization::operator>>(GameSummary::Repository) string closure	tests/Serialization/GameStream.cpp summary_records, archived_summary	implemented	Clear shared scratch string, extract string, intern c_str through Repository::PoolString.
+0x2d514d0	Serialization::ValidateHash<GameCore::Definition::WarCollection>	tests/Serialization/GameStream.cpp diplomatic_relations, archived_relations	implemented	Find by ordinal or hash, return War::GetTypeHash or UINT32_MAX.
+0x2dd1b00	Serialization::operator>>(Map::Feature::ExtraYield)	tests/Serialization/MapStream.cpp feature_yields	implemented	Consume version and signed ordinal and amount. No yield hash remapping.
+0x2dd1b80	Serialization::operator>>(Map::Feature::FeatureYields)	tests/Serialization/MapStream.cpp feature_yields	implemented	Read version, plot and counted EASTL vector. Reject insufficient remaining bytes before reserve. Standalone record, current v7 manager uses sparse plot data.
+0x2de1480	GameCore::Map::Feature::FeatureYields::~FeatureYields	tests/Serialization/MapStream.cpp feature_yields	implemented	Default vector destruction.
+0x2de18c0	GameCore::Map::Feature::FeatureYields::FeatureYields(FeatureYields&&)	tests/Serialization/MapStream.cpp feature_yields	implemented	Default memberwise move.
+0x2de1b30	GameCore::Map::Feature::FeatureYields::FeatureYields()	tests/Serialization/MapStream.cpp feature_yields	implemented	Construct vector, plot left unspecified until extraction.
+0x2de1c80	GameCore::Map::Feature::FeatureYields::operator=(FeatureYields&&)	tests/Serialization/MapStream.cpp feature_yields	implemented	Default memberwise move assignment.

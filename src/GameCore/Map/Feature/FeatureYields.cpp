@@ -33,51 +33,16 @@ AutoVariableString FeatureYields::toString() const {
     xp2::unimplemented(0x2dd9890);
 }
 
-// XP2 pending 0x2de1480
-FeatureYields::~FeatureYields() {
-    /* XP2 assembly
-    0x2de1480: add    rdi,0x8
-    0x2de1484: jmp    1f7bab0 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x2de1480);
-}
+// Linux XP2 RVA 0x2de1480
+FeatureYields::~FeatureYields() = default;
 
-// XP2 pending 0x2de18c0
-FeatureYields::FeatureYields(GameCore::Map::Feature::FeatureYields &&) {
-    /* XP2 assembly
-    0x2de18c0: mov    eax,DWORD PTR [rsi]
-    0x2de18c2: mov    DWORD PTR [rdi],eax
-    0x2de18c4: add    rdi,0x8
-    0x2de18c8: add    rsi,0x8
-    0x2de18cc: jmp    1e55700 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::vector(eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>&&)@plt>
-    */
-    xp2::unimplemented(0x2de18c0);
-}
+// Linux XP2 RVA 0x2de18c0
+FeatureYields::FeatureYields(FeatureYields&&) = default;
 
-// XP2 pending 0x2de1b30
-FeatureYields::FeatureYields() {
-    /* XP2 assembly
-    0x2de1b30: add    rdi,0x8
-    0x2de1b34: jmp    1f578b0 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::vector()@plt>
-    */
-    xp2::unimplemented(0x2de1b30);
-}
+// Linux XP2 RVA 0x2de1b30
+FeatureYields::FeatureYields() = default;
 
-// XP2 pending 0x2de1c80
-GameCore::Map::Feature::FeatureYields & FeatureYields::operator=(GameCore::Map::Feature::FeatureYields &&) {
-    /* XP2 assembly
-    0x2de1c80: push   rbx
-    0x2de1c81: mov    rbx,rdi
-    0x2de1c84: mov    eax,DWORD PTR [rsi]
-    0x2de1c86: mov    DWORD PTR [rbx],eax
-    0x2de1c88: lea    rdi,[rbx+0x8]
-    0x2de1c8c: add    rsi,0x8
-    0x2de1c90: call   1f85b40 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::operator=(eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>&&)@plt>
-    0x2de1c95: mov    rax,rbx
-    0x2de1c98: pop    rbx
-    0x2de1c99: ret
-    */
-    xp2::unimplemented(0x2de1c80);
-}
+// Linux XP2 RVA 0x2de1c80
+FeatureYields& FeatureYields::operator=(FeatureYields&&) = default;
 
 } // namespace GameCore::Map::Feature

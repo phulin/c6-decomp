@@ -161,8 +161,12 @@ IStream& operator>>(IStream& stream, GameSummaryRepository& repo) {
 // Linux XP2 RVA 0x2d34940
 OStream& operator<<(OStream& stream, const GameCore::GameSummary::Repository& repo) {
     auto& out = stream.bytes;
-    auto string = [&](InternedString value) {
-        WriteString(out, value.empty() ? "" : value.c_str());
+    std::string scratch;
+    // Linux XP2 RVA 0x2d34e60
+    auto string = [&](const InternedString& value) {
+        scratch.clear();
+        if (!value.empty()) scratch.assign(value.c_str());
+        stream << scratch;
     };
     WriteString(out, "GAME_SUMMARY");
     Write(out, 0u);
@@ -219,9 +223,10 @@ OStream& operator<<(OStream& stream, const GameCore::GameSummary::Repository& re
 IStream& operator>>(IStream& stream, GameCore::GameSummary::Repository& repo) {
     auto& in = stream.bytes;
     std::string scratch;
+    // Linux XP2 RVA 0x2d35450
     auto string = [&](InternedString& value) {
         scratch.clear(); // XP2 clears the temporary even for a zero-length read.
-        ReadString(in, scratch);
+        stream >> scratch;
         value = repo.PoolString(scratch.c_str());
     };
     summary_marker(in);

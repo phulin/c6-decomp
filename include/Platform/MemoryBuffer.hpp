@@ -21,6 +21,9 @@ public:
     MemoryBuffer(MemoryBuffer&&);
     MemoryBuffer& operator=(MemoryBuffer&&);
     ~MemoryBuffer();
+    void Init(Allocator*, std::size_t);
+    bool GrowToFit(std::size_t);
+    void Append(const void*, std::size_t);
 
 private:
     MemoryBuffer(const MemoryBuffer&);

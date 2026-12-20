@@ -1,3 +1,4 @@
+#include "Serialization/MemoryOStream.hpp"
 #include "GameCore/Messages/Factory.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
@@ -342,6 +343,22 @@ void TestOfferFactories() {
     GameCore::Diplomacy::Statement::MakeDeal::SendNotification(b, nullptr, true, m);
     Check(count == 1 && notices.records.front().dismissed && !m.HasPendingDealBetween(1, 0),
           "already delivered deal removes notifications");
+}
+
+void TestMemoryStream() {
+    using Stream = Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024>;
+    std::unique_ptr<Serialization::MemoryOStream> stream = std::make_unique<Stream>();
+    Check(stream->IsMemoryStream() && !stream->GetOffset() && stream->GetBytes(), "open heap stream");
+    *stream << 0x12345678u;
+    const std::string fill(1020, 'x');
+    stream->bytes.write(fill.data(), fill.size());
+    const auto* start = stream->GetBytes();
+    Check(stream->GetOffset() == 1024 && !stream->Write("!", 1) && start != stream->GetBytes(),
+          "heap stream grows after initial capacity");
+    Check(std::string(reinterpret_cast<const char*>(stream->GetBytes()), stream->GetOffset()) ==
+          std::string("\x78\x56\x34\x12") + fill + "!", "primitive and block writes survive growth");
+    Serialization::MemoryOStream closed;
+    Check(closed.Write("x", 1) == 1 && !closed.GetOffset(), "unallocated stream rejects growth");
 }
 
 void TestOfferFields() {
@@ -732,6 +749,7 @@ int main() {
         TestMessageStream();
         TestActiveStream();
         TestOfferFactories();
+        TestMemoryStream();
         TestOfferFields();
         TestOfferDelivery();
         TestTreatyDelivery();
