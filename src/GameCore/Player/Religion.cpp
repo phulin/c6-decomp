@@ -276,7 +276,7 @@ void Religion::AddReligiousBuildingModifier(Simulation::Religion::Id yield, Simu
 // Linux XP2 RVA 0x2b606e0
 Simulation::Religion::Id Religion::GetWorshipBuilding(const GameCore::Game::Religion& game) const {
     const auto* founded = game.GetReligionCreatedByPlayer(id);
-    return founded && !founded->enabled_buildings.empty() ? founded->enabled_buildings.front() : Simulation::Religion::none;
+    return founded && !founded->enabled_buildings.empty() ? int(founded->enabled_buildings.front()) : Simulation::Religion::none;
 }
 
 // Linux XP2 RVA 0x2b61630

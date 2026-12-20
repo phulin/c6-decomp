@@ -2,27 +2,28 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
-#include <vector>
+#include "Types/Vector.hpp"
+#include "Platform/Job.hpp"
 
 namespace GameCore::AI {
 
-// Native base: public Platform::Job
-class BeliefAnalysisJob {
+class BeliefAnalysisJob : public Platform::Job {
+    using Evaluations = ::Types::Vector<BeliefAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
 public:
     // XP2 declaration 0x21723e0
     BeliefAnalysisJob();
     // XP2 declaration 0x2172410
     // DWARF: void Initialize(Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1, 0> > & evaluations);
-    void Initialize(std::vector<GameCore::AI::BeliefAnalysis> & evaluations);
+    void Initialize(Evaluations & evaluations);
     // XP2 declaration 0x2172420
-    virtual void Execute(const uint32_t threadId);
+    void Execute(std::uint32_t threadId) override;
     // XP2 declaration 0x217a5d0
-    virtual ~BeliefAnalysisJob();
+    ~BeliefAnalysisJob() override;
     // XP2 declaration 0x21813e0
     void ResetTurn();
 private:
-    std::vector<GameCore::AI::BeliefAnalysis> * m_evaluations;  // 0x28
-    bool m_isUpdated;  // 0x30
+    Evaluations* m_evaluations{};  // 0x28
+    bool m_isUpdated{};  // 0x30
 };
 
 } // namespace GameCore::AI

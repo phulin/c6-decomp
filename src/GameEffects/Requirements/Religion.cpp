@@ -273,7 +273,7 @@ GameEffects::RequirementState PlayerFoundedReligionWithBelief::Test() {
     const auto* player = Player(GetSubject());
     if (!queries_.game || !player) return GameEffects::RequirementState::NotMet;
     const auto* row = queries_.game->GetReligionCreatedByPlayer(player->id);
-    return row && std::ranges::find(row->beliefs, belief_) != row->beliefs.end() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    return row && std::ranges::find(row->beliefs, GameCore::BeliefTypes{belief_}) != row->beliefs.end() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237f440

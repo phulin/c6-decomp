@@ -68,7 +68,8 @@ rva	implementation	test	status	limits
 0x28c5330	GameCore::Player::Religion::TreatAllyCapitalAsHolyCity	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
 0x28c5340	GameCore::Player::Religion::TreatHolySitesAsHolyCities	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
 0x28c5460	GameCore::Game::ReligionData::IsAwardsEnvoy	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x28c55e0	GameCore::Game::ReligionData::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vectors own independent copies
+0x28c55e0	GameCore::Game::ReligionData::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	String::Basic and typed EASTL vectors own independent copies
+0x28c56a0	GameCore::Game::ReligionData::~ReligionData	tests/GameCore/Player/Religion.cpp construction	implemented	Implicit destruction releases enabled units, buildings, beliefs and String::Basic in reverse ownership order.
 0x2939160	GameCore::City::Religion::GetLastRealReligion	tests/GameCore/Player/Religion.cpp construction	implemented	Last nonempty majority
 0x2956d30	Simulation::Religion::BeliefDefinitions::GetTypeIndex	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
 0x29ecc30	GameCore::Player::Religion::GetGreatPersonFounder	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
@@ -93,7 +94,9 @@ rva	implementation	test	status	limits
 0x2a17290	GameCore::Game::Religion::IsUnitEnabledByThisReligion	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
 0x2a17330	GameCore::Game::Religion::UpdateNextReligionForCities	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Supplied living players' city order
 0x2a173f0	GameCore::Game::Religion::MarkNearbyCitiesDirty	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
-0x2a19a20	GameCore::Game::ReligionData::Move	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vector moves, scalar fields copied
+0x2a19a20	GameCore::Game::ReligionData::Move	tests/GameCore/Player/Religion.cpp construction	implemented	String::Basic and typed EASTL vectors move, scalar fields copied
+0x2a19de0	GameCore::Game::ReligionData::operator=(ReligionData&&)	tests/GameCore/Player/Religion.cpp construction	implemented	Implicit move assignment exchanges names, transfers the three typed EASTL lists and retains source scalars.
+0x2a1b070	GameCore::Game::ReligionData::operator=(const ReligionData&)	tests/GameCore/Player/Religion.cpp construction	implemented	Implicit copy assignment duplicates the name and three typed EASTL lists. Aggregate callers retain simulator integer IDs and field order for the scalar prefix.
 0x2b25b20	GameCore::Game::ReligionData::GetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Live founded religion
 0x2b35630	GameCore::Player::Religion::ChangeFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Wrapping signed Q8
 0x2b3d450	GameCore::Player::Religion::GetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Signed Q8 rate

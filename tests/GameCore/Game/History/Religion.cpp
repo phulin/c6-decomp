@@ -100,7 +100,7 @@ void belief_added() {
     f.game.game_attached = true;
     check(f.list.empty(), "insufficient earned beliefs, duplicate belief, invalid arguments and detached game");
     auto stop = f.game.GetSignals().moment_recorded.Subscribe([&](Id, Hash, Id) {
-        check(r.GetReligion(1)->beliefs == std::vector<Id>{0, 1}, "belief stored before recording");
+        check(r.GetReligion(1)->beliefs == GameCore::Game::BeliefList{GameCore::BeliefTypes{0}, GameCore::BeliefTypes{1}}, "belief stored before recording");
     });
     r.AddBelief(0, beliefs[1], f);
     stop();

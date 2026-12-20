@@ -125,7 +125,7 @@ std::istream& read_guarantee(std::istream& in, GuaranteeEntry& row) {
 }
 
 void write_types(std::ostream& out, const auto& values, const auto& catalog) {
-    write_rows(out, values, [&](auto& stream, int value) { WriteIndexToHash(stream, value, catalog); });
+    write_rows(out, values, [&](auto& stream, auto value) { WriteIndexToHash(stream, int(value), catalog); });
 }
 
 template<class Type>
@@ -137,8 +137,7 @@ eastl::vector<Type> read_types(std::istream& in, const auto& catalog) {
 
 void install_types(auto& destination, auto& values) {
     Serialization::RemoveNullTypes(values);
-    destination.resize(values.size());
-    std::transform(values.begin(), values.end(), destination.begin(), [](auto value) { return int(value); });
+    destination = std::move(values);
 }
 } // namespace
 
@@ -189,7 +188,7 @@ std::ostream& operator<<(std::ostream& out, const ReligionData& row) {
     WritePlayerID(out, row.founder);
     Write(out, row.founded_turn);
     Write(out, row.holy_city);
-    Simulation::MessageStream::WriteString(out, row.custom_name);
+    Simulation::MessageStream::WriteString(out, std::string(row.custom_name.c_str(), row.custom_name.GetLength()));
     write_types(out, row.beliefs, Definitions::GetBeliefDefinitions());
     write_types(out, row.enabled_buildings, Definitions::GetBuildingDefinitions());
     write_types(out, row.enabled_units, Definitions::GetUnitDefinitions());
@@ -208,7 +207,9 @@ std::istream& operator>>(std::istream& in, ReligionData& row) {
     ReadPlayerID(in, row.founder);
     Read(in, row.founded_turn);
     Read(in, row.holy_city);
-    Simulation::MessageStream::ReadString(in, row.custom_name);
+    std::string name;
+    Simulation::MessageStream::ReadString(in, name);
+    row.custom_name.Assign(name.data(), name.size());
     auto beliefs = read_types<BeliefTypes>(in, Definitions::GetBeliefDefinitions());
     auto buildings = read_types<BuildingTypes>(in, Definitions::GetBuildingDefinitions());
     install_types(row.beliefs, beliefs);

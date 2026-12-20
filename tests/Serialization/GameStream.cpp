@@ -1628,9 +1628,9 @@ void people_religion() {
     founded.founded_turn = 18;
     founded.holy_city = {4, 3};
     founded.custom_name = "Daybreak";
-    founded.beliefs = {0, -1, 0};
-    founded.enabled_buildings = {-1, 0};
-    founded.enabled_units = {0, -1};
+    founded.beliefs = {GameCore::BeliefTypes{0}, GameCore::BeliefTypes{-1}, GameCore::BeliefTypes{0}};
+    founded.enabled_buildings = {GameCore::BuildingTypes{-1}, GameCore::BuildingTypes{0}};
+    founded.enabled_units = {GameCore::UnitTypes{0}, GameCore::UnitTypes{-1}};
     founded.anyone_condemns_favor = -3;
     founded.condemn_prohibited = true;
     founded.auto_spreads = true;
@@ -1642,8 +1642,8 @@ void people_religion() {
     const auto* row = religion.GetReligionCreatedByPlayer(6);
     check(faith.peek() == EOF && row && row->type == 0 && row->founded_turn == 18 &&
           row->holy_city == PlotCoord{4, 3} && row->custom_name == "Daybreak" &&
-          row->beliefs == std::vector<Id>{0, 0} && row->enabled_buildings == std::vector<Id>{0} &&
-          row->enabled_units == std::vector<Id>{0} && row->anyone_condemns_favor == -3 &&
+          row->beliefs == GameCore::Game::BeliefList{GameCore::BeliefTypes{0}, GameCore::BeliefTypes{0}} && row->enabled_buildings == GameCore::Game::ReligiousBuildingList{GameCore::BuildingTypes{0}} &&
+          row->enabled_units == GameCore::Game::ReligiousUnitList{GameCore::UnitTypes{0}} && row->anyone_condemns_favor == -3 &&
           row->condemn_prohibited && row->auto_spreads && !row->awards_envoy && row->envoy_pressure == 12,
           "ReligionData retains ordered duplicates but removes null types from each definition list");
 
@@ -2639,8 +2639,8 @@ void world_reload() {
     religion.world->pantheon_player = 1;
     auto& founded = religion.religions.Edit().emplace_back();
     founded.type = founded.founder = 0;
-    founded.beliefs = {0};
-    founded.enabled_units = {0};
+    founded.beliefs = {GameCore::BeliefTypes{0}};
+    founded.enabled_units = {GameCore::UnitTypes{0}};
     founded.awards_envoy = true;
     people.timeline_initialized = true;
     people.past.timeline.push_back({0, 1, 0, 0, 60, 8});

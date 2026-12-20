@@ -601,7 +601,7 @@ void PoliticalAgendas(Game& f, AgendaPlayer& owner, AgendaPlayer& subject, GameC
     score(zealot, 149, 0, "_ZEALOT");
     auto& faiths = w.religions.religions.Edit();
     faiths.push_back(GameCore::Game::ReligionData::Founded(1, 0, false, 1));
-    faiths.back().enabled_buildings.push_back(0);
+    faiths.back().enabled_buildings.push_back(GameCore::BuildingTypes{0});
     GameCore::City::Religion* cities[]{&home.faith, &city.faith};
     w.religions.ever_alive_cities = cities;
     home.faith.SetMajorityReligion(1);

@@ -152,7 +152,7 @@ void religion_choices() {
     f.p.human = false;
     check(ChooseBeliefExpired(f.p), "human belief choice");
     f.p.human = true;
-    game.religions.Edit()[0].beliefs = {4, 7};
+    game.religions.Edit()[0].beliefs = {GameCore::BeliefTypes{4}, GameCore::BeliefTypes{7}};
     check(ChooseBeliefExpired(f.p), "all earned beliefs selected");
     f.manager.Update(f.p, f.update, f.events);
     check(f.manager.players[0].records.empty() && f.events.dismissed == std::vector<Hash>{

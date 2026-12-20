@@ -288,7 +288,7 @@ void exercise() {
     foreign.faith.SetMajorityReligion(1);
     GameCore::City::Religion* cities[]{&capital.faith, &other.faith, &foreign.faith};
     f.religions.ever_alive_cities = cities;
-    f.religions.religions.Edit().push_back({.type=3, .founder=0, .beliefs={4,7}});
+    f.religions.religions.Edit().push_back({.type=3, .founder=0, .beliefs={GameCore::BeliefTypes{4}, GameCore::BeliefTypes{7}}});
     run(L, R"(
         assert(s:GetNumMyCitiesFollowingSpecificReligion('3') == 2 and s:GetNumBeliefsInReligion() == 2)
         assert(s:GetNumCitiesFollowingReligion() == 2 and s:GetNumFollowers() == 5)
@@ -296,7 +296,7 @@ void exercise() {
         assert(s:GetNumDistrictsFollowingReligion('1') == 2 and s:GetNumCitiesFollowingReligionWithWonder() == 1)
     )");
     foreign.faith.SetMajorityReligion(3);
-    f.religions.religions.Edit()[0].beliefs.push_back(9);
+    f.religions.religions.Edit()[0].beliefs.push_back(GameCore::BeliefTypes{9});
     run(L, R"(
         assert(s:GetNumMyCitiesFollowingSpecificReligion(3) == 2 and s:GetNumBeliefsInReligion() == 3)
         assert(s:GetNumCitiesFollowingReligion() == 3 and s:GetNumForeignCitiesFollowingReligion() == 1)

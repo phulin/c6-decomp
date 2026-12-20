@@ -907,12 +907,12 @@ void city_requirements() {
     f.work.religious = true;
     check(!q.CanConstruct(0, result), "religious building requires city majority");
     f.city.faith.SetMajorityReligion(2);
-    rows[0].enabled_buildings = {0};
+    rows[0].enabled_buildings = {GameCore::BuildingTypes{0}};
     check(!q.CanConstruct(0, result) && !f.religions.IsEnabledByThisReligion(2, 0),
           "founder's religion cannot enable building for another majority");
     rows.push_back({2, 1, {}});
     rows.push_back({2, 2, {}});
-    rows.back().enabled_buildings = {1, 0};
+    rows.back().enabled_buildings = {GameCore::BuildingTypes{1}, GameCore::BuildingTypes{0}};
     check(f.religions.IsEnabledByThisReligion(2, 0) && !f.religions.IsEnabledByThisReligion(2, 3) &&
           q.CanConstruct(0, result), "religion search continues through all matching records");
     f.city.buildings.entries.resize(2);

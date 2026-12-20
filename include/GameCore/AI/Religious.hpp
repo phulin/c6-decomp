@@ -3,7 +3,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/AI/BeliefAnalysisJob.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/IReligious.hpp"
@@ -27,6 +27,7 @@ struct Religious : IReligious {
 private:
     friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Religious&);
     friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Religious&);
+    void SubscribeNpcSignals();
     void writeFields(Serialization::OStream&) const;
     void readFields(Serialization::IStream&);
 
@@ -45,7 +46,12 @@ private:
     FAutoVariable<Control::Handle, Religious> m_religiousUnitContract{"m_religiousUnitContract", m_syncArchive};
     FAutoVariable<Values<CityReligionAnalysis>, Religious> m_conversionInfo{"m_conversionInfo", m_syncArchive};
     std::unique_ptr<Simulation::UnitAiTurns<Religious>> turns_;
-    Message::Handle m_turnActivatedSignal, m_doTurnSignal;
+    std::shared_ptr<Message::ISignal> foundingEndpoint_;
+    BeliefAnalysisJob m_jobAnalyzer;
+    Message::Handle m_startTurnSignal, m_turnActivatedSignal, m_doTurnSignal, m_offTurnSignal;
+    Message::Handle m_religionCreatedSignal, m_religiousBeliefAddedSignal, m_religionFoundedSignal;
+    Message::Handle m_receivedContractSignal, m_getEfficiencySignal;
+    bool m_doneOffTurn{};
 public:
     bool pantheonPending() const;
     Player::Instance* player() const { return m_player; }

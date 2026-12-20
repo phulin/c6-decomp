@@ -1,12 +1,8 @@
 // XP2 test 0x21738b0 Religious::GetBestCityForMissionary
 // XP2 test 0x2174670 Religious::OnReligionCreated
 // XP2 test 0x2174a00 Religious::OnReligiousBeliefAdded
-// XP2 test 0x2174bb0 Religious::ReceiveContract
-// XP2 test 0x2174c30 Religious::ClaimedHeroes
-// XP2 test 0x2174c80 Religious::OnReligionFounded
 // XP2 test 0x2174cc0 Religious::DoOffTurn
 // XP2 test 0x21760c0 Religious::LogBeliefAnalyzers
-// XP2 test 0x21761c0 Religious::PostAutoArchiveCreate
 
 #include "BehaviorTreeGame.hpp"
 #include "ConstructionFixture.hpp"
@@ -34,6 +30,7 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -484,6 +481,39 @@ void testUnitRequestContractAndPurchases() {
 
     // District contract always fails Execute
     require(!makeDistrictContract()->Execute(ai), "district contract fails Execute(Religious&)");
+
+    // Install the hero mapping after testing ordinary purchases of this unit.
+    {
+        auto hero = std::make_unique<Definition::HeroClass>();
+        hero->SetCollectionIndex(0);
+        hero->SetUnitReference(unitDefs.At(3));
+        auto& classes = const_cast<Definition::HeroClassCollection&>(repo.GetHeroClassDefinitions());
+        classes.push_back(std::move(hero));
+        auto heroes = Game::HeroesManager::CreateComponent(transferWorld.pressure);
+        auto& claims = heroes->claimants;
+        claims.push_back(2);
+        active.components.heroes_index = active.components.GetComponentCount();
+        active.components.AddComponent(std::move(heroes), "HeroesManager");
+
+        cf.config.slots[1].level = Simulation::Religion::minor_level;
+        AI::Religious minor;
+        minor.Initialize(&player);
+        auto& signals = player.GetSignals();
+        require(!signals.needs_unit_efficiency.Dispatch(UnitTypes{3}), "foreign hero claim");
+        claims[0] = 1;
+        require(signals.needs_unit_efficiency.Dispatch(UnitTypes{3}) &&
+                !signals.needs_unit_efficiency.Dispatch(UnitTypes{0}), "only the owner's claimed hero qualifies");
+        auto rejected = makeDistrictContract();
+        auto accepted = makeUnitContract(UnitTypes{0});
+        require(!signals.received_new_contract.Dispatch(rejected) && minor.managedContracts().empty(),
+                "invalid contract leaves no subscription");
+        require(signals.received_new_contract.Dispatch(accepted) && minor.managedContracts().size() == 1 &&
+                minor.managedContracts().front().get() == accepted.get(), "accepted contract retains the same request");
+        accepted.Release();
+        require(minor.managedContracts().front().get(), "managed handle retains ownership");
+        minor.Uninitialize();
+        cf.config.slots[1].level = Simulation::Initialization::major;
+    }
 }
 
 void testCalculateMissionaryMoves() {

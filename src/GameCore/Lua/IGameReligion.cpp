@@ -50,7 +50,7 @@ int32_t IGameReligion::lGetReligions(lua_State* L) {
         lua_createtable(L, int(row.beliefs.size()), 0);
         int slot = 1;
         for (const auto belief : row.beliefs) {
-            lua_pushinteger(L, belief);
+            lua_pushinteger(L, int(belief));
             lua_rawseti(L, -2, slot++);
         }
         lua_setfield(L, -2, "Beliefs");
