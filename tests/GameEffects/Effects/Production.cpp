@@ -53,7 +53,7 @@ void Check(bool value, const char* reason) {
 struct Fixture {
     GameCore::City::BuildQueue standalone{};
     GameCore::City::BuildQueue& queue;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields world{map, defs};
     PlotYield::Player player{};
@@ -1098,7 +1098,7 @@ void CheckOrderCopy() {
         node.GetBuildingType() == -1 && node.GetDistrictType() == -1 && node.GetProjectType() == -1 &&
         node.GetMilitaryFormationType() == -1 && !node.modifiers && node.GetLocation() == -1, "empty node");
     BuildRequest request;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     Check(CityBuildOperation{}.MakeUnit(3, 2, request), "unit request");
     auto& block = *request.parameters;
     block.SetBuildingType(4);

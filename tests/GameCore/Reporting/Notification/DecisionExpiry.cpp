@@ -127,7 +127,7 @@ struct Faith final : Simulation::Religion::Effects {
 
 void religion_choices() {
     Fixture f;
-    GameCore::Map::IInstance map{8, 6, true, false};
+    Simulation::Map::LiveCityMap map{8, 6, true, false};
     Faith effects;
     GameCore::Game::Religion game{map, effects};
     GameCore::Player::Religion owner{0};

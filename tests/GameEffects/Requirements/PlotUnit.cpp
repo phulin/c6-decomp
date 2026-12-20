@@ -187,7 +187,7 @@ void captured_adjacency(const char* database) {
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     check(!status, "open XP2 gameplay database");
     Simulation::Test::ConstructionFixture f;
-    GameCore::Map::IInstance grid{106, 66, true, false};
+    Simulation::Map::LiveCityMap grid{106, 66, true, false};
     f.game.map = &grid;
     GameCore::Map::Improvement::Yields plots{grid, f.defs};
     GameCore::Map::Improvement::Builder builder{f.cities, plots};

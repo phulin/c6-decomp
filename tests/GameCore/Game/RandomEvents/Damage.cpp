@@ -52,7 +52,7 @@ void check(bool ok, const char* message) {
 struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter,
                  ops::Effects, Combat::HealthEffects, CityEndEffects {
     using Id = re::Id;
-    GameCore::Map::IInstance map{5, 5, false, false};
+    Simulation::Map::LiveCityMap map{5, 5, false, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields yields{map, defs};
     ResourceClimate resources{};

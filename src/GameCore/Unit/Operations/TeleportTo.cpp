@@ -52,7 +52,7 @@ Id GetOperation(const ops::Operations& operations) {
 
 GameCore::Player::ComponentID World::GetCity(PlotCoord location) const {
     Simulation::Map::LiveCityMap parent(terrain.builder.yields);
-    return GameCore::Map::CityContainer(&parent).GetCity(location);
+    return parent.GetCities().GetCity(location);
 }
 
 // Linux XP2 RVA 0x2a5cc90

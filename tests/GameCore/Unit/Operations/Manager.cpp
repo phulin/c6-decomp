@@ -170,7 +170,7 @@ struct Fixture : Effects {
     Registry registry{rows};
     Disabled disabled{rows, std::vector<bool>(rows.size())};
     Context context{0, 15794187, 0, -1, 591, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    GameCore::Map::IInstance map{12, 10, true, false};
+    Simulation::Map::LiveCityMap map{12, 10, true, false};
     Simulation::Movement::Unit unit{};
     Operations orders{};
     GameCore::Pathfinder::ResultNodeArray path{};

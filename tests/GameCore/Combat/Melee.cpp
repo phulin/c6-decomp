@@ -127,7 +127,7 @@ struct Fighter {
 
 struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects {
     using Id = RangedOperations::Id;
-    GameCore::Map::IInstance grid{44, 26, true, false};
+    Simulation::Map::LiveCityMap grid{44, 26, true, false};
     GameCore::Map::Improvement::Yields tiles{grid, defs};
     GameCore::Map::Player::Visibility::Manager vision{game};
     GameCore::Unit::Sight::Manager sight{grants, tiles, vision};

@@ -1578,7 +1578,7 @@ void TestMeetings() {
     MapSetup setup;
     GameCore::Configuration::Game::Instance config;
     GameCore::Random random, terrain;
-    GameCore::Map::IInstance grid(7, 5, false, false);
+    Simulation::Map::LiveCityMap grid(7, 5, false, false);
     init::Initializer game{config, f.turns, random, terrain, setup, &grid};
     game.lists.ever_alive = game.lists.alive = game.allocation = {0, 1};
     GameCore::Map::Player::Visibility::Manager sight(game);

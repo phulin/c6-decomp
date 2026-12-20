@@ -287,7 +287,7 @@ void TestReligion() {
     GameCore::City::Religion own{&owner}, foreign{&other}, another{&other};
     own.majority = foreign.majority = another.majority = 1;
     GameCore::City::Religion* world[]{&own, &foreign, &another};
-    GameCore::Map::IInstance map{4, 4, false, false};
+    Simulation::Map::LiveCityMap map{4, 4, false, false};
     NoReligionChanges effects;
     GameCore::Game::Religion game{map, effects};
     game.ever_alive_cities = world;
@@ -321,7 +321,7 @@ void TestScenario() {
           "scenario dispatch");
     p.tiles_pillaged = 8;
     int reports = 0;
-    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Map::LiveCityMap map{8, 1, false, false};
     GameCore::Trade::Manager routes{map};
     auto& trader = routes.players[p.id];
     trader.Initialize(p.id, true, {});

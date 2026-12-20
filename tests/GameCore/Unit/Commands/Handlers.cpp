@@ -373,7 +373,7 @@ void cycling() {
     auto& last = f.add(90);
     next.accept = last.accept = true;
     m.hold_cycling = {{upgrade, false}, {100, true}, {101, true}, {90, true}};
-    GameCore::Map::IInstance map{5, 5, false, false};
+    Simulation::Map::LiveCityMap map{5, 5, false, false};
     f.context.map = &map;
     f.context.adjacent_cost = [](const auto&) { return std::nullopt; };
     f.context.command_holds_cycling = [&] { return m.HoldCycling(f.actor); };

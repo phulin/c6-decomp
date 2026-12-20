@@ -495,7 +495,7 @@ Map::Map(Game& game) : parent(game) {}
 
 const GameCore::Map::IInstance& Map::Geometry() const {
     // A registry can outlive the grid. Consult the owning game on every access.
-    static const GameCore::Map::IInstance empty;
+    static const Simulation::Map::LiveCityMap empty;
     const auto* grid = parent.state ? parent.state->game.map : nullptr;
     return grid ? *grid : empty;
 }
@@ -504,33 +504,21 @@ GameCore::Map::Instance* Map::World() const {
     return parent.state ? parent.state->game.map_instance : nullptr;
 }
 
-// Linux XP2 RVA 0x2a443c0
 Map::~Map() {
     DetachEventVolcanoes(*this);
     if (initializedWorld) initializedWorld->initializedRegistry = nullptr;
-    while (!entries.empty()) entries.pop_back();
 }
 
-// Linux XP2 RVA 0x2a44510
-void Map::RegisterBaseComponents() {}
+bool Map::IsKindOf(unsigned int type) const { return type == 0; }
+bool Map::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
-// Linux XP2 RVA 0x2a44400
-Id Map::RegisterComponent(const char* name, MapFactory create) {
-    if (!name) return -1;
-    const auto hash = GameCore::Utilities::MakeHash(name);
-    for (std::size_t i = 0; i < entries.size(); ++i) {
-        auto& entry = entries[i];
-        if (entry.hash != hash) continue;
-        entry.name = name;
-        entry.create = create;
-        return static_cast<Id>(i);
-    }
-    ComponentEntry entry;
-    entry.hash = hash;
-    entry.name = name;
-    entry.create = create;
-    entries.push_back(std::move(entry));
-    return static_cast<Id>(entries.size() - 1);
+const GameCore::Map::CityContainer& Map::GetCities() const {
+    return World() ? World()->GetCities() : Geometry().GetCities();
+}
+
+GameCore::Map::CityContainer& Map::EditCities() {
+    if (!World()) throw std::logic_error("no live city container");
+    return World()->EditCities();
 }
 
 namespace {
@@ -598,14 +586,6 @@ void Instance::RegisterComponents() {
 } // namespace GameCore::XP2::Map
 
 namespace Simulation::Components {
-
-// Linux XP2 RVA 0x2a44520
-void Map::CreateComponents() {
-    for (const auto& entry : entries) {
-        auto instance = entry.create(this);
-        AddComponent(std::move(instance), entry.name.c_str());
-    }
-}
 
 // Linux XP2 RVA 0x2660620
 const Game& Game::Get(const Initialization::Initializer& context) { return *context.components; }

@@ -119,7 +119,7 @@ void test_initialization() {
     record.Initialize(18, player, false, nullptr, p);
     expect(record.expire_delta == INT32_MIN && record.location.y == 8, "wrapped delta, typed location");
     p.location = 5;
-    const GameCore::Map::IInstance map(4, 4, false, false);
+    const Simulation::Map::LiveCityMap map(4, 4, false, false);
     record.Initialize(18, player, false, nullptr, p, &map);
     record.SetAddedTurn(player);
     expect(record.location == PlotCoord{1, 1} && record.added_turn == 11, "map location and turn");

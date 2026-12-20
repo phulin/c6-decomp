@@ -46,7 +46,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor turns;
     GameCore::Random gameplay, map_rng;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     init::Initializer game{config, turns, gameplay, map_rng, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;
@@ -314,7 +314,7 @@ void indexing() {
         }
     }
     f.city.identity.location = {0, 0};
-    GameCore::Map::IInstance torus{44, 26, true, true};
+    Simulation::Map::LiveCityMap torus{44, 26, true, true};
     check(Hex::GetCityIndexFromPlot(torus, f.city, PlotCoord{0, 25}) == 3 &&
           Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, 25}) == -1 &&
           Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, -1}) == 3,
@@ -372,7 +372,7 @@ void plot_workers() {
 
 void wrapped_preview() {
     Fixture f;
-    f.map = GameCore::Map::IInstance{4, 8, true, false};
+    f.map = Simulation::Map::LiveCityMap{4, 8, true, false};
     f.city.identity.location = {0, 3};
     f.assign({2, 3}, key);
     auto& slots = f.city.citizens.plots;

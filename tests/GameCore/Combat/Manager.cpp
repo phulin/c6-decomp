@@ -220,7 +220,7 @@ void check_live_support()
 {
     using namespace Simulation::Combat;
     Simulation::Test::ConstructionFixture fixture;
-    GameCore::Map::IInstance map{4, 3, true, false};
+    Simulation::Map::LiveCityMap map{4, 3, true, false};
     GameCore::Map::UnitContainer occupants;
     auto& owner = fixture.grants.State(1);
     const Simulation::PlotCoord center{0, 0}, across_seam{3, 0};
@@ -496,7 +496,7 @@ void check_melee_proposals()
     GameCore::Random random;
     random.Initialize(123456);
     GameEffects::CombatProposals proposals;
-    GameCore::Map::IInstance map{4, 3, false, false};
+    Simulation::Map::LiveCityMap map{4, 3, false, false};
     GameCore::Map::UnitContainer occupants;
     CombatMap world{map, occupants, fixture.grants, {0, 0}, {1, 0}, {1, 0}};
     MeleeContext context{};
@@ -1051,7 +1051,7 @@ void check_strength_rules()
     MeleeContext context;
     context.rules = &rules;
     context.proposals = &proposals;
-    GameCore::Map::IInstance map{5, 5, false, false};
+    Simulation::Map::LiveCityMap map{5, 5, false, false};
     const auto* target = map.GetPlot(1, 1);
     std::string order;
     proposals.proposed = [&](auto, auto& info) {

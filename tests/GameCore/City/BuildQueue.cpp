@@ -471,7 +471,7 @@ void CheckBuildingRecords() {
           buildings.GetNumWonders(catalog) == 1, "ordinary count includes pillaged buildings but excludes wonders");
     catalog[0].rules.wonder = false;
     Check(buildings.GetNumBuildings(catalog) == 2, "two buildings can share a plot");
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     buildings.SetBuildingLocation(0, {-10000, 1}, map);
     buildings.SetBuildingLocation(0, {9, 26}, map);
     Check(buildings.GetBuildingLocation(0) == 2, "invalid and off-map coordinates preserve prior placement");
@@ -1225,7 +1225,7 @@ void CheckRecordedGranary() {
     Check(build.CanStart(queue, request) && !build.Start(queue, request) && !queue.Front() &&
           queue.GetConstructionPlot(3) == -1, "synthetic pre-Pottery front rejection");
     pottery = true;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     Simulation::CityOperations::Cache cache{manager, map, queue};
     cache.player.SetTurnActive(true);
     cache.find = [&](auto id) { return id == city.key.id ? &queue : nullptr; };
@@ -1255,7 +1255,7 @@ namespace py = Simulation::PlotYield;
 
 struct DistrictFixture {
     GameCore::City::BuildQueue q = Queue();
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields world{map, defs};
     std::array<Simulation::ZoningDefinition, 3> types{};
@@ -2526,7 +2526,7 @@ void CheckProjectProgress() {
 void CheckProjectYields() {
     ProjectFixture f;
     auto& q = f.q;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     py::CityState state{{0, 9}, 502, &f.buildings};

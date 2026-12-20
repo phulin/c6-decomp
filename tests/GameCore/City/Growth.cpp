@@ -65,7 +65,7 @@ void CheckThrows(Action action, const char* message) {
 namespace py = Simulation::PlotYield;
 
 struct WorkerYieldRules {
-    GameCore::Map::IInstance map{16, 12, true, false};
+    Simulation::Map::LiveCityMap map{16, 12, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player player;
@@ -1126,7 +1126,7 @@ void CheckProjectDefinition() {
 void CheckGrowthPlots() {
     using namespace Simulation;
     constexpr std::uint32_t luxury = 0xa9f06a65;
-    const GameCore::Map::IInstance map{10, 8, true, false};
+    const Simulation::Map::LiveCityMap map{10, 8, true, false};
     GameCore::AI::ValueManager defs{};
     defs.resources = PlotRows::resources({{123, luxury, "luxury"}, {111, luxury, "luxury"}, {222, 42, "bonus"}});
     defs.conditions = {PlotYield::Condition{111, true}};

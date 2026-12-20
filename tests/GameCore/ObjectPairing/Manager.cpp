@@ -38,7 +38,7 @@ struct Actor {
 };
 
 void test_occupation() {
-    GameCore::Map::IInstance map{6, 4, false, false};
+    Simulation::Map::LiveCityMap map{6, 4, false, false};
     GameCore::ObjectPairing::Manager pairing;
     ImprovementCapture rules{0, false, map, pairing};
     Actor fighter{1, 10}, civilian{2, 0}, dead{3, 20};
@@ -122,7 +122,7 @@ void test_pairing() {
 }
 
 void test_rebase() {
-    GameCore::Map::IInstance map{6, 4, false, false};
+    Simulation::Map::LiveCityMap map{6, 4, false, false};
     GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture rules{0, true, map, pairs};
     Actor enemy{1, 10}, plane{0, 10};
@@ -168,7 +168,7 @@ void test_rebase() {
 }
 
 void test_air_slots() {
-    GameCore::Map::IInstance map{6, 4, false, false};
+    Simulation::Map::LiveCityMap map{6, 4, false, false};
     GameCore::ObjectPairing::Manager pairing;
     ImprovementCapture rules{0, true, map, pairing};
     Actor fighter{1, 10}, air{0, 20}, stranded{0, 10};

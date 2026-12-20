@@ -543,7 +543,7 @@ void Obsolescence() {
 }
 
 void TerrainAndDiversity() {
-    const GameCore::Map::IInstance map{10, 8, true, false};
+    const Simulation::Map::LiveCityMap map{10, 8, true, false};
     GameCore::AI::ValueManager defs{};
     defs.resources = PlotRows::resources({{101, 1, "iron"}, {102, 1, "other"}});
     GameCore::Map::Improvement::Yields rules{map, defs};

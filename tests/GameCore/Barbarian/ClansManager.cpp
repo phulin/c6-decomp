@@ -20,7 +20,7 @@ void check(bool value, const char* why) {
 }
 
 void entry() {
-    GameCore::Map::IInstance map{32, 4, true, false};
+    Simulation::Map::LiveCityMap map{32, 4, true, false};
     const auto* plot = map.GetPlot(0, 1);
     ClanEntry rules{map};
     Simulation::Movement::Unit movement;

@@ -29,7 +29,7 @@ void check(bool success, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance grid{5, 4, true, false};
+    Simulation::Map::LiveCityMap grid{5, 4, true, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields rules{grid, defs};
     GameCore::Map::Feature::Manager features{rules};
@@ -73,8 +73,8 @@ void feature_slot() {
     base->Update();
     check(map.GetComponentByIndex(0) == base && map.GetComponentCount() == 3,
           "default update leaves the map component table intact");
-    Components::Map::ComponentEntry copy{map.entries[2]};
-    check(copy.hash == map.entries[2].hash && copy.name == "test feature" &&
+    Components::Map::ComponentEntry copy{map.m_kComponentRegistry[2]};
+    check(copy.hash == map.m_kComponentRegistry[2].hash && copy.name == "test feature" &&
           map.GetComponentByIndex(2), "copy registration without live component");
     copy.name.clear();
     auto& live = dynamic_cast<GameCore::Map::Feature::Manager&>(*map.EditComponentByIndex(2));
@@ -84,7 +84,7 @@ void feature_slot() {
           fields[2].name == "m_aNaturalWonderVolcanoes" && fields[3].name == "m_aVolcanoPlots" &&
           fields[4].name == "m_aIcePlots", "feature archive registration order");
     auto fresh = copy.create(&map);
-    check(map.entries[2].name == "test feature" && fresh.get() != map.GetComponentByIndex(2) &&
+    check(map.m_kComponentRegistry[2].name == "test feature" && fresh.get() != map.GetComponentByIndex(2) &&
           &dynamic_cast<GameCore::Map::Feature::Manager&>(*fresh).GetParent() == &map,
           "independent name and callable create a separate manager on the same map");
     check(map.GetComponentByIndex(0) == map.live[0].instance.get() &&

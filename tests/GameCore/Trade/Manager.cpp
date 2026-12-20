@@ -13,7 +13,7 @@ void trade_manager_stream() {
     auto check = [](bool ok, const char* label) {
         if (!ok) throw std::runtime_error(label);
     };
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs;
     defs.resources = PlotRows::resources({{0x92345678u, 500, "bonus"}, {0x82345678u, 501, "strategic"}});
     const std::uint32_t yields[] = {101, 102, 103, 104, 105, 106};

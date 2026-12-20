@@ -99,7 +99,7 @@ void test_lifecycle() {
 }
 
 void test_snapshots() {
-    GameCore::Map::IInstance map{2, 1, false, false};
+    Simulation::Map::LiveCityMap map{2, 1, false, false};
     GameCore::Game::Fallout::Manager f{map};
     GameCore::Game::Fallout::Instance copy[3];
     copy[0].turns = copy[1].turns = copy[2].turns = -8;
@@ -189,7 +189,7 @@ void test_forecast() {
 }
 
 void test_plots() {
-    GameCore::Map::IInstance map{3, 2, true, false};
+    Simulation::Map::LiveCityMap map{3, 2, true, false};
     GameCore::Game::Fallout::Manager f{map};
     GameCore::Game::Fallout::Instance blank;
     check(blank.turns == 0 && blank.prevents_work && !f.AddFallout(0, 3), "uninitialized map");
@@ -244,7 +244,7 @@ void test_plots() {
 }
 
 void test_reactors() {
-    GameCore::Map::IInstance map{3, 2, false, false};
+    Simulation::Map::LiveCityMap map{3, 2, false, false};
     GameCore::Game::Fallout::Manager f{map};
     f.OnMapInitialized();
     Reactor blank;

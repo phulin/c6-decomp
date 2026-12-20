@@ -30,7 +30,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance grid{5, 5, false, false};
+    Simulation::Map::LiveCityMap grid{5, 5, false, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields map{grid, defs};
     ResourceClimate resources{};

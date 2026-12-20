@@ -27,7 +27,7 @@ void check(bool ok, const char* message) {
 }
 
 void meeting_capacity() {
-    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Map::LiveCityMap map{8, 1, false, false};
     GameCore::Trade::Manager game{map};
     auto& player = game.players[0];
     auto& other = game.players[1];
@@ -53,7 +53,7 @@ void meeting_capacity() {
 }
 
 void route_limits() {
-    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Map::LiveCityMap map{8, 1, false, false};
     GameCore::Trade::Manager game{map};
     game.plots[0].owner = 0;
     game.plots[1].owner = 1;
@@ -88,7 +88,7 @@ void route_limits() {
 }
 
 void restrictions() {
-    GameCore::Map::IInstance map{12, 8, true, false};
+    Simulation::Map::LiveCityMap map{12, 8, true, false};
     GameCore::Trade::Manager game{map};
     auto& player = game.players[0];
     player.Initialize(0, true, {});
@@ -294,7 +294,7 @@ void player_yield_products() {
 }
 
 void player_bonuses() {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Trade::Manager g{map};
     auto& p = g.players[0];
 

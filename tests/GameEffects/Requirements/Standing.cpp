@@ -189,7 +189,7 @@ void economy() {
 }
 
 struct Town {
-    GameCore::Map::IInstance map{8, 6, true, false};
+    Simulation::Map::LiveCityMap map{8, 6, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     City city{1, 0};

@@ -33,7 +33,7 @@ void TestAgendaName() {
     agenda->m_AgendaTypeHash = GameCore::Utilities::MakeHash("AGENDA");
     agenda->m_Name = "LOC_AGENDA";
     const_cast<GameCore::Definition::AgendaCollection&>(repo->GetAgendaDefinitions()).push_back(std::move(agenda));
-    GameCore::Map::IInstance map(2, 2, false, false);
+    Simulation::Map::LiveCityMap map(2, 2, false, false);
     GameCore::Formation::Instance formation;
     Simulation::Movement::Units units;
     GameCore::Rules::Players::Shared::Instance rules{map, formation, units, 0, 0};

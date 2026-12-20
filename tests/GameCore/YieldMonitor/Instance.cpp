@@ -20,7 +20,7 @@ void check(bool value, const char* why) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{4, 3, false, false};
+    Simulation::Map::LiveCityMap map{4, 3, false, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields terrain{map, defs};
     GameCore::Trade::Manager routes{map};

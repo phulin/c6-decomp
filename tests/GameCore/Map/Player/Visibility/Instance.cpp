@@ -19,7 +19,7 @@ struct Fixture : init::Effects {
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance grid{5, 4, true, false};
+    Simulation::Map::LiveCityMap grid{5, 4, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &grid};
     GameCore::Map::Player::Visibility::Manager manager{game};
 

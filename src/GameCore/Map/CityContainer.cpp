@@ -1,3 +1,4 @@
+#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 
 namespace GameCore::Map {
@@ -38,6 +39,6 @@ GameCore::Player::ComponentID CityContainer::GetCity(int x, int y) const {
 
 namespace Simulation::Map {
 
-LiveCityMap::LiveCityMap(const GameCore::Map::Improvement::Yields& rules) : yields(rules) {}
+LiveCityMap::LiveCityMap(const GameCore::Map::Improvement::Yields& rules) : yields(&rules) {}
 
 } // namespace Simulation::Map

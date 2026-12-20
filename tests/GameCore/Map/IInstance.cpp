@@ -112,7 +112,7 @@ void validity() {
 }
 
 void distance() {
-    const GameCore::Map::IInstance cylinder(6, 4, true, false), vertical(6, 4, false, true);
+    const Simulation::Map::LiveCityMap cylinder(6, 4, true, false), vertical(6, 4, false, true);
     check(cylinder.GetPlotDistance(0, 1, 5, 1) == 1 && cylinder.GetPlotDistance({5, 1}, {0, 1}) == 1 &&
               cylinder.GetPlotDistance({0, 0}, {14, 0}) == 8,
           "Both instance overloads try exactly one horizontal seam in either direction");
@@ -170,7 +170,7 @@ void adjacency() {
 }
 
 void plot_access() {
-    const GameCore::Map::IInstance map(7, 4, true, false);
+    const Simulation::Map::LiveCityMap map(7, 4, true, false);
     const auto* plot = map.GetPlot(19);
     check(plot->GetX() == 5 && plot->GetY() == 2 && plot->GetLocation() == PlotCoord{5, 2} &&
               plot->GetIndex(map) == 19, "Stored plot coordinates resolve on the supplied map");
@@ -182,11 +182,11 @@ void plot_access() {
 }
 
 void lookup() {
-    const GameCore::Map::IInstance cylinder(7, 4, true, false), vertical(3, 5, false, true);
+    const Simulation::Map::LiveCityMap cylinder(7, 4, true, false), vertical(3, 5, false, true);
     check(cylinder.IsWrapX() && !cylinder.IsWrapY() && !vertical.IsWrapX() && vertical.IsWrapY() &&
           cylinder.GetGridWidth() == 7 && cylinder.GetGridHeight() == 4 &&
           vertical.GetGridWidth() == 3 && vertical.GetGridHeight() == 5, "Independent map axes");
-    const GameCore::Map::IInstance map(6, 4, true, true);
+    const Simulation::Map::LiveCityMap map(6, 4, true, true);
     check(map.GetPlotCount() == 24 && map.IsPlot(23) && !map.IsPlot(24) && !map.IsPlot(-1),
           "Index bounds use an unsigned comparison");
     check(map.IsPlot(5, 3) && !map.IsPlot(6, 0) && !map.IsPlot({-1, 2}) && !map.IsPlot({2, 4}),
@@ -217,7 +217,7 @@ void lookup() {
     check(map.GetPlot(smallest, largest) == map.GetPlot(22), "Signed remainder handles both extremes");
     for (int width : {-1, 0, largest}) {
         try {
-            GameCore::Map::IInstance unsupported(width, 2, false, false);
+            Simulation::Map::LiveCityMap unsupported(width, 2, false, false);
             check(false, "Reject unsupported dense map sizes");
         } catch (const std::invalid_argument&) {
         }
@@ -225,7 +225,7 @@ void lookup() {
 }
 
 void deltas() {
-    const GameCore::Map::IInstance map(6, 4, true, false);
+    const Simulation::Map::LiveCityMap map(6, 4, true, false);
     check(map.GetPlotAtHex(-1, 3) == map.GetPlot(18), "Axial x is converted using the target row");
     check(map.GetPlotFromDelta({0, 1}, -1, 0) == map.GetPlot(11) &&
               map.GetPlotIndexFromDelta({0, 1}, -1, 0) == -1,
@@ -247,7 +247,7 @@ void deltas() {
 }
 
 void direction() {
-    const GameCore::Map::IInstance map(6, 4, true, false);
+    const Simulation::Map::LiveCityMap map(6, 4, true, false);
     constexpr std::array indices{13, 7, 1, 0, 11, 12};
     for (int d = 0; d < 6; ++d) {
         const auto* plot = map.GetAdjacentPlot({0, 1}, d);
@@ -322,7 +322,7 @@ void enumeration() {
 }
 
 void closures() {
-    const GameCore::Map::IInstance map(6, 4, true, false);
+    const Simulation::Map::LiveCityMap map(6, 4, true, false);
     for (auto closure : {&GameCore::Map::IInstance::VisitNeighbor, &GameCore::Map::IInstance::VisitRing, &GameCore::Map::IInstance::VisitRingClockwise}) {
         std::vector<int> seen;
         const GameCore::Map::IInstance::Visitor visit = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
@@ -341,7 +341,7 @@ void closures() {
 }
 
 void traversal_overloads() {
-    const GameCore::Map::IInstance map(7, 7, false, false);
+    const Simulation::Map::LiveCityMap map(7, 7, false, false);
     const auto* center = map.GetPlot(17);
     std::vector<int> seen;
     const auto collect = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
@@ -398,7 +398,7 @@ void traversal_overloads() {
 }
 
 void traversal() {
-    const GameCore::Map::IInstance map(7, 7, false, false);
+    const Simulation::Map::LiveCityMap map(7, 7, false, false);
     std::vector<int> seen;
     const auto collect = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
     map.IterateRing(3, 2, 2, collect);
@@ -418,7 +418,7 @@ void traversal() {
     map.IterateNeighbors(0, 0, 1, collect);
     check(seen == std::vector{0, 0, 0, 7, 1}, "Zero radius emits the center and null plots are skipped");
     seen.clear();
-    const GameCore::Map::IInstance narrow(2, 3, true, false);
+    const Simulation::Map::LiveCityMap narrow(2, 3, true, false);
     narrow.IterateRing(0, 1, 1, collect);
     check(seen == std::vector{5, 3, 1, 0, 3, 4}, "Wrapped duplicates are visited twice");
     seen.clear();
@@ -437,10 +437,10 @@ void traversal() {
 }
 
 void edges() {
-    GameCore::Map::IInstance map(5, 4, true, false);
+    Simulation::Map::LiveCityMap map(5, 4, true, false);
     check(map.GetGridDimensions() == std::array{5, 4} && map.GetMaxPlotDistance() == 4 &&
-          GameCore::Map::IInstance(5, 4, false, true).GetMaxPlotDistance() == 5 &&
-          GameCore::Map::IInstance(1, 1, true, true).GetMaxPlotDistance() == 1, "dimensions and wrapped extrema");
+          Simulation::Map::LiveCityMap(5, 4, false, true).GetMaxPlotDistance() == 5 &&
+          Simulation::Map::LiveCityMap(1, 1, true, true).GetMaxPlotDistance() == 1, "dimensions and wrapped extrema");
     check(map.EditPlotFromDelta({0, 2}, -1, 0) == map.GetPlot(14) &&
           map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, 0, 1) == map.GetPlot(14) &&
           !map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, -1, 1) &&
@@ -533,5 +533,3 @@ int main() {
     edges();
     command();
 }
-
-// XP2 test 0x2a443f0 IInstance::~IInstance

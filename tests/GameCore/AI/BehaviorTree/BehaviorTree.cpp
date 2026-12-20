@@ -1984,7 +1984,7 @@ void capturedTree(const char* path) {
     // The archived trigger borrows player 0's city 0x10000, plot 457 and
     // a live barbarian unit at 0x10000. No other map state is compared.
     auto& game = w->game;
-    GameCore::Map::IInstance grid{44, 26, true, false};
+    Simulation::Map::LiveCityMap grid{44, 26, true, false};
     game.map = &grid;
     GameCore::Map::Improvement::Yields yields{grid, w->defs};
     GameCore::Map::Improvement::Builder builder{w->cities, yields};

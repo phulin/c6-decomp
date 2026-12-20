@@ -66,7 +66,7 @@ PathSearch PlainSearch() {
 }
 
 struct Board {
-    GameCore::Map::IInstance map{5, 5, true, false};
+    Simulation::Map::LiveCityMap map{5, 5, true, false};
     Player player, foreign, third;
     Unit& actor = player.units[1];
     Unit& other = foreign.units[1];
@@ -1272,7 +1272,7 @@ void CheckFinderLifecycle() {
           !empty.data && !empty.delegates.notify_list && !empty.delegates.initialize &&
           !f.GetLastNode() && !f.GetInitializeDelegate() && !f.IsPathDest({0, 0}),
           "uninitialized finder and empty delegate slots");
-    GameCore::Map::IInstance map(4, 2, true, false);
+    Simulation::Map::LiveCityMap map(4, 2, true, false);
     InitializationParameters init(map);
     Check(init.grid.width == 4 && init.grid.height == 2 && init.grid.wrap_x && !init.grid.wrap_y &&
           !init.delegates.edge_cost && !init.data, "map initialization parameters");
@@ -1416,7 +1416,7 @@ void CheckDelegateSlots() {
 }
 
 void CheckFinderOwnership() {
-    GameCore::Map::IInstance map(3, 2, false, false);
+    Simulation::Map::LiveCityMap map(3, 2, false, false);
     GameCore::Formation::Movement pool{{false, false}};
     pool.SetMaxPathFinders(2);
     pool.Initialize(map);
@@ -1564,7 +1564,7 @@ void CheckReachablePlots() {
     using Simulation::PlotCoord;
     RouteSearch route;
     const PlotCoord start{0, 0};
-    GameCore::Map::IInstance map(6, 1, false, false);
+    Simulation::Map::LiveCityMap map(6, 1, false, false);
     GameCore::Formation::Movement pool{{false, true}};
     GameCore::AI::Planning::PlotsOnly out;
     pool.BreadthFirstSearch(route.input, start, out, true, 0, 0);
@@ -1652,7 +1652,7 @@ void CheckPathInitialize() {
     group.members = {7, 8, 9, 10, 11};
     f.units[9].domain = 2;
     f.units[10].domain = 0;
-    GameCore::Map::IInstance map(5, 5, true, false);
+    Simulation::Map::LiveCityMap map(5, 5, true, false);
     GameCore::Map::Player::Visibility::Instance sight;
     sight.Initialize(nullptr, 5, 5, 5, true, false);
     sight.SetGroupRevealed(Simulation::Visibility::combined, 7, true);
@@ -1718,7 +1718,7 @@ void CheckMovementPool() {
         if (derived) base = std::make_unique<GameCore::Formation::MovementPathFinder>();
         else base = std::make_unique<GameCore::Pathfinder::TwoLayer>();
         auto& finder = static_cast<GameCore::Pathfinder::TwoLayer&>(*base);
-        GameCore::Map::IInstance grid(2, 2, false, false);
+        Simulation::Map::LiveCityMap grid(2, 2, false, false);
         finder.Initialize(InitializationParameters(grid));
         auto& parent = finder.normal({0, 0});
         auto& child = finder.GetPartialMoveNode({1, 1});
@@ -1741,7 +1741,7 @@ void CheckMovementPool() {
     });
     pool.Initialize([](auto, auto) { return 0u; });
     Check(pool.GetMaxPathFinders() == 2 && pool.finders.empty(), "zero option retains existing maximum");
-    GameCore::Map::IInstance first(6, 4, false, false);
+    Simulation::Map::LiveCityMap first(6, 4, false, false);
     pool.Initialize(first);
     Check(pool.map == &first && pool.finders.size() == 2, "allocate configured pool");
     auto* kept = pool.finders[0].get();
@@ -1758,7 +1758,7 @@ void CheckMovementPool() {
     Check(kept->scratch1 == &first && kept->scratch2 == &second, "independent scratch pointers");
     kept->normal({2, 1}).turn = 7;
     pool.SetMaxPathFinders(3);
-    GameCore::Map::IInstance wrapped(6, 4, true, false);
+    Simulation::Map::LiveCityMap wrapped(6, 4, true, false);
     pool.Initialize(wrapped);
     Check(pool.finders.size() == 3 && pool.finders.front().get() == kept &&
           pool.finders[1].get() == &second && kept->normal({2, 1}).turn == 7 &&
@@ -1767,12 +1767,12 @@ void CheckMovementPool() {
           "retain storage and force reset on same dimensions, then grow and clear scratch");
     pool.SetMaxPathFinders(0);
     Check(pool.GetMaxPathFinders() == 1 && pool.finders.size() == 3, "clamp now, trim on map change");
-    GameCore::Map::IInstance taller(6, 5, false, false);
+    Simulation::Map::LiveCityMap taller(6, 5, false, false);
     pool.Initialize(taller);
     Check(pool.finders.size() == 1 && pool.finders.front()->GetHeight() == 5 &&
           pool.finders.front()->normal({2, 1}).turn == 0 && !pool.finders.front()->force_reset,
           "replace height mismatch");
-    GameCore::Map::IInstance wider(7, 5, false, false);
+    Simulation::Map::LiveCityMap wider(7, 5, false, false);
     pool.Initialize(wider);
     auto& finder = *pool.finders.front();
     Check(finder.GetWidth() == 7 && !finder.force_reset, "replace width mismatch");
@@ -1907,7 +1907,7 @@ void CheckPathExpansion() {
     root.remaining_q8 = 512;
     root.turn = 1;
     root.cache.revealed = true;
-    GameCore::Map::IInstance map(5, 5, false, false);
+    Simulation::Map::LiveCityMap map(5, 5, false, false);
     Simulation::Routes::Area area;
     area.mountains = true;
     Simulation::Routes::Layers layers{[&](const GameCore::Map::IInstance::Plot&) { return &area; }, {}, {}};

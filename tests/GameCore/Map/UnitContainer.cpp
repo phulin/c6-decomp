@@ -167,7 +167,7 @@ void copies() {
 }
 
 void layer_changes() {
-    IInstance map(3, 2, false, false);
+    Simulation::Map::LiveCityMap map(3, 2, false, false);
     UnitContainer grid;
     grid.Initialize(3, 2);
     std::map<int, std::uint8_t> counts;

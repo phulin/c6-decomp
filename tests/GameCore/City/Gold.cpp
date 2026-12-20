@@ -85,7 +85,7 @@ struct Fixture {
     BuildingCompletion completion{owned, 3, &stats, 63};
     BuildingDefinition building_defs[2]{};
     BuildingProduction buildings{building_defs};
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields plots{map, defs};
     ZoningDefinition zones[2]{};

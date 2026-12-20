@@ -1140,7 +1140,7 @@ void city_boosts() {
     m.CheckNumDistricts(district, typed);
     expect(f.awards == IDs{30, 29, 22, 33, 20}, "specialties and replacement type");
 
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Trade::Manager trade{map};
     f.world.trade = &trade;
     WorkerCityID from{1, 4}, to{2, 8};

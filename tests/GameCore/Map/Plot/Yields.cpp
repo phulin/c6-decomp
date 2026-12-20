@@ -305,7 +305,7 @@ void CheckResourceValues() {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{5, 5, true, false};
+    Simulation::Map::LiveCityMap map{5, 5, true, false};
     GameCore::AI::ValueManager defs{types};
     GameCore::Map::Improvement::Yields rules{map, defs};
     const GameCore::Map::IInstance::Plot& center = *map.GetPlot(0, 2);
@@ -1175,7 +1175,7 @@ void CheckAdjacency() {
 }
 
 void CheckGranary() {
-    const GameCore::Map::IInstance map{44, 26, true, false};
+    const Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{types};
     defs.terrains = PlotRows::terrains({{111}, {112}});
     defs.terrain_changes = {{111, {food, 1}}, {112, {food, 2}}, {112, {production, 1}}};

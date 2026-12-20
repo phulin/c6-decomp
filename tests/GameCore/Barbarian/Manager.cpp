@@ -123,7 +123,7 @@ std::unique_ptr<GameCore::Game::Culture> civic_graph() {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{14, 9, false, false};
+    Simulation::Map::LiveCityMap map{14, 9, false, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields world{map, defs};
     std::vector<NpcUnitDefinition> units{

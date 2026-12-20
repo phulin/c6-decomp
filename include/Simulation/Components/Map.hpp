@@ -11,28 +11,26 @@
 
 namespace Simulation::Components {
 
-struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Component::IInstance> {
+struct Map : GameCore::Map::IInstance {
     using GameCore::Map::IInstance::ComponentEntry;
 
     explicit Map(Game&);
     [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     ~Map() override;
-    void RegisterBaseComponents();
-    virtual bool ReadComponents(Serialization::IStream&);
-    virtual bool WriteComponents(Serialization::OStream&) const;
+    bool IsKindOf(unsigned int) const override;
+    bool IsFinalKindOf(unsigned int) const override;
+    const GameCore::Map::CityContainer& GetCities() const override;
+    GameCore::Map::CityContainer& EditCities() override;
     Game& parent;
     GameCore::Map::Instance* initializedWorld = nullptr;
     Hash route_index = UINT32_MAX;
-    std::vector<ComponentEntry> entries;
-    Id RegisterComponent(const char*, MapFactory);
     Hash feature_index = UINT32_MAX;
     Hash river_index = UINT32_MAX;
     Hash terrain_index = UINT32_MAX;
     Hash territories_index = UINT32_MAX;
     Hash territory_builder_index = UINT32_MAX;
     [[nodiscard]] GameCore::Map::Instance* World() const;
-    virtual void RegisterComponents();
-    void CreateComponents();
+    void RegisterComponents() override;
 };
 
 } // namespace Simulation::Components

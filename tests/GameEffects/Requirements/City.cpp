@@ -89,7 +89,7 @@ void buildings() {
 
 void districts() {
     Fixture f;
-    GameCore::Map::IInstance map{8,6,false,false};
+    Simulation::Map::LiveCityMap map{8,6,false,false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields world{map,defs};
     ZoningDefinition types[4]{};

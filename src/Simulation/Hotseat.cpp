@@ -241,7 +241,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     Messages::Manager messages;
     GameCore::Exports::Context context{messages, turns, *this};
     WorldTurnManager round;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Configuration::Game::Instance config;
     init::Initializer game;
     Messages::PauseState pause;

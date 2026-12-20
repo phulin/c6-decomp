@@ -171,7 +171,18 @@ void map_cache() {
     check(cache.IsKindOf(0x49ec56a8) && cache.IsFinalKindOf(0x49ec56a8) &&
           !cache.IsKindOf(0) && !cache.IsFinalKindOf(0) && !cache.GetPlotByIndex(0) &&
           !cache.EditPlotUnchecked(0) && !cache.GetPlotUnchecked(0), "unallocated map cache");
+    GameCore::Map::IInstance& live = f.world;
+    GameCore::Map::IInstance& snapshot = cache;
+    live = Simulation::Map::LiveCityMap(5, 4, true, false);
+    f.world.RestoreMapSize(33);
+    check(live.GetPlot(9) == f.map.GetPlot(9) && &live.GetCities() == &f.world.EditCities(),
+          "assignment keeps the live geometry binding and city dispatch");
+    f.map.RegisterComponent("grid", {});
+    snapshot.RegisterComponent("cache", {});
     cache.Initialize(&f.world, false);
+    check(snapshot.GetPlot(9) && snapshot.GetPlot(9) != live.GetPlot(9) &&
+          snapshot.m_kComponentRegistry.size() == 1 && snapshot.m_kComponentRegistry.front().name == "cache" &&
+          &snapshot.GetCities() == &cache.EditCities(), "cache copies geometry only and dispatches its own cities");
     Reflection::Constants1 constants;
     Reflection::Counts1 counts;
     Reflection::Resources1 resources;
@@ -310,6 +321,9 @@ void map_cache() {
     check(!cache.GetPlot(9) && cache.GetPlotCount() == 20, "plot release preserves dimensions");
     cache.InitPlots();
     check(cache.GetPlot(19) && !cache.GetPlot(20), "rebuild cached slots");
+    std::unique_ptr<GameCore::Map::IInstance> base = std::move(owned);
+    base.reset();
+    check(live.GetPlot(9) == f.map.GetPlot(9), "cache deletion preserves the live grid");
 }
 
 void restore_yields() {
@@ -354,7 +368,7 @@ void value_lifetime() {
     f.cities.EditCityAttributes(*first).SetPlayer(0);
     f.cities.EditCityAttributes(*first).SetDistrict(17);
     const auto* original = f.yields.visibility;
-    GameCore::Map::IInstance other(3, 2, false, false);
+    Simulation::Map::LiveCityMap other(3, 2, false, false);
     try {
         GameCore::Map::Instance rejected(other, f.world);
         check(false, "mismatched geometry accepted");
@@ -1304,7 +1318,7 @@ void route_component() {
     check(registry.route_index == 1 && !Routes::Get(registry) && !Routes::Edit(&registry),
           "registration precedes creation and uses assigned slot");
     Routes::RegisterComponent(registry, "Route", components.resolve_map("Route"));
-    check(registry.route_index == 1 && registry.entries.size() == 2, "replace the same route slot");
+    check(registry.route_index == 1 && registry.m_kComponentRegistry.size() == 2, "replace the same route slot");
     registry.CreateComponents();
     auto* routes = Routes::Edit(f.game);
     check(routes && Routes::Edit(registry) == routes && Routes::Edit(&registry) == routes &&

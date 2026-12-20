@@ -18,7 +18,7 @@ void check(bool ok, const char* what) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Map::LiveCityMap map{8, 1, false, false};
     GameCore::Trade::Manager game{map};
     GameCore::Player::Trade& p = game.players[0];
     GameCore::Player::Trade& q = game.players[1];
@@ -278,7 +278,7 @@ void pool_and_search() {
     g.plots[1].portal = Nodes{{7, 0}};
     check(m.TestPath(g, 0, start, {7, 0}, 0, &result) &&
           result == Nodes{{7, 0}, {1, 0}, start}, "portal child participates in path selection");
-    GameCore::Map::IInstance wrapped{8, 1, true, false};
+    Simulation::Map::LiveCityMap wrapped{8, 1, true, false};
     m.SetMaxPathFinders(1);
     check(m.PathHeuristic(0, 0, 7, 0, -1) == 700 && m.PathHeuristic(0, 0, 0, 0, 12) == 0,
           "trade heuristic uses map distance independent of cost");
@@ -287,7 +287,7 @@ void pool_and_search() {
           !first->search.heuristic, "direct seam heuristic remains unbound after pool reuse");
     check(m.finders.size() == 1 && m.finders[0].get() == first && first->search.force_reset &&
           first->search.path.grid.wrap_x, "reused pool updates wrap and forces reset");
-    GameCore::Map::IInstance changed{8, 2, false, false};
+    Simulation::Map::LiveCityMap changed{8, 2, false, false};
     m.Initialize(changed);
     check(m.finders.front()->search.GetHeight() == 2 && !m.finders.front()->search.force_reset,
           "grid change rebuilds pool");

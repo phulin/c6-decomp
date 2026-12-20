@@ -22,7 +22,7 @@ using Simulation::Test::AllianceSubject;
 using Simulation::Test::EmergencySubject;
 
 struct Fixture {
-    GameCore::Map::IInstance map{9, 5, true, false};
+    Simulation::Map::LiveCityMap map{9, 5, true, false};
     GameCore::Trade::Manager game{map};
     col::Roster data;
     Simulation::Congress::EmergencyStore store;

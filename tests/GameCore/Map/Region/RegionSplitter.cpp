@@ -55,7 +55,7 @@ void records() {
     r.BreakLinkTo(42);
     check(r.links == std::vector<Id>{3, 4, 7}, "erase every matching link in order");
 
-    GameCore::Map::IInstance map(5, 3, false, false);
+    Simulation::Map::LiveCityMap map(5, 3, false, false);
     GameCore::Map::Region::Container pool(map);
     const auto& read = pool;
     pool.Initialize();
@@ -161,7 +161,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay{true}, map_rng;
-    GameCore::Map::IInstance map;
+    Simulation::Map::LiveCityMap map;
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;

@@ -45,7 +45,7 @@ struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Relig
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_rng;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;

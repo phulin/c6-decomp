@@ -1807,7 +1807,7 @@ void FirstImpressions() {
 
 void TradeRelations() {
     Game f;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Trade::Manager game(map);
     f.relations.trade = &game;
     const Simulation::Trade::CityID a{0, 1}, b{1, 2}, c{1, 3}, d{2, 4};

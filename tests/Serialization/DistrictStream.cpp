@@ -679,7 +679,7 @@ void archived(const std::filesystem::path& root) {
               "unique district header");
         const auto body = bytes.substr(start, count == 0 ? 1228 : count == 1 ? 1683 : 2106);
         Test::ConstructionFixture f;
-        GameCore::Map::IInstance map{44, 26, true, false};
+        Simulation::Map::LiveCityMap map{44, 26, true, false};
         GameCore::Map::Improvement::Yields rules{map, f.defs};
         f.cities.plots.resize(map.GetPlotCount());
         GameCore::Map::Improvement::Builder builder{f.cities, rules};

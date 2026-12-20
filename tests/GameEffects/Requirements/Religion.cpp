@@ -40,7 +40,7 @@ void check(bool value, const char* reason) {
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
 
 struct Fixture : Simulation::Religion::Effects {
-    GameCore::Map::IInstance map{8, 8, false, false};
+    Simulation::Map::LiveCityMap map{8, 8, false, false};
     World::Religion world;
     GameCore::Game::Religion game{map, *this};
     ReligionSignals signals;

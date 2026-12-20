@@ -32,7 +32,7 @@ struct Fixture : ops::Effects, mv::Reporter {
                                 {0x1124b3d3}, {ops::move_to_hash}, {0x411ac6df}, {0xcbb2f941},
                                 {0x9c0b44c6}}};
     Registry handlers{rows};
-    GameCore::Map::IInstance map{8, 8, false, false};
+    Simulation::Map::LiveCityMap map{8, 8, false, false};
     mv::Player player;
     mv::Plot tiles[64]{};
     std::map<Id, std::vector<const mv::Unit*>> stacks;

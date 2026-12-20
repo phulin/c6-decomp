@@ -27,7 +27,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : Test::ConstructionFixture, ops::Effects {
-    GameCore::Map::IInstance geometry{44, 26, true, false};
+    Simulation::Map::LiveCityMap geometry{44, 26, true, false};
     GameCore::Trade::Manager routes{geometry};
     GameCore::Congress::Manager congress;
     TradeOperations::World state{routes, cities, congress, defs};

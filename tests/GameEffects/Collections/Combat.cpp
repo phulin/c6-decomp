@@ -55,7 +55,7 @@ void participants() {
 }
 
 void objects() {
-    GameCore::Map::IInstance map(4, 2, false, false);
+    Simulation::Map::LiveCityMap map(4, 2, false, false);
     MeleeUnit unit{};
     GameEffects::ProposedCombat input{unit, map.GetPlot(1, 1)};
     GameEffects::Objects::ProposedCombat a{input}, b{input}, blank{GameEffects::ProposedCombat{unit, nullptr}};

@@ -31,7 +31,7 @@ void check(bool value, const char* what) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance grid{4, 3, true, false};
+    Simulation::Map::LiveCityMap grid{4, 3, true, false};
     GameCore::AI::ValueManager definitions{};
     GameCore::Map::Improvement::Yields map{grid, definitions};
     std::array<Simulation::Movement::Plot, 12> roads{};

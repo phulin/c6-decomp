@@ -149,7 +149,7 @@ void terrain_costs() {
     unit.ignore_terrain.resize(3);
     unit.invalid_terrain.resize(3);
     const GameCore::Formation::Instance group{{actor.id}};
-    const GameCore::Map::IInstance map{3, 3, false, false};
+    const Simulation::Map::LiveCityMap map{3, 3, false, false};
     GameCore::Rules::Players::Shared::Instance rules{map, group, units, 0, 0};
     rules.players.try_emplace(actor.owner);
     mv::Plot dest{};

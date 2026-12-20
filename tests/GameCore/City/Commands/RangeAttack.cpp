@@ -60,7 +60,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Effects {
-    GameCore::Map::IInstance field{44, 26, true, false};
+    Simulation::Map::LiveCityMap field{44, 26, true, false};
     GameCore::Map::Improvement::Yields tiles{field, defs};
     GameCore::Map::Player::Visibility::Manager visibility{game};
     GameCore::Unit::Sight::Manager sight{grants, tiles, visibility};

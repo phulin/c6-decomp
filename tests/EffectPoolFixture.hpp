@@ -21,7 +21,7 @@ namespace {
 struct EffectPoolFixture : Fixture {
     using Codec = ev::ObjectStream;
     using Key = std::pair<int, unsigned>;
-    GameCore::Map::IInstance grid{106, 66, true, false};
+    Simulation::Map::LiveCityMap grid{106, 66, true, false};
     GameCore::Map::Improvement::Yields plots{grid, defs};
     std::map<Key, DistrictConstruction::Placed> districts;
     std::map<int, GameCore::Player::Religion> faiths;

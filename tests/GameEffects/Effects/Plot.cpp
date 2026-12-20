@@ -38,7 +38,7 @@ void check(bool result, const char* label) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{5, 5, true, false};
+    Simulation::Map::LiveCityMap map{5, 5, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     const GameCore::Map::IInstance::Plot& center = *map.GetPlot(0, 2);

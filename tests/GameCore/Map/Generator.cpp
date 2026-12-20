@@ -21,7 +21,7 @@ struct Host : MapScripts, MapLua, Effects {
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance map{10, 6, true, false};
+    Simulation::Map::LiveCityMap map{10, 6, true, false};
     Initializer game{config, processor, gameplay, map_random, *this, &map};
     MapFiles files;
     std::vector<Initialization::Error> errors;

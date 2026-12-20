@@ -63,7 +63,7 @@ void test_allowance() {
 }
 
 void test_hero() {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     City local{3, 0}, foreign{3, 0}, capital{3, 0};
     GameCore::City::CulturalIdentity a{local, 0, {2, 12}, 0}, b{foreign, 1, {43, 12}, 1},
                                c{capital, 1, {1, 12}, 1};

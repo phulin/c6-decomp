@@ -216,7 +216,7 @@ struct ScratchCombat {
     GameCore::Phase::Processor turns;
     // Geometry is required by the combat manager. Both units stay at the
     // invalid location assigned by InitializeInstance throughout the preview.
-    GameCore::Map::IInstance map{1, 1, false, false};
+    Simulation::Map::LiveCityMap map{1, 1, false, false};
     init::Initializer game;
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;

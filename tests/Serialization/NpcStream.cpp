@@ -70,7 +70,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : Test::DefinitionContext {
-    GameCore::Map::IInstance grid;
+    Simulation::Map::LiveCityMap grid;
     GameCore::AI::ValueManager rules{};
     GameCore::Map::Improvement::Yields world{grid, rules};
     std::vector<NpcUnitDefinition> units{{"one", {}, 11}, {"two", {}, 12}};
