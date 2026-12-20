@@ -179,21 +179,21 @@ private:
     GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
 };
 
-struct OwnerCity final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct OwnerCity final : SimpleCollection {
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 private:
+    Simulation::Modifiers::Collections::Roster& data_;
     Simulation::Modifiers::Object cached_;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2430d20
     // XP2 declaration 0x2430d50
-    void Destruct();
+    ~OwnerCity() override;
     // XP2 declaration 0x2460600
-    static void Construct();
+    explicit OwnerCity(Simulation::Modifiers::Collections::Roster&);
 };
 
 struct PlayerCapitalCity final : SimpleCollection {

@@ -268,7 +268,7 @@ public:
     [[nodiscard]] const Simulation::Requirements::Object& GetContext() const;
     [[nodiscard]] const Simulation::Requirements::Object& GetSubject() const;
     [[nodiscard]] const std::vector<Simulation::Requirements::Leaf>& GetRequirements() const;
-    [[nodiscard]] bool Has(const Simulation::Requirements::Leaf& member) const;
+    [[nodiscard]] bool Has(Simulation::Requirements::Leaf member) const;
     [[nodiscard]] bool References(const Simulation::Requirements::Object& object) const;
     void RemoveRequirement(const Simulation::Requirements::Leaf& member);
     void RemoveAllRequirements();

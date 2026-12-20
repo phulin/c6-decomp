@@ -81,3 +81,4 @@ rva	implementation	test	status	limits
 0x23f88b0	GameEffects::RequirementSets::SimpleRequirementSet::~SimpleRequirementSet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
 0x23f8ad0	GameEffects::Requirements::SimpleRequirement::~SimpleRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
 0x23f9990	GameEffects::RequirementSets::SimpleRequirementSet::Attach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Attached callback forwards new state only
+0x23f99a0	GameEffects::RequirementSets::SimpleRequirementSet::Has lambda	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Compares stored IRequirement pointers independently of shared ownership.

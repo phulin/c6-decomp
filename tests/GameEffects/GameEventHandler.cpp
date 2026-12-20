@@ -109,12 +109,12 @@ void player_events() {
     check(notices == 1 && !f.count(policy) && f.count(government) == 1, "only matching policy");
     e.OnGovernmentRetracted_DetachGameEffects(player, 0);
     check(!f.count(government) && f.system.GetAllModifiers().size() == 2, "government cleared");
-    e.OnBeliefChosenForPantheon_AttachGameEffects(0, -1, 3);
-    e.OnBeliefChosenForPantheon_AttachGameEffects(0, 0, -1);
-    e.OnBeliefAddedToReligion_AttachGameEffects(-1, 0, 3);
+    e.OnBeliefChosenForPantheon_AttachGameEffects(GameEffects::MakeBeliefReference(GameCore::PlayerTypes(-1), GameCore::ReligionTypes(3), GameCore::BeliefTypes(0)));
+    e.OnBeliefChosenForPantheon_AttachGameEffects(GameEffects::MakeBeliefReference(GameCore::PlayerTypes(0), GameCore::ReligionTypes(-1), GameCore::BeliefTypes(0)));
+    e.OnBeliefAddedToReligion_AttachGameEffects(GameEffects::MakeBeliefReference(GameCore::PlayerTypes(0), GameCore::ReligionTypes(3), GameCore::BeliefTypes(-1)));
     check(f.applications == "AAAA", "invalid belief triple");
-    e.OnBeliefChosenForPantheon_AttachGameEffects(0, 0, 3);
-    e.OnBeliefAddedToReligion_AttachGameEffects(0, 0, 2);
+    e.OnBeliefChosenForPantheon_AttachGameEffects(GameEffects::MakeBeliefReference(GameCore::PlayerTypes(0), GameCore::ReligionTypes(3), GameCore::BeliefTypes(0)));
+    e.OnBeliefAddedToReligion_AttachGameEffects(GameEffects::MakeBeliefReference(GameCore::PlayerTypes(0), GameCore::ReligionTypes(2), GameCore::BeliefTypes(0)));
     check(f.count(o.MakeObject(0, 0, 3)) == 1 && f.count(o.MakeObject(0, 0, 2)) == 1, "separate religions");
 }
 

@@ -21,46 +21,6 @@ std::uint64_t expected_combine(std::uint64_t seed, const T& v) {
     return seed ^ (std::hash<T>{}(v) + 0x9e3779b9u + (seed << 6) + (seed >> 2));
 }
 
-struct TestEventHandler : GameEffects::GameEventHandler {
-    using GameEventHandler::GameEventHandler;
-    GameCore::City::Instance* lastCity = nullptr;
-    GameCore::District::Instance* lastDistrict = nullptr;
-    GameEffects::ImprovementReference lastImprovement{};
-    std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>> lastBelief{};
-    std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> lastAlliance{};
-
-    void OnCity(GameCore::City::Instance* const& c) { lastCity = c; }
-    void OnDistrict(GameCore::District::Instance* const& d) { lastDistrict = d; }
-    void OnImprovement(const GameEffects::ImprovementReference& ref) { lastImprovement = ref; }
-    void OnBelief(const std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>& b) {
-        lastBelief = b;
-    }
-    void OnAlliance(const std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>& a) {
-        lastAlliance = a;
-    }
-};
-
-GameCore::City::Instance* identity_city(GameCore::City::Instance* c) { return c; }
-GameCore::District::Instance* identity_district(GameCore::District::Instance* d) { return d; }
-
-GameEffects::ImprovementReference make_improvement(
-    GameCore::Map::Plot::Instance*, const GameCore::ImprovementInitializationParameters& params) {
-    GameEffects::ImprovementReference ref;
-    ref.type = params.type;
-    ref.owner = 1;
-    return ref;
-}
-
-std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>
-make_belief_tuple(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b) {
-    return {b, {p, r}};
-}
-
-std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>
-make_alliance_tuple(const GameCore::Player::Instance*, const GameCore::Player::Instance*, GameCore::AllianceTypes a) {
-    return {GameCore::PlayerTypes{1}, GameCore::PlayerTypes{2}, a};
-}
-
 } // namespace
 
 void test_game_effects_functions() {
@@ -92,52 +52,13 @@ void test_game_effects_functions() {
     check(seedMulti == expectedMulti, "variadic MakeHash matches sequential mixing");
 
     OwnerFixture fixture;
-    GameEffects::ModifierSystem system;
-    TestEventHandler handler{fixture.objects, system};
-
-    auto* cityPtr = reinterpret_cast<GameCore::City::Instance*>(0x1000);
-    auto citySlot = GameEffects::Slot(
-        static_cast<GameEffects::GameEventHandler*>(&handler),
-        reinterpret_cast<void (GameEffects::GameEventHandler::*)(GameCore::City::Instance* const&)>(&TestEventHandler::OnCity),
-        &identity_city, "OnCity");
-    citySlot(cityPtr);
-    check(handler.lastCity == cityPtr, "1-arg City Slot");
-
-    auto* districtPtr = reinterpret_cast<GameCore::District::Instance*>(0x2000);
-    auto districtSlot = GameEffects::Slot(
-        static_cast<GameEffects::GameEventHandler*>(&handler),
-        reinterpret_cast<void (GameEffects::GameEventHandler::*)(GameCore::District::Instance* const&)>(&TestEventHandler::OnDistrict),
-        &identity_district, "OnDistrict");
-    districtSlot(districtPtr);
-    check(handler.lastDistrict == districtPtr, "1-arg District Slot");
-
-    auto* plotPtr = reinterpret_cast<GameCore::Map::Plot::Instance*>(0x3000);
-    GameCore::ImprovementInitializationParameters impParams{7};
-    auto impSlot = GameEffects::Slot(
-        static_cast<GameEffects::GameEventHandler*>(&handler),
-        reinterpret_cast<void (GameEffects::GameEventHandler::*)(const GameEffects::ImprovementReference&)>(&TestEventHandler::OnImprovement),
-        &make_improvement, "OnImprovement");
-    impSlot(plotPtr, impParams);
-    check(handler.lastImprovement.type == 7 && handler.lastImprovement.owner == 1,
-          "2-arg Improvement Slot");
-
-    auto beliefSlot = GameEffects::Slot(
-        static_cast<GameEffects::GameEventHandler*>(&handler),
-        reinterpret_cast<void (GameEffects::GameEventHandler::*)(
-            const std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>&)>(
-            &TestEventHandler::OnBelief),
-        &make_belief_tuple, "OnBelief");
-    beliefSlot(GameCore::PlayerTypes{2}, GameCore::ReligionTypes{4}, GameCore::BeliefTypes{6});
-    check(handler.lastBelief == make_belief_tuple(GameCore::PlayerTypes{2}, GameCore::ReligionTypes{4}, GameCore::BeliefTypes{6}),
-          "3-arg Belief Slot");
-
-    auto allianceSlot = GameEffects::Slot(
-        static_cast<GameEffects::GameEventHandler*>(&handler),
-        reinterpret_cast<void (GameEffects::GameEventHandler::*)(
-            const std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>&)>(
-            &TestEventHandler::OnAlliance),
-        &make_alliance_tuple, "OnAlliance");
-    allianceSlot(nullptr, nullptr, GameCore::AllianceTypes{3});
-    check(handler.lastAlliance == std::make_tuple(GameCore::PlayerTypes{1}, GameCore::PlayerTypes{2}, GameCore::AllianceTypes{3}),
-          "3-arg Alliance Slot");
+    auto* city = &fixture.city;
+    auto* district = fixture.district.native;
+    check(GameEffects::MakeCityReference(city) == city && GameEffects::MakeDistrictReference(district) == district,
+          "pointer converters retain native identity");
+    fixture.game.players[1].id = 1;
+    const auto alliance = GameEffects::MakeAllianceReference(&fixture.game.players[1], &fixture.game.players[0],
+                                                             GameCore::AllianceTypes{3});
+    check(alliance == GameEffects::AllianceReference{GameCore::PlayerTypes{1}, GameCore::PlayerTypes{0},
+                                                     GameCore::AllianceTypes{3}}, "alliance keeps participant order");
 }

@@ -247,6 +247,14 @@ void cities() {
     GameEffects::Collections::AllCities all{f.data};
     GameEffects::Collections::PlayerCities own{f.data};
     GameEffects::Collections::PlayerCapitalCity capital{f.data};
+    auto subject = city_object(30, {GameCore::PlayerTypes(1), 4, GameCore::Player::ComponentID::CITY});
+    const auto references = f.a.object.use_count();
+    {
+        std::unique_ptr<GameEffects::Collections::SimpleCollection> held =
+            std::make_unique<GameEffects::Collections::OwnerCity>(f.data);
+        check(held->Initialize(subject) && f.a.object.use_count() == references + 1, "owner cache retains resolved city");
+    }
+    check(f.a.object.use_count() == references, "deleting through the base releases cached city");
     GameEffects::Collections::OwnerCity cached{f.data};
     Objects out;
     check(!cached.GetItems(out) && !cached.Initialize(f.p.object) && cached.Initialize(f.a.object) &&
@@ -290,11 +298,18 @@ void districts() {
     items(city, {f.one.object});
     f.live = nullptr;
     items(city, {});
+    auto captured = std::dynamic_pointer_cast<CitySubject>(f.a.object);
+    captured->component.SetID(5);
+    GameEffects::Collections::CityDistricts mismatched{f.data};
+    auto other_type = city_object(31, {GameCore::PlayerTypes(1), 4, GameCore::Player::ComponentID::DISTRICT});
+    check(mismatched.Initialize(other_type), "valid component captured");
+    Events rejected(mismatched);
     Events a(all), o(own), c(city);
     for (auto* row : {&f.other, &f.two, &f.pending, &f.marked, &f.one}) {
         f.data.constructed.Emit(*row, row != &f.one);
         f.data.district_destroyed.Emit(*row);
     }
+    check(rejected.ids.empty(), "district events compare component type as well as owner and id");
     check(a.ids == std::vector<Id>{15,-15,14,-14,-16,-17,13,-13} &&
           o.ids == std::vector<Id>{14,-14,-16,-17,13,-13} &&
           c.ids == std::vector<Id>{-16,-17,13,-13}, "district owner, city and completion");
@@ -377,7 +392,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2430d20 OwnerCity::~OwnerCity
-// XP2 test 0x2430d50 OwnerCity::~OwnerCity
-// XP2 test 0x2460600 OwnerCity::OwnerCity

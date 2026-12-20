@@ -53,6 +53,7 @@ struct ImprovementReference {
     Simulation::Modifiers::Events::Component city{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
     Simulation::Modifiers::Id plot = -1, type = -1, owner = -1;
     ImprovementReference();
+    static ImprovementReference Create(GameCore::Map::Plot::Instance*, const GameCore::ImprovementInitializationParameters&);
     static ImprovementReference Create(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&);
     ImprovementReference(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, Simulation::Modifiers::Id type);
     ImprovementReference(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, Simulation::Modifiers::Id type, Simulation::Modifiers::Id owner);

@@ -268,7 +268,10 @@ void CheckSet() {
     Check(set->GetState() == GameEffects::RequirementState::Met && changes.size() == 3, "reset without notification");
     set->RemoveRequirement(Make(GameEffects::RequirementState::Met));
     Check(set->Has(a) && !set->Has(Make(GameEffects::RequirementState::Met)) && set->Has(b), "identity comparison");
+    const Simulation::Requirements::Leaf alias{b, a.get()};
+    Check(set->Has(alias) && !set->Has({}), "stored pointer identity independent of control block");
     set->RemoveRequirement(b);
+    Check(!set->Has(Simulation::Requirements::Leaf{a, b.get()}), "shared ownership alone does not match");
     Check(!set->Has(b) && !set->References(other), "removed leaf no longer referenced");
     set->RemoveAllRequirements();
     set->RemoveAllRequirements();

@@ -1,3 +1,5 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -23,6 +25,18 @@
 #include <set>
 
 namespace GameEffects {
+
+void GameEventHandler::OnAllianceStarted_AttachGameEffects(const AllianceReference& ref) {
+    const auto& [first, second, type] = ref;
+    if (alliance_effects) Simulation::Modifiers::GameEventHandler::OnAllianceStarted_AttachGameEffects(
+        *alliance_effects, {int(first), int(second), int(type)});
+}
+
+void GameEventHandler::OnAllianceEnded_DetachGameEffects(const AllianceReference& ref) {
+    const auto& [first, second, type] = ref;
+    if (alliance_effects) Simulation::Modifiers::GameEventHandler::OnAllianceEnded_DetachGameEffects(
+        *alliance_effects, {int(first), int(second), int(type)});
+}
 
 void GameEventHandler::BindGoodyHuts() {
     auto& signals = objects.world.grants.game.GetSignals();
@@ -137,31 +151,59 @@ Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Colle
     };
 
     BindMovement(moved);
-    Listen(signals.belief_added_to_religion.Subscribe([this](Id player, Id religion, Id belief) {
-        OnBeliefAddedToReligion_AttachGameEffects(belief, player, religion);
-    }));
-    Listen(signals.belief_added_to_pantheon.Subscribe([this](Id player, Id religion, Id belief) {
-        OnBeliefChosenForPantheon_AttachGameEffects(belief, player, religion);
-    }));
+    using Handler = GameEffects::GameEventHandler;
+    Handler* handler = this;
+    auto belief_event = [&](auto& signal, auto method, const char* name) {
+        auto slot = GameEffects::Slot(handler, method, &GameEffects::MakeBeliefReference, name);
+        Listen(signal.Subscribe([slot](Id player, Id religion, Id belief) {
+            slot(GameCore::PlayerTypes(player), GameCore::ReligionTypes(religion), GameCore::BeliefTypes(belief));
+        }));
+    };
+    belief_event(signals.belief_added_to_religion, &Handler::OnBeliefAddedToReligion_AttachGameEffects,
+                 "OnBeliefAddedToReligion_AttachGameEffects");
+    belief_event(signals.belief_added_to_pantheon, &Handler::OnBeliefChosenForPantheon_AttachGameEffects,
+                 "OnBeliefChosenForPantheon_AttachGameEffects");
     listen(signals.building_constructed, &GameplayEvents::OnBuildingConstructed_AttachGameEffects);
     listen(signals.building_destroyed, &GameplayEvents::OnBuildingDestroyed_DetachGameEffects);
     listen(signals.building_pillage_changed, &GameplayEvents::OnBuildingPillageChanged_UpdateGameEffects);
     listen(signals.project_completed, &GameplayEvents::OnProjectCompleted_AttachGameEffects);
     player_event(signals.civic_culturevated, &GameplayEvents::OnCivicCulturevated_AttachGameEffects);
-    Listen(signals.improvement_constructed.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-        OnImprovementConstructed_AttachGameEffects(GameEffects::ImprovementReference(objects.world, plot, params.type));
+    using Plot = GameCore::Map::Plot::Instance;
+    using Params = GameCore::ImprovementInitializationParameters;
+    GameEffects::ImprovementReference (*create)(Plot*, const Params&) = &GameEffects::ImprovementReference::Create;
+    auto constructed = GameEffects::Slot(handler, &Handler::OnImprovementConstructed_AttachGameEffects,
+                                         create, "OnImprovementConstructed_AttachGameEffects");
+    Listen(signals.improvement_constructed.Subscribe([this, constructed](const GameCore::Map::IInstance::Plot* plot,
+                                                                        const Params& params) {
+        if (!plot) return;
+        auto* map = objects.world.grants.game.map_instance;
+        auto* terrain = map ? &map->GetTerrainBuilder() : objects.world.terrain_builder;
+        if (!terrain) {
+            OnImprovementConstructed_AttachGameEffects(GameEffects::ImprovementReference::Create(objects.world, plot, params));
+            return;
+        }
+        Plot view{*terrain, *plot};
+        constructed(&view, params);
     }));
     Listen(signals.improvement_destroyed.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id owner, Id type, bool) {
         OnImprovementDestroyed_DetachGameEffects(plot, owner, type);
     }));
     listen(signals.improvement_pillaged, &GameplayEvents::OnImprovementPillaged_DetatchGameEffects);
     listen(signals.improvement_repaired, &GameplayEvents::OnImprovementRepaired_AttachGameEffects);
-    listen(signals.city_destroyed, &GameplayEvents::OnCityDestroyed_DetachGameEffects);
+    auto destroyed = GameEffects::Slot(handler, &Handler::OnCityDestroyed_DetachGameEffects,
+                                       &GameEffects::MakeCityReference, "OnCityDestroyed_DetachGameEffects");
+    Listen(signals.city_destroyed.Subscribe([destroyed](const City* city) {
+        // The simulator signal lends a read-only city. XP2 takes a mutable
+        // pointer here but the identity converter and handler only read it.
+        destroyed(const_cast<City*>(city));
+    }));
     Listen(signals.district_constructed.Subscribe([this](DistrictWork* district, bool built) {
         if (district && district->native) OnDistrictConstructed_AttachGameEffects(*district->native, built);
     }));
-    Listen(signals.district_destroyed.Subscribe([this](const DistrictWork* district) {
-        OnDistrictDestroyed_DetachGameEffects(district ? district->native : nullptr);
+    auto district_destroyed = GameEffects::Slot(handler, &Handler::OnDistrictDestroyed_DetachGameEffects,
+            &GameEffects::MakeDistrictReference, "OnDistrictDestroyed_DetachGameEffects");
+    Listen(signals.district_destroyed.Subscribe([district_destroyed](const DistrictWork* district) {
+        district_destroyed(district ? district->native : nullptr);
     }));
     Listen(signals.district_pillaged.Subscribe([this](const DistrictWork* district) {
         OnDistrictPillaged_DetachGameEffects(district ? district->native : nullptr);
@@ -192,12 +234,20 @@ Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Colle
     Listen(signals.governor_promoted_effect.Subscribe([](GameCore::Player::Governors& manager,
             GameCore::Governor::Instance* governor, Id type) { manager.OnGovernorPromoted(governor, type); }));
     auto& relations = alliances.relations.effects;
-    Listen(relations.alliance_declared.Subscribe([this, &alliances](Id first, Id second, Id type) {
-        OnAllianceStarted_AttachGameEffects(alliances, {first, second, type});
-    }));
-    Listen(relations.alliance_ended.Subscribe([this, &alliances](Id first, Id second, Id type) {
-        OnAllianceEnded_DetachGameEffects(alliances, {first, second, type});
-    }));
+    alliance_effects = &alliances;
+    auto alliance_event = [&](auto& signal, auto method, const char* name) {
+        auto slot = GameEffects::Slot(handler, method, &GameEffects::MakeAllianceReference, name);
+        Listen(signal.Subscribe([&game, slot](Id first, Id second, Id type) {
+            if (unsigned(first) > game.scratch_id || unsigned(second) > game.scratch_id) return;
+            const auto* a = game.GetPlayer(first);
+            const auto* b = game.GetPlayer(second);
+            if (a && b) slot(a, b, GameCore::AllianceTypes(type));
+        }));
+    };
+    alliance_event(relations.alliance_declared, &Handler::OnAllianceStarted_AttachGameEffects,
+                   "OnAllianceStarted_AttachGameEffects");
+    alliance_event(relations.alliance_ended, &Handler::OnAllianceEnded_DetachGameEffects,
+                   "OnAllianceEnded_DetachGameEffects");
     Listen(relations.alliance_leveled.Subscribe([this, &alliances](Id first, Id second, Id level) {
         OnAllianceLeveled_ReapplyGameEffects(alliances, first, second, level);
     }));

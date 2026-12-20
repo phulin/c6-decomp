@@ -17,12 +17,17 @@ rva	implementation	test	status	limits
 0x2038b80	GameCore::AI::TryToSubmitChoiceAndOption<GameCore::UnitOperationTypes>	tests/GameCore/AI/Functions.cpp test_ai_congress_choices	implemented	Uses Congress::Manager non-template TargetKind dispatch and Game::Instance::EditSyncRandom().Get() for UI fallback.
 0x23292e0	GameEffects::SubRequirementStateIcon	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	-
 0x241d5b0	GameEffects::MakeHash	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Consolidated variadic hash-combine template using std::hash.
-0x242e780	GameEffects::Slot	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Diagnostic literal parameter unused.
+0x242e780	GameEffects::Slot	tests/GameEffects/GameEvents.cpp registration	implemented	Diagnostic literal parameter unused.
 0x242e7d0	GameEffects::MakeBeliefReference	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	-
-0x242e9d0	GameEffects::Slot	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Diagnostic literal parameter unused.
-0x242eab0	GameEffects::Slot	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Diagnostic literal parameter unused.
-0x242ebc0	GameEffects::Slot	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Diagnostic literal parameter unused.
-0x242f560	GameEffects::Slot	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Diagnostic literal parameter unused.
+0x242e9d0	GameEffects::Slot	tests/GameEffects/GameEvents.cpp registration	implemented	Diagnostic literal parameter unused.
+0x242eab0	GameEffects::Slot	tests/GameEffects/GameEvents.cpp registration	implemented	Diagnostic literal parameter unused.
+0x242ebc0	GameEffects::Slot	tests/GameEffects/GameEvents.cpp registration	implemented	Diagnostic literal parameter unused.
+0x242f560	GameEffects::Slot	tests/GameEffects/GameEvents.cpp registration	implemented	Diagnostic literal parameter unused.
 0x244c010	GameEffects::MakeHash	tests/GameEffects/Functions.cpp test_game_effects_functions	implemented	Consolidated variadic hash-combine template using std::hash.
 0x289a040	GameCore::IndexSerializer::YieldTypes_ReadArray<FixedPointT<8>>	tests/GameCore/IndexSerializer/Functions.cpp test_yield_index_serializer	implemented	Defaults to version 1 hash-indexed read when no active context is bound.
 0x21ddae0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::AddListDirectly	tests/GameCore/AI/Lists/Handler.cpp test_handler_add_list_directly_triggered_trees	implemented	Consolidated into canonical Handler<T>::AddListDirectly template.
+0x2625490	GameEffects::Slot lambda belief	tests/GameEffects/GameEvents.cpp registration	implemented	GameEffects_EntryEvent.h line 33. Converts player, religion and belief into a nested BeliefReference for the synchronous member call.
+0x2625fe0	GameEffects::Slot lambda improvement	tests/GameEffects/GameEvents.cpp registration	implemented	GameEffects_EntryEvent.h line 28. The plot view supplies the live placement. With no terrain builder the simulator uses the placement overload directly.
+0x26263c0	GameEffects::Slot lambda city	tests/GameEffects/GameEvents.cpp registration	implemented	GameEffects_EntryEvent.h line 23. The city signal lends a read-only pointer. Conversion and cleanup do not mutate it.
+0x26268e0	GameEffects::Slot lambda district	tests/GameEffects/GameEvents.cpp registration	implemented	GameEffects_EntryEvent.h line 23. The simulator district signal supplies the native district through its production record.
+0x2629830	GameEffects::Slot lambda alliance	tests/GameEffects/GameEvents.cpp registration	implemented	GameEffects_EntryEvent.h line 33. Relation signals resolve occupied player slots before converting to the ordered participant tuple.

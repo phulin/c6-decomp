@@ -535,8 +535,10 @@ Simulation::Requirements::Unsubscribe SimpleRequirementSet::Subscribe(std::funct
 const std::vector<Simulation::Requirements::Leaf>& SimpleRequirementSet::GetRequirements() const { return members_; }
 
 // Linux XP2 RVA 0x23371c0
-bool SimpleRequirementSet::Has(const Simulation::Requirements::Leaf& member) const {
-    return std::ranges::find(members_, member) != members_.end();
+bool SimpleRequirementSet::Has(Simulation::Requirements::Leaf member) const {
+    return std::ranges::any_of(members_,
+        // Linux XP2 RVA 0x23f99a0
+        [&member](const Simulation::Requirements::Leaf& candidate) { return candidate.get() == member.get(); });
 }
 
 // Linux XP2 RVA 0x2337210

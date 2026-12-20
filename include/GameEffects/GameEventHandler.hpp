@@ -24,8 +24,17 @@ public:
     Simulation::Modifiers::Events::Objects& objects;
     ModifierSystem& system;
     void BindGoodyHuts();
+    void OnBeliefAddedToReligion_AttachGameEffects(const BeliefReference&);
+    void OnBeliefChosenForPantheon_AttachGameEffects(const BeliefReference&);
+    void OnImprovementConstructed_AttachGameEffects(const ImprovementReference&);
+    void OnCityDestroyed_DetachGameEffects(const CityReference&);
+    void OnDistrictDestroyed_DetachGameEffects(const DistrictReference&);
+    void OnAllianceStarted_AttachGameEffects(const AllianceReference&);
+    void OnAllianceEnded_DetachGameEffects(const AllianceReference&);
     void OnUnitGoodyHutTriggered_AttachGameEffects(const UnitGoodyHutReference&);
     void OnPlotGoodyHutTriggered_AttachGameEffects(const PlotGoodyHutReference&);
+protected:
+    Simulation::Modifiers::AllianceEffects* alliance_effects = nullptr;
 };
 
 } // namespace GameEffects
@@ -52,8 +61,6 @@ struct GameplayEvents : GameEffects::GameEventHandler {
     void OnGovernmentRetracted_DetachGameEffects(const Player* subject, Id type);
     void OnUnitAbilityRevoked_DetachGameEffects(const Unit* subject, Id type);
     void OnUnitPromotionRevoked_DetachGameEffects(const Unit* subject, Id type);
-    void OnBeliefAddedToReligion_AttachGameEffects(Id belief, Id player, Id religion);
-    void OnBeliefChosenForPantheon_AttachGameEffects(Id belief, Id player, Id religion);
     void OnBuildingConstructed_AttachGameEffects(const City* city, Id type, Id, bool newly_built);
     void OnBuildingDestroyed_DetachGameEffects(const City* city, Id type, Id, bool);
     void OnBuildingPillageChanged_UpdateGameEffects(const City* city, Id type, bool pillaged);
@@ -61,12 +68,9 @@ struct GameplayEvents : GameEffects::GameEventHandler {
     void OnDistrictConstructed_AttachGameEffects(const District& district, bool);
     void OnDistrictRepaired_AttachGameEffects(const District& district);
     void OnDistrictPillaged_DetachGameEffects(const District* district);
-    void OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref);
     void OnImprovementRepaired_AttachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type);
     void OnImprovementDestroyed_DetachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id owner, Id type);
     void OnImprovementPillaged_DetatchGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type);
-    void OnCityDestroyed_DetachGameEffects(const City* city);
-    void OnDistrictDestroyed_DetachGameEffects(const District* district);
     void OnUnitDestroyed_DetachGameEffects(const Unit* unit);
 };
 
