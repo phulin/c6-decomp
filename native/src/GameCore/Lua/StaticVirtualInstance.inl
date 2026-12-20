@@ -1,0 +1,39 @@
+#pragma once
+
+#include "GameCore/Lua/StaticVirtualInstance.hpp"
+#include "GameCore/Lua/MethodWrapper.inl"
+
+namespace GameCore::Lua {
+
+template<class Derived, class InstanceType>
+std::unique_ptr<Derived> StaticVirtualInstance<Derived, InstanceType>::ms_pkInitializer;
+
+// Linux XP2 template StaticVirtualInstance.GetStartingArgIndex
+template<class Derived, class InstanceType>
+const int StaticVirtualInstance<Derived, InstanceType>::GetStartingArgIndex() {
+    return PARAM_START_INDEX;
+}
+
+// Linux XP2 template StaticVirtualInstance.RegisterMethods
+template<class Derived, class InstanceType>
+void StaticVirtualInstance<Derived, InstanceType>::RegisterMethods(lua_State* L) {
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+// Linux XP2 template StaticVirtualInstance.RegisterMethod
+template<class Derived, class InstanceType>
+void StaticVirtualInstance<Derived, InstanceType>::RegisterMethod(lua_State* L, lua_CFunction func, const char* funcName) {
+    hks_pushnamedcclosure(L, func, 0, "func", 0);
+    lua_setfield(L, -2, funcName);
+}
+
+// Linux XP2 template StaticVirtualInstance.pRegister
+template<class Derived, class InstanceType>
+int StaticVirtualInstance<Derived, InstanceType>::pRegister(lua_State* L) {
+    detail::pushGlobalTable(L, Derived::GetInstanceName());
+    if (!ms_pkInitializer) Derived::Register(L);
+    ms_pkInitializer->RegisterMembers(L);
+    return 0;
+}
+
+} // namespace GameCore::Lua
