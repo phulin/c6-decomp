@@ -1,3 +1,9 @@
+#include "Serialization/AIRecordStream.hpp"
+#include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/FlavorManager.hpp"
+#include "GameCore/AI/GreatWorkCollectionAnalysis.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "Serialization/MilitaryStream.hpp"
 
 #include "ConstructionFixture.hpp"
@@ -83,6 +89,88 @@ struct Actor {
         check(&(stream >> military) == &stream && in.get() == '!', "military reader boundary");
     }
 };
+
+void aiRecords(Simulation::Test::ConstructionFixture& world, GameCore::Definition::Repository& repo) {
+    using namespace GameCore::Definition;
+    Actor actor(world, 17);
+    auto& control = actor.control;
+    control.listeners.emplace_back(Control::Manager::Listener{});
+    control.update.emplace_back();
+    control.finish.emplace_back();
+    control.Initialize(&actor.player);
+    check(control.listeners.empty() && control.update.empty() && control.finish.empty(),
+          "archive initialization drops provisional listeners");
+
+    auto words = [](auto... fields) {
+        std::ostringstream raw;
+        (Simulation::MessageStream::Write(raw, fields), ...);
+        return raw.str();
+    };
+    auto read = [&](auto& value, const std::string& record) {
+        std::istringstream raw(record + "!");
+        Serialization::IStream in{raw, world.defs, {}};
+        check(&(in >> value) == &in && raw.get() == '!', "AI record boundary");
+    };
+    auto write = [&](const auto& value) {
+        std::ostringstream raw;
+        Serialization::OStream out{raw, world.defs, {}};
+        check(&(out << value) == &out, "AI record writer identity");
+        return raw.str();
+    };
+    auto rejects = [&](auto& value, const std::string& record) {
+        std::istringstream raw(record);
+        Serialization::IStream in{raw, world.defs, {}};
+        try { in >> value; }
+        catch (const std::exception&) { return; }
+        throw std::runtime_error("malformed AI record accepted");
+    };
+    auto verify = [&](auto& value, const std::string& record) {
+        read(value, record);
+        check(write(value) == record, "AI record bytes");
+        rejects(value, record.substr(0, record.size() - 1));
+    };
+
+    Control::Instance instance;
+    verify(instance, words(2, 0x50002, 3, 1));
+    rejects(instance, words(0, 1, 2, 3));
+    Control::PurchasePlotContract purchase;
+    Control::Contract& contract = purchase;
+    verify(contract, words(3, 2, 17, 5, 1, -1, 23, 31, 0, 1, 7, 8));
+    rejects(contract, words(3, 2, 17, 5, 1, -1, 23, 31, 0, 4, 7, 8));
+    auto manager = write(control);
+    read(control, manager);
+    check(control.owner == &actor.player && write(control) == manager, "control ownership and bytes");
+    rejects(control, words(2, 64));
+    rejects(control, words(1, 17));
+
+    DiplomaticPreference preference{};
+    verify(preference, words(-37));
+    check(int(preference) == -37, "signed diplomatic preference");
+    FlavorManager flavors;
+    verify(flavors, words(1, 17, 2, -5, 8, 1, 42));
+    rejects(flavors, words(1, 64, 0, 0));
+    rejects(flavors, words(0, 17, 0, 0));
+
+    auto object = std::make_unique<GreatWorkObjectType>();
+    object->SetGreatWorkObjectType("WORK_TEST");
+    const auto hash = object->GetTypeHash();
+    const_cast<GreatWorkObjectTypeCollection&>(repo.GetGreatWorkObjectTypeDefinitions()).push_back(std::move(object));
+    GreatWorkCollectionAnalysis works;
+    const auto work = words(4, 0x10011, 5, -1, hash, true, 0x10011, 6, -1, 0x10011, 7,
+                            17, 2, 1, hash, 9, 2, 15, 16, false);
+    verify(works, work);
+    rejects(works, words(3) + work.substr(4));
+    auto yield = std::make_unique<Yield>();
+    yield->SetYieldType("YIELD_TEST");
+    const auto key = yield->GetTypeHash();
+    const_cast<YieldCollection&>(repo.GetYieldDefinitions()).push_back(std::move(yield));
+    CitySiteEvaluation site;
+    const auto location = words(4, 7, -3, 10, 1, key, 5, 0, 0, 3, 5, 1, -1, 4) + "site";
+    verify(site, location);
+    rejects(site, words(3) + location.substr(4));
+    read(site, words(4, 7, -3, 10, 2, UINT32_MAX, 33) + location.substr(20));
+    check(write(site) == location, "discard unknown yield hash without losing following fields");
+}
 
 void synthetic(Simulation::Test::ConstructionFixture& world) {
     Actor actor(world, 17);
@@ -200,7 +288,7 @@ void captured(Simulation::Test::ConstructionFixture& world) {
         auto& m = actor.military;
         auto& control = actor.control;
         for (int load = 0; load < 2; ++load) {
-            control.Read(input);
+            check(&(input >> control) == &input, "control reader identity");
             input >> m;
             control.InitializePostLoad();
             const auto& slots = m.GetAllOperations();
@@ -217,7 +305,7 @@ void captured(Simulation::Test::ConstructionFixture& world) {
                 check(op.teams().size() == 1 && op.teams()[0].m_player == &actor.player &&
                       op.teams()[0].m_teamDef == &op.GetOpDef().Teams[0], "captured team links");
             }
-            control.Write(output);
+            check(&(output << control) == &output, "control writer identity");
             output << m;
             const auto first = (*slots.begin()).GetControlId();
             m.EndOperation(first);
@@ -256,7 +344,10 @@ int main(int argc, char** argv) {
     if (archive) live->global_ai.Initialize();
     const auto seed = world->gameplay.GetSeed();
     if (archive) captured(*world);
-    else synthetic(*world);
+    else {
+        synthetic(*world);
+        aiRecords(*world, *context.m_pkDefinitions);
+    }
     check(world->gameplay.GetSeed() == seed && !world->gameplay.calls && !world->map_rng.calls, "military load RNG");
     if (archive) live->global_ai.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentGame = nullptr;

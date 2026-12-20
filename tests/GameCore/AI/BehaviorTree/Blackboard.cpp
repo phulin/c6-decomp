@@ -1,3 +1,7 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "Serialization/AIRecordStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/AI/BehaviorTree/SharedData.hpp"
 
 #include <cstddef>
@@ -150,14 +154,17 @@ void priorities() {
 }
 
 void tags() {
+    AI::ValueManager rules{};
     DataEntry entry;
     check(entry.LabelHash == UINT32_MAX && entry.Indices.back() == -1);
     DataEntry named(77);
     named.Indices[3] = 91;
     std::stringstream bytes;
-    named.Write(bytes);
+    Serialization::OStream out{bytes, rules, {}};
+    Serialization::IStream in{bytes, rules, {}};
+    check(&(out << named) == &out);
     check(bytes.str().size() == 60);
-    entry.Read(bytes);
+    check(&(in >> entry) == &in);
     check(entry.LabelHash == 77 && entry.Indices == named.Indices);
     for (int count : {-1, 2, 14}) {
         std::stringstream input;
@@ -166,7 +173,8 @@ void tags() {
         board_stream::Write(input, count);
         for (int i = 0; i < count; ++i) board_stream::Write(input, i);
         input.put('x');
-        entry.Read(input);
+        Serialization::IStream saved{input, rules, {}};
+        saved >> entry;
         check(input.get() == 'x' && entry.LabelHash == 90 && entry.Indices[3] == (count > 3 ? 3 : 91));
     }
     StringTable table;
@@ -183,9 +191,11 @@ void tags() {
     table.Clear();
     check(!table.GetIndex(99, INT_DATA, index));
     std::stringstream stream;
-    copy.Write(stream);
+    Serialization::OStream tableOut{stream, rules, {}};
+    Serialization::IStream tableIn{stream, rules, {}};
+    check(&(tableOut << copy) == &tableOut);
     check(stream.str().size() == 68);
-    table.Read(stream);
+    check(&(tableIn >> table) == &tableIn);
     check(table.GetIndex(99, BOOL_DATA, index) && index == 0);
 }
 
@@ -226,7 +236,12 @@ void boardState() {
     erased.Initialize(nullptr, 3, 12);
     check(erased.DataType() == 3 && erased.Index() == 12);
     std::stringstream bytes;
-    board.Write(bytes, {});
+    auto context = std::make_unique<Simulation::Test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+    AI::ValueManager rules{};
+    Serialization::OStream out{bytes, rules, {}};
+    Serialization::IStream in{bytes, rules, {}};
+    check(&(out << board) == &out);
     check(bytes.str().size() == 4 + 68 + 12 * 12 + 12 + 4);
     bytes.seekg(4 + 68 + 3 * 12);
     for (int expected : {1, 1, 1, -5, -1, -2}) {
@@ -236,7 +251,18 @@ void boardState() {
     }
     bytes.seekg(0);
     Blackboard loaded;
-    loaded.Read(bytes, {});
+    check(&(in >> loaded) == &in);
+    for (auto bad : {bytes.str().substr(0, 19), bytes.str().substr(0, bytes.str().size() - 1),
+                     std::string(4, '\0') + bytes.str().substr(4)}) {
+        std::istringstream raw(bad);
+        Serialization::IStream malformed{raw, rules, {}};
+        Blackboard rejected;
+        bool failed = false;
+        try { malformed >> rejected; }
+        catch (const std::runtime_error&) { failed = true; }
+        check(failed);
+    }
+    Context::Globals::ms_pkCurrentContext = nullptr;
     check(loaded.AddJobs(b, 5) == 5 && !loaded.GetJobs(4));
     check(loaded.Get<int, INT_DATA>(123) == 0 && loaded.GetList<int>(INT_DATA)->at(0) == -5);
     Blackboard assigned;

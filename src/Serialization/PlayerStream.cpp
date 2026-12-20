@@ -1,3 +1,4 @@
+#include "Serialization/AIRecordStream.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "Serialization/Hash.hpp"
 #include "GameCore/Player/WMDs.hpp"
@@ -723,7 +724,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             if (!player.ai_control || player.ai_control->owner != &player)
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::OStream stream{out, *records.control_definitions, {}};
-            player.GetAiControlManager().Write(stream);
+            stream << player.GetAiControlManager();
         } else if (part == PlayerPart::influence_map && records.planning_definitions) {
             if (!player.influence_map || !player.influence_map->boundTo(player))
                 throw std::invalid_argument("missing influence map binding");
@@ -898,7 +899,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             if (!player.ai_control || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::IStream stream{in, *records.control_definitions, {}};
-            player.GetAiControlManager().Read(stream);
+            stream >> player.GetAiControlManager();
         } else if (part == PlayerPart::influence_map && records.planning_definitions) {
             if (!player.influence_map || !player.influence_map->boundTo(player))
                 throw std::invalid_argument("missing influence map binding");

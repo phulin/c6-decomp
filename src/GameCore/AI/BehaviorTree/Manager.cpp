@@ -1,3 +1,4 @@
+#include "Serialization/AIRecordStream.hpp"
 #include "Serialization/BehaviorTreeStream.hpp"
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -140,37 +141,12 @@ const Blackboard & Manager::GetBlackboard() const {
     return m_blackboard.m_value;
 }
 
-namespace {
-struct BoardCatalogs {
-    std::array<std::vector<unsigned>, dataTypeCount> hashes;
-    Blackboard::Catalogs lists{};
-
-    BoardCatalogs() {
-        using namespace Definitions;
-        using enum DataTypes;
-        if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
-            throw std::invalid_argument("missing XP2 blackboard definitions");
-        auto add = [&](DataTypes type, const auto& definitions) {
-            auto& keys = hashes[unsigned(type)];
-            for (const auto& row : definitions) keys.push_back(row->GetTypeHash());
-            lists[unsigned(type)] = keys;
-        };
-        add(UNIT_LIST, GetUnitDefinitions());
-        add(TECH_LIST, GetTechnologyDefinitions());
-        add(BUILDING_LIST, GetBuildingDefinitions());
-        add(IMPROVEMENT_LIST, GetImprovementDefinitions());
-        add(DISTRICT_LIST, GetDistrictDefinitions());
-        add(CIVICS_LIST, GetCivicDefinitions());
-    }
-};
-} // namespace
-
 // Linux XP2 RVA 0x26e4060
 void Manager::Write(Serialization::OStream& stream) const {
     if (!m_player) throw std::invalid_argument("unbound XP2 behavior tree manager");
     Simulation::MessageStream::Write(stream.bytes, 1u);
     Simulation::Initialization::WritePlayerID(stream.bytes, m_player->GetID());
-    GetBlackboard().Write(stream.bytes, BoardCatalogs{}.lists);
+    stream << GetBlackboard();
     stream << m_behaviorTrees;
 }
 
@@ -189,7 +165,7 @@ void Manager::Read(Serialization::IStream& stream) {
     // those handles still address the old board, before replacing its lists.
     Reset();
     m_player = &player;
-    EditBlackboard().Read(stream.bytes, BoardCatalogs{}.lists);
+    stream >> EditBlackboard();
     stream >> m_behaviorTrees;
     InitializeLists();
     InitializeArchive();

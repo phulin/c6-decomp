@@ -9,6 +9,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "Serialization/AIRecordStream.hpp"
 #include "Serialization/NpcStream.hpp"
 #include "Serialization/MessageStream.hpp"
 
@@ -159,10 +160,7 @@ void archivedTurns(Fixture& f, const std::string& records) {
     for (int pass = 0; pass < 2; ++pass) {
         std::istringstream bytes(records);
         IStream in{bytes, f.rules, {}};
-        minor.Read(in);
-        rebels.Read(in);
-        tribes.Read(in);
-        in >> camps >> cities;
+        in >> minor >> rebels >> tribes >> camps >> cities;
         check(bytes.peek() == EOF && minor.controllers.size() == 2 && rebels.controllers.size() == 80 &&
               tribes.controllers.size() == 31 && tribes.Find(2490370) && !tribes.Find(196610),
               "archived controls validate the generation in reused slot two");
@@ -170,10 +168,7 @@ void archivedTurns(Fixture& f, const std::string& records) {
         archivedState(f, camps, cities);
         std::ostringstream encoded;
         OStream out{encoded, f.rules, {}};
-        minor.Write(out);
-        rebels.Write(out);
-        tribes.Write(out);
-        out << camps << cities;
+        out << minor << rebels << tribes << camps << cities;
         check(encoded.str() == records, "all three control records and both NPC records round-trip");
         if (!pass) std::cout << encoded.str();
         for (auto* control : {&minor, &rebels, &tribes}) {

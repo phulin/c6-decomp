@@ -1,20 +1,22 @@
 #pragma once
 
+#include "Serialization/AIRecordStream.hpp"
+
 #include "AutoVariableString.hpp"
-#include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
 class GreatWorkCollectionAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GreatWorkCollectionAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GreatWorkCollectionAnalysis&);
+
 public:
     // XP2 declaration 0x202a540
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x202af40
     GreatWorkCollectionAnalysis();
-    // XP2 declaration 0x203d0f0
     ~GreatWorkCollectionAnalysis();
     // XP2 declaration 0x203d2f0
     GreatWorkCollectionAnalysis(const GameCore::AI::GreatWorkCollectionAnalysis &);

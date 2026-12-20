@@ -1,3 +1,5 @@
+#include "Serialization/AIRecordStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "Serialization/MessageStream.hpp"
 
@@ -12,7 +14,8 @@ DataEntry::DataEntry(unsigned stringHash) : LabelHash(stringHash) {
 DataEntry::DataEntry() : DataEntry(UINT32_MAX) {}
 
 // Linux XP2 RVA 0x26c3700
-void DataEntry::Write(std::ostream& out) const {
+void DataEntry::Write(Serialization::OStream& stream) const {
+    auto& out = stream.bytes;
     using Simulation::MessageStream::Write;
     Write(out, 1u);
     Write(out, LabelHash);
@@ -21,7 +24,8 @@ void DataEntry::Write(std::ostream& out) const {
 }
 
 // Linux XP2 RVA 0x26c3790
-void DataEntry::Read(std::istream& in) {
+void DataEntry::Read(Serialization::IStream& stream) {
+    auto& in = stream.bytes;
     using Simulation::MessageStream::Read;
     unsigned version;
     int count, discarded;
@@ -33,3 +37,19 @@ void DataEntry::Read(std::istream& in) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26c36e0
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::DataEntry& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26c3770
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::DataEntry& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

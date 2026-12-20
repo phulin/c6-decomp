@@ -7250,6 +7250,8 @@ void cityStateOpening(int monumentCulture) {
     player.unit_planning = &planning;
     player.m_pkHomelandAI = &homeland;
     player.grand_strategic_ai = &strategy;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    control.Initialize(&player);
     cityManager.Initialize(control);
     roster.grants.treasury.SetGoldBalance(1280 * 256);
     player.InitializeAiSystems();
