@@ -149,6 +149,17 @@
 #include "GameCore/AI/AdjustPlayerTradeRouteForeignEffect.hpp"
 #include "GameCore/AI/AdjustCityTourismEffect.hpp"
 #include "GameCore/AI/AdjustDiplomaticFavorEffect.hpp"
+#include "GameCore/AI/AdjustAllianceEnvoysEffect.hpp"
+#include "GameCore/AI/AdjustAlliancePlayerStrengthEffect.hpp"
+#include "GameCore/AI/AdjustAllianceResearchAgreementEffect.hpp"
+#include "GameCore/AI/AdjustAllianceScienceEffect.hpp"
+#include "GameCore/AI/AdjustAllianceTourismEffect.hpp"
+#include "GameCore/AI/AdjustAllianceYieldFromReligionEffect.hpp"
+#include "GameCore/AI/AdjustDiplomaticBuildingFavorPerTurnEffect.hpp"
+#include "GameCore/AI/AdjustGrievanceGenerationEffect.hpp"
+#include "GameCore/AI/AdjustOpenBordersInfluenceEffect.hpp"
+#include "GameCore/AI/DisableGrievanceDecayEffect.hpp"
+#include "GameCore/AI/PlayerSuzerainFavorMultiplierEffect.hpp"
 #include "GameCore/AI/AdjustDiplomaticPointsEffect.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
 #include "GameCore/AI/PlayerTourismEffect.hpp"
@@ -3275,7 +3286,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_RESOURCE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), nullptr);
+    static AdjustDiplomaticBuildingFavorPerTurnEffect adjustDiplomaticBuildingFavorPerTurn;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), &adjustDiplomaticBuildingFavorPerTurn);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), nullptr);
     static AdjustDiplomaticPointsEffect diplomaticPoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), &diplomaticPoints);
@@ -3287,11 +3299,13 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), nullptr);
     static AdjustGovernorPointsEffect governorPoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), &governorPoints);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION"), nullptr);
+    static AdjustGrievanceGenerationEffect adjustGrievanceGeneration;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION"), &adjustGrievanceGeneration);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HAPPINESS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE"), nullptr);
+    static AdjustOpenBordersInfluenceEffect adjustOpenBordersInfluence;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE"), &adjustOpenBordersInfluence);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_PROPERTY"), nullptr);
     static AdjustResourceAccumulationEffect resourceAccumulation;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"), &resourceAccumulation);
@@ -3302,7 +3316,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), &unitCombatStrength);
     static AdjustCitySpyYieldEffect citySpyYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"), &citySpyYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"), nullptr);
+    static PlayerSuzerainFavorMultiplierEffect playerSuzerainFavorMultiplier;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"), &playerSuzerainFavorMultiplier);
     static PlayerTokenForTradeRouteEffect routeToken;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"), &routeToken);
     static AdjustTradeRouteTourismEffect routeTourism;
@@ -3407,12 +3422,18 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_WONDERS"), nullptr);
     static AdjustPlayerWarWearinessModEffect playerWarWearinessModEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_WAR_WEARINESS"), &playerWarWearinessModEffect);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_ENVOY_POINTS_FROM_ALLY_TRIBUTARIES"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_RESEARCH_AGREEMENT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_SCIENCE_SHARING"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_TOURISM_SHARING"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_YIELD_INCOME_FROM_ALLY_RELIGION"), nullptr);
+    static AdjustAllianceEnvoysEffect adjustAllianceEnvoys;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_ENVOY_POINTS_FROM_ALLY_TRIBUTARIES"), &adjustAllianceEnvoys);
+    static AdjustAlliancePlayerStrengthEffect adjustAlliancePlayerStrength;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER"), &adjustAlliancePlayerStrength);
+    static AdjustAllianceResearchAgreementEffect adjustAllianceResearchAgreement;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_RESEARCH_AGREEMENT"), &adjustAllianceResearchAgreement);
+    static AdjustAllianceScienceEffect adjustAllianceScience;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_SCIENCE_SHARING"), &adjustAllianceScience);
+    static AdjustAllianceTourismEffect adjustAllianceTourism;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_TOURISM_SHARING"), &adjustAllianceTourism);
+    static AdjustAllianceYieldFromReligionEffect adjustAllianceYieldFromReligion;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_YIELD_INCOME_FROM_ALLY_RELIGION"), &adjustAllianceYieldFromReligion);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ASSIGN_CITY_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ASSIGN_DISTRICT_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ASSIGN_GAME_PROPERTY"), nullptr);
@@ -3420,7 +3441,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ASSIGN_UNIT_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_CITY_GRANT_HERO"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_CITY_RECOMMISSION_REACTOR"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY"), nullptr);
+    static DisableGrievanceDecayEffect disableGrievanceDecay;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY"), &disableGrievanceDecay);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ENABLE_UNIT_FAITH_PURCHASE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_EXPLORE_ENTIRE_MAP"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_FEATURE_ADJACENCY"), nullptr);

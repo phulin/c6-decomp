@@ -1,29 +1,20 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustAllianceTourismEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustAllianceTourismEffect : public GameEffectAnalysis {
 public:
-    class AllianceTourismData;
-    // XP2 declaration 0x20dc3a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20dc4d0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct AllianceTourismData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustAllianceTourismEffect::AllianceTourismData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0ba0
+struct AdjustAllianceTourismEffect::AllianceTourismData : public GameEffectAnalysis::AnalysisData {
     AllianceTourismData();
-    // XP2 declaration 0x20e2b70
-    virtual ~AllianceTourismData();
-private:
-    GameCore::FixedPoint m_Amount;  // 0x8
+    ~AllianceTourismData() override;
+    FixedPoint m_Amount;  // 0x8
 };
 
 } // namespace GameCore::AI

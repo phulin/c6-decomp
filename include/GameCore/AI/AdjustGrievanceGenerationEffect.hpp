@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustGrievanceGenerationEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustGrievanceGenerationEffect : public GameEffectAnalysis {
 public:
-    class GrievanceData;
-    // XP2 declaration 0x20c8330
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c8420
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct GrievanceData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustGrievanceGenerationEffect::GrievanceData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dea50
+struct AdjustGrievanceGenerationEffect::GrievanceData : public GameEffectAnalysis::AnalysisData {
     GrievanceData();
-    // XP2 declaration 0x20e1650
-    virtual ~GrievanceData();
-private:
+    ~GrievanceData() override;
     int m_amount;  // 0x8
 };
 

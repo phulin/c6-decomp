@@ -1,30 +1,21 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustDiplomaticBuildingFavorPerTurnEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustDiplomaticBuildingFavorPerTurnEffect : public GameEffectAnalysis {
 public:
-    class BuildingFavorPerTurnData;
-    // XP2 declaration 0x20c71b0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c72e0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct BuildingFavorPerTurnData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDiplomaticBuildingFavorPerTurnEffect::BuildingFavorPerTurnData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de8d0
+struct AdjustDiplomaticBuildingFavorPerTurnEffect::BuildingFavorPerTurnData : public GameEffectAnalysis::AnalysisData {
     BuildingFavorPerTurnData();
-    // XP2 declaration 0x20e1570
-    virtual ~BuildingFavorPerTurnData();
-private:
+    ~BuildingFavorPerTurnData() override;
     int m_amount;  // 0x8
-    GameCore::BuildingTypes m_building;  // 0xc
+    BuildingTypes m_building;  // 0xc
 };
 
 } // namespace GameCore::AI
