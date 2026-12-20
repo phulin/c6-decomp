@@ -3754,9 +3754,92 @@ void building_and_district_cleanup() {
     DistrictWork live{a, site};
     districts.districts = {&live};
     city.districts.ids = {0x10000};
-    FoundCity::ReleaseCity(city);
-    check(removed == std::vector<Int>{0, site} && live.marked_for_delete &&
-          city.archive.variables.empty(), "archive releases buildings before remaining districts");
+    f.world.effects.destroy_district = [&](auto& dying, Int plot) {
+        check(dying.archive.variables.back().name == "m_kReligion", "districts unregistered before callback");
+        removed.push_back(plot);
+    };
+    {
+        auto copy = city.buildings;
+        check(copy.HasBuilding(0) && !copy.archive_owner, "copied buildings are detached from the archive");
+    }
+    check(removed.empty(), "snapshot destruction leaves the city alone");
+    {
+        GameCore::City::Instance unbound{{0, 0x30006}, f.grants.State(0).religion,
+                                         FoundCity::CityConstruction{.world = &f.cities}};
+        unbound.queue.effects.districts = &districts;
+        unbound.queue.effects.buildings = &production;
+        unbound.districts.ids = {0x10000};
+        unbound.buildings.entries = city.buildings.entries;
+        unbound.buildings.parent = nullptr;
+        unbound.districts.parent = nullptr;
+    }
+    check(removed.empty() && !live.marked_for_delete, "null parents suppress both live callbacks");
+    std::optional<BuildingEntry> transfer;
+    transfer.emplace(city, f.world.GreatWorks(city));
+    f.cities.players.at(0).Remove(city.GetID());
+    transfer.reset();
+    check(removed == std::vector<Int>{0, site} && live.marked_for_delete && districts.districts.empty(),
+          "archive releases buildings before remaining districts");
+
+    removed.clear();
+    std::optional<BuildingCompletion> raw_completion;
+    DistrictWork external{b, site + 1};
+    districts.districts = {&external};
+    {
+        GameCore::City::Instance raw{{0, 0x30008}, f.grants.State(0).religion,
+                                     FoundCity::CityConstruction{.world = &f.cities}};
+        raw_completion.emplace(raw.buildings, 1).work = &work;
+        definitions[0].completion = &*raw_completion;
+        raw.queue.effects.buildings = &production;
+        raw.buildings.entries = {{static_cast<std::int16_t>(site)}};
+        raw.queue.effects.districts = &districts;
+        raw.districts.ids = {0x10001};
+        work.removing = [&](Int i, Int, bool) {
+            check(raw.archive.variables.back().name == "m_kCitizens" && !external.marked_for_delete,
+                  "scope exit unregisters buildings while districts remain live");
+            removed.push_back(i);
+        };
+    }
+    check(removed == std::vector<Int>{0, site + 1} && external.marked_for_delete,
+          "stack city releases both live components once");
+
+    removed.clear();
+    DistrictWork snapshot{a, site};
+    districts.districts = {&snapshot};
+    {
+        GameCore::City::Placement saved{f.grants, f.religions};
+        auto& stored = *saved.players[0].Add(0, f.grants.State(0).religion, {.world = &saved});
+        stored.queue.effects.buildings = &production;
+        stored.buildings.entries = {{static_cast<std::int16_t>(site)}};
+        stored.queue.effects.districts = &districts;
+        stored.districts.ids = {0x10002};
+        work.removing = [&](Int i, Int, bool) { removed.push_back(i); };
+    }
+    check(removed.empty() && !snapshot.marked_for_delete && districts.districts.size() == 1,
+          "placement teardown leaves external snapshot services untouched");
+
+    GameCore::Map::Improvement::Builder builder{f.cities, f.plots};
+    Wonders::World terrain{builder};
+    DistrictConstruction::World sites{terrain, types};
+    std::optional<DistrictConstruction::Construction> binding;
+    DistrictWork west{a, site}, east{b, site + 1};
+    check(player.AddAt(0x50003, west) == &west && player.AddAt(0x50001, east) == &east,
+          "live district slots");
+    districts.districts = {&east, &west};
+    terrain.report_destroy = [&](auto& subject, DistrictWork& district) {
+        check(subject.archive.variables.back().name == "m_kReligion" && district.marked_for_delete &&
+              subject.districts.ids.back() == district.GetID(), "report before unlinking the last live ID");
+        removed.push_back(district.plot);
+    };
+    {
+        GameCore::City::Instance linked{{0, 0x30009}, f.grants.State(0).religion,
+                                        FoundCity::CityConstruction{.world = &f.cities}};
+        binding.emplace(sites, linked).Bind(districts);
+        linked.districts.ids = {west.GetID(), UINT32_MAX, east.GetID()};
+    }
+    check(removed == std::vector<Int>{site + 1, site} && player.GetList().empty() &&
+          districts.districts.empty() && !f.gameplay.calls,
+          "linked destruction uses reverse city ID order, skips holes and releases player slots without RNG");
 }
 
 void coastal_cleanup() {

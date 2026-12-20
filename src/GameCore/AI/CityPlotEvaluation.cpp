@@ -410,7 +410,7 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
                         zoning->GetNumAllowedDistricts(city.city, zoning->sites->world.population_per) >=
                             zoning->GetNumDistricts(true, false, true, false, false))) continue;
                     if (index >= queue.districts_q8.size() || index >= queue.district_multipliers_q8.size() ||
-                        index >= zoning->player.costs.size()) continue;
+                        index >= zoning->Roster().costs.size()) continue;
                     turns += queue.GetTurnsLeft({Simulation::ProductionKind::district, int(index)}, {},
                                                  yields.GetProductionYield(0x080d3734u));
                     const auto* tech = adjacent->GetPrereqTechReference();
@@ -453,7 +453,7 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
             if (!zoning->GetNumDistrictsOfType(district, true, true)) {
                 const auto i = static_cast<unsigned>(district);
                 if (i >= queue.districts_q8.size() || i >= queue.district_multipliers_q8.size() ||
-                    i >= zoning->player.costs.size()) continue;
+                    i >= zoning->Roster().costs.size()) continue;
                 turns += queue.GetTurnsLeft({Simulation::ProductionKind::district, district}, {},
                                             yields.GetProductionYield(0x080d3734u));
                 if (queue.GetCurrentProduction(Simulation::ProductionKind::district) != district) turns += 10;
@@ -572,15 +572,15 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             if ((existing && existing->plot != site->index) || row->IsInternalOnly() ||
                 !owner.grand_strategic_ai || !planner || planner != &owner.GetGrandStrategicAI().GetCityPlanner() ||
                 !planner->hasDistrictPreference(index) || planner->GetDistrictPreference(DistrictTypes{type}) == BuildingPreference{-1} ||
-                !zoning || !zoning->player.CanEverZone(type)) continue;
+                !zoning || !zoning->Roster().CanEverZone(type)) continue;
             if (tile.GetDistrictType() != type && (!zoning->sites ||
                 !zoning->sites->world.CanHaveDistrict(site, type, player, {true, true, true, validFeature}, city))) continue;
             info.CanBuildDistrict = true;
             if (!active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2 ||
                 !terrain || &terrain->world.build != builder || !rates ||
                 index >= city->queue.districts_q8.size() || index >= city->queue.district_multipliers_q8.size() ||
-                index >= zoning->player.costs.size()) continue;
-            const auto& resolved = zoning->player.definitions[index];
+                index >= zoning->Roster().costs.size()) continue;
+            const auto& resolved = zoning->Roster().definitions[index];
             const int tech = row->GetPrereqTechReference() ?
                 static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.technology;
             const int civic = row->GetPrereqCivicReference() ?

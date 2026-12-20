@@ -36,7 +36,6 @@ struct Buildings {
     Buildings(std::vector<Simulation::CityBuilding>);
     Buildings(const Buildings&);
     void RemoveAllBuildings();
-    void Release();
     [[nodiscard]] static Buildings Construct() noexcept;
     std::vector<Simulation::CityBuilding> entries;  // One per building definition.
     std::vector<GreatWorkBuilding> works{};

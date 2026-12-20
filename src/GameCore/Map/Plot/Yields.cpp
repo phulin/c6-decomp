@@ -2322,8 +2322,8 @@ std::optional<FixedPoint> airUnitBonus(const Definition::Unit& row, const City::
     const auto* base = districts->GetDistrict(prerequisite->GetCollectionIndex(), false);
     if (!base) return FixedPoint{};
     const auto* creation = work.creation;
-    if (!creation || !creation->pairing || !base->GetPlot(districts->world.map)) return std::nullopt;
-    const auto key = base->GetComponentID(districts->world);
+    if (!creation || !creation->pairing || !base->GetPlot(districts->Yields().map)) return std::nullopt;
+    const auto key = base->GetComponentID(districts->Yields());
     if (!key.IsValid() || int(key.GetOwner()) != city.GetOwner()) return std::nullopt;
     const auto occupied = static_cast<int>(creation->pairing->GetChildren(key).size());
     if (!occupied) return FixedPoint{30};
@@ -3480,7 +3480,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         }
     }
     const Simulation::DistrictWork* existing = nullptr;
-    for (const auto& [id, item] : work->player.GetList()) {
+    for (const auto& [id, item] : work->Roster().GetList()) {
         if (item && item->GetType() == static_cast<int>(district)) {
             existing = item;
             break;
@@ -3530,7 +3530,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     }
     for (const auto& other : definitions) {
         const auto index = other->GetCollectionIndex();
-        if (index == type || !work->player.CanEverZone(index) || work->GetNumDistrictsOfType(index, false, true)) continue;
+        if (index == type || !work->Roster().CanEverZone(index) || work->GetNumDistrictsOfType(index, false, true)) continue;
         if (!work->sites) return invalid;
         if (!work->sites->world.CanHaveDistrict(&plot->plot, index, city.GetOwner(), {true, true, true, false}, &city)) continue;
         for (const auto* link : other->GetAdjacencyYieldChanges()) {
@@ -3571,7 +3571,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         int uncovered = 0;
         for (const auto& [id, target] : cities) {
             if (&target == &city || rules.map.GetPlotDistance(target.GetLocation(), city.GetLocation()) > range) continue;
-            const auto covered = std::ranges::any_of(work->player.GetList(), [&](const auto& entry) {
+            const auto covered = std::ranges::any_of(work->Roster().GetList(), [&](const auto& entry) {
                 const auto* placed = entry.second;
                 return placed && placed->GetType() == static_cast<int>(district) &&
                     rules.map.GetPlotDistance(placed->GetLocation(rules.map), target.GetLocation()) <= range;
@@ -3687,7 +3687,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         value += HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
                                       city.city.GetPopulation(), adjusted, startTurn, endTurn);
     }
-    if (player.GetCulture()->IsDistrictCultureBombTrigger(work->player, static_cast<int>(district))) {
+    if (player.GetCulture()->IsDistrictCultureBombTrigger(work->Roster(), static_cast<int>(district))) {
         const auto bonus = CultureBombValue(discountRate, startTurn, endTurn, plot, city);
         if (bonus == invalid) return invalid;
         value.raw = add(value.raw, bonus.raw);

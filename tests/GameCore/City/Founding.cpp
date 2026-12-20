@@ -362,6 +362,7 @@ void test_city_archive() {
     f.w.city_sync = &sync;
     auto& faith = f.roster().religion;
     const CityConstruction context{.world = &f.w};
+    bool queue_released = false;
     {
         GameCore::City::Instance city{{0, first}, faith, context};
         check(&city.GetAutoArchive() == &city.archive, "city returns its own archive");
@@ -380,18 +381,15 @@ void test_city_archive() {
         check(sync.id == city.GetComponentID().GetBits() && fields[0].dirty && fields[2].dirty,
               "both component assignments mark their fields before archive publication");
         city.queue.entries.push_back({{ProductionKind::project, 0}});
-        bool queue_released = false;
         city.queue.effects.report = [&](QueueChange change) {
             if (change != QueueChange::cleared) return;
             queue_released = sync.released.back() == "m_kBuildQueue" &&
                              fields.back().name == "m_kTrade" && sync.detached == 1;
         };
-        ReleaseCity(city);
-        check(queue_released && fields.empty() && city.identity.archive.variables.empty() && sync.detached == 2 &&
-              std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()) &&
-              !city.ResetArchiveVariable("m_kGold"), "reverse archive release surrounds the queue destructor");
     }
-    check(sync.detached == 2, "ordinary destruction after gameplay release does not detach twice");
+    check(queue_released && sync.detached == 2 &&
+          std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()),
+          "scope exit releases both archives in reverse order around queue destruction");
     const auto reject = [&](std::string_view field, std::size_t count, int archives) {
         sync.reject = field;
         sync.registered.clear();

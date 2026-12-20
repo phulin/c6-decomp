@@ -123,7 +123,7 @@ void Districts::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(
     if (unit == -1) return;
     const auto* district = effects.districts ? effects.districts->GetDistrict(int(type), false) : nullptr;
     if (!district) return;
-    const auto location = district->GetLocation(effects.districts->world.map);
+    const auto location = district->GetLocation(effects.districts->Yields().map);
     auto* created = live.CreateUnit(source, effects.districts, unit, location, 0, true);
     if (created && grant.m_eAbility != UnitAbilityTypes{-1})
         Simulation::UnitUpgrade::AddAbilityCount(live.grants, *created, int(grant.m_eAbility));

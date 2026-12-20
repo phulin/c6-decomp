@@ -12,8 +12,8 @@
 
 class AutoVariableString;
 namespace GameCore::Map::Improvement { struct Yields; }
-namespace GameCore::City { struct Instance; struct BuildQueue; }
-namespace GameCore::Player { struct ComponentID; struct Districts; }
+namespace GameCore::City { struct Instance; struct BuildQueue; struct Placement; }
+namespace GameCore::Player { struct Instance; struct ComponentID; struct Districts; }
 namespace GameCore::District { struct Combat; class Instance; }
 
 namespace Simulation {
@@ -97,8 +97,47 @@ namespace GameCore::City {
 
 struct Districts {
     static constexpr std::int32_t default_repair_percent = 25;
-    GameCore::Player::Districts& player;
-    GameCore::Map::Improvement::Yields& world;
+    using Hash = std::uint32_t;
+    using Id = std::int32_t;
+
+    Instance* parent = nullptr;
+    std::vector<Hash> ids{};
+    Placement* world = nullptr;
+    void DestroyAll();
+    void SetExtraDistricts(Id);
+    void InitializeLists() const;
+    void Initialize(GameCore::City::Instance&, GameCore::City::Placement&);
+    [[nodiscard]] const GameCore::City::Instance& GetCity() const;
+    [[nodiscard]] GameCore::City::Instance& EditCity();
+    [[nodiscard]] const GameCore::Player::Instance* GetPlayer() const;
+    [[nodiscard]] GameCore::Player::Instance* EditPlayer();
+    [[nodiscard]] const GameCore::Player::Districts& GetOwnerDistricts() const;
+    [[nodiscard]] GameCore::Player::Districts& EditOwnerDistricts();
+    [[nodiscard]] const std::vector<Hash>& GetList() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator Begin() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator End() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator begin() const;
+    [[nodiscard]] std::vector<Hash>::const_iterator end() const;
+    [[nodiscard]] const Simulation::DistrictWork* Find(Hash id) const;
+    [[nodiscard]] const Simulation::DistrictWork* GetDistrictByID(Hash id) const;
+    [[nodiscard]] Simulation::DistrictWork* EditDistrictByID(Hash id);
+    [[nodiscard]] Simulation::DistrictWork* EditDistrict(Id type);
+    void RemoveDistrict(Id type);
+    void RemoveDistrict(Simulation::DistrictWork*);
+
+    // The archived instance follows its queue's current production binding.
+    // Isolated production views borrow a player roster and map directly.
+    Districts(GameCore::Player::Districts&, GameCore::Map::Improvement::Yields&,
+              std::vector<Simulation::DistrictWork*>, Id center = -1, Id repair = default_repair_percent);
+    Districts(Districts&&) = default;
+    [[nodiscard]] GameCore::Player::Districts& Roster() const;
+    [[nodiscard]] GameCore::Map::Improvement::Yields& Yields() const;
+private:
+    static constexpr Districts* unbound = nullptr;
+    GameCore::Player::Districts* roster = nullptr;
+    GameCore::Map::Improvement::Yields* rules = nullptr;
+public:
+    Districts* const& production = unbound;
     std::vector<Simulation::DistrictWork*> districts; // Resolved city order. The map owns the records.
     std::int32_t center = -1, repair_percent = default_repair_percent;
     std::function<bool(std::int32_t direction)> river_crossing{};
@@ -175,11 +214,14 @@ struct Districts {
 
 public:
     // XP2 declaration 0x2884c70
+    explicit Districts(Districts* const&);
     // XP2 declaration 0x2884cb0
+    ~Districts();
     // XP2 declaration 0x2885490
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x28b0180
+    Districts& operator=(Districts&&);
 };
 
 } // namespace GameCore::City

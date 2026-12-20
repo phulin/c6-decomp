@@ -113,7 +113,7 @@ rva	implementation	test	status	limits
 0x2a59a90	GameCore::City::Placement::GetOriginalCapitalCity	tests/GameCore/City/Founding.cpp test_rules	implemented	Supplied ever-alive player list.
 0x2a5c640	Simulation::FoundCity::Player::Add	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Constructs each record in its recycled block before publishing the link so a rejected local constructor preserves the free chain. Advances the generation by 0x10000.
 0x2a5c7a0	GameCore::City::Placement::Set(Record&, PlotCoord, bool)	tests/GameCore/City/Founding.cpp test_placement	implemented	-
-0x2a5cb90	Simulation::FoundCity::Player::Remove	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
+0x2a5cb90	Simulation::FoundCity::Player::Remove	tests/GameCore/City/Founding.cpp test_city_slots	implemented	The slot destroys its city in place before unlinking it. Callers maintain the initializer order.
 0x2a5d560	Simulation::FoundCity::Player::AddBlock	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Eight slots per block. Host memory exhaustion not simulated.
 0x2ae17a0	GameCore::City::Placement::RecomputeAllCosts	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Initialized player district production.
 0x2b04ee0	GameCore::Player::Formations::Destroy	tests/GameCore/City/Founding.cpp test_removal	implemented	Remove by the formation ID, releasing members before returning the slot to the free chain.

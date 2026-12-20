@@ -8,7 +8,7 @@
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/City/Turn.hpp"
 
-namespace Simulation::FoundCity { struct CityDistricts; }
+namespace GameCore::City { struct Districts; }
 namespace Simulation {
 
 // Bind the same transfer and Great Work state used by the game's city manager.
@@ -64,8 +64,8 @@ struct CityStream {
     std::istream& Read(std::istream&, PlotYield::CityState::ValidTerrain&) const;
     std::ostream& Write(std::ostream&, const PlotYield::TerrainClassModifier&) const;
     std::istream& Read(std::istream&, PlotYield::TerrainClassModifier&) const;
-    std::ostream& Write(std::ostream&, const FoundCity::CityDistricts&) const;
-    std::istream& Read(std::istream&, FoundCity::CityDistricts&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::Districts&) const;
+    std::istream& Read(std::istream&, GameCore::City::Districts&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::Citizens&) const;
     std::istream& Read(std::istream&, GameCore::City::Citizens&) const;
     void LoadCitizens(std::istream&, GameCore::City::Citizens&) const;

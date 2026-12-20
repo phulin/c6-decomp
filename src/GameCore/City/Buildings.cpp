@@ -14,13 +14,6 @@ Buildings::Buildings(std::vector<Simulation::CityBuilding> values) : entries(std
 
 Buildings::Buildings(const Buildings& source) { *this = source; }
 
-// The archive unregisters this value while the linked queue is still alive.
-void Buildings::Release() {
-    if (archive_owner && archive_owner->districts.world &&
-        archive_owner->districts.world->grants.game.IsInitialized() && parent)
-        RemoveAllBuildings();
-}
-
 // Linux XP2 RVA 0x2863880
 void Buildings::RemoveAllBuildings() {
     auto& city = archive_owner ? *archive_owner : EditCity();
@@ -36,84 +29,11 @@ void Buildings::RemoveAllBuildings() {
 }
 
 // Linux XP2 RVA 0x2863730
-Buildings::~Buildings() = default;
-    /* XP2 assembly
-    0x2863730: push   r14
-    0x2863732: push   rbx
-    0x2863733: push   rax
-    0x2863734: mov    rbx,rdi
-    0x2863737: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x286373c: mov    rdi,rax
-    0x286373f: call   1e80250 <GameCore::Game::Instance::IsInitialized() const@plt>
-    0x2863744: test   al,al
-    0x2863746: je     286375c
-    0x2863748: mov    rdi,rbx
-    0x286374b: call   1f05e80 <GameCore::ParentPtr<GameCore::City::Instance>::IsNULL() const@plt>
-    0x2863750: test   al,al
-    0x2863752: jne    286375c
-    0x2863754: mov    rdi,rbx
-    0x2863757: call   1ec1db0 <GameCore::City::Buildings::RemoveAllBuildings()@plt>
-    0x286375c: lea    rdi,[rbx+0x110]
-    0x2863763: call   1f4c1a0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::~vector()@plt>
-    0x2863768: lea    rdi,[rbx+0xf8]
-    0x286376f: call   1e70e80 <Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863774: lea    rdi,[rbx+0xe0]
-    0x286377b: call   1e0e690 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863780: lea    rdi,[rbx+0xc8]
-    0x2863787: call   1f5d0c0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x286378c: lea    rdi,[rbx+0xb0]
-    0x2863793: call   1ec6160 <Types::Vector<GameCore::City::WonderYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863798: lea    rdi,[rbx+0x98]
-    0x286379f: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637a4: mov    rdi,rbx
-    0x28637a7: sub    rdi,0xffffffffffffff80
-    0x28637ab: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637b0: lea    rdi,[rbx+0x68]
-    0x28637b4: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637b9: lea    rdi,[rbx+0x50]
-    0x28637bd: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637c2: lea    rdi,[rbx+0x38]
-    0x28637c6: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637cb: lea    rdi,[rbx+0x20]
-    0x28637cf: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637d4: lea    rdi,[rbx+0x8]
-    0x28637d8: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28637dd: mov    rdi,rbx
-    0x28637e0: add    rsp,0x8
-    0x28637e4: pop    rbx
-    0x28637e5: pop    r14
-    0x28637e7: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    0x28637ec: mov    r14,rax
-    0x28637ef: lea    rdi,[rbx+0x110]
-    0x28637f6: call   1f4c1a0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::~vector()@plt>
-    0x28637fb: lea    rdi,[rbx+0xf8]
-    0x2863802: call   1e70e80 <Types::Vector<GameCore::City::YieldChangeFromFeatures, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863807: lea    rdi,[rbx+0xe0]
-    0x286380e: call   1e0e690 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863813: lea    rdi,[rbx+0xc8]
-    0x286381a: call   1f5d0c0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x286381f: lea    rdi,[rbx+0xb0]
-    0x2863826: call   1ec6160 <Types::Vector<GameCore::City::WonderYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x286382b: lea    rdi,[rbx+0x98]
-    0x2863832: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863837: mov    rdi,rbx
-    0x286383a: sub    rdi,0xffffffffffffff80
-    0x286383e: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863843: lea    rdi,[rbx+0x68]
-    0x2863847: call   1e06cd0 <Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x286384c: lea    rdi,[rbx+0x50]
-    0x2863850: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863855: lea    rdi,[rbx+0x38]
-    0x2863859: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x286385e: lea    rdi,[rbx+0x20]
-    0x2863862: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863867: lea    rdi,[rbx+0x8]
-    0x286386b: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2863870: mov    rdi,rbx
-    0x2863873: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    0x2863878: mov    rdi,r14
-    0x286387b: call   1fcd1f0 <__clang_call_terminate>
-    */
+Buildings::~Buildings() {
+    if (archive_owner && archive_owner->districts.world &&
+        archive_owner->districts.world->grants.game.IsInitialized() && parent)
+        RemoveAllBuildings();
+}
 
 // Linux XP2 RVA 0x2863c30
 Buildings& Buildings::operator=(const Buildings& source) {

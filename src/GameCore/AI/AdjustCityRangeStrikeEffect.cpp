@@ -25,7 +25,7 @@ bool AdjustCityRangeStrikeEffect::Analyze(
     const auto& city = *analysis.City;
     const auto* district = city.GetDistrict();
     if (!district || !district->defenses) return true;
-    const auto* sites = city.GetDistricts().production->player.sites;
+    const auto* sites = city.GetDistricts().production->Roster().sites;
     const auto defenses = sites && sites->city_defenses ? sites->city_defenses(city) : Simulation::CityDefenses{};
     const int outer = city.turn.combat.GetOuterDefenseHitPoints(defenses, city.GetBuildings());
     const auto attack = district->defenses->GetAttackStrength(false, outer, defenses.max_ranged_strength_trained,

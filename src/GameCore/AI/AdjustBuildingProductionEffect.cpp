@@ -116,7 +116,7 @@ bool AdjustBuildingProductionEffect::Analyze(
         };
         baseline = turns({});
         adjusted = turns(data->m_multiplier);
-        cost = districts->player.GetCost(district);
+        cost = districts->Roster().GetCost(district);
         denominator = int(std::max(1u, unsigned(baseline) * unsigned(adjusted)));
     }
     const auto saved = FixedPoint{int(unsigned(baseline) - unsigned(adjusted))};

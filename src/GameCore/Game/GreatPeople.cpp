@@ -279,7 +279,7 @@ void GreatPeoplePoints::OnProjectAdvanced(Simulation::GreatPeople::Int project, 
     if (city && required != Simulation::GreatPeople::none && city->GetDistricts().production) {
         const auto& districts = *city->GetDistricts().production;
         const auto* district = districts.GetDistrict(required, true);
-        const auto* plot = district ? district->GetPlot(districts.world.map) : nullptr;
+        const auto* plot = district ? district->GetPlot(districts.Yields().map) : nullptr;
         if (plot && !district->IsPillaged() && district->IsComplete()) {
             const auto count = city->GetBuildings().GetNumBuildingsAtLocation(plot->index);
             const auto& properties = listener.GetDynamicProperties();

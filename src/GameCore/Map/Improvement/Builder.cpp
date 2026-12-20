@@ -813,7 +813,7 @@ void CultureBomb::BindConstruction(GameCore::City::Instance& city, GameCore::Cit
     districts.culture_bomb = [this, &city, &districts](Id type, Id index) {
         const auto& culture = world.game.grants.players.at(city.key.owner).culture;
         bool capture;
-        if (!culture.IsDistrictCultureBombTrigger(districts.player, type, &capture)) return;
+        if (!culture.IsDistrictCultureBombTrigger(districts.Roster(), type, &capture)) return;
         if (const auto* plot = world.yields.map.GetPlot(index)) DoCultureBombAt(plot->location, capture);
     };
 }

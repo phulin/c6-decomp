@@ -433,7 +433,7 @@ GameEffects::RequirementState CityHasDistrict::Test() {
         if (!rules.IsActive(district) || !rules.DistrictsMatch(district, type_, exact_)) continue;
         if (!functioning_ || rules.IsFunctioning(district)) return GameEffects::RequirementState::Met;
     }
-    if (exact_ && !city->zoning->player.CanEverZone(type_)) return GameEffects::RequirementState::NeverMet;
+    if (exact_ && !city->zoning->Roster().CanEverZone(type_)) return GameEffects::RequirementState::NeverMet;
     return GameEffects::RequirementState::NotMet;
 }
 

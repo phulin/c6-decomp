@@ -1315,7 +1315,7 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         for (auto&& [id, city] : cities->cities) {
             const auto* center = city.GetDistrict();
             if (!center || !center->defenses) continue;
-            const auto* sites = city.GetDistricts().production->player.sites;
+            const auto* sites = city.GetDistricts().production->Roster().sites;
             if (!sites && targets) sites = targets->sites_;
             auto defenses = sites && sites->city_defenses ? sites->city_defenses(city) : Simulation::CityDefenses{};
             defenses.free_cities = m_pPlayer->IsFreeCities(m_pPlayer->game->config);

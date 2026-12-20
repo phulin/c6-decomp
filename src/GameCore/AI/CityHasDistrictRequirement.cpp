@@ -33,7 +33,7 @@ bool CityHasDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis
         Simulation::PlotYield::CityState view{};
         for (const auto* district : districts->districts)
             view.districts.push_back(district ? &district->state : nullptr);
-        if (view.HasDistrict(districts->world.defs, int(type), true, true)) return true;
+        if (view.HasDistrict(districts->Yields().defs, int(type), true, true)) return true;
     }
     const auto* definition = Definitions::GetDistrictDefinitions().At(unsigned(type));
     for (const auto* link : definition->GetReplacedByCollection()) {

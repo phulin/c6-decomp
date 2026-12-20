@@ -223,14 +223,14 @@ In& CityStream::Read(In& in, PlotYield::TerrainClassModifier& row) const {
 }
 
 // Linux XP2 RVA 0x2884a40
-Out& CityStream::Write(Out& out, const FoundCity::CityDistricts& districts) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Districts& districts) const {
     put(out, 4);
     write_list(out, districts.ids, [&](Hash id) { put(out, id); });
     return put(out, districts.GetExtraDistricts());
 }
 
 // Linux XP2 RVA 0x2884a90
-In& CityStream::Read(In& in, FoundCity::CityDistricts& districts) const {
+In& CityStream::Read(In& in, GameCore::City::Districts& districts) const {
     districts.InitializeLists();
     Version v(in);
     read_list(in, districts.ids, [&] { return take<Hash>(in); });

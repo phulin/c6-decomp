@@ -439,7 +439,7 @@ void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
     tile.district = -1;
     tile.SetDistrict(UINT32_MAX);
     const auto type = district->GetType();
-    if (static_cast<std::size_t>(type) < work.player.definitions.size() && work.player.definitions[type].canal)
+    if (static_cast<std::size_t>(type) < work.Roster().definitions.size() && work.Roster().definitions[type].canal)
         tile.SetDomainValid(1, false);
     auto& ids = city.districts.ids;
     if (const auto it = std::ranges::find(ids, district->GetID()); it != ids.end()) ids.erase(it);
@@ -452,7 +452,7 @@ void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
         for (auto& building : city.yields->buildings)
             if (building.prerequisite == &district->state) building.prerequisite = nullptr;
     }
-    work.player.Destroy(district);
+    work.Roster().Destroy(district);
     if (work.sites) {
         auto& sites = work.sites->world;
         if (sites.unregister_district) sites.unregister_district(city.key.owner, *district);
@@ -607,7 +607,7 @@ bool Construction::Allows(Id building, Id plot, ProductionDiagnostics* diagnosti
 namespace {
 Id canal_type(const GameCore::City::Districts& districts) {
     if (districts.sites) return districts.sites->world.GetCanalDistrict();
-    const auto rows = districts.player.definitions;
+    const auto rows = districts.Roster().definitions;
     const auto it = std::ranges::find(rows, true, &ZoningDefinition::canal);
     return it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
 }

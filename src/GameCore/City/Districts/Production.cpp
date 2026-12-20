@@ -5,59 +5,44 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-namespace Simulation::FoundCity {
+namespace GameCore::City {
 
-// Linux XP2 RVA 0x2884c70
-CityDistricts::CityDistricts(GameCore::City::Districts* const& roster,
-                             const std::vector<const PlotYield::DistrictState*>& views)
-    : production(roster), states(views) {}
+Districts::Districts(GameCore::Player::Districts& owner, GameCore::Map::Improvement::Yields& map,
+                     std::vector<Simulation::DistrictWork*> rows, Id location, Id repair)
+    : roster(&owner), rules(&map), districts(std::move(rows)), center(location), repair_percent(repair) {}
 
-// Linux XP2 RVA 0x2884cb0
-CityDistricts::~CityDistricts() = default;
-    /* XP2 assembly
-    0x2884cb0: push   r14
-    0x2884cb2: push   rbx
-    0x2884cb3: push   rax
-    0x2884cb4: mov    rbx,rdi
-    0x2884cb7: call   1fa37e0 <GameCore::City::Districts::DestroyAll()@plt>
-    0x2884cbc: lea    rdi,[rbx+0x8]
-    0x2884cc0: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2884cc5: mov    rdi,rbx
-    0x2884cc8: add    rsp,0x8
-    0x2884ccc: pop    rbx
-    0x2884ccd: pop    r14
-    0x2884ccf: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    0x2884cd4: mov    r14,rax
-    0x2884cd7: lea    rdi,[rbx+0x8]
-    0x2884cdb: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2884ce0: mov    rdi,rbx
-    0x2884ce3: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    0x2884ce8: mov    rdi,r14
-    0x2884ceb: call   1fcd1f0 <__clang_call_terminate>
-    */
-
-Id CityDistricts::GetExtraDistricts() const {
-    return production ? production->GetExtraDistricts() : extra_districts;
+GameCore::Player::Districts& Districts::Roster() const {
+    if (roster) return *roster;
+    if (production) return production->Roster();
+    throw std::logic_error("missing district production roster");
 }
 
-void CityDistricts::SetExtraDistricts(Id count) {
+GameCore::Map::Improvement::Yields& Districts::Yields() const {
+    if (rules) return *rules;
+    if (production) return production->Yields();
+    throw std::logic_error("missing district yield rules");
+}
+
+// Linux XP2 RVA 0x2884c70
+Districts::Districts(Districts* const& binding) : production(binding) {}
+
+// Linux XP2 RVA 0x2884cb0
+Districts::~Districts() { DestroyAll(); }
+
+void Districts::SetExtraDistricts(Id count) {
     extra_districts = count;
     if (production) production->extra_districts = count;
 }
 
 // Linux XP2 RVA 0x28b0180
-CityDistricts& CityDistricts::operator=(CityDistricts&& other) {
+Districts& Districts::operator=(Districts&& other) {
     if (this == &other) return *this;
     parent = other.parent;
-    world = other.world;
+    // The host placement and queue binding belong to the destination city.
     ids = std::move(other.ids);
     SetExtraDistricts(other.GetExtraDistricts());
     return *this;
 }
-
-} // namespace Simulation::FoundCity
-
-namespace GameCore::City {
 
 // XP2 pending 0x2885490
 AutoVariableString Districts::toString() const {

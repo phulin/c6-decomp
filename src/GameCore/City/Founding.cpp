@@ -111,7 +111,7 @@ Resources::Resources(const Simulation::WorkerCityID& key, const std::optional<Si
 BuildQueue& Instance::EditBuildQueue() { MarkEdited(&queue); return queue; }
 
 // Linux XP2 RVA 0x24200c0
-Simulation::FoundCity::CityDistricts& Instance::EditDistricts() { MarkEdited(&districts); return districts; }
+Districts& Instance::EditDistricts() { MarkEdited(&districts); return districts; }
 
 // Linux XP2 RVA 0x2898730
 Simulation::DistrictWork* Instance::EditDistrict() {
@@ -169,6 +169,14 @@ CityArchive::CityArchive(GameCore::City::Instance& owner, ArchiveSync* sync)
 void CityArchive::ReleasePowerAndIdentity() noexcept {
     if (!variables.empty() && variables.back().name == "m_kPower") ReleaseLast();
     identity.Close();
+}
+
+CityArchive::Through::~Through() {
+    // A constructor can fail before registering this component.
+    const auto it = std::ranges::find(archive.variables, value, &FAutoArchive::Variable::value);
+    if (it == archive.variables.end()) return;
+    const auto first = static_cast<std::size_t>(it - archive.variables.begin());
+    while (archive.variables.size() > first) archive.ReleaseLast();
 }
 
 CityArchive::Tail::~Tail() {
@@ -327,19 +335,19 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     archive.debug_full_payload_delta_union = true;
 }
 
-// Roster slots release gameplay bindings before in-place destruction. A
-// deleting destructor has to run that same release before freeing storage.
+// Deleting and in-place destruction share the complete city destructor.
 // Linux XP2 RVA 0x2894350
 void Instance::operator delete(Instance* city, std::destroying_delete_t) noexcept {
     void* storage = dynamic_cast<void*>(city);
-    if (!city->archive.variables.empty()) Simulation::FoundCity::ReleaseCity(*city);
     city->~Instance();
     ::operator delete(storage);
 }
 
-Instance::~Instance() {
-    UnsubscribeFromSignals(true);
-    ReleaseCityBuildAI();
+Placement::~Placement() {
+    // Retained roster snapshots outlive the host's external production services.
+    // Break the placement link before any of its fields are destroyed.
+    for (auto& [owner, player] : players)
+        for (auto [id, city] : player.cities) city.districts.world = nullptr;
 }
 
 // Linux XP2 RVA 0x28939b0
@@ -1546,7 +1554,6 @@ void ReleaseBuildQueue(GameCore::City::BuildQueue& queue) {
 void Player::Remove(Hash id) {
     auto* city = cities.Slots().Find(id & 0xffff);
     if (!city) return;
-    ReleaseCity(*city);
     cities.Slots().Remove(id);
     RefreshQueues();
 }
@@ -1661,7 +1668,7 @@ void Placement::StartingBuildings(Instance& city, Simulation::PlotCoord location
             Simulation::FoundCity::Id building = row.building;
             if (buildings && buildings->player) building = buildings->player->GetBuildBuilding(building);
             else if (buildings && buildings->build_building) building = buildings->build_building(building);
-            const Simulation::FoundCity::Id target = districts ? districts->player.GetBuildDistrict(row.district) : row.district;
+            const Simulation::FoundCity::Id target = districts ? districts->Roster().GetBuildDistrict(row.district) : row.district;
             if (target != district) continue;
             if (row.difficulty && static_cast<Simulation::FoundCity::Hash>(grants.game.players.at(owner).difficulty) <
                                   static_cast<Simulation::FoundCity::Hash>(*row.difficulty)) continue;
@@ -1698,7 +1705,7 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
     const auto center = p->index;
     city.EditTrade().plot = city.plot_state.center = center;
     auto* districts = city.EditDistricts().production;
-    if (districts && !YieldRules()) BindPlotYields(districts->world);
+    if (districts && !YieldRules()) BindPlotYields(districts->Yields());
     auto& tile = plots.at(center);
     SetPurchasedByCity(city.identity.location, city.key.owner, city.key.id);
     SetWorkingCity(city.identity.location, city.key.owner, city.key.id);
@@ -1731,7 +1738,7 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
             tile.city = city.center_complete = true;
             if (districts) {
                 auto& district = *city.EditDistrict();
-                districts->world.plots.at(center).district = &district.state;
+                districts->Yields().plots.at(center).district = &district.state;
                 if (districts->sites) districts->sites->world.SetComplete(&district, true, true);
                 else district.SetComplete(true, true, nullptr);
                 if (districts->completed) districts->completed(district);
@@ -1758,7 +1765,7 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
     else Signal(Simulation::FoundCity::Step::activate_improvement, &city, nullptr, center);
-    if (districts) RecomputeAllCosts(districts->player);
+    if (districts) RecomputeAllCosts(districts->Roster());
     Signal(Simulation::FoundCity::Step::district_costs, &city);
     const bool aiActive = Context::Globals::GetConfiguration() == &grants.game.config
         ? AI::IsActive() : grants.game.effects.AIActive();

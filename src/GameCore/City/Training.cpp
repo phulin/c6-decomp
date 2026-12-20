@@ -120,7 +120,7 @@ namespace GameCore::City {
 bool Districts::HasDistrictOfMilitaryDomain(Simulation::Id domain) const {
     for (const auto* district : districts) {
         if (!district || !district->state.complete) continue;
-        const auto& name = player.definitions[district->state.type].military_domain;
+        const auto& name = Roster().definitions[district->state.type].military_domain;
         const auto resolved = name.empty() ? district->military_domain
             : Simulation::NameToDomainType(GameCore::Utilities::MakeHash(name.c_str()));
         if (resolved == domain) return true;
@@ -260,12 +260,12 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const G
             if (!district || !district->IsComplete()) continue;
             const auto index = district->GetType();
             if (districts->IsOccupiedByEnemy(index)) continue;
-            const auto& zone = districts->player.definitions[index];
+            const auto& zone = districts->Roster().definitions[index];
             if (!holy && (district->GetMilitaryDomain(&zone) != domain ||
                           districts->IsOccupiedByEnemy(index))) continue;
             if (districts->IsContaminated(index) || districts->AreAllPillaged(index)) continue;
             if (holy && !zone.allows_holy_city) continue;
-            location = district->GetLocation(districts->world.map);
+            location = district->GetLocation(districts->Yields().map);
             if (def.stackable || !BlockedOnLayer(grants, type, location, layer, holy)) continue;
             if (holy) {
                 location = requested;

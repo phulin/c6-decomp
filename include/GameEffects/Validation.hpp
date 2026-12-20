@@ -78,5 +78,4 @@ struct Resources;
 
 namespace Simulation::FoundCity {
 void UninitializeResources(GameCore::City::Resources&);
-void ReleaseCity(GameCore::City::Instance&);
 }
