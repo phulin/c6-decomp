@@ -2199,10 +2199,14 @@ void Manager::DirectlyAddContract(GameCore::AI::Control::Contract * contract) {
 
 // Linux XP2 RVA 0x201f100
 void Manager::RemoveContract(unsigned id) {
-    std::erase_if(contracts, [id](const auto& allocation) {
+    // Linux XP2 RVA 0x201fac0
+    const auto matches = [id](const Contract* contract) {
+        return contract && contract->GetId() == id;
+    };
+    std::erase_if(contracts, [&](const auto& allocation) {
         auto* contract = allocation->value.get();
         if (!contract) return true; // Already in its deleting destructor.
-        if (contract->GetId() != id) return false;
+        if (!matches(contract)) return false;
         contract->registered_control.reset();
         return true;
     });

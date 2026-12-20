@@ -1444,6 +1444,7 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     add({8, 4}, 1, 1);
     add({5, 4}, 1, 0);
     auto output = Simulation::PlotCoord::Default();
+    check(!planner.CanReach({5, 4}, 1, true, 0, &output) && !output.IsValid());
     check(!planner.CanReach({6, 4}, 1, true, 1, &output) && !output.IsValid());
     check(planner.CanReach({6, 4}, 1, false, 1, &output) && output == unit.GetLocation());
     check(planner.CanReach({6, 4}, 1, true, 2, &output) && output == Simulation::PlotCoord{8, 4});

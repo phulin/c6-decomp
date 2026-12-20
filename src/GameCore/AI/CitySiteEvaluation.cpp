@@ -17,71 +17,8 @@ void CitySiteEvaluation::Initialize(int i) {
     Condition = CitySiteConditions{i};
 }
 
-// XP2 pending 0x2129e00
-CitySiteEvaluation::CitySiteEvaluation(GameCore::AI::CitySiteEvaluation &&) {
-    /* XP2 assembly
-    0x2129e00: push   rbp
-    0x2129e01: push   r15
-    0x2129e03: push   r14
-    0x2129e05: push   r13
-    0x2129e07: push   r12
-    0x2129e09: push   rbx
-    0x2129e0a: push   rax
-    0x2129e0b: mov    r13,rsi
-    0x2129e0e: mov    rbx,rdi
-    0x2129e11: mov    eax,DWORD PTR [r13+0x8]
-    0x2129e15: mov    DWORD PTR [rbx+0x8],eax
-    0x2129e18: mov    rax,QWORD PTR [r13+0x0]
-    0x2129e1c: mov    QWORD PTR [rbx],rax
-    0x2129e1f: lea    r14,[rbx+0x10]
-    0x2129e23: lea    rsi,[r13+0x10]
-    0x2129e27: mov    rdi,r14
-    0x2129e2a: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2129e2f: lea    r15,[rbx+0x28]
-    0x2129e33: lea    rsi,[r13+0x28]
-    0x2129e37: mov    rdi,r15
-    0x2129e3a: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2129e3f: lea    r12,[rbx+0x40]
-    0x2129e43: lea    rsi,[r13+0x40]
-    0x2129e47: mov    rdi,r12
-    0x2129e4a: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2129e4f: lea    rbp,[rbx+0x58]
-    0x2129e53: lea    rsi,[r13+0x58]
-    0x2129e57: mov    rdi,rbp
-    0x2129e5a: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2129e5f: add    rbx,0x70
-    0x2129e63: add    r13,0x70
-    0x2129e67: mov    rdi,rbx
-    0x2129e6a: mov    rsi,r13
-    0x2129e6d: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2129e72: add    rsp,0x8
-    0x2129e76: pop    rbx
-    0x2129e77: pop    r12
-    0x2129e79: pop    r13
-    0x2129e7b: pop    r14
-    0x2129e7d: pop    r15
-    0x2129e7f: pop    rbp
-    0x2129e80: ret
-    0x2129e81: mov    rbx,rax
-    0x2129e84: mov    rdi,rbp
-    0x2129e87: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2129e8c: jmp    2129e91
-    0x2129e8e: mov    rbx,rax
-    0x2129e91: mov    rdi,r12
-    0x2129e94: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2129e99: jmp    2129e9e
-    0x2129e9b: mov    rbx,rax
-    0x2129e9e: mov    rdi,r15
-    0x2129ea1: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2129ea6: jmp    2129eab
-    0x2129ea8: mov    rbx,rax
-    0x2129eab: mov    rdi,r14
-    0x2129eae: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2129eb3: mov    rdi,rbx
-    0x2129eb6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2129e00);
-}
+// Linux XP2 RVA 0x2129e00
+CitySiteEvaluation::CitySiteEvaluation(GameCore::AI::CitySiteEvaluation &&) = default;
 
 // Linux XP2 RVA 0x212a010
 CitySiteEvaluation::CitySiteEvaluation(const CitySiteEvaluation&) = default;

@@ -1,3 +1,4 @@
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Discussion.hpp"
@@ -2064,6 +2065,7 @@ void GlobalAi::Initialize() {
     m_barbarianLeader = -1;
     try {
         InitializeIndices();
+        Operation::OperationEvaluator::StartupGame();
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_controlFactory.edit().Initialize();

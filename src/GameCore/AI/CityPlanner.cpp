@@ -733,37 +733,8 @@ void CityPlanner::ChangeExpansionScore(int delta) {
     m_expansionScore = static_cast<int>(unsigned(m_expansionScore) + unsigned(delta));
 }
 
-// XP2 pending 0x212e920
-GameCore::AI::CityPlanner & CityPlanner::operator=(const GameCore::AI::CityPlanner &) {
-    /* XP2 assembly
-    0x212e920: push   r14
-    0x212e922: push   rbx
-    0x212e923: push   rax
-    0x212e924: mov    rbx,rsi
-    0x212e927: mov    r14,rdi
-    0x212e92a: movups xmm0,XMMWORD PTR [rbx]
-    0x212e92d: movups XMMWORD PTR [r14],xmm0
-    0x212e931: lea    rdi,[r14+0x10]
-    0x212e935: lea    rsi,[rbx+0x10]
-    0x212e939: call   1e861a0 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x212e93e: lea    rdi,[r14+0x28]
-    0x212e942: lea    rsi,[rbx+0x28]
-    0x212e946: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x212e94b: lea    rdi,[r14+0x40]
-    0x212e94f: lea    rsi,[rbx+0x40]
-    0x212e953: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x212e958: lea    rdi,[r14+0x58]
-    0x212e95c: add    rbx,0x58
-    0x212e960: mov    rsi,rbx
-    0x212e963: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x212e968: mov    rax,r14
-    0x212e96b: add    rsp,0x8
-    0x212e96f: pop    rbx
-    0x212e970: pop    r14
-    0x212e972: ret
-    */
-    xp2::unimplemented(0x212e920);
-}
+// Linux XP2 RVA 0x212e920
+GameCore::AI::CityPlanner & CityPlanner::operator=(const GameCore::AI::CityPlanner &) = default;
 
 // Linux XP2 RVA 0x21d6600
 int CityPlanner::GetTurnsSinceLastCityFounding() const { return m_turnsSinceCityFounding; }

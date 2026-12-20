@@ -393,6 +393,16 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
     op.UpdateEnemyInfo();
     check(!op.forceTargetSwitch() && op.GetEnemyPlayer() == Enemy{4} && op.GetTargetPoint() == first);
     check(op.rallyPoint() == rally && op.teams()[1].m_opPositions[0] == Coord{3, 1});
+    OperationEvaluator::StartupGame();
+    OperationTarget source, assigned;
+    source.Location = first;
+    source.Rally = rally;
+    source.Enemy = Enemy{2};
+    source.TargetType = GameCore::AI::AiTargetType{1};
+    source.TargetId = GameCore::Player::ComponentID{source.Enemy, 0x10003u, GameCore::Player::ComponentID::UNIT};
+    check(&(assigned = std::move(source)) == &assigned && assigned.Enemy == Enemy{2} &&
+          assigned.TargetType == source.TargetType && assigned.TargetId == source.TargetId &&
+          assigned.Location == first && assigned.Rally == rally && source.Location == first);
     OperationEvaluator evaluator(&player);
     op.editBlockedTurns() = 4;
     op.SetBackupTarget(evaluator);

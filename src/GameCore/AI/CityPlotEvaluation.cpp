@@ -1,3 +1,4 @@
+#include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -225,6 +226,18 @@ void evaluateUnits(CityPlotInfo& info, const City::Instance& city, const City::P
         !owner.grand_strategic_ai || !game || !game->global_ai || game->global_ai->m_valueHorizons.size() < 2) return;
     const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
     const int horizon = game->global_ai->GetHorizon(ValueHorizon::STANDARD);
+    const auto research = [&](int tech, int civic) -> std::optional<int> {
+        int science = 0, culture = 0;
+        if (tech != -1) {
+            if (!owner.research_ai || !owner.GetResearchAI().HasAnalysis(TechTypes{tech})) return std::nullopt;
+            science = static_cast<int>(5u + owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech}));
+        }
+        if (civic != -1) {
+            if (!owner.culture_ai || !owner.GetCultureAI().HasAnalysis(CivicTypes{civic})) return std::nullopt;
+            culture = static_cast<int>(5u + owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic}));
+        }
+        return std::max(science, culture);
+    };
     const auto current = queue.GetCurrentProduction(Simulation::ProductionKind::unit);
     for (const auto& row : Definitions::GetUnitDefinitions()) {
         const auto i = row->GetCollectionIndex();
@@ -234,21 +247,64 @@ void evaluateUnits(CityPlotInfo& info, const City::Instance& city, const City::P
         const int type = static_cast<int>(i);
         // Exclusion test for a single unit, ignoring prerequisites only here.
         if (def.hash != row->GetUnitTypeHash() || !queue.CanTrain(type, 0, false, false, true, true) ||
-            row->GetPrereqBuildingCollection().GetCount() || !def.prerequisite_buildings.empty()) continue;
+            (!row->GetPrereqBuildingCollection().GetCount() && !def.prerequisite_buildings.empty())) continue;
         const int tech = row->GetPrereqTechReference() ?
             static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : def.technology;
         const int civic = row->GetPrereqCivicReference() ?
             static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : def.civic;
-        int science = 0, culture = 0;
-        if (tech != -1) {
-            if (!owner.research_ai || !owner.GetResearchAI().HasAnalysis(TechTypes{tech})) continue;
-            science = static_cast<int>(5u + owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech}));
+        const auto delay = research(tech, civic);
+        if (!delay) continue;
+        // GNU 0x1fd465c..0x1fd485d uses a signed minimum starting at zero.
+        // An unlimited existing building immediately resets it and ends the search.
+        int best = 0;
+        bool resolved = true;
+        for (const auto* required : row->GetPrereqBuildingCollection()) {
+            if (!required) continue;
+            const auto index = required->GetCollectionIndex();
+            const auto& buildings = city.GetBuildings();
+            if (buildings.HasBuilding(index)) {
+                const int capacity = buildings.GetNumUnitsSupported(index);
+                if (capacity < 0) {
+                    best = 0;
+                    break;
+                }
+                const auto* slots = work->great_works;
+                if (!slots && queue.effects.buildings) slots = queue.effects.buildings->great_works;
+                if (!work->creation) {
+                    resolved = false;
+                    break;
+                }
+                const auto count = work->GetNumUnitsFromCity(type, city.GetID());
+                if (count < capacity && (!slots || &slots->buildings != &buildings)) {
+                    resolved = false;
+                    break;
+                }
+                if (count >= capacity || slots->GetFreeSlot(index) == -1)
+                    best = std::min(best, -1);
+                continue;
+            }
+            const auto* catalog = queue.effects.buildings;
+            if (!Simulation::AICities::HasBuildingInputs(city, *required) || index >= queue.buildings_q8.size() ||
+                (!queue.building_multipliers_q8.empty() && index >= queue.building_multipliers_q8.size())) {
+                resolved = false;
+                break;
+            }
+            const auto& building = catalog->definitions[index];
+            const auto pending = research(required->GetPrereqTechReference() ?
+                    int(required->GetPrereqTechReference()->GetCollectionIndex()) : building.technology,
+                required->GetPrereqCivicReference() ?
+                    int(required->GetPrereqCivicReference()->GetCollectionIndex()) : building.civic);
+            if (!pending) {
+                resolved = false;
+                break;
+            }
+            const int turns = queue.GetTurnsLeft({Simulation::ProductionKind::building, int(index)}, building.rules,
+                                                 yields.GetProductionYield(0xd8a30267u));
+            const unsigned penalty = queue.GetCurrentProductionBuilding() == int(index) ? 0 : 10;
+            best = std::min(best, static_cast<int>(unsigned(*pending) + turns + penalty));
         }
-        if (civic != -1) {
-            if (!owner.culture_ai || !owner.GetCultureAI().HasAnalysis(CivicTypes{civic})) continue;
-            culture = static_cast<int>(5u + owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic}));
-        }
-        int start = std::max(science, culture);
+        if (!resolved) continue;
+        int start = static_cast<int>(unsigned(*delay) + best);
         if (start < 0) continue;
         if (!row->IsMustPurchase()) {
             const int turns = queue.GetTurnsLeft({Simulation::ProductionKind::unit, type},
