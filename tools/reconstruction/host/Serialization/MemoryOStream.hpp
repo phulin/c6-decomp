@@ -1,0 +1,37 @@
+#pragma once
+
+#include "Platform/MemoryBuffer.hpp"
+#include "Serialization/OStream.hpp"
+
+namespace Serialization {
+
+// Civ6 VA 0x3c54316 installs the vptr and constructs MemoryBuffer at
+// +8. XP2 HeapMemoryOStream::m_memoryAlloc follows it at +0x28.
+// Field name, access and GetBytes pointer qualifiers are inferred.
+// The nonvirtual API is partial.
+class MemoryOStream : public OStream {
+public:
+    MemoryOStream();
+    MemoryOStream(void*, std::size_t);
+    MemoryOStream(Platform::Allocator&, std::size_t);
+    // XP2 declaration 0x2a46cb0
+    ~MemoryOStream() override;
+    bool IsOpen() const override;
+    std::size_t GetOffset() const override;
+    void SetOffset(std::size_t) override;
+    int Write(const void*, std::size_t) override;
+    int Write(const Platform::MemoryBuffer&) override;
+    // XP2 declaration 0x2c02590
+    bool IsMemoryStream() const override;
+
+    const unsigned char* GetBytes() const;
+    void Open(void*, std::size_t);
+    void Open(Platform::Allocator&, std::size_t);
+
+protected:
+    Platform::MemoryBuffer m_kBuffer;
+};
+
+static_assert(sizeof(MemoryOStream) == 0x28);
+
+} // namespace Serialization

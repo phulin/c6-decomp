@@ -1,0 +1,72 @@
+#pragma once
+
+#include "int16.hpp"
+#include "int32.hpp"
+#include "int64.hpp"
+#include "uchar.hpp"
+#include "uint.hpp"
+#include "word.hpp"
+#include <cstddef>
+
+namespace Platform { class MemoryBuffer; }
+
+namespace Serialization {
+
+// The XP2 destructor, WriteObject overloads and insertion template are
+// recorded on the incomplete OStream DIE. The virtual sequence follows
+// the Civ6 MemoryOStream table at 0x53cc788. Pure status for slots 2-6
+// is inferred from the lack of corresponding OStream exports. Both Write
+// overloads return 0 or 1 in EAX. Their exact status type is uncertain.
+class OStream {
+public:
+    // XP2 declaration 0x2a46d30
+    virtual ~OStream();
+    virtual bool IsOpen() const = 0;
+    virtual std::size_t GetOffset() const = 0;
+    virtual void SetOffset(std::size_t) = 0;
+    virtual int Write(const void*, std::size_t) = 0;
+    virtual int Write(const Platform::MemoryBuffer&) = 0;
+    virtual bool IsMemoryStream() const;
+
+    // XP2 declaration 0x1fcc130
+    // XP2 declaration 0x1fcc150
+    // XP2 declaration 0x1fe1f90
+    // XP2 declaration 0x20e82d0
+    // XP2 declaration 0x2144b50
+    // XP2 declaration 0x24304d0
+    // XP2 declaration 0x24308a0
+    // XP2 declaration 0x26c4a00
+    // XP2 declaration 0x285e9c0
+    // XP2 declaration 0x2add8a0
+    // XP2 declaration 0x2bc83d0
+    // XP2 declaration 0x2d3c9f0
+    // XP2 declaration 0x2d51030
+    template<class T>
+    OStream& operator<<(const T& kData);
+
+protected:
+    // XP2 declaration 0x1fe7900
+    void WriteObject(const bool& value);
+    // XP2 declaration 0x1fcdba0
+    void WriteObject(const uint& value);
+    // XP2 declaration 0x2bc83f0
+    void WriteObject(const char& value);
+    // XP2 declaration 0x2635050
+    void WriteObject(const uchar& value);
+    // XP2 declaration 0x2636790
+    void WriteObject(const word& value);
+    // XP2 declaration 0x2144b60
+    void WriteObject(const int16& value);
+    // XP2 declaration 0x1fcdac0
+    void WriteObject(const int32& value);
+    // XP2 declaration 0x2add8f0
+    void WriteObject(const int64& value);
+    // XP2 declaration 0x20e9e30
+    void WriteObject(const float& value);
+    // XP2 declaration 0x2d51680
+    void WriteObject(const double& value);
+};
+
+static_assert(sizeof(OStream) == 0x8);
+
+} // namespace Serialization
