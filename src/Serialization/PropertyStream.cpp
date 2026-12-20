@@ -178,7 +178,7 @@ template<class Table>
 void read_properties(std::istream& in, Table& entries, const PropertyNames& names, unsigned depth) {
     if (depth > 64) throw std::runtime_error("property nesting");
     if constexpr (std::is_same_v<Table, Properties>) entries.clear();
-    else entries = {};
+    else entries = Table{};
     const auto header = read<Hash>(in);
     const auto count = header >> 31 ? read<Hash>(in) : header;
     for (Hash i = 0; i < count; ++i) {
