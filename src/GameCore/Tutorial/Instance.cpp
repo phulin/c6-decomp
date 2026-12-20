@@ -2,13 +2,9 @@
 
 namespace GameCore::Tutorial {
 
-// XP2 pending 0x2c11e00
+// Linux XP2 RVA 0x2c11e00
 Instance::Instance(GameCore::Context::Instance * m_pkParent) {
-    /* XP2 assembly
-    0x2c11e00: mov    BYTE PTR [rdi],0x0
-    0x2c11e03: ret
-    */
-    xp2::unimplemented(0x2c11e00);
+    m_bIsCombatWarned = false;
 }
 
 // Linux XP2 RVA 0x2c11e10

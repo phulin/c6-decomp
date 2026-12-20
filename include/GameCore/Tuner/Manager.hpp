@@ -41,6 +41,7 @@ public:
     // XP2 declaration 0x2d575a0
     StateEntry(const Manager::StateEntry &);
 private:
+    friend class Manager;
     Path::FixedBuffer m_szPath;  // 0x0
     lua_State * m_pkState;  // 0x420
 };

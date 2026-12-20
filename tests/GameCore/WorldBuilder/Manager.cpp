@@ -5,16 +5,6 @@
 // XP2 test 0x2d41bd0 Manager::GetMapManager
 // XP2 test 0x2d42090 Manager::GetConfigurationManager
 // XP2 test 0x2d420b0 Manager::ClearVisibilityPreviewPlayer
-// XP2 test 0x2d5e0e0 Manager::Initialize
-// XP2 test 0x2d5e160 Manager::SetID
-// XP2 test 0x2d5e170 Manager::Uninitialize
-// XP2 test 0x2d5e180 Manager::ShutdownGame
-// XP2 test 0x2d5e1f0 Manager::StartupGame
-// XP2 test 0x2d5e200 Manager::IsMod
-// XP2 test 0x2d5e210 Manager::SetMod
-// XP2 test 0x2d5e220 Manager::IsAdvancedMode
-// XP2 test 0x2d5e230 Manager::SetAdvancedMode
-// XP2 test 0x2d5e240 Manager::GetID
 // XP2 test 0x2d5e270 Manager::CreateSerializationDatabase
 // XP2 test 0x2d5e2d0 Manager::CloseSerializationDatabase
 // XP2 test 0x2d5e2f0 Manager::OpenSerializationDatabase
@@ -30,6 +20,5 @@
 // XP2 test 0x2d5e960 Manager::WriteToSerializationDatabase
 // XP2 test 0x2d5e9f0 Manager::GetSerializationDatabase
 // XP2 test 0x2d5ea20 Manager::PreSave
-// XP2 test 0x2d5ea50 Manager::IsGenerating
 // XP2 test 0x2d5ea60 Manager::SetVisibilityPreviewPlayer
 // XP2 test 0x2d5ea90 Manager::OnVisibilityChanged

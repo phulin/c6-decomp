@@ -67,6 +67,4 @@ void player_manager_observer_tests() {
           "dead non-local human updates slot and processor without swapping local observer");
 }
 
-// XP2 test 0x2667930 Manager::GetLocalObserver
-// XP2 test 0x2b52d80 Manager::InitializeLocalObserver
 // XP2 test 0x2b52e00 Manager::GetCivilizationName

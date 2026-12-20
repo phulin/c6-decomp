@@ -254,12 +254,9 @@ void Manager::Initialize() {
     xp2::unimplemented(0x2d67d30);
 }
 
-// XP2 pending 0x2d68140
+// Linux XP2 RVA 0x2d68140
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d68140: ret
-    */
-    xp2::unimplemented(0x2d68140);
+    return;
 }
 
 // XP2 pending 0x2d68150

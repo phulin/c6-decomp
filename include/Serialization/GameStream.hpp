@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Tuner/Manager.hpp"
 #include "XP2/Types.hpp"
 #include "FAutoArchive.hpp"
 #include <map>
@@ -190,10 +191,10 @@ public:
     virtual void ShutdownGame();
     virtual GameCore::Game::Instance * CreateGame();
     // XP2 declaration 0x290d590
-    GameCore::Tutorial::Instance * CreateTutorial();
+    virtual GameCore::Tutorial::Instance * CreateTutorial();
     virtual GameCore::Scripting::Manager* CreateScriptingManager();
     // XP2 declaration 0x290d680
-    GameCore::WorldBuilder::Manager * CreateWorldBuilderManager();
+    virtual GameCore::WorldBuilder::Manager * CreateWorldBuilderManager();
     // XP2 declaration 0x290d6f0
     GameCore::Cache::Context::Instance * CreateCacheContext();
     // XP2 declaration 0x290d880
@@ -210,7 +211,11 @@ protected:
 private:
     Simulation::Initialization::GameStream* host = nullptr;
     std::unique_ptr<GameCore::Game::Instance> m_pkGame;
+    std::unique_ptr<GameCore::Tutorial::Instance> m_pkTutorial;
+    GameCore::Tuner::Manager m_kTuner;
     std::unique_ptr<GameCore::Scripting::Manager> m_pkScriptingManager;
+    std::unique_ptr<GameCore::WorldBuilder::Manager> m_pkWorldBuilder;
+    void ReleaseManagers();
     mutable std::optional<Simulation::Initialization::GameStream> game_stream;
     void ReleaseGame(bool release_rules_first);
     void DetachCapabilities();

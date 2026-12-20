@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
@@ -15,18 +16,17 @@ Manager::Manager(GameCore::PlayerTypes local_observer) : m_eLocalObserver(local_
 
 Manager::~Manager() = default;
 
-// XP2 pending 0x2667930
+// Linux XP2 RVA 0x2667930
 GameCore::PlayerTypes Manager::GetLocalObserver() const {
-    /* XP2 assembly
-    0x2667930: mov    eax,DWORD PTR [rdi+0x1c6c]
-    0x2667936: ret
-    */
-    xp2::unimplemented(0x2667930);
+    if (auto roster = boundRoster.lock(); roster && roster->view)
+        return PlayerTypes(roster->view->local_observer);
+    return m_eLocalObserver;
 }
 
 // Linux XP2 RVA 0x2667940
 bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;
+    const auto observer = GetLocalObserver();
+    return observer == ePlayer || static_cast<int>(observer) == 1000;
 }
 
 // Linux XP2 RVA 0x2b52b80
@@ -46,17 +46,16 @@ void Manager::SetAsObserver(GameCore::PlayerTypes ePlayer, GameCore::Phase::Proc
     if (processor.local_player == id) {
         constexpr std::int32_t observer_all = 1000;
         processor.SetLocalObserverTo(observer_all, hooks);
-        m_eLocalObserver = static_cast<GameCore::PlayerTypes>(observer_all);
+        InitializeLocalObserver(static_cast<GameCore::PlayerTypes>(observer_all));
     }
 }
 
-// XP2 pending 0x2b52d80
+// Linux XP2 RVA 0x2b52d80
 void Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2b52d80: mov    DWORD PTR [rdi+0x1c6c],esi
-    0x2b52d86: ret
-    */
-    xp2::unimplemented(0x2b52d80);
+    if (auto roster = boundRoster.lock(); roster && roster->view)
+        roster->view->local_observer = int(ePlayer);
+    else
+        m_eLocalObserver = ePlayer;
 }
 
 // XP2 pending 0x2b52e00

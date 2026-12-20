@@ -2,9 +2,7 @@
 
 // XP2 test 0x2d5ed20 Manager::OnContinentTypeEdited
 // XP2 test 0x2d5ff30 Manager::Initialize
-// XP2 test 0x2d5ffc0 Manager::ClearValueHandlers
 // XP2 test 0x2d60020 Manager::RegisterValueHandler
-// XP2 test 0x2d600a0 Manager::Uninitialize
 // XP2 test 0x2d600b0 Manager::SetTerrain
 // XP2 test 0x2d60320 Manager::EditRiver
 // XP2 test 0x2d604a0 Manager::EditCliff

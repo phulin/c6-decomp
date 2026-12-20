@@ -378,6 +378,7 @@ PlayerManager* Game::ActiveManager() const {
 
 // Linux XP2 RVA 0x2b51210
 PlayerManager::PlayerManager() : storage(std::make_shared<Initialization::PlayerStorage>()) {
+    boundRoster = storage;
     storage->lists = {};
     for (auto& player : roster) player.registry = this;
 }
@@ -387,6 +388,7 @@ void PlayerManager::Bind(Initialization::Initializer& game) {
     // An external registry can collect defaults before its first initialization.
     game.player_view.storage->defaults = std::move(storage->defaults);
     storage = game.player_view.storage;
+    boundRoster = storage;
 }
 
 // Linux XP2 RVA 0x2b51640

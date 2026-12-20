@@ -10,6 +10,7 @@
 
 namespace GameCore::Phase { class Processor; }
 namespace Simulation { struct AutoplayEffects; }
+namespace Simulation::Initialization { struct PlayerStorage; }
 
 namespace GameCore::Player {
 
@@ -28,6 +29,9 @@ public:
     void InitializeLocalObserver(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2b52e00
     const char * GetCivilizationName(GameCore::PlayerTypes ePlayer) const;
+protected:
+    // The active roster stores its observer on the turn processor.
+    std::weak_ptr<Simulation::Initialization::PlayerStorage> boundRoster;
 private:
     using PlayerComponentRegistry = std::vector<PlayerComponentEntry>;
     using AIPlayerComponentRegistry = std::vector<AIPlayerComponentEntry>;

@@ -1,10 +1,4 @@
 #include "GameCore/Context/Globals.hpp"
 
-// XP2 test 0x290b920 Globals::GetPlayerManager
 // XP2 test 0x290b970 Globals::IsPlayerHuman
-// XP2 test 0x290b9d0 Globals::GetPlayerVisibility
-// XP2 test 0x290ba20 Globals::GetLocalPlayer
-// XP2 test 0x290ba30 Globals::GetLocalObserver
-// XP2 test 0x290ba40 Globals::GetLocalObserverVisibility
 // XP2 test 0x290ba80 Globals::SetEngineUtility
-// XP2 test 0x290bb60 Globals::IsGenerating

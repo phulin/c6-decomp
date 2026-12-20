@@ -8,8 +8,6 @@
 // XP2 test 0x2d6d470 Manager::OnPlayerTechEdited
 // XP2 test 0x2d6d680 Manager::OnPlayerCivicEdited
 // XP2 test 0x2d6dc00 Manager::OnStartPosChanged
-// XP2 test 0x2d6dcd0 Manager::Initialize
-// XP2 test 0x2d6dce0 Manager::Uninitialize
 // XP2 test 0x2d6dcf0 Manager::InitializePlayer
 // XP2 test 0x2d6ddc0 Manager::UninitializePlayer
 // XP2 test 0x2d6df20 Manager::IsPlayerInitialized

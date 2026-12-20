@@ -1,3 +1,5 @@
+#include "GameCore/LocalOptions/Functions.hpp"
+#include "FAutoArchive.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/SharedParameters/Location0.hpp"
 #include "GameCore/SharedParameters/Location1.hpp"
@@ -47,6 +49,14 @@ struct OperationScript : GameCore::Unit::Operations::ExecuteScript {
 };
 
 struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScriptSystemArgs1 {
+    Data::TypedVariantMap options, keyed;
+    FGameSyncInterface* sync = nullptr;
+    FGameSyncInterface* GetGameSyncManager() override { return sync; }
+    const GameCore::LocalOptions::MapType& GetLocalOptions() override { return options; }
+    const GameCore::LocalOptions::MapType& GetLocalOptions(unsigned int key) override {
+        check(key == 0xfedcba98u, "local options preserve the unsigned key");
+        return keyed;
+    }
     void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override { throw std::logic_error("unexpected cache event"); }
     void BeginEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
     void EndEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
@@ -109,6 +119,16 @@ void utility() {
     Services::ms_pkScriptSystem = &host;
     check(Services::GetEngineUtility() == &host && Services::GetScriptSystem() == &host,
           "borrow engine and script services");
+    check(&GameCore::LocalOptions::GetLocalOptions() == &host.options &&
+          &GameCore::LocalOptions::GetLocalOptions(0xfedcba98u) == &host.keyed,
+          "local option calls borrow distinct host containers");
+    FAutoArchive detached(&host, "detached");
+    host.sync = reinterpret_cast<FGameSyncInterface*>(&host);
+    FAutoArchive attached(&host, "attached");
+    auto* original = AutoVariable::GetSyncManager();
+    host.sync = nullptr;
+    check(original && !AutoVariable::GetSyncManager() && !detached.GetGameSyncManager() &&
+          attached.GetGameSyncManager() == original, "archive keeps its original host sync manager");
     Services::ms_pkScriptSystem = nullptr;
     Services::ms_pkEngineUtility = nullptr;
     bool value = false;

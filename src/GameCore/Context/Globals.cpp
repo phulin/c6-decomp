@@ -102,14 +102,9 @@ const GameCore::Tag::Repository * Globals::GetTags() {
     return GetContext()->GetTags();
 }
 
-// XP2 pending 0x290b920
+// Linux XP2 RVA 0x290b920
 GameCore::Player::Manager & Globals::GetPlayerManager() {
-    /* XP2 assembly
-    0x290b920: mov    rax,QWORD PTR [rip+0x12035f1]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x290b927: mov    rdi,QWORD PTR [rax]
-    0x290b92a: jmp    1f0a5d0 <GameCore::Game::Instance::GetPlayerManager()@plt>
-    */
-    xp2::unimplemented(0x290b920);
+    return *ms_pkCurrentGame->components->ActiveManager();
 }
 
 namespace {
@@ -159,17 +154,9 @@ const GameCore::Map::Player::Visibility::Instance & Globals::GetPlayerVisibility
     return GetMap()->GetPlayerVisibility(static_cast<int>(ePlayer));
 }
 
-// XP2 pending 0x290b9d0
+// Linux XP2 RVA 0x290b9d0
 const GameCore::Map::Player::Visibility::Manager & Globals::GetPlayerVisibility() {
-    /* XP2 assembly
-    0x290b9d0: push   rax
-    0x290b9d1: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x290b9d6: mov    rdi,rax
-    0x290b9d9: call   1f4b3b0 <GameCore::Map::Instance::GetPlayerVisibility() const@plt>
-    0x290b9de: pop    rcx
-    0x290b9df: ret
-    */
-    xp2::unimplemented(0x290b9d0);
+    return GetMap()->GetPlayerVisibility();
 }
 
 // Linux XP2 RVA 0x290b9e0
@@ -177,40 +164,19 @@ GameCore::Map::Player::Visibility::Manager & Globals::EditPlayerVisibility() {
     return EditMap()->GetPlayerVisibility();
 }
 
-// XP2 pending 0x290ba20
+// Linux XP2 RVA 0x290ba20
 GameCore::PlayerTypes Globals::GetLocalPlayer() {
-    /* XP2 assembly
-    0x290ba20: mov    rax,QWORD PTR [rip+0x12034f1]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x290ba27: mov    rdi,QWORD PTR [rax]
-    0x290ba2a: jmp    1fb93a0 <GameCore::Game::Instance::GetLocalPlayer() const@plt>
-    */
-    xp2::unimplemented(0x290ba20);
+    return PlayerTypes(ms_pkCurrentGame->components->state->game.GetLocalPlayer());
 }
 
-// XP2 pending 0x290ba30
+// Linux XP2 RVA 0x290ba30
 GameCore::PlayerTypes Globals::GetLocalObserver() {
-    /* XP2 assembly
-    0x290ba30: mov    rax,QWORD PTR [rip+0x12034e1]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x290ba37: mov    rdi,QWORD PTR [rax]
-    0x290ba3a: jmp    1fb8d88 <GameCore::Game::Instance::GetLocalObserver() const@plt>
-    */
-    xp2::unimplemented(0x290ba30);
+    return PlayerTypes(ms_pkCurrentGame->components->state->game.GetLocalObserver());
 }
 
-// XP2 pending 0x290ba40
+// Linux XP2 RVA 0x290ba40
 const GameCore::Map::Player::Visibility::Instance & Globals::GetLocalObserverVisibility() {
-    /* XP2 assembly
-    0x290ba40: push   rbx
-    0x290ba41: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x290ba46: mov    rbx,rax
-    0x290ba49: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
-    0x290ba4e: mov    rdi,rbx
-    0x290ba51: mov    esi,eax
-    0x290ba53: call   1ef20f0 <GameCore::Map::Instance::GetPlayerVisibility(GameCore::PlayerTypes) const@plt>
-    0x290ba58: pop    rbx
-    0x290ba59: ret
-    */
-    xp2::unimplemented(0x290ba40);
+    return GetMap()->GetPlayerVisibility(int(GetLocalObserver()));
 }
 
 // XP2 pending 0x290ba80
@@ -277,20 +243,12 @@ bool Globals::IsUnserializing() {
     return loading;
 }
 
-// XP2 pending 0x290bb60
+// Linux XP2 RVA 0x290bb60
 bool Globals::IsGenerating() {
-    /* XP2 assembly
-    0x290bb60: push   rbx
-    0x290bb61: call   1ebc1b0 <GameCore::WorldBuilder::Manager::GetInstance()@plt>
-    0x290bb66: mov    rdi,rax
-    0x290bb69: call   1ea25e0 <GameCore::WorldBuilder::Manager::IsGenerating() const@plt>
-    0x290bb6e: mov    ebx,eax
-    0x290bb70: call   1e0a140 <GameCore::Game::Initializer::IsGenerating()@plt>
-    0x290bb75: or     al,bl
-    0x290bb77: pop    rbx
-    0x290bb78: ret
-    */
-    xp2::unimplemented(0x290bb60);
+    using WorldBuilder::Manager;
+    bool generating = Manager::ms_pkInstance && Manager::GetInstance().IsGenerating();
+    if (GetContext()) generating |= GetContext()->GetStream().game.IsGenerating();
+    return generating;
 }
 
 // Linux XP2 RVA 0x290bb80

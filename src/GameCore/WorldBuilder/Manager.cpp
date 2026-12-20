@@ -75,7 +75,7 @@ Manager::Manager()
     ms_pkInstance = this;
 }
 
-// XP2 pending 0x2d5e0e0
+// Linux XP2 RVA 0x2d5e0e0
 void Manager::Initialize() {
     /* XP2 assembly
     0x2d5e0e0: push   r14
@@ -109,107 +109,66 @@ void Manager::Initialize() {
     0x2d5e15b: pop    r14
     0x2d5e15d: ret
     */
-    xp2::unimplemented(0x2d5e0e0);
+    m_bIsMod = true;
+    m_bIsAdvancedMode = false;
+    m_kPlayerManager.Initialize();
+    m_kUnitManager.Initialize();
+    m_kCommandManager.Initialize();
 }
 
-// XP2 pending 0x2d5e160
+// Linux XP2 RVA 0x2d5e160
 void Manager::SetID(::Types::GUID & kID) {
-    /* XP2 assembly
-    0x2d5e160: movups xmm0,XMMWORD PTR [rsi]
-    0x2d5e163: movups XMMWORD PTR [rdi+0x4],xmm0
-    0x2d5e167: ret
-    */
-    xp2::unimplemented(0x2d5e160);
+    m_ID = kID;
 }
 
-// XP2 pending 0x2d5e170
+// Linux XP2 RVA 0x2d5e170
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d5e170: jmp    1e2b320 <GameCore::WorldBuilder::Manager::ShutdownGame()@plt>
-    */
-    xp2::unimplemented(0x2d5e170);
+    ShutdownGame();
 }
 
-// XP2 pending 0x2d5e180
+// Linux XP2 RVA 0x2d5e180
 void Manager::ShutdownGame() {
-    /* XP2 assembly
-    0x2d5e180: push   rbx
-    0x2d5e181: mov    rbx,rdi
-    0x2d5e184: lea    rdi,[rbx+0x258]
-    0x2d5e18b: call   1e93e60 <GameCore::WorldBuilder::Configuration::Manager::Uninitialize()@plt>
-    0x2d5e190: lea    rdi,[rbx+0x220]
-    0x2d5e197: call   1ea19b0 <GameCore::WorldBuilder::Command::Manager::Uninitialize()@plt>
-    0x2d5e19c: lea    rdi,[rbx+0x188]
-    0x2d5e1a3: call   1f64e40 <GameCore::WorldBuilder::Mod::Manager::Uninitialize()@plt>
-    0x2d5e1a8: lea    rdi,[rbx+0x19]
-    0x2d5e1ac: call   1f7c100 <GameCore::WorldBuilder::Unit::Manager::Uninitialize()@plt>
-    0x2d5e1b1: lea    rdi,[rbx+0x20]
-    0x2d5e1b5: call   1f06aa0 <GameCore::WorldBuilder::City::Manager::Uninitialize()@plt>
-    0x2d5e1ba: lea    rdi,[rbx+0x18]
-    0x2d5e1be: call   1f11c20 <GameCore::WorldBuilder::Player::Manager::Uninitialize()@plt>
-    0x2d5e1c3: lea    rdi,[rbx+0xf8]
-    0x2d5e1ca: call   1e62630 <GameCore::WorldBuilder::Map::Manager::Uninitialize()@plt>
-    0x2d5e1cf: mov    WORD PTR [rbx],0x0
-    0x2d5e1d4: mov    BYTE PTR [rbx+0x2],0x1
-    0x2d5e1d8: add    rbx,0x4
-    0x2d5e1dc: mov    rdi,rbx
-    0x2d5e1df: pop    rbx
-    0x2d5e1e0: jmp    1e43730 <Platform::ClearGUID(Types::guid_t&)@plt>
-    */
-    xp2::unimplemented(0x2d5e180);
+    m_kConfigurationManager.Uninitialize();
+    m_kCommandManager.Uninitialize();
+    m_kModManager.Uninitialize();
+    m_kUnitManager.Uninitialize();
+    m_kCityManager.Uninitialize();
+    m_kPlayerManager.Uninitialize();
+    m_kMapManager.Uninitialize();
+    m_bIsUnserializing = false;
+    m_bIsGenerating = false;
+    m_bIsMod = true;
+    m_ID = {};
 }
 
-// XP2 pending 0x2d5e1f0
+// Linux XP2 RVA 0x2d5e1f0
 void Manager::StartupGame() {
-    /* XP2 assembly
-    0x2d5e1f0: ret
-    */
-    xp2::unimplemented(0x2d5e1f0);
+    return;
 }
 
-// XP2 pending 0x2d5e200
+// Linux XP2 RVA 0x2d5e200
 bool Manager::IsMod() const {
-    /* XP2 assembly
-    0x2d5e200: mov    al,BYTE PTR [rdi+0x2]
-    0x2d5e203: ret
-    */
-    xp2::unimplemented(0x2d5e200);
+    return m_bIsMod;
 }
 
-// XP2 pending 0x2d5e210
+// Linux XP2 RVA 0x2d5e210
 void Manager::SetMod(bool bState) {
-    /* XP2 assembly
-    0x2d5e210: mov    BYTE PTR [rdi+0x2],sil
-    0x2d5e214: ret
-    */
-    xp2::unimplemented(0x2d5e210);
+    m_bIsMod = bState;
 }
 
-// XP2 pending 0x2d5e220
+// Linux XP2 RVA 0x2d5e220
 bool Manager::IsAdvancedMode() const {
-    /* XP2 assembly
-    0x2d5e220: mov    al,BYTE PTR [rdi+0x3]
-    0x2d5e223: ret
-    */
-    xp2::unimplemented(0x2d5e220);
+    return m_bIsAdvancedMode;
 }
 
-// XP2 pending 0x2d5e230
+// Linux XP2 RVA 0x2d5e230
 void Manager::SetAdvancedMode(bool bNewValue) {
-    /* XP2 assembly
-    0x2d5e230: mov    BYTE PTR [rdi+0x3],sil
-    0x2d5e234: ret
-    */
-    xp2::unimplemented(0x2d5e230);
+    m_bIsAdvancedMode = bNewValue;
 }
 
-// XP2 pending 0x2d5e240
+// Linux XP2 RVA 0x2d5e240
 const ::Types::GUID & Manager::GetID() const {
-    /* XP2 assembly
-    0x2d5e240: lea    rax,[rdi+0x4]
-    0x2d5e244: ret
-    */
-    xp2::unimplemented(0x2d5e240);
+    return m_ID;
 }
 
 // XP2 pending 0x2d5e270
@@ -900,13 +859,9 @@ bool Manager::IsUnserializing() const {
     return m_bIsUnserializing;
 }
 
-// XP2 pending 0x2d5ea50
+// Linux XP2 RVA 0x2d5ea50
 bool Manager::IsGenerating() const {
-    /* XP2 assembly
-    0x2d5ea50: mov    al,BYTE PTR [rdi+0x1]
-    0x2d5ea53: ret
-    */
-    xp2::unimplemented(0x2d5ea50);
+    return m_bIsGenerating;
 }
 
 // XP2 pending 0x2d5ea60
