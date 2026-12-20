@@ -64,7 +64,7 @@ bool write(Data::TypedVariantMap& properties, std::uint32_t key, const std::stri
         int number = 0;
         GameEffects::LexicalConversion::Convert(value, number);
         if (storage == Storage::player_buffer)
-            properties.SetOwnedBuffer(key, Data::VariantValueType::dvt_Int32, &number, sizeof(number), 1);
+            properties.SetVariant(key, number, Data::VariantValueType::dvt_Int32, 0x01000000);
         else properties.SetVariant(key, number);
         return true;
     }
@@ -72,7 +72,7 @@ bool write(Data::TypedVariantMap& properties, std::uint32_t key, const std::stri
         float number = 0;
         LexicalConversion::Convert(value, number);
         if (storage == Storage::player_buffer)
-            properties.SetOwnedBuffer(key, Data::VariantValueType::dvt_Float, &number, sizeof(number), 1);
+            properties.SetVariant(key, number, Data::VariantValueType::dvt_Float, 0x01000000);
         else properties.SetVariant(key, number);
         return true;
     }

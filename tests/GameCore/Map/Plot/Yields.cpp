@@ -662,7 +662,7 @@ void CheckProperties() {
     Check(&plot.GetDynamicProperties(root_properties) == root.get()
         && result() == 0 && root->empty(), "root key and missing improvement");
     auto& outer = (*root)[improvement_properties];
-    outer = {.type = 5, .entries = improvement};
+    outer = {5, 0, 0, improvement};
     Check(plot.GetDynamicProperties(improvement_properties).empty() && &plot.GetDynamicProperties(improvement_properties) != improvement.get(),
         "noncontainer improvement tag");
     outer.type = 10;
@@ -980,9 +980,9 @@ void CheckBonuses() {
     auto values = std::make_shared<PropertyMap>();
     (*values)[culture] = {2, 2};
     auto improvement = std::make_shared<PropertyMap>();
-    (*improvement)[yield_changes] = {.type = 10, .entries = values};
+    (*improvement)[yield_changes] = {10, 0, 0, values};
     auto root = std::make_shared<PropertyMap>();
-    (*root)[improvement_properties] = {.type = 10, .entries = improvement};
+    (*root)[improvement_properties] = {10, 0, 0, improvement};
     f.plot.properties = root;
     bool missing_appeal = false;
     try {

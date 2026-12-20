@@ -1,3 +1,8 @@
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/Events/BuildingVisState1.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include <cstring>
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/Configuration/Utility.hpp"
 #include "GameCore/SharedParameters.hpp"
@@ -119,10 +124,133 @@ void containers() {
     check(!GameCore::SharedParameters::Instance{}.Write(tree) && !Simulation::BuildParameters{}.Write(tree) &&
           tree.GetSize() == 2 && tree.at(0).AsInt() == -3, "unsupported parameter writers retain map");
 }
+
+void typed_buffers() {
+    using enum VariantValueType;
+    using namespace GameCore::Player;
+    constexpr unsigned owned = 0x01000000;
+    TypedVariant empty;
+    const auto& payload = empty.GetValue();
+    check(!empty.type && !payload.bits && !payload.flags && !payload.element_size &&
+          !empty.GetAs<const char>(), "default value");
+    empty.Set(-1);
+    check(payload.bits == UINT32_MAX && !std::as_const(empty).GetAs<int>() &&
+          TypedVariant(-2).AsInt() == -2 && TypedVariant(UINT32_MAX).GetType() == dvt_UInt32,
+          "live payload and signed and unsigned constructors");
+    TypedVariantVector list;
+    check(!list.GetSize() && list.GetType() == 4, "empty vector");
+    list.entries.emplace_back(2);
+    list.entries.emplace_back(3u);
+    check(list.GetSize() == 2, "vector size");
+
+    ObservedMap map;
+    int number = 17;
+    auto* slot = map.SetVariant(1, number, dvt_None, 0);
+    const auto& view = std::as_const(*slot);
+    check(view.GetAs<int>() == &number && view.GetAs<void>() == &number &&
+          view.GetAs<GameCore::TechTypes>() == static_cast<void*>(&number) &&
+          view.GetAs<GameCore::CivicTypes>() == static_cast<void*>(&number),
+          "borrowed buffer ignores type and requested element");
+    number = -3;
+    check(*view.GetAs<int>() == -3, "borrow observes subsequent edits");
+    float weight = 3.5f;
+    check(map.SetVariant(1, weight, dvt_Float, owned) == slot &&
+          view.flags == 0x21000001 && view.GetElementSize() == 4 &&
+          !std::memcmp(view.GetAs<void>(), &weight, 4), "owned float");
+    GameCore::PlotCoord plot{7, -5};
+    map.SetVariant(1, plot, dvt_UserType, owned);
+    check(view.GetAs<GameCore::PlotCoord>() != &plot && view.GetElementSize() == 8 &&
+          !std::memcmp(view.GetAs<void>(), &plot, 8), "grow owned plot");
+    TypedVariantVectorMap ordered;
+    const auto* point = ordered.SetVariant(3, plot, dvt_None, 0);
+    check(point->GetAs<GameCore::PlotCoord>() == &plot, "ordered map plot");
+    ComponentID ids[] = {ComponentID(7ULL), ComponentID(11ULL)};
+    CityID city;
+    DistrictID district;
+    check(map.SetVariant(1, city, dvt_UserType, 0)->GetAs<void>() == &city &&
+          map.SetVariant(1, district, dvt_UserType, 0)->GetAs<void>() == &district &&
+          map.SetVariant(1, ids[0], dvt_UserType, 0)->GetAs<void>() == ids,
+          "single object forwarding");
+    map.SetVariant(1, ids, 2, dvt_UserType, 0);
+    check(view.GetAs<ComponentID>() == ids && view.GetElementCount() == 2 &&
+          view.GetElementSize() == 8, "component range");
+    GameCore::Events::BuildingEvent::BuildingVisState1 states[2]{};
+    map.SetVariant(1, states, 2, dvt_None, owned);
+    check(view.GetElementSize() == 16 && view.GetElementCount() == 2 &&
+          !std::memcmp(view.GetAs<void>(), states, sizeof(states)), "building range");
+    map.SetVariant(1, ids, 0, dvt_None, owned);
+    check(!view.GetAs<void>() && !view.GetElementSize() && view.IsArray(), "release owned range");
+    map.SetVariant<ComponentID>(1, nullptr, 1, dvt_UserType, 0);
+    check(!view.IsArray() && !view.GetAs<ComponentID>() && view.GetType() == dvt_UserType,
+          "null borrowed range keeps tag only");
+    bool rejected = false;
+    try {
+        map.SetVariant(2, ids, 0x1000000, dvt_UserType, owned);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    check(rejected && !map.contains(2) && map.changed.size() == 10,
+          "oversized simulator range rejected before insertion or signal");
+}
+
+void assignments() {
+    using enum VariantValueType;
+    TypedVariantManager manager;
+    TypedVariantMap tree(&manager);
+    TypedVariantVectorMap ordered;
+    check(ordered.GetManager() == TypedVariantManager::GetDefault() && tree.GetManager() == &manager,
+          "default and supplied registry");
+    tree.SetVariant(8, "hello");
+    int borrowed = 9;
+    tree.SetVariant(1, borrowed, dvt_Int32, 0);
+    TypedVariantMap copy;
+    copy.SetVariant(7, true);
+    check(&(copy = tree) == &copy && copy.GetManager() == &manager && !copy.contains(7) &&
+          copy.at(8).GetAs<const char>() != tree.at(8).GetAs<const char>() &&
+          !std::strcmp(std::as_const(copy.at(8)).GetAs<char>(), "hello") &&
+          std::as_const(copy.at(8)).GetAs<const char>() == copy.at(8).bytes.data(),
+          "replace and rebind owned string");
+    borrowed = 12;
+    int snapshot;
+    std::memcpy(&snapshot, copy.at(1).GetAs<void>(), sizeof(snapshot));
+    check(snapshot == 9, "copy owns borrowed range");
+    const TypedVariantKeyedContainer& keys = tree;
+    check(&(ordered = keys) == &ordered && ordered.begin()->m_key == 1 &&
+          ordered.GetManager() == TypedVariantManager::GetDefault(), "tree iteration and retained registry");
+    TypedVariantVectorMap second(&manager);
+    second.SetVariant(9, 42);
+    second.SetVariant(2, -8);
+    check(&(ordered = second) == &ordered && ordered.begin()->m_key == 9 &&
+          ordered.GetManager() == &manager && ordered.GetSize() == 2, "ordered copy");
+    check(&(copy = ordered) == &copy && copy.begin()->first == 2 && copy.at(9).AsInt() == 42,
+          "vector to tree");
+    check(&(copy = std::move(tree)) == &copy && copy.GetManager() == &manager &&
+          tree.GetSize() == 2 && !tree.at(8).type && copy.at(1).GetAs<int>() == &borrowed &&
+          !std::strcmp(copy.at(8).AsString(), "hello"), "move clears source values but retains keys");
+    const auto& alias = copy;
+    copy = alias;
+    check(copy.empty(), "host clears before iterating aliased source");
+
+    auto& child = tree.at(8);
+    child.type = 10;
+    child.flags = 0x05000000;
+    child.entries = std::make_shared<TypedVariantMap>();
+    child.entries->SetVariant(2, -12);
+    copy = tree;
+    std::weak_ptr<TypedVariantMap> snapshot_owner = copy.at(8).entries;
+    child.entries->SetVariant(2, 90);
+    check(copy.at(8).AsMap()->at(2).AsInt() == -12, "nested copy is independent");
+    const auto* moved = child.AsMap();
+    copy = std::move(tree);
+    check(snapshot_owner.expired() && copy.at(8).AsMap() == moved && !tree.at(8).entries,
+          "move releases old children and transfers ownership");
+}
 } // namespace
 
 int main() {
     defaults();
     conversions();
     containers();
+    typed_buffers();
+    assignments();
 }
