@@ -76,12 +76,6 @@ struct StartPositioner {
     struct Landmass { Simulation::Initialization::Id id, plots; bool water; };
     struct OceanCandidate {
         Simulation::Initialization::Id plot, distance;
-
-        static OceanCandidate* UninitializedMove(OceanCandidate*, OceanCandidate*, OceanCandidate*);
-        static OceanCandidate* MoveBackward(OceanCandidate*, OceanCandidate*, OceanCandidate*);
-        static OceanCandidate* MoveBackwardGeneric(OceanCandidate*, OceanCandidate*, OceanCandidate*);
-        static OceanCandidate* MoveBackwardChooser(OceanCandidate*, OceanCandidate*, OceanCandidate*);
-        static OceanCandidate* MoveBackwardImpl(OceanCandidate*, OceanCandidate*, OceanCandidate*);
     };
 
     const GameCore::Map::Terrain::Builder& terrain;

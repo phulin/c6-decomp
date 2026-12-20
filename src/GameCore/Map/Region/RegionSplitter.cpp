@@ -3,7 +3,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 #include <algorithm>
-#include <bit>
+#include <EASTL/sort.h>
 #include <cmath>
 #include <stdexcept>
 #include <tuple>
@@ -726,38 +726,6 @@ bool AreaSplits::operator<(const AreaSplits& rhs) const {
     return float(plots) / splits > float(rhs.plots) / rhs.splits;
 }
 
-// Linux XP2 RVA 0x2d05f70
-const AreaSplits& Median(const AreaSplits& a, const AreaSplits& b, const AreaSplits& c) {
-    if (a < b) return b < c ? b : a < c ? c : a;
-    return a < c ? a : b < c ? c : b;
-}
-
-// Linux XP2 RVA 0x2d05ee0
-std::size_t Partition(std::span<AreaSplits> areas, AreaSplits pivot) {
-    auto left = areas.begin(), right = areas.end();
-    for (;;) {
-        while (*left < pivot) ++left;
-        do { --right; } while (pivot < *right);
-        if (left >= right) return left - areas.begin();
-        std::iter_swap(left++, right);
-    }
-}
-
-namespace {
-// Keep equal-size areas in the same order as the native partition and insertion passes.
-void order_areas(std::span<AreaSplits> areas, int depth) {
-    if (areas.size() <= 28) return;
-    if (!depth) {
-        std::partial_sort(areas.begin(), areas.end(), areas.end());
-        return;
-    }
-    auto pivot = Median(areas.front(), areas[areas.size() / 2], areas.back());
-    auto cut = Partition(areas, pivot);
-    order_areas(areas.subspan(cut), depth - 1);
-    order_areas(areas.first(cut), depth - 1);
-}
-} // namespace
-
 }
 
 namespace GameCore::Map::Region {
@@ -781,8 +749,7 @@ Simulation::Regions::Int Builder::BuildContinents(Simulation::Regions::Int count
         // The fallback leaves the native allocation counter at zero.
         candidates.emplace_back(largest, size, minimum);
     } else {
-        Simulation::Regions::order_areas(candidates, 2 * (std::bit_width(Simulation::Regions::Id(allocated)) - 1));
-        std::stable_sort(candidates.begin(), candidates.end());
+        eastl::sort(candidates.begin(), candidates.end());
     }
     while (allocated < count) {
         ++candidates.front().splits;

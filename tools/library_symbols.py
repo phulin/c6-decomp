@@ -3,7 +3,7 @@
 import re
 
 
-LOCAL_POINTER_RETURN = re.compile(r"\)(?: const)?::\w+\* (?=(?:eastl|std)::)")
+LOCAL_TYPE_RETURN = re.compile(r"\)(?: const)?::\w+(?:\*| const&) (?=(?:eastl|std)::)")
 
 
 def callable_name(name):
@@ -17,10 +17,10 @@ def callable_name(name):
             # puts the callable inside the function pointer declarator.
             if name.startswith("(*fastdelegate::detail::horrible_cast<", i):
                 return name[i + 2:]
-            # F(int)::Item* eastl::move<...> starts with the enclosing
+            # Local pointer and const reference returns start with the enclosing
             # function of the local return type. It can also enclose a
             # lambda's operator()(...) const. Skip nested arguments.
-            if match := LOCAL_POINTER_RETURN.search(name, i):
+            if match := LOCAL_TYPE_RETURN.search(name, i):
                 end = match.start()
                 if (name.count("(", i, end) == name.count(")", i, end) + 1
                         and name.count("<", i, end) == name.count(">", i, end)):

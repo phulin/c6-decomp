@@ -112,12 +112,8 @@ rva	implementation	test	status	limits
 0x2a75290	Simulation::Policies::PlayerPolicies::RemoveModifiedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
 0x2a75370	Simulation::Policies::PlayerPolicies::SetReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
 0x2a753e0	Simulation::Policies::PlayerPolicies::RemoveReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a754b0	Simulation::Policies::PlayerPolicies::CanFillAllPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a756a0	Simulation::Policies::Detail::SlotFillBuffer::SlotFillBuffer	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a754b0	Simulation::Policies::PlayerPolicies::CanFillAllPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments, SlotTypes	implemented	GNU 0x2a754c9 and 0x2a75543 use an EASTL fixed vector with six inline entries and overflow. Specific slots consume cards before wildcards.
 0x2a756f0	Simulation::Policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a75790	Simulation::Policies::Detail::SlotFillBuffer::PushBack	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a757c0	Simulation::Policies::Detail::SlotFillBuffer::begin	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a757d0	Simulation::Policies::Detail::SlotFillBuffer::end	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
 0x2a757f0	Simulation::Policies::PlayerPolicies::SetGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
 0x2a758f0	Simulation::Policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
 0x2a759d0	Simulation::Policies::PlayerPolicies::IsPolicyUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
@@ -203,15 +199,6 @@ rva	implementation	test	status	limits
 0x2a7cc60	GameCore::Player::Culture::SetGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
 0x2a7ccc0	GameCore::Player::Culture::ChangeGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
 0x2a7cd90	GameCore::Player::Culture::SetGreatWorkObjectNoTourism	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2a7d210	Simulation::Policies::Detail::SlotFillBuffer::DoInsertValue	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ owned storage. Capacity overflow throws.
-0x2a7d2f0	Simulation::Policies::Detail::MoveBackward	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d300	Simulation::Policies::Detail::SlotFillBuffer::GetNewCapacity	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a7d340	Simulation::Policies::Detail::UninitializedMovePtr	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d3d0	Simulation::Policies::Detail::MoveBackwardGeneric	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3e0	Simulation::Policies::Detail::MoveBackwardChooser	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3f0	Simulation::Policies::Detail::MoveBackwardImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d430	Simulation::Policies::Detail::UninitializedMoveStart	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d460	Simulation::Policies::Detail::UninitializedMoveImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
 0x2a7d540	GameCore::Player::Culture::IsRemainingCivic	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
 0x2a7d590	Simulation::Civics::Detail::UnitCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
 0x2a7d5b0	Simulation::Civics::BuildingCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-

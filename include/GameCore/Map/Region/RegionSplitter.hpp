@@ -242,9 +242,6 @@ struct AreaSplits {
     bool operator<(const AreaSplits&) const;
 };
 
-const AreaSplits& Median(const AreaSplits&, const AreaSplits&, const AreaSplits&);
-std::size_t Partition(std::span<AreaSplits>, AreaSplits pivot);
-
 }
 
 namespace GameCore::Map::Region {

@@ -649,12 +649,6 @@ void continents() {
     check(a.splits == 1 && a < b && !(b < a), "sort by largest quotient first");
     a.splits = 2;
     check(b < a, "split updates weight");
-    AreaSplits c(3, 12, 0);
-    check(&Median(a, b, c) == &b && &Median(c, a, b) == &b &&
-          &Median(a, b, b) == &b, "median candidate");
-    std::array order{a, b, c};
-    check(Partition(order, order[1]) == 1 && order.front().area == 3 &&
-          order.back().area == 1, "split records around copied pivot");
     GameCore::Map::Region::RegionSplitter::ContinentData small, large;
     small.count = 2;
     large.count = 3;

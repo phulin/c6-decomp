@@ -12,7 +12,6 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Game/NationalParks/Candidates.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/RockBand.hpp"
@@ -247,36 +246,6 @@ void registration() {
           && f.band().concerts == std::vector{44}, "queued performance removes the operation");
 }
 
-void candidate_storage() {
-    using C = ParkCandidates;
-    for (auto move : {C::MoveBackward, C::MoveBackwardGeneric, C::MoveBackwardChooser, C::MoveBackwardImpl}) {
-        PotentialPark a[]{{1,10},{2,20},{3,30},{4,40}};
-        move(a, a, a + 2);
-        check(a[1].base == 2, "empty move");
-        move(a, a + 3, a + 4);
-        check(a[0].base == 1 && a[1].appeal == 10 && a[2].base == 2 && a[3].appeal == 30,
-              "overlapping records copied backward");
-    }
-    for (auto move : {C::UninitializedMove, C::UninitializedMoveStart, C::UninitializedMoveImpl}) {
-        PotentialPark a[]{{1,10},{2,20},{3,30}}, b[3]{};
-        check(move(a, a, b) == b && move(a, a + 2, b) == b + 2 && b[0].appeal == 10 &&
-              b[1].base == 2 && b[2].base == 0 && a[0].base == 1, "forward copy and one-past result");
-    }
-    check(C::GetNewCapacity(0) == 1 && C::GetNewCapacity(4) == 8 &&
-          C::GetNewCapacity(0x80000000u) == 0, "unsigned growth");
-    C values;
-    values.PushBack({1,10});
-    values.PushBack({2,20});
-    values.DoInsertValue(0, values.Values()[1]);
-    check(values.Values().size() == 3 && values.Values()[1].base == 1, "expand with aliased value");
-    values.DoInsertValue(1, values.Values()[2]);
-    check(values.Values()[1].base == 2 && values.Values()[2].base == 1 &&
-          values.Values()[3].appeal == 20, "spare capacity insertion with alias");
-    values.PushBack({5,50});
-    values.PushBack({6,60});
-    check(values.Values().size() == 6 && values.Values()[5].appeal == 60, "append with spare capacity");
-}
-
 void park_tiles() {
     Fixture f;
     auto& parks = f.parks;
@@ -306,25 +275,34 @@ void park_tiles() {
     tile.city_id++;
     check(parks.GetPossibleParks(0).empty(), "all four city IDs must match");
     tile.city_id--;
-    check(parks.GetPossibleParks(0) == std::vector{24}
-          && parks.GetPossibleParkTiles(0) == std::vector<Id>(diamond.begin(), diamond.end()),
+    check(parks.GetPossibleParks(0) == eastl::vector<int>{24}
+          && parks.GetPossibleParkTiles(0) == eastl::vector<int>(diamond.begin(), diamond.end()),
           "base and ordered corners");
     for (Id index : diamond)
         check(parks.GetAssociatedBaseTile(*f.map.GetPlot(index), 0) == p, "resolve any corner");
     check(!parks.GetAssociatedBaseTile(*f.map.GetPlot(25), 0), "outside diamond");
     tile.appeal = 2;
     for (Id index : {25, 35, 45}) f.tile(index, 0);
-    check(parks.GetPossibleParks(0) == std::vector{24}, "equal appeal preserves small input order");
+    check(parks.GetPossibleParks(0) == eastl::vector<int>{24}, "equal appeal preserves small input order");
     f.yields.plots[25].appeal = 10;
-    check(parks.GetPossibleParks(0) == std::vector{25}, "higher appeal excludes adjacent base");
+    check(parks.GetPossibleParks(0) == eastl::vector<int>{25}, "higher appeal excludes adjacent base");
     for (Id index : {25, 35, 45}) f.tile(index, -1);
     for (Id index : {53, 54, 64}) f.tile(index, 0);
     f.yields.plots[64].appeal = 9;
-    check(parks.GetPossibleParks(0) == std::vector{44}, "exclude vertical overlap at distance two");
+    check(parks.GetPossibleParks(0) == eastl::vector<int>{44}, "exclude vertical overlap at distance two");
     for (Id i : {20, 29, 30, 31, 38, 39, 40, 49}) f.tile(i, 0);
     f.yields.plots[20].appeal = 12;
-    check(parks.GetPossibleParks(0) == std::vector{20, 44} && parks.GetPossibleParks(1).empty() &&
+    check(parks.GetPossibleParks(0) == eastl::vector<int>{20, 44} && parks.GetPossibleParks(1).empty() &&
           !f.gameplay.calls && !f.map_rng.calls, "wrap overlap, multiple accepted parks and no draws");
+}
+
+void park_ties() {
+    Fixture f;
+    // Five complete rows on the wrapping map give thirty equal-appeal bases.
+    for (Id i = 0; i < 50; ++i) f.tile(i, 0);
+    const auto bases = f.parks.GetPossibleParks(0);
+    check(bases.size() >= 5 && std::ranges::equal(std::span(bases.data(), 5), std::array{29, 27, 25, 23, 21}),
+          "partition reverses tied candidates before adjacent bases are excluded");
 }
 
 void park_effects() {
@@ -1110,8 +1088,8 @@ void performance() {
 int main() {
     try {
         registration();
-        candidate_storage();
         park_tiles();
+        park_ties();
         park_effects();
         park_reports();
         park_removal();

@@ -5,7 +5,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
-#include "GameCore/Map/Generator/Sort.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -431,31 +430,7 @@ void generation() {
     f.unchanged();
 }
 
-void ocean_moves() {
-    using Candidate = GameCore::Map::StartPositioner::OceanCandidate;
-    for (auto move : {Candidate::MoveBackward, Candidate::MoveBackwardGeneric,
-                      Candidate::MoveBackwardChooser, Candidate::MoveBackwardImpl}) {
-        Candidate rows[]{{10, 7}, {20, -2}, {30, 4}, {40, 5}};
-        check(move(rows, rows + 3, rows + 4) == rows + 1 && rows[1].plot == 10 &&
-              rows[2].distance == -2 && rows[3].plot == 30 && move(rows, rows, rows + 2) == rows + 2,
-              "shift candidates backward and preserve ties and signed distances");
-    }
-    Candidate rows[]{{10, 7}, {20, -2}};
-    alignas(Candidate) std::byte storage[sizeof(rows)];
-    auto* output = reinterpret_cast<Candidate*>(storage);
-    check(Candidate::UninitializedMove(rows, rows + 2, output) == output + 2 &&
-          output[0].plot == 10 && output[1].distance == -2, "construct ordered candidate range");
-}
-
 void ocean() {
-    using Simulation::MapGeneration::median_row;
-    using Positioner = GameCore::Map::StartPositioner;
-    Positioner::OceanCandidate a{0, 7}, b{1, 7}, c{2, 7};
-    check(&median_row(a, b, c, Positioner::MoreDistant) == &b, "equal distances select the middle argument");
-    b.distance = -1;
-    c.distance = 4;
-    check(&median_row(a, b, c, Positioner::MoreDistant) == &c &&
-          &median_row(c, a, b, Positioner::MoreDistant) == &c, "signed median preserves candidate identity");
     Fixture f;
     auto& s = f.starts;
     check(s.FindNearestCiv(0, {}, {}) == std::numeric_limits<Id>::max() &&
@@ -498,7 +473,6 @@ int main() {
         planning();
         chopping();
         generation();
-        ocean_moves();
         ocean();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

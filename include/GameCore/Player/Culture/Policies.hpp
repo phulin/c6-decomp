@@ -10,7 +10,6 @@ namespace GameCore::Definition { class GameSpeed_Scaling; class GameSpeed_Turn; 
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/PolicyFavor.hpp"
 
-#include <array>
 #include <cstddef>
 #include <functional>
 #include <memory>
@@ -191,41 +190,6 @@ struct PreviousGovernmentPolicySort {
     void SortHeap(Rows rows) const;
     void Sort(Rows rows, std::ptrdiff_t budget) const;
     void Sort(Rows rows) const;
-};
-
-// Temporary counts in slot definition order. The game keeps six entries inline.
-struct SlotFillInfo {
-    SlotType type;
-    bool wildcard;
-    std::int32_t needed;
-    std::int32_t available;
-    bool operator==(const SlotFillInfo&) const = default;
-};
-
-using Fill = SlotFillInfo;
-void MoveBackwardImpl(Fill* first, Fill* last, Fill* end);
-void MoveBackwardChooser(Fill* first, Fill* last, Fill* end);
-void MoveBackwardGeneric(Fill* first, Fill* last, Fill* end);
-void MoveBackward(Fill* first, Fill* last, Fill* end);
-Fill* UninitializedMoveImpl(Fill* first, Fill* last, Fill* out);
-Fill* UninitializedMoveStart(Fill* first, Fill* last, Fill* out);
-Fill* UninitializedMovePtr(Fill* first, Fill* last, Fill* out);
-
-class SlotFillBuffer {
-    std::array<Fill, 6> local_{};
-    std::unique_ptr<Fill[]> heap_;
-    std::uint32_t size_ = 0;
-    std::uint32_t capacity_ = 6;
-
-public:
-    SlotFillBuffer();
-    SlotFillBuffer(const SlotFillBuffer&) = delete;
-    SlotFillBuffer& operator=(const SlotFillBuffer&) = delete;
-    Fill* begin();
-    Fill* end();
-    static std::uint32_t GetNewCapacity(std::uint32_t current);
-    void DoInsertValue(Fill* position, const Fill& value);
-    void PushBack(const Fill& value);
 };
 
 }  // namespace Detail

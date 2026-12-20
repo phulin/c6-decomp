@@ -12,6 +12,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
+#include <EASTL/fixed_vector.h>
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -277,108 +278,21 @@ std::int32_t PlayerPolicies::GetNumPoliciesUnlockedOfType(const Context& c, Slot
     return count;
 }
 
-namespace Detail {
-
-// The three jumps specialize the reverse move for this record. The sole
-// caller uses the writes only. No destination pointer survives in rax.
-// Linux XP2 RVA 0x2a7d3f0
-void MoveBackwardImpl(Fill* first, Fill* last, Fill* end) {
-    std::move_backward(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a7d3e0
-void MoveBackwardChooser(Fill* first, Fill* last, Fill* end) {
-    MoveBackwardImpl(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a7d3d0
-void MoveBackwardGeneric(Fill* first, Fill* last, Fill* end) {
-    MoveBackwardChooser(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a7d2f0
-void MoveBackward(Fill* first, Fill* last, Fill* end) {
-    MoveBackwardGeneric(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a7d460
-Fill* UninitializedMoveImpl(Fill* first, Fill* last, Fill* out) {
-    return std::uninitialized_copy(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a7d430
-Fill* UninitializedMoveStart(Fill* first, Fill* last, Fill* out) {
-    return UninitializedMoveImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a7d340
-Fill* UninitializedMovePtr(Fill* first, Fill* last, Fill* out) {
-    return UninitializedMoveStart(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a756a0
-SlotFillBuffer::SlotFillBuffer() = default;
-
-// Linux XP2 RVA 0x2a757c0
-Fill* SlotFillBuffer::begin() {
-    return heap_ ? heap_.get() : local_.data();
-}
-
-// Linux XP2 RVA 0x2a757d0
-Fill* SlotFillBuffer::end() {
-    return begin() + size_;
-}
-
-// Linux XP2 RVA 0x2a7d300
-std::uint32_t SlotFillBuffer::GetNewCapacity(std::uint32_t current) {
-    return current ? 2u * current : 1u;
-}
-
-// Linux XP2 RVA 0x2a7d210
-void SlotFillBuffer::DoInsertValue(Fill* position, const Fill& value) {
-    auto* last = end();
-    if (size_ < capacity_) {
-        if (position == last) return PushBack(value);
-        // Mid-range insertion may refer to a record about to shift right.
-        auto* source = &value;
-        if (std::less_equal<const Fill*>{}(position, source) && std::less<const Fill*>{}(source, last))
-            ++source;
-        *last = last[-1];
-        MoveBackward(position, last - 1, last);
-        *position = *source;
-    } else {
-        const auto capacity = GetNewCapacity(size_);
-        if (capacity <= size_) throw std::length_error("too many policy slot types");
-        auto storage = std::make_unique_for_overwrite<Fill[]>(capacity);
-        auto* next = UninitializedMovePtr(begin(), position, storage.get());
-        *next = value;
-        UninitializedMovePtr(position, last, next + 1);
-        heap_ = std::move(storage);
-        capacity_ = capacity;
-    }
-    ++size_;
-}
-
-// Linux XP2 RVA 0x2a75790
-void SlotFillBuffer::PushBack(const Fill& value) {
-    if (size_ < capacity_) {
-        begin()[size_++] = value;
-    } else {
-        DoInsertValue(end(), value);
-    }
-}
-
-}  // namespace Detail
-
 // Linux XP2 RVA 0x2a754b0
 bool PlayerPolicies::CanFillAllPolicySlots(const Context& c) const {
-    using Pool = Detail::SlotFillInfo;
-    Detail::SlotFillBuffer pools;
+    struct PolicySlotFillInfo {
+        SlotType type;
+        bool wildcard;
+        std::int32_t needed;
+        std::int32_t available;
+    };
+    eastl::fixed_vector<PolicySlotFillInfo, 6> pools;
     for (SlotType type = 0; Valid(c.rules.allows_any, type); ++type) {
-        pools.PushBack({type, c.rules.allows_any[type], GetNumPolicySlotsSpecificType(type),
-            GetNumPoliciesUnlockedOfType(c, type)});
+        const PolicySlotFillInfo info{type, c.rules.allows_any[type], GetNumPolicySlotsSpecificType(type),
+            GetNumPoliciesUnlockedOfType(c, type)};
+        pools.push_back(info);
     }
-    auto fill = [](Pool& target, Pool& source) {
+    auto fill = [](PolicySlotFillInfo& target, PolicySlotFillInfo& source) {
         const auto count = std::min(target.needed, source.available);
         target.needed -= count;
         source.available -= count;
@@ -393,7 +307,7 @@ bool PlayerPolicies::CanFillAllPolicySlots(const Context& c) const {
             fill(pool, source);
         }
     }
-    return std::ranges::none_of(pools, [](Pool pool) { return pool.needed > 0; });
+    return std::ranges::none_of(pools, [](const PolicySlotFillInfo& pool) { return pool.needed > 0; });
 }
 
 // Linux XP2 RVA 0x2a75f20

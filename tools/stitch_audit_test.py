@@ -149,6 +149,16 @@ class StitchAudit(unittest.TestCase):
             self.assertEqual(library_owner(symbol), "")
             self.assertEqual(classify_symbol(symbol)[0], "pending")
 
+    def test_local_const_reference_return(self):
+        local = "GameCore::Parks::GetPossibleParks(GameCore::PlayerTypes) const::PotentialPark"
+        median = f"{local} const& eastl::median<{local}>({local} const&, {local} const&, {local} const&)"
+        self.assertEqual(classify_symbol(median), ("library code", "EASTL"))
+        self.assertEqual(library_owner("GameCore::Build()::Item const& std::__1::min<int>()"), "std")
+        for symbol in (f"{local} const& GameCore::Choose<{local}>()", f"GameCore::Choose({median})",
+                       f"GameCore::Plan()::Helper<{median}>::Choose()", f"{local}::operator<(Item const&) const"):
+            self.assertEqual(library_owner(symbol), "")
+            self.assertEqual(classify_symbol(symbol)[0], "pending")
+
     def test_fastdelegate_function_pointer_return(self):
         cast = "{0} (*fastdelegate::detail::horrible_cast<{0} (*)(int), void*>(void*))(int)"
         for result in ("int", "unsigned short", "FixedPointT<8u>"):

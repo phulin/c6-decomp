@@ -2,29 +2,10 @@
 
 #include "GameCore/Unit/RockBand.hpp"
 
-#include <memory>
-#include <span>
+#include <array>
 
 namespace Simulation::CultureOperations {
 
-// XP2 instantiates these move paths specifically for the two-word park entry.
-class ParkCandidates {
-    using Entry = PotentialPark;
-    std::unique_ptr<Entry[]> entries;
-    Hash size = 0, capacity = 0;
-
-public:
-    [[nodiscard]] std::span<Entry> Values();
-    static void MoveBackward(Entry* first, Entry* last, Entry* end);
-    static void MoveBackwardGeneric(Entry* first, Entry* last, Entry* end);
-    static void MoveBackwardChooser(Entry* first, Entry* last, Entry* end);
-    static void MoveBackwardImpl(Entry* first, Entry* last, Entry* end);
-    static Entry* UninitializedMove(const Entry* first, const Entry* last, Entry* out);
-    static Entry* UninitializedMoveStart(const Entry* first, const Entry* last, Entry* out);
-    static Entry* UninitializedMoveImpl(const Entry* first, const Entry* last, Entry* out);
-    static Hash GetNewCapacity(Hash previous);
-    void DoInsertValue(Hash index, const Entry&);
-    void PushBack(const Entry&);
-};
+std::array<const Plot*, 4> diamond(const GameCore::Map::IInstance& map, const Plot* base);
 
 } // namespace Simulation::CultureOperations

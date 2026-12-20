@@ -4,8 +4,8 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
-#include "GameCore/Map/Generator/Sort.hpp"
 
+#include <EASTL/sort.h>
 #include <EASTL/vector.h>
 #include <algorithm>
 #include <cstdlib>
@@ -346,7 +346,7 @@ void StartPositioner::ComputeTileFertilityValues() {
         match->ChangeFertility(fertility);
         AddAreaInfo(plot, fertility);
     }
-    Simulation::MapGeneration::sort_map_rows(areas, MoreFertileArea);
+    eastl::sort(areas.begin(), areas.end(), MoreFertileArea);
 }
 
 // Linux XP2 RVA 0x2d0d310
@@ -412,7 +412,7 @@ bool StartPositioner::MinorDivisionPriority(const GameCore::Map::StartRegion::In
 // Linux XP2 RVA 0x2d0d540
 void StartPositioner::ComputeNumMajorDivisionsNeeded(Simulation::Initialization::Id count) {
     while (!majors.empty() && GetNumDivisionsPlanned(true) < count) {
-        Simulation::MapGeneration::sort_map_rows(majors, MajorDivisionPriority);
+        eastl::sort(majors.begin(), majors.end(), MajorDivisionPriority);
         majors.front().ChangeNumDivisions(1);
     }
 }
@@ -420,7 +420,7 @@ void StartPositioner::ComputeNumMajorDivisionsNeeded(Simulation::Initialization:
 // Linux XP2 RVA 0x2d0d900
 void StartPositioner::ComputeNumMinorDivisionsNeeded(Simulation::Initialization::Id count) {
     while (!minors.empty() && GetNumDivisionsPlanned(false) < count) {
-        Simulation::MapGeneration::sort_map_rows(minors, MinorDivisionPriority);
+        eastl::sort(minors.begin(), minors.end(), MinorDivisionPriority);
         minors.front().ChangeNumDivisions(1);
     }
 }
@@ -580,7 +580,7 @@ void StartPositioner::DivideMapIntoMajorRegions(Simulation::Initialization::Id c
     requested = count;
     ComputeNumMajorDivisionsNeeded(count);
     DivideMajorRegions();
-    Simulation::MapGeneration::sort_map_rows(majors, MoreFertileMajor);
+    eastl::sort(majors.begin(), majors.end(), MoreFertileMajor);
 }
 
 // Linux XP2 RVA 0x2d0d660
@@ -593,7 +593,7 @@ void StartPositioner::DivideMapIntoMinorRegions(Simulation::Initialization::Id c
     RecomputeRegionFertility();
     ComputeNumMinorDivisionsNeeded(count);
     DivideMinorRegions();
-    Simulation::MapGeneration::sort_map_rows(minors, MoreFertileMinor);
+    eastl::sort(minors.begin(), minors.end(), MoreFertileMinor);
 }
 
 } // namespace GameCore::Map
@@ -654,46 +654,6 @@ Simulation::Initialization::Id StartPositioner::FindNearestCiv(Simulation::Initi
     return distance;
 }
 
-} // namespace GameCore::Map
-
-namespace Simulation::Initialization {
-
-using OceanCandidate = GameCore::Map::StartPositioner::OceanCandidate;
-
-}
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d10b40
-Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackward(
-    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
-    return MoveBackwardGeneric(first, last, out);
-}
-
-// Linux XP2 RVA 0x2d10b90
-Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::UninitializedMove(
-    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
-    return std::uninitialized_move(first, last, out);
-}
-
-// Linux XP2 RVA 0x2d10c20
-Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardGeneric(
-    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
-    return MoveBackwardChooser(first, last, out);
-}
-
-// Linux XP2 RVA 0x2d10c30
-Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardChooser(
-    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
-    return MoveBackwardImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2d10c40
-Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardImpl(
-    OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
-    return std::move_backward(first, last, out);
-}
-
 // Linux XP2 RVA 0x2d11170
 bool StartPositioner::MoreDistant(const OceanCandidate& a, const OceanCandidate& b) {
     return a.distance > b.distance;
@@ -702,7 +662,7 @@ bool StartPositioner::MoreDistant(const OceanCandidate& a, const OceanCandidate&
 // Linux XP2 RVA 0x2d0da40
 Simulation::Initialization::Id StartPositioner::PlaceOceanStartCivs(bool reduced, Simulation::Initialization::Id count, std::span<const Simulation::Initialization::Id> land) {
     const Simulation::Initialization::Id radius = reduced ? std::max(1, Simulation::Initialization::ocean_radius - 2) : Simulation::Initialization::ocean_radius;
-    std::vector<Simulation::Initialization::Id> candidates, eligible, chosen;
+    eastl::vector<int> candidates, eligible, chosen;
     Simulation::Initialization::scan_ocean(*this, radius, [&](Simulation::Initialization::Id plot) { candidates.push_back(plot); });
     // Passes with smaller radii append to the same list, retaining duplicates.
     for (Simulation::Initialization::Id r = radius; r >= 0 && Simulation::Initialization::Id(eligible.size()) < count; --r) {
@@ -712,9 +672,9 @@ Simulation::Initialization::Id StartPositioner::PlaceOceanStartCivs(bool reduced
     }
     if (Simulation::Initialization::Id(eligible.size()) >= count) {
         while (Simulation::Initialization::Id(chosen.size()) < count) {
-            std::vector<OceanCandidate> ranked;
+            eastl::vector<OceanCandidate> ranked;
             for (Simulation::Initialization::Id plot : eligible) ranked.push_back({plot, FindNearestCiv(plot, land, chosen)});
-            Simulation::MapGeneration::sort_map_rows(ranked, MoreDistant);
+            eastl::sort(ranked.begin(), ranked.end(), MoreDistant);
             chosen.push_back(ranked.front().plot);
             // Native copies and restores the full eligible list, including the winner.
         }

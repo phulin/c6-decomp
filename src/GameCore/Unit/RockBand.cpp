@@ -12,7 +12,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/City/Culture/TourismSort.hpp"
+#include <EASTL/sort.h>
 
 #include <algorithm>
 #include <stdexcept>
@@ -47,13 +47,6 @@ GameCore::City::Instance* city_at(GameCore::Map::Improvement::Builder& world, co
     if (it == world.game.players.end()) return nullptr;
     const auto city = it->second.cities.find(plot.city_id);
     return city == it->second.cities.end() ? nullptr : &city->second;
-}
-
-std::array<const Plot*, 4> diamond(const GameCore::Map::IInstance& map, const Plot* base) {
-    if (!base) return {};
-    const auto* nw = map.GetAdjacentPlot(base->location, 5);
-    return {base, nw, map.GetAdjacentPlot(base->location, 0),
-            nw ? map.GetAdjacentPlot(nw->location, 0) : nullptr};
 }
 
 void finish(GameCore::Map::Improvement::Builder& world, const GameCore::Unit::Instance& unit) {
@@ -149,88 +142,11 @@ bool NationalParks::HasPassableTile(Simulation::CultureOperations::Id base) cons
     });
 }
 
-} // namespace GameCore::Game
-
-namespace Simulation::CultureOperations {
-
-// Linux XP2 RVA 0x2a076d0
-void ParkCandidates::MoveBackwardImpl(Entry* first, Entry* last, Entry* end) {
-    std::move_backward(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a076c0
-void ParkCandidates::MoveBackwardChooser(Entry* first, Entry* last, Entry* end) {
-    MoveBackwardImpl(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a076b0
-void ParkCandidates::MoveBackwardGeneric(Entry* first, Entry* last, Entry* end) {
-    MoveBackwardChooser(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a075d0
-void ParkCandidates::MoveBackward(Entry* first, Entry* last, Entry* end) {
-    MoveBackwardGeneric(first, last, end);
-}
-
-// Linux XP2 RVA 0x2a07730
-PotentialPark* ParkCandidates::UninitializedMoveImpl(const Entry* first, const Entry* last, Entry* out) {
-    return std::copy(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a07700
-PotentialPark* ParkCandidates::UninitializedMoveStart(const Entry* first, const Entry* last, Entry* out) {
-    return UninitializedMoveImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a07620
-PotentialPark* ParkCandidates::UninitializedMove(const Entry* first, const Entry* last, Entry* out) {
-    return UninitializedMoveStart(first, last, out);
-}
-
-// Linux XP2 RVA 0x2a075e0
-Hash ParkCandidates::GetNewCapacity(Hash previous) {
-    return previous ? previous * 2 : 1;
-}
-
-// Linux XP2 RVA 0x2a074e0
-void ParkCandidates::DoInsertValue(Hash index, const Entry& value) {
-    auto* first = entries.get();
-    if (size < capacity) {
-        // The in-place branch receives an interior insertion position.
-        if (index >= size) throw std::out_of_range("expected an interior park position");
-        const auto saved = value;
-        entries[size] = entries[size - 1];
-        MoveBackward(first + index, first + size - 1, first + size);
-        entries[index] = saved;
-    } else {
-        if (index > size) throw std::out_of_range("invalid park position");
-        const Hash next = GetNewCapacity(size);
-        if (next <= size) throw std::length_error("park capacity overflow");
-        auto expanded = std::make_unique_for_overwrite<Entry[]>(next);
-        auto* at = UninitializedMove(first, first + index, expanded.get());
-        *at = value;
-        UninitializedMove(first + index, first + size, at + 1);
-        entries = std::move(expanded);
-        capacity = next;
-    }
-    ++size;
-}
-
-// Linux XP2 RVA 0x2a061c0
-void ParkCandidates::PushBack(const Entry& value) {
-    if (size < capacity) entries[size++] = value;
-    else DoInsertValue(size, value);
-}
-
-}
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2a05c20
-std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParks(Simulation::CultureOperations::Id player) const {
+eastl::vector<int> NationalParks::GetPossibleParks(Simulation::CultureOperations::Id player) const {
     const auto& map = world.yields.map;
-    Simulation::CultureOperations::ParkCandidates candidates;
+    eastl::vector<int> accepted;
+    eastl::vector<Simulation::CultureOperations::PotentialPark> candidates;
     for (Simulation::CultureOperations::Hash i = 0; i < map.GetPlotCount(); ++i) {
         const auto* base = map.GetPlot(i);
         if (!IsValidParkTile(base, player)) continue;
@@ -242,12 +158,12 @@ std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParks(S
             }) || !HasPassableTile(i)) continue;
         Simulation::CultureOperations::Id appeal = 0;
         for (const auto* p : plots) appeal = Simulation::CultureOperations::add(appeal, world.yields.GetAppeal(*p));
-        candidates.PushBack({base->index, appeal});
+        const Simulation::CultureOperations::PotentialPark candidate{base->index, appeal};
+        candidates.push_back(candidate);
     }
 
-    Simulation::Detail::SortTourismEntries(candidates.Values(), HigherAppeal);
-    std::vector<Simulation::CultureOperations::Id> accepted;
-    for (const auto& candidate : candidates.Values()) {
+    eastl::sort(candidates.begin(), candidates.end(), HigherAppeal);
+    for (const auto& candidate : candidates) {
         bool overlap = false;
         for (Simulation::CultureOperations::Id prior : accepted) {
             const auto* a = map.GetPlot(candidate.base);
@@ -264,9 +180,9 @@ std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParks(S
 }
 
 // Linux XP2 RVA 0x2a06230
-std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParkTiles(Simulation::CultureOperations::Id player) const {
+eastl::vector<int> NationalParks::GetPossibleParkTiles(Simulation::CultureOperations::Id player) const {
     const auto& map = world.yields.map;
-    std::vector<Simulation::CultureOperations::Id> tiles;
+    eastl::vector<int> tiles;
     for (Simulation::CultureOperations::Id base : GetPossibleParks(player))
         for (const auto* p : Simulation::CultureOperations::diamond(map, map.GetPlot(base))) tiles.push_back(p->index);
     return tiles;
@@ -736,7 +652,8 @@ void RockBand::AddConcertPlot(Simulation::CultureOperations::Id plot) { concerts
 
 // Linux XP2 RVA 0x2c452a0
 bool RockBand::GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) const {
-    return std::ranges::find(concerts, plot) != concerts.end();
+    const auto played = concerts;
+    return std::ranges::find(played, plot) != played.end();
 }
 
 } // namespace GameCore::Unit
