@@ -27,4 +27,31 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x2b5a600
 StartObserverMode::~StartObserverMode() = default;
 
+// Linux XP2 RVA 0x2b5a450
+StartObserverMode::StartObserverMode() {
+    m_eOperationType = Types::TypeHash::START_OBSERVER_MODE;
+}
+
+// Linux XP2 RVA 0x2b5a470
+bool StartObserverMode::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2b5a520
+bool StartObserverMode::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x2b5a570
+bool StartObserverMode::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x2b5a580
+bool StartObserverMode::Read(::Serialization::IStream & loadFrom) {
+    return true;
+}
+
 } // namespace GameCore::Player::Operations

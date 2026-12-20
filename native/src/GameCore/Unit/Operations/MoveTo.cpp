@@ -55,4 +55,44 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2da4270
 GameCore::Unit::Operations::MoveTo * MoveTo::Create() { return new MoveTo(); }
 
+// Linux XP2 RVA 0x2d9cb60
+MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2d9cb70
+const MoveTo::ClassParameters * MoveTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2da4240
+void MoveTo::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2da42b0
+UnitOperationTypes MoveTo::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2da4950
+bool MoveTo::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2da4960
+bool MoveTo::ChangeSelectionCycle(Unit::Instance * pkUnit) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2da4d30
+SharedParameters::InstanceRef MoveTo::MakeParameters() const {
+    return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x2da4dc0
+Types::TypeHash MoveTo::GetOperationHash() {
+    return Types::TypeHash::MOVE_TO;
+}
+
 } // namespace GameCore::Unit::Operations

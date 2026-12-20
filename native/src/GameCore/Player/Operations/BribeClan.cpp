@@ -26,4 +26,31 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x26a4d90
 BribeClan::~BribeClan() = default;
 
+// Linux XP2 RVA 0x26a4720
+BribeClan::BribeClan() {
+    m_eOperationType = Types::TypeHash::BRIBE_CLAN;
+}
+
+// Linux XP2 RVA 0x26a4bb0
+bool BribeClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x26a4cc0
+bool BribeClan::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a4cd0
+bool BribeClan::Read(::Serialization::IStream & loadFrom) {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a4ce0
+BaseHandler * BribeClan::Create() {
+    return new BribeClan();
+}
+
 } // namespace GameCore::Player::Operations

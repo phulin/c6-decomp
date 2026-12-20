@@ -14,4 +14,34 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2d9ca40
 GameCore::Unit::Operations::Disembark * Disembark::Create() { return new Disembark(); }
 
+// Linux XP2 RVA 0x2d9ca10
+void Disembark::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d9cab0
+UnitOperationTypes Disembark::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d9cae0
+Disembark::Disembark() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2d9cb10
+bool Disembark::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9cb20
+void Disembark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2d9cb30
+Types::TypeHash Disembark::GetOperationHash() {
+    return Types::TypeHash::DISEMBARK;
+}
+
 } // namespace GameCore::Unit::Operations
