@@ -25,30 +25,6 @@ struct Variant {
     };
 };
 
-struct ArrayVariant {
-    union {
-        bool m_bValue;
-        std::int32_t m_iValue;
-        std::uint32_t m_uiValue;
-        float m_fValue;
-        std::int64_t m_ilValue;
-        std::uint64_t m_uilValue = 0;
-        void* m_pBuffer;
-        char* m_pchBuffer;
-        char16_t* m_pch16Buffer;
-        Variant* m_pkVariantBuffer;
-        VariantMap* m_pkVariantMap;
-        TypedVariantMap* m_pkTypedVariantMap;
-        VariantVector* m_pkVariantVector;
-        TypedVariantVector* m_pkTypedVariantVector;
-        TypedVariantVectorMap* m_pkTypedVariantVectorMap;
-    };
-
-protected:
-    unsigned int m_uiElementSize = 0;
-    unsigned int m_uiElementCount = 0;
-};
-
 static_assert(sizeof(Variant) == 4 && sizeof(ArrayVariant) == 16);
 
 // Civ6 VA 0x3968610 and 0x39687c0 construct and destroy two separate maps.

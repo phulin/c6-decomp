@@ -1,4 +1,5 @@
 #include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantManager.hpp"
 
 #include <bit>
 #include <cstring>
@@ -9,6 +10,52 @@
 namespace Data {
 using Index = std::int32_t;
 using Hash = std::uint32_t;
+
+// Linux XP2 RVA 0x206f170
+TypedVariant::TypedVariant(Index value) { Set(value); }
+
+// Linux XP2 RVA 0x2c6dac0
+TypedVariant::TypedVariant(Hash value) { Set(value); }
+
+// Simulator records store owned payloads in bytes. Keep the native buffer
+// pointer bound to the current string, including after short-string moves.
+TypedVariant::TypedVariant(std::uint16_t tag, std::uint64_t word, Hash options,
+                           std::shared_ptr<TypedVariantMap> nested, std::uint16_t mods,
+                           Hash width, std::string data)
+    : type(tag), entries(std::move(nested)), modifiers(mods), bytes(std::move(data)) {
+    flags = options;
+    element_size = width;
+    bits = word;
+    if (IsArray()) m_pBuffer = bytes.empty() ? reinterpret_cast<void*>(word) : bytes.data();
+}
+
+TypedVariant::TypedVariant(const TypedVariant& other)
+    : ArrayVariant(other), type(other.type), entries(other.entries), modifiers(other.modifiers),
+      bytes(other.bytes) {
+    if (!bytes.empty()) m_pBuffer = bytes.data();
+}
+
+TypedVariant::TypedVariant(TypedVariant&& other) noexcept { *this = std::move(other); }
+
+TypedVariant& TypedVariant::operator=(const TypedVariant& other) {
+    if (&other != this) *this = TypedVariant(other);
+    return *this;
+}
+
+TypedVariant& TypedVariant::operator=(TypedVariant&& other) noexcept {
+    if (&other == this) return *this;
+    ArrayVariant::operator=(other);
+    type = other.type;
+    modifiers = other.modifiers;
+    entries = std::move(other.entries);
+    bytes = std::move(other.bytes);
+    if (!bytes.empty()) m_pBuffer = bytes.data();
+    other.Clear();
+    return *this;
+}
+
+// Linux XP2 RVA 0x206f150
+const ArrayVariant& TypedVariant::GetValue() const { return *this; }
 
 static bool integral_scalar(const TypedVariant& value) {
     if (value.flags & 0x20000000u) return false;
@@ -54,16 +101,26 @@ void TypedVariant::ClearValue() {
     bytes.clear();
 }
 
+// Narrow native writes preserve the rest of the union even when the last
+// active member was the array pointer.
+static std::uint64_t payload_word(const TypedVariant& value) {
+    // Local string addresses must never become simulator scalar bits.
+    if (!value.bytes.empty()) return 0;
+    std::uint64_t word;
+    std::memcpy(&word, &value.GetValue(), sizeof(word));
+    return word;
+}
+
 // Linux XP2 RVA 0x206fd70
 void TypedVariant::SetValue(Index value) {
-    const auto high = bits & 0xffffffff00000000ULL;
+    const auto high = payload_word(*this) & 0xffffffff00000000ULL;
     ClearValue();
     bits = high | Hash(value);
 }
 
 // Linux XP2 RVA 0x28ec5b0
 void TypedVariant::SetValue(Hash value) {
-    const auto high = bits & 0xffffffff00000000ULL;
+    const auto high = payload_word(*this) & 0xffffffff00000000ULL;
     ClearValue();
     bits = high | value;
 }
@@ -77,7 +134,7 @@ void TypedVariant::Set(Hash value) {
 
 // Linux XP2 RVA 0x28ec5c0
 void TypedVariant::SetValue(float value) {
-    const auto high = bits & 0xffffffff00000000ULL;
+    const auto high = payload_word(*this) & 0xffffffff00000000ULL;
     ClearValue();
     bits = high | std::bit_cast<Hash>(value);
 }
@@ -91,7 +148,7 @@ void TypedVariant::Set(float value) {
 
 // Linux XP2 RVA 0x2d40380
 void TypedVariant::SetValue(bool value) {
-    const auto high = bits & ~std::uint64_t{0xff};
+    const auto high = payload_word(*this) & ~std::uint64_t{0xff};
     ClearValue();
     bits = high | value;
 }
@@ -157,7 +214,16 @@ void TypedVariant::SetValue(Hash width, Hash count, std::string data, Hash optio
     element_size = width;
     flags = count;
     bytes = std::move(data);
+    m_pBuffer = bytes.empty() ? nullptr : bytes.data();
     SetFlags(options | 0x20000000);
+}
+
+void TypedVariant::SetBorrowedBuffer(const void* data, Hash width, Hash count) {
+    ClearValue();
+    if (!data && count) return;
+    m_pBuffer = count ? const_cast<void*>(data) : nullptr;
+    element_size = width;
+    flags = count | 0x20000000;
 }
 
 // Linux XP2 RVA 0x2d4cf60
@@ -181,7 +247,7 @@ void TypedVariant::Set(const char* value) {
 
 // Linux XP2 RVA 0x26adbe0
 const char* TypedVariant::AsString() const {
-    return (flags & 0x20000000) && type == 5 ? bytes.c_str() : nullptr;
+    return type == 5 ? GetAs<char>() : nullptr;
 }
 
 // Linux XP2 RVA 0x206fd30
@@ -241,7 +307,8 @@ TypedVariantMap* TypedVariant::AsMap() {
 Hash TypedVariantMap::GetType() const { return 2; }
 
 bool TypedVariant::operator==(const TypedVariant& other) const {
-    return type == other.type && bits == other.bits && flags == other.flags &&
+    return type == other.type && flags == other.flags &&
+           (IsArray() ? (!bytes.empty() || m_pBuffer == other.m_pBuffer) : bits == other.bits) &&
            modifiers == other.modifiers && element_size == other.element_size && bytes == other.bytes &&
            (entries == other.entries || (entries && other.entries && *entries == *other.entries));
 }
@@ -250,7 +317,7 @@ bool TypedVariant::operator==(const TypedVariant& other) const {
 // Nested maps and buffers belong to the destination.
 static TypedVariant copy_variant(const TypedVariant& value) {
     TypedVariant copy;
-    if (value.flags & 0x54000000u) {
+    if (value.entries || (value.flags & 0x54000000u)) {
         copy = value;
         if (value.entries) {
             copy.entries = std::make_shared<TypedVariantMap>();
@@ -259,8 +326,12 @@ static TypedVariant copy_variant(const TypedVariant& value) {
     } else {
         copy.type = value.type;
         if (value.IsArray()) {
-            copy.SetValue(value.GetElementSize(), value.GetElementCount(), value.bytes,
-                          value.bytes.empty() ? 0u : 0x01000000u);
+            const auto size = std::size_t(value.GetElementSize()) * value.GetElementCount();
+            std::string data;
+            if (size && !value.GetAs<void>()) throw std::invalid_argument("missing property buffer");
+            if (size) data.assign(value.GetAs<char>(), size);
+            copy.SetValue(value.GetElementSize(), value.GetElementCount(), std::move(data),
+                          size ? 0x01000000u : 0u);
         } else {
             copy.bits = value.bits;
             copy.SetFlags(value.flags & 0x80000000u);
@@ -284,7 +355,89 @@ TypedVariant* TypedVariantMap::SetVariant(VariantKey key, const TypedVariant& va
 void TypedVariantMap::Copy(const TypedVariantMap& source) {
     values.clear();
     for (const auto& [key, value] : source) values[key] = copy_variant(value);
+    manager = source.manager;
 }
+
+// Linux Civ6 VA 0x39616d0
+void TypedVariantMap::Copy(const TypedVariantVectorMap& source) {
+    values.clear();
+    for (const auto& [key, value] : source) values[key] = copy_variant(value);
+    manager = const_cast<TypedVariantVectorMap&>(source).GetManager();
+}
+
+// Linux Civ6 VA 0x3961af0
+void TypedVariantMap::MoveFrom(TypedVariantMap& source) {
+    values.clear();
+    for (auto& [key, value] : source) values[key] = std::move(value);
+    manager = source.manager;
+}
+
+// Linux Civ6 VA 0x39662d0
+void TypedVariantVectorMap::Copy(const TypedVariantVectorMap& source) {
+    entries.clear();
+    for (const auto& [key, value] : source) entries.push_back({key, copy_variant(value)});
+    manager = source.manager;
+}
+
+// Linux Civ6 VA 0x3966570
+void TypedVariantVectorMap::Copy(const TypedVariantMap& source) {
+    entries.clear();
+    for (const auto& [key, value] : source) entries.push_back({key, copy_variant(value)});
+}
+
+// Linux Civ6 VA 0x3966870
+void TypedVariantVectorMap::Copy(const TypedVariantKeyedContainer& source) {
+    if (source.GetType() == 2) Copy(static_cast<const TypedVariantMap&>(source));
+    else if (source.GetType() == 3) Copy(static_cast<const TypedVariantVectorMap&>(source));
+}
+
+// Linux XP2 RVA 0x2d4b280
+TypedVariantMap& TypedVariantMap::operator=(const TypedVariantVectorMap& source) {
+    Copy(source);
+    return *this;
+}
+
+// Linux XP2 RVA 0x270bb50
+TypedVariantMap& TypedVariantMap::operator=(const TypedVariantMap& source) {
+    Copy(source);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2693db0
+TypedVariantMap& TypedVariantMap::operator=(TypedVariantMap&& source) {
+    MoveFrom(source);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2911080
+TypedVariantVectorMap& TypedVariantVectorMap::operator=(const TypedVariantVectorMap& source) {
+    Copy(source);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2d2e740
+TypedVariantVectorMap& TypedVariantVectorMap::operator=(const TypedVariantKeyedContainer& source) {
+    Copy(source);
+    return *this;
+}
+
+// Linux Civ6 VA 0x39643e0
+Hash TypedVariantVector::GetType() const { return 4; }
+
+// Linux XP2 RVA 0x28e5df0
+Hash TypedVariantVector::GetSize() const { return Hash(entries.size()); }
+
+TypedVariantKeyedContainer::TypedVariantKeyedContainer()
+    : manager(TypedVariantManager::GetDefault()) {}
+
+TypedVariantKeyedContainer::TypedVariantKeyedContainer(TypedVariantManager* owner) : manager(owner) {}
+
+TypedVariantMap::TypedVariantMap(TypedVariantManager* owner) : TypedVariantKeyedContainer(owner) {}
+
+TypedVariantVectorMap::TypedVariantVectorMap(TypedVariantManager* owner) : TypedVariantKeyedContainer(owner) {}
+
+// Linux XP2 RVA 0x27bde40
+TypedVariantManager* TypedVariantKeyedContainer::GetManager() { return manager; }
 
 // Linux XP2 RVA 0x27754c0
 Hash TypedVariantMap::GetSize() const { return Hash(values.size()); }
@@ -372,22 +525,37 @@ TypedVariant::operator const TypedVariantKeyedContainer*() const {
     return type == 10 || type == 22 ? entries.get() : nullptr;
 }
 
-// Linux Civ6 VA 0x39606b0 and 0x3965a70
-// Owned arrays only. If the old buffer
-// already fits, the host copies the prefix without changing its dimensions.
 TypedVariant* TypedVariantKeyedContainer::SetOwnedBuffer(VariantKey key, VariantValueType type,
                                                          const void* data, Hash width, Hash count) {
+    return SetVariant(key, type, data, width, count, 0x01000000);
+}
+
+// Linux Civ6 VA 0x39606b0 and 0x3965a70
+// Only bit 24 selects allocation. Sufficient owned storage retains its shape.
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, VariantValueType type,
+                                                     const void* data, Hash width, Hash count, Hash options) {
+    if (count > 0xffffff) throw std::invalid_argument("invalid property buffer");
     auto* slot = FindVariant(key);
     const bool fresh = !slot;
     const auto size = std::size_t(width) * count;
-    if (count > 0xffffff || (size && !data)) throw std::invalid_argument("invalid property buffer");
     if (fresh) slot = &insert(key);
     slot->type = static_cast<std::uint16_t>(type);
     slot->modifiers = 0;
-    if (!size) slot->SetValue(fresh ? width : 0, 0, {}, 0);
-    else if (slot->HasFlag(0x01000000) && slot->bytes.size() >= size)
-        std::memcpy(slot->bytes.data(), data, size);
-    else slot->SetValue(width, count, std::string(static_cast<const char*>(data), size), 0x01000000);
+    if (!(options & 0x01000000)) {
+        slot->SetBorrowedBuffer(data, width, size ? count : 0);
+    } else if (!size) {
+        slot->SetValue(fresh ? width : 0, 0, {}, 0);
+    } else if (slot->HasFlag(0x01000000) && slot->bytes.size() >= size) {
+        if (data) std::memmove(slot->bytes.data(), data, size);
+    } else {
+        try {
+            std::string buffer(size, '\0');
+            if (data) std::memcpy(buffer.data(), data, size);
+            slot->SetValue(width, count, std::move(buffer), 0x01000000);
+        } catch (const std::bad_alloc&) {
+            if (!fresh) return nullptr;
+        }
+    }
     SignalKeyValueChanged(key, slot);
     return slot;
 }

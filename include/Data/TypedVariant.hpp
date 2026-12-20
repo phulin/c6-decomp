@@ -39,19 +39,78 @@ enum class VariantValueType : std::int16_t {
     dvt_UserType = 1024,
 };
 
+struct Variant;
+class VariantMap;
+class VariantVector;
+class TypedVariantVector;
+
+struct ArrayVariant {
+    union {
+        bool m_bValue;
+        std::int32_t m_iValue;
+        std::uint32_t m_uiValue;
+        float m_fValue;
+        std::int64_t m_ilValue;
+        std::uint64_t m_uilValue;
+        std::uint64_t bits = 0;
+        void* m_pBuffer;
+        char* m_pchBuffer;
+        char16_t* m_pch16Buffer;
+        Variant* m_pkVariantBuffer;
+        VariantMap* m_pkVariantMap;
+        TypedVariantMap* m_pkTypedVariantMap;
+        VariantVector* m_pkVariantVector;
+        TypedVariantVector* m_pkTypedVariantVector;
+        TypedVariantVectorMap* m_pkTypedVariantVectorMap;
+    };
+
+    unsigned int element_size = 0;
+    unsigned int flags = 0;
+};
+
 // Typed variant and its ArrayVariant payload. Raw bytes include any terminator.
 // The low 24 bits of flags hold the element count for array values.
-struct TypedVariant {
+struct TypedVariant : private ArrayVariant {
     using Hash = std::uint32_t;
     using Index = std::int32_t;
     std::uint16_t type = 0;
-    std::uint64_t bits = 0;
-    Hash flags = 0;
+    using ArrayVariant::bits;
+    using ArrayVariant::flags;
+    using ArrayVariant::element_size;
     // Nested maps and ordered vector elements (dense zero-based indices for type 11).
     std::shared_ptr<TypedVariantMap> entries{};
     std::uint16_t modifiers = 0;
-    Hash element_size = 0;
     std::string bytes{};
+
+    // Linux XP2 RVA 0x2429580
+    TypedVariant() = default;
+    explicit TypedVariant(Index);
+    explicit TypedVariant(Hash);
+    // Raw simulator property records, including serialized arrays.
+    TypedVariant(std::uint16_t tag, std::uint64_t word, Hash options = 0,
+                 std::shared_ptr<TypedVariantMap> nested = {}, std::uint16_t mods = 0,
+                 Hash width = 0, std::string data = {});
+    TypedVariant(const TypedVariant&);
+    TypedVariant(TypedVariant&&) noexcept;
+    TypedVariant& operator=(const TypedVariant&);
+    TypedVariant& operator=(TypedVariant&&) noexcept;
+
+    [[nodiscard]] const ArrayVariant& GetValue() const;
+    // Linux XP2 RVA 0x27ffcf0
+    // Linux XP2 RVA 0x28e3d30
+    // Linux XP2 RVA 0x28ec3c0
+    // Linux XP2 RVA 0x2b59630
+    // Linux XP2 RVA 0x2b59650
+    // Linux XP2 RVA 0x2c6a540
+    // Linux XP2 RVA 0x2702d10
+    // Linux XP2 RVA 0x281c730
+    template<class T> const T* GetAs() const {
+        return IsArray() ? static_cast<const T*>(m_pBuffer) : nullptr;
+    }
+    // Linux XP2 RVA 0x2c72af0
+    template<class T> T* GetAs() {
+        return IsArray() ? static_cast<T*>(m_pBuffer) : nullptr;
+    }
 
     bool operator==(const TypedVariant&) const;
     [[nodiscard]] const char* AsString() const;
@@ -74,6 +133,7 @@ struct TypedVariant {
     void SetValue(std::uint64_t);
     void SetValue(const char*, Hash options);
     void SetValue(Hash width, Hash count, std::string data, Hash options);
+    void SetBorrowedBuffer(const void*, Hash width, Hash count);
     void SetFlags(Hash);
     [[nodiscard]] Hash ValueCount() const;
     [[nodiscard]] Hash ValueSize() const;
@@ -103,8 +163,21 @@ public:
     virtual void SignalKeyValueChanged(VariantKey, const TypedVariant*);
 };
 
-class TypedVariantKeyedContainer : public VariantContainer {
+class TypedVariantVector : public VariantContainer {
 public:
+    eastl::vector<TypedVariant> entries;
+    std::uint32_t GetType() const override;
+    std::uint32_t GetSize() const;
+};
+
+class TypedVariantKeyedContainer : public VariantContainer {
+protected:
+    TypedVariantManager* manager;
+    TypedVariantKeyedContainer();
+    explicit TypedVariantKeyedContainer(TypedVariantManager*);
+
+public:
+    virtual TypedVariantManager* GetManager();
     virtual std::uint32_t GetSize() const = 0;
     virtual const TypedVariant* FindVariant(VariantKey) const = 0;
     virtual TypedVariant* FindVariant(VariantKey) = 0;
@@ -118,6 +191,8 @@ public:
     virtual TypedVariant* SetVariant(VariantKey, float);
     virtual TypedVariant* SetVariant(VariantKey, const char*);
     virtual bool RemoveVariant(VariantKey) = 0;
+    virtual TypedVariant* SetVariant(VariantKey, VariantValueType, const void*,
+                                     std::uint32_t width, std::uint32_t count, std::uint32_t options);
     TypedVariant* SetOwnedBuffer(VariantKey, VariantValueType, const void*,
                                  std::uint32_t width, std::uint32_t count);
 
@@ -133,11 +208,35 @@ class TypedVariantMap : public TypedVariantKeyedContainer {
 
 public:
     TypedVariantMap() = default;
+    explicit TypedVariantMap(TypedVariantManager*);
+    TypedVariantMap(const TypedVariantMap&) = default;
+    TypedVariantMap(TypedVariantMap&&) = default;
+    TypedVariantMap& operator=(const TypedVariantMap&);
+    TypedVariantMap& operator=(const TypedVariantVectorMap&);
+    TypedVariantMap& operator=(TypedVariantMap&&);
     bool operator==(const TypedVariantMap& other) const;
     using TypedVariantKeyedContainer::SetVariant;
     TypedVariant* SetVariant(VariantKey, const TypedVariant&);
-    // Unfiltered replacement used by the XP2 unit event cache.
-    void Copy(const TypedVariantMap& source);
+    // Linux XP2 RVA 0x28e3c40
+    // Linux XP2 RVA 0x28e3c90
+    // Linux XP2 RVA 0x24233a0
+    // Linux XP2 RVA 0x24233d0
+    // Linux XP2 RVA 0x28698c0
+    // Linux XP2 RVA 0x28698f0
+    template<class T>
+    TypedVariant* SetVariant(VariantKey key, const T& value, VariantValueType type, unsigned options) {
+        return SetVariant(key, type, &value, sizeof(T), 1, options);
+    }
+    // Linux XP2 RVA 0x2d818b0
+    // Linux XP2 RVA 0x2869920
+    template<class T>
+    TypedVariant* SetVariant(VariantKey key, const T* data, unsigned count, VariantValueType type, unsigned options) {
+        return SetVariant(key, type, data, sizeof(T), count, options);
+    }
+    // Unfiltered replacement only.
+    virtual void Copy(const TypedVariantMap&);
+    virtual void Copy(const TypedVariantVectorMap&);
+    virtual void MoveFrom(TypedVariantMap&);
     TypedVariantMap(std::initializer_list<Tree::value_type> entries);
     std::uint32_t GetType() const override;
     std::uint32_t GetSize() const override;
@@ -175,6 +274,20 @@ class TypedVariantVectorMap : public TypedVariantKeyedContainer {
     TypedVariant& insert(VariantKey key) override;
 
 public:
+    TypedVariantVectorMap() = default;
+    explicit TypedVariantVectorMap(TypedVariantManager*);
+    TypedVariantVectorMap(const TypedVariantVectorMap&) = default;
+    TypedVariantVectorMap& operator=(const TypedVariantVectorMap&);
+    TypedVariantVectorMap& operator=(const TypedVariantKeyedContainer&);
+    virtual void Copy(const TypedVariantVectorMap&);
+    virtual void Copy(const TypedVariantMap&);
+    virtual void Copy(const TypedVariantKeyedContainer&);
+    using TypedVariantKeyedContainer::SetVariant;
+    // Linux XP2 RVA 0x291a370
+    template<class T>
+    TypedVariant* SetVariant(VariantKey key, const T& value, VariantValueType type, unsigned options) {
+        return SetVariant(key, type, &value, sizeof(T), 1, options);
+    }
     std::uint32_t GetType() const override;
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;

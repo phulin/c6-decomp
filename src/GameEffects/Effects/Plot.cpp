@@ -200,7 +200,7 @@ bool GrantImprovementAdjacentYields::Apply(const ModifierObjectReference& object
     const auto target = Simulation::PlotEffects::resolve(object);
     auto* plot = target.plot;
     if (!plot || !plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties)) return false;
-    Simulation::PlotYield::Property changes{.type = 10, .entries = std::make_shared<Simulation::PlotYield::PropertyMap>()};
+    Simulation::PlotYield::Property changes{10, 0, 0, std::make_shared<Simulation::PlotYield::PropertyMap>()};
     const auto& rules = *target.rules;
     for (int direction = 0; direction < 6; ++direction) {
         const auto* neighbor = rules.map.GetAdjacentPlot(target.subject->GetPlotLocation(), direction);

@@ -45,7 +45,7 @@ bool IsSuspended() {
 }
 
 static void put_id(Data::TypedVariantMap& map, unsigned key, const Player::ComponentID& id) {
-    map.SetOwnedBuffer(key, Data::VariantValueType::dvt_UserType, &id, sizeof(id), 1);
+    map.SetVariant(key, id, Data::VariantValueType::dvt_UserType, 0x01000000);
 }
 
 // Linux XP2 RVA 0x2d491a0
@@ -73,7 +73,7 @@ void AddIDs(const Player::ComponentID& first, const Player::ComponentID& second,
 
 // Linux XP2 RVA 0x2d493f0
 void AddLocation(const Simulation::PlotCoord& plot, unsigned key, Data::TypedVariantMap& map) {
-    map.SetOwnedBuffer(key, Data::VariantValueType::dvt_None, &plot, sizeof(plot), 1);
+    map.SetVariant(key, plot, Data::VariantValueType::dvt_None, 0x01000000);
 }
 
 // Linux XP2 RVA 0x2d49410

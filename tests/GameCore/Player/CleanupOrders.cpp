@@ -107,7 +107,7 @@ void properties() {
     auto& defaults = rules.EditDefaultProperties();
     auto* base = defaults.SetVariant(section, 0);
     check(!rules.FindDefaultProperty(section, permission), "scalar cannot be a section");
-    *base = {.type = 10, .entries = std::make_shared<Data::TypedVariantMap>()};
+    *base = {10, 0, 0, std::make_shared<Data::TypedVariantMap>()};
     auto* fallback = base->entries->SetVariant(permission, 42);
     check(rules.FindDefaultProperty(section, permission) == fallback &&
           &rules.GetDefaultProperty(section, permission) == fallback &&
@@ -118,7 +118,7 @@ void properties() {
     auto& local = f.game.players[0].EditDynamicProperties()[section];
     local.Set(0);
     check(rules.FindProperty(0, section, permission) == fallback, "non-container uses default section");
-    local = {.type = 22, .entries = std::make_shared<Data::TypedVariantMap>()};
+    local = {22, 0, 0, std::make_shared<Data::TypedVariantMap>()};
     const auto& empty = rules.GetDefaultProperty(missing);
     check(!rules.FindProperty(0, section, permission) &&
           &rules.GetProperty(0, section, permission) == &empty &&
