@@ -22,7 +22,7 @@
 #include <vector>
 #include <string>
 
-namespace Simulation::UnitCommands { struct HeroCommands; }
+namespace Simulation::UnitCommands { struct HeroCommands; struct UnitRules; }
 namespace GameCore::Phase { class Processor; }
 namespace GameCore::Game { struct Signals; }
 
@@ -194,6 +194,7 @@ struct Manager : public GameCore::Unit::Commands::Manager {
         Simulation::TradeOperations::World* trade = nullptr;
         GameCore::Combat::Manager* ranged = nullptr;
         Simulation::UnitCommands::HeroCommands* heroes = nullptr;
+        const Simulation::UnitCommands::UnitRules* unit_rules = nullptr;
     } worlds;
 
     void Bind(Simulation::ClanEntry&, std::function<Simulation::UnitCommands::Actor(Simulation::TurnUnit&)> resolve);

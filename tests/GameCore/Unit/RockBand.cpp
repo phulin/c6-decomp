@@ -1,3 +1,6 @@
+#include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
+#include "GameCore/Unit/Commands/UnitRules.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "TourismEffectFixture.hpp"
@@ -741,6 +744,41 @@ void rolls() {
           && CultureOperations::Tourism::CalculateTourismBonusYield(INT32_MAX, 0) == -1, "signed 32-bit percent product");
 }
 
+void band_naming() {
+    Fixture f;
+    const PromotionUnitType types[]{{7, 1}};
+    const PromotionType promotions[]{{7}};
+    PlayerPromotions player{f.gameplay, 5, types, promotions};
+    bool ready = false, notify = false;
+    GameCore::Unit::Experience xp{f.unit(), f.unit().health, player, ready, notify};
+    f.grants.experience = [&](auto&) -> auto& { return xp; };
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> units;
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand> commands;
+    auto command = std::make_unique<GameCore::Definition::UnitCommand>();
+    command->m_CommandTypeHash = UnitCommands::name_unit;
+    commands.push_back(std::move(command));
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Game::Signals signals;
+    UnitCommands::UnitRules rules{units, commands, parameters, signals, &f.tourism};
+    GameCore::XP2::Unit::Commands::Manager manager;
+    manager.worlds.unit_rules = &rules;
+    manager.Initialize();
+    auto operations = f.manager();
+    UnitCommands::Actor actor{operations, f.unit()};
+    GameCore::Unit::Commands::Request request;
+    UnitCommands::Values values;
+    values.strings[UnitCommands::name_key] = {"The Satellites"};
+    check(manager.MakeRequest(UnitCommands::name_unit, values, request) && !manager.CanStart(actor, request),
+          "existing citizen name blocks band naming");
+    f.unit().citizen_name = -1;
+    f.tourism.units[band_type].possible = false;
+    check(!manager.CanStart(actor, request), "level one without tourism");
+    f.tourism.units[band_type].possible = true;
+    manager.Execute(actor, request);
+    check(f.unit().veteran_name == "The Satellites" && !manager.CanStart(actor, request),
+          "tourism eligibility bypasses level once");
+}
+
 void band_initialization() {
     Fixture f;
     const PromotionUnitType types[]{{7, 1}};
@@ -1058,6 +1096,7 @@ int main() {
         band_modifiers();
         activation_plots();
         rolls();
+        band_naming();
         band_initialization();
         additional_effects();
         concert_reports();
