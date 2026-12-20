@@ -1,3 +1,5 @@
+#include "Simulation/DistrictDamage.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "Simulation/CityTransfer/Player.hpp"
 #include "Simulation/EventInputs.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
@@ -553,18 +555,26 @@ std::int32_t TurnDistrict::GetDamage(std::uint32_t defense) const noexcept {
     return defense == garrison ? garrison_damage : (defense == outer ? outer_damage : 0);
 }
 
+void SetDistrictDamage(TurnDistrict& district, std::uint32_t defense, std::int32_t value,
+                       const GameCore::Player::ComponentID* component, CityEndEffects* effects) {
+    if (defense != TurnDistrict::garrison && defense != TurnDistrict::outer) return;
+    const bool garrison = defense == TurnDistrict::garrison;
+    const auto maximum = garrison ? district.garrison_max : district.outer_max;
+    auto& current = garrison ? district.garrison_damage : district.outer_damage;
+    const auto previous = current;
+    const auto applied = value < 0 ? 0 : std::min(value, maximum);
+    current = applied;
+    if (applied == previous) return;
+
+    const auto id = district.id;
+    if (component)
+        GameCore::Reporting::Event::Send({0xf74afc79, defense}, *component, applied, previous);
+    if (effects) effects->ReportDamage(id, defense, applied, previous);
+}
+
 // Linux XP2 RVA 0x291f790
 void TurnDistrict::SetDamage(std::uint32_t defense, std::int32_t value, CityEndEffects& effects) {
-    if (defense != garrison && defense != outer) {
-        return;
-    }
-    const auto maximum = defense == garrison ? garrison_max : outer_max;
-    auto& current = defense == garrison ? garrison_damage : outer_damage;
-    const auto previous = current;
-    current = value < 0 ? 0 : std::min(value, maximum);
-    if (current != previous) {
-        effects.ReportDamage(id, defense, current, previous);
-    }
+    SetDistrictDamage(*this, defense, value, nullptr, &effects);
 }
 
 // Linux XP2 RVA 0x2921a40

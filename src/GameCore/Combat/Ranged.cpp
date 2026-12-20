@@ -1,3 +1,4 @@
+#include "Simulation/DistrictDamage.hpp"
 #include "Simulation/CityTransfer/Player.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
@@ -2644,13 +2645,13 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
                     : sight.tiles.defs.districts.at(work->GetType()).internal_only)) {
                 districts->SetPillaged(work, true, owner, -1, city->queue);
                 if (auto* state = work->combat; state && state->garrison_max > 0 && work->IsComplete()) {
-                    if (cityWorld && cityWorld->damage) {
-                        state->SetDamage(Simulation::TurnDistrict::garrison, state->garrison_max, *cityWorld->damage);
-                        state->SetDamage(Simulation::TurnDistrict::outer, state->outer_max, *cityWorld->damage);
-                    } else {
-                        state->garrison_damage = state->garrison_max;
-                        state->outer_damage = state->outer_max;
-                    }
+                    const auto damage = [&](unsigned defense, int maximum) {
+                        const auto component = work->GetComponentID(sight.tiles);
+                        Simulation::SetDistrictDamage(*state, defense, maximum, &component,
+                                                      cityWorld ? cityWorld->damage : nullptr);
+                    };
+                    damage(Simulation::TurnDistrict::garrison, state->garrison_max);
+                    damage(Simulation::TurnDistrict::outer, state->outer_max);
                 }
                 const bool center = city->GetLocation() == location;
                 if (work->IsPillaged()) {

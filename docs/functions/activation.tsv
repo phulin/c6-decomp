@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x2820600	Simulation::ActivationCity::SetJustRebelledFrom	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
 0x28b94f0	Simulation::CityEndTurn::Heal	tests/GameCore/Player/Processor.cpp test_city_healing	implemented	Resolved siege, contamination and pillage, supplied parameter and message recipients.
 0x291f760	Simulation::TurnDistrict::GetDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Live borrowed garrison and outer damage.
-0x291f790	Simulation::TurnDistrict::SetDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Resolved maximum damage and synchronous event recipient.
+0x291f790	Simulation::TurnDistrict::SetDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Resolved maximum damage and synchronous observer. GNU 0x291f7ed–0x291f824 reports changed values via Event::Send({0xf74afc79, defense}, component, current, previous). The blast supplies a live district component (tests/GameCore/Combat/Ranged.cpp blast_infrastructure). Turn-only calls still use their observer without a component.
 0x291f840	Simulation::TurnDistrict::ChangeDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Resolved attacker level, raze rules, maxima and current turn.
 0x2921a40	Simulation::TurnDistrict::SetLastTurnDamaged	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	-
 0x294aee0	Simulation::TurnUnit::IsAutomated	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Operation automation sentinel.
