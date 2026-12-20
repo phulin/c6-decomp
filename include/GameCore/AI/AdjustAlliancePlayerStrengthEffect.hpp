@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustAlliancePlayerStrengthEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustAlliancePlayerStrengthEffect : public GameEffectAnalysis {
 public:
-    class AllianceStrengthData;
-    // XP2 declaration 0x20dbdb0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20dbea0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct AllianceStrengthData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustAlliancePlayerStrengthEffect::AllianceStrengthData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0b40
+struct AdjustAlliancePlayerStrengthEffect::AllianceStrengthData : public GameEffectAnalysis::AnalysisData {
     AllianceStrengthData();
-    // XP2 declaration 0x20e2b10
-    virtual ~AllianceStrengthData();
-private:
+    ~AllianceStrengthData() override;
     int m_Amount;  // 0x8
 };
 

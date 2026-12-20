@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class PlayerSuzerainFavorMultiplierEffect : public GameCore::AI::GameEffectAnalysis {
+class PlayerSuzerainFavorMultiplierEffect : public GameEffectAnalysis {
 public:
-    class SuzerainFavorMultiplierFavorData;
-    // XP2 declaration 0x20cac20
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cad10
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct SuzerainFavorMultiplierFavorData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class PlayerSuzerainFavorMultiplierEffect::SuzerainFavorMultiplierFavorData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dec10
+struct PlayerSuzerainFavorMultiplierEffect::SuzerainFavorMultiplierFavorData : public GameEffectAnalysis::AnalysisData {
     SuzerainFavorMultiplierFavorData();
-    // XP2 declaration 0x20e17d0
-    virtual ~SuzerainFavorMultiplierFavorData();
-private:
+    ~SuzerainFavorMultiplierFavorData() override;
     int m_amount;  // 0x8
 };
 

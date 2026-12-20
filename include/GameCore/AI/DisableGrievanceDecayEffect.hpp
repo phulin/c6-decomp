@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class DisableGrievanceDecayEffect : public GameCore::AI::GameEffectAnalysis {
+class DisableGrievanceDecayEffect : public GameEffectAnalysis {
 public:
-    class GrievanceDecayData;
-    // XP2 declaration 0x20d17f0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d18c0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct GrievanceDecayData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class DisableGrievanceDecayEffect::GrievanceDecayData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20df970
+struct DisableGrievanceDecayEffect::GrievanceDecayData : public GameEffectAnalysis::AnalysisData {
     GrievanceDecayData();
-    // XP2 declaration 0x20e1e20
-    virtual ~GrievanceDecayData();
-private:
+    ~GrievanceDecayData() override;
     bool m_disable;  // 0x8
 };
 

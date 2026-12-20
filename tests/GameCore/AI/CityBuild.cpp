@@ -9280,6 +9280,211 @@ void policyBuildingYields() {
     }
 }
 
+void diplomacyAnalyzers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::PlayerTypes;
+    // Collection and arguments projected from native-npc-full-game-10 gameplay.sqlite.
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ALLIANCE_ENVOY_POINTS_FROM_ALLY_TRIBUTARIES", "ENVOYS"},
+        {"COLLECTION_ALLIANCE_COMBATS", "EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER", "STRENGTH"},
+        {"COLLECTION_OWNER", "EFFECT_ALLIANCE_RESEARCH_AGREEMENT", "RESEARCH"},
+        {"COLLECTION_OWNER", "EFFECT_ALLIANCE_SCIENCE_SHARING", "SCIENCE"},
+        {"COLLECTION_OWNER", "EFFECT_ALLIANCE_TOURISM_SHARING", "TOURISM"},
+        {"COLLECTION_OWNER", "EFFECT_ALLIANCE_YIELD_INCOME_FROM_ALLY_RELIGION", "FAITH"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_BUILDING_FAVOR", "BUILDING"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS", "POINTS"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION", "GENERATION"},
+        {"COLLECTION_ALL_PLAYERS", "EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE", "BORDERS"},
+        {"COLLECTION_OWNER", "EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY", "DECAY"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER", "FAVOR"}});
+    for (const char* name : {"PSEUDOYIELD_INFLUENCE", "PSEUDOYIELD_DIPLOMATIC_FAVOR", "PSEUDOYIELD_TOURISM",
+                             "PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT", "PSEUDOYIELD_DIPLOMATIC_GRIEVANCE",
+                             "PSEUDOYIELD_TECHNOLOGY"})
+        rules.defs.addWeight(name, 1);
+    constexpr auto centerType = "BUILDING_BROADCAST_CENTER";
+    rules.defs.append(GetBuildingDefinitions(), [&](auto& row) { row.SetBuildingType(centerType); });
+    ModifierAnalyzer envoys, strength, research, science, tourism, faith, building, points, loss;
+    ModifierAnalyzer positive, negative, borders, decay, favor, zero, disabled, missing;
+    check(rules.initialize(envoys, "ALLIANCE_ENVOY_POINTS_FROM_ALLIANCE", "ENVOYS", "1", "", "", nullptr) &&
+          rules.initialize(strength, "ALLIANCE_ADJUST_COMBAT_STRENGTH", "STRENGTH", "5", "", "", nullptr) &&
+          rules.initialize(research, "ALLIANCE_RESEARCH_AGREEMENT", "RESEARCH", "30", "", "", nullptr) &&
+          rules.initialize(science, "ALLIANCE_SCIENCE_SHARING_FROM_ALLY", "SCIENCE", "10", "", "", nullptr) &&
+          rules.initialize(tourism, "ALLIANCE_TOURISM_SHARING_FROM_ALLY", "TOURISM", "20", "", "", nullptr) &&
+          rules.initialize(faith, "ALLIANCE_YIELDS_FROM_FOLLOWING_ALLY_RELIGION", "FAITH", "1", "YIELD_FAITH"),
+          "stock alliance analyzer registrations");
+    check(rules.initialize(points, "ADD_DIPLOMATIC_VICTORY_POINTS", "POINTS", "2", "", "", nullptr) &&
+          rules.initialize(loss, "REMOVE_DIPLOMATIC_VICTORY_POINTS", "POINTS", "-2", "", "", nullptr) &&
+          rules.initialize(positive, "WC_RES_PLAYER_GRIEVANCES_BUFF", "GENERATION", "100", "", "", nullptr) &&
+          rules.initialize(negative, "WC_RES_PLAYER_GRIEVANCES_DEBUFF", "GENERATION", "-50", "", "", nullptr) &&
+          rules.initialize(decay, "CYBER_WARFARE_DISABLE_GRIEVANCE_DECAY", "DECAY", "0", "1", "", "Disable") &&
+          rules.initialize(favor, "ORSZAGHAZ_DOUBLE_FAVOR_SUZERAIN", "FAVOR", "100", "", "", nullptr) &&
+          rules.initialize(building, "TEST_BUILDING", "BUILDING", "3", centerType, "", "BuildingType"),
+          "diplomacy analyzer registrations");
+    check(!rules.initialize(borders, "GUNBOATDIPLOMACY_OPENBORDERS", "BORDERS", "0", "", "", nullptr) &&
+          borders.EffectAnalyzer && borders.CollectionAnalyzer && !borders.EffectAnalyzerData &&
+          !rules.initialize(zero, "ZERO", "SCIENCE", "0.5", "", "", nullptr) &&
+          !rules.initialize(disabled, "OFF", "DECAY", "1", "0", "", "Disable") &&
+          !rules.initialize(missing, "MISSING", "BUILDING", "3", "MISSING", "", "BuildingType"),
+          "no payload for open borders, fractional whole amount, disabled flag or missing building");
+    GameEffects::ArgumentList stock;
+    stock.emplace_back("BuildingType", centerType, "ARGTYPE_IDENTITY", "", "");
+    stock.emplace_back("Favor", "3", "ARGTYPE_IDENTITY", "", "");
+    check(!building.EffectAnalyzer->InitializeData(stock), "Disinformation Campaign supplies Favor instead of Amount");
+
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    const auto run = [&](const ModifierAnalyzer& row) {
+        analysis.ExpectedBonusValue = 7;
+        return row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes);
+    };
+    const auto score = [&](const ModifierAnalyzer& row) {
+        check(run(row), "bound diplomacy analyzer accepts the target");
+        return analysis.ExpectedBonusValue;
+    };
+    for (const auto* row : {&envoys, &strength, &research, &science, &tourism, &faith, &building, &points,
+                            &positive, &negative, &favor}) {
+        check(!row->EffectAnalyzer->Analyze(analysis, nullptr, changes) && score(*row) == 7,
+              "null data fails before absent target succeeds");
+    }
+    check(score(decay) == 7 && score(borders) == 7, "no player preserves score");
+    Fixture f;
+    MinorCityCenter city(f);
+    CityTransfer::Player opponent{f.world, 1};
+    CityTransfer::Roster otherRoster{opponent};
+    auto& owner = f.game.players[0];
+    auto& other = f.game.players[1];
+    other.id = 1;
+    owner.game = other.game = &f.game;
+    f.game.turn_state(1).valid = true;
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Player::Diplomacy participants[3];
+    for (int id : {0, 1, 2}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    analysis.Player = &owner;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 3;
+    check(score(science) == 7 && score(research) == 7 && score(faith) == 7, "missing alliance partner");
+    analysis.Opponent = PlayerTypes{1};
+    check(score(science) == 17 && GameEffectAnalyzer::AnalyzeModifier(analysis, science, changes) &&
+          analysis.ExpectedBonusValue == 10,
+          "owner dispatch adds half of ten science for two turns");
+    check(score(building) == 7, "missing Broadcast Center");
+    f.record.buildings.entries[0].location = f.local.center;
+    check(score(building) == 13, "building contributes per-turn favor");
+    analysis.TimeHorizon = 1;
+    check(score(building) == 7 && score(science) == 12, "building endpoints cancel while timed streams retain one turn");
+    analysis.TimeHorizon = 3;
+
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    rules.defs.append(GetUnitDefinitions()).SetCombat(20);
+    GameCore::Unit::Instance warrior{0, 0, 103};
+    analysis.Unit = &warrior;
+    analysis.Unit1 = GameCore::UnitTypes{0};
+    analysis.Count = 6;
+    warrior.health.combat = 19;
+    check(score(strength) == 7, "negative alliance combat difference");
+    warrior.health.combat = 22;
+    check(score(strength) == 20, "uncapped advantage includes 5 times combat power scaling before truncation");
+    analysis.Unit = nullptr;
+
+    Influence::EnvoyOrders orders{relations};
+    f.game.GetSignals().envoys = &orders;
+    DismissalCommands::Player levy[3];
+    GameCore::Player::Influence influence[3];
+    for (int i : {1, 2})
+        orders.players.emplace(i, Influence::EnvoyPlayer{influence[i], levy[i], Influence::Kind::minor});
+    orders.alive = f.game.lists.minors = {1, 2};
+    check(!run(envoys) && !run(favor) && score(borders) == 27, "no tributaries and two available open borders");
+    levy[1].suzerain = 0;
+    levy[2].suzerain = 1;
+    check(score(envoys) == 7 && score(favor) == 7 && score(borders) == 17,
+          "nonzero tributary streams only set return flags, own suzerainty excludes a border");
+    levy[2].suzerain = -1;
+    check(!run(envoys) && score(favor) == 7, "envoy count uses ally while favor uses owner");
+
+    f.game.lists.majors = {1, 2};
+    auto& firstPair = relations.pairs.at(relations.index(0, 1));
+    firstPair.holder = 1;
+    firstPair.grievance = 20;
+    auto& secondPair = relations.pairs.at(relations.index(0, 2));
+    secondPair.holder = 0;
+    secondPair.grievance = 4;
+    check(score(negative) == -3 && score(positive) == 7 && score(decay) == 23,
+          "foreign grievance percentage and positive signed total from majors");
+    analysis.Opponent = PlayerTypes{0};
+    check(score(positive) == 7 && score(negative) == 7, "negative self total is skipped");
+    firstPair.holder = 0;
+    check(score(positive) == 31 && score(negative) == 7 && score(decay) == 7, "reverse perspective and positive self total");
+
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats ours{f.roster.grants.treasury, congress};
+    GameCore::Player::Stats theirs{otherRoster.grants.treasury, congress};
+    f.roster.grants.statistics = &ours;
+    otherRoster.grants.statistics = &theirs;
+    ours.ChangeDiplomaticVictoryPointsBasedOnTooltip("OWN", 18);
+    theirs.ChangeDiplomaticVictoryPointsBasedOnTooltip("OTHER", 15);
+    check(score(points) == 31 && score(loss) == 7, "double positive own points and clamp distance to one");
+    analysis.Opponent = PlayerTypes{1};
+    check(score(points) == 7 && score(loss) == 11, "negative opponent points and squared distance");
+    Congress::EmergencyStore store;
+    diplomacy.emergencies = &store;
+    auto& event = store.entries.emplace_back(0, 0, 0, 10);
+    event.members = {1};
+    event.scores[1] = 1;
+    check(score(loss) == 14, "top bracket shrinks distance before squaring");
+    event.end = -1;
+    check(score(loss) == 11, "pending emergency excluded");
+
+    check(score(faith) == 7, "ally without a religion");
+    f.religions.religions.Edit().push_back({.type = 2, .founder = 1});
+    f.record.EditReligion().entries.push_back({GameCore::ReligionTypes{2}, 4, GameCore::FixedPoint{0}, false});
+    check(score(faith) == 15, "faith from the ally's followers in the owner's cities");
+    f.record.EditCulture().Initialize(f.record);
+    Relics::Rules works;
+    works.definitions = {{0}};
+    Relics::Culture culture{f.gameplay, works};
+    culture.works.emplace_back(0, 0, "", 1);
+    Relics::Buildings slots{f.record.identity, f.record.buildings, {{0, {{0, 0}}}}};
+    Tourism::Rules inputs{f.cities};
+    inputs.works = {{4}};
+    inputs.great_works = &culture;
+    inputs.buildings.resize(1);
+    Tourism::City source{f.record, inputs, &slots};
+    Tourism::Player visitor{1, {&source, 1}};
+    diplomacy.tourism[1] = &visitor;
+    check(score(tourism) == 167, "tourism uses amount as a direct multiplier");
+    ModifierAnalyzer fractional;
+    check(rules.initialize(fractional, "HALF", "TOURISM", "0.5", "", "", nullptr) &&
+          score(fractional) == 11, "fractional tourism survives Q8 conversion");
+
+    auto& tech = rules.defs.append(GetTechnologyDefinitions());
+    tech.SetEraReference(0);
+    f.techs.definitions.push_back(tech);
+    f.techs.iteration.push_back(GameCore::TechTypes{0});
+    f.techs.nodes.emplace_back(GameCore::TechTypes{0}, true, -1);
+    GameCore::Player::Techs self{f.techs}, partner{f.techs};
+    relations.technologies = &f.techs;
+    relations.sources[0].techs = &self;
+    relations.sources[1].techs = &partner;
+    owner.game_era = 1;
+    analysis.TimeHorizon = 34;
+    check(score(research) == 7, "no eligible partner tech");
+    partner.acquired[0] = true;
+    check(score(research) == 10 && !changes.size() && !f.gameplay.calls,
+          "research agreement delays by thirty turns then halves the earlier-era tech value without RNG");
+}
+
 void treeGrantValues() {
     using namespace GameCore::AI;
     constexpr auto governorType = "MODIFIER_PLAYER_ADJUST_GOVERNOR_POINTS";
@@ -16351,6 +16556,7 @@ int main(int argc, char** argv) {
     policyGrowthValues();
     policyBuildingProduction();
     policyBuildingYields();
+    diplomacyAnalyzers();
     treeGrantValues();
     governmentModifiers();
     tradeRouteAnalyzers();
