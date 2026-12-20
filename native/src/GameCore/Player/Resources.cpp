@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Power.hpp"

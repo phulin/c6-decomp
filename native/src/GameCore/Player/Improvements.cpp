@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"

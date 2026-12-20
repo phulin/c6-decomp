@@ -3,6 +3,7 @@
 #include "Data/VariantContainer.hpp"
 #include "Data/Variant.hpp"
 #include "Data/ArrayVariant.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
 #include <EASTL/map.h>
 
 namespace Data {
@@ -14,6 +15,9 @@ public:
     VariantMap();
     VariantMap(VariantManager*);
     ~VariantMap() override;
+    void Clear(::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
+    void Copy(const VariantMap& source,
+              ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
     // XP2 declaration 0x26932d0
     VariantMap& operator=(const VariantMap&);
     VariantContainerTypes GetType() const override;

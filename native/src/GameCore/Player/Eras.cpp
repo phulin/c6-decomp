@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Eras.hpp"
 
 namespace GameCore::Player {

@@ -284,6 +284,15 @@ def _render(record, records, problems, parents, anonymous):
         witness = "0x281b462" if "::City::" in owner else "0x2d8bcb2"
         problems.append(dict(name=owner, reason="inferred Manager friendship", witness=witness))
         lines.append("    friend class Manager;")
+    if owner == "GameCore::City::BuildQueue":
+        problems.append(dict(name=owner, reason="inferred cache access to protected queue methods",
+                             witness="0x2709730, 0x2709a90"))
+        lines.append("    friend class GameCore::Cache::City::BuildQueue;")
+    if owner in ("GameCore::Cache::City::BuildQueue", "GameCore::Cache::City::Citizens"):
+        witness = "0x270c380" if owner.endswith("BuildQueue") else "0x2710920"
+        manager = "GameCore::Cache::City" + owner.split("::")[-1] + "::EventStream::Manager"
+        problems.append(dict(name=owner, reason="inferred event stream friendship", witness=witness))
+        lines.append(f"    friend class {manager};")
     access = "private" if record["kind"] == "class" else "public"
 
     def emit(member, text):
@@ -391,6 +400,11 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        if owner == "TrackedValue" and 0x2128a20 in addresses:
+            problems.append(dict(name=owner, reason="inferred default arguments",
+                                 witness="0x2b87a70, 0x2b882b0"))
+            decl = decl.replace("bool includeSteps,", "bool includeSteps = true,")
+            decl = decl.replace("base);", "base = 0);")
         if owner == "GameAttribute" and 0x2126a00 in addresses:
             # DWARF omits default arguments. The implicit constructors of
             # PlayerReligion::EventStream::Entry and PlayerStats::Reflection::Variants1

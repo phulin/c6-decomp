@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.hpp"
 
 namespace GameCore::Player {

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
 #include "GameCore/AI/ValueManager.hpp"
