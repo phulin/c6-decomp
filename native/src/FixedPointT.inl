@@ -53,3 +53,20 @@ template<unsigned int Precision>
 const int FixedPointT<Precision>::GetRaw() const {
     return m_rawValue;
 }
+
+// Linux XP2 RVA 0x1fceb60
+template<unsigned int Precision>
+FixedPointT<Precision>::FixedPointT() : m_rawValue(0) {}
+
+// Linux XP2 RVA 0x1fcdc10
+template<unsigned int Precision>
+FixedPointT<Precision>& FixedPointT<Precision>::operator=(int source) {
+    m_rawValue = static_cast<int>(static_cast<unsigned>(source) << Precision);
+    return *this;
+}
+
+// Linux XP2 RVA 0x21c1020
+template<unsigned int Precision>
+void FixedPointT<Precision>::SetRaw(int rawValue) {
+    m_rawValue = rawValue;
+}
