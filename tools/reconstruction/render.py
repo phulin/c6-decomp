@@ -195,7 +195,7 @@ def _methods(record, members, problems):
         if member["kind"] != "method":
             continue
         name = member["name"]
-        if re.match(r"^(?!operator<)(?:\w+|operator(?:\(\)|\[\]|=))<", name):
+        if re.match(r"^(?!operator<)(?:\w+|operator(?:\(\)|\[\]|=|>>))<", name):
             key = (name.split("<")[0], member.get("file"), member.get("line"), member["access"])
             groups.setdefault(key, []).append(member)
         else:

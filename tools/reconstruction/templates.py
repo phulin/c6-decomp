@@ -201,7 +201,7 @@ def _signal_method(m, signature, skip):
     suffix = _tokens("(" + ", ".join(p["type"] for p in params[skip:]) + ")")
     if signature[-len(suffix):] != suffix:
         raise ValueError("signal arguments disagree with the signature")
-    prefix = params[:skip]
+    prefix = [dict(p, name="") for p in params[:skip]]
     types = [p["type"] for p in prefix] + ["Args..."]
     decl = m["type"] + " " + m["name"] + "(" + ", ".join(types) + ");"
     return dict(m, params=prefix + [dict(type="Args...", name="")], decl=decl)
@@ -338,6 +338,24 @@ def _member_groups(path, rows, signatures, issues):
                         issues.add("iterator_mixin type parameter inferred from incomplete nested types")
                     m.update(decl=decl, name=label)
             if m["kind"] == "method":
+                # A member template contributes independent arguments for each
+                # instantiation. Keep these observations for the second pass
+                # which aligns the function's own template argument columns.
+                if (path, label.partition("<")[0]) in {
+                        ("GameEffects::Registry", "Register"),
+                        ("GameEffects::Memory::Allocator", "Allocator"),
+                        ("GameEffects::Memory::Allocator", "construct"),
+                        ("GameEffects::Memory::Allocator", "destroy"),
+                        ("GameCore::Definition::ScalerPropertyBuilder", "ResolveReferences"),
+                        ("GameCore::Definition::CollectionPropertyBuilder", "ResolveReferences"),
+                        ("GameCore::Lua::MethodWrapper", "BasicLuaMethod")} and "<" in label:
+                    if path == "GameCore::Lua::MethodWrapper":
+                        instance = [p for p in row["members"] if p["kind"] == "template"][1]["type"]
+                        decl = m["decl"].replace("(" + instance + "::*", "(InstanceType::*")
+                        decl = decl.replace("::*)(", "::* func)(").replace("lua_State *,", "lua_State * L,")
+                        m = dict(m, decl=decl)
+                    groups["instance", i, len(groups)].append((i, m))
+                    continue
                 if label.startswith("operator "):
                     label = "conversion"
                 elif not label.startswith("operator"):
@@ -358,11 +376,57 @@ def _member_groups(path, rows, signatures, issues):
     return groups
 
 
+def _method_declarations(entries, columns):
+    """Reconcile missing argument names and split function pointer declarators."""
+    params = [e["params"] for _, e in entries]
+    labels = []
+    for group in zip(*params):
+        observed = {p.get("name", "") for p in group} - {""}
+        labels.append(next(iter(observed)) if len(observed) == 1 else "")
+    result = []
+    for i, (_, entry) in enumerate(entries):
+        decl = entry["decl"]
+        old = ", ".join((p["type"] + " " + p.get("name", "")).rstrip() for p in params[i])
+        new = ", ".join((p["type"] + " " + label).rstrip() for p, label in zip(params[i], labels))
+        if old != new:
+            decl = decl.replace("(" + old + ")", "(" + new + ")", 1)
+            for param, label in zip(params[i], labels):
+                if "::*" in param["type"] and label and not param.get("name"):
+                    decl = decl.replace("::*)(", "::* " + label + ")(", 1)
+        # A function returning a pointer to a function pointer has its name
+        # inside the result declarator. Put the complete template argument
+        # first so the same inference handles the ordinary value types.
+        if "(*" in decl:
+            decl = _pointer_type(decl, columns, i)
+        result.append(decl)
+    return result
+
+
+def _pointer_type(text, columns, i):
+    for _, values in columns:
+        arg = values[i]
+        if "(" not in arg or "(*" not in "".join(arg):
+            continue
+        # Match the complete signature, including the return type, so a
+        # nested function with different arguments cannot bind by accident.
+        before, sep, after = "".join(arg).partition("(*)")
+        if not sep:
+            continue
+        match = re.search(r"(.+?)\(\*(const )?([*&]*)(.*?)\)(\([^()]*\))", text)
+        if match and "".join(_tokens(match[1])).endswith(before) and "".join(_tokens(match[5])) == after:
+            return (match[1] + "(*)" + match[5] + " " + (match[2] or "") +
+                    match[3] + match[4] + text[match.end():])
+    return text
+
+
 def _members(groups, rows, columns, parameters, issues):
     members = []
     seen = {}
     for group_key, entries in groups.items():
         m = dict(entries[0][1])
+        if group_key[0] == "instance":
+            members.append(m)
+            continue
         subset = columns
         if len(entries) != len(rows):
             issues.add("partial observations for " + m["kind"] + " " + group_key[1])
@@ -376,11 +440,19 @@ def _members(groups, rows, columns, parameters, issues):
                 m["name"] = infer([entry["name"] for _, entry in entries])
             for key in ("type", "decl"):
                 if key in m:
-                    m[key] = infer([entry[key] for _, entry in entries])
+                    values = [entry[key] for _, entry in entries]
+                    if m["kind"] == "method" and "params" in m:
+                        if key == "decl":
+                            values = _method_declarations(entries, subset)
+                        elif any("(*" in v for v in values):
+                            values = [_pointer_type(v, subset, i) for i, v in enumerate(values)]
+                    m[key] = infer(values)
             if m.get("type_name") and "<" in m["type_name"]:
                 m["type_name"] = _split(m["type_name"])[0]
             if "params" in m:
-                m["params"] = [dict(p, type=infer([e["params"][j]["type"] for _, e in entries]))
+                m["params"] = [dict(p, type=infer([_pointer_type(e["params"][j]["type"], subset, i)
+                                                   if "(*" in e["params"][j]["type"] else e["params"][j]["type"]
+                                                   for i, (_, e) in enumerate(entries)]))
                                for j, p in enumerate(m["params"])]
         except ValueError as exc:
             if m["kind"] == "field" and not m.get("static"):

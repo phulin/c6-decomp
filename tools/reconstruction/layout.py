@@ -191,7 +191,8 @@ def main():
     args = p.parse_args()
     with (args.tree / "declarations.jsonl").open() as stream:
         generated = {d["name"] for d in map(json.loads, stream)
-                     if d["kind"] in ("class", "struct", "union") and not d["instances"]}
+                     if d["kind"] in ("class", "struct", "union") and not d["instances"]
+                     and not d.get("internal") and not d.get("incomplete")}
     if not generated:
         raise ValueError("no generated records")
     path = dump(args.build.resolve(), args.wrapper.resolve(), (args.tree / "include").resolve(), generated)
