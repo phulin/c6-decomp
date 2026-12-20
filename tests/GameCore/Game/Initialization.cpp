@@ -1,3 +1,7 @@
+#include "BehaviorTreeGame.hpp"
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
@@ -56,6 +60,10 @@ extern "C" {
 int sqlite3_open(const char*, sqlite3**);
 int sqlite3_close(sqlite3*);
 int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
+
+namespace GameCore::AI::Operation {
+extern Data::TypedVariantManager ms_kVariantManager;
 }
 
 namespace {
@@ -1331,16 +1339,31 @@ void test_global_startup() {
         f.slot(1);
         Test::DefinitionContext catalog(f.game);
         catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-        GameCore::Game::Instance active;
-        Globals::ms_pkCurrentGame = &active;
-        active.global_ai = &catalog.global_ai;
+        Test::BehaviorTreeGame active(&catalog.global_ai);
+        using namespace GameCore::AI;
+        auto& nodes = const_cast<GameCore::Definition::NodeDefinitionCollection&>(
+            catalog.context.m_pkDefinitions->GetNodeDefinitionDefinitions());
+        auto row = std::make_unique<GameCore::Definition::NodeDefinition>();
+        row->SetNodeType("Notify Owner");
+        row->SetCollectionIndex(0);
+        nodes.push_back(std::move(row));
+        auto& variants = Operation::ms_kVariantManager;
+        Data::TypedVariantManager unrelated;
+        unrelated.RegisterKey("SameKey");
+        variants.RegisterKey("SameKey");
+        Operation::OperationEvaluator::ShutdownGame();
+        expect(variants.names.empty() && unrelated.names.size() == 1, "operation registry is isolated");
+        variants.RegisterKey("NextGame");
         catalog.global_ai.Initialize();
-        expect(catalog.global_ai.IsInitialized(), "prior service active");
+        expect(catalog.global_ai.IsInitialized() && variants.names.size() == 1 &&
+               BehaviorTree::Factory::Get().definitionIndex(BehaviorTree::NODE_TYPE::NT_NOTIFY_OWNER) == 0,
+               "global startup binds node indices before the prototype factory loads");
         f.observe = [&](Step step) {
             if (step == initialize_map_manager)
                 expect(catalog.global_ai.IsInitialized() == enabled, "AI gate before map startup");
         };
         f.game.InitializeGame();
+        expect(variants.names.empty(), "shutdown clears operation keys across game resets");
         expect(!f.saw(uninitialize_global_ai) && !f.saw(initialize_global_ai) &&
                f.game.GetSignals().combat_occurred.Empty() == !enabled, "bound AI replaces lifecycle hooks");
         bool initialized = false;

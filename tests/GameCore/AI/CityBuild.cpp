@@ -17247,14 +17247,48 @@ void sites() {
 }
 
 void cityManagerStartup() {
-    UnitDefinitions definitions;
     Fixture f;
+    UnitDefinitions definitions{f.game};
     auto& owner = f.game.players[1];
     auto& slot = f.config.slots[1];
     owner.Construct(f.game, 1);
     auto* manager = owner.GetCityManager();
     check(manager && manager->m_pkPlayer == &owner && !owner.roster && !manager->IsInitialized(),
           "player construction precedes city AI activation");
+    // A city-state can arrive without a resolved leader, city roster or treasury.
+    slot.SetAsAI();
+    slot.level = Religion::minor_level;
+    owner.ever_alive = true;
+    f.game.player_to_index[1] = 1;
+    f.game.turn_state(1).valid = true;
+    definitions.catalog.global_ai.m_eState = GameCore::AI::InitializationState::INITIALIZED;
+    owner.InitializeAiSystems();
+    auto& early = owner.GetEconomicAI();
+    auto& signals = owner.GetSignals();
+    const auto subscriptions = signals.start_new_turn.GetSubscriptionCount();
+    check(!manager->IsInitialized() && early.IsInitialized() && early.m_player == &owner &&
+          early.savings().empty() && !early.totalSavingWeight() && early.yieldPriorityBoosts().size() == 3 &&
+          early.m_turnActivatedSignal.get() && early.m_startTurnSignal.get() && early.m_offTurnSignal.get() &&
+          early.m_receivedContractSignal.get() && early.m_newUnitCallback.get(),
+          "unresolved leader starts trade and registers all five player listeners before city setup");
+    std::stringstream saved;
+    Serialization::OStream out{saved, f.defs, {}};
+    out << early;
+    Serialization::IStream in{saved, f.defs, {}};
+    in >> early;
+    check(saved.peek() == EOF && early.IsInitialized() && early.savings().empty() && early.m_player == &owner,
+          "an empty city-state budget reloads on the live owner");
+    owner.InitializeAiSystems();
+    early.m_doneOffTurn = true;
+    (void)signals.start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{3});
+    signals.turn_activate.Emit(3, true);
+    check(subscriptions && signals.start_new_turn.GetSubscriptionCount() == subscriptions &&
+          !early.m_doneOffTurn && early.savings().empty(), "one live receiver and no spending without accounts");
+    early.Uninitialize();
+    check(signals.start_new_turn.GetSubscriptionCount() + 1 == subscriptions,
+          "economic shutdown removes only its own player listener");
+    owner.ever_alive = false;
+    definitions.catalog.global_ai.m_eState = GameCore::AI::InitializationState::UNINITIALIZED;
     CityTransfer::Player player{f.world, 1};
     CityTransfer::Roster roster{player};
     GameCore::AI::Control::Manager control;

@@ -1,3 +1,4 @@
+#include "Data/TypedVariantManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
@@ -48,13 +49,12 @@ OperationEvaluator::OperationEvaluator(const GameCore::AI::Operation::OperationE
 // Linux XP2 RVA 0x216fde0
 void OperationEvaluator::StartupGame() {}
 
-// XP2 pending 0x216fdf0
+// XP2 keeps this registry separate from the default property keys.
+Data::TypedVariantManager ms_kVariantManager;
+
+// Linux XP2 RVA 0x216fdf0
 void OperationEvaluator::ShutdownGame() {
-    /* XP2 assembly
-    0x216fdf0: lea    rdi,[rip+0x1a91089]        # 3c00e80 <GameCore::AI::Operation::ms_kVariantManager>
-    0x216fdf7: jmp    1e45800 <Data::VariantManager::Clear()@plt>
-    */
-    xp2::unimplemented(0x216fdf0);
+    ms_kVariantManager.names.clear();
 }
 
 // Linux XP2 RVA 0x216fe00

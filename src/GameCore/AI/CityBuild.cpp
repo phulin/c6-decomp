@@ -3821,221 +3821,25 @@ void Economic::bindSavings(std::array<int, 4> weights, YieldTypes gold, const Ga
 
 // Linux XP2 RVA 0x20a3c80
 bool Economic::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x20a3c80: push   rbp
-    0x20a3c81: push   r15
-    0x20a3c83: push   r14
-    0x20a3c85: push   r13
-    0x20a3c87: push   r12
-    0x20a3c89: push   rbx
-    0x20a3c8a: push   rax
-    0x20a3c8b: mov    r14,rsi
-    0x20a3c8e: mov    r12,rdi
-    0x20a3c91: cmp    BYTE PTR [r12+0x98],0x0
-    0x20a3c9a: jne    20a3f52
-    0x20a3ca0: mov    QWORD PTR [r12+0xa0],r14
-    0x20a3ca8: mov    rdi,r12
-    0x20a3cab: call   1e136c0 <GameCore::AI::Economic::InitArchive()@plt>
-    0x20a3cb0: mov    rdi,r14
-    0x20a3cb3: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
-    0x20a3cb8: test   al,al
-    0x20a3cba: je     20a3d42
-    0x20a3cc0: mov    rdi,r14
-    0x20a3cc3: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20a3cc8: test   al,al
-    0x20a3cca: jne    20a3d42
-    0x20a3ccc: mov    rdi,r14
-    0x20a3ccf: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
-    0x20a3cd4: mov    ebp,eax
-    0x20a3cd6: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20a3cdb: mov    rdi,rax
-    0x20a3cde: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x20a3ce3: mov    rdi,rax
-    0x20a3ce6: call   1e58740 <GameCore::AI::GlobalAi::GetSavingsHandler()@plt>
-    0x20a3ceb: mov    r15,rax
-    0x20a3cee: cmp    ebp,0xffffffff
-    0x20a3cf1: je     20a3d42
-    0x20a3cf3: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x20a3cf8: mov    rdi,rax
-    0x20a3cfb: mov    esi,ebp
-    0x20a3cfd: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
-    0x20a3d02: mov    rdi,rax
-    0x20a3d05: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
-    0x20a3d0a: mov    r13,rax
-    0x20a3d0d: lea    rdi,[r12+0x1d8]
-    0x20a3d15: call   1dff5b0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3d1a: mov    rbx,rax
-    0x20a3d1d: mov    rdi,r14
-    0x20a3d20: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x20a3d25: mov    ebp,eax
-    0x20a3d27: mov    rdi,r14
-    0x20a3d2a: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x20a3d2f: mov    rdi,r15
-    0x20a3d32: mov    rsi,rbx
-    0x20a3d35: mov    rdx,r13
-    0x20a3d38: mov    ecx,ebp
-    0x20a3d3a: mov    r8d,eax
-    0x20a3d3d: call   1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x20a3d42: lea    r15,[r12+0x1e8]
-    0x20a3d4a: mov    rdi,r15
-    0x20a3d4d: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x20a3d52: mov    rbx,rax
-    0x20a3d55: mov    rdi,r15
-    0x20a3d58: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20a3d5d: xor    ecx,ecx
-    0x20a3d5f: cmp    rbx,rax
-    0x20a3d62: je     20a3d7b
-    0x20a3d64: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20a3d70: add    ecx,DWORD PTR [rbx]
-    0x20a3d72: add    rbx,0x4
-    0x20a3d76: cmp    rax,rbx
-    0x20a3d79: jne    20a3d70
-    0x20a3d7b: mov    DWORD PTR [rsp],ecx
-    0x20a3d7e: lea    rdi,[r12+0x1c0]
-    0x20a3d86: mov    rsi,rsp
-    0x20a3d89: call   1f15f10 <FAutoVariable<int, GameCore::AI::Economic>::operator=(int&&)@plt>
-    0x20a3d8e: lea    r13,[r12+0x228]
-    0x20a3d96: mov    rdi,r13
-    0x20a3d99: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3d9e: mov    rbx,rax
-    0x20a3da1: mov    rdi,r15
-    0x20a3da4: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20a3da9: mov    ebp,eax
-    0x20a3dab: mov    r15,rsp
-    0x20a3dae: xor    esi,esi
-    0x20a3db0: mov    rdi,r15
-    0x20a3db3: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3db8: mov    rdi,rbx
-    0x20a3dbb: mov    esi,ebp
-    0x20a3dbd: mov    rdx,r15
-    0x20a3dc0: call   1efa670 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x20a3dc5: mov    rdi,r13
-    0x20a3dc8: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3dcd: mov    rdi,rax
-    0x20a3dd0: call   1dfffa0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::begin()@plt>
-    0x20a3dd5: mov    r15,rax
-    0x20a3dd8: mov    rdi,r13
-    0x20a3ddb: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3de0: mov    rdi,rax
-    0x20a3de3: call   1ef83b0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::end()@plt>
-    0x20a3de8: mov    rbx,rax
-    0x20a3deb: sub    rbx,r15
-    0x20a3dee: test   rbx,rbx
-    0x20a3df1: jle    20a3e18
-    0x20a3df3: shr    rbx,0x2
-    0x20a3df7: add    rbx,0x1
-    0x20a3dfb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20a3e00: xor    esi,esi
-    0x20a3e02: mov    rdi,r15
-    0x20a3e05: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x20a3e0a: add    r15,0x4
-    0x20a3e0e: add    rbx,0xffffffffffffffff
-    0x20a3e12: cmp    rbx,0x1
-    0x20a3e16: jg     20a3e00
-    0x20a3e18: lea    rdi,[r12+0x298]
-    0x20a3e20: call   1f87330 <FAutoVariable<GameCore::AI::Trade::Player, GameCore::AI::Economic>::edit()@plt>
-    0x20a3e25: xor    edx,edx
-    0x20a3e27: mov    rdi,rax
-    0x20a3e2a: mov    rsi,r14
-    0x20a3e2d: call   1f03760 <GameCore::AI::Trade::Player::Initialize(GameCore::Player::Instance*, unsigned int)@plt>
-    0x20a3e32: mov    rbx,rsp
-    0x20a3e35: xor    esi,esi
-    0x20a3e37: mov    rdi,rbx
-    0x20a3e3a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3e3f: lea    rdi,[r12+0x118]
-    0x20a3e47: mov    rsi,rbx
-    0x20a3e4a: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3e4f: mov    rbx,rsp
-    0x20a3e52: xor    esi,esi
-    0x20a3e54: mov    rdi,rbx
-    0x20a3e57: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3e5c: lea    rdi,[r12+0x130]
-    0x20a3e64: mov    rsi,rbx
-    0x20a3e67: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3e6c: mov    rbx,rsp
-    0x20a3e6f: xor    esi,esi
-    0x20a3e71: mov    rdi,rbx
-    0x20a3e74: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3e79: lea    rdi,[r12+0x148]
-    0x20a3e81: mov    rsi,rbx
-    0x20a3e84: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3e89: mov    rbx,rsp
-    0x20a3e8c: xor    esi,esi
-    0x20a3e8e: mov    rdi,rbx
-    0x20a3e91: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3e96: lea    rdi,[r12+0x160]
-    0x20a3e9e: mov    rsi,rbx
-    0x20a3ea1: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3ea6: mov    rbx,rsp
-    0x20a3ea9: xor    esi,esi
-    0x20a3eab: mov    rdi,rbx
-    0x20a3eae: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3eb3: lea    rdi,[r12+0x178]
-    0x20a3ebb: mov    rsi,rbx
-    0x20a3ebe: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3ec3: mov    rbx,rsp
-    0x20a3ec6: xor    esi,esi
-    0x20a3ec8: mov    rdi,rbx
-    0x20a3ecb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3ed0: lea    rdi,[r12+0x190]
-    0x20a3ed8: mov    rsi,rbx
-    0x20a3edb: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a3ee0: mov    DWORD PTR [rsp],0x0
-    0x20a3ee7: lea    rdi,[r12+0x1a8]
-    0x20a3eef: mov    rsi,rsp
-    0x20a3ef2: call   1f15f10 <FAutoVariable<int, GameCore::AI::Economic>::operator=(int&&)@plt>
-    0x20a3ef7: lea    rdi,[r12+0x200]
-    0x20a3eff: call   1f9fbf0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3f04: mov    rbx,rax
-    0x20a3f07: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20a3f0c: mov    rdi,rax
-    0x20a3f0f: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x20a3f14: mov    ebp,eax
-    0x20a3f16: mov    r14,rsp
-    0x20a3f19: xor    esi,esi
-    0x20a3f1b: mov    rdi,r14
-    0x20a3f1e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3f23: mov    rdi,rbx
-    0x20a3f26: mov    esi,ebp
-    0x20a3f28: mov    rdx,r14
-    0x20a3f2b: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x20a3f30: mov    rdi,QWORD PTR [r12+0xa0]
-    0x20a3f38: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20a3f3d: test   al,al
-    0x20a3f3f: jne    20a3f49
-    0x20a3f41: mov    rdi,r12
-    0x20a3f44: call   1f5d560 <GameCore::AI::Economic::InitializeSignals()@plt>
-    0x20a3f49: mov    BYTE PTR [r12+0x98],0x1
-    0x20a3f52: mov    al,0x1
-    0x20a3f54: add    rsp,0x8
-    0x20a3f58: pop    rbx
-    0x20a3f59: pop    r12
-    0x20a3f5b: pop    r13
-    0x20a3f5d: pop    r14
-    0x20a3f5f: pop    r15
-    0x20a3f61: pop    rbp
-    0x20a3f62: ret
-    */
     if (IsInitialized()) return true;
     if (!player || !player->game) return false;
     const auto& slot = player->game->GetConfiguration(player->GetID());
     const bool barbarian = slot.level == Simulation::Initialization::barbarian;
     if (!barbarian && !slot.IsMinor() && !player->IsFreeCities(player->game->config)) return false;
-    if (slot.IsMinor() && !player->GetTreasury()) return false;
     const bool definitions = Context::Globals::GetContext() && Context::Globals::GetDefinitions();
-    const bool query = !people && !barbarian && GlobalAi::HasAiPersonality(player);
-    if (query && (!definitions || !GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized())) return false;
 
     m_player = player;
     InitArchive();
     auto& weights = m_savingWeights.m_value;
-    if (query) {
+    if (!people && GlobalAi::HasAiPersonality(player) && !barbarian && definitions &&
+        GlobalAi::IsInstanced() && GlobalAi::Get().IsInitialized()) {
         const auto leader = GlobalAi::GetLeaderType(player);
-        const auto* row = Definitions::GetLeaderDefinitions().At(unsigned(leader));
-        if (!row) return false;
-        Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler().ExecuteLeaderQuery(m_savingWeights.edit(),
-            row->GetLeaderType(), CivilizationTypes{player->GetCivilizationType(player->game->config)},
-            HandicapTypes{player->difficulty});
+        if (leader != LeaderTypes{-1}) {
+            const auto* row = Definitions::GetLeaderDefinitions().At(unsigned(leader));
+            if (row) Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler().ExecuteLeaderQuery(m_savingWeights.edit(),
+                row->GetLeaderType(), CivilizationTypes{player->GetCivilizationType(player->game->config)},
+                HandicapTypes{player->difficulty});
+        }
     }
     unsigned total = 0;
     for (int weight : weights) total += unsigned(weight);
@@ -4047,11 +3851,7 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
     }
     if (slot.IsMinor()) {
         if (!people && player->game->components) people = Game::GreatPeople::Get(*player->game->components);
-        if (!people || weights.size() != unsigned(SAVINGS_TYPE::NUM_SAVINGS_ACCOUNTS) || !total || int(goldYield) < 0) {
-            people = nullptr;
-            return false;
-        }
-        yieldCount = std::max(yieldCount, unsigned(goldYield) + 1);
+        if (int(goldYield) >= 0) yieldCount = std::max(yieldCount, unsigned(goldYield) + 1);
     }
     m_totalSavingWeight.edit() = int(total);
     auto& accounts = m_savings.edit();
@@ -4095,7 +3895,8 @@ void Economic::InitializeSignals() {
 // Linux XP2 RVA 0x20a42d0
 void Economic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler();
-    handler.ExecuteAgendaQuery(m_savingWeights.edit(), agenda, HandicapTypes{m_player->difficulty});
+    if (!m_savingWeights.m_value.empty())
+        handler.ExecuteAgendaQuery(m_savingWeights.edit(), agenda, HandicapTypes{m_player->difficulty});
     unsigned total = 0;
     for (int weight : m_savingWeights.m_value) total += static_cast<unsigned>(weight);
     m_totalSavingWeight.edit() = static_cast<int>(total);
@@ -4483,7 +4284,11 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     if (!IsInitialized() || priority != m_priority.m_value || !firstActivation) return;
     const auto& config = m_player->game->GetConfiguration(m_player->GetID());
     // XP2 excludes barbarians and Free Cities. Major orders remain external.
-    if (!config.IsMinor()) return;
+    // A subset catalog can register listeners before the host supplies spending inputs.
+    if (!config.IsMinor() || !m_player->GetTreasury() || !people || !m_totalSavingWeight.m_value ||
+        m_savings.m_value.size() != unsigned(NUM_SAVINGS_ACCOUNTS) ||
+        m_savingWeights.m_value.size() != unsigned(NUM_SAVINGS_ACCOUNTS) ||
+        unsigned(goldYield) >= m_yieldPriorityBoost.m_value.size()) return;
     const auto& treasury = *m_player->GetTreasury();
     const auto delta = FixedPoint::FromRaw(sub(treasury.GetGoldBalance(), balance().raw));
     const auto income = FixedPoint::FromRaw(treasury.GetLastIncome());
@@ -4720,7 +4525,8 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
 
 // Linux XP2 RVA 0x20a7440
 GameCore::AI::OffTurnProcessingStatus Economic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn) return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (m_doneOffTurn || !m_player || !m_player->active_upkeep())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
     m_doneOffTurn = true;
     AnalyzeIncome();
     return shouldContinue();
