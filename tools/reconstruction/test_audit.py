@@ -69,7 +69,8 @@ class AuditTest(unittest.TestCase):
         self.write("docs/templates/t/archetypes.tsv",
                    "archetype\toperation\tcount\texample\nA\tX.F\t2\t0x10\n")
         self.write("docs/templates/t/addresses.tsv", "rva\tarchetype\n0x10\tA\n0x20\tA\n")
-        self.facts("functions", dict(self.fn, operation="X.F", rva=None))
+        self.facts("functions", dict(self.fn, operation="X.F", rva=None),
+                   dict(self.fn, operation="X.F", name="F<T>", rva=None))
         result = self.check()
         self.assertEqual(result["marker_problems"], [])
         self.assertEqual(result["methods"], {"unverified": 2})

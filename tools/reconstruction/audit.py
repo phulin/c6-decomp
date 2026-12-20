@@ -227,6 +227,7 @@ def definitions(ast, operations):
     tagged = defaultdict(list)
     declared = defaultdict(list)
     seen = set()
+    bodies = {}
     for f in rows(ast / "functions.jsonl"):
         # In-class bodies and defaulted members also declare the method.
         location = (f["file"], f["start_byte"], f["name"], f["canonical"])
@@ -236,8 +237,16 @@ def definitions(ast, operations):
         if f["rva"] is not None:
             tagged[hex(f["rva"])].append(f)
         elif f.get("operation") and f["operation"] != "-":
-            for addr in operations.get(f["operation"], []):
-                tagged[addr].append(f)
+            # Clang can spell one primary constructor as both Allocator<T>
+            # and Allocator<type-parameter-0-0> across translation units.
+            # Retain all spellings, but count the source body only once.
+            key = (f["file"], f["start_byte"], f.get("end_byte"), f["operation"])
+            if key in bodies:
+                bodies[key].setdefault("operation_variants", []).append(f)
+            else:
+                bodies[key] = f
+                for addr in operations.get(f["operation"], []):
+                    tagged[addr].append(f)
     if (ast / "declarations.jsonl").exists():
         for f in rows(ast / "declarations.jsonl"):
             declared[norm(f["owner"]), norm(f["name"])].append(f)
