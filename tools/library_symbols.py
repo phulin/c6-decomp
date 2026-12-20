@@ -13,6 +13,10 @@ def callable_name(name):
     depth = start = 0
     for i, char in enumerate(name):
         if not depth and char == "(":
+            # R (*fastdelegate::detail::horrible_cast<...>(...))(Args...)
+            # puts the callable inside the function pointer declarator.
+            if name.startswith("(*fastdelegate::detail::horrible_cast<", i):
+                return name[i + 2:]
             # F(int)::Item* eastl::move<...> starts with the enclosing
             # function of the local return type. Ignore nested parameters.
             if match := LOCAL_POINTER_RETURN.search(name, i):

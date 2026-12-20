@@ -138,6 +138,29 @@ class StitchAudit(unittest.TestCase):
         self.assertEqual(classify_symbol("Types::Vector<GameCore::AI::Value>::size()")[0], "library code")
         self.assertEqual(classify([(1, "std::sort<int>()"), (2, "GameCore::F()")])[0], "pending")
 
+    def test_fastdelegate_function_pointer_return(self):
+        cast = "{0} (*fastdelegate::detail::horrible_cast<{0} (*)(int), void*>(void*))(int)"
+        for result in ("int", "unsigned short", "FixedPointT<8u>"):
+            self.assertEqual(classify_symbol(cast.format(result)), ("library code", "FastDelegate"))
+        for symbol in ("GameCore::Call(" + cast.format("int") + ")", "GameCore::Bind<" + cast.format("int") + ">()",
+                       "int (*GameCore::Bind<fastdelegate::DelegateMemento>())(int)"):
+            self.assertEqual(classify_symbol(symbol)[0], "pending")
+
+    def test_havok_script_runtime(self):
+        for symbol in ("lua_gettop(lua_State*)", "hksi_lua_getfield(lua_State*, int, char const*)",
+                       "hks_obj_type(HksObject const*)", "hkss_stringLength(char const*)",
+                       "hks::UserData::getData()"):
+            self.assertEqual(classify_symbol(symbol), ("library code", "Havok Script runtime"))
+        for symbol in ("Lua::lua_gettop(lua_State*)", "GameCore::Lua::Utility::CallHook(lua_State*)",
+                       "GameCore::Cache::Lua::IAiCityBuild::Register(lua_State*)",
+                       "IGameEffects::Register(lua_State*)", "Serialization::Write(lua_State*)",
+                       "lua_gettop(lua_State*, int)", "lua_callback(lua_State*)",
+                       "hksi_lua_callback(lua_State*)", "hks_obj_save(HksObject const*)",
+                       "hks::UserData::Save()", "lua_gettop(lua_State*)::$_0::operator()()"):
+            self.assertEqual(classify_symbol(symbol)[0], "pending")
+        aliases = [(1, "lua_gettop(lua_State*)"), (2, "Lua::Callback(lua_State*)")]
+        self.assertEqual(classify(aliases)[0], "pending")
+
     def test_destructor_alias_listings(self):
         listings = Listings.__new__(Listings)
         first, second = b"    0x10: ret\n", b"    0x20: jmp 10\n"
