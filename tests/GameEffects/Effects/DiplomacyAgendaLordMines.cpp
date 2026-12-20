@@ -1,5 +1,1 @@
 #include "GameEffects/Effects/DiplomacyAgendaLordMines.hpp"
-
-// XP2 test 0x2363300 DiplomacyAgendaLordMines::DiplomacySimpleEffect_Initialize
-// XP2 test 0x2363490 DiplomacyAgendaLordMines::Apply
-// XP2 test 0x2433e60 DiplomacyAgendaLordMines::GetEffectNameTextKey

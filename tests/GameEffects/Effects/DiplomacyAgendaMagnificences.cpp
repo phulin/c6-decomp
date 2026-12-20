@@ -1,7 +1,3 @@
 #include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
 
-// XP2 test 0x2363680 DiplomacyAgendaMagnificences::GetEffectNameTextKey
-// XP2 test 0x23636b0 DiplomacyAgendaMagnificences::DiplomacySimpleEffect_Initialize
-// XP2 test 0x2363780 DiplomacyAgendaMagnificences::Apply
-// XP2 test 0x2363930 DiplomacyAgendaMagnificences::Remove
 // XP2 test 0x2363950 DiplomacyAgendaMagnificences::PushTextArguments

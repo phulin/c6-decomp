@@ -1,8 +1,3 @@
 #include "GameEffects/Effects/DiplomacyAgendaEthiopianHighlands.hpp"
 
-// XP2 test 0x235f930 DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize
-// XP2 test 0x235faf0 DiplomacyAgendaEthiopianHighlands::GetEffectNameTextKey
-// XP2 test 0x235fb40 DiplomacyAgendaEthiopianHighlands::CalculateScore
-// XP2 test 0x235fd50 DiplomacyAgendaEthiopianHighlands::Apply
-// XP2 test 0x235fd90 DiplomacyAgendaEthiopianHighlands::Remove
 // XP2 test 0x235fdc0 DiplomacyAgendaEthiopianHighlands::PushTextArguments

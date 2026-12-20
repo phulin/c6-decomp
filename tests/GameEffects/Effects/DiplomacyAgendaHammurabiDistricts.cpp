@@ -1,7 +1,3 @@
 #include "GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.hpp"
 
-// XP2 test 0x23623c0 DiplomacyAgendaHammurabiDistricts::DiplomacySimpleEffect_Initialize
-// XP2 test 0x2362530 DiplomacyAgendaHammurabiDistricts::Apply
-// XP2 test 0x23627c0 DiplomacyAgendaHammurabiDistricts::Remove
 // XP2 test 0x23627e0 DiplomacyAgendaHammurabiDistricts::PushTextArguments
-// XP2 test 0x2362830 DiplomacyAgendaHammurabiDistricts::GetEffectNameTextKey

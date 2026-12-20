@@ -1,5 +1,1 @@
 #include "GameEffects/Effects/DiplomacyAgendaKaitiakitanga.hpp"
-
-// XP2 test 0x23dacc0 DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize
-// XP2 test 0x23dae50 DiplomacyAgendaKaitiakitanga::Apply
-// XP2 test 0x2438980 DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey
