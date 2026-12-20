@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCitySiegeProtectionEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CitySiegeData;
-    // XP2 declaration 0x20c2490
+    struct CitySiegeData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c2560
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCitySiegeProtectionEffect::CitySiegeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dded0
+struct AdjustCitySiegeProtectionEffect::CitySiegeData : public GameEffectAnalysis::AnalysisData {
     CitySiegeData();
-    // XP2 declaration 0x20e1170
-    virtual ~CitySiegeData();
-private:
+    ~CitySiegeData() override;
     bool m_protect;  // 0x8
 };
 

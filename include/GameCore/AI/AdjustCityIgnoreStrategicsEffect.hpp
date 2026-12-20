@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityIgnoreStrategicsEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class IgnoreData;
-    // XP2 declaration 0x20c1300
+    struct IgnoreData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c13d0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityIgnoreStrategicsEffect::IgnoreData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddd40
+struct AdjustCityIgnoreStrategicsEffect::IgnoreData : public GameEffectAnalysis::AnalysisData {
     IgnoreData();
-    // XP2 declaration 0x20e0ff0
-    virtual ~IgnoreData();
-private:
+    ~IgnoreData() override;
     bool m_shouldIgnore;  // 0x8
 };
 

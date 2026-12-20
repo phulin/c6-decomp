@@ -67,6 +67,14 @@
 #include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
 #include "GameCore/AI/AdjustUnitMaintenanceDiscount.hpp"
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
+#include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
+#include "GameCore/AI/AdjustCityAttacksEffect.hpp"
+#include "GameCore/AI/AdjustCityCombatBonusEffect.hpp"
+#include "GameCore/AI/AdjustCityBorderEffect.hpp"
+#include "GameCore/AI/AdjustCityIgnoreStrategicsEffect.hpp"
+#include "GameCore/AI/AdjustCitySiegeProtectionEffect.hpp"
+#include "GameCore/AI/AdjustCitySpyDefenseEffect.hpp"
+#include "GameCore/AI/AdjustCitySpyYieldEffect.hpp"
 #include "GameCore/AI/AdjustCityInnerDefenseEffect.hpp"
 #include "GameCore/AI/AdjustDiplomaticFavorPerTurnEffect.hpp"
 #include "GameCore/AI/AdjustCityUnitDomainProductionEffect.hpp"
@@ -3127,18 +3135,22 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIER"), nullptr);
     static AdjustBuildingYieldForDistrictEffect buildingYieldForDistrict;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"), &buildingYieldForDistrict);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"), nullptr);
+    static AdjustCityAirDefenseEffect cityAirDefense;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"), &cityAirDefense);
     static AdjustCityUnitProductionEffect cityUnitProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), &cityUnitProduction);
     static AdjustCityUnitDomainProductionEffect unitDomainProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"), &unitDomainProduction);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_COMBAT_BONUS"), nullptr);
+    static AdjustCityAttacksEffect cityAttacks;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"), &cityAttacks);
+    static AdjustCityCombatBonusEffect cityCombatBonus;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_COMBAT_BONUS"), &cityCombatBonus);
     static AdjustCityCorpsArmyProductionEffect corpsProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CORPS_ARMY_PRODUCTION"), &corpsProduction);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"), nullptr);
+    static AdjustCityBorderEffect cityBorder;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"), &cityBorder);
     static AdjustCityEntertainmentEffect cityEntertainment;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ENTERTAINMENT"), &cityEntertainment);
     static AdjustCityExtraAccumulationEffect cityAccumulation;
@@ -3151,7 +3163,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"), nullptr);
     static AdjustCityGrowthEffect cityGrowth;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), &cityGrowth);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"), nullptr);
+    static AdjustCityIgnoreStrategicsEffect cityIgnoreStrategics;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"), &cityIgnoreStrategics);
     static AdjustCityInnerDefenseEffect innerDefense;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), &innerDefense);
     static AdjustCityOuterDefenseEffect cityOuterDefenseEffect;
@@ -3168,8 +3181,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustCityRangeStrikeEffect cityRangeStrikeEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), &cityRangeStrikeEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SIEGE_PROTECTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SPY_BONUS"), nullptr);
+    static AdjustCitySiegeProtectionEffect citySiegeProtection;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SIEGE_PROTECTION"), &citySiegeProtection);
+    static AdjustCitySpyDefenseEffect citySpyDefense;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SPY_BONUS"), &citySpyDefense);
     static AdjustCityTourismEffect cityTourism;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM"), &cityTourism);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"), nullptr);
@@ -3267,7 +3282,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"), nullptr);
     static PlayerUnitStrengthEffect unitCombatStrength;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), &unitCombatStrength);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"), nullptr);
+    static AdjustCitySpyYieldEffect citySpyYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"), &citySpyYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"), nullptr);
     static PlayerTokenForTradeRouteEffect routeToken;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"), &routeToken);
@@ -3888,6 +3904,16 @@ static bool IsCityGrowthEffect(const ModifierAnalyzer& analyzer) {
            dynamic_cast<const AdjustBuildingHousingEffect*>(analyzer.EffectAnalyzer);
 }
 
+static bool IsCitySecurityEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const AdjustCityAirDefenseEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityAttacksEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityBorderEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityCombatBonusEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityIgnoreStrategicsEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCitySiegeProtectionEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCitySpyDefenseEffect*>(analyzer.EffectAnalyzer);
+}
+
 static bool IsStrategicBuildingEffect(const ModifierAnalyzer& analyzer) {
     return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
            (dynamic_cast<const AdjustCityCorpsArmyProductionEffect*>(analyzer.EffectAnalyzer) ||
@@ -3909,7 +3935,7 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
                       dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer);
     const bool district = dynamic_cast<const PlayerDistrictsAnalyzer*>(analyzer.CollectionAnalyzer);
     return (IsBuildingYield(analyzer) || IsStrategicBuildingEffect(analyzer) ||
-            (production && (city || district)) || (city && IsCityGrowthEffect(analyzer))) &&
+            (production && (city || district)) || (city && (IsCityGrowthEffect(analyzer) || IsCitySecurityEffect(analyzer)))) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -4042,7 +4068,7 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
              dynamic_cast<const AdjustCityTourismEffect*>(analyzer.EffectAnalyzer)))
             available = false;
         if (!analyzed && analysis.Player && analysis.City) {
-            const bool needsInputs = IsCityGrowthEffect(analyzer) || IsStrategicBuildingEffect(analyzer) ||
+            const bool needsInputs = IsCityGrowthEffect(analyzer) || IsCitySecurityEffect(analyzer) || IsStrategicBuildingEffect(analyzer) ||
                                      IsOwnerBuildingEffect(analyzer) || IsOwnerDistrictEffect(analyzer);
             if (IsOwnerImprovement(analyzer) || (analyzer.EffectAnalyzerData && needsInputs)) available = false;
         }

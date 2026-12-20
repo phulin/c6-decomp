@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityCombatBonusEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CityCombatData;
-    // XP2 declaration 0x20bff30
+    struct CityCombatData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c0020
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityCombatBonusEffect::CityCombatData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddba0
+struct AdjustCityCombatBonusEffect::CityCombatData : public GameEffectAnalysis::AnalysisData {
     CityCombatData();
-    // XP2 declaration 0x20e0e90
-    virtual ~CityCombatData();
-private:
+    ~CityCombatData() override;
     int m_amount;  // 0x8
 };
 

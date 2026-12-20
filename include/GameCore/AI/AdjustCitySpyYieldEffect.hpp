@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCitySpyYieldEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class SpyYieldData;
-    // XP2 declaration 0x20d9470
+    struct SpyYieldData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d95e0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCitySpyYieldEffect::SpyYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0750
+struct AdjustCitySpyYieldEffect::SpyYieldData : public GameEffectAnalysis::AnalysisData {
     SpyYieldData();
-    // XP2 declaration 0x20e2910
-    virtual ~SpyYieldData();
-private:
+    ~SpyYieldData() override;
     GameCore::FixedPoint m_percentage;  // 0x8
     GameCore::YieldTypes m_yield;  // 0xc
 };
