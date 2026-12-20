@@ -46,7 +46,10 @@ void decimal() {
 
 } // namespace
 
+void CheckPrimitiveStreams();
+
 int main() {
+    CheckPrimitiveStreams();
     decimal<GameCore::PromiseTypes>();
     decimal<GameCore::GossipTypes>();
     binary<GameCore::IdentityConversionOutcome>();
