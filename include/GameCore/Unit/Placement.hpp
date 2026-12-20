@@ -2,6 +2,10 @@
 
 #include "GameCore/PlotCoord.hpp"
 
+#include <functional>
+
+namespace GameCore::Map::Plot { struct Instance; }
+namespace GameCore::Definition { class Unit; }
 namespace GameCore { enum class DirectionTypes : int; }
 
 namespace GameCore::Unit {
@@ -16,6 +20,11 @@ public:
         PLACEMENT_MOVEMENT_IS_JUMP = 4, PLACEMENT_MOVEMENT_IS_CHILD = 8
     };
 
+    using TerritoryCheckFunc = std::function<bool(const Map::Plot::Instance*, const Instance*, const Definition::Unit*)>;
+    static PLACEMENT_RESULT IsValidLocation(const Instance*, const PlotCoord&, unsigned int options,
+                                             PlotCoord* output, int range, TerritoryCheckFunc);
+    static const Map::Plot::Instance* FindAlternateLocation(const Instance*, const PlotCoord&, int range,
+                                                            bool skip_center, TerritoryCheckFunc);
     static PLACEMENT_RESULT Set(Instance*, const PlotCoord&, unsigned int options, unsigned int validation);
 
     struct Parameters {

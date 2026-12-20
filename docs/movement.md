@@ -239,9 +239,17 @@ inventory call edges, including the general options beyond shore flags
   1. Entering this branch also reaches the barbarian clan and bribe tests
   after a district or border rejection.
 * Option 0x10 permits alternate lookup on failure. Option 0x20 forces
-  lookup without testing the primary plot. The supplied FindAlternateLocation
-  receives range 10 for INT_MAX and the skip-origin argument true. A found
-  alternate returns 2 only when it can write an output coordinate.
+  lookup without testing the primary plot. Both pass range 10 for INT_MAX
+  and skip the origin. A found alternate returns 2 only when it can write
+  an output coordinate. Unit placement and bound movement share the search
+  at `0x2c42d70`. Each delta gets a fresh filter copy and a legality check
+  with option 0x40 before testing the owner's exploration and layer occupancy.
+  Same-area distance beats triple distance across areas, with earlier ties
+  retained. Naval searches starting on land use the closest water's area
+  when available. Native plot results borrow the map's persistent plot views.
+  Standalone grants use resolved terrain, reveal and area queries where the
+  map or visibility manager is absent. Detached movement supplies its own
+  alternate search.
 * The formation count at `0x2c433f0` takes the maximum across live members.
   The unit count at `0x2c432a0` includes duplicate occupants and evaluates
   delayed-death candidates. Same-owner units need compatible domain and
@@ -271,8 +279,7 @@ inventory call edges, including the general options beyond shore flags
 
 Supply initialized player slots, collection indices, definition hashes,
 resolved combat strengths, religion, visibility layers, current technology
-and civic acquisition queries, and any reached clan and alternate-search
-callees. The combat and district reads assume stable resolved values.
+and civic acquisition queries, and detached clan or search callbacks. The combat and district reads assume stable resolved values.
 The cost interface still needs directed edge facts, including the city
 domain answer for the formation. Map import and recycled ID resolution
 remain external. [Unit placement](skip_turn.md) uses live or supplied
