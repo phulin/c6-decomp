@@ -31,8 +31,8 @@ bool AdjustTradeRouteOriginAllyEffect::Analyze(
     if (!cities) return false;
     for (const auto& [slot, city] : cities->GetList()) {
         if (!manager) return false;
-        // Route callback at 0x20dd1d0
-        manager->IterateOutgoingRoutes(city.key, [&](const GameCore::Trade::Route& route) {
+        // Linux XP2 RVA 0x20dd1d0
+        const auto visit = [&](const GameCore::Trade::Route& route) {
             const auto* endpoint = manager->FindCityTrade(route.GetDestinationCity());
             if (!endpoint) throw std::logic_error("missing trade route endpoint");
             const int owner = endpoint->CityKey().owner;
@@ -47,7 +47,8 @@ bool AdjustTradeRouteOriginAllyEffect::Analyze(
             const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
                                                                        analysis.StartTurn, analysis.TimeHorizon);
             Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
-        });
+        };
+        manager->IterateOutgoingRoutes(city.key, visit);
     }
     return true;
 }

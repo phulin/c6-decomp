@@ -1,18 +1,13 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameRequirementAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AllianceTradeRouteRequirement : public GameCore::AI::GameRequirementAnalysis {
+class AllianceTradeRouteRequirement : public GameRequirementAnalysis {
 public:
-    // XP2 declaration 0x20f1d10
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20f1d20
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
+    DataPtr InitializeData(const GameEffects::Arguments&, const GameEffects::ArgumentList&) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
 };
 
 } // namespace GameCore::AI

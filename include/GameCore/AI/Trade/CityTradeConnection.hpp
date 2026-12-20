@@ -18,6 +18,7 @@ public:
 private:
     friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CityTradeConnection&);
     friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CityTradeConnection&);
+    friend class GameCore::AI::AllianceTradeRouteRequirement;
     friend class City;
     friend class Player;
     GameCore::Player::CityID TradeCity;  // 0x0
