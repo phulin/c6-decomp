@@ -1,8 +1,4 @@
 #include "GameEffects/Effects/DiplomacyAgendaKublaiPax.hpp"
 
-// XP2 test 0x2362890 DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize
-// XP2 test 0x2362a50 DiplomacyAgendaKublaiPax::GetEffectNameTextKey
 // XP2 test 0x2362a80 DiplomacyAgendaKublaiPax::CalculateScore
-// XP2 test 0x2362a90 DiplomacyAgendaKublaiPax::Apply
-// XP2 test 0x2362d60 DiplomacyAgendaKublaiPax::Remove
 // XP2 test 0x2362d80 DiplomacyAgendaKublaiPax::PushTextArguments

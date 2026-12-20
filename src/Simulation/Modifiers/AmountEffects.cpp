@@ -48,6 +48,16 @@
 #include "GameEffects/Effects/DiplomacyAgendaOptimusPrinceps.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaPatronArts.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaQueenNile.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaZealot.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaSimonBolivar.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaParanoid.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLawgiver.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaKublaiPax.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHornChestLoins.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEndToSuffering.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBlackQueen.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAyyubidDynasty.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAngevinEmpire.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaExploitative.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
@@ -433,6 +443,16 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaOptimusPrinceps>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaPatronArts>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaQueenNile>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaZealot>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaSimonBolivar>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaParanoid>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaLawgiver>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaKublaiPax>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaHornChestLoins>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaEndToSuffering>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaBlackQueen>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaAyyubidDynasty>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaAngevinEmpire>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaBushido>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaExploitative>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>(registry, game);

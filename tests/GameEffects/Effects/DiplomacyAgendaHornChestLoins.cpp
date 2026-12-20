@@ -1,6 +1,1 @@
 #include "GameEffects/Effects/DiplomacyAgendaHornChestLoins.hpp"
-
-// XP2 test 0x23abec0 DiplomacyAgendaHornChestLoins::DiplomacySimpleEffect_Initialize
-// XP2 test 0x23ac0e0 DiplomacyAgendaHornChestLoins::Apply
-// XP2 test 0x23ac320 DiplomacyAgendaHornChestLoins::Remove
-// XP2 test 0x2436ac0 DiplomacyAgendaHornChestLoins::GetEffectNameTextKey
