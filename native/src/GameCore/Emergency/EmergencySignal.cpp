@@ -15,4 +15,13 @@ namespace GameCore::Emergency {
 // Linux XP2 RVA 0x293a520
 EmergencySignal::EmergencySignal() = default;
 
+// Linux XP2 RVA 0x2939020
+EmergencySignal::EmergencySignal(const PlayerTypes ePlayer, const Instance * pInstance, const Events::EventTypes eEvent) {
+    this->ePlayer = ePlayer;
+    eEmergency = pInstance->GetType();
+    iStartingTurn = pInstance->GetStartingTurn();
+    eTarget = pInstance->GetTarget();
+    this->eEvent = eEvent;
+}
+
 } // namespace GameCore::Emergency
