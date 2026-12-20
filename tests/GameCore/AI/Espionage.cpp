@@ -2,6 +2,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "BehaviorTreeGame.hpp"
@@ -36,7 +37,15 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
     auto& rows = const_cast<Definition::UnitOperationCollection&>(repo.GetUnitOperationDefinitions());
     AI::GlobalAi global;
     Simulation::Test::BehaviorTreeGame active(&global);
+    using Priority = AI::Control::ControlPriority;
     AI::Espionage fresh;
+    const auto& fields = fresh.GetAutoArchive().variables;
+    check(fields.size() == 7 && fields[0].name == "m_priority" &&
+          *static_cast<const Priority*>(fields[0].value) == Priority{2} &&
+          fields[1].name == "m_analyses" && fields[2].name == "m_citySpyMemoryCityId" &&
+          fields[3].name == "m_citySpyMemoryCaptures" && fields[4].name == "m_citySpyMemoryTurn" &&
+          fields[5].name == "m_spyMissionsAgainstMe" && fields[6].name == "m_doneOffTurn" &&
+          !*static_cast<const bool*>(fields[6].value), "constructor archive order and defaults");
     check(fresh.GetMostUsedSpyMission() == Op{-1} &&
           AI::Espionage::GetUnitOperationType(Act::LISTENING_POST) == Op{-1},
           "uninitialized counts and missing definitions");
@@ -193,6 +202,17 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
           barbarianAI.GetMostUsedSpyMission() == Op{13} &&
           SpyManager::CreateMajorCivEspionage(spyHeader, input) == restored &&
           barbarianAI.GetMostUsedSpyMission() == Op{2}, "restore and reload the same NPC mission history");
+    auto& signals = game.players[63].GetSignals();
+    auto& done = *static_cast<const bool*>(restored->variables.at(6).value);
+    check(done && signals.start_new_turn.Dispatch(Priority{0}) && !done,
+          "restored barbarian resets off-turn state without a control manager");
+    barbarianAI.NoteCapturedSpy(target, PlayerTypes{1});
+    auto& history = *static_cast<Memory*>(const_cast<void*>(restored->variables.at(4).value));
+    history.at(0) = cutoff - 1;
+    signals.turn_activate.Emit(2, false);
+    check(history.size() == 1, "repeat activation preserves restored player memory");
+    signals.turn_activate.Emit(2, true);
+    check(history.empty(), "first activation prunes restored barbarian memory");
     Write(wire, true);
     Write(wire, 2);
     Write(wire, UINT32_MAX);
