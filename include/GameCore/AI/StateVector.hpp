@@ -40,7 +40,6 @@ public:
     void Uninitialize();
     const GameCore::AI::DiplomaticState & operator[](int i) const;
     ~StateVector() override;
-    // XP2 declaration 0x2076720
     GameCore::AI::StateVector & operator=(GameCore::AI::StateVector &&);
     void ResetTurn();
     // XP2 declaration 0x20953b0

@@ -41,7 +41,6 @@ public:
     GameCore::AI::DiplomaticActionHandler & operator[](int i);
     bool IsReady() const;
     ~ActionEvalVector() override;
-    // XP2 declaration 0x20757a0
     GameCore::AI::ActionEvalVector & operator=(GameCore::AI::ActionEvalVector &&);
     void ResetTurn();
     // XP2 declaration 0x2084460

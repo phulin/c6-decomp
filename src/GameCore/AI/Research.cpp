@@ -23,6 +23,10 @@
 
 namespace GameCore::AI {
 
+FAutoVariable<Research::ContractList, Research> Research::diplomaticContracts(FAutoArchive& archive) {
+    return {"m_managedContracts", archive};
+}
+
 Research::ContractList& Research::contracts(FAutoVariable<ContractList, Research>& variable) {
     return variable.edit();
 }

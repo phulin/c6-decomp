@@ -86,10 +86,10 @@ rva	implementation	test	status	limits
 0x2b21ca0	Simulation::Influence::EnvoyPlayer::GetYieldModifierPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
 0x2b21cf0	Simulation::Influence::EnvoyPlayer::SetYieldModifierPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
 0x2b22690	Simulation::Influence::EnvoyOrders::BlockInfluenceFrom	tests/GameCore/Player/Influence/EnvoyOrders.cpp:blocking	implemented	-
-0x2b22710	Simulation::Influence::EnvoyOrders::SetTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:real_changes	implemented	Registered sender Congress, or supplied component for detached orders. Religion, capital and game subscribers bound by caller.
+0x2b22710	Simulation::Influence::EnvoyOrders::SetTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:real_changes, registered_favor	implemented	Registered sender Congress, or supplied component for detached orders. Religion, capital and game subscribers bound by caller. Bound player signals follow the game event in sender then recipient order with signed adjusted delta.
 0x2b22a20	Simulation::Influence::EnvoyOrders::UnblockInfluenceFrom	tests/GameCore/Player/Influence/EnvoyOrders.cpp:blocking	implemented	-
 0x2b22aa0	Simulation::Influence::EnvoyOrders::ChangeVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:virtual_changes	implemented	Safe rejection of all out-of-range slots
-0x2b22ae0	Simulation::Influence::EnvoyOrders::SetVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b22ae0	Simulation::Influence::EnvoyOrders::SetVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:virtual_changes, registered_favor	implemented	Game subscribers supplied. Bound player signals follow the game event in sender then recipient order with signed adjusted delta.
 0x2b22c70	Simulation::Influence::EnvoyOrders::GetMostTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22ce0	Simulation::Influence::EnvoyOrders::GetTotalTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22d50	Simulation::Influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
@@ -111,7 +111,7 @@ rva	implementation	test	status	limits
 0x2b24030	Simulation::Influence::EnvoyOrders::OnCityLiberated	tests/GameCore/Player/Influence/EnvoyOrders.cpp:liberation	implemented	Current era award and peace execution supplied
 0x2b24160	Simulation::Influence::EnvoyOrders::OnTradeRouteStarted	tests/GameCore/Player/Influence/EnvoyOrders.cpp:route	implemented	Valid city owners resolved against live player slots
 0x2b24460	Simulation::Influence::EnvoyOrders::UpdateSuzerain	tests/GameCore/Player/Influence/EnvoyOrders.cpp:selection, takeover and city_effects	implemented	War, peace, notification and optional visibility or levy hooks. Resource definitions supplied.
-0x2b24b50	Simulation::Influence::EnvoyOrders::ChangeTokensReceivedModifier	tests/GameCore/Player/Influence/EnvoyOrders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b24b50	Simulation::Influence::EnvoyOrders::ChangeTokensReceivedModifier	tests/GameCore/Player/Influence/EnvoyOrders.cpp:virtual_changes, registered_favor	implemented	Game subscribers supplied. Bound player signals follow the game event in sender then recipient order with signed adjusted delta.
 0x2b24e60	Simulation::Influence::EnvoyOrders::GetMaxTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	-
 0x2b24ed0	Simulation::Influence::EnvoyOrders::GrantPlayerSuzerainship	tests/GameCore/Player/Influence/EnvoyOrders.cpp:control_grant	implemented	Valid slots, live roster and peace execution supplied
 0x2b24f90	Simulation::Influence::EnvoyOrders::RemoveNonSuzerainTokens	tests/GameCore/Player/Influence/EnvoyOrders.cpp:control_grant	implemented	Historical roster supplied

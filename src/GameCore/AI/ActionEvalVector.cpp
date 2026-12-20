@@ -37,27 +37,18 @@ bool ActionEvalVector::IsReady() const {
 // Linux XP2 RVA 0x208ec90
 ActionEvalVector::~ActionEvalVector() = default;
 
-// XP2 pending 0x20757a0
-GameCore::AI::ActionEvalVector & ActionEvalVector::operator=(GameCore::AI::ActionEvalVector &&) {
-    /* XP2 assembly
-    0x20757a0: push   r14
-    0x20757a2: push   rbx
-    0x20757a3: push   rax
-    0x20757a4: mov    r14,rsi
-    0x20757a7: mov    rbx,rdi
-    0x20757aa: call   1e8ae10 <Platform::Job::operator=(Platform::Job const&)@plt>
-    0x20757af: lea    rdi,[rbx+0x28]
-    0x20757b3: lea    rsi,[r14+0x28]
-    0x20757b7: call   1faf170 <Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >::operator=(Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >&&)@plt>
-    0x20757bc: mov    al,BYTE PTR [r14+0x2250]
-    0x20757c3: mov    BYTE PTR [rbx+0x2250],al
-    0x20757c9: mov    rax,rbx
-    0x20757cc: add    rsp,0x8
-    0x20757d0: pop    rbx
-    0x20757d1: pop    r14
-    0x20757d3: ret
-    */
-    xp2::unimplemented(0x20757a0);
+// Linux XP2 RVA 0x20757a0
+GameCore::AI::ActionEvalVector & ActionEvalVector::operator=(GameCore::AI::ActionEvalVector && rhs) {
+    Platform::Job::operator=(rhs);
+    if (this != &rhs) {
+        // Distinct inline allocators cannot transfer the block. Move each
+        // element into empty storage and retain the source slot count.
+        m_actions.clear();
+        m_actions.resize(rhs.m_actions.size());
+        std::move(rhs.m_actions.begin(), rhs.m_actions.end(), m_actions.begin());
+    }
+    m_isUpdated = rhs.m_isUpdated;
+    return *this;
 }
 
 // Linux XP2 RVA 0x20825a0
