@@ -24,6 +24,8 @@
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueType.hpp"
+#include <memory>
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -84,6 +86,29 @@ GameCore::City::BuildQueue Queue() {
     queue.districts_q8.resize(3);
     queue.projects_q8.resize(1);
     return queue;
+}
+
+void CheckQueueLifetime() {
+    using GameCore::City::BuildQueueType;
+    using GameCore::City::BuildQueueNode;
+    BuildQueueType source, target;
+    target.PushBack(BuildQueueNode{unit});
+    for (int i = 0; i < 10; ++i) source.PushBack(BuildQueueNode{building, 0, i});
+    auto* node = new BuildQueueNode(*source.Front());
+    node->Destruct();
+    Check(&(target = std::move(source)) == &target && target.GetSize() == 10 &&
+          target.Front()->GetLocation() == 0 && target.GetAt(9)->GetLocation() == 9,
+          "queue move replaces previous orders and preserves node order");
+    source.Clear();
+    source.PushBack(BuildQueueNode{project});
+    Check(source.Front()->item == project && target.Front()->item == building,
+          "moved queue can be reused independently");
+
+    Simulation::ProgressUpdateParameters update;
+    update.type.assign(128, 'x');
+    update.Destruct();
+    std::construct_at(&update);
+    Check(update.type.empty() && update.multiplier_q8 == 256, "reuse storage after releasing progress string");
 }
 
 void CheckTurns() {
@@ -2026,6 +2051,9 @@ void CheckDistrictProgress() {
           q.IsZoningPlotValidAdjacentNaturalWonder(0) == 576 &&
           q.IsZoningPlotValidAdjacentNaturalWonder(1) == 256 &&
           q.IsZoningPlotValidAdjacentNaturalWonder(4) == 0, "feature multipliers stack above one");
+    q.district_feature_multipliers_q8[0] = 320;
+    Check(q.IsZoningPlotValidAdjacentNaturalWonder(0) == 400, "next zoning visit copies updated factors");
+    q.district_feature_multipliers_q8[0] = 384;
     Check(q.GetAdjacentCityRiverDistrictProductionMultiplier() == 320 &&
           q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 503) == 320 &&
           q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 504) == 256,
@@ -3757,6 +3785,7 @@ int main() {
         CheckBuildingDistricts();
         CheckZoningAdmission();
         CheckProjectAdmission();
+        CheckQueueLifetime();
         CheckTurns();
         CheckPercent();
         CheckQueries();
@@ -3813,4 +3842,3 @@ int main() {
 
 // XP2 test 0x285ce10 BuildQueue::RestoreVisualState
 // XP2 test 0x285ce30 BuildQueue::toString
-// XP2 test 0x285f5d0 ProgressUpdateParameters::~ProgressUpdateParameters

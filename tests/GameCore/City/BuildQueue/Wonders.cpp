@@ -97,6 +97,14 @@ void multipliers() {
     visit(f.neighbor(3));
     check(visit.result_q8 == 384 && q.IsConstructionPlotValidAdjacentNaturalWonder(0) == 576,
           "each occurrence above one multiplies");
+    f.other(1).feature = 3;
+    bool threw = false;
+    try {
+        (void)q.IsConstructionPlotValidAdjacentNaturalWonder(0);
+    } catch (const std::out_of_range&) {
+        threw = true;
+    }
+    check(threw && q.wonder_feature_multipliers_q8.size() == 3, "failed visit releases only copied factors");
     f.other(1).feature = 0;
     check(q.IsConstructionPlotValidAdjacentNaturalWonder(0) == 421, "no natural wonder flag filter");
 }
@@ -728,7 +736,17 @@ void building_removal() {
     f.work.shutting_down = false;
     f.work.report = {};
     f.queue.SetConstructionPlot(0, site);
+    const auto owner = f.city.key;
+    f.production.report_coastal = [](auto...) { throw std::runtime_error("unexpected fallback coastal event"); };
+    climate.effects.report_coastal = [&](auto event, WorkerCityID city, int index, PlotCoord origin,
+                                         PlotCoord tile, int percent) {
+        check(city == owner && event == BuildingEvent::coastal_removed && index == 0 &&
+              origin == f.p->location && percent == 0, "cancellation retains original city across reports");
+        log.push_back(f.map.GetPlotIndex(tile));
+        ++f.city.key.id;
+    };
     f.queue.JustRemoveBuilding(0, f.work);
+    f.city.key = owner;
     check(log == std::vector{site,submerged} && !f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(),
           "cancellation runs the same coastal rule with no draws");
 }
@@ -828,6 +846,9 @@ void coastal_sites() {
     ConstructionResults result;
     check(!f.queue.CanConstruct(0, result) && result.blocked && !f.queue.CanConstruct(0, -1, true),
           "flood barrier requires an eligible lowland even on preview");
+    other.owner = key.owner;
+    check(f.queue.CanConstruct(0, result) && !result.blocked, "later submerged tile preserves prior qualifying site");
+    other.owner = 2;
     coastManager.EditCoastalLowlands().EditList()[1].submerged = false;
     test(f.p->location);
     test(adjacent->location);
@@ -1118,6 +1139,16 @@ void coastal_completion() {
     f.production.OnConstructionChanged(0, center, 25, false);
     check(log == std::vector{25}, "only valid barrier rows enumerate owned lowlands");
     log.clear();
+    const auto owner = f.city.key;
+    f.production.report_coastal = [](auto...) { throw std::runtime_error("unexpected fallback coastal event"); };
+    climate.effects.report_coastal = [&](auto event, WorkerCityID city, int index, PlotCoord site,
+                                         PlotCoord tile, int percent) {
+        check(city == owner && index == 0 && site == f.city.identity.location && tile == f.p->location,
+              "barrier event preserves city and both coordinates");
+        check(event == (percent == 25 ? BuildingEvent::coastal_progress : BuildingEvent::coastal_started),
+              "live climate receives progress and start events");
+        log.push_back(percent);
+    };
     check(!f.queue.CreateBuilding(0, -1, 25, false, false) && f.queue.GetProgress({ProductionKind::building, 0}) == 25 &&
           log == std::vector{0,25}, "creation emits coastal start and partial progress");
     check(f.queue.CreateBuilding(0, -1, 100, false, false) && log == std::vector{0,25,1,2,100} &&

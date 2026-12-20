@@ -8,18 +8,8 @@ GameCore::City::BuildQueueType & BuildQueueType::operator=(const GameCore::City:
 // Linux XP2 RVA 0x270bbc0
 BuildQueueType::BuildQueueType() = default;
 
-// XP2 pending 0x285f3c0
-GameCore::City::BuildQueueType & BuildQueueType::operator=(GameCore::City::BuildQueueType &&) {
-    /* XP2 assembly
-    0x285f3c0: push   rbx
-    0x285f3c1: mov    rbx,rdi
-    0x285f3c4: call   1ecf550 <GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>::operator=(GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>&&)@plt>
-    0x285f3c9: mov    rax,rbx
-    0x285f3cc: pop    rbx
-    0x285f3cd: ret
-    */
-    xp2::unimplemented(0x285f3c0);
-}
+// Linux XP2 RVA 0x285f3c0
+BuildQueueType& BuildQueueType::operator=(BuildQueueType&&) = default;
 
 // XP2 pending 0x28607e0
 AutoVariableString BuildQueueType::toString() const {

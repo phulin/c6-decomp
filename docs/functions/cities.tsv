@@ -190,6 +190,7 @@ rva	implementation	test	status	limits
 0x2855cd0	GameCore::City::BuildQueue::GetProgress	tests/GameCore/City/BuildQueue.cpp CheckQueries	implemented	-
 0x2855cf0	GameCore::City::BuildQueue::IsValidDomainForUnit	tests/GameCore/City/Training.cpp CheckTrainingSites	implemented	Resolved domain enum. Naval units query city and districts.
 0x2855db0	GameCore::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckQueries	implemented	-
+0x2855e00	GameCore::City::BuildQueue::CanConstruct callback copy	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	City_BuildQueue.cpp line 3395. Copy city identity and share the qualifying-site flag.
 0x2855e60	GameCore::City::BuildQueue::CanConstruct, Simulation::Wonders::Construction::Allows	tests/GameCore/City/BuildQueue.cpp CheckCanProduce, CheckProductionDiagnostics, CheckRecordedGranary, CheckConstruction, CheckPlayerBuildings, CheckBuildingDistricts, tests/GameCore/City/BuildQueue/Wonders.cpp selection, placement_diagnostics, construction, city_requirements, tests/GameCore/City/Gold.cpp CheckBuildings	implemented	Preview and bypass flags, prerequisite order, wall cooldown, wonder site lists and removal warnings. Supply placement managers, defense state and building yield.
 0x28570f0	GameCore::City::BuildQueue::HasBuildingBeenPlaced	tests/GameCore/City/BuildQueue.cpp CheckBuildingPlacement	implemented	-
 0x2857170	GameCore::City::BuildQueue::CanZoneFront	tests/GameCore/City/BuildQueue.cpp CheckZoningAdmission, tests/GameCore/City/Districts.cpp counts, production, repair, front_results	implemented	Three bypasses and zoning results. Supply unlocks, war relations, and optional location search result.
@@ -199,6 +200,8 @@ rva	implementation	test	status	limits
 0x2858670	GameCore::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckQueries	implemented	-
 0x28586c0	GameCore::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckQueries	implemented	-
 0x28587e0	GameCore::City::BuildQueue::SetZoningPlot	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	-
+0x2858820	GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder callback copy	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	City_BuildQueue.cpp line 4972. Copy the Q8 factors by value and share the result.
+0x28588a0	GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder callback destructor	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	City_BuildQueue.cpp line 4972. Release the owned factors on return and unwind.
 0x28588b0	GameCore::City::BuildQueue::ChangeExtraUnitCopy	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	-
 0x2858990	GameCore::City::BuildQueue::GetExtraUnitCopy	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	-
 0x2858a00	GameCore::City::BuildQueue::CheckIfUnitFinished	tests/GameCore/City/BuildQueue.cpp CheckUnitCompletion, CheckRecordedProduction, tests/GameCore/AI/CityBuild.cpp buildRequests	implemented	Live training and queue parent dispatch game +0x1458 then player +0xc0 before population changes and queue removal. Standalone creation uses supplied callbacks.
@@ -230,14 +233,18 @@ rva	implementation	test	status	limits
 0x285d8a0	GameCore::City::BuildQueue::CanProduce	tests/GameCore/City/BuildQueue.cpp CheckCanProduce, CheckRecordedGranary, CheckRecordedCampus	implemented	Loaded collections. Index precedes hash within each category. Plot resolved by caller.
 0x285dae0	GameCore::City::BuildQueue::CanProduce	tests/GameCore/City/BuildQueue.cpp CheckCanProduce, CheckOperationFields, CheckRecordedGranary, CheckRecordedCampus	implemented	Decoded Build requests. Missing parameters fail safely.
 0x285e1b0	GameCore::City::BuildQueue::DoTurnActivate	tests/GameCore/City/BuildQueue.cpp CheckBuilds, CheckSalvageAndFinish	implemented	Transfers salvage before the build. Requires a valid queue.
+0x285e390	GameCore::City::BuildQueue::CanConstruct callback move	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Move city identity into the lowland visitor while retaining the shared flag.
 0x285e3e0	Simulation::CoastalBuildingSite::operator()	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Checks full owning city ID, lowland type and submergence.
-0x285e7d0	GameCore::City::BuildQueue::ApplyZoningFeatureMultiplier	tests/GameEffects/Effects/Production.cpp CheckQueueCallbacks	implemented	Neighbor callback reads live plot features and checked Q8 factors.
+0x285e790	GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder callback move	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	City_BuildQueue.cpp line 4972. Move the factor vector into the visitor and retain the shared accumulator.
+0x285e7d0	GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder callback	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	Read live neighbor features against the copied Q8 factors.
 0x285e930	GameCore::City::BuildQueue::MatchesDistrictRepair	tests/GameEffects/Effects/Production.cpp CheckQueueCallbacks	implemented	Repair predicate takes a non-null candidate.
 0x285ed00	GameCore::City::BuildQueueNode::BuildQueueNode	tests/GameEffects/Effects/Production.cpp CheckOrderCopy	implemented	Default node. Invalid coordinates use an empty optional and plot index -1.
+0x285f3c0	GameCore::City::BuildQueueType::operator=(BuildQueueType&&)	tests/GameCore/City/BuildQueue.cpp CheckQueueLifetime	implemented	Default move assignment delegates to the queue base. Simulator uses vector storage.
 0x285f450	GameCore::City::BuildQueue::GetCity	tests/GameEffects/Effects/Production.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
 0x285f510	GameCore::City::BuildQueue::EditCity	tests/GameEffects/Effects/Production.cpp CheckQueueLifecycle	implemented	Unbound queue throws.
 0x285f560	Simulation::ProgressUpdateParameters::ProgressUpdateParameters	tests/GameCore/City/BuildQueue.cpp CheckBuildingProgress	implemented	-
 0x285f5a0	Simulation::BuildProgressStatus::BuildProgressStatus	tests/GameCore/City/BuildQueue.cpp CheckBuildingCompletion	implemented	-
+0x285f5d0	Simulation::ProgressUpdateParameters::Destruct	tests/GameCore/City/BuildQueue.cpp CheckQueueLifetime	implemented	D2 releases the owned string without freeing storage. Automatic objects use normal C++ destruction.
 0x285f640	GameCore::City::BuildQueue::GetDistrictProductionMultiplier	tests/GameCore/City/BuildQueue.cpp CheckDistrictProgress	implemented	-
 0x285f7b0	Simulation::DistrictWork::GetCost	tests/GameCore/City/BuildQueue.cpp CheckProductionCosts	implemented	-
 0x285f7c0	Simulation::PlayerUnitProduction::GetFavoredProductionYield	tests/GameCore/City/Gold.cpp CheckUnitPrices	implemented	-
@@ -248,6 +255,7 @@ rva	implementation	test	status	limits
 0x285fb80	GameCore::Map::Terrain::Manager::IsFlooded	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
 0x28606e0	GameCore::City::BuildQueueNode::GetOrderType	tests/GameEffects/Effects/Production.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
 0x28606f0	Simulation::DistrictWork::SetCost	tests/GameCore/City/BuildQueue.cpp CheckProductionCosts	implemented	-
+0x28608a0	GameCore::City::BuildQueueNode::Destruct	tests/GameCore/City/BuildQueue.cpp CheckQueueLifetime	implemented	D0 deletes a standalone heap node. SharedParameters has no separate owned state in the simulator.
 0x2861a80	Simulation::BuildParameters::operator=	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
 0x2861b50	Simulation::BuildParameters::operator=	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
 0x2861e60	GameCore::Map::Terrain::Manager::GetCoastalLowlandType	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
@@ -380,7 +388,7 @@ rva	implementation	test	status	limits
 0x2ba69d0	Simulation::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/GameCore/City/BuildQueue.cpp CheckFormationRules	implemented	-
 0x2ba6a10	Simulation::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/GameCore/City/BuildQueue.cpp CheckFormationRules	implemented	No archive tracking.
 0x2bd51a0	Simulation::BuildingProduction::OnBuildingRemoved	tests/GameCore/City/BuildQueue/Wonders.cpp building_removal	implemented	Live coastal manager and owning city. The completed flag is unused.
-0x2bd77e0	Simulation::CoastalConstruction::Removed	tests/GameCore/City/BuildQueue/Wonders.cpp building_removal	implemented	Coastal removal reports through the bound observer unless shutting down.
+0x2bd77e0	Simulation::CoastalReport::Removed	tests/GameCore/City/BuildQueue/Wonders.cpp building_removal	implemented	Clear protection before reporting. Suppress the report during shutdown, including cancellation.
 0x2be2ea0	Simulation::ProductionCosts::ComputeCostEscalation	tests/GameCore/City/BuildQueue.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
 0x2be31c0	Simulation::Economic::GetAmenitiesNeeded	tests/GameCore/City/Growth.cpp CheckAmenities	implemented	Stock demand parameters and explicit capability.
 0x2be3230	Simulation::Economic::GetGrowthThreshold	tests/GameCore/City/Growth.cpp CheckThresholds	implemented	Stock growth parameters, host powf and five speeds.
