@@ -1472,6 +1472,19 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, filtered).raw == 40 * 256 &&
               filtered.size() == 1, "only the matching cached population adds to the improvement bid");
         modifiers[0].clear();
+        auto missing = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        missing->type = MakeHash("NO_DYNAMIC_FACTORY");
+        auto& registry = global.GetEffectAnalyzer();
+        check(!registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(missing), cached) &&
+              cached.ModifierId == "AMENITY" && cached.SubjectRequirementHash == MakeHash("ABOVE_SET") &&
+              cached.EffectAnalyzer && cached.CollectionAnalyzer, "unknown factory leaves existing analysis untouched");
+        cached.EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;
+        missing->type = modifierType;
+        missing->id = "REBOUND";
+        check(!registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(missing), cached) &&
+              !cached.EffectAnalyzerData && cached.ModifierId == "REBOUND" &&
+              cached.SubjectRequirementHash == MakeHash("ABOVE_SET"),
+              "stateless rebind clears previous payload and no set leaves the subject hash unchanged");
         active.effects = nullptr;
         f.record.growth.amenities.civics = saved;
         ModifierAnalyzer owned;
@@ -2320,6 +2333,16 @@ void collectionAnalyzers() {
           cursor.IteratorIndex == 3 && !all.GetNext(a), "known order skips unresolved IDs");
     all.ClearCollection(a);
     check(!a.City && cursor.IteratorIndex == 3, "known cities release only the subject");
+
+    // One unresolved city precedes the 52nd successful GetNext.
+    const auto originalCities = knowledge.m_knownCities;
+    const auto known = knowledge.m_knownCities.back();
+    knowledge.m_knownCities.reserve(55);
+    for (int i = 0; i < 52; ++i) knowledge.m_knownCities.push_back(known);
+    AiMapChanges visits;
+    check(registry.AnalyzeModifier(a, mods[0], visits) && cursor.IteratorIndex == 53 &&
+          !a.City && !a.AnalysisDepth, "known city traversal looks one past 51 visits before clearing");
+    knowledge.m_knownCities = originalCities;
 
     const auto& cities = *mods[1].CollectionAnalyzer;
     a.City = &second;
@@ -14146,6 +14169,27 @@ void stockModifierCatalog(const char* path) {
         active.effects = &effects;
         global.InitializeAnalyzers();
         const auto& system = effects.GetModifierSystem();
+        {
+            const auto definition = system.GetModifierDefinition("MOUNTAIN_PORTAL");
+            ModifierAnalyzer row;
+            check(definition && !global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) &&
+                  row.ModifierId == "MOUNTAIN_PORTAL" && GameEffectAnalyzer::SupportsImprovementModifier(row),
+                  "stock mountain portal binds a stateless improvement effect");
+        }
+        // These gameplay factories have no matching key in the XP2 AI constructor.
+        for (const char* id : {"MINOR_CIV_VALLETTA_PURCHASE_CHEAPER_WALLS_BONUS",
+                               "SUGUBA_CHEAPER_BUILDING_PURCHASE", "CARTOGRAPHY_GRANT_OCEAN_NAVIGATION",
+                               "HOLY_WATERS_HEALING"}) {
+            const auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            const bool allDistricts = std::string_view(id) == "HOLY_WATERS_HEALING";
+            check(definition && !global.GetEffectAnalyzer().HasPendingRegistration(*definition) &&
+                  !global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) &&
+                  row.ModifierId == id && !row.EffectAnalyzerData &&
+                  bool(row.CollectionAnalyzer) == !allDistricts && bool(row.EffectAnalyzer) == allDistricts, id);
+        }
         for (const char* id : {
             "MINOR_CIV_PRODUCTION_WALLS", "COTHON_SETTLER_PRODUCTION", "GOVT_ADD_WILDCARD_SLOT",
             "AGOGE_ANCIENT_MELEE_PRODUCTION", "PASHA_BONUS_UNIT_PRODUCTION", "COTHON_NAVAL_UNIT_PRODUCTION",

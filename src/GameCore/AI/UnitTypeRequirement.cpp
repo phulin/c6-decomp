@@ -16,8 +16,12 @@ GameRequirementAnalysis::DataPtr UnitTypeRequirement::InitializeData(
     if (found == arguments.end()) return nullptr;
     auto data = std::make_unique<UnitTypeData>();
     data->m_unit = UnitTypes{-1};
+    // Linux XP2 RVA 0x20f30e0
+    const auto matches = [&found](const Definition::Unit* const& unit) {
+        return found->second == unit->GetUnitType();
+    };
     for (const auto& unit : Definitions::GetUnitDefinitions()) {
-        if (found->second == unit->GetUnitType()) {
+        if (matches(unit.get())) {
             data->m_unit = UnitTypes(int(unit->GetCollectionIndex()));
             break;
         }

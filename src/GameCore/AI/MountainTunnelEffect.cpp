@@ -1,6 +1,7 @@
 #include "GameCore/AI/MountainTunnelEffect.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"
+#include "Simulation/PlotRequirements.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -27,11 +28,13 @@ bool MountainTunnelEffect::Analyze(GameModifierAnalysis& analysis, const Analysi
     int routes = 0;
     bool portal = false;
     bool mountain = false;
-    map->grid.IterateRing(&analysis.Plot->plot, 1, [&](const auto* neighbor) {
-        if (roads.at(neighbor->index).IsRoute()) ++routes;
-        else if (manager->GetPortalAtPlot(neighbor)) portal = true;
-        if (Simulation::Stats::IsMountain(map->BorrowPlot(neighbor->index)->tile())) mountain = true;
-    });
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20dca90
+        [&](const Map::Plot::Instance* neighbor) {
+            if (roads.at(neighbor->plot.index).IsRoute()) ++routes;
+            else if (manager->GetPortalAtPlot(&neighbor->plot)) portal = true;
+            if (Simulation::Stats::IsMountain(neighbor->tile())) mountain = true;
+        });
     if (portal || !mountain) return true;
     if (!analysis.Player->external_targets) return false;
     const auto income = ValueManager::GetBestTradeRouteValue(analysis.Player) * FixedPoint{routes} * FixedPoint{0.5f};
