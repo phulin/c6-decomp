@@ -955,8 +955,8 @@ void GameSpeed::SetName(const char* value) {
     else name.reset();
 }
 
-// XP2 pending 0x22350a0
-void GameSpeed::Construct() {
+// Linux XP2 RVA 0x22350a0
+std::unique_ptr<GameSpeed> GameSpeed::Create() {
     /* XP2 assembly
     0x22350a0: push   r15
     0x22350a2: push   r14
@@ -1000,7 +1000,9 @@ void GameSpeed::Construct() {
     0x2235124: mov    rdi,r15
     0x2235127: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x22350a0);
+    auto row = std::make_unique<GameSpeed>();
+    row->maximum = row->minimum = row->per_turn_drop = row->cost_multiplier = 0;
+    return row;
 }
 
 // Linux XP2 RVA 0x2235130
@@ -1028,9 +1030,9 @@ void GameSpeed::SetCostMultiplier(std::int32_t value) {
     cost_multiplier = value;
 }
 
-// XP2 pending 0x227c100
-// XP2 pending 0x227c150
-void GameSpeed::Destruct() {
+// Linux XP2 RVA 0x227c100
+// Linux XP2 RVA 0x227c150
+GameSpeed::~GameSpeed() = default;
     /* XP2 assembly
     0x227c100: push   rbx
     0x227c101: mov    rbx,rdi
@@ -1059,8 +1061,6 @@ void GameSpeed::Destruct() {
     0x227c15c: pop    rbx
     0x227c15d: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x227c100);
-}
 
 // Linux XP2 RVA 0x2293a80
 std::int32_t GameSpeed::GetDatabaseRowId() const {

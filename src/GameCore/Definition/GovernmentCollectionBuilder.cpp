@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fab80
 Government* GovernmentCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Government>();
+    auto row = Government::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAccumulatedBonusDesc(query->GetText(1));
     row->SetAccumulatedBonusShortDesc(query->GetText(2));

@@ -1460,14 +1460,6 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x20363d0 Civic::GetGovernmentCollection
-// XP2 test 0x2036490 Civic::GetPolicyCollection
-// XP2 test 0x21d55d0 Civic::GetUnitCollection
-// XP2 test 0x21d5620 Civic::GetBuildingCollectionReference
-// XP2 test 0x21d5630 Civic::GetDistrictCollectionReference
-// XP2 test 0x22799e0 Civic::~Civic
-// XP2 test 0x2279ac0 Civic::~Civic
-
 // XP2 test 0x2977500 CivicNode::toString
 
 

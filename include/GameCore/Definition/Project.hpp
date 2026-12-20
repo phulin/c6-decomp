@@ -106,7 +106,7 @@ public:
     void SetShortName(const char* value);
     void SetVisualBuildingType(const char* value);
     // XP2 declaration 0x2241fc0
-    static void Construct();
+    static std::unique_ptr<Project> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetAmenitiesWhileActive(const std::optional<int>& value);
     void SetCost(std::int32_t value);
@@ -118,7 +118,7 @@ public:
     void SetIsWMD(bool value);
     // XP2 declaration 0x227eac0
     // XP2 declaration 0x227eba0
-    void Destruct();
+    ~Project();
     GameCore::Definition::ProjectPrereqReferenceCollection antecedant_project_collection_reference{};
     void SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference);
     void SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference);
@@ -150,6 +150,7 @@ public:
     std::optional<std::string> required_building_name{};
     std::optional<std::string> visual_building_type{};
     bool wmd{};
+    const Building* m_VisualBuildingReference{};
 };
 
 } // namespace GameCore::Definition

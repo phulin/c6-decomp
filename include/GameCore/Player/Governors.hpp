@@ -6,6 +6,7 @@
 #include "GameCore/ParentPtr.hpp"
 #include "RecycledIDContainer.hpp"
 
+#include "GameCore/Definition/References.hpp"
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 #include "GameEffects/Effects/CityYields.hpp"
@@ -17,6 +18,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -134,14 +136,14 @@ public:
     void SetTitle(const char* value);
     void SetTraitType(const char* value);
     // XP2 declaration 0x2236850
-    static void Construct();
+    static std::unique_ptr<Governor> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAssignCityState(bool value);
     void SetIdentityPressure(std::int32_t value);
     void SetTransitionStrength(std::int32_t value);
     // XP2 declaration 0x227c760
     // XP2 declaration 0x227c7d0
-    void Destruct();
+    ~Governor();
     std::int32_t GetDatabaseRowId() const;
     void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
     void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
@@ -154,6 +156,9 @@ public:
     std::int32_t database_row_id{};
     std::string description{};
     std::string image{};
+
+    // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
+    SecretSocietyReferenceCollection m_SecretSocietyCollection{};
 };
 
 struct GovernorCannotAssign {
@@ -166,12 +171,12 @@ public:
     std::uint32_t GetTypeHash() const;
     void SetGovernorType(const char * governorType);
     // XP2 declaration 0x2236c00
-    static void Construct();
+    static std::unique_ptr<GovernorCannotAssign> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsCannotAssign(bool value);
     // XP2 declaration 0x227c850
     // XP2 declaration 0x227c880
-    void Destruct();
+    ~GovernorCannotAssign();
     void SetCollectionIndex(std::uint32_t value);
     std::string m_GovernorType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};

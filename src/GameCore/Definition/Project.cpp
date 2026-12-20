@@ -3,8 +3,8 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2241fc0
-void Project::Construct() {
+// Linux XP2 RVA 0x2241fc0
+std::unique_ptr<Project> Project::Create() {
     /* XP2 assembly
     0x2241fc0: push   rbp
     0x2241fc1: push   r15
@@ -136,12 +136,12 @@ void Project::Construct() {
     0x22421be: mov    r12,rax
     0x22421c1: jmp    224218b
     */
-    ::xp2::unimplemented(0x2241fc0);
+    return std::make_unique<Project>();
 }
 
-// XP2 pending 0x227eac0
-// XP2 pending 0x227eba0
-void Project::Destruct() {
+// Linux XP2 RVA 0x227eac0
+// Linux XP2 RVA 0x227eba0
+Project::~Project() = default;
     /* XP2 assembly
     0x227eac0: push   rbx
     0x227eac1: mov    rbx,rdi
@@ -194,16 +194,10 @@ void Project::Destruct() {
     0x227ebac: pop    rbx
     0x227ebad: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x227eac0);
-}
 
-// XP2 pending 0x285f7a0
-const GameCore::Definition::Building * Project::GetVisualBuildingReference() const {
-    /* XP2 assembly
-    0x285f7a0: mov    rax,QWORD PTR [rdi+0x160]
-    0x285f7a7: ret
-    */
-    ::xp2::unimplemented(0x285f7a0);
+// Linux XP2 RVA 0x285f7a0
+const GameCore::Definition::Building* Project::GetVisualBuildingReference() const {
+    return m_VisualBuildingReference;
 }
 
 } // namespace GameCore::Definition

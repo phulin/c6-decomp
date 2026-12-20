@@ -1177,13 +1177,9 @@ void Governors::OnGovernorRemovedFromCity(GameCore::Governor::Instance* g, Simul
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2118eb0
-const GameCore::Definition::SecretSocietyReferenceCollection & Governor::GetSecretSocietyCollection() const {
-    /* XP2 assembly
-    0x2118eb0: lea    rax,[rdi+0x88]
-    0x2118eb7: ret
-    */
-    ::xp2::unimplemented(0x2118eb0);
+// Linux XP2 RVA 0x2118eb0
+const GameCore::Definition::SecretSocietyReferenceCollection& Governor::GetSecretSocietyCollection() const {
+    return m_SecretSocietyCollection;
 }
 
 // Linux XP2 RVA 0x21fb3e0
@@ -1225,8 +1221,8 @@ void Governor::SetTraitType(const char* value) {
     else trait.reset();
 }
 
-// XP2 pending 0x2236850
-void Governor::Construct() {
+// Linux XP2 RVA 0x2236850
+std::unique_ptr<Governor> Governor::Create() {
     /* XP2 assembly
     0x2236850: push   rbp
     0x2236851: push   r15
@@ -1304,7 +1300,9 @@ void Governor::Construct() {
     0x2236955: mov    rbp,rax
     0x2236958: jmp    2236940
     */
-    ::xp2::unimplemented(0x2236850);
+    auto row = std::make_unique<Governor>();
+    row->pressure = row->transition_strength = 0;
+    return row;
 }
 
 // Linux XP2 RVA 0x2236960
@@ -1327,9 +1325,9 @@ void Governor::SetTransitionStrength(std::int32_t value) {
     transition_strength = value;
 }
 
-// XP2 pending 0x227c760
-// XP2 pending 0x227c7d0
-void Governor::Destruct() {
+// Linux XP2 RVA 0x227c760
+// Linux XP2 RVA 0x227c7d0
+Governor::~Governor() = default;
     /* XP2 assembly
     0x227c760: push   rbx
     0x227c761: mov    rbx,rdi
@@ -1366,8 +1364,6 @@ void Governor::Destruct() {
     0x227c7dc: pop    rbx
     0x227c7dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x227c760);
-}
 
 // Linux XP2 RVA 0x2294f30
 std::int32_t Governor::GetDatabaseRowId() const {
@@ -1382,6 +1378,7 @@ void Governor::SetPromotionCollection(GameCore::Definition::GovernorPromotionRef
 // Linux XP2 RVA 0x2295590
 void Governor::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
     societies = GameCore::Definition::reference_indices(secretSocietyCollection);
+    m_SecretSocietyCollection = std::move(secretSocietyCollection);
 }
 
 // Linux XP2 RVA 0x22d4070
@@ -1410,8 +1407,8 @@ void GovernorCannotAssign::SetGovernorType(const char* value) {
     hash = value ? GameCore::Utilities::MakeHash(m_GovernorType.c_str()) : 0;
 }
 
-// XP2 pending 0x2236c00
-void GovernorCannotAssign::Construct() {
+// Linux XP2 RVA 0x2236c00
+std::unique_ptr<GovernorCannotAssign> GovernorCannotAssign::Create() {
     /* XP2 assembly
     0x2236c00: push   r14
     0x2236c02: push   rbx
@@ -1433,7 +1430,7 @@ void GovernorCannotAssign::Construct() {
     0x2236c36: mov    rdi,r14
     0x2236c39: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x2236c00);
+    return std::make_unique<GovernorCannotAssign>();
 }
 
 // Linux XP2 RVA 0x2236c40
@@ -1446,9 +1443,9 @@ void GovernorCannotAssign::SetIsCannotAssign(bool value) {
     disabled = value;
 }
 
-// XP2 pending 0x227c850
-// XP2 pending 0x227c880
-void GovernorCannotAssign::Destruct() {
+// Linux XP2 RVA 0x227c850
+// Linux XP2 RVA 0x227c880
+GovernorCannotAssign::~GovernorCannotAssign() = default;
     /* XP2 assembly
     0x227c850: push   rbx
     0x227c851: mov    rbx,rdi
@@ -1469,8 +1466,6 @@ void GovernorCannotAssign::Destruct() {
     0x227c88c: pop    rbx
     0x227c88d: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x227c850);
-}
 
 // Linux XP2 RVA 0x22d50b0
 void GovernorCannotAssign::SetCollectionIndex(std::uint32_t value) {

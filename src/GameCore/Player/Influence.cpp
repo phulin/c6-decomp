@@ -450,8 +450,8 @@ void Government::SetTier(const char* value) {
     else tier.reset();
 }
 
-// XP2 pending 0x2235cf0
-void Government::Construct() {
+// Linux XP2 RVA 0x2235cf0
+std::unique_ptr<Government> Government::Create() {
     /* XP2 assembly
     0x2235cf0: push   rbp
     0x2235cf1: push   r15
@@ -545,7 +545,7 @@ void Government::Construct() {
     0x2235e46: mov    QWORD PTR [rsp+0x8],rax
     0x2235e4b: jmp    2235e1f
     */
-    ::xp2::unimplemented(0x2235cf0);
+    return std::make_unique<Government>();
 }
 
 // Linux XP2 RVA 0x2235e50
@@ -573,9 +573,9 @@ void Government::SetOtherGovernmentIntolerance(std::int32_t value) {
     other_government_intolerance = value;
 }
 
-// XP2 pending 0x227c4d0
-// XP2 pending 0x227c560
-void Government::Destruct() {
+// Linux XP2 RVA 0x227c4d0
+// Linux XP2 RVA 0x227c560
+Government::~Government() = default;
     /* XP2 assembly
     0x227c4d0: push   rbx
     0x227c4d1: mov    rbx,rdi
@@ -617,8 +617,6 @@ void Government::Destruct() {
     0x227c56c: pop    rbx
     0x227c56d: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x227c4d0);
-}
 
 // Linux XP2 RVA 0x22884e0
 std::int32_t Government::GetDatabaseRowId() const {

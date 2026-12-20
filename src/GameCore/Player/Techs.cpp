@@ -1155,8 +1155,8 @@ void Boost::SetUnit2Type(const char* value) {
     else unit2_type.reset();
 }
 
-// XP2 pending 0x2223520
-void Boost::Construct() {
+// Linux XP2 RVA 0x2223520
+std::unique_ptr<Boost> Boost::Create() {
     /* XP2 assembly
     0x2223520: push   rbp
     0x2223521: push   r15
@@ -1300,7 +1300,9 @@ void Boost::Construct() {
     0x222374e: mov    r15,rax
     0x2223751: jmp    222370c
     */
-    ::xp2::unimplemented(0x2223520);
+    auto row = std::make_unique<Boost>();
+    row->technology = Simulation::Research::no_tech;
+    return row;
 }
 
 // Linux XP2 RVA 0x2223760
@@ -1333,9 +1335,9 @@ void Boost::SetTriggerId(std::int32_t value) {
     trigger_id = value;
 }
 
-// XP2 pending 0x2278cd0
-// XP2 pending 0x2278da0
-void Boost::Destruct() {
+// Linux XP2 RVA 0x2278cd0
+// Linux XP2 RVA 0x2278da0
+Boost::~Boost() = default;
     /* XP2 assembly
     0x2278cd0: push   rbx
     0x2278cd1: mov    rbx,rdi
@@ -1387,8 +1389,6 @@ void Boost::Destruct() {
     0x2278dac: pop    rbx
     0x2278dad: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x2278cd0);
-}
 
 // Linux XP2 RVA 0x2284260
 std::int32_t Boost::GetDatabaseRowId() const {
@@ -1473,75 +1473,47 @@ const GameCore::Definition::Unit * Technology::GetEmbarkUnitReference() const {
     return embark_unit_reference;
 }
 
-// XP2 pending 0x21d6270
-const GameCore::Definition::UnitReferenceCollection & Technology::GetUnitCollection() const {
-    /* XP2 assembly
-    0x21d6270: lea    rax,[rdi+0x178]
-    0x21d6277: ret
-    */
-    ::xp2::unimplemented(0x21d6270);
+// Linux XP2 RVA 0x21d6270
+const GameCore::Definition::UnitReferenceCollection& Technology::GetUnitCollection() const {
+    return m_UnitCollection;
 }
 
-// XP2 pending 0x21d6280
-const GameCore::Definition::Improvement_TourismReferenceCollection & Technology::GetImprovementTourismCollection() const {
-    /* XP2 assembly
-    0x21d6280: lea    rax,[rdi+0xe8]
-    0x21d6287: ret
-    */
-    ::xp2::unimplemented(0x21d6280);
+// Linux XP2 RVA 0x21d6280
+const GameCore::Definition::Improvement_TourismReferenceCollection& Technology::GetImprovementTourismCollection() const {
+    return m_ImprovementTourismCollection;
 }
 
-// XP2 pending 0x21d62a0
-const GameCore::Definition::BuildingReferenceCollection & Technology::GetBuildingCollectionReference() const {
-    /* XP2 assembly
-    0x21d62a0: lea    rax,[rdi+0x90]
-    0x21d62a7: ret
-    */
-    ::xp2::unimplemented(0x21d62a0);
+// Linux XP2 RVA 0x21d62a0
+const GameCore::Definition::BuildingReferenceCollection& Technology::GetBuildingCollectionReference() const {
+    return m_BuildingCollectionReference;
 }
 
-// XP2 pending 0x21d62b0
-const GameCore::Definition::DistrictReferenceCollection & Technology::GetDistrictCollectionReference() const {
-    /* XP2 assembly
-    0x21d62b0: lea    rax,[rdi+0xa8]
-    0x21d62b7: ret
-    */
-    ::xp2::unimplemented(0x21d62b0);
+// Linux XP2 RVA 0x21d62b0
+const GameCore::Definition::DistrictReferenceCollection& Technology::GetDistrictCollectionReference() const {
+    return m_DistrictCollectionReference;
 }
 
-// XP2 pending 0x21d62c0
-const GameCore::Definition::ProjectReferenceCollection & Technology::GetProjectCollection() const {
-    /* XP2 assembly
-    0x21d62c0: lea    rax,[rdi+0x160]
-    0x21d62c7: ret
-    */
-    ::xp2::unimplemented(0x21d62c0);
+// Linux XP2 RVA 0x21d62c0
+const GameCore::Definition::ProjectReferenceCollection& Technology::GetProjectCollection() const {
+    return m_ProjectCollection;
 }
 
-// XP2 pending 0x21d62d0
-const GameCore::Definition::ImprovementReferenceCollection & Technology::GetImprovementCollection() const {
-    /* XP2 assembly
-    0x21d62d0: lea    rax,[rdi+0xd0]
-    0x21d62d7: ret
-    */
-    ::xp2::unimplemented(0x21d62d0);
+// Linux XP2 RVA 0x21d62d0
+const GameCore::Definition::ImprovementReferenceCollection& Technology::GetImprovementCollection() const {
+    return m_ImprovementCollection;
 }
 
-// XP2 pending 0x21d6300
-const GameCore::Definition::PolicyReferenceCollection & Technology::GetPolicyCollection() const {
-    /* XP2 assembly
-    0x21d6300: lea    rax,[rdi+0x130]
-    0x21d6307: ret
-    */
-    ::xp2::unimplemented(0x21d6300);
+// Linux XP2 RVA 0x21d6300
+const GameCore::Definition::PolicyReferenceCollection& Technology::GetPolicyCollection() const {
+    return m_PolicyCollection;
 }
 
 // Linux XP2 RVA 0x21e39f0
 const char* Technology::GetName() const { return name.c_str(); }
 
-// XP2 pending 0x2280a80
-// XP2 pending 0x2280b60
-void Technology::Destruct() {
+// Linux XP2 RVA 0x2280a80
+// Linux XP2 RVA 0x2280b60
+Technology::~Technology() = default;
     /* XP2 assembly
     0x2280a80: push   rbx
     0x2280a81: mov    rbx,rdi
@@ -1594,8 +1566,6 @@ void Technology::Destruct() {
     0x2280b6c: pop    rbx
     0x2280b6d: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x2280a80);
-}
 
 // Linux XP2 RVA 0x231e860
 void Technology::ResolveProperties(Database::IDatabaseQuery1* query) {
@@ -1610,11 +1580,13 @@ void Technology::SetBoostCollectionReference(GameCore::Definition::BoostReferenc
 // Linux XP2 RVA 0x2321f20
 void Technology::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
     buildings = GameCore::Definition::reference_indices(buildingCollectionReference);
+    m_BuildingCollectionReference = std::move(buildingCollectionReference);
 }
 
 // Linux XP2 RVA 0x2321f50
 void Technology::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
     districts = GameCore::Definition::reference_indices(districtCollectionReference);
+    m_DistrictCollectionReference = std::move(districtCollectionReference);
 }
 
 // Linux XP2 RVA 0x2321f80
@@ -1625,11 +1597,13 @@ void Technology::SetEmbarkUnitReference(const GameCore::Definition::Unit * embar
 // Linux XP2 RVA 0x2322240
 void Technology::SetImprovementCollection(GameCore::Definition::ImprovementReferenceCollection && improvementCollection) {
     improvements = GameCore::Definition::reference_indices(improvementCollection);
+    m_ImprovementCollection = std::move(improvementCollection);
 }
 
 // Linux XP2 RVA 0x2322300
 void Technology::SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection) {
     improvement_tourism = GameCore::Definition::reference_indices(improvementTourismCollection);
+    m_ImprovementTourismCollection = std::move(improvementTourismCollection);
 }
 
 // Linux XP2 RVA 0x2322330
@@ -1645,6 +1619,7 @@ void Technology::SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCo
 // Linux XP2 RVA 0x2322390
 void Technology::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
     policies = GameCore::Definition::reference_indices(policyCollection);
+    m_PolicyCollection = std::move(policyCollection);
 }
 
 // Linux XP2 RVA 0x2322680
@@ -1655,11 +1630,13 @@ void Technology::SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqR
 // Linux XP2 RVA 0x2322740
 void Technology::SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection) {
     projects = GameCore::Definition::reference_indices(projectCollection);
+    m_ProjectCollection = std::move(projectCollection);
 }
 
 // Linux XP2 RVA 0x2322770
 void Technology::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
     units = GameCore::Definition::reference_indices(unitCollection);
+    m_UnitCollection = std::move(unitCollection);
 }
 
 } // namespace GameCore::Definition

@@ -3,8 +3,8 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x226edf0
-void StartEra::Construct() {
+// Linux XP2 RVA 0x226edf0
+std::unique_ptr<StartEra> StartEra::Create() {
     /* XP2 assembly
     0x226edf0: push   r14
     0x226edf2: push   rbx
@@ -26,12 +26,15 @@ void StartEra::Construct() {
     0x226ee26: mov    rdi,r14
     0x226ee29: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x226edf0);
+    auto row = std::make_unique<StartEra>();
+    row->starting_housing_capital = row->starting_housing_other_cities = 0;
+    row->starting_population_capital = row->starting_population_other_cities = 0;
+    return row;
 }
 
-// XP2 pending 0x2280590
-// XP2 pending 0x22805c0
-void StartEra::Destruct() {
+// Linux XP2 RVA 0x2280590
+// Linux XP2 RVA 0x22805c0
+StartEra::~StartEra() = default;
     /* XP2 assembly
     0x2280590: push   rbx
     0x2280591: mov    rbx,rdi
@@ -52,7 +55,5 @@ void StartEra::Destruct() {
     0x22805cc: pop    rbx
     0x22805cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x2280590);
-}
 
 } // namespace GameCore::Definition

@@ -9,6 +9,7 @@ namespace GameCore::Definition { class Government_SlotCount; }
 #include <bitset>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 
@@ -60,7 +61,7 @@ public:
     void SetPrereqCivic(const char* value);
     void SetTier(const char* value);
     // XP2 declaration 0x2235cf0
-    static void Construct();
+    static std::unique_ptr<Government> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetInfluencePointsPerTurn(std::int32_t value);
     void SetInfluencePointsThreshold(std::int32_t value);
@@ -68,7 +69,7 @@ public:
     void SetOtherGovernmentIntolerance(std::int32_t value);
     // XP2 declaration 0x227c4d0
     // XP2 declaration 0x227c560
-    void Destruct();
+    ~Government();
     std::int32_t GetDatabaseRowId() const;
     void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
     void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);

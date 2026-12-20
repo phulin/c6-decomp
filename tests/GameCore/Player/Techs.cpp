@@ -934,20 +934,6 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x2223520 Boost::Boost
-// XP2 test 0x2278cd0 Boost::~Boost
-// XP2 test 0x2278da0 Boost::~Boost
-
-// XP2 test 0x21d6270 Technology::GetUnitCollection
-// XP2 test 0x21d6280 Technology::GetImprovementTourismCollection
-// XP2 test 0x21d62a0 Technology::GetBuildingCollectionReference
-// XP2 test 0x21d62b0 Technology::GetDistrictCollectionReference
-// XP2 test 0x21d62c0 Technology::GetProjectCollection
-// XP2 test 0x21d62d0 Technology::GetImprovementCollection
-// XP2 test 0x21d6300 Technology::GetPolicyCollection
-// XP2 test 0x2280a80 Technology::~Technology
-// XP2 test 0x2280b60 Technology::~Technology
-
 // XP2 test 0x2a2c630 TechNode::toString
 
 

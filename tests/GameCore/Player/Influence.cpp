@@ -453,10 +453,6 @@ int main() {
     std::cout << "Influence checks passed\n";
 }
 
-// XP2 test 0x2235cf0 Government::Government
-// XP2 test 0x227c4d0 Government::~Government
-// XP2 test 0x227c560 Government::~Government
-
 // XP2 test 0x2b20220 Influence::InitializeLogging
 // XP2 test 0x2b21550 Influence::LogTokenGiven
 // XP2 test 0x2b24cc0 Influence::LogEvent

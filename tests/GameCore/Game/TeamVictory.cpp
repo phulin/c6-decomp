@@ -179,7 +179,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x226de60 ScoringLineItem::ScoringLineItem
-// XP2 test 0x22802c0 ScoringLineItem::~ScoringLineItem
-// XP2 test 0x2280300 ScoringLineItem::~ScoringLineItem

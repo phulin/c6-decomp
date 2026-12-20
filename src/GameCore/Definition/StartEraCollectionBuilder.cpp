@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218100
 StartEra* StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<StartEra>();
+    auto row = StartEra::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictProductionRate(query->GetInt(1));
     row->SetEraType(query->GetText(2));

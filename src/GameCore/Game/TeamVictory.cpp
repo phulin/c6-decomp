@@ -282,8 +282,8 @@ void ScoringLineItem::SetName(const char* value) {
     name = value ? value : "";
 }
 
-// XP2 pending 0x226de60
-void ScoringLineItem::Construct() {
+// Linux XP2 RVA 0x226de60
+std::unique_ptr<ScoringLineItem> ScoringLineItem::Create() {
     /* XP2 assembly
     0x226de60: push   r15
     0x226de62: push   r14
@@ -323,7 +323,9 @@ void ScoringLineItem::Construct() {
     0x226ded0: mov    rdi,r15
     0x226ded3: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x226de60);
+    auto row = std::make_unique<ScoringLineItem>();
+    row->multiplier = 0;
+    return row;
 }
 
 // Linux XP2 RVA 0x226dee0
@@ -449,9 +451,9 @@ void ScoringLineItem::SetIsWonders(bool value) {
     else flags &= ~Simulation::Score::wonders;
 }
 
-// XP2 pending 0x22802c0
-// XP2 pending 0x2280300
-void ScoringLineItem::Destruct() {
+// Linux XP2 RVA 0x22802c0
+// Linux XP2 RVA 0x2280300
+ScoringLineItem::~ScoringLineItem() = default;
     /* XP2 assembly
     0x22802c0: push   rbx
     0x22802c1: mov    rbx,rdi
@@ -476,8 +478,6 @@ void ScoringLineItem::Destruct() {
     0x228030c: pop    rbx
     0x228030d: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x22802c0);
-}
 
 // Linux XP2 RVA 0x2303420
 void ScoringLineItem::SetCollectionIndex(std::uint32_t value) {
