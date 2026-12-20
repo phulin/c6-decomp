@@ -1,0 +1,144 @@
+#include "GameCore/AutoRegister.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/ExecuteGameCore.inl"
+#include "GameCore/Exports/Functions.inl"
+#include "GameCore/Game/DiplomaticRelationship.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Signals.inl"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameEffects/FactoryRepository.inl"
+#include "GameEffects/Memory/Allocator.inl"
+#include "Types/guid_t.hpp"
+
+#include <cassert>
+
+namespace {
+using namespace GameCore;
+
+struct Row {
+    unsigned index, hash;
+    const char* name;
+    unsigned GetCollectionIndex() const { return index; }
+    unsigned GetTypeHash() const { return hash; }
+    const char* GetTypeName() const { return name; }
+    const char* GetName() const { return "display"; }
+    const char* GetDescription() const { return "description"; }
+};
+
+void definitions() {
+    Definition::DefinitionCollectionWithTypeIndex<Row> rows;
+    rows.push_back(new Row{5, 4096, "A"});
+    rows.push_back(new Row{8, 4096, "B"});
+    rows.push_back(new Row{6, 8192, "A"});
+    using namespace Exports;
+    assert(GetTypeHashT(rows, 0) == 4096 && GetTypeHashT(rows, 2047) == UINT32_MAX);
+    assert(GetTypeHashT(rows, 2048) == 2048 && GetTypeIndexT(rows, 4096) == 0);
+    assert(GetTypeIndexT(rows, 3) == UINT32_MAX && GetTypeIndexT(rows, 2) == 2);
+    assert(std::string(GetTypeNameT(rows, 4096)) == "B");
+    assert(std::string(GetTypeDisplayNameT(rows, 1)) == "display");
+    assert(std::string(GetTypeDisplayDescriptionT(rows, 8192)) == "description");
+    assert(!*GetTypeNameT(rows, 2048));
+
+    GameEffects::ArgumentList args;
+    args.emplace_back("row", "A");
+    args.emplace_back("list", " B ,, bad,A , B");
+    GameEffects::ArgumentProcessor processor(args, {});
+    assert(processor.GetDefinitionIndex({"row!", 3}, rows, 4) == 5);
+    assert(processor.GetDefinitionHash("row", rows, 4) == 4096);
+    assert(processor.GetDefinitionHash("absent", rows, UINT64_MAX) == UINT64_MAX);
+    assert(processor.GetDefinitionIndex("absent", rows, 4) == 4);
+    std::array<unsigned, 32> indices{};
+    assert(processor.GetDefinitionIndices("list", rows, indices) == indices.begin() + 4);
+    assert(indices[0] == 8 && indices[1] == 5 && indices[2] == 6 && indices[3] == 8);
+}
+
+void registration() {
+    struct Base { virtual ~Base() = default; };
+    struct Derived : Base {};
+    AutoRegister<Base, Derived> first, second;
+    auto& types = StaticRegistry<Base>::GetTypes();
+    assert(types.size() == 2 && types[0] != types[1]);
+    types.clear();
+    Game::DiplomaticRelationship<int> relationship;
+    assert(relationship.GameTurn == -1);
+    std::weak_ptr<unsigned> retained;
+    {
+        GameEffects::FactoryRepository<unsigned, std::shared_ptr<unsigned>> repo;
+        assert(!repo.Find(0) && !repo.Register(0, {}));
+        for (unsigned i = 0; i < 1025; ++i)
+            assert(repo.Register(i, std::make_shared<unsigned>(i)));
+        retained = repo.Find(0);
+        assert(!repo.Register(0, std::make_shared<unsigned>(3)));
+        for (unsigned i = 0; i < 1025; ++i) assert(*repo.Find(i) == i);
+        assert(!retained.expired() && !repo.Find(1025));
+    }
+    assert(retained.expired());
+}
+
+struct Engine : Interfaces::IEngineUtility1 {
+    int depth = 0;
+    void* QueryInterface(::Types::GUID) override { return nullptr; }
+    void Destroy() override {}
+    Interfaces::IScriptSystem1* GetScriptSystem() override { return nullptr; }
+    Interfaces::ILoggingManager1* GetLoggingManager() override { return nullptr; }
+    Interfaces::IAchievements1* GetAchievements() override { return nullptr; }
+    Interfaces::IHallofFame1* GetHallofFame() override { return nullptr; }
+    bool HasGameCoreLock() override { return depth != 0; }
+    void GetGameCoreLock() override { ++depth; }
+    void ReleaseGameCoreLock() override { --depth; }
+};
+
+void execution() {
+    struct Binding : Context::Globals { using Globals::ms_pkEngineUtility; };
+    Engine engine;
+    Binding::ms_pkEngineUtility = &engine;
+    ExecuteGameCore([&] {
+        assert(engine.depth == 1);
+        ExecuteGameCore([&] { assert(engine.depth == 2); });
+        assert(engine.depth == 1);
+    });
+    assert(!engine.depth);
+    Binding::ms_pkEngineUtility = nullptr;
+}
+
+void collectors() {
+    using Signals = Player::Signals;
+    using Status = AI::OffTurnProcessingStatus;
+    decltype(Signals::OnOffTurnProcessing) turn({});
+    assert(!turn.Dispatch({}));
+    auto skip = turn.Subscribe([](auto) { return Status::NOT_PROCESSED; });
+    assert(!turn.Dispatch({}));
+    auto stop = turn.Subscribe([](auto) { return Status::PROCESSED_STOP; });
+    auto after = turn.Subscribe([](auto) { assert(false); return Status::PROCESSED_CONTINUE; });
+    assert(turn.Dispatch({}));
+
+    decltype(Signals::RequestCampLocation) camp({});
+    assert(!camp.Dispatch({}, 0).IsValid());
+    auto bad = camp.Subscribe([](auto, int) { return PlotCoord(-9999, 1); });
+    auto good = camp.Subscribe([](auto, int) { return PlotCoord(3, 1); });
+    int calls = 0;
+    auto later = camp.Subscribe([&](auto, int) { ++calls; return PlotCoord(4, 2); });
+    assert(camp.Dispatch({}, 0).x == 3 && calls == 1);
+
+    decltype(Signals::OnRequestUnits) units({});
+    using Units = decltype(units.Dispatch({}, 0, false, 0));
+    auto callback = [](auto, int, bool, unsigned id) {
+        Units values;
+        values.push_back(id + 1);
+        values.push_back(id + 2);
+        return Units(values);
+    };
+    auto first = units.Subscribe(callback);
+    auto second = units.Subscribe(callback);
+    auto result = units.Dispatch({}, 0, false, 7);
+    assert(result.size() == 4 && result[0] == 8 && result[1] == 9 && result[2] == 8 && result[3] == 9);
+}
+} // namespace
+
+int main() {
+    definitions();
+    registration();
+    execution();
+    collectors();
+}
