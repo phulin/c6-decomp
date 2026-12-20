@@ -1,3 +1,27 @@
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Effects/PlayerGrants.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
@@ -1002,7 +1026,7 @@ bool Manager::GenerateCombatResults(Results& r, GameCore::Random* random, bool e
     case Simulation::RangedOperations::Type::air: generated = GenerateAirCombatResults(&r, random); break;
     case Simulation::RangedOperations::Type::ranged: generated = GenerateRangedCombatResults(&r, random, execution); break;
     case Simulation::RangedOperations::Type::bombard: generated = GenerateBombardCombatResults(&r, random); break;
-    case Simulation::RangedOperations::Type::icbm: generated = generate_icbm && generate_icbm(r, random, execution); break;
+    case Simulation::RangedOperations::Type::icbm: generated = GenerateICBMCombatResults(&r, random, execution); break;
     default: break;
     }
     Simulation::CityCombat::AdjustRetreats(*this, r);
@@ -1255,7 +1279,7 @@ void Manager::ResolveCombat(Results& r) const {
     case Simulation::RangedOperations::Type::ranged:
     case Simulation::RangedOperations::Type::bombard: ResolveRangedCombat(r); break;
     case Simulation::RangedOperations::Type::icbm:
-        if (resolve_icbm) resolve_icbm(r);
+        ResolveICBMCombat(r, 0);
         break;
     default: break;
     }
@@ -1366,951 +1390,211 @@ const GameCore::SharedParameters::SingleLocation* RangeAttack::GetParameters(con
 
 namespace GameCore::Combat {
 
-// XP2 pending 0x28c9780
-void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x28c9780: ret
-    */
-    ::xp2::unimplemented(0x28c9780);
+// Linux XP2 RVA 0x28c9780
+void Manager::Uninitialize() {}
+
+namespace {
+namespace ranged = Simulation::RangedOperations;
+
+auto& combatActor(const Manager& manager, const GameCore::Unit::Instance& unit) {
+    return manager.actor(manager.sight.units.players.at(unit.owner).movement.units.at(unit.id));
 }
 
-// XP2 pending 0x28ce400
-bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD) {
-    /* XP2 assembly
-    0x28ce400: push   rbp
-    0x28ce401: push   r15
-    0x28ce403: push   r14
-    0x28ce405: push   rbx
-    0x28ce406: sub    rsp,0xfa8
-    0x28ce40d: mov    r14d,edx
-    0x28ce410: mov    rbp,rsi
-    0x28ce413: mov    rbx,rdi
-    0x28ce416: mov    r15,rsp
-    0x28ce419: mov    rdi,r15
-    0x28ce41c: call   1f47560 <GameCore::Combat::Results::Results()@plt>
-    0x28ce421: mov    rdi,r15
-    0x28ce424: mov    rsi,rbp
-    0x28ce427: call   1f49ae0 <GameCore::Combat::Results::SetLocation(GameCore::PlotCoord const&)@plt>
-    0x28ce42c: xor    esi,esi
-    0x28ce42e: mov    rdi,r15
-    0x28ce431: mov    rdx,rbx
-    0x28ce434: call   1ef2640 <GameCore::Combat::Results::SetUnit(GameCore::Combat::CombatMemberTypes, GameCore::Unit::Instance*)@plt>
-    0x28ce439: mov    rdi,rsp
-    0x28ce43c: mov    esi,r14d
-    0x28ce43f: call   1e636d0 <GameCore::Combat::Results::SetWMDType(GameCore::WMDTypes)@plt>
-    0x28ce444: mov    rdi,rbx
-    0x28ce447: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x28ce44c: mov    rdi,rsp
-    0x28ce44f: cmp    eax,0x1
-    0x28ce452: jne    28ce45b
-    0x28ce454: mov    esi,0x46a0d8c5
-    0x28ce459: jmp    28ce460
-    0x28ce45b: mov    esi,0x61c414a2
-    0x28ce460: call   1e7b4c0 <GameCore::Combat::Results::SetType(GameCore::CombatTypes)@plt>
-    0x28ce465: mov    rdi,rsp
-    0x28ce468: xor    esi,esi
-    0x28ce46a: call   1eb4240 <GameCore::Combat::Manager::AddSupportMembers(GameCore::Combat::Results*, unsigned int)@plt>
-    0x28ce46f: mov    rdi,rsp
-    0x28ce472: mov    esi,0x2
-    0x28ce477: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28ce47c: mov    rbx,rax
-    0x28ce47f: test   rbx,rbx
-    0x28ce482: je     28ce49d
-    0x28ce484: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
-    0x28ce489: mov    rcx,QWORD PTR [rax]
-    0x28ce48c: mov    edx,0xffffffff
-    0x28ce491: mov    rdi,rax
-    0x28ce494: mov    rsi,rbx
-    0x28ce497: call   QWORD PTR [rcx+0xc0]
-    0x28ce49d: mov    rdi,rsp
-    0x28ce4a0: xor    esi,esi
-    0x28ce4a2: mov    edx,0x1
-    0x28ce4a7: call   1f58060 <GameCore::Combat::Manager::GenerateCombatResults(GameCore::Combat::Results*, bool, bool)@plt>
-    0x28ce4ac: test   al,al
-    0x28ce4ae: je     28ce4bc
-    0x28ce4b0: mov    bl,0x1
-    0x28ce4b2: mov    rdi,rsp
-    0x28ce4b5: call   1f7d060 <GameCore::Combat::Manager::ResolveCombat(GameCore::Combat::Results&)@plt>
-    0x28ce4ba: jmp    28ce4be
-    0x28ce4bc: xor    ebx,ebx
-    0x28ce4be: mov    rdi,rsp
-    0x28ce4c1: call   1f904e0 <GameCore::Combat::Results::~Results()@plt>
-    0x28ce4c6: mov    eax,ebx
-    0x28ce4c8: add    rsp,0xfa8
-    0x28ce4cf: pop    rbx
-    0x28ce4d0: pop    r14
-    0x28ce4d2: pop    r15
-    0x28ce4d4: pop    rbp
-    0x28ce4d5: ret
-    0x28ce4d6: jmp    28ce4d8
-    0x28ce4d8: mov    rbx,rax
-    0x28ce4db: mov    rdi,rsp
-    0x28ce4de: call   1f904e0 <GameCore::Combat::Results::~Results()@plt>
-    0x28ce4e3: mov    rdi,rbx
-    0x28ce4e6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28ce400);
+GameCore::Unit::Instance* lookupUnit(const Manager& manager, Player::ComponentID key) {
+    auto& players = manager.sight.units.players;
+    const auto it = players.find(int(key.GetOwner()));
+    return it == players.end() ? nullptr : it->second.FindByID(key.GetID());
+}
 }
 
-// XP2 pending 0x28ce4f0
-bool Manager::WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD) {
-    /* XP2 assembly
-    0x28ce4f0: push   rbp
-    0x28ce4f1: push   r15
-    0x28ce4f3: push   r14
-    0x28ce4f5: push   r12
-    0x28ce4f7: push   rbx
-    0x28ce4f8: sub    rsp,0xfb0
-    0x28ce4ff: mov    r15d,ecx
-    0x28ce502: mov    r14,rdx
-    0x28ce505: mov    rbp,rsi
-    0x28ce508: mov    r12,rdi
-    0x28ce50b: lea    rbx,[rsp+0x8]
-    0x28ce510: mov    rdi,rbx
-    0x28ce513: call   1f47560 <GameCore::Combat::Results::Results()@plt>
-    0x28ce518: mov    rdi,rbx
-    0x28ce51b: mov    rsi,r14
-    0x28ce51e: call   1f49ae0 <GameCore::Combat::Results::SetLocation(GameCore::PlotCoord const&)@plt>
-    0x28ce523: mov    rdi,rbx
-    0x28ce526: mov    rsi,rbp
-    0x28ce529: call   1ed5f70 <GameCore::Combat::Results::SetAltSourceLocation(GameCore::PlotCoord const&)@plt>
-    0x28ce52e: xor    esi,esi
-    0x28ce530: mov    rdi,rbx
-    0x28ce533: mov    rdx,r12
-    0x28ce536: call   1e9a570 <GameCore::Combat::Results::SetDistrict(GameCore::Combat::CombatMemberTypes, GameCore::District::Instance*)@plt>
-    0x28ce53b: lea    rbx,[rsp+0x8]
-    0x28ce540: mov    rdi,rbx
-    0x28ce543: mov    esi,r15d
-    0x28ce546: call   1e636d0 <GameCore::Combat::Results::SetWMDType(GameCore::WMDTypes)@plt>
-    0x28ce54b: mov    esi,0x61c414a2
-    0x28ce550: mov    rdi,rbx
-    0x28ce553: call   1e7b4c0 <GameCore::Combat::Results::SetType(GameCore::CombatTypes)@plt>
-    0x28ce558: mov    rdi,r12
-    0x28ce55b: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x28ce560: mov    edx,0xffffffff
-    0x28ce565: xor    r9d,r9d
-    0x28ce568: mov    rdi,r14
-    0x28ce56b: mov    ecx,eax
-    0x28ce56d: mov    r8,r12
-    0x28ce570: call   1f5b420 <GameCore::Combat::Manager::GetBestAntiAir(GameCore::PlotCoord const&, GameCore::Unit::Instance const*, GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::District::Instance const*, unsigned int)@plt>
-    0x28ce575: test   rax,rax
-    0x28ce578: je     28ce58c
-    0x28ce57a: lea    rdi,[rsp+0x8]
-    0x28ce57f: mov    esi,0x3
-    0x28ce584: mov    rdx,rax
-    0x28ce587: call   1ef2640 <GameCore::Combat::Results::SetUnit(GameCore::Combat::CombatMemberTypes, GameCore::Unit::Instance*)@plt>
-    0x28ce58c: lea    rdi,[rsp+0x8]
-    0x28ce591: xor    esi,esi
-    0x28ce593: mov    edx,0x1
-    0x28ce598: call   1f58060 <GameCore::Combat::Manager::GenerateCombatResults(GameCore::Combat::Results*, bool, bool)@plt>
-    0x28ce59d: test   al,al
-    0x28ce59f: je     28ce5af
-    0x28ce5a1: mov    bl,0x1
-    0x28ce5a3: lea    rdi,[rsp+0x8]
-    0x28ce5a8: call   1f7d060 <GameCore::Combat::Manager::ResolveCombat(GameCore::Combat::Results&)@plt>
-    0x28ce5ad: jmp    28ce5b1
-    0x28ce5af: xor    ebx,ebx
-    0x28ce5b1: lea    rdi,[rsp+0x8]
-    0x28ce5b6: call   1f904e0 <GameCore::Combat::Results::~Results()@plt>
-    0x28ce5bb: mov    eax,ebx
-    0x28ce5bd: add    rsp,0xfb0
-    0x28ce5c4: pop    rbx
-    0x28ce5c5: pop    r12
-    0x28ce5c7: pop    r14
-    0x28ce5c9: pop    r15
-    0x28ce5cb: pop    rbp
-    0x28ce5cc: ret
-    0x28ce5cd: jmp    28ce5cf
-    0x28ce5cf: mov    rbx,rax
-    0x28ce5d2: lea    rdi,[rsp+0x8]
-    0x28ce5d7: call   1f904e0 <GameCore::Combat::Results::~Results()@plt>
-    0x28ce5dc: mov    rdi,rbx
-    0x28ce5df: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28ce4f0);
+// Linux XP2 RVA 0x28ce400
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance* unit, const PlotCoord& target, WMDTypes weapon) const {
+    auto& source = combatActor(*this, *unit);
+    Results result{&source, nullptr, nullptr, target};
+    result.SetWMDType(weapon);
+    result.SetType(source.orders.unit.GetDomain() == 1 ? ranged::Type::air : ranged::Type::icbm);
+    AddSupportMembers(&result, 0);
+    if (result.interceptor.actor) result.interceptor.actor->orders.SetAutomateType(-1);
+    if (!GenerateCombatResults(result, &gameplay)) return false;
+    ResolveCombat(result);
+    return true;
 }
 
-// XP2 pending 0x28ce5f0
-GameCore::Unit::Instance * Manager::GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, unsigned int uiOptions) {
-    /* XP2 assembly
-    0x28ce5f0: push   rbp
-    0x28ce5f1: push   r15
-    0x28ce5f3: push   r14
-    0x28ce5f5: push   r13
-    0x28ce5f7: push   r12
-    0x28ce5f9: push   rbx
-    0x28ce5fa: sub    rsp,0x48
-    0x28ce5fe: mov    r12d,r9d
-    0x28ce601: mov    QWORD PTR [rsp+0x20],r8
-    0x28ce606: mov    r14d,ecx
-    0x28ce609: mov    DWORD PTR [rsp+0x18],edx
-    0x28ce60d: mov    rbp,rdi
-    0x28ce610: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28ce615: mov    rcx,QWORD PTR [rax]
-    0x28ce618: mov    QWORD PTR [rsp+0x30],rax
-    0x28ce61d: mov    rdi,rax
-    0x28ce620: call   QWORD PTR [rcx+0xc0]
-    0x28ce626: xor    ebx,ebx
-    0x28ce628: xor    edx,edx
-    0x28ce62a: mov    rdi,rax
-    0x28ce62d: mov    QWORD PTR [rsp+0x38],rbp
-    0x28ce632: mov    rsi,rbp
-    0x28ce635: call   1e3c3f0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, unsigned int) const@plt>
-    0x28ce63a: mov    r15,rax
-    0x28ce63d: cmp    r14d,0xffffffff
-    0x28ce641: mov    DWORD PTR [rsp+0x14],r12d
-    0x28ce646: je     28ce659
-    0x28ce648: and    r12d,0x40
-    0x28ce64c: je     28ce659
-    0x28ce64e: mov    edi,r14d
-    0x28ce651: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x28ce656: mov    rbx,rax
-    0x28ce659: mov    QWORD PTR [rsp+0x28],rbx
-    0x28ce65e: mov    rdi,r15
-    0x28ce661: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x28ce666: mov    rbx,rax
-    0x28ce669: mov    rdi,r15
-    0x28ce66c: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x28ce671: cmp    rbx,rax
-    0x28ce674: mov    DWORD PTR [rsp+0x10],r14d
-    0x28ce679: je     28ce7a6
-    0x28ce67f: cmp    r14d,0xffffffff
-    0x28ce683: sete   al
-    0x28ce686: test   BYTE PTR [rsp+0x14],0x1
-    0x28ce68b: sete   r14b
-    0x28ce68f: or     r14b,al
-    0x28ce692: xor    ebp,ebp
-    0x28ce694: mov    r13d,DWORD PTR [rsp+0x18]
-    0x28ce699: nop    DWORD PTR [rax+0x0]
-    0x28ce6a0: mov    r12,rbp
-    0x28ce6a3: mov    rdi,rbx
-    0x28ce6a6: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x28ce6ab: mov    rbp,rax
-    0x28ce6ae: test   rbp,rbp
-    0x28ce6b1: je     28ce780
-    0x28ce6b7: mov    rdi,rbp
-    0x28ce6ba: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x28ce6bf: test   al,al
-    0x28ce6c1: jne    28ce780
-    0x28ce6c7: mov    rdi,rbp
-    0x28ce6ca: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce6cf: cmp    eax,DWORD PTR [rsp+0x10]
-    0x28ce6d3: je     28ce780
-    0x28ce6d9: mov    rdi,rbp
-    0x28ce6dc: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x28ce6e1: mov    rdi,rax
-    0x28ce6e4: call   1e16630 <GameCore::Definition::Unit::GetAntiAirCombat() const@plt>
-    0x28ce6e9: test   eax,eax
-    0x28ce6eb: jle    28ce780
-    0x28ce6f1: cmp    r13d,0xffffffff
-    0x28ce6f5: je     28ce704
-    0x28ce6f7: mov    rdi,rbp
-    0x28ce6fa: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce6ff: cmp    eax,r13d
-    0x28ce702: jne    28ce780
-    0x28ce704: test   r14b,r14b
-    0x28ce707: jne    28ce720
-    0x28ce709: mov    rdi,rbp
-    0x28ce70c: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce711: mov    edi,eax
-    0x28ce713: mov    esi,DWORD PTR [rsp+0x10]
-    0x28ce717: call   1efa9c0 <GameCore::Combat::Manager::IsEnemy(GameCore::PlayerTypes, GameCore::PlayerTypes)@plt>
-    0x28ce71c: test   al,al
-    0x28ce71e: je     28ce780
-    0x28ce720: mov    rdi,QWORD PTR [rsp+0x28]
-    0x28ce725: test   rdi,rdi
-    0x28ce728: je     28ce736
-    0x28ce72a: mov    rsi,rbp
-    0x28ce72d: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x28ce732: test   al,al
-    0x28ce734: je     28ce780
-    0x28ce736: test   BYTE PTR [rsp+0x14],0x4
-    0x28ce73b: je     28ce755
-    0x28ce73d: mov    rdi,rbp
-    0x28ce740: call   1f16830 <GameCore::Unit::Instance::CanMove() const@plt>
-    0x28ce745: test   al,al
-    0x28ce747: je     28ce780
-    0x28ce749: mov    rdi,rbp
-    0x28ce74c: call   1ecfc60 <GameCore::Unit::Instance::IsCargo() const@plt>
-    0x28ce751: test   al,al
-    0x28ce753: jne    28ce780
-    0x28ce755: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28ce75a: mov    rdi,rax
-    0x28ce75d: mov    rsi,rbp
-    0x28ce760: mov    rdx,r12
-    0x28ce763: mov    rcx,QWORD PTR [rsp+0x20]
-    0x28ce768: call   1e43070 <GameCore::Rules::Combat::Instance::IsBetterAntiAirThan(GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::District::Instance const*)@plt>
-    0x28ce76d: test   al,al
-    0x28ce76f: jne    28ce783
-    0x28ce771: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28ce780: mov    rbp,r12
-    0x28ce783: add    rbx,0x8
-    0x28ce787: mov    rdi,r15
-    0x28ce78a: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x28ce78f: cmp    rbx,rax
-    0x28ce792: jne    28ce6a0
-    0x28ce798: test   rbp,rbp
-    0x28ce79b: mov    r14d,DWORD PTR [rsp+0x10]
-    0x28ce7a0: jne    28ce948
-    0x28ce7a6: cmp    r14d,0xffffffff
-    0x28ce7aa: sete   al
-    0x28ce7ad: test   BYTE PTR [rsp+0x14],0x1
-    0x28ce7b2: sete   cl
-    0x28ce7b5: or     cl,al
-    0x28ce7b7: mov    BYTE PTR [rsp+0xf],cl
-    0x28ce7bb: xor    ebp,ebp
-    0x28ce7bd: xor    ebx,ebx
-    0x28ce7bf: nop
-    0x28ce7c0: mov    r14,rbp
-    0x28ce7c3: mov    rbp,QWORD PTR [rsp+0x30]
-    0x28ce7c8: mov    rax,QWORD PTR [rbp+0x0]
-    0x28ce7cc: mov    rdi,rbp
-    0x28ce7cf: call   QWORD PTR [rax+0xc0]
-    0x28ce7d5: mov    r12,rax
-    0x28ce7d8: lea    r15,[rsp+0x40]
-    0x28ce7dd: mov    rdi,r15
-    0x28ce7e0: mov    rsi,rbp
-    0x28ce7e3: mov    rdx,QWORD PTR [rsp+0x38]
-    0x28ce7e8: mov    DWORD PTR [rsp+0x1c],ebx
-    0x28ce7ec: mov    ecx,ebx
-    0x28ce7ee: call   1f6eb70 <GameCore::Map::IInstance::GetAdjacentPlotLocation(GameCore::PlotCoord const&, GameCore::DirectionTypes) const@plt>
-    0x28ce7f3: xor    edx,edx
-    0x28ce7f5: mov    rdi,r12
-    0x28ce7f8: mov    rsi,r15
-    0x28ce7fb: call   1e3c3f0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, unsigned int) const@plt>
-    0x28ce800: mov    r13,rax
-    0x28ce803: mov    rdi,r13
-    0x28ce806: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x28ce80b: mov    r12,rax
-    0x28ce80e: mov    rdi,r13
-    0x28ce811: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x28ce816: mov    rbp,r14
-    0x28ce819: cmp    r12,rax
-    0x28ce81c: je     28ce938
-    0x28ce822: mov    r14d,DWORD PTR [rsp+0x10]
-    0x28ce827: jmp    28ce860
-    0x28ce829: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28ce82e: mov    rdi,rax
-    0x28ce831: mov    rsi,rbp
-    0x28ce834: mov    r14,rbx
-    0x28ce837: mov    rdx,r14
-    0x28ce83a: mov    rcx,QWORD PTR [rsp+0x20]
-    0x28ce83f: call   1e43070 <GameCore::Rules::Combat::Instance::IsBetterAntiAirThan(GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::District::Instance const*)@plt>
-    0x28ce844: test   al,al
-    0x28ce846: jne    28ce84b
-    0x28ce848: mov    rbp,r14
-    0x28ce84b: mov    r14d,DWORD PTR [rsp+0x10]
-    0x28ce850: jmp    28ce923
-    0x28ce855: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28ce860: mov    rbx,rbp
-    0x28ce863: mov    rdi,r12
-    0x28ce866: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x28ce86b: mov    rbp,rax
-    0x28ce86e: test   rbp,rbp
-    0x28ce871: je     28ce920
-    0x28ce877: mov    rdi,rbp
-    0x28ce87a: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x28ce87f: test   al,al
-    0x28ce881: jne    28ce920
-    0x28ce887: mov    rdi,rbp
-    0x28ce88a: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce88f: cmp    eax,r14d
-    0x28ce892: je     28ce920
-    0x28ce898: mov    rdi,rbp
-    0x28ce89b: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x28ce8a0: mov    rdi,rax
-    0x28ce8a3: call   1e16630 <GameCore::Definition::Unit::GetAntiAirCombat() const@plt>
-    0x28ce8a8: test   eax,eax
-    0x28ce8aa: jle    28ce920
-    0x28ce8ac: mov    r15d,DWORD PTR [rsp+0x18]
-    0x28ce8b1: cmp    r15d,0xffffffff
-    0x28ce8b5: je     28ce8c4
-    0x28ce8b7: mov    rdi,rbp
-    0x28ce8ba: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce8bf: cmp    eax,r15d
-    0x28ce8c2: jne    28ce920
-    0x28ce8c4: cmp    BYTE PTR [rsp+0xf],0x0
-    0x28ce8c9: jne    28ce8e1
-    0x28ce8cb: mov    rdi,rbp
-    0x28ce8ce: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28ce8d3: mov    edi,eax
-    0x28ce8d5: mov    esi,r14d
-    0x28ce8d8: call   1efa9c0 <GameCore::Combat::Manager::IsEnemy(GameCore::PlayerTypes, GameCore::PlayerTypes)@plt>
-    0x28ce8dd: test   al,al
-    0x28ce8df: je     28ce920
-    0x28ce8e1: mov    rdi,QWORD PTR [rsp+0x28]
-    0x28ce8e6: test   rdi,rdi
-    0x28ce8e9: je     28ce8f7
-    0x28ce8eb: mov    rsi,rbp
-    0x28ce8ee: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x28ce8f3: test   al,al
-    0x28ce8f5: je     28ce920
-    0x28ce8f7: test   BYTE PTR [rsp+0x14],0x4
-    0x28ce8fc: je     28ce829
-    0x28ce902: mov    rdi,rbp
-    0x28ce905: call   1f16830 <GameCore::Unit::Instance::CanMove() const@plt>
-    0x28ce90a: test   al,al
-    0x28ce90c: je     28ce920
-    0x28ce90e: mov    rdi,rbp
-    0x28ce911: call   1ecfc60 <GameCore::Unit::Instance::IsCargo() const@plt>
-    0x28ce916: test   al,al
-    0x28ce918: je     28ce829
-    0x28ce91e: xchg   ax,ax
-    0x28ce920: mov    rbp,rbx
-    0x28ce923: add    r12,0x8
-    0x28ce927: mov    rdi,r13
-    0x28ce92a: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x28ce92f: cmp    r12,rax
-    0x28ce932: jne    28ce860
-    0x28ce938: mov    ebx,DWORD PTR [rsp+0x1c]
-    0x28ce93c: add    ebx,0x1
-    0x28ce93f: cmp    ebx,0x6
-    0x28ce942: jne    28ce7c0
-    0x28ce948: mov    rax,rbp
-    0x28ce94b: add    rsp,0x48
-    0x28ce94f: pop    rbx
-    0x28ce950: pop    r12
-    0x28ce952: pop    r13
-    0x28ce954: pop    r14
-    0x28ce956: pop    r15
-    0x28ce958: pop    rbp
-    0x28ce959: ret
-    */
-    ::xp2::unimplemented(0x28ce5f0);
+// Linux XP2 RVA 0x28ce4f0
+bool Manager::WMDStrikeInto(GameCore::District::Instance* site, const PlotCoord& source,
+                            const PlotCoord& target, WMDTypes weapon) const {
+    Results result;
+    result.SetLocation(target);
+    result.SetAltSourceLocation(source);
+    auto* view = launch_sites.at(site);
+    result.SetDistrict(ranged::Slot::attacker, view);
+    result.SetWMDType(weapon);
+    result.SetType(ranged::Type::icbm);
+    if (auto* unit = GetBestAntiAir(target, nullptr, PlayerTypes(-1), PlayerTypes(view->site.owner), site, 0))
+        result.SetUnit(ranged::Slot::anti_air, &combatActor(*this, *unit));
+    if (!GenerateCombatResults(result, &gameplay)) return false;
+    ResolveCombat(result);
+    return true;
 }
 
-// XP2 pending 0x28ce960
-bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD) {
-    /* XP2 assembly
-    0x28ce960: push   rbp
-    0x28ce961: push   r14
-    0x28ce963: push   rbx
-    0x28ce964: sub    rsp,0x10
-    0x28ce968: mov    ebp,ecx
-    0x28ce96a: mov    rbx,rdi
-    0x28ce96d: lea    r14,[rsp+0x8]
-    0x28ce972: mov    rdi,r14
-    0x28ce975: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x28ce97a: mov    rdi,rbx
-    0x28ce97d: mov    rsi,r14
-    0x28ce980: mov    edx,ebp
-    0x28ce982: call   1ea77a0 <GameCore::Combat::Manager::WMDStrikeInto(GameCore::Unit::Instance*, GameCore::PlotCoord const&, GameCore::WMDTypes)@plt>
-    0x28ce987: add    rsp,0x10
-    0x28ce98b: pop    rbx
-    0x28ce98c: pop    r14
-    0x28ce98e: pop    rbp
-    0x28ce98f: ret
-    */
-    ::xp2::unimplemented(0x28ce960);
+// Linux XP2 RVA 0x28ce5f0
+GameCore::Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& target, const GameCore::Unit::Instance*,
+        PlayerTypes defending, PlayerTypes attacking, const GameCore::District::Instance* source, unsigned flags) const {
+    GameCore::Unit::Instance* best = nullptr;
+    Simulation::Combat::StrengthRules rules;
+    auto scan = [&](PlotCoord location) {
+        for (const auto& key : sight.units.occupants.GetUnits(location, 0u)) {
+            auto* unit = lookupUnit(*this, key);
+            if (!unit || unit->operations.IsDelayedDeath() || unit->owner == int(attacking) ||
+                unit->health.anti_air_combat <= 0 || (int(defending) != -1 && unit->owner != int(defending))) continue;
+            auto& candidate = combatActor(*this, *unit);
+            const auto& movement = candidate.orders.unit;
+            if (int(attacking) != -1 && (flags & 1) && !placement(candidate).IsAtWarWith(unit->owner, int(attacking))) continue;
+            if (int(attacking) != -1 && (flags & 0x40) &&
+                !sight.visibility.GetVisibility(int(attacking)).IsVisible(&candidate.maintenance.unit)) continue;
+            if ((flags & 4) && (!movement.CanMove() || movement.IsCargo())) continue;
+            if (rules.IsBetterAntiAirThan(unit, best, source, *this)) best = unit;
+        }
+    };
+    scan(target);
+    if (!best)
+        for (int direction = 0; direction < 6; ++direction)
+            scan(sight.tiles.map.GetAdjacentPlotLocation(target, direction));
+    return best;
 }
 
-// XP2 pending 0x28ce990
-bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD) {
-    /* XP2 assembly
-    0x28ce990: push   rbp
-    0x28ce991: push   r14
-    0x28ce993: push   rbx
-    0x28ce994: sub    rsp,0x10
-    0x28ce998: mov    ebp,edx
-    0x28ce99a: mov    rbx,rdi
-    0x28ce99d: test   rsi,rsi
-    0x28ce9a0: je     28ce9be
-    0x28ce9a2: lea    r14,[rsp+0x8]
-    0x28ce9a7: mov    rdi,r14
-    0x28ce9aa: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x28ce9af: mov    rdi,rbx
-    0x28ce9b2: mov    rsi,r14
-    0x28ce9b5: mov    edx,ebp
-    0x28ce9b7: call   1ea77a0 <GameCore::Combat::Manager::WMDStrikeInto(GameCore::Unit::Instance*, GameCore::PlotCoord const&, GameCore::WMDTypes)@plt>
-    0x28ce9bc: jmp    28ce9c0
-    0x28ce9be: xor    eax,eax
-    0x28ce9c0: add    rsp,0x10
-    0x28ce9c4: pop    rbx
-    0x28ce9c5: pop    r14
-    0x28ce9c7: pop    rbp
-    0x28ce9c8: ret
-    */
-    ::xp2::unimplemented(0x28ce990);
+// Linux XP2 RVA 0x28ce960
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance* unit, int x, int y, WMDTypes weapon) const {
+    return WMDStrikeInto(unit, PlotCoord{x, y}, weapon);
 }
 
-// XP2 pending 0x28cf370
-bool Manager::GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    /* XP2 assembly
-    0x28cf370: push   rbp
-    0x28cf371: push   r15
-    0x28cf373: push   r14
-    0x28cf375: push   rbx
-    0x28cf376: push   rax
-    0x28cf377: mov    r14d,edx
-    0x28cf37a: mov    r15d,esi
-    0x28cf37d: mov    rbx,rdi
-    0x28cf380: test   rbx,rbx
-    0x28cf383: je     28cf3a9
-    0x28cf385: xor    esi,esi
-    0x28cf387: mov    rdi,rbx
-    0x28cf38a: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28cf38f: test   rax,rax
-    0x28cf392: je     28cf3b8
-    0x28cf394: movzx  esi,r15b
-    0x28cf398: movzx  edx,r14b
-    0x28cf39c: mov    rdi,rbx
-    0x28cf39f: call   1f32030 <GameCore::Combat::Manager::GenerateUnitICBMCombatResults(GameCore::Combat::Results*, bool, bool)@plt>
-    0x28cf3a4: mov    bpl,0x1
-    0x28cf3a7: jmp    28cf3ab
-    0x28cf3a9: xor    ebp,ebp
-    0x28cf3ab: mov    eax,ebp
-    0x28cf3ad: add    rsp,0x8
-    0x28cf3b1: pop    rbx
-    0x28cf3b2: pop    r14
-    0x28cf3b4: pop    r15
-    0x28cf3b6: pop    rbp
-    0x28cf3b7: ret
-    0x28cf3b8: xor    ebp,ebp
-    0x28cf3ba: xor    esi,esi
-    0x28cf3bc: mov    rdi,rbx
-    0x28cf3bf: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28cf3c4: test   rax,rax
-    0x28cf3c7: je     28cf3ab
-    0x28cf3c9: movzx  esi,r15b
-    0x28cf3cd: movzx  edx,r14b
-    0x28cf3d1: mov    rdi,rbx
-    0x28cf3d4: add    rsp,0x8
-    0x28cf3d8: pop    rbx
-    0x28cf3d9: pop    r14
-    0x28cf3db: pop    r15
-    0x28cf3dd: pop    rbp
-    0x28cf3de: jmp    1f09e80 <GameCore::Combat::Manager::GenerateCityICBMCombatResults(GameCore::Combat::Results*, bool, bool)@plt>
-    */
-    ::xp2::unimplemented(0x28cf370);
+// Linux XP2 RVA 0x28ce990
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance* unit, const Map::Plot::Instance* plot, WMDTypes weapon) const {
+    return plot && WMDStrikeInto(unit, plot->plot.GetLocation(), weapon);
 }
 
-// XP2 pending 0x28d4a40
-bool Manager::GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    /* XP2 assembly
-    0x28d4a40: push   rbp
-    0x28d4a41: push   r15
-    0x28d4a43: push   r14
-    0x28d4a45: push   r13
-    0x28d4a47: push   r12
-    0x28d4a49: push   rbx
-    0x28d4a4a: sub    rsp,0xe8
-    0x28d4a51: mov    DWORD PTR [rsp+0x4c],edx
-    0x28d4a55: mov    DWORD PTR [rsp+0x48],esi
-    0x28d4a59: mov    rbx,rdi
-    0x28d4a5c: xor    r12d,r12d
-    0x28d4a5f: xor    esi,esi
-    0x28d4a61: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d4a66: mov    r14,rax
-    0x28d4a69: mov    esi,0x3
-    0x28d4a6e: mov    rdi,rbx
-    0x28d4a71: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d4a76: mov    r15,rax
-    0x28d4a79: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28d4a7e: mov    rbp,rax
-    0x28d4a81: mov    rax,QWORD PTR [rbp+0x0]
-    0x28d4a85: mov    r13,QWORD PTR [rax+0x78]
-    0x28d4a89: mov    rdi,rbx
-    0x28d4a8c: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28d4a91: mov    rdi,rbp
-    0x28d4a94: mov    rsi,rax
-    0x28d4a97: call   r13
-    0x28d4a9a: mov    rbp,rax
-    0x28d4a9d: xor    esi,esi
-    0x28d4a9f: mov    rdi,r14
-    0x28d4aa2: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x28d4aa7: lea    rdi,[rsp+0x40]
-    0x28d4aac: mov    esi,eax
-    0x28d4aae: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28d4ab3: lea    rdi,[rsp+0x10]
-    0x28d4ab8: xor    esi,esi
-    0x28d4aba: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28d4abf: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x28d4ac4: mov    rdi,rax
-    0x28d4ac7: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x28d4acc: mov    rdi,rax
-    0x28d4acf: call   1f4d080 <GameEffects::Instance::GetCombatProposals()@plt>
-    0x28d4ad4: mov    r13,rax
-    0x28d4ad7: lea    rdi,[rsp+0x60]
-    0x28d4adc: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x28d4ae1: test   r15,r15
-    0x28d4ae4: je     28d4d1f
-    0x28d4aea: mov    rcx,rbp
-    0x28d4aed: lea    rbp,[rsp+0x68]
-    0x28d4af2: mov    r8d,0x2ec4ce4d
-    0x28d4af8: mov    rdi,rbp
-    0x28d4afb: mov    rsi,r14
-    0x28d4afe: mov    rdx,r15
-    0x28d4b01: mov    QWORD PTR [rsp+0x50],rcx
-    0x28d4b06: call   1e7b070 <GameEffects::ProposedCombat::ProposedCombat(GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::CombatTypes)@plt>
-    0x28d4b0b: mov    rdi,r13
-    0x28d4b0e: mov    rsi,rbp
-    0x28d4b11: call   1e837a0 <GameEffects::CombatProposals::ProposeCombat(GameEffects::ProposedCombat const&)@plt>
-    0x28d4b16: mov    r12d,eax
-    0x28d4b19: mov    rdi,r15
-    0x28d4b1c: call   1e16070 <GameCore::Unit::Instance::GetAntiAirCombat() const@plt>
-    0x28d4b21: lea    rdi,[rsp+0x38]
-    0x28d4b26: mov    esi,eax
-    0x28d4b28: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28d4b2d: lea    rdi,[rsp+0x8]
-    0x28d4b32: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x28d4b37: cmp    BYTE PTR [rsp+0x4c],0x0
-    0x28d4b3c: mov    QWORD PTR [rsp+0x58],r13
-    0x28d4b41: je     28d4bc0
-    0x28d4b43: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4b48: mov    rbp,rax
-    0x28d4b4b: mov    rdi,rbx
-    0x28d4b4e: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28d4b53: sub    rsp,0x8
-    0x28d4b57: lea    rdi,[rsp+0x8]
-    0x28d4b5c: mov    r9d,0x2ec4ce4d
-    0x28d4b62: mov    rsi,rbp
-    0x28d4b65: mov    rdx,r14
-    0x28d4b68: mov    rcx,rax
-    0x28d4b6b: mov    r8,r15
-    0x28d4b6e: push   0x1
-    0x28d4b70: push   0x0
-    0x28d4b72: push   r12
-    0x28d4b74: call   1e123d0 <GameCore::Rules::Combat::Instance::GetAttackStrengthModifier(GameCore::Unit::Instance const*, GameCore::PlotCoord const&, GameCore::Unit::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, bool)@plt>
-    0x28d4b79: add    rsp,0x20
-    0x28d4b7d: lea    rdi,[rsp+0x10]
-    0x28d4b82: mov    rsi,rsp
-    0x28d4b85: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28d4b8a: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4b8f: sub    rsp,0x8
-    0x28d4b93: lea    rdi,[rsp+0x8]
-    0x28d4b98: mov    r9d,0x2ec4ce4d
-    0x28d4b9e: mov    rsi,rax
-    0x28d4ba1: mov    rdx,r15
-    0x28d4ba4: mov    rcx,QWORD PTR [rsp+0x58]
-    0x28d4ba9: mov    r8,r14
-    0x28d4bac: push   0x1
-    0x28d4bae: push   0x0
-    0x28d4bb0: push   r12
-    0x28d4bb2: call   1e57690 <GameCore::Rules::Combat::Instance::GetDefenseStrengthModifier(GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, GameCore::Combat::CombatMemberTypes)@plt>
-    0x28d4bb7: add    rsp,0x20
-    0x28d4bbb: mov    r13,r12
-    0x28d4bbe: jmp    28d4c39
-    0x28d4bc0: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4bc5: mov    rbp,rax
-    0x28d4bc8: mov    rdi,rbx
-    0x28d4bcb: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28d4bd0: sub    rsp,0x8
-    0x28d4bd4: lea    rdi,[rsp+0x8]
-    0x28d4bd9: mov    r9d,0x2ec4ce4d
-    0x28d4bdf: mov    rsi,rbp
-    0x28d4be2: mov    rdx,r14
-    0x28d4be5: mov    rcx,rax
-    0x28d4be8: mov    r8,r15
-    0x28d4beb: push   0x1
-    0x28d4bed: push   rbx
-    0x28d4bee: push   r12
-    0x28d4bf0: call   1e123d0 <GameCore::Rules::Combat::Instance::GetAttackStrengthModifier(GameCore::Unit::Instance const*, GameCore::PlotCoord const&, GameCore::Unit::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, bool)@plt>
-    0x28d4bf5: add    rsp,0x20
-    0x28d4bf9: lea    rdi,[rsp+0x10]
-    0x28d4bfe: mov    rsi,rsp
-    0x28d4c01: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28d4c06: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4c0b: sub    rsp,0x8
-    0x28d4c0f: lea    rdi,[rsp+0x8]
-    0x28d4c14: mov    r9d,0x2ec4ce4d
-    0x28d4c1a: mov    rsi,rax
-    0x28d4c1d: mov    rdx,r15
-    0x28d4c20: mov    rcx,QWORD PTR [rsp+0x58]
-    0x28d4c25: mov    r8,r14
-    0x28d4c28: push   0x1
-    0x28d4c2a: push   rbx
-    0x28d4c2b: push   r12
-    0x28d4c2d: call   1e57690 <GameCore::Rules::Combat::Instance::GetDefenseStrengthModifier(GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, GameCore::Combat::CombatMemberTypes)@plt>
-    0x28d4c32: add    rsp,0x20
-    0x28d4c36: mov    r13,r12
-    0x28d4c39: lea    rdi,[rsp+0x8]
-    0x28d4c3e: mov    rsi,rsp
-    0x28d4c41: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28d4c46: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4c4b: mov    rbp,rax
-    0x28d4c4e: lea    rdi,[rsp+0x30]
-    0x28d4c53: lea    rsi,[rsp+0x40]
-    0x28d4c58: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4c5d: lea    rdi,[rsp+0x28]
-    0x28d4c62: lea    rsi,[rsp+0x10]
-    0x28d4c67: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4c6c: lea    rdi,[rsp+0x20]
-    0x28d4c71: lea    rsi,[rsp+0x38]
-    0x28d4c76: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4c7b: lea    rdi,[rsp+0x18]
-    0x28d4c80: lea    rsi,[rsp+0x8]
-    0x28d4c85: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4c8a: movzx  r9d,BYTE PTR [rsp+0x48]
-    0x28d4c90: lea    rsi,[rsp+0x30]
-    0x28d4c95: lea    rdx,[rsp+0x28]
-    0x28d4c9a: lea    rcx,[rsp+0x20]
-    0x28d4c9f: lea    r8,[rsp+0x18]
-    0x28d4ca4: mov    rdi,rbp
-    0x28d4ca7: call   1e0c410 <GameCore::Rules::Combat::Instance::CalculateUnitVsUnitDamage(FixedPointT<8u>, FixedPointT<8u>, FixedPointT<8u>, FixedPointT<8u>, bool)@plt>
-    0x28d4cac: mov    r12d,eax
-    0x28d4caf: mov    esi,0x3
-    0x28d4cb4: mov    rdi,rbx
-    0x28d4cb7: mov    edx,r12d
-    0x28d4cba: call   1ec7c70 <GameCore::Combat::Results::SetDamageFrom(GameCore::Combat::CombatMemberTypes, int)@plt>
-    0x28d4cbf: xor    esi,esi
-    0x28d4cc1: mov    rdi,r15
-    0x28d4cc4: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x28d4cc9: test   eax,eax
-    0x28d4ccb: jle    28d4d08
-    0x28d4ccd: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4cd2: mov    esi,0x0
-    0x28d4cd7: mov    r8d,0x2ec4ce4d
-    0x28d4cdd: mov    r9d,0x58e7998b
-    0x28d4ce3: mov    rdi,rax
-    0x28d4ce6: mov    rdx,r14
-    0x28d4ce9: mov    rcx,r15
-    0x28d4cec: push   0xffffffffffffffff
-    0x28d4cee: push   0x0
-    0x28d4cf0: call   1ef2d70 <GameCore::Rules::Combat::Instance::CalculateExperienceEarned(bool, GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::CombatTypes, GameCore::CombatVersusTypes, bool, GameCore::PlayerTypes)@plt>
-    0x28d4cf5: add    rsp,0x10
-    0x28d4cf9: mov    esi,0x1
-    0x28d4cfe: mov    rdi,rbx
-    0x28d4d01: mov    edx,eax
-    0x28d4d03: call   1ec1ca0 <GameCore::Combat::Results::SetExperience(GameCore::Combat::CombatMemberTypes, int)@plt>
-    0x28d4d08: mov    rdi,QWORD PTR [rsp+0x58]
-    0x28d4d0d: mov    esi,r13d
-    0x28d4d10: call   1ef0c80 <GameEffects::CombatProposals::ForgetCombat(unsigned int)@plt>
-    0x28d4d15: lea    rdi,[rsp+0x68]
-    0x28d4d1a: call   1e2dd50 <GameEffects::ProposedCombat::~ProposedCombat()@plt>
-    0x28d4d1f: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4d24: mov    rdi,rax
-    0x28d4d27: mov    rsi,r14
-    0x28d4d2a: mov    edx,r12d
-    0x28d4d2d: mov    rcx,rbx
-    0x28d4d30: call   1f1d700 <GameCore::Rules::Combat::Instance::CanDeployWMD(GameCore::Unit::Instance const*, int, GameCore::Combat::Results*)@plt>
-    0x28d4d35: mov    al,0x1
-    0x28d4d37: add    rsp,0xe8
-    0x28d4d3e: pop    rbx
-    0x28d4d3f: pop    r12
-    0x28d4d41: pop    r13
-    0x28d4d43: pop    r14
-    0x28d4d45: pop    r15
-    0x28d4d47: pop    rbp
-    0x28d4d48: ret
-    0x28d4d49: jmp    28d4d57
-    0x28d4d4b: jmp    28d4d57
-    0x28d4d4d: jmp    28d4d57
-    0x28d4d4f: jmp    28d4d57
-    0x28d4d51: jmp    28d4d57
-    0x28d4d53: jmp    28d4d57
-    0x28d4d55: jmp    28d4d57
-    0x28d4d57: mov    rbx,rax
-    0x28d4d5a: lea    rdi,[rsp+0x68]
-    0x28d4d5f: call   1e2dd50 <GameEffects::ProposedCombat::~ProposedCombat()@plt>
-    0x28d4d64: mov    rdi,rbx
-    0x28d4d67: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28d4a40);
+bool Manager::GenerateICBMCombatResults(Results* result, bool average, bool abridged) const {
+    return GenerateICBMCombatResults(result, average ? nullptr : &gameplay, abridged);
 }
 
-// XP2 pending 0x28d4d70
-bool Manager::GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    /* XP2 assembly
-    0x28d4d70: push   rbp
-    0x28d4d71: push   r15
-    0x28d4d73: push   r14
-    0x28d4d75: push   r13
-    0x28d4d77: push   r12
-    0x28d4d79: push   rbx
-    0x28d4d7a: sub    rsp,0xe8
-    0x28d4d81: mov    r14d,edx
-    0x28d4d84: mov    ebp,esi
-    0x28d4d86: mov    rbx,rdi
-    0x28d4d89: xor    r13d,r13d
-    0x28d4d8c: xor    esi,esi
-    0x28d4d8e: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d4d93: mov    r15,rax
-    0x28d4d96: test   r15,r15
-    0x28d4d99: je     28d4fc1
-    0x28d4d9f: mov    DWORD PTR [rsp+0x54],r14d
-    0x28d4da4: mov    DWORD PTR [rsp+0x50],ebp
-    0x28d4da8: mov    esi,0x3
-    0x28d4dad: mov    rdi,rbx
-    0x28d4db0: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d4db5: mov    r12,rax
-    0x28d4db8: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28d4dbd: mov    rbp,rax
-    0x28d4dc0: mov    rax,QWORD PTR [rbp+0x0]
-    0x28d4dc4: mov    r14,QWORD PTR [rax+0x78]
-    0x28d4dc8: mov    rdi,rbx
-    0x28d4dcb: call   1e7f990 <GameCore::Combat::Results::GetAltSourceLocation() const@plt>
-    0x28d4dd0: mov    rdi,rbp
-    0x28d4dd3: mov    rsi,rax
-    0x28d4dd6: call   r14
-    0x28d4dd9: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28d4dde: mov    rbp,rax
-    0x28d4de1: mov    rax,QWORD PTR [rbp+0x0]
-    0x28d4de5: mov    r14,QWORD PTR [rax+0x78]
-    0x28d4de9: mov    QWORD PTR [rsp+0x10],rbx
-    0x28d4dee: mov    rdi,rbx
-    0x28d4df1: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28d4df6: mov    rdi,rbp
-    0x28d4df9: mov    rsi,rax
-    0x28d4dfc: call   r14
-    0x28d4dff: mov    r14,rax
-    0x28d4e02: lea    rdi,[rsp+0x48]
-    0x28d4e07: mov    edx,0x1
-    0x28d4e0c: mov    rsi,r15
-    0x28d4e0f: call   1e76b50 <GameCore::District::Instance::GetAttackStrength(bool) const@plt>
-    0x28d4e14: lea    rdi,[rsp+0x40]
-    0x28d4e19: xor    esi,esi
-    0x28d4e1b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28d4e20: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x28d4e25: mov    rdi,rax
-    0x28d4e28: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x28d4e2d: mov    rdi,rax
-    0x28d4e30: call   1f4d080 <GameEffects::Instance::GetCombatProposals()@plt>
-    0x28d4e35: mov    rbx,rax
-    0x28d4e38: lea    rdi,[rsp+0x60]
-    0x28d4e3d: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x28d4e42: test   r12,r12
-    0x28d4e45: je     28d4fa6
-    0x28d4e4b: lea    rbp,[rsp+0x68]
-    0x28d4e50: mov    r8d,0x2ec4ce4d
-    0x28d4e56: mov    rdi,rbp
-    0x28d4e59: mov    rsi,r15
-    0x28d4e5c: mov    rdx,r12
-    0x28d4e5f: mov    rcx,r14
-    0x28d4e62: call   1e45ab0 <GameEffects::ProposedCombat::ProposedCombat(GameCore::District::Instance const*, GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::CombatTypes)@plt>
-    0x28d4e67: mov    QWORD PTR [rsp+0x58],rbx
-    0x28d4e6c: mov    rdi,rbx
-    0x28d4e6f: mov    rsi,rbp
-    0x28d4e72: call   1e837a0 <GameEffects::CombatProposals::ProposeCombat(GameEffects::ProposedCombat const&)@plt>
-    0x28d4e77: mov    r13d,eax
-    0x28d4e7a: mov    rdi,r12
-    0x28d4e7d: call   1e16070 <GameCore::Unit::Instance::GetAntiAirCombat() const@plt>
-    0x28d4e82: lea    rdi,[rsp+0x38]
-    0x28d4e87: mov    esi,eax
-    0x28d4e89: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28d4e8e: lea    rdi,[rsp+0x8]
-    0x28d4e93: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x28d4e98: cmp    BYTE PTR [rsp+0x54],0x0
-    0x28d4e9d: je     28d4ed3
-    0x28d4e9f: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4ea4: sub    rsp,0x8
-    0x28d4ea8: lea    rdi,[rsp+0x8]
-    0x28d4ead: mov    r9d,0x2ec4ce4d
-    0x28d4eb3: mov    rsi,rax
-    0x28d4eb6: mov    rdx,r12
-    0x28d4eb9: mov    rcx,r14
-    0x28d4ebc: mov    r8,r15
-    0x28d4ebf: push   0x1
-    0x28d4ec1: push   0x0
-    0x28d4ec3: push   r13
-    0x28d4ec5: call   1f7ada0 <GameCore::Rules::Combat::Instance::GetDefenseStrengthModifier(GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::District::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, GameCore::Combat::CombatMemberTypes)@plt>
-    0x28d4eca: add    rsp,0x20
-    0x28d4ece: mov    r14,r13
-    0x28d4ed1: jmp    28d4f07
-    0x28d4ed3: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4ed8: sub    rsp,0x8
-    0x28d4edc: lea    rdi,[rsp+0x8]
-    0x28d4ee1: mov    r9d,0x2ec4ce4d
-    0x28d4ee7: mov    rsi,rax
-    0x28d4eea: mov    rdx,r12
-    0x28d4eed: mov    rcx,r14
-    0x28d4ef0: mov    r8,r15
-    0x28d4ef3: push   0x1
-    0x28d4ef5: push   QWORD PTR [rsp+0x20]
-    0x28d4ef9: push   r13
-    0x28d4efb: call   1f7ada0 <GameCore::Rules::Combat::Instance::GetDefenseStrengthModifier(GameCore::Unit::Instance const*, GameCore::Map::Plot::Instance const*, GameCore::District::Instance const*, GameCore::CombatTypes, unsigned int, GameCore::Combat::Results*, GameCore::Combat::CombatMemberTypes)@plt>
-    0x28d4f00: add    rsp,0x20
-    0x28d4f04: mov    r14,r13
-    0x28d4f07: lea    rdi,[rsp+0x8]
-    0x28d4f0c: mov    rsi,rsp
-    0x28d4f0f: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28d4f14: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4f19: mov    rbp,rax
-    0x28d4f1c: lea    rdi,[rsp+0x30]
-    0x28d4f21: lea    rsi,[rsp+0x48]
-    0x28d4f26: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4f2b: lea    rdi,[rsp+0x28]
-    0x28d4f30: lea    rsi,[rsp+0x40]
-    0x28d4f35: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4f3a: lea    rdi,[rsp+0x20]
-    0x28d4f3f: lea    rsi,[rsp+0x38]
-    0x28d4f44: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4f49: lea    rdi,[rsp+0x18]
-    0x28d4f4e: lea    rsi,[rsp+0x8]
-    0x28d4f53: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x28d4f58: movzx  r9d,BYTE PTR [rsp+0x50]
-    0x28d4f5e: lea    rsi,[rsp+0x30]
-    0x28d4f63: lea    rdx,[rsp+0x28]
-    0x28d4f68: lea    rcx,[rsp+0x20]
-    0x28d4f6d: lea    r8,[rsp+0x18]
-    0x28d4f72: mov    rdi,rbp
-    0x28d4f75: call   1e0c410 <GameCore::Rules::Combat::Instance::CalculateUnitVsUnitDamage(FixedPointT<8u>, FixedPointT<8u>, FixedPointT<8u>, FixedPointT<8u>, bool)@plt>
-    0x28d4f7a: mov    r13d,eax
-    0x28d4f7d: mov    esi,0x3
-    0x28d4f82: mov    rdi,QWORD PTR [rsp+0x10]
-    0x28d4f87: mov    edx,r13d
-    0x28d4f8a: call   1ec7c70 <GameCore::Combat::Results::SetDamageFrom(GameCore::Combat::CombatMemberTypes, int)@plt>
-    0x28d4f8f: mov    rdi,QWORD PTR [rsp+0x58]
-    0x28d4f94: mov    esi,r14d
-    0x28d4f97: call   1ef0c80 <GameEffects::CombatProposals::ForgetCombat(unsigned int)@plt>
-    0x28d4f9c: lea    rdi,[rsp+0x68]
-    0x28d4fa1: call   1e2dd50 <GameEffects::ProposedCombat::~ProposedCombat()@plt>
-    0x28d4fa6: call   1fa03a0 <GameCore::Rules::Combat::Get()@plt>
-    0x28d4fab: mov    rdi,rax
-    0x28d4fae: mov    rsi,r15
-    0x28d4fb1: mov    edx,r13d
-    0x28d4fb4: mov    rcx,QWORD PTR [rsp+0x10]
-    0x28d4fb9: call   1e2eb30 <GameCore::Rules::Combat::Instance::CanDeployWMD(GameCore::District::Instance const*, int, GameCore::Combat::Results*)@plt>
-    0x28d4fbe: mov    r13b,0x1
-    0x28d4fc1: mov    eax,r13d
-    0x28d4fc4: add    rsp,0xe8
-    0x28d4fcb: pop    rbx
-    0x28d4fcc: pop    r12
-    0x28d4fce: pop    r13
-    0x28d4fd0: pop    r14
-    0x28d4fd2: pop    r15
-    0x28d4fd4: pop    rbp
-    0x28d4fd5: ret
-    0x28d4fd6: jmp    28d4fde
-    0x28d4fd8: jmp    28d4fde
-    0x28d4fda: jmp    28d4fde
-    0x28d4fdc: jmp    28d4fde
-    0x28d4fde: mov    rbx,rax
-    0x28d4fe1: lea    rdi,[rsp+0x68]
-    0x28d4fe6: call   1e2dd50 <GameEffects::ProposedCombat::~ProposedCombat()@plt>
-    0x28d4feb: mov    rdi,rbx
-    0x28d4fee: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28d4d70);
+bool Manager::GenerateUnitICBMCombatResults(Results* result, bool average, bool abridged) const {
+    return GenerateUnitICBMCombatResults(result, average ? nullptr : &gameplay, abridged);
 }
 
-// XP2 pending 0x28d5660
-void Manager::ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiParentEventID) {
-    /* XP2 assembly
-    0x28d5660: push   rbx
-    0x28d5661: mov    rbx,rdi
-    0x28d5664: xor    esi,esi
-    0x28d5666: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d566b: test   rax,rax
-    0x28d566e: je     28d5679
-    0x28d5670: mov    rdi,rbx
-    0x28d5673: pop    rbx
-    0x28d5674: jmp    1f6ac70 <GameCore::Combat::Manager::ResolveUnitICBMCombat(GameCore::Combat::Results const&, unsigned int)@plt>
-    0x28d5679: xor    esi,esi
-    0x28d567b: mov    rdi,rbx
-    0x28d567e: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28d5683: test   rax,rax
-    0x28d5686: je     28d5691
-    0x28d5688: mov    rdi,rbx
-    0x28d568b: pop    rbx
-    0x28d568c: jmp    1f59200 <GameCore::Combat::Manager::ResolveDistrictICBMCombat(GameCore::Combat::Results const&, unsigned int)@plt>
-    0x28d5691: pop    rbx
-    0x28d5692: ret
-    */
-    ::xp2::unimplemented(0x28d5660);
+bool Manager::GenerateCityICBMCombatResults(Results* result, bool average, bool abridged) const {
+    return GenerateCityICBMCombatResults(result, average ? nullptr : &gameplay, abridged);
 }
 
-// XP2 pending 0x28dc990
-bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation) {
+// Linux XP2 RVA 0x28cf370
+bool Manager::GenerateICBMCombatResults(Results* result, Random* random, bool abridged) const {
+    if (!result) return false;
+    if (result->attacker) return GenerateUnitICBMCombatResults(result, random, abridged);
+    return result->attacking_district && GenerateCityICBMCombatResults(result, random, abridged);
+}
+
+// Linux XP2 RVA 0x28d4a40
+bool Manager::GenerateUnitICBMCombatResults(Results* result, Random* random, bool abridged) const {
+    if (!result || !result->attacker) return false;
+    int damage = 0;
+    const int base = result->attacker->maintenance.unit.health.GetCombat(false);
+    if (auto* support = result->anti_air.actor) {
+        Results pair{result->attacker, support, nullptr, result->location, ranged::Type::ranged};
+        pair.execution = abridged;
+        emit(ranged::Step::propose, pair);
+        ranged::UnitProposal proposal(*this, pair);
+        const int defense = support->GetAntiAirCombat();
+        strengths(pair, proposal.bind(modifiers ? modifiers(pair) : Simulation::Combat::MeleeContext{}));
+        damage = Simulation::Combat::CalculateUnitVsUnitDamage(
+            {ranged::q8(base), pair.attack.strength.modifier_q8},
+            {ranged::q8(defense), pair.defense.strength.modifier_q8}, random);
+        result->SetDamageFrom(ranged::Slot::anti_air, damage);
+        if (support->maintenance.unit.health.GetCombat(false) > 0)
+            result->SetExperience(ranged::Slot::defender, ranged::CalculateExperienceEarned(pair, false, false));
+        proposal.forget();
+        emit(ranged::Step::forget, pair);
+    }
+    (void)CanDeployWMD(result->attacker, damage, result);
+    return true;
+}
+
+// Linux XP2 RVA 0x28d4d70
+bool Manager::GenerateCityICBMCombatResults(Results* result, Random* random, bool abridged) const {
+    if (!result || !result->attacking_district) return false;
+    auto* site = result->attacking_district;
+    const auto it = std::ranges::find_if(launch_sites, [site](const auto& entry) { return entry.second == site; });
+    if (it == launch_sites.end() || !site->strike) throw std::logic_error("unbound district launch site");
+    auto& source = *site->strike;
+    const int strength = source.combat.GetAttackStrength(true, source.OuterHP(),
+        source.defenses.max_ranged_strength_trained, source.city.turn.combat);
+    int damage = 0;
+    if (auto* support = result->anti_air.actor) {
+        Results pair{nullptr, support, nullptr, result->location, ranged::Type::ranged};
+        pair.SetDistrict(ranged::Slot::attacker, site);
+        pair.SetAltSourceLocation(result->alt_source);
+        pair.execution = abridged;
+        emit(ranged::Step::propose, pair);
+        auto* service = ranged::CombatProposalsFor(*this);
+        const auto* plot = sight.tiles.map.GetPlot(result->location);
+        auto type = Simulation::Combat::CombatType::ranged;
+        const auto id = service ? service->ProposeCombat({site->site.owner, support->maintenance.unit.health, plot, type}) : 0;
+        const int defense = support->GetAntiAirCombat();
+        auto context = modifiers ? modifiers(pair) : Simulation::Combat::MeleeContext{};
+        context.type = type;
+        context.pass_results_to_modifiers = !abridged;
+        context.proposals = service;
+        context.proposal_id = id;
+        const int modifier = Simulation::Combat::GetDefenseStrengthModifier(
+            ranged::snapshot(*support), site->site.owner, source.barbarian, context);
+        damage = Simulation::Combat::CalculateUnitVsUnitDamage({strength, 0}, {ranged::q8(defense), modifier}, random);
+        result->SetDamageFrom(ranged::Slot::anti_air, damage);
+        if (service) service->ForgetCombat(id);
+        emit(ranged::Step::forget, pair);
+    }
+    Simulation::Combat::StrengthRules rules;
+    (void)rules.CanDeployWMD(it->first, damage, result);
+    return true;
+}
+
+// Linux XP2 RVA 0x28d5660
+void Manager::ResolveICBMCombat(const Results& result, unsigned parent) const {
+    if (result.attacker) ResolveUnitICBMCombat(result, parent);
+    else if (result.attacking_district) ResolveDistrictICBMCombat(result, parent);
+}
+
+void Manager::SpendInterceptedWeapon(const Results& result, int owner) const {
+    sight.units.game.GameGetPlayer(owner)->EditWMDs().ChangeWeaponCount(result.GetWMDType(), -1);
+    if (result.type == ranged::Type::icbm) {
+        auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
+        Reporting::Event::Send(0x45b517d6, result.attack.GetID(), result.location, message);
+    }
+    emit(ranged::Step::wmd_intercepted, result);
+}
+
+// Linux XP2 RVA 0x28dd7e0
+void Manager::ResolveUnitICBMCombat(const Results& result, unsigned) const {
+    auto* source = result.attacker;
+    if (!source || !sight.tiles.map.GetPlot(result.location)) return;
+    const int owner = source->orders.unit.owner;
+    if (result.wmd_status == ranged::WMDStatus::deployed)
+        DetonateWMD(PlayerTypes(owner), result.GetWMDType(), result.location);
+    else if (result.wmd_status == ranged::WMDStatus::intercepted)
+        SpendInterceptedWeapon(result, owner);
+    source->xp.state.ChangeExperience(result.attack.GetExperience());
+    source->orders.Clear();
+    source->maintenance.unit.SetEligibleToHeal(source->orders.unit.can_heal_after_action);
+}
+
+// Linux XP2 RVA 0x28dd980
+void Manager::ResolveDistrictICBMCombat(const Results& result, unsigned) const {
+    if (!result.attacking_district || !sight.tiles.map.GetPlot(result.location)) return;
+    const int owner = result.attacking_district->site.owner;
+    if (result.wmd_status == ranged::WMDStatus::deployed)
+        DetonateWMD(PlayerTypes(owner), result.GetWMDType(), result.location);
+    else SpendInterceptedWeapon(result, owner);
+}
+
+// Linux XP2 RVA 0x28dc990
+bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation) const {
     /* XP2 assembly
     0x28dc990: push   rbp
     0x28dc991: push   r15
@@ -3256,219 +2540,178 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
     0x28dd7d0: mov    rdi,rbx
     0x28dd7d3: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x28dc990);
-}
-
-// XP2 pending 0x28dd7e0
-void Manager::ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
-    /* XP2 assembly
-    0x28dd7e0: push   rbp
-    0x28dd7e1: push   r15
-    0x28dd7e3: push   r14
-    0x28dd7e5: push   r12
-    0x28dd7e7: push   rbx
-    0x28dd7e8: sub    rsp,0xa0
-    0x28dd7ef: mov    r12,rdi
-    0x28dd7f2: xor    esi,esi
-    0x28dd7f4: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28dd7f9: mov    r14,rax
-    0x28dd7fc: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28dd801: mov    rbx,rax
-    0x28dd804: mov    rax,QWORD PTR [rbx]
-    0x28dd807: mov    rbp,QWORD PTR [rax+0x78]
-    0x28dd80b: mov    rdi,r12
-    0x28dd80e: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28dd813: mov    rdi,rbx
-    0x28dd816: mov    rsi,rax
-    0x28dd819: call   rbp
-    0x28dd81b: mov    r15,rax
-    0x28dd81e: test   r14,r14
-    0x28dd821: je     28dd958
-    0x28dd827: test   r15,r15
-    0x28dd82a: je     28dd958
-    0x28dd830: mov    rdi,r12
-    0x28dd833: call   1f62c80 <GameCore::Combat::Results::GetWMDStatus() const@plt>
-    0x28dd838: cmp    eax,0x1aac97de
-    0x28dd83d: jne    28dd86c
-    0x28dd83f: mov    rdi,r14
-    0x28dd842: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28dd847: mov    ebx,eax
-    0x28dd849: mov    rdi,r12
-    0x28dd84c: call   1e0f790 <GameCore::Combat::Results::GetWMDType() const@plt>
-    0x28dd851: mov    ebp,eax
-    0x28dd853: mov    rdi,r12
-    0x28dd856: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28dd85b: mov    edi,ebx
-    0x28dd85d: mov    esi,ebp
-    0x28dd85f: mov    rdx,rax
-    0x28dd862: call   1eb7380 <GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)@plt>
-    0x28dd867: jmp    28dd90d
-    0x28dd86c: mov    rdi,r12
-    0x28dd86f: call   1f62c80 <GameCore::Combat::Results::GetWMDStatus() const@plt>
-    0x28dd874: cmp    eax,0xf9a6f7ae
-    0x28dd879: jne    28dd90d
-    0x28dd87f: mov    rdi,r14
-    0x28dd882: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28dd887: mov    edi,eax
-    0x28dd889: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28dd88e: mov    rdi,rax
-    0x28dd891: call   1fa30d0 <GameCore::Player::Instance::EditWMDs()@plt>
-    0x28dd896: mov    rbx,rax
-    0x28dd899: mov    rdi,r12
-    0x28dd89c: call   1e0f790 <GameCore::Combat::Results::GetWMDType() const@plt>
-    0x28dd8a1: mov    edx,0xffffffff
-    0x28dd8a6: mov    rdi,rbx
-    0x28dd8a9: mov    esi,eax
-    0x28dd8ab: call   1ea5300 <GameCore::Player::WMDs::ChangeWeaponCount(GameCore::WMDTypes, int)@plt>
-    0x28dd8b0: lea    rsi,[rip+0x647898]        # 2f2514f <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x65f>
-    0x28dd8b7: lea    rdi,[rsp+0x20]
-    0x28dd8bc: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x28dd8c1: lea    rdi,[rsp+0x18]
-    0x28dd8c6: mov    esi,0x45b517d6
-    0x28dd8cb: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x28dd8d0: lea    rdi,[rsp+0x10]
-    0x28dd8d5: mov    rsi,r14
-    0x28dd8d8: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x28dd8dd: lea    rdi,[rsp+0x8]
-    0x28dd8e2: mov    rsi,r15
-    0x28dd8e5: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x28dd8ea: mov    rdi,QWORD PTR [rsp+0x18]
-    0x28dd8ef: lea    rsi,[rsp+0x10]
-    0x28dd8f4: lea    rdx,[rsp+0x8]
-    0x28dd8f9: lea    rcx,[rsp+0x20]
-    0x28dd8fe: call   1efeeb0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, Localization::String&)@plt>
-    0x28dd903: lea    rdi,[rsp+0x20]
-    0x28dd908: call   1e2f960 <Localization::String::~String()@plt>
-    0x28dd90d: mov    rdi,r14
-    0x28dd910: call   1f402a0 <GameCore::Unit::Instance::EditExperience()@plt>
-    0x28dd915: mov    rbx,rax
-    0x28dd918: xor    esi,esi
-    0x28dd91a: mov    rdi,r12
-    0x28dd91d: call   1e05340 <GameCore::Combat::Results::GetExperience(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28dd922: mov    rdi,rbx
-    0x28dd925: mov    esi,eax
-    0x28dd927: call   1fb92f8 <GameCore::Unit::Experience::ChangeExperience(int)@plt>
-    0x28dd92c: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
-    0x28dd931: mov    rcx,QWORD PTR [rax]
-    0x28dd934: mov    rdi,rax
-    0x28dd937: mov    rsi,r14
-    0x28dd93a: call   QWORD PTR [rcx+0x70]
-    0x28dd93d: mov    rdi,r14
-    0x28dd940: call   1fb50e0 <GameCore::Unit::Instance::GetHealthModifiers() const@plt>
-    0x28dd945: mov    rdi,rax
-    0x28dd948: call   1e87c10 <GameCore::Unit::HealthModifiers::CanHealAfterAction() const@plt>
-    0x28dd94d: movzx  esi,al
-    0x28dd950: mov    rdi,r14
-    0x28dd953: call   1f80460 <GameCore::Unit::Instance::SetEligibleToHeal(bool)@plt>
-    0x28dd958: add    rsp,0xa0
-    0x28dd95f: pop    rbx
-    0x28dd960: pop    r12
-    0x28dd962: pop    r14
-    0x28dd964: pop    r15
-    0x28dd966: pop    rbp
-    0x28dd967: ret
-    0x28dd968: jmp    28dd96a
-    0x28dd96a: mov    rbx,rax
-    0x28dd96d: lea    rdi,[rsp+0x20]
-    0x28dd972: call   1e2f960 <Localization::String::~String()@plt>
-    0x28dd977: mov    rdi,rbx
-    0x28dd97a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28dd7e0);
-}
-
-// XP2 pending 0x28dd980
-void Manager::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
-    /* XP2 assembly
-    0x28dd980: push   rbp
-    0x28dd981: push   r15
-    0x28dd983: push   r14
-    0x28dd985: push   r13
-    0x28dd987: push   r12
-    0x28dd989: push   rbx
-    0x28dd98a: sub    rsp,0x98
-    0x28dd991: mov    r13,rdi
-    0x28dd994: xor    esi,esi
-    0x28dd996: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28dd99b: mov    r15,rax
-    0x28dd99e: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28dd9a3: mov    rbp,rax
-    0x28dd9a6: mov    rax,QWORD PTR [rbp+0x0]
-    0x28dd9aa: mov    rbx,QWORD PTR [rax+0x78]
-    0x28dd9ae: mov    rdi,r13
-    0x28dd9b1: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28dd9b6: mov    rdi,rbp
-    0x28dd9b9: mov    rsi,rax
-    0x28dd9bc: call   rbx
-    0x28dd9be: mov    r14,rax
-    0x28dd9c1: test   r15,r15
-    0x28dd9c4: je     28dda97
-    0x28dd9ca: test   r14,r14
-    0x28dd9cd: je     28dda97
-    0x28dd9d3: mov    rdi,r13
-    0x28dd9d6: call   1f62c80 <GameCore::Combat::Results::GetWMDStatus() const@plt>
-    0x28dd9db: mov    ebp,eax
-    0x28dd9dd: mov    rdi,r15
-    0x28dd9e0: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x28dd9e5: mov    r12d,eax
-    0x28dd9e8: cmp    ebp,0x1aac97de
-    0x28dd9ee: jne    28dda14
-    0x28dd9f0: mov    rdi,r13
-    0x28dd9f3: call   1e0f790 <GameCore::Combat::Results::GetWMDType() const@plt>
-    0x28dd9f8: mov    ebp,eax
-    0x28dd9fa: mov    rdi,r13
-    0x28dd9fd: call   1e1e390 <GameCore::Combat::Results::GetLocation() const@plt>
-    0x28dda02: mov    edi,r12d
-    0x28dda05: mov    esi,ebp
-    0x28dda07: mov    rdx,rax
-    0x28dda0a: call   1eb7380 <GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)@plt>
-    0x28dda0f: jmp    28dda97
-    0x28dda14: mov    edi,r12d
-    0x28dda17: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28dda1c: mov    rdi,rax
-    0x28dda1f: call   1fa30d0 <GameCore::Player::Instance::EditWMDs()@plt>
-    0x28dda24: mov    rbp,rax
-    0x28dda27: mov    rdi,r13
-    0x28dda2a: call   1e0f790 <GameCore::Combat::Results::GetWMDType() const@plt>
-    0x28dda2f: mov    edx,0xffffffff
-    0x28dda34: mov    rdi,rbp
-    0x28dda37: mov    esi,eax
-    0x28dda39: call   1ea5300 <GameCore::Player::WMDs::ChangeWeaponCount(GameCore::WMDTypes, int)@plt>
-    0x28dda3e: lea    rsi,[rip+0x64770a]        # 2f2514f <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x65f>
-    0x28dda45: lea    rdi,[rsp+0x18]
-    0x28dda4a: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x28dda4f: lea    rdi,[rsp+0x10]
-    0x28dda54: mov    esi,0x45b517d6
-    0x28dda59: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x28dda5e: lea    rdi,[rsp+0x8]
-    0x28dda63: mov    rsi,r15
-    0x28dda66: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
-    0x28dda6b: mov    rdi,rsp
-    0x28dda6e: mov    rsi,r14
-    0x28dda71: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x28dda76: mov    rdi,QWORD PTR [rsp+0x10]
-    0x28dda7b: lea    rsi,[rsp+0x8]
-    0x28dda80: mov    rdx,rsp
-    0x28dda83: lea    rcx,[rsp+0x18]
-    0x28dda88: call   1efeeb0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, Localization::String&)@plt>
-    0x28dda8d: lea    rdi,[rsp+0x18]
-    0x28dda92: call   1e2f960 <Localization::String::~String()@plt>
-    0x28dda97: add    rsp,0x98
-    0x28dda9e: pop    rbx
-    0x28dda9f: pop    r12
-    0x28ddaa1: pop    r13
-    0x28ddaa3: pop    r14
-    0x28ddaa5: pop    r15
-    0x28ddaa7: pop    rbp
-    0x28ddaa8: ret
-    0x28ddaa9: jmp    28ddaab
-    0x28ddaab: mov    rbx,rax
-    0x28ddaae: lea    rdi,[rsp+0x18]
-    0x28ddab3: call   1e2f960 <Localization::String::~String()@plt>
-    0x28ddab8: mov    rdi,rbx
-    0x28ddabb: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28dd980);
+    if (!kLocation.IsValid()) return false;
+    auto& game = sight.units.game;
+    const int owner = int(eAttackingPlayer);
+    auto& player = *game.GameGetPlayer(owner);
+    auto& weapons = player.EditWMDs();
+    if (int(eWMD) == -1 || weapons.GetWeaponCount(eWMD) <= 0) return false;
+    const auto* row = Definitions::GetWMDDefinitions().At(unsigned(eWMD));
+    if (!row) return false;
+    weapons.ChangeWeaponCount(eWMD, -1);
+    const int radius = row->GetBlastRadius();
+    auto& map = *game.GetMap();
+    std::vector<int> plots;
+    std::set<int> affected;
+    // Linux XP2 RVA 0x28e00b0
+    auto collect = [&plots](const Map::Plot::Instance* plot) { plots.push_back(plot->plot.index); };
+    map.grid.IterateNeighbors(kLocation, radius, [&](const auto* plot) {
+        const auto view = map.View(plot->index);
+        collect(&view);
+    });
+    struct cityPopulation {
+        Player::ComponentID city;
+        int workers;
+        // Linux XP2 RVA 0x28df8a0
+        cityPopulation() = default;
+        // Linux XP2 RVA 0x28e02b0
+        cityPopulation(const cityPopulation&) = default;
+        // Linux XP2 RVA 0x28e0370
+        cityPopulation(cityPopulation&&) = default;
+    };
+    std::vector<cityPopulation> population;
+    std::vector<Player::ComponentID> victims, returning_spies;
+    for (const int index : plots) {
+        const auto* plot = map.grid.GetPlot(index);
+        const auto location = plot->location;
+        const auto& tile = sight.tiles.plots.at(index);
+        const int other = tile.GetOwner();
+        if (other != -1) affected.insert(other);
+        if (tile.IsCity(sight.tiles.defs) && other != owner && other != -1 &&
+            (game.GetTeam(owner) == -1 || game.GetTeam(owner) != game.GetTeam(other)))
+            player.EditStats()->ChangeWMDCityHits(1);
+        if (map.grid.GetPlotDistance(kLocation, location) > radius) continue;
+        auto* city = map.GetCityPlots().EditWorkingCity(location);
+        if (row->IsAffectPopulation() && city && city->citizens.IsPlotWorked(map.grid, plot)) {
+            const auto slot = Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(map.grid, *city, *plot);
+            if (City::Citizens::GetPlotWorkerCapacity(slot, map.build.game.Workers(*city))) {
+                const int workers = city->citizens.GetPlotWorkers(map.grid, plot);
+                auto it = std::ranges::find(population, city->GetComponentID(), &cityPopulation::city);
+                if (it != population.end()) it->workers = ranged::add(it->workers, workers);
+                else {
+                    cityPopulation entry;
+                    entry.city = city->GetComponentID();
+                    entry.workers = workers;
+                    population.push_back(entry);
+                }
+            }
+        }
+        if (row->IsAffectBuildings() && city) {
+            std::vector<int> buildings;
+            city->buildings.GetBuildingsAtLocation(index, buildings);
+            for (int building : buildings) {
+                city->buildings.SetPillaged(building, true, false, owner, city->queue,
+                    city->queue.GetBuildingProductionCost(building));
+                city->queue.RemoveBuilding(building);
+            }
+            auto* districts = city->queue.effects.districts;
+            auto* work = districts ? districts->EditDistrictAt(location) : nullptr;
+            if (work && work->IsComplete() && !sight.tiles.defs.districts.at(work->GetType()).internal_only) {
+                districts->SetPillaged(work->GetType(), location, true, owner, -1, city->queue);
+                if (auto* state = work->combat; state && state->garrison_max > 0 && work->IsComplete()) {
+                    if (territory && territory->damage) {
+                        state->SetDamage(Simulation::TurnDistrict::garrison, state->garrison_max, *territory->damage);
+                        state->SetDamage(Simulation::TurnDistrict::outer, state->outer_max, *territory->damage);
+                    } else {
+                        state->garrison_damage = state->garrison_max;
+                        state->outer_damage = state->outer_max;
+                    }
+                }
+                const bool center = city->GetLocation() == location;
+                if (work->IsPillaged()) {
+                    Simulation::PlayerEffects::Grants orders{*game.GameGetPlayer(city->GetOwner())};
+                    if (territory) orders.report_order = territory->city_rules.at(city->GetOwner()).report_order;
+                    for (const auto& project : Definitions::GetProjectDefinitions()) {
+                        const auto* required = project->GetPrereqDistrictReference();
+                        if (required ? int(required->GetCollectionIndex()) == work->GetType() : center)
+                            orders.RemoveProject(city->queue, project->GetCollectionIndex());
+                    }
+                }
+                if (center) city->queue.RemoveAll();
+            }
+            if (work) {
+                Simulation::CityTransfer::CityRules local;
+                auto& rules = territory ? territory->city_rules.at(city->GetOwner()) : local;
+                rules.RemoveDistrict(*city, work->GetType());
+            }
+            city->queue.CheckActiveProduction();
+        }
+        if (row->IsAffectImprovements() && tile.GetImprovementType() != -1)
+            map.GetImprovementBuilder().SetImprovementPillaged(location.x, location.y, true, eAttackingPlayer);
+        if (row->IsAffectRoutes()) {
+            // The standalone map can share the pillage world before it owns a route builder.
+            auto* builder = map.GetRouteBuilder();
+            auto* routes = builder ? &builder->map : game.GetSignals().pillage;
+            if (routes && routes->routes.at(index).IsRoute()) routes->SetRoutePillaged(*plot, true);
+        }
+        if (row->IsAffectUnits()) {
+            for (unsigned layer = 0; layer <= 3; ++layer) {
+                for (const auto& key : map.GetUnits().GetUnits(location, layer)) {
+                    if (layer == 2) {
+                        const auto* unit = lookupUnit(*this, key);
+                        if (!unit) continue;
+                        if (unit->owner == owner || (relations && relations->IsAllied(unit->owner, owner))) {
+                            returning_spies.push_back(key);
+                            continue;
+                        }
+                    }
+                    victims.push_back(key);
+                }
+            }
+        }
+        auto* fallout = game.components ? Game::Fallout::Manager::GetInstance(*game.components) : map.fallout;
+        if (fallout) fallout->AddFallout(index, row->GetFalloutDuration());
+    }
+    for (const auto& entry : population) {
+        auto* city = City::CManager::GetCity(entry.city, map.build);
+        if (city) {
+            auto& live = *const_cast<City::Instance*>(city);
+            Simulation::PopulationEffects effects{live.EditCitizens(), map.build.game.Workers(live),
+                &live.EditReligion(), &map.build.game.religions};
+            live.city.ChangePopulation(-entry.workers, &effects);
+        }
+    }
+    for (const auto& key : victims) {
+        auto* unit = lookupUnit(*this, key);
+        if (!unit) continue;
+        int damage = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        const int resistance = unit->health.GetWMDBlastResistance();
+        if (resistance > 0)
+            damage -= (FixedPointT<8>(float(resistance) * 0.01f) * FixedPointT<8>(damage)).AsInt();
+        Simulation::Combat::ChangeDamage(unit->health, damage, owner, health);
+        if (unit->health.IsDead())
+            Reporting::Event::Send(0x754cbd1b, Simulation::UnitLifetime::GetComponentID(*unit));
+        if (unit->owner != -1 && unit->IsCombat()) affected.insert(unit->owner);
+    }
+    for (const auto& key : returning_spies) {
+        auto* unit = lookupUnit(*this, key);
+        if (!unit) continue;
+        const auto services = unit->unit_services.lock();
+        if (!services || !services->spies) throw std::logic_error("missing espionage manager for blast evacuation");
+        auto& spies = *services->spies;
+        auto& actor = combatActor(*this, *unit);
+        auto& spy = *spies.unit(actor.orders).spy;
+        auto& spyOwner = *game.GameGetPlayer(unit->owner);
+        const auto operation = Simulation::TeleportOperations::GetOperation(unit->GetEspionage());
+        if (operation != -1) spies.AbortMission(operation, actor.orders);
+        const int turn = game.GetCurrentGameTurn();
+        const auto* capital = Simulation::Elimination::World::GetCapitalCity(spyOwner, map.build.game, unit->owner);
+        spies.players.at(unit->owner).MoveSpyOffMap(spy, sight.units.types.at(unit->type).hash,
+                                                   ranged::add(turn, 1), capital->GetLocation());
+    }
+    game.GetSignals().nuke_used.Emit(owner, kLocation, int(eWMD));
+    Reporting::Event::Send(0x9cc603a8, kLocation, owner, int(eWMD));
+    for (const int other : affected) {
+        if (other == owner) continue;
+        auto* diplomacy = player.EditDiplomacy();
+        if (!diplomacy) continue;
+        auto* wars = diplomacy->state ? &diplomacy->state->proposals.world :
+            diplomacy->manager ? diplomacy->manager->wars : nullptr;
+        constexpr auto surprise = Simulation::Diplomacy::War::surprise;
+        if (wars && diplomacy->CanDeclareWarOn(other, surprise, false, false, -1, *wars))
+            diplomacy->DeclareWarOn(other, surprise, false, false, false, *wars);
+    }
+    return true;
 }
 
 } // namespace GameCore::Combat

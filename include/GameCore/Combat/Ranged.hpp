@@ -155,7 +155,7 @@ enum class Step {
     multiplayer_notice, force_retreat, post_combat, weariness, stats, game_signal, player_signal,
     kill_points, attacker_defeated, attacker_death_notice,
     interceptor_defeated, interceptor_death_notice, interception, anti_air,
-    interceptor_multiplayer_notice, anti_air_multiplayer_notice
+    interceptor_multiplayer_notice, anti_air_multiplayer_notice, wmd_intercepted
 };
 
 struct RetreatRule {
@@ -207,10 +207,8 @@ struct Manager {
     const GameCore::FreeCities::Manager* free_cities = nullptr;
     const GameCore::Game::Religion* religions = nullptr;
     const Simulation::CityRangeAttack::Manager* strikes = nullptr;
-    std::function<bool(Results&, GameCore::Random*, bool)> generate_icbm{};
-    std::function<void(const Results&)> resolve_icbm{};
-    std::function<bool(Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Hash type, Simulation::PlotCoord)> detonate_wmd{};
-    std::function<void(Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Hash type, Simulation::RangedOperations::Id delta)> change_weapon_count{};
+    // Borrow the same district view used for city strikes, keyed by its live instance.
+    std::map<const GameCore::District::Instance*, Simulation::RangedOperations::District*> launch_sites{};
     std::function<void(const Results&, Simulation::RangedOperations::Id member)> report_visibility{};
     std::function<void(const Results&)> report_combat{};
 
@@ -347,32 +345,27 @@ private:
     void emit(Simulation::RangedOperations::Step, const Results&) const;
 
 public:
-    // XP2 declaration 0x28c9780
     static void Uninitialize();
-    // XP2 declaration 0x28ce400
-    static bool WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD);
-    // XP2 declaration 0x28ce4f0
-    static bool WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD);
-    // XP2 declaration 0x28ce5f0
-    static GameCore::Unit::Instance * GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, unsigned int uiOptions);
-    // XP2 declaration 0x28ce960
-    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD);
-    // XP2 declaration 0x28ce990
-    static bool WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD);
-    // XP2 declaration 0x28cf370
-    static bool GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
-    // XP2 declaration 0x28d4a40
-    static bool GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
-    // XP2 declaration 0x28d4d70
-    static bool GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults);
-    // XP2 declaration 0x28d5660
-    static void ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiParentEventID);
-    // XP2 declaration 0x28dc990
-    static bool DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation);
-    // XP2 declaration 0x28dd7e0
-    static void ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID);
-    // XP2 declaration 0x28dd980
-    static void ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID);
+    bool WMDStrikeInto(GameCore::Unit::Instance*, const PlotCoord&, WMDTypes) const;
+    bool WMDStrikeInto(GameCore::District::Instance*, const PlotCoord&, const PlotCoord&, WMDTypes) const;
+    GameCore::Unit::Instance* GetBestAntiAir(const PlotCoord&, const GameCore::Unit::Instance*, PlayerTypes,
+                                            PlayerTypes, const GameCore::District::Instance*, unsigned) const;
+    bool WMDStrikeInto(GameCore::Unit::Instance*, int, int, WMDTypes) const;
+    bool WMDStrikeInto(GameCore::Unit::Instance*, const Map::Plot::Instance*, WMDTypes) const;
+    bool GenerateICBMCombatResults(Results*, bool average, bool abridged) const;
+    bool GenerateUnitICBMCombatResults(Results*, bool average, bool abridged) const;
+    bool GenerateCityICBMCombatResults(Results*, bool average, bool abridged) const;
+    void ResolveICBMCombat(const Results&, unsigned) const;
+    bool DetonateWMD(PlayerTypes, WMDTypes, const PlotCoord&) const;
+    void ResolveUnitICBMCombat(const Results&, unsigned) const;
+    void ResolveDistrictICBMCombat(const Results&, unsigned) const;
+
+private:
+    bool GenerateICBMCombatResults(Results*, Random*, bool) const;
+    bool GenerateUnitICBMCombatResults(Results*, Random*, bool) const;
+    bool GenerateCityICBMCombatResults(Results*, Random*, bool) const;
+    void SpendInterceptedWeapon(const Results&, int owner) const;
+
 };
 
 } // namespace GameCore::Combat
