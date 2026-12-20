@@ -8,22 +8,28 @@ libstdc++, glibc and zlib. Use this historical compiler only on trusted inputs.
 To reuse an existing installation, set `C6_CLANG6_ROOT` to the absolute path
 of its `target/clang6/root` directory. Setup always writes to the local checkout.
 
-For declaration checks in Ninja, invoke `tools/reconstruction/clang6.sh`
-with `-fsyntax-only` and the generated input. The wrapper selects Clang 6.0.0,
-C++17, `-O0 -g0` and libc++ 6000 (inline namespace `std::__1`) with matching
-Bionic C headers. It supplies no link environment. Pass
-`@target/cpp/eastl-probe-flags.txt` from the checkout root for CMake's
-EASTL and EABase includes and definitions. With paths containing spaces,
-read the file line by line and pass each line as a separate argument.
-
-To inspect header selection after configuring the existing Debug build,
-preprocess a representative include set from the checkout root.
+After configuring the persistent Debug build, install the XP2 declaration
+headers and run the incremental checks from the repository root.
 
 ```sh
-printf '#include <vector>\n#include <EASTL/vector.h>\n' |
-  tools/reconstruction/clang6.sh @target/cpp/eastl-probe-flags.txt -E -v -x c++ - >/dev/null
+python3 -B tools/reconstruction/eastl_flags.py
+python3 -B tools/reconstruction/generate.py
+python3 -B tools/reconstruction/check.py
+python3 -B tools/reconstruction/layout.py
 ```
 
-Preprocessing checks include resolution only. The generated declarations
-still need a syntax check. The libc++ ABI namespace alone cannot establish
-the XP2 library revision or the layout of any particular specialization.
+The wrapper selects Clang 6.0.0, C++17, `-O0 -g0` and libc++ 6000 (inline
+namespace `std::__1`) with matching Bionic C headers. It supplies no link
+environment. The setup script verifies the SHA-256 of the upstream archive
+and unpacks it into `target/reconstruction`. For offline setup, place the
+archive at `target/reconstruction/EASTL-3.05.02.tar.gz` before running it.
+
+The check, standalone, layout and umbrella AST tools share the configured
+EABase headers and select open-source EASTL 3.05.02 separately from the
+simulator. This release has the [XP2 three-pointer vector and string
+layouts](../../docs/templates/eastl/VectorBase.md) with an empty allocator,
+32-bit container sizes and uncached lists. The XP2 hash map of two unsigned
+integers occupies 40 bytes (DWARF DIE `0x80d60`). These checks establish
+specific layout matches. The original EASTL revision remains unknown.
+`EastlHashes.hpp` supplies declarations for the XP2 hash operators that
+the public release lacks. Their bodies remain pending.

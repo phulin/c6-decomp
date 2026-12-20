@@ -7,6 +7,8 @@ import re
 import shlex
 import subprocess
 
+from eastl_flags import eastl_flags
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -34,7 +36,7 @@ def dump(build, wrapper, include, names):
     work.mkdir(exist_ok=True)
     update(work / "measure.cpp", '#include "XP2.hpp"\n' + "".join(
         f"static_assert(sizeof(::{name}) > 0);\n" for name in sorted(names) if addressable(name)))
-    options = shlex.join([str(wrapper), "@eastl-probe-flags.txt", "-DEASTL_NAME_ENABLED=1",
+    options = shlex.join([str(wrapper), *eastl_flags(build),
                           "-I" + str(include), "-fsyntax-only", "-ferror-limit=0",
                           "-Xclang", "-fdump-record-layouts"])
     manifest = build / "xp2-layout.ninja"

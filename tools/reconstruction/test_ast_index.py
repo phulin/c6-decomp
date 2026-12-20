@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+from eastl_flags import INCLUDE as EASTL_INCLUDE
+
 
 class ASTIndexTest(unittest.TestCase):
     def index(self, text, success=True):
@@ -83,14 +85,22 @@ struct Implicit {};
         self.assertGreaterEqual(child['size'], child['align'])
 
     @unittest.skipUnless(os.environ.get('C6_CLANG6_ROOT') and
-                         Path('target/cpp/eastl-probe-flags.txt').is_file(),
+                         Path('target/cpp/eastl-probe-flags.txt').is_file() and EASTL_INCLUDE.is_dir(),
                          'requires the isolated Clang 6 sysroot and configured EASTL')
     def test_umbrella_layout(self):
         data = self.index("""#include <string>
 #include <EASTL/vector.h>
+#include <EASTL/list.h>
+#include <EASTL/string.h>
+#include <EASTL/hash_map.h>
 static_assert(__cplusplus == 201703L);
 static_assert(_LIBCPP_VERSION == 6000);
-static_assert(EASTL_NAME_ENABLED == 1);
+static_assert(sizeof(eastl::allocator) == 1);
+static_assert(sizeof(eastl_size_t) == 4);
+static_assert(sizeof(eastl::vector<int>) == 32);
+static_assert(sizeof(eastl::string) == 32);
+static_assert(sizeof(eastl::list<int>) == 24);
+static_assert(sizeof(eastl::hash_map<unsigned, unsigned>) == 40);
 struct Sample { std::string name; eastl::vector<int> values; };
 """)
         self.assertIn(dict(name='std::__1', inline=True), data['namespaces'])
