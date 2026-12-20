@@ -51,13 +51,16 @@ inline constexpr Hash start_event = 0x5a1081ff, member_end = 0x697de853,
 namespace GameCore::Emergency {
 
 struct EmergencySignal {
-    Simulation::Emergency::Int target, type, start, player;
-    Simulation::Emergency::Hash event;
+    GameCore::PlayerTypes target;
+    GameCore::EmergencyTypes type;
+    int start;
+    GameCore::PlayerTypes player;
+    GameCore::Events::EventTypes event;
     EmergencySignal(Simulation::Emergency::Int player, const Simulation::Emergency::Instance&, Simulation::Emergency::Hash event);
 
 public:
     // XP2 declaration 0x293a520
-    static void Construct();
+    EmergencySignal();
 };
 
 } // namespace GameCore::Emergency

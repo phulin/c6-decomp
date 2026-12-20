@@ -842,14 +842,16 @@ void test_effects() {
             steps.push_back("end");
         }
     };
-    GameCore::Emergency::EmergencySignal signal{3, e, 7};
-    check(signal.player == 3 && signal.target == 2 && signal.start == 10 &&
-          signal.type == 7 && signal.event == 7, "signal snapshot");
+    GameCore::Emergency::EmergencySignal signal{};
+    // The empty XP2 constructor leaves every field for the caller to populate.
+    signal = GameCore::Emergency::EmergencySignal{3, e, 7};
+    check(int(signal.player) == 3 && int(signal.target) == 2 && signal.start == 10 &&
+          int(signal.type) == 7 && std::uint32_t(signal.event) == 7, "signal snapshot");
     m.ApplyEmergency(&e);
     check(steps == std::vector<std::string>{"A","B","A","border","border","vis","vis","start"} &&
           notices == std::vector<Hash>{0xb5dc4ce3, 0xb5dc4ce3} &&
           f.stats.GetEmergenciesJoined() == 1 && m.signals.size() == 2 &&
-          m.signals.front().player == 2 && m.signals.back().player == 0, "activation");
+          int(m.signals.front().player) == 2 && int(m.signals.back().player) == 0, "activation");
     std::vector<Hash> reports;
     m.effects.report = [&](Hash kind, Int target, Int type, Int start) {
         check(target == 2 && type == 7 && start == 10, "report key");
@@ -865,7 +867,7 @@ void test_effects() {
     m.RemoveEmergency(&e, true, 14);
     check(steps == std::vector<std::string>{"9","3","win","extra","border","border","vis","vis","end"}
           && notices == std::vector<Hash>{0x2ddcd4d1,0x488e63f4,0x2ddcd4d1}
-          && e.examined == std::vector<bool>(3) && m.signals.front().event == target_end,
+          && e.examined == std::vector<bool>(3) && std::uint32_t(m.signals.front().event) == target_end,
           "resolution order");
     reports.clear();
     m.OnPlayerTurnStarted(0);
@@ -1113,5 +1115,3 @@ int main() {
     }
     return 0;
 }
-
-// XP2 test 0x293a520 EmergencySignal::EmergencySignal

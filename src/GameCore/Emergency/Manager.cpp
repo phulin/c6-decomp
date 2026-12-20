@@ -716,9 +716,13 @@ void Manager::MembersNeedToLookAtEmergency(Simulation::Emergency::Instance* e) {
     for (auto id : e->members) e->SetPlayerExamined(id, false);
 }
 
+// Linux XP2 RVA 0x293a520
+EmergencySignal::EmergencySignal() = default;
+
 // Linux XP2 RVA 0x2939020
 EmergencySignal::EmergencySignal(Simulation::Emergency::Int id, const Simulation::Emergency::Instance& e, Simulation::Emergency::Hash kind)
-    : target(e.target), type(e.type), start(e.start), player(id), event(kind) {}
+    : target(GameCore::PlayerTypes(e.target)), type(GameCore::EmergencyTypes(e.type)), start(e.start),
+      player(GameCore::PlayerTypes(id)), event(GameCore::Events::EventTypes(kind)) {}
 
 // Linux XP2 RVA 0x292d280
 void Manager::ApplyEmergency(Simulation::Emergency::Instance* e) {
@@ -787,9 +791,9 @@ void Manager::RemoveEmergency(Simulation::Emergency::Instance* e, bool success, 
 void Manager::OnPlayerTurnStarted(Simulation::Emergency::Int player) {
     if (!Simulation::Emergency::human(*this, player) || !effects.report) return;
     for (const auto& s : signals) {
-        if (s.player != player) continue;
-        if (s.event == Simulation::Emergency::start_event) effects.report(Simulation::Emergency::start_event, s.target, s.type, s.start);
-        effects.report(Simulation::Emergency::update_event, s.target, s.type, s.start);
+        if (int(s.player) != player) continue;
+        if (Simulation::Emergency::Hash(s.event) == Simulation::Emergency::start_event) effects.report(Simulation::Emergency::start_event, int(s.target), int(s.type), s.start);
+        effects.report(Simulation::Emergency::update_event, int(s.target), int(s.type), s.start);
     }
 }
 
@@ -1509,14 +1513,6 @@ void Manager::ScoreFromDistrict(const Simulation::Emergency::ScoreSource& source
     Simulation::Emergency::score_assets(*this, source, [](const Simulation::Score::Player& p, Simulation::Emergency::Int type) {
         return p.GetNumDistrictsOfType(type, false, false, true);
     });
-}
-
-// XP2 pending 0x293a520
-void EmergencySignal::Construct() {
-    /* XP2 assembly
-    0x293a520: ret
-    */
-    ::xp2::unimplemented(0x293a520);
 }
 
 // Linux XP2 RVA 0x292d0c0

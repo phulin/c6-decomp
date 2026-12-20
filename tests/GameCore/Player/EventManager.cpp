@@ -146,6 +146,30 @@ void locks() {
     check(game.IncrementGameStateLock() == 0, "counter wraps");
 }
 
+void game_signal_teardown() {
+    std::vector<int> order;
+    struct Listener {
+        std::vector<int>& order;
+        int id;
+        ~Listener() { order.push_back(id); }
+    };
+    auto listener = [&](int id) {
+        return [token = std::make_shared<Listener>(order, id)](auto...) {};
+    };
+    auto signals = make_signals();
+    auto detach = signals->anarchy_begins.Subscribe(listener(1));
+    auto map = signals->map_initialized.Subscribe(listener(2));
+    // Leave the link owned by the signal without retaining a handle past its lifetime.
+    check(map.clear() && signals->map_initialized.count == 1, "map channel retains its listener");
+    signals->great_work_removed.Subscribe(listener(3));
+    auto early = signals->game_started.Subscribe(listener(4));
+    early();
+    check(order == std::vector<int>{4}, "unbinding releases only the selected listener");
+    signals.reset();
+    detach();
+    check(order == std::vector<int>{4, 3, 2, 1}, "game signal teardown releases channels in reverse order");
+}
+
 void lifecycle() {
     GameCore::Player::Signals local;
     check(local.civic_completed.Empty() && local.tech_added.Empty() && local.era_changed.Empty() &&
@@ -737,6 +761,7 @@ int main() {
     try {
         game_access();
         locks();
+        game_signal_teardown();
         lifecycle();
         player_reset();
         project_points();
@@ -753,5 +778,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2695140 Signals::~Signals
