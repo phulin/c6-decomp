@@ -6,7 +6,7 @@
 
 #include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Handle.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -119,7 +119,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
 private:
     // The registry can release the game's signal owner before live components.
     std::shared_ptr<GameCore::Game::Signals> signals;
-    Simulation::Initialization::MessageHandle map_initialized;
+    GameCore::Message::Handle map_initialized;
     void changed(Simulation::PlotCoord location, Instance value) const;
 
 public:

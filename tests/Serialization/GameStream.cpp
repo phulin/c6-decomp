@@ -3131,7 +3131,7 @@ void context_lifetime() {
     check(context.IsLoading() && bytes.peek() == EOF && state.keyed_parameters.scalars.at(77).AsInt() == 95,
           "context reload restores the same registered archive");
     context.SetLoadingState(false);
-    check(!previous->map_initialized.count && game.signals != previous && game.manager_initialized &&
+    check(!previous->map_initialized.GetSubscriptionCount() && game.signals != previous && game.manager_initialized &&
           rng(game.gameplay) == drawn && !owner->ActiveManager()->allocated, "reload resets one live owner");
     previous = game.signals;
     bool observed = false;
@@ -3157,7 +3157,7 @@ void context_lifetime() {
     context.ShutdownGame();
     check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance &&
           context.archiveFactories.contains("DynamicModifier"), "shutdown keeps factories until uninitialize");
-    check(observed && !rebound.IsInitialized() && !rebound.GetPlayer(0) && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+    check(observed && !rebound.IsInitialized() && !rebound.GetPlayer(0) && !previous->map_initialized.GetSubscriptionCount() && !context.GetGame() && !Globals::GetGame() &&
           !Globals::GetParameters() && !context.GetDefinitions() && !f.deal_context.registered &&
           &context.GetStream() == &f.stream && !f.game.initialized && rng(f.gameplay) == host_rng,
           "game teardown runs before rules and globals are released");
@@ -3200,7 +3200,7 @@ void context_lifetime() {
           "direct release clears cache and rules before game callbacks and host interfaces last");
     check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance,
           "direct uninitialize releases both managers");
-    check(context.archiveFactories.empty() && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+    check(context.archiveFactories.empty() && !previous->map_initialized.GetSubscriptionCount() && !context.GetGame() && !Globals::GetGame() &&
           !context.GetGameplayDatabase() && context.GetDefinitions(), "full context release also uninitializes a live game");
 }
 
@@ -3284,7 +3284,7 @@ void instance_lifetime() {
     const auto generated = rng(f.map_rng);
     check(owner.GetComponentCount() == 34 && owner.players.HasInstance() && game.IsInitialized() &&
           game.manager_initialized && state.effects && game.GetGameEffects() == &state.effects->GetModifierSystem() &&
-          game.GetSignals().map_initialized.count == 1 && state.map_initialized.get() &&
+          game.GetSignals().map_initialized.GetSubscriptionCount() == 1 && state.map_initialized.get() &&
           state.gameplay_changed && rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u},
           "registered game starts with the owned RNG, signal and modifier system");
     auto player_owner = objects.MakeObject(game.GetPlayer(0), 0, 0);
@@ -3293,7 +3293,7 @@ void instance_lifetime() {
           "game owns effects using the live player factory pool");
     auto previous = game.signals;
     state.gameplay_changed = false;
-    check(game.InitializeGame() && game.signals == previous && previous->map_initialized.count == 1 &&
+    check(game.InitializeGame() && game.signals == previous && previous->map_initialized.GetSubscriptionCount() == 1 &&
           !state.gameplay_changed, "repeat initialization neither subscribes nor edits RNG");
     check(game.GetRandomSeed() == 813 && !state.gameplay_changed, "const seed query leaves archive clean");
     game.InitializeGameInstance();
@@ -3314,7 +3314,7 @@ void instance_lifetime() {
     stream.Uninitialize();
     check(objects.pool.GetObjects().empty(), "shutdown clears pooled player identities");
     player_owner.reset();
-    check(!game.signals && !previous->map_initialized.count && !state.map_initialized.get() &&
+    check(!game.signals && !previous->map_initialized.GetSubscriptionCount() && !state.map_initialized.get() &&
           !game.GetGameEffects() && !state.effects && !game.IsInitialized() && !game.manager_initialized &&
           game.GetCurrentGameTurn() == 1 && game.processor.auto_player_game && stream.pause.IsPaused() &&
           game.properties.at(7).AsInt() == 22 && rng(game.gameplay) == before &&
@@ -3329,7 +3329,7 @@ void instance_lifetime() {
     check(f.steps == steps && rng(state.gameplay) == before && rng(f.map_rng) == generated,
           "repeat shutdown does nothing");
     stream.Reset();
-    check(game.signals != previous && game.GetSignals().map_initialized.count == 1 &&
+    check(game.signals != previous && game.GetSignals().map_initialized.GetSubscriptionCount() == 1 &&
           state.effects && &state.effects->pool() == &objects.pool && rng(game.gameplay) == before,
           "restart installs fresh service objects");
     stream.Uninitialize();
@@ -5319,10 +5319,10 @@ void instance_destruction() {
         signals = game.signals;
         game.properties[1].entries = std::shared_ptr<PlotYield::PropertyMap>(
             new PlotYield::PropertyMap, [&](auto* values) { delete values; log.push_back("properties"); });
-        check(signals->map_initialized.count == 1 && log.empty() &&
+        check(signals->map_initialized.GetSubscriptionCount() == 1 && log.empty() &&
               rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u}, "direct destruction with services live");
     }
-    check(!signals->map_initialized.count && rng(f.map_rng) == before &&
+    check(!signals->map_initialized.GetSubscriptionCount() && rng(f.map_rng) == before &&
           log == Log{"player", "Route", "GlobalAi", "VictoryManager", "GlobalParameters",
                      "GameSummary", "factory two", "factory one", "properties", "two", "one"},
           "manager order, unsubscribe, reversed factories, archive and reversed live components");

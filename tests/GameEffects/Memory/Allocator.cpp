@@ -1,6 +1,6 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Signal.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include <array>
@@ -11,7 +11,7 @@
 
 namespace {
 using GameEffects::Memory::Allocator;
-using Simulation::Initialization::MessageHandle;
+using GameCore::Message::Handle;
 using namespace Simulation::Modifiers;
 
 void check(bool result, const char* reason) {
@@ -117,10 +117,10 @@ void ownership() {
 }
 
 void subscriptions() {
-    Simulation::Initialization::ProtoSignal<void()> signal;
+    GameCore::Message::Signal<void()> signal;
     bool called = false;
     auto sub = signal.Subscribe([&] { called = true; });
-    Allocator<MessageHandle> a;
+    Allocator<Handle> a;
     auto* p = a.allocate(1);
     a.construct(p, std::move(sub));
     check(!sub.get() && p->get(), "subscription transfer");
@@ -132,7 +132,7 @@ void subscriptions() {
     signal.Dispatch();
     check(!called, "subscription survived destruction");
 
-    using Entry = std::tuple<Object, Set, MessageHandle>;
+    using Entry = std::tuple<Object, Set, Handle>;
     Allocator<Entry> entries;
     auto* q = entries.allocate(2);
     auto object = std::make_shared<GameEffects::Objects::ModifierObject>(7);

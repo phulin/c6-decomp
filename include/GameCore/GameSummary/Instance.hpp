@@ -2,7 +2,7 @@
 
 #include "Serialization/GameSummaryStream.hpp"
 
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "GameCore/GameSummary/Repository.hpp"
 #include "GameCore/Shared/GameSummaryRepository.hpp"
 #include "XP2/Types.hpp"

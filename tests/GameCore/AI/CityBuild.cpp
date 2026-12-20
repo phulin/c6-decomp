@@ -2762,7 +2762,7 @@ void cultureRecords() {
         bool failed = false;
         try { decode(data); } catch (const std::runtime_error&) { failed = true; }
         check(failed && !culture.boundTo(player) && (!player.player_signals ||
-              (player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.count &&
+              (player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.GetSubscriptionCount() &&
                !player.GetSignals().received_new_contract.GetSubscriptionCount())),
               "malformed culture records leave no subscriptions");
     };
@@ -2838,7 +2838,7 @@ void capturedCulture(const char* path) {
     }
     check(std::cin.peek() == EOF, "culture stops before Diplomatic");
     ai.Uninitialize();
-    check(player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.count,
+    check(player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.GetSubscriptionCount(),
           "loaded culture listeners disconnect");
 }
 
@@ -18517,7 +18517,7 @@ struct StrategicLifetimeTest {
                   economy.tradeManager().bestRoad() == RouteTypes{-1} && governors.boundTo(player) &&
                   research.GetOwner() == PlayerTypes{63} && research.EditFavoredTechs().size() == 77 &&
                   research.GetTechModifierAnalyzers().size() == 77 &&
-                  player.GetSignals().start_new_turn.count == 2 && player.GetSignals().off_turn_processing.count == 2,
+                  player.GetSignals().start_new_turn.GetSubscriptionCount() == 2 && player.GetSignals().off_turn_processing.GetSubscriptionCount() == 2,
                   "restored one governor and one barbarian research listener with the original catalog");
             output << economy << governors << research;
             check(!research.HasAnalyzedTechTree() && control.DispatchOffTurn() && research.HasAnalyzedTechTree() &&
@@ -18581,7 +18581,7 @@ struct StrategicLifetimeTest {
             const auto& units = ai.GetUnitProduction();
             check(ai.boundTo(player) && ai.GetPrimaryRegions().empty() && ai.GetSecondaryRegions().empty() &&
                   !units.IsReady() && !fixture->gameplay.calls && !fixture->map.calls &&
-                  player.GetSignals().start_new_turn.count == 1 && player.GetSignals().off_turn_processing.count == 1 &&
+                  player.GetSignals().start_new_turn.GetSubscriptionCount() == 1 && player.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
                   player.GetSignals().YieldBonus.GetSubscriptionCount() == 1 &&
                   ai.m_cityConverted.get() && ai.m_eraChanged.get() && ai.m_populationChangedHandle.get(),
                   "one listener per signal after reload without RNG");
@@ -18602,7 +18602,7 @@ struct StrategicLifetimeTest {
         }
         check(std::cin.peek() == std::char_traits<char>::eof(), "strategic component stops before Homeland");
         ai.Uninitialize();
-        check(!player.GetSignals().start_new_turn.count && !player.GetSignals().off_turn_processing.count &&
+        check(!player.GetSignals().start_new_turn.GetSubscriptionCount() && !player.GetSignals().off_turn_processing.GetSubscriptionCount() &&
               player.GetSignals().turn_activate.Empty() && !player.GetSignals().YieldBonus.GetSubscriptionCount() &&
               !ai.m_cityConverted.get() && !ai.m_eraChanged.get() && !ai.m_populationChangedHandle.get(),
               "strategic teardown disconnects loaded listeners");

@@ -266,7 +266,7 @@ void ArchiveLifetime(World& w) {
     check(!w.trees.FindById(0x10005) && w.trees.FindById(0x20005) == &tree);
     check(Manager::DestroyBehaviorTree(header) && !Manager::DestroyBehaviorTree(header));
     check(observer.ordered && !observer.current && !w.trees.FindById(0x20005));
-    check(!w.signals.request_units.count && w.control.controllers.empty());
+    check(!w.signals.request_units.GetSubscriptionCount() && w.control.controllers.empty());
     game.players[0].behavior_trees = nullptr;
     active.context.sync = nullptr;
 }
@@ -300,7 +300,7 @@ void PostLoad(World& w) {
     w.trees.DestroyTree(first.GetTreeId(), UINT32_MAX);
     check(request->m_numHandles == 1 && !w.trees.FindById(0x10002) && w.trees.FindById(0x20010) == &last);
     w.trees.DestroyTree(last.GetTreeId(), UINT32_MAX);
-    check(!w.signals.request_units.count && w.control.controllers.empty() && !w.gameplay.GetCallCount());
+    check(!w.signals.request_units.GetSubscriptionCount() && w.control.controllers.empty() && !w.gameplay.GetCallCount());
 }
 
 void Creation(World& w) {
@@ -360,7 +360,7 @@ void Creation(World& w) {
     check(!manager.CreateOneUseBehaviorTree("notify", ""));
     slot.level = Simulation::Religion::minor_level;
     check(!manager.CreateOneUseBehaviorTree("missing", "") && !manager.CreateOneUseBehaviorTree("empty", ""));
-    check(!w.signals.request_units.count && w.control.controllers.empty());
+    check(!w.signals.request_units.GetSubscriptionCount() && w.control.controllers.empty());
     auto* permanent = manager.CreateBehaviorTree("notify", "City", nullptr, nullptr);
     check(permanent && !permanent->temporary() && permanent->GetTreeId() == 0x30000);
     auto* tree = manager.CreateOneUseBehaviorTree("notify", "City");
@@ -415,7 +415,7 @@ void Creation(World& w) {
     });
     manager.DoTurnActivate(normal, true);
     check(manager.DoTurn(normal) && values == std::vector<int>{7, 7} && !manager.FindById(0x40001) &&
-          !w.signals.request_units.count && w.control.controllers.empty() && !w.gameplay.calls);
+          !w.signals.request_units.GetSubscriptionCount() && w.control.controllers.empty() && !w.gameplay.calls);
     disconnect();
 }
 
@@ -551,7 +551,7 @@ void Control(World& w) {
     BehaviorTree t;
     check(!t.IsInitialized() && t.GetActionState() == BT_ERROR && t.Update(normal));
     t.Initialize(2, w.trees, true);
-    check(t.IsInitialized() && !w.signals.request_units.count);
+    check(t.IsInitialized() && !w.signals.request_units.GetSubscriptionCount());
     t.InitializeSignals();
     t.InitializeTreeId(0x10005);
     check(t.GetTreeId() == 0x10005 && t.GetAutoArchive().variables.size() == 19);
@@ -602,7 +602,7 @@ void Control(World& w) {
     t.ReleaseUnusedUnits();
     check(first.controller == UINT32_MAX && a.controller == UINT32_MAX && second.controller == t.GetControlId());
     t.Uninitialize();
-    check(!t.IsInitialized() && !w.signals.request_units.count && w.control.controllers.empty());
+    check(!t.IsInitialized() && !w.signals.request_units.GetSubscriptionCount() && w.control.controllers.empty());
     w.control.units.clear();
 
     t.Initialize(2, w.trees, true);
@@ -1014,7 +1014,7 @@ void BarbarianCityAttack() {
     }
     operation.Uninitialize();
     w.trees.DestroyTree(id, UINT32_MAX);
-    check(!w.trees.FindById(id) && w.control.controllers.empty() && !w.signals.request_units.count);
+    check(!w.trees.FindById(id) && w.control.controllers.empty() && !w.signals.request_units.GetSubscriptionCount());
     auto* slots = w.trees.EditBlackboard().GetList<String::Basic>(STRING_DATA);
     for (auto i = strings.rbegin(); i != strings.rend(); ++i) check(slots->emplace("") == *i);
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
@@ -1173,7 +1173,7 @@ void RaidCity(World& w) {
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
     copy.Uninitialize();
     w.trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
-    check(w.control.controllers.empty() && !w.signals.request_units.count);
+    check(w.control.controllers.empty() && !w.signals.request_units.GetSubscriptionCount());
     for (const auto& view : units)
         check(view.controller == UINT32_MAX && view.record->GetAiController() == UINT32_MAX);
     w.control.units.clear();
@@ -1977,7 +1977,7 @@ void capturedTree(const char* path) {
                 node.validateSharedTypes();
             }
         }
-        check(count == 30 && nodes == 594 && !recipient->signals.request_units.count &&
+        check(count == 30 && nodes == 594 && !recipient->signals.request_units.GetSubscriptionCount() &&
               !recipient->gameplay.calls && !recipient->map_rng.calls);
     }
 
@@ -2057,7 +2057,7 @@ void capturedTree(const char* path) {
         auto& trigger = nodes[1].Data.get<DecodeTriggerData>();
         check(trigger.OutputLocation.Get() && trigger.OutputLocation.Get() == nodes[4].Data.get<MoveUnitData>().Location.Get() &&
               trigger.OutputPresentValue.Get() && trigger.OutputPresentValue.Get() == nodes[5].Data.get<NotifyOwnerData>().ExtraData.Get());
-        check(player.GetSignals().request_units.count == 1 && !w->gameplay.calls && !w->map_rng.calls);
+        check(player.GetSignals().request_units.GetSubscriptionCount() == 1 && !w->gameplay.calls && !w->map_rng.calls);
         output << control;
         output << danger << planning << trees;
         control.DoTurnActivate(true, w->gameplay);
@@ -2165,7 +2165,7 @@ void TreeRestore(World& w) {
               loaded->GetPresentValue().raw == -471 && loaded->GetRecruitPriority() == high);
         check(loaded->actions()[0] == BT_RUNNING && loaded->decisions()[0].Jump == 1 &&
               loaded->editDefinitions()[0].Get<int>(0).Get() == extra.Get());
-        check(!w.signals.request_units.count && factory.destroy(header) && !factory.destroy(header));
+        check(!w.signals.request_units.GetSubscriptionCount() && factory.destroy(header) && !factory.destroy(header));
         std::istringstream truncated(bytes.str().substr(0, 4));
         Serialization::IStream bad{truncated, w.defs, {}};
         bool rejected = false;
@@ -2298,7 +2298,7 @@ void TreeRestore(World& w) {
               loaded->GetTrigger().Player == &w.player && loaded->GetTrigger().ExpectedBonusValue == -111 &&
               loaded->GetTrigger().DiscountRate == -0.875f && loaded->GetTrigger().CollectionIndex.IteratorIndex == 123);
         auto& extra = loaded->editDefinitions()[1].Data.get<NotifyOwnerData>().ExtraData;
-        check(extra.Get() && *extra.Get() == 37 && w.signals.request_units.count == 1);
+        check(extra.Get() && *extra.Get() == 37 && w.signals.request_units.GetSubscriptionCount() == 1);
         check(loaded->definitions()[0].NumSharedData == 3 && loaded->decisions()[0].FirstChild == 1 &&
               loaded->decisions()[0].Jump == 2 && loaded->contracts().size() == 2);
         std::ostringstream copy;
@@ -2336,7 +2336,7 @@ void TreeRestore(World& w) {
     bool rejected = false;
     try { second >> other; }
     catch (const std::invalid_argument&) { rejected = true; }
-    check(rejected && w.signals.request_units.count == 1 &&
+    check(rejected && w.signals.request_units.GetSubscriptionCount() == 1 &&
           &w.control.Find(id)->GetCallbacks().GetName() == &loaded->GetTreeName());
 
     // A stale full ID must leave the incumbent callback in the reused slot alone.
@@ -2351,9 +2351,9 @@ void TreeRestore(World& w) {
     check(stale.GetControlId() == id + 0x10000 && !w.control.Find(stale.GetControlId()) &&
           &w.control.Find(id)->GetCallbacks().GetName() == &loaded->GetTreeName());
     stale.Uninitialize();
-    check(w.signals.request_units.count == 1 && w.control.Find(id));
+    check(w.signals.request_units.GetSubscriptionCount() == 1 && w.control.Find(id));
     w.trees.Uninitialize();
-    check(!w.signals.request_units.count && !w.control.Find(id));
+    check(!w.signals.request_units.GetSubscriptionCount() && !w.control.Find(id));
 
     // Truncate immediately after the controller ID. The installed callback
     // and signal must both detach, leaving the original controller intact.
@@ -2365,7 +2365,7 @@ void TreeRestore(World& w) {
     rejected = false;
     try { incomplete >> other; }
     catch (const std::runtime_error&) { rejected = true; }
-    check(rejected && !w.signals.request_units.count && w.control.Find(id) && !w.control.Find(id)->IsValid());
+    check(rejected && !w.signals.request_units.GetSubscriptionCount() && w.control.Find(id) && !w.control.Find(id)->IsValid());
     check(w.gameplay.GetCallCount() == before && w.gameplay.GetSeed() == 321);
 }
 
@@ -2403,7 +2403,7 @@ void Turns(World& w) {
     w.processor.turn += 2;
     m.DoTurnActivate(normal, true);
     check(m.DoTurn(normal) && notices.size() == 4 && !m.FindById(65538));
-    check(w.signals.request_units.count == 1);
+    check(w.signals.request_units.GetSubscriptionCount() == 1);
     m.RemoveTree(7);
     check(m.DoTurn(high) && m.FindById(7));
     check(m.DoTurn(normal) && !m.FindById(7) && w.control.controllers.empty());
@@ -2411,7 +2411,7 @@ void Turns(World& w) {
     check(!m.FindById(7));
     m.DestroyTree(65543, UINT32_MAX);
     m.Uninitialize();
-    check(w.control.update.front()(2) && !w.signals.request_units.count);
+    check(w.control.update.front()(2) && !w.signals.request_units.GetSubscriptionCount());
     disconnect();
     check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
 }

@@ -641,8 +641,8 @@ void religious_ai() {
     auto& signals = minor.GetSignals();
     auto& founded = Game::Religion::Edit(active.components)->religion_founded;
     check(ai.GetAutoArchive().debug_full_payload_delta_union &&
-          signals.start_new_turn.count == 2 && signals.start_new_turn.Dispatch(Priority{0}) &&
-          signals.received_new_contract.count == 1 && signals.needs_unit_efficiency.count == 1 &&
+          signals.start_new_turn.GetSubscriptionCount() == 2 && signals.start_new_turn.Dispatch(Priority{0}) &&
+          signals.received_new_contract.GetSubscriptionCount() == 1 && signals.needs_unit_efficiency.GetSubscriptionCount() == 1 &&
           !signals.needs_unit_efficiency.Dispatch(UnitTypes{-1}), "NPC reset and efficiency subscriptions");
     founded.Emit(1, 7);
     check(ai.GetFavoredReligion() == ReligionTypes{-1}, "another founder leaves the favored religion intact");
@@ -686,15 +686,15 @@ void religious_ai() {
     check(tribe.DoTurn(Priority{2}) && !tribe.YieldBonus(YieldTypes{5}).raw, "barbarian ends before major orders");
     auto poll = control.update.front();
     manager.Destroy();
-    check(!signals.received_new_contract.count && !signals.needs_unit_efficiency.count && founded.Empty(),
+    check(!signals.received_new_contract.GetSubscriptionCount() && !signals.needs_unit_efficiency.GetSubscriptionCount() && founded.Empty(),
           "religious teardown disconnects contracts, hero requests and founding");
     check(manager.empty() && control.update.empty() && minor.GetSignals().do_turn.empty() && poll(2) &&
-          !minor.GetSignals().turn_activate.Empty() && minor.GetSignals().start_new_turn.count == 1,
+          !minor.GetSignals().turn_activate.Empty() && minor.GetSignals().start_new_turn.GetSubscriptionCount() == 1,
           "religious teardown revokes its cached slots while leaving espionage connected");
     control.BeginTurn();
     check(control.HasOutOfTurnProcessing(), "espionage start callback reports work after religious teardown");
     global.GetEspionageManager().Destroy();
-    check(minor.GetSignals().turn_activate.Empty() && !minor.GetSignals().start_new_turn.count,
+    check(minor.GetSignals().turn_activate.Empty() && !minor.GetSignals().start_new_turn.GetSubscriptionCount(),
           "espionage teardown releases the remaining player slots");
     auto& rows = const_cast<Definition::BeliefCollection&>(context.context.m_pkDefinitions->GetBeliefDefinitions());
     Definition::BeliefClass type;

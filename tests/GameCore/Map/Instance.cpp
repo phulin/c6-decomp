@@ -1521,10 +1521,10 @@ void map_signal() {
     Fixture f;
     auto& signal = f.game.GetSignals().map_initialized;
     signal.Dispatch(nullptr);
-    init::MessageHandle empty;
-    check(!signal.count && !signal.Unsubscribe(empty), "reject empty signal handle");
+    GameCore::Message::Handle empty;
+    check(!signal.GetSubscriptionCount() && !signal.Unsubscribe(empty), "reject empty signal handle");
     std::vector<Id> log;
-    init::MessageHandle first, pending, appended;
+    GameCore::Message::Handle first, pending, appended;
     first = signal.Subscribe([&](GameCore::Map::Instance* world) {
         check(world == &f.world, "dispatch supplies the live map");
         log.push_back(1);
@@ -1535,16 +1535,16 @@ void map_signal() {
     pending = signal.Subscribe([&](GameCore::Map::Instance*) { log.push_back(2); });
     auto third = signal.Subscribe([&](GameCore::Map::Instance*) { log.push_back(3); });
     auto null = signal.Subscribe({});
-    check(signal.count == 4 && first.get() && first.get() != pending.get(),
+    check(signal.GetSubscriptionCount() == 4 && first.get() && first.get() != pending.get(),
           "distinct handles for every registration including an empty callback");
     signal.Dispatch(&f.world);
-    check(log == std::vector<Id>{1, 3, 4} && signal.count == 3 && !first.get() && !pending.get(),
+    check(log == std::vector<Id>{1, 3, 4} && signal.GetSubscriptionCount() == 3 && !first.get() && !pending.get(),
           "read next after invoking each callback");
     log.clear();
     f.world.Initialize();
-    check(log == std::vector<Id>{3, 4} && signal.count == 3 &&
+    check(log == std::vector<Id>{3, 4} && signal.GetSubscriptionCount() == 3 &&
           !f.gameplay.calls && !f.map_rng.calls, "live map initialization dispatches surviving slots");
-    check(signal.Unsubscribe(null) && third.Unsubscribe() && appended.Unsubscribe() && !signal.count,
+    check(signal.Unsubscribe(null) && third.Unsubscribe() && appended.Unsubscribe() && !signal.GetSubscriptionCount(),
           "release all callbacks");
 }
 

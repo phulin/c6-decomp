@@ -260,7 +260,7 @@ GameCore::Map::Terrain::Manager	GameCore/Map/Terrain/Builder	GameCore::Map::Terr
 GameCore::Map::Territory::Container	GameCore/Map/Terrain/Builder	GameCore::Map::Territory::Container	Territory_Container.h:40	GameCore/Map/Terrain/Builder GameCore/Map/Instance
 GameCore::Map::UnitContainer	GameCore/Map/UnitContainer	GameCore::Map::UnitContainer	Map_UnitContainer.h:88	GameCore/Map/UnitContainer
 GameCore::Message::Handle	GameCore/Message/Handle	GameCore::Message::Handle	Signals_Interface.h:28	GameCore/Message/Handle
-GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	GameCore/Map/Signal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	GameCore/Game/Instance/Initialization
+GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	GameCore/Message/SignalBase/ProtoSignal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	GameCore/Message/SignalBase/ProtoSignal
 GameCore::Messages::GameTurnComplete	GameCore/Player/Processor	GameCore::Messages::GameTurnComplete	Messages_GameTurnComplete.h:19	GameCore/Messages/Manager GameCore/Player/Processor
 GameCore::Messages::Manager			Messages_Manager.h:34	GameCore/Messages/Manager GameCore/Player/Processor
 GameCore::Messages::PlayerTurnComplete	GameCore/Player/Processor	GameCore::Messages::PlayerTurnComplete	Messages_PlayerTurnComplete.h:20	GameCore/Messages/Manager GameCore/Player/Processor

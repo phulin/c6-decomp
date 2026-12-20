@@ -78,8 +78,8 @@ void indexes() {
 }
 
 void dispatch() {
-    using namespace Simulation::Initialization;
     struct Collect {
+        using CollectorResult = std::string;
         std::string result;
         bool operator()(char value) {
             result.push_back(value);
@@ -93,7 +93,7 @@ void dispatch() {
     initial = {};
     check(signal.Dispatch(0) == "a" && signal.GetSubscriptionCount() == 0,
           "constructor copies the initial callback outside the subscription count");
-    MessageHandle first;
+    GameCore::Message::Handle first;
     first = signal.Subscribe([&](int) {
         first.Unsubscribe();
         return 'b';

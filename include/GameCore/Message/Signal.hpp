@@ -1,18 +1,16 @@
 #pragma once
 
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/SignalBase/ProtoSignal.hpp"
 
 namespace GameCore::Message {
 
-template<class Signature, class Collector = Simulation::Initialization::NotifyAll>
-class Signal : public Simulation::Initialization::ProtoSignal<Signature, Collector> {
-    using Base = Simulation::Initialization::ProtoSignal<Signature, Collector>;
-
+template<class Signature, class Collector = SignalBase::CollectorDefault<void>>
+class Signal : public SignalBase::ProtoSignal<Signature, Collector> {
 public:
-    using CallbackFunction = typename Base::Callback;
+    using CallbackFunction = std::function<Signature>;
 
     // Linux XP2 template Signal.Signal
-    explicit Signal(const CallbackFunction& method = {}) : Base(method) {}
+    explicit Signal(const CallbackFunction& method = {}) : SignalBase::ProtoSignal<Signature, Collector>(method) {}
 };
 
 } // namespace GameCore::Message

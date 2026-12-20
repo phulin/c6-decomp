@@ -89,6 +89,37 @@ excluded zero divisors. The income stream routine at `0x21c4bf0` matched the
 C++ calculation on 2,400 triples. These checks used no game state or RNG.
 Enclosing layouts and C++ ABI compatibility remain unchecked.
 
+## GameCore message signals
+
+DWARF in `Signals.h` lines 72–218 places the 24-byte
+`GameCore::Message::SignalBase::ProtoSignal` over private `CollectorInvocation` and
+public `ISignal` bases. The callback ring pointer and unsigned count are at offsets
+8 and 16. Its nested 80-byte XP2 `SignalLink` stores Next, Prev, Function and signed
+RefCount at offsets 0, 8, 16 and 64. The simulator uses its host std::function layout.
+The map signature is `void(GameCore::Map::Instance*)` with `CollectorDefault<void>`.
+Its three direct RVA markers and the 2,252 template-only records cover 2,255 distinct
+addresses. The forwarding Signal constructors have their own 189 addresses.
+
+For the map, 0x268e970 installs an optional initial callback outside the count.
+0x268ea20 creates a circular sentinel with two references. Subscribe at 0x2667740
+increments the count before inserting at the tail (0x2695e80). Unsubscribe at
+0x268e9d0 clears the handle before decrementing the count, clearing the function
+and releasing the link. It trusts the receiver. Dispatch at 0x2a492b0 takes a
+reference to the next link after each invocation and before dropping the current
+reference. Destruction at 0x266c0e0 unlinks remaining callbacks in forward order
+and drops both sentinel references.
+
+The C++ implementation keeps a disconnected active target alive through its final
+invocation so self-removal can safely access captures. Nested calls skip it immediately.
+It releases traversal references on exceptions and frees detached nodes at teardown.
+The signal must outlive active dispatch and all handles that still point to it.
+Destroying the source in a callback is unsupported. After the invocation, XP2 reads
+the current link's Next at 0x2a492fd and the signal's ring at 0x2a49314. Destruction
+would have cleared Next in Unlink and ended the signal's lifetime.
+See `tests/GameCore/Message/Handle.cpp` for lifetime and nested edits,
+`tests/GameCore/Map/Instance.cpp` for live map edits, and
+`tests/GameCore/Message/Collectors.cpp` for continuation and result ownership.
+
 ## Operation review
 
 The grouping names are an index into reviewed code. They do not establish equivalence.

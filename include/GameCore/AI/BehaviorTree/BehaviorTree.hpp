@@ -5,7 +5,6 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.hpp"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Map/Signal.hpp"
 
 #include "FAutoArchive.hpp"
 #include "String/Basic.hpp"

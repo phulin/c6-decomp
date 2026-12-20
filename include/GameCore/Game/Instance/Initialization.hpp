@@ -4,7 +4,7 @@
 #include "GameCore/Player/Processor.hpp"
 #include "Simulation/Component.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Signal.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Data/VariantKeys.hpp"
@@ -86,7 +86,7 @@ struct GameState {
     Modifiers::Events::Objects* effect_objects = nullptr;
     std::unique_ptr<GameEffects::ObjectPool> effect_pool;
     std::unique_ptr<GameEffects::Instance> effects;
-    MessageHandle map_initialized;
+    GameCore::Message::Handle map_initialized;
     std::unique_ptr<YieldMonitor::Context> yield_monitor;
 
     NpcGame* npc = nullptr;

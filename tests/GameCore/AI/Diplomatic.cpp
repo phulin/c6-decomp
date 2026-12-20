@@ -96,8 +96,8 @@ void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai
     ai.PostAutoArchiveCreate(&player);
     auto& signals = player.GetSignals();
     check(archive.debug_full_payload_delta_union && !ai.GetTradeWithHuman() && !ai.GetFavorTradedThisTurn() &&
-          !ai.GetDiplomaticScore(PlayerTypes{3}) && signals.start_new_turn.count == 1 &&
-          signals.received_new_contract.count == 1, "repeated initialization clears transient state and binds once");
+          !ai.GetDiplomaticScore(PlayerTypes{3}) && signals.start_new_turn.GetSubscriptionCount() == 1 &&
+          signals.received_new_contract.GetSubscriptionCount() == 1, "repeated initialization clears transient state and binds once");
     signals.influence_given_to.Emit(3, 8);
     signals.influence_received_from.Emit(3, -3);
     const auto& base = archive.variables[3];
@@ -134,7 +134,7 @@ void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai
     ai.Uninitialize();
     ai.Uninitialize();
     check(archive.GetID() == UINT32_MAX && signals.influence_given_to.Empty() && signals.influence_received_from.Empty() &&
-          !signals.received_new_contract.count && !signals.start_new_turn.count && game.GetSignals().alliance_ended.Empty(),
+          !signals.received_new_contract.GetSubscriptionCount() && !signals.start_new_turn.GetSubscriptionCount() && game.GetSignals().alliance_ended.Empty(),
           "idempotent teardown detaches archive ID and player and game handlers");
 
     static_assert(std::is_abstract_v<IDiplomatic> && std::is_abstract_v<PlayerComponent>);
@@ -157,7 +157,7 @@ void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai
           "live virtual diplomatic controller");
     baseController.reset();
     check(game.GetSignals().friendship_ended.Empty() && signals.influence_received_from.Empty() &&
-          !signals.received_new_contract.count && !signals.start_new_turn.count, "virtual deletion disconnects live handles");
+          !signals.received_new_contract.GetSubscriptionCount() && !signals.start_new_turn.GetSubscriptionCount(), "virtual deletion disconnects live handles");
 }
 
 void emergencySignals(init::Initializer& game, Player::Instance& player, Diplomatic& ai) {
@@ -204,11 +204,11 @@ void emergencySignals(init::Initializer& game, Player::Instance& player, Diploma
     game.config.slots[player.GetID()].level = init::barbarian;
     ai.Initialize(&player);
     check(events.started.Empty() && events.ended.Empty() && events.offered.Empty() &&
-          !player.GetSignals().received_new_contract.count, "barbarian rebind drops listeners");
+          !player.GetSignals().received_new_contract.GetSubscriptionCount(), "barbarian rebind drops listeners");
     game.config.slots[player.GetID()].level = level;
     player.ever_alive = false;
     ai.Initialize(&player);
-    check(events.started.Empty() && !player.GetSignals().received_new_contract.count,
+    check(events.started.Empty() && !player.GetSignals().received_new_contract.GetSubscriptionCount(),
           "absent personality skips subscriptions");
     player.ever_alive = true;
     ai.Uninitialize();
@@ -289,7 +289,7 @@ void synthetic(Simulation::Test::DefinitionContext& fixture) {
               keep->m_numHandles == 1 && encode() == full, "nonempty live player fields and deferred contract");
         ai.InitializePostLoad();
         ai.InitializePostLoad();
-        check(keep->m_numHandles == 2 && player.GetSignals().start_new_turn.count == 1,
+        check(keep->m_numHandles == 2 && player.GetSignals().start_new_turn.GetSubscriptionCount() == 1,
               "post-load contract and subscriptions bind once");
     }
     for (auto offset : {0u, 4u, 16u, 1840u, 1844u, 1848u, 1856u, 4865u, 7086u, unsigned(full.size())}) {
@@ -299,7 +299,7 @@ void synthetic(Simulation::Test::DefinitionContext& fixture) {
         bool rejected = false;
         try { decode(bad); } catch (const std::exception&) { rejected = true; }
         check(rejected, "bad owner, dimensions, version or truncation");
-        if (offset > 4) check(!ai.GetPlayer() && !player.GetSignals().start_new_turn.count &&
+        if (offset > 4) check(!ai.GetPlayer() && !player.GetSignals().start_new_turn.GetSubscriptionCount() &&
                              keep->m_numHandles == 1, "failed load detaches incomplete AI");
         decode(full);
     }
@@ -696,7 +696,7 @@ void captured(Simulation::Test::DefinitionContext& fixture, sqlite3* db) {
               minor.GetMinimalForceStrengthToWatch().raw == 28672 && handler.IsInitialized() &&
               handler.GetWarValue().raw == -2559744 && handler.GetWarCost().raw == -923648 &&
               std::string_view(minor.GetDiplomaticState(opponent)) == "DIPLO_STATE_PATRON" &&
-              city.GetSignals().start_new_turn.count == 1 && barb.GetDiploActionEvaluators().IsReady() &&
+              city.GetSignals().start_new_turn.GetSubscriptionCount() == 1 && barb.GetDiploActionEvaluators().IsReady() &&
               !barb.GetNumMajorsMet(), "checkpoint 203 live state and evaluator cache");
         // Isolate the restored trigger from the subsequent action valuation,
         // which needs the rest of the world and an initialized military AI.
