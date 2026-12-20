@@ -6,20 +6,17 @@
 namespace GameCore::AI {
 
 class DistrictMatchesRequirement : public GameRequirementAnalysis {
+    struct DistrictTypeData;
 public:
-    class DistrictTypeData;
     DataPtr InitializeData(
         const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     DataPtr clone(DataPtr data) const override;
 };
 
-class DistrictMatchesRequirement::DistrictTypeData : public GameRequirementAnalysis::AnalysisData {
-public:
+struct DistrictMatchesRequirement::DistrictTypeData : public GameRequirementAnalysis::AnalysisData {
     DistrictTypeData();
     ~DistrictTypeData() override;
-private:
-    friend class DistrictMatchesRequirement;
     GameCore::DistrictTypes m_district;  // 0x8
 };
 

@@ -140,6 +140,20 @@
 #include "GameCore/AI/PlotResourceVisibleRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToFeatureRequirement.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
+#include "GameCore/AI/AlwaysMetRequirement.hpp"
+#include "GameCore/AI/CityHasPantheonRequirement.hpp"
+#include "GameCore/AI/CityHasReligionRequirement.hpp"
+#include "GameCore/AI/CityIsOwnerCapitalContinentRequirement.hpp"
+#include "GameCore/AI/DeclaredFriendRequirement.hpp"
+#include "GameCore/AI/HadFriendlyMeetingRequirement.hpp"
+#include "GameCore/AI/HasDelegationRequirement.hpp"
+#include "GameCore/AI/HasDenouncedRequirement.hpp"
+#include "GameCore/AI/NeverMetRequirement.hpp"
+#include "GameCore/AI/OpponentIsBarbarianRequirement.hpp"
+#include "GameCore/AI/PlayerHasPantheonRequirement.hpp"
+#include "GameCore/AI/PlayerInGoldenAgeRequirement.hpp"
+#include "GameCore/AI/PlayerIsMinorCivRequirement.hpp"
+#include "GameCore/AI/PlayerIsReligionFounderRequirement.hpp"
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
@@ -3549,13 +3563,17 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static UnitCombatAnalyzer unitCombat;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_UNIT_COMBAT"), &unitCombat);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_UNIT_NEAREST_CITY"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_ALWAYS_MET"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NEVER_MET"), nullptr);
+    static AlwaysMetRequirement alwaysMet;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_ALWAYS_MET"), &alwaysMet);
+    static NeverMetRequirement neverMet;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NEVER_MET"), &neverMet);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_MET"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NOT_MET"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENTSET_IS_MET"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_PANTHEON"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_RELIGION"), nullptr);
+    static CityHasPantheonRequirement cityHasPantheon;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_PANTHEON"), &cityHasPantheon);
+    static CityHasReligionRequirement cityHasReligion;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_RELIGION"), &cityHasReligion);
     static CityHasBuildingRequirement hasBuilding;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_BUILDING"), &hasBuilding);
     static CityHasDistrictRequirement hasDistrict;
@@ -3570,18 +3588,24 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"), &hasGoodDistrict);
     static CityHasPopulationRequirement population;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_POPULATION"), &population);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"), nullptr);
+    static CityIsOwnerCapitalContinentRequirement cityIsOwnerCapitalContinent;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"), &cityIsOwnerCapitalContinent);
     static CombatTypeMatchesRequirement combatType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_COMBAT_TYPE_MATCHES"), &combatType);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DECLARED_FRIEND"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DELEGATION"), nullptr);
+    static DeclaredFriendRequirement declaredFriend;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DECLARED_FRIEND"), &declaredFriend);
+    static HasDelegationRequirement hasDelegation;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DELEGATION"), &hasDelegation);
     static DistrictMatchesRequirement districtMatches;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DISTRICT_TYPE_MATCHES"), &districtMatches);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DENOUNCED"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_HAD_FRIENDLY_MEETING"), nullptr);
+    static HasDenouncedRequirement hasDenounced;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DENOUNCED"), &hasDenounced);
+    static HadFriendlyMeetingRequirement hadFriendlyMeeting;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_HAD_FRIENDLY_MEETING"), &hadFriendlyMeeting);
     static NearCultureBorderRequirement nearCultureBorderRequirement;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NEAR_CULTURE_BORDER"), &nearCultureBorderRequirement);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_OPPONENT_IS_BARBARIAN"), nullptr);
+    static OpponentIsBarbarianRequirement opponentIsBarbarian;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_OPPONENT_IS_BARBARIAN"), &opponentIsBarbarian);
     static OpponentIsDistrictRequirement opponentIsDistrict;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_OPPONENT_IS_DISTRICT"), &opponentIsDistrict);
     static OpponentIsFortifiedRequirement opponentIsFortified;
@@ -3596,14 +3620,18 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static PlayerAtPeaceRequirement peace;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_AT_PEACE"), &peace);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_BARBARIAN"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_MINOR"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_RELIGION_FOUNDER"), nullptr);
+    static PlayerIsMinorCivRequirement playerIsMinorCiv;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_MINOR"), &playerIsMinorCiv);
+    static PlayerIsReligionFounderRequirement playerIsReligionFounder;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_RELIGION_FOUNDER"), &playerIsReligionFounder);
     static PlayerGaveInfluenceRequirement gave;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS"), &gave);
     static PlayerGaveMostInfluenceRequirement most;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GIVEN_MOST_INFLUENCE_TOKENS"), &most);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_PANTHEON"), nullptr);
+    static PlayerInGoldenAgeRequirement playerInGoldenAge;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"), &playerInGoldenAge);
+    static PlayerHasPantheonRequirement playerHasPantheon;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_PANTHEON"), &playerHasPantheon);
     static PlotAdjacentToDistrictRequirement plotAdjacentToDistrict;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES"), &plotAdjacentToDistrict);
     static PlotAdjacentToCoastRequirement plotAdjacentToCoast;

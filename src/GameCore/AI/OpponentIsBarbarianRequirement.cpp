@@ -1,32 +1,22 @@
 #include "GameCore/AI/OpponentIsBarbarianRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Initialization.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20efa40
-GameCore::AI::GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20efa40: xor    eax,eax
-    0x20efa42: ret
-    */
-    xp2::unimplemented(0x20efa40);
+// Linux XP2 RVA 0x20efa40
+GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20efa50
-bool OpponentIsBarbarianRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20efa50: push   rax
-    0x20efa51: mov    edi,DWORD PTR [rsi+0x40]
-    0x20efa54: cmp    edi,0xffffffff
-    0x20efa57: je     20efa67
-    0x20efa59: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20efa5e: mov    rdi,rax
-    0x20efa61: pop    rax
-    0x20efa62: jmp    1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20efa67: mov    al,0x1
-    0x20efa69: pop    rcx
-    0x20efa6a: ret
-    */
-    xp2::unimplemented(0x20efa50);
+// Linux XP2 RVA 0x20efa50
+bool OpponentIsBarbarianRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Opponent == PlayerTypes{-1}) return true;
+    const auto& opponent = Context::Globals::GetPlayer(analysis.Opponent);
+    return opponent.game && opponent.game->IsBarbarian(opponent.GetID());
 }
 
 } // namespace GameCore::AI

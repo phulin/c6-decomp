@@ -1,36 +1,24 @@
 #include "GameCore/AI/DeclaredFriendRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20ef2c0
-GameCore::AI::GameRequirementAnalysis::DataPtr DeclaredFriendRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20ef2c0: xor    eax,eax
-    0x20ef2c2: ret
-    */
-    xp2::unimplemented(0x20ef2c0);
+// Linux XP2 RVA 0x20ef2c0
+GameRequirementAnalysis::DataPtr DeclaredFriendRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20ef2d0
-bool DeclaredFriendRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20ef2d0: push   rbx
-    0x20ef2d1: mov    rbx,rsi
-    0x20ef2d4: mov    rdi,QWORD PTR [rbx+0x80]
-    0x20ef2db: test   rdi,rdi
-    0x20ef2de: je     20ef2f7
-    0x20ef2e0: cmp    DWORD PTR [rbx+0x40],0xffffffff
-    0x20ef2e4: je     20ef2f7
-    0x20ef2e6: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x20ef2eb: mov    esi,DWORD PTR [rbx+0x40]
-    0x20ef2ee: mov    rdi,rax
-    0x20ef2f1: pop    rbx
-    0x20ef2f2: jmp    1fb96e8 <GameCore::Player::Diplomacy::HasDeclaredFriendship(GameCore::PlayerTypes) const@plt>
-    0x20ef2f7: xor    eax,eax
-    0x20ef2f9: pop    rbx
-    0x20ef2fa: ret
-    */
-    xp2::unimplemented(0x20ef2d0);
+// Linux XP2 RVA 0x20ef2d0
+bool DeclaredFriendRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return false;
+    const auto* diplomacy = analysis.Player->GetDiplomacy();
+    const auto* relations = analysis.Player->game ? DiplomaticRelationsFor(*analysis.Player) : nullptr;
+    return diplomacy && relations && diplomacy->HasDeclaredFriendship(int(analysis.Opponent), *relations);
 }
 
 } // namespace GameCore::AI
