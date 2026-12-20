@@ -929,7 +929,12 @@ void Growth::ChangeHousingFromDistrictsModifer(int delta) noexcept {
 }
 
 // Linux XP2 RVA 0x288a270
-void Growth::Initialize(Instance& city) { parent = &city; }
+void Growth::Initialize(Instance& city) {
+    parent = &city;
+    // A live growth query can follow the city's own queue back to its parent.
+    // Detached value copies have no borrowed queue.
+    sources.amenities.queue = city.districts.world ? &city.queue : nullptr;
+}
 
 // Linux XP2 RVA 0x271a250
 const Instance& Growth::GetCity() const {
@@ -1572,8 +1577,23 @@ std::int32_t Diplomacy::GetCityWarWeariness(std::uint32_t city) const noexcept {
 
 namespace GameCore::City {
 
+namespace {
+
+const Instance* amenityCity(const Simulation::AmenitySources& sources) noexcept {
+    const auto* city = sources.queue ? sources.queue->parent : nullptr;
+    return city && &city->queue == sources.queue && city->districts.world &&
+        unsigned(city->GetOwner()) <= Simulation::Initialization::Initializer::scratch_id ? city : nullptr;
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x288bf80
 std::int32_t Growth::GetAmenitiesLostFromWarWeariness(const Simulation::AmenitySources& sources) noexcept {
+    if (const auto* city = amenityCity(sources)) {
+        const auto* owner = city->districts.GetPlayer();
+        const auto* diplomacy = owner ? owner->GetDiplomacy() : nullptr;
+        return diplomacy ? diplomacy->GetCityWarWeariness(city->GetID()) : 0;
+    }
     return sources.diplomacy ? sources.diplomacy->GetCityWarWeariness(sources.city_id)
                              : sources.war_weariness;
 }
@@ -1585,6 +1605,8 @@ std::int32_t Growth::GetAmenities(
         return 0;
     }
     const auto& amenities = sources.amenities;
+    const auto* city = amenityCity(amenities);
+    const auto* owner = city ? city->districts.GetPlayer() : nullptr;
     std::int64_t total = GetAmenitiesFromLuxuries(amenities);
     total += GetAmenitiesFromEntertainment(sources);
     total += amenities.GetAmenitiesFromEntertainmentModified();
@@ -1600,7 +1622,8 @@ std::int32_t Growth::GetAmenities(
     total += amenities.GetAmenitiesFromNaturalWonders();
     total += amenities.GetAmenitiesFromTraits();
     total -= GetAmenitiesLostFromWarWeariness(amenities);
-    total -= amenities.treasury ? amenities.treasury->GetBankruptcyAmenities() : amenities.bankruptcy;
+    const auto* treasury = owner ? owner->GetTreasury() : amenities.treasury;
+    total -= treasury ? treasury->GetBankruptcyAmenities() : amenities.bankruptcy;
     return static_cast<std::int32_t>(total);
 }
 

@@ -1,3 +1,5 @@
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Simulation/FoundCity/Parameters.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "PlotRows.hpp"
@@ -256,6 +258,19 @@ void archive_city() {
           live->population_unit_created == Ids{-2} && live->prevent_melee == 2, "archive yield order and tail");
     FAutoArchiveHeader stale{ComponentID{PlayerTypes(0), 0x80003, ComponentID::CITY}.GetBits(), "City", 2};
     constexpr Hash newer = 0xf0010003;
+    f.turns.players[0].valid = true;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    auto& grants = f.grants.State(0);
+    PlayerUpkeep active{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, resources};
+    GameCore::Player::Diplomacy diplomacy;
+    diplomacy.EditAllocatedWeariness().push_back({newer, 3});
+    active.diplomacy = &diplomacy;
+    f.player.upkeep = &active;
+    const auto loss = [&] {
+        return GameCore::City::Growth::GetAmenitiesLostFromWarWeariness(live->growth.amenities);
+    };
+    check(!loss(), "same slot with a different generation has no deduction");
     auto changed = out.str();
     changed.replace(idOffset, 4, words({newer}));
     std::istringstream truncated(changed.substr(0, aiOffset));
@@ -274,11 +289,13 @@ void archive_city() {
           live->queue.effects.buildings->city_id == newer && live->growth.amenities.city_id == newer &&
           archive->GetID() == ComponentID{PlayerTypes(0), newer, ComponentID::CITY}.GetBits() &&
           !f.roster.cities.Slots().Generation(), "body generation rekeys live views without replacing storage");
+    check(loss() == 3, "archive replacement uses the full new ID for diplomacy");
     std::istringstream again(out.str());
     check(Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
           f.transfer.Find({0, id}) == live && f.player.city_order == Ids{id},
           "the same slot can return to its earlier full ID");
-    f.turns.players[0].valid = true;
+    check(!loss(), "restoring the earlier generation releases the deduction");
+    f.player.upkeep = nullptr;
     CityTransfer::Player owner{f.transfer, 0};
     CityTransfer::Roster roster{owner};
     GameCore::AI::Control::Manager control;

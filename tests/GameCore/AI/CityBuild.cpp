@@ -1769,6 +1769,29 @@ void amenityValues(Fixture& f, GameCore::Definition::PseudoYield& weight) {
     civics = 3;
     setRates(4, 2);
     check(value(1) == 256, "a small happiness transition is floored at one amenity");
+    {
+        f.game.turn_state(0).valid = true;
+        f.record.districts.Initialize(f.record, f.cities);
+        f.record.EditGrowth().Initialize(f.record);
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+        auto& grants = f.roster.grants;
+        PlayerUpkeep active{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, resources};
+        GameCore::Player::Diplomacy diplomacy;
+        diplomacy.player = 0;
+        diplomacy.alive_majors = {0, 1};
+        diplomacy.weariness[1] = 10;
+        active.diplomacy = &diplomacy;
+        auto* previous = f.roster.manager.upkeep;
+        f.roster.manager.upkeep = &active;
+        Diplomacy::WearinessDistribution distribution{Simulation::Economic{100}, 10};
+        distribution.ApplyWarWeariness(diplomacy, {&f.cities.players.at(0), &owner});
+        check(value(1) == 128, "one distributed loss keeps the bid within its happiness band");
+        diplomacy.weariness[1] = 0;
+        distribution.ApplyWarWeariness(diplomacy, {&f.cities.players.at(0), &owner});
+        check(value(1) == 256, "clearing the allocation restores the happiness transition");
+        f.roster.manager.upkeep = previous;
+    }
     setRates(4, 0);
     weight.SetDefaultValue(156.0f / 256);
     check(value(1) == 256, "exact Q8 floor tie excludes food and preserves the candidate");
