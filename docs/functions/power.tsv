@@ -87,5 +87,5 @@ rva	implementation	test	status	limits
 0x2b6f150	GameCore::Player::Resources::SupplementCityPowerWithResources	tests/GameCore/City/Power.cpp regional, filters	implemented	Live ordered roster, joined definitions and district lookup supplied. Visibility and reporting are external. Excludes localized text.
 0x2b6fac0	GameCore::Player::Resources::ConvertAvailableResourceToPowerCity	tests/GameCore/City/Power.cpp conversion, changed_demand, governor	implemented	Joined Resource_Consumption and optional governor manager. A zero adjusted rate raises a domain error.
 0x2b71900	GameCore::Player::Resources::PreferPowerFuel	tests/GameCore/City/Power.cpp fuel_order	implemented	-
-0x2b74f10	Simulation::ConvertResourceResults::ConvertResourceResults	tests/GameCore/City/Power.cpp conversion	implemented	-
+0x2b74f10	GameCore::Player::Resources::ConvertResourceResults::ConvertResourceResults	tests/GameCore/City/Power.cpp conversion	implemented	-
 0x2b74f40	GameCore::Governor::Instance::GetResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-

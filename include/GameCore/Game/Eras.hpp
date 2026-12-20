@@ -1,5 +1,7 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "Localization/String.hpp"
 
 #include "AutoVariableString.hpp"
@@ -393,7 +395,10 @@ struct Eras {
     GameCore::Game::Eras& world;
     Simulation::Eras::Int id; // -1 for a missing player parent
     std::uint64_t archive_id = UINT32_MAX;
-    [[nodiscard]] static Eras Construct(GameCore::Game::Eras&, Simulation::Eras::Int player);
+    // Direct views borrow live era fields. Only Construct owns their lifetime.
+    Eras(GameCore::Game::Eras&, Simulation::Eras::Int player);
+    [[nodiscard]] static Eras Construct(GameCore::Game::Eras&, Simulation::Eras::Int player,
+                                        Simulation::ArchiveSync* sync = nullptr);
     void Initialize(const Instance&);
     void Uninitialize();
 
@@ -407,7 +412,14 @@ struct Eras {
 
 public:
     // XP2 declaration 0x2aee600
-    void Destruct();
+    ~Eras();
+
+private:
+    Eras(GameCore::Game::Eras&, Simulation::Eras::Int, Simulation::ArchiveSync*);
+    void BindFields();
+    int detached_era = -1, detached_game_era = -1;
+    std::optional<FAutoArchiveClassContainer<Eras>> m_syncArchive;
+    ParentPtr<Instance> m_pkPlayer;
 };
 
 } // namespace GameCore::Player

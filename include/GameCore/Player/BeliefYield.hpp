@@ -12,7 +12,6 @@ public:
     // XP2 declaration 0x2b627f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
     GameCore::BeliefYieldTypes m_eBeliefYield;  // 0x0
     GameCore::YieldTypes m_eYield;  // 0x4
     int m_iAmount;  // 0x8

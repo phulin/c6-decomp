@@ -314,67 +314,31 @@ void DiplomacyBlackboard::SetBool(Simulation::Diplomacy::Id modifier, Simulation
     flags[GetId(modifier, key)].at(other) = value;
 }
 
-// XP2 pending 0x2ac9b00
-void DiplomacyBlackboard::Destruct() {
-    /* XP2 assembly
-    0x2ac9b00: push   rbx
-    0x2ac9b01: mov    rbx,rdi
-    0x2ac9b04: lea    rdi,[rbx+0x98]
-    0x2ac9b0b: call   1e32920 <Types::Vector<eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2ac9b10: lea    rdi,[rbx+0x68]
-    0x2ac9b14: call   1e1c220 <eastl::rbtree<long, eastl::pair<long const, Types::StaticArray<bool, 64ul> >, eastl::less<long>, eastl::allocator, eastl::use_first<eastl::pair<long const, Types::StaticArray<bool, 64ul> > >, true, true>::~rbtree()@plt>
-    0x2ac9b19: lea    rdi,[rbx+0x38]
-    0x2ac9b1d: call   1fae560 <eastl::rbtree<long, eastl::pair<long const, Types::StaticArray<unsigned int, 64ul> >, eastl::less<long>, eastl::allocator, eastl::use_first<eastl::pair<long const, Types::StaticArray<unsigned int, 64ul> > >, true, true>::~rbtree()@plt>
-    0x2ac9b22: lea    rdi,[rbx+0x8]
-    0x2ac9b26: call   1f3e920 <eastl::rbtree<long, eastl::pair<long const, Types::StaticArray<FixedPointT<8u>, 64ul> >, eastl::less<long>, eastl::allocator, eastl::use_first<eastl::pair<long const, Types::StaticArray<FixedPointT<8u>, 64ul> > >, true, true>::~rbtree()@plt>
-    0x2ac9b2b: mov    rdi,rbx
-    0x2ac9b2e: pop    rbx
-    0x2ac9b2f: jmp    1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2ac9b00);
-}
+// Linux XP2 RVA 0x2ac9b00
+DiplomacyBlackboard::~DiplomacyBlackboard() = default;
 
-// XP2 pending 0x2ac9de0
-GameCore::Player::DiplomacyBlackboard & DiplomacyBlackboard::Assign(GameCore::Player::DiplomacyBlackboard &&) {
-    /* XP2 assembly
-    0x2ac9de0: push   r14
-    0x2ac9de2: push   rbx
-    0x2ac9de3: push   rax
-    0x2ac9de4: mov    rbx,rsi
-    0x2ac9de7: mov    r14,rdi
-    0x2ac9dea: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x2ac9def: lea    rdi,[r14+0x8]
-    0x2ac9df3: lea    rsi,[rbx+0x8]
-    0x2ac9df7: call   1ed2ee0 <eastl::map<long, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<long>, eastl::allocator>::operator=(eastl::map<long, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<long>, eastl::allocator> const&)@plt>
-    0x2ac9dfc: lea    rdi,[r14+0x38]
-    0x2ac9e00: lea    rsi,[rbx+0x38]
-    0x2ac9e04: call   1e65a50 <eastl::map<long, Types::StaticArray<unsigned int, 64ul>, eastl::less<long>, eastl::allocator>::operator=(eastl::map<long, Types::StaticArray<unsigned int, 64ul>, eastl::less<long>, eastl::allocator> const&)@plt>
-    0x2ac9e09: lea    rdi,[r14+0x68]
-    0x2ac9e0d: lea    rsi,[rbx+0x68]
-    0x2ac9e11: call   1ed4710 <eastl::map<long, Types::StaticArray<bool, 64ul>, eastl::less<long>, eastl::allocator>::operator=(eastl::map<long, Types::StaticArray<bool, 64ul>, eastl::less<long>, eastl::allocator> const&)@plt>
-    0x2ac9e16: lea    rdi,[r14+0x98]
-    0x2ac9e1d: lea    rsi,[rbx+0x98]
-    0x2ac9e24: call   1f0f6a0 <Types::Vector<eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator>, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2ac9e29: mov    eax,DWORD PTR [rbx+0xb0]
-    0x2ac9e2f: mov    DWORD PTR [r14+0xb0],eax
-    0x2ac9e36: lea    rdi,[r14+0xb4]
-    0x2ac9e3d: lea    rsi,[rbx+0xb4]
-    0x2ac9e44: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2ac9e49: lea    rdi,[r14+0xb8]
-    0x2ac9e50: lea    rsi,[rbx+0xb8]
-    0x2ac9e57: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2ac9e5c: lea    rdi,[r14+0xbc]
-    0x2ac9e63: add    rbx,0xbc
-    0x2ac9e6a: mov    edx,0x900
-    0x2ac9e6f: mov    rsi,rbx
-    0x2ac9e72: call   1e25e30 <memcpy@plt>
-    0x2ac9e77: mov    rax,r14
-    0x2ac9e7a: add    rsp,0x8
-    0x2ac9e7e: pop    rbx
-    0x2ac9e7f: pop    r14
-    0x2ac9e81: ret
-    */
-    ::xp2::unimplemented(0x2ac9de0);
+// Linux XP2 RVA 0x2ac9de0
+DiplomacyBlackboard& DiplomacyBlackboard::operator=(DiplomacyBlackboard&& other) {
+    if (this == &other) return *this;
+    player = other.player;
+    // XP2 calls the const-reference assignment for all three maps.
+    fixed = other.fixed;
+    numbers = other.numbers;
+    flags = other.flags;
+    trackers = std::move(other.trackers);
+    parameter = other.parameter;
+    parameter_q8 = other.parameter_q8;
+    scale_q8 = other.scale_q8;
+    broken_promise_count = other.broken_promise_count;
+    kept_promises = other.kept_promises;
+    no_promises = other.no_promises;
+    broken_promises = other.broken_promises;
+    broken_pledge_count = other.broken_pledge_count;
+    kept_pledges = other.kept_pledges;
+    no_pledges = other.no_pledges;
+    first_impressions = other.first_impressions;
+    one_sided_trade = other.one_sided_trade;
+    return *this;
 }
 
 // XP2 pending 0x2ada980
@@ -963,14 +927,8 @@ void DiplomacyBlackboard::LogModifierUpdate(GameCore::PlayerTypes ePlayer, GameC
     ::xp2::unimplemented(0x2adbe10);
 }
 
-// XP2 pending 0x2ac9cd0
-void DiplomaticModifierTracker::Destruct() {
-    /* XP2 assembly
-    0x2ac9cd0: add    rdi,0x10
-    0x2ac9cd4: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x2ac9cd0);
-}
+// Linux XP2 RVA 0x2ac9cd0
+DiplomaticModifierTracker::~DiplomaticModifierTracker() = default;
 
 // XP2 pending 0x2adae60
 AutoVariableString DiplomaticModifierTracker::toString() const {

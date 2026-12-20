@@ -36,15 +36,26 @@ struct PowerFuel {
     std::int32_t resource, power;
 };
 
-struct ConvertResourceResults {
-    // XP2 declaration 0x2b74c30
-    ConvertResourceResults& Assign(ConvertResourceResults&&);
-    std::int32_t consumed, generated_q8, surplus_q8;
+} // namespace Simulation
+
+namespace GameCore::Player {
+
+struct Resources::ConvertResourceResults {
+    int iNumResourcesConverted = 0;
+    FixedPoint xTotalPowerGenerated;
+    FixedPoint xPowerRemainder;
 
     ConvertResourceResults();
+    ConvertResourceResults(const ConvertResourceResults&) = default;
+    ConvertResourceResults& operator=(const ConvertResourceResults&) = default;
+    // XP2 declaration 0x2b74c30
+    ConvertResourceResults& operator=(ConvertResourceResults&&);
     bool operator==(const ConvertResourceResults&) const = default;
-
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Owned cities in iterator order, with live power, building and production components.
 // The climate manager supplies the joined Resource_Consumption power and CO2 values.

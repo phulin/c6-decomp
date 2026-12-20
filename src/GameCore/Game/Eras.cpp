@@ -1087,31 +1087,67 @@ void Eras::DoTurn() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2aee4c0
-Eras Eras::Construct(GameCore::Game::Eras& world, Simulation::Eras::Int player) {
-    if (player != -1) {
-        auto& game = world.game;
-        auto& owner = player == game.scratch_id ? game.scratch_player : game.players.at(player);
-        owner.era = owner.game_era = -1;
+Eras::Eras(GameCore::Game::Eras& world, Simulation::Eras::Int player)
+    : world(world), id(player) {}
+
+void Eras::BindFields() {
+    auto& game = world.game;
+    m_pkPlayer = id == -1 ? nullptr : id == game.scratch_id ? &game.scratch_player : &game.players.at(id);
+    auto* owner = m_pkPlayer.edit();
+    auto* current = owner ? &owner->era : &detached_era;
+    auto* previous = owner ? &owner->game_era : &detached_game_era;
+    if (m_syncArchive->variables.empty()) {
+        *current = *previous = -1;
+        m_syncArchive->Register("m_eEra", current);
+        m_syncArchive->Register("m_eGameEra", previous);
+    } else {
+        m_syncArchive->variables[0].value = current;
+        m_syncArchive->variables[1].value = previous;
     }
-    return {world, player};
+}
+
+// Linux XP2 RVA 0x2aee4c0
+Eras::Eras(GameCore::Game::Eras& world, Simulation::Eras::Int player, Simulation::ArchiveSync* sync)
+    : world(world), id(player), m_syncArchive(std::in_place, *this, "PlayerEras", sync) {
+    BindFields();
+}
+
+Eras Eras::Construct(GameCore::Game::Eras& world, Simulation::Eras::Int player, Simulation::ArchiveSync* sync) {
+    return Eras(world, player, sync);
+}
+
+// Linux XP2 RVA 0x2aee600
+Eras::~Eras() {
+    if (!m_syncArchive) return;
+    Uninitialize();
+    m_syncArchive->ReleaseLast();
+    m_syncArchive->ReleaseLast();
 }
 
 // Linux XP2 RVA 0x2aee6c0
 void Eras::Initialize(const Instance& player) {
     id = player.GetID();
+    if (m_syncArchive) BindFields();
     archive_id = player.IsParticipant()
         ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_ERAS}.GetBits() : UINT32_MAX;
+    if (m_syncArchive) m_syncArchive->SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x2aee680
 void Eras::Uninitialize() {
     archive_id = UINT32_MAX;
+    if (m_syncArchive) m_syncArchive->SetID(archive_id);
     Reset();
 }
 
 // Linux XP2 RVA 0x2aee750
 void Eras::Reset() {
+    if (m_syncArchive) {
+        m_syncArchive->variables[0].dirty = true;
+        if (auto* owner = m_pkPlayer.edit()) owner->era = -1;
+        else detached_era = -1;
+        return;
+    }
     auto& game = world.game;
     (id == game.scratch_id ? game.scratch_player : game.players.at(id)).era = -1;
 }
@@ -2035,43 +2071,7 @@ AutoVariableString Eras::PlayerThresholds::toString() const {
 
 } // namespace GameCore::Game
 
-namespace GameCore::Player {
 
-// XP2 pending 0x2aee600
-void Eras::Destruct() {
-    /* XP2 assembly
-    0x2aee600: push   r14
-    0x2aee602: push   rbx
-    0x2aee603: push   rax
-    0x2aee604: mov    rbx,rdi
-    0x2aee607: call   1e4c530 <GameCore::Player::Eras::Uninitialize()@plt>
-    0x2aee60c: lea    rdi,[rbx+0xb8]
-    0x2aee613: call   1fb6810 <FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::~FAutoVariable()@plt>
-    0x2aee618: lea    rdi,[rbx+0xa0]
-    0x2aee61f: call   1fb6810 <FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::~FAutoVariable()@plt>
-    0x2aee624: lea    rdi,[rbx+0x98]
-    0x2aee62b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2aee630: mov    rdi,rbx
-    0x2aee633: add    rsp,0x8
-    0x2aee637: pop    rbx
-    0x2aee638: pop    r14
-    0x2aee63a: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2aee63f: mov    r14,rax
-    0x2aee642: lea    rdi,[rbx+0xb8]
-    0x2aee649: call   1fb6810 <FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::~FAutoVariable()@plt>
-    0x2aee64e: lea    rdi,[rbx+0xa0]
-    0x2aee655: call   1fb6810 <FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::~FAutoVariable()@plt>
-    0x2aee65a: lea    rdi,[rbx+0x98]
-    0x2aee661: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2aee666: mov    rdi,rbx
-    0x2aee669: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2aee66e: mov    rdi,r14
-    0x2aee671: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2aee600);
-}
-
-} // namespace GameCore::Player
 
 namespace Simulation::Eras {
 

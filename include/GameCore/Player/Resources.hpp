@@ -3,6 +3,8 @@
 #include "GameCore/Definition/IProperties.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameCore/Player/ResourceSource.hpp"
+#include "GameCore/Player/ResourceSourceSummary.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Player/ResourceEffects.hpp"
@@ -29,7 +31,6 @@ struct UnitActivation;
 struct GrowthPlots;
 struct PowerCity;
 struct PowerNetwork;
-struct ConvertResourceResults;
 struct PowerFuel;
 
 struct ResourceStock {
@@ -43,18 +44,6 @@ struct CityResource {
     std::uint32_t city;
     std::int32_t resource;  // Definition index.
     bool operator==(const CityResource&) const = default;
-};
-
-struct ResourceSource {
-    std::int32_t resource, amount, plot;
-    bool pillaged;
-    bool operator==(const ResourceSource&) const = default;
-};
-
-struct ResourceSourceSummary {
-    std::int32_t resource, amount;
-    bool pillaged;
-    bool operator==(const ResourceSourceSummary&) const = default;
 };
 
 }
@@ -214,9 +203,9 @@ public:
     [[nodiscard]] std::vector<std::int32_t> GetCityStateResourcesPerTurn(
         const Simulation::Initialization::Initializer&, const Simulation::Influence::EnvoyOrders&) const;
     void GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder&, std::span<const std::int32_t> purchased,
-                                     std::vector<Simulation::ResourceSource>&) const;
+                                     std::vector<ResourceSource>&) const;
     void GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder&, std::span<const std::int32_t> purchased,
-                                     std::vector<Simulation::ResourceSourceSummary>&) const;
+                                     std::vector<ResourceSourceSummary>&) const;
     [[nodiscard]] std::int32_t GetUnitResourceDemandPerTurn(std::int32_t, const Simulation::UnitActivation&) const;
     [[nodiscard]] std::vector<std::int32_t> GetUnitResourceDemandsPerTurn(const Simulation::UnitActivation&) const;
     [[nodiscard]] std::vector<std::int32_t> GetPowerResourceDemandsPerTurn() const;
@@ -253,7 +242,8 @@ public:
     [[nodiscard]] std::int32_t GetPowerResourceDemandPerTurn(std::int32_t id) const;
     void ChangePowerResourceDemandPerTurn(std::int32_t id, std::int32_t delta);
     [[nodiscard]] bool PreferPowerFuel(Simulation::PowerFuel first, Simulation::PowerFuel second) const;
-    [[nodiscard]] Simulation::ConvertResourceResults ConvertAvailableResourceToPowerCity(
+    struct ConvertResourceResults;
+    [[nodiscard]] ConvertResourceResults ConvertAvailableResourceToPowerCity(
         const Simulation::PowerCity& target, const Simulation::PowerCity& generator, Simulation::PlotCoord plot,
         std::int32_t resource, std::int32_t surplus_q8, const Simulation::PowerNetwork& power,
         const Simulation::ResourceEffects& effects = {});

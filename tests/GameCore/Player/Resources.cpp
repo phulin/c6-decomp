@@ -207,18 +207,40 @@ void ResourceSources() {
         f.builder.tiles.at(index).resource_count = 2;
     }
     Int purchased[]{-1, a, d, b, c};
-    std::vector<ResourceSource> sources{{9, 9, 9, false}};
+    using GameCore::Player::ResourceSource;
+    using GameCore::Player::ResourceSourceSummary;
+    const ResourceSource empty;
+    const ResourceSourceSummary initial;
+    Check(empty.m_eResource == GameCore::ResourceTypes(-1) && !empty.m_iResourceAmount &&
+          !empty.m_uiPlotIndex && !empty.m_bPillaged && initial.m_eResource == GameCore::ResourceTypes(-1) &&
+          !initial.m_iResourceAmount && !initial.m_bAnyPillaged, "source defaults");
+    auto source = [](int id, int amount, unsigned plot, bool pillaged) {
+        ResourceSource row;
+        row.m_eResource = GameCore::ResourceTypes(id);
+        row.m_iResourceAmount = amount;
+        row.m_uiPlotIndex = plot;
+        row.m_bPillaged = pillaged;
+        return row;
+    };
+    auto summary = [](int id, int amount, bool pillaged) {
+        ResourceSourceSummary row;
+        row.m_eResource = GameCore::ResourceTypes(id);
+        row.m_iResourceAmount = amount;
+        row.m_bAnyPillaged = pillaged;
+        return row;
+    };
+    std::vector<ResourceSource> sources{source(9, 9, 9, false)};
     stock.GetResourcesExtractedByCity(f.builder, purchased, sources);
-    Check(sources == std::vector<ResourceSource>{{9, 9, 9, false}, {1, 4, a, false}, {0, 2, d, false},
-          {1, 1, b, false}, {1, 1, c, true}}, "append individual sources in purchased order");
-    std::vector<ResourceSourceSummary> summaries{{0, 5, false}};
+    Check(sources == std::vector<ResourceSource>{source(9, 9, 9, false), source(1, 4, a, false), source(0, 2, d, false),
+          source(1, 1, b, false), source(1, 1, c, true)}, "append individual sources in purchased order");
+    std::vector<ResourceSourceSummary> summaries{summary(0, 5, false)};
     stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
-    Check(summaries == std::vector<ResourceSourceSummary>{{0, 7, false}, {1, 9, true}},
+    Check(summaries == std::vector<ResourceSourceSummary>{summary(0, 7, false), summary(1, 9, true)},
           "merge first match, count complete district without improvement, combine pillage flags");
     district.pillaged = true;
     summaries.clear();
     stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
-    Check(summaries == std::vector<ResourceSourceSummary>{{1, 4, false}}, "live extractability changes");
+    Check(summaries == std::vector<ResourceSourceSummary>{summary(1, 4, false)}, "live extractability changes");
 }
 
 void MinorRates() {

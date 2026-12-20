@@ -2,15 +2,12 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b14890
-YieldChangePerEarnedGreatPersonClassOnResourceType::YieldChangePerEarnedGreatPersonClassOnResourceType() {
-    /* XP2 assembly
-    0x2b14890: movaps xmm0,XMMWORD PTR [rip+0x41a929]        # 2f2f1c0 <typeinfo name for GameCore::Context::Instance+0x100>
-    0x2b14897: movups XMMWORD PTR [rdi],xmm0
-    0x2b1489a: ret
-    */
-    xp2::unimplemented(0x2b14890);
-}
+// Linux XP2 RVA 0x2b14890
+YieldChangePerEarnedGreatPersonClassOnResourceType::YieldChangePerEarnedGreatPersonClassOnResourceType()
+    : m_eYield(YieldTypes(-1)),
+      m_eGreatPersonClass(GreatPersonClassTypes(-1)),
+      m_eResource(ResourceTypes(-1)),
+      m_iAmount(0) {}
 
 // XP2 pending 0x2b14a30
 AutoVariableString YieldChangePerEarnedGreatPersonClassOnResourceType::toString() const {
