@@ -233,7 +233,8 @@ def enum_decl(decl: str) -> str:
 def _head(record, anonymous=False):
     prefix = record.get("template_decl") or ""
     name = "" if anonymous else " " + record["short_name"] + record.get("template_suffix", "")
-    return (prefix + "\n" if prefix else "") + record["kind"] + name
+    alignment = f' alignas({record["alignment"]})' if "alignment" in record else ""
+    return (prefix + "\n" if prefix else "") + record["kind"] + alignment + name
 
 
 def render(record: dict, records: dict[str, dict], problems: list[dict]) -> str:
@@ -249,6 +250,8 @@ def _render(record, records, problems, parents, anonymous):
     lines = []
     if record.get("template_forward") and not parents:
         lines.append(record["template_forward"])
+    if "pack" in record:
+        lines.append(f'#pragma pack(push, {record["pack"]})')
     lines.append(head + " {")
     access = "private" if record["kind"] == "class" else "public"
 
@@ -359,4 +362,6 @@ def _render(record, records, problems, parents, anonymous):
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
         emit({"access": visibility}, markers + decl)
     lines.append("};")
+    if "pack" in record:
+        lines.append("#pragma pack(pop)")
     return "\n".join(lines)
