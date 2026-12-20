@@ -1,0 +1,38 @@
+#include "Platform/Allocator.hpp"
+#include "Platform/Memory.hpp"
+
+#include <algorithm>
+#include <cstdlib>
+#include <new>
+
+// Linux host substitutes for the external heap calls.
+void* Platform::Malloc(std::size_t bytes, const char*, int, int, int) {
+    if (void* data = std::malloc(bytes ? bytes : 1)) return data;
+    throw std::bad_alloc();
+}
+
+void Platform::Free(void* data) noexcept { std::free(data); }
+
+void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
+    void* data;
+    if (posix_memalign(&data, std::max(alignment, sizeof(void*)), bytes) != 0)
+        throw std::bad_alloc();
+    return data;
+}
+
+void Platform::FreeAligned(void* data) noexcept { std::free(data); }
+
+namespace Platform {
+// The generated class uses implicit default and copy constructors.
+// Linux XP2 RVA 0x2a46ce0 (default)
+// Linux XP2 RVA 0x2d07540 (copy)
+
+// Linux XP2 RVA 0x2d07660
+void* Allocator::LocalAlloc(std::size_t bytes, std::size_t alignment) {
+    return Allocate(bytes, alignment);
+}
+
+// Linux XP2 RVA 0x2d07650
+void Allocator::LocalFree(void* data) { Free(data); }
+
+} // namespace Platform
