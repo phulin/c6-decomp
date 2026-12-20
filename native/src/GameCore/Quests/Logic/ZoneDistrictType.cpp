@@ -1,3 +1,12 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -15,6 +24,64 @@ void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 // Linux XP2 RVA 0x2c9a640
 const char * ZoneDistrictType::GetTypeName() const {
     return "QUEST_ZONE_DISTRICT_TYPE";
+}
+
+
+// Linux XP2 RVA 0x2c99f50
+// Linux XP2 RVA 0x2c99fb0
+ZoneDistrictType::~ZoneDistrictType() {
+    m_OnDistrictConstructed.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c9a520
+void ZoneDistrictType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
+    Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c9a380
+bool ZoneDistrictType::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
+    return IsAnyDistrictValid(eActor);
+}
+
+// Linux XP2 RVA 0x2c9a390
+bool ZoneDistrictType::IsAnyDistrictValid(PlayerTypes eActor) const {
+    for (const auto* info : Definitions::GetDistrictDefinitions()) {
+        const auto type = DistrictTypes(info->GetCollectionIndex());
+        if (IsDistrictValid(eActor, type)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c9a490
+void ZoneDistrictType::FindValidDistricts(PlayerTypes eActor, Utilities::WeightedVector<DistrictTypes, 1> & vCandidates) {
+    vCandidates.clear();
+    for (const auto* info : Definitions::GetDistrictDefinitions()) {
+        const auto type = DistrictTypes(info->GetCollectionIndex());
+        if (IsDistrictValid(eActor, type)) vCandidates.push_back(type, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2c9a2e0
+void ZoneDistrictType::OnDistrictConstructed(District::Instance * pDistrict, bool bOriginalConstruction) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pDistrict->GetOwner() == q.m_eActor &&
+            int(pDistrict->GetType()) == q.m_iPrimaryParameter)
+            CompleteQuest(q);
+    }
+}
+
+// Linux XP2 RVA 0x2c9a550
+bool ZoneDistrictType::IsDistrictValid(PlayerTypes eActor, DistrictTypes eDistrict) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    if (!player.GetDistricts().CanEverZone(eDistrict) || !Rules::Economic::Get().IsSpecialtyDistrict(eDistrict))
+        return false;
+    const auto required = Rules::Era::Get().GetEraOfPrereqs(eDistrict);
+    const auto era = player.GetEra();
+    if (int(required) == -1 || Rules::Era::Get().GetMaxEra(required, era) != era) return false;
+    const auto* info = Definitions::GetDistrictDefinitions().Find(uint(eDistrict));
+    if (info->GetMaxPerPlayer() < 0) return true;
+    const int count = player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
+    return count < info->GetMaxPerPlayer();
 }
 
 } // namespace GameCore::Quests::Logic

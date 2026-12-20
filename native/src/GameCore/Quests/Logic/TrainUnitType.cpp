@@ -1,3 +1,13 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Quests/Logic/TrainUnitType.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -17,6 +27,98 @@ void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 // Linux XP2 RVA 0x2c986e0
 const char * TrainUnitType::GetTypeName() const {
     return "QUEST_TRAIN_UNIT_TYPE";
+}
+
+
+// Linux XP2 RVA 0x2c97c30
+// Linux XP2 RVA 0x2c97cd0
+TrainUnitType::~TrainUnitType() {
+    m_OnUnitCreated.Unsubscribe();
+    m_OnTechnologyResearched.Unsubscribe();
+    m_OnCivicCulturevated.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c98480
+void TrainUnitType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
+    Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c982e0
+bool TrainUnitType::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
+    return IsAnyUnitValid(eActor);
+}
+
+// Linux XP2 RVA 0x2c982f0
+bool TrainUnitType::IsAnyUnitValid(PlayerTypes eActor) const {
+    for (const auto* info : Definitions::GetUnitDefinitions()) {
+        const auto type = UnitTypes(info->GetCollectionIndex());
+        if (IsUnitValid(eActor, type)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c983f0
+void TrainUnitType::FindValidUnits(PlayerTypes eActor, Utilities::WeightedVector<UnitTypes, 1> & vCandidates) {
+    vCandidates.clear();
+    for (const auto* info : Definitions::GetUnitDefinitions()) {
+        const auto type = UnitTypes(info->GetCollectionIndex());
+        if (IsUnitValid(eActor, type)) vCandidates.push_back(type, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2c980e0
+void TrainUnitType::OnUnitCreated(Unit::Instance * pUnit, const City::Instance * pCity) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pUnit->GetOwner() == q.m_eActor && int(pUnit->GetType()) == q.m_iPrimaryParameter)
+            CompleteQuest(q);
+    }
+}
+
+// Linux XP2 RVA 0x2c98180
+void TrainUnitType::OnTechnologyResearched(Player::Instance * pPlayer, TechTypes eTech) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pPlayer && pPlayer->GetID() == q.m_eActor &&
+            IsUnitUpgradeAvailable(pPlayer->GetID(), UnitTypes(q.m_iPrimaryParameter)))
+            CancelQuest(q);
+    }
+}
+
+// Linux XP2 RVA 0x2c98230
+void TrainUnitType::OnCivicCulturevated(Player::Instance * pPlayer, CivicTypes eCivic) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pPlayer && pPlayer->GetID() == q.m_eActor &&
+            IsUnitUpgradeAvailable(pPlayer->GetID(), UnitTypes(q.m_iPrimaryParameter)))
+            CancelQuest(q);
+    }
+}
+
+// Linux XP2 RVA 0x2c98630
+bool TrainUnitType::IsUnitValid(PlayerTypes eActor, UnitTypes eUnit) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    if (!player.GetUnits().CanEverTrain(eUnit)) return false;
+    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    return info && info->IsCanTrain() &&
+           (info->GetCombat() > 0 || info->GetRangedCombat() > 0 || info->GetBombard() > 0) &&
+           !IsUnitUpgradeAvailable(eActor, eUnit) && Rules::Era::Get().GetEraOfPrereqs(eUnit) == player.GetEra();
+}
+
+// Linux XP2 RVA 0x2c984b0
+bool TrainUnitType::IsUnitUpgradeAvailable(PlayerTypes eActor, UnitTypes eUnit) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (!info) return false;
+    for (const auto* link : info->GetUpgradeUnitCollection()) {
+        if (!link || !link->GetUpgradeUnitReference()) continue;
+        const auto index = link->GetUpgradeUnitReference()->GetCollectionIndex();
+        const auto* upgrade = Definitions::GetUnitDefinitions().At(index);
+        if (!upgrade) continue;
+        const auto* tech = upgrade->GetPrereqTechReference();
+        const bool hasTech = !tech || player.GetTechs().HasTech(TechTypes(tech->GetCollectionIndex()));
+        const auto* civic = upgrade->GetPrereqCivicReference();
+        const bool hasCivic = !civic || player.GetCulture().HasCivic(CivicTypes(civic->GetCollectionIndex()));
+        if (hasTech && hasCivic && player.GetUnits().CanEverTrain(UnitTypes(index))) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Quests::Logic
