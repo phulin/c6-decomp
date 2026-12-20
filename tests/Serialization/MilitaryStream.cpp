@@ -172,6 +172,79 @@ void aiRecords(Simulation::Test::ConstructionFixture& world, GameCore::Definitio
     check(write(site) == location, "discard unknown yield hash without losing following fields");
 }
 
+void operationArchive(Actor& actor) {
+    using Simulation::MessageStream::Write;
+    using GameCore::Player::ComponentID;
+    auto& m = actor.military;
+    constexpr unsigned id = 0x80004;
+    FAutoArchiveHeader header{ComponentID{PlayerTypes{17}, id, ComponentID::AI_OPERATION}.GetBits(), "AI::Operation"};
+    std::ostringstream raw;
+    Serialization::OStream out{raw, actor.world.defs, {}};
+    Operation::OperationDef def;
+    def.OpName = "Recovery";
+    def.Teams.emplace_back().MinUnits = 2;
+    out << def;
+    Write(raw, id);
+    Write(raw, 1u);
+    Operation::OperationTeam team;
+    team.m_localEnemyStrength = 81;
+    out << team;
+    Operation::OperationTarget target;
+    target.Location = {2, 3};
+    out << target;
+    Write(raw, GameCore::PlotCoord{8, 4});
+    Write(raw, 5);
+    target.Location = {10, 12};
+    out << target;
+    Write(raw, true);
+    for (int value : {42, 17, -7}) Write(raw, value);
+    for (bool flag : {true, false, true}) Write(raw, flag);
+    Write(raw, 0x70002u);
+    Write(raw, UINT32_MAX);
+    const auto data = raw.str();
+    auto restore = [&](std::string bytes) {
+        std::istringstream input(bytes);
+        Serialization::IStream in{input, actor.world.defs, {}};
+        auto* archive = Military::CreateOperation(header, in);
+        check(input.get() == '!', "operation field boundary");
+        return archive;
+    };
+    auto& slots = MilitaryTest::operations(m);
+    const auto generation = slots.Generation();
+    check(!Military::DestroyOperation(header), "absent operation");
+    auto* archive = restore(data + "!");
+    auto* op = m.EditOperation(id);
+    check(op && archive == &op->GetAutoArchive() && archive->GetID() == header.GetID() &&
+          op->GetOwner() == &actor.player && op->GetOpDef().OpName == "Recovery" &&
+          op->teams().size() == 1 && op->teams()[0].m_player == &actor.player &&
+          op->teams()[0].m_teamDef == &op->GetOpDef().Teams[0] && !op->teams()[0].m_localEnemyStrength,
+          "archive load rebuilds teams after consuming their stale fields");
+    check(op->target().Location == GameCore::PlotCoord{2, 3} && op->rallyPoint() == GameCore::PlotCoord{8, 4} &&
+          op->blockedTurns() == 5 && op->backupTarget().Location == GameCore::PlotCoord{10, 12} &&
+          op->forceTargetSwitch() && op->GetCombatStrength() == 42 && op->GetTargetStrength() == 17 &&
+          op->currentCombatStrength() == -7 && op->forceReady() && !op->IsWarReady() &&
+          op->IsEmergencyOperation() && op->GetTreeControlId() == 0x70002u && op->GetTreeManagerId() == UINT32_MAX,
+          "registered operation fields");
+    header.m_id = ComponentID{PlayerTypes{17}, 0x90004, ComponentID::AI_OPERATION}.GetBits();
+    check(restore(data + "!") == archive && m.EditOperation(id) == op && archive->GetID() != header.GetID() &&
+          slots.size() == 1 && slots.Generation() == generation,
+          "archive AddAt uses the outer slot and the field generation");
+    check(!m.EditOperation(0x90004) && Military::DestroyOperation(header) && !Military::DestroyOperation(header) &&
+          slots.empty() && slots.FirstFree() == 4, "archive destruction uses slot lookup");
+    header.m_id = ComponentID{PlayerTypes{17}, id, ComponentID::AI_OPERATION}.GetBits();
+    bool rejected = false;
+    try { restore(data.substr(0, data.size() - 1)); }
+    catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && slots.empty(), "truncated field load releases the operation");
+    header.m_id = ComponentID{PlayerTypes{17}, id + 1, ComponentID::AI_OPERATION}.GetBits();
+    rejected = false;
+    try { restore(data + "!"); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && slots.empty(), "mismatched operation slot rejected");
+    header.m_id = ComponentID{PlayerTypes{17}, UINT32_MAX, ComponentID::AI_OPERATION}.GetBits();
+    check(!restore("!") && !Military::DestroyOperation(header), "invalid ID leaves stream untouched");
+}
+
 void synthetic(Simulation::Test::ConstructionFixture& world) {
     Actor actor(world, 17);
     auto& m = actor.military;
@@ -270,6 +343,7 @@ void synthetic(Simulation::Test::ConstructionFixture& world) {
     const auto empty = actor.save();
     actor.load(empty);
     check(actor.save() == empty && slots.NextID() == 0xa0004, "empty operation pool retains allocation order");
+    operationArchive(actor);
     for (auto bad : {expected.substr(0, expected.size() / 3), expected.substr(0, expected.size() - 3),
                      std::string(4, '\0') + expected.substr(4)}) {
         bool rejected = false;

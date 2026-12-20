@@ -1,3 +1,4 @@
+#include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
@@ -158,6 +159,8 @@ void ArchiveLifetime() {
         std::array<std::string_view, 16> names{};
         unsigned count = 0, released = 0, detached = 0;
         bool ordered = true;
+        FAutoArchive* current = nullptr;
+        void Attach(FAutoArchive& archive) override { current = &archive; }
         void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
             names.at(count++) = field.name;
         }
@@ -201,6 +204,19 @@ void ArchiveLifetime() {
         for (unsigned i = 0; i < fields.size(); ++i) check(fields[i].dirty == (i == 4));
     }
     check(observer.ordered && observer.released == 6 && observer.detached == 1);
+    observer = {};
+    {
+        GameCore::AI::Tactical tactical;
+        check(!tactical.IsInitialized() && observer.current && observer.current->owner == &tactical &&
+              observer.current->header.m_typeName == "AI::Tactical" && observer.count == 3);
+        const auto& fields = observer.current->variables;
+        check(fields[0].name == "m_prioritizedMoves" && fields[0].value == &tactical.priorities() &&
+              fields[1].name == "m_controlId" && *static_cast<const unsigned*>(fields[1].value) == UINT32_MAX &&
+              fields[2].name == "m_controlPriority" &&
+              int(*static_cast<const GameCore::AI::Control::ControlPriority*>(fields[2].value)) == 1);
+        for (const auto& field : fields) check(!field.dirty);
+    }
+    check(observer.ordered && observer.released == 3 && observer.detached == 1);
 }
 
 void Assignment(GameCore::Player::Instance& player, Unit& unit) {

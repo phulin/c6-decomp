@@ -2321,6 +2321,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         build.CalculateDefendersNeeded();
         report(0, 26, near);
         refresh();
+        check(subjects.size() == 2 && subjects[0].GetId() == city.GetID() && subjects[1].GetId() == pass->GetID(),
+              "repeat analysis reuses both defense rows");
         check(defense.NeedsMoreMilitary() && !build.DefendersNeeded() && guard.ai_type == 4 &&
               guard.GetBarbarianTribeIndex() == int(city.GetID()) &&
               !defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw,
@@ -2759,7 +2761,8 @@ void military_lists() {
     check(raids.size() == 3 && raids[0].OpName == "Barbarian Builder Capture" && int(raids[0].Priority) == 3 &&
           raids[1].OpName == "Barbarian Attack" && int(raids[1].Priority) == 3 &&
           raids[2].OpName == "Barbarian City Assault" && int(raids[2].Priority) == 4 &&
-          controllers[0].archive().GetID() == UINT32_MAX, "barbarian personality and ordered operation priorities");
+          controllers[0].archive().GetID() == UINT32_MAX && controllers[0].archive().header.m_priority == 4,
+          "barbarian personality and ordered operation priorities");
     auto& military = controllers[1];
     const auto& ops = military.allowedOperations();
     auto& limits = military.GetAllowedOperationTypes();
