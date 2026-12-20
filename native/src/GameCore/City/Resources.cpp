@@ -34,4 +34,64 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x28c6740
 Resources::~Resources() = default;
 
+// Linux XP2 RVA 0x28c6da0
+const GameCore::City::Instance & Resources::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2be5980
+const int Resources::GetHarvestBonusModifier() const {
+    return m_HarvestBonusModifier;
+}
+
+// Linux XP2 RVA 0x24286c0
+void Resources::ChangeHarvestBonusModifier(int iBonusDelta) {
+    m_HarvestBonusModifier += iBonusDelta;
+}
+
+// Linux XP2 RVA 0x242b280
+void Resources::ChangeExtraAccumulationModifier(int iBonusDelta) {
+    m_iExtraAccumulationModifier += iBonusDelta;
+}
+
+// Linux XP2 RVA 0x242b2a0
+void Resources::ChangeExtraAccumulationForStrategicDiversityModifier(int iBonusDelta) {
+    m_iExtraAccumulationForStrategicDiversityModifier += iBonusDelta;
+}
+
+// Linux XP2 RVA 0x242b2f0
+void Resources::ChangeExtraAmenityModifier(int iBonusDelta) {
+    m_iExtraAmenityModifier += iBonusDelta;
+}
+
+// Linux XP2 RVA 0x28c6fb0
+int Resources::GetResourceYieldByCount(GameCore::YieldTypes eYield) const {
+    return m_aResourceYieldByCount[int(eYield)];
+}
+
+// Linux XP2 RVA 0x24222f0
+void Resources::ChangeResourceYieldByCount(GameCore::YieldTypes eYield, int iAmount) {
+    m_aResourceYieldByCount[int(eYield)] += iAmount;
+}
+
+// Linux XP2 RVA 0x28c6fc0
+int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
+    return m_aYieldByNumberOfResources[int(eYield)];
+}
+
+// Linux XP2 RVA 0x2423340
+void Resources::ChangeYieldByNumberOfResources(GameCore::YieldTypes eYield, int iAmount) {
+    m_aYieldByNumberOfResources[int(eYield)] += iAmount;
+}
+
+// Linux XP2 RVA 0x242b6d0
+void Resources::ChangeExtraAccumulationTerrainModifier(GameCore::TerrainTypes eTerrain, int iBonusDelta) {
+    m_aiExtraAccumulationTerrainModifier[int(eTerrain)] += iBonusDelta;
+}
+
+// Linux XP2 RVA 0x242b2c0
+void Resources::ChangeExtraAccumulationSpecificResourceModifier(GameCore::ResourceTypes eResource, int iBonusDelta) {
+    m_aiExtraAccumulationSpecificResourceModifier[int(eResource)] += iBonusDelta;
+}
+
 } // namespace GameCore::City

@@ -29,4 +29,88 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x2887a00
 Gold::~Gold() = default;
 
+// Linux XP2 RVA 0x2889700
+const GameCore::City::Instance & Gold::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2b9c870
+int Gold::GetSiphonedGold() const {
+    return m_iSiphonedGold;
+}
+
+// Linux XP2 RVA 0x2b9c880
+void Gold::ChangeSiphonedGold(int iDelta) {
+    m_iSiphonedGold += iDelta;
+}
+
+// Linux XP2 RVA 0x2423020
+void Gold::ChangeUnitCostModifier(GameCore::UnitTypes eUnit, int iDelta) {
+    m_aiUnitCostModifier[int(eUnit)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2889710
+int Gold::GetUnitCostModifier(GameCore::UnitTypes eUnit) const {
+    return m_aiUnitCostModifier[int(eUnit)];
+}
+
+// Linux XP2 RVA 0x241feb0
+void Gold::ChangeBuildingCostModifier(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_aiBuildingCostModifier[int(eBuilding)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2889740
+int Gold::GetBuildingCostModifier(GameCore::BuildingTypes eBuilding) const {
+    return m_aiBuildingCostModifier[int(eBuilding)];
+}
+
+// Linux XP2 RVA 0x242ae40
+void Gold::ChangeDistrictCostModifier(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_aiDistrictCostModifier[int(eDistrict)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2889770
+int Gold::GetDistrictCostModifier(GameCore::DistrictTypes eDistrict) const {
+    return m_aiDistrictCostModifier[int(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2422180
+void Gold::ChangePlotCostModifier(int iDelta) {
+    m_iPlotCostModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242cad0
+void Gold::ChangePlotCostTerrainModifier(GameCore::TerrainTypes eTerrain, int iDelta) {
+    m_aiPlotCostTerrainModifier[int(eTerrain)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2428500
+void Gold::SetCanPurchaseDistricts(bool bEnabled) {
+    m_bCanPurchaseDistricts = bEnabled;
+}
+
+// Linux XP2 RVA 0x2705c40
+bool Gold::CanPurchaseDistricts() const {
+    return m_bCanPurchaseDistricts;
+}
+
+// Linux XP2 RVA 0x2428540
+void Gold::ChangeGoldFromCitizens(int iDelta) {
+    m_iGoldFromCitizens += iDelta;
+}
+
+// Linux XP2 RVA 0x2888410
+bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
+    if (unitType == UnitTypes::NO_UNIT) return false;
+    const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    return m_aiUnitFaithPurchaseEnabled[definition->GetCollectionIndex()] > 0;
+}
+
+// Linux XP2 RVA 0x2888460
+bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {
+    if (buildingType == BuildingTypes::NO_BUILDING) return false;
+    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    return m_aiBuildingFaithPurchaseEnabled[definition->GetCollectionIndex()] > 0;
+}
+
 } // namespace GameCore::City

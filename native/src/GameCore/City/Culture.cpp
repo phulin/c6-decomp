@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -32,5 +33,96 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x287fe50
 Culture::~Culture() = default;
+
+// Linux XP2 RVA 0x2882fa0
+GameCore::City::Instance & Culture::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2882cf0
+const GameCore::City::Instance & Culture::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2a81450
+GameCore::EraTypes Culture::GetMinEraEnhancedTourism() const {
+    return m_eMinEraEnhancedTourism;
+}
+
+// Linux XP2 RVA 0x2a81460
+int Culture::GetEnhancedTourismModifier() const {
+    return m_iEnhancedTourismModifier;
+}
+
+// Linux XP2 RVA 0x24204f0
+void Culture::SetMinEraEnhancedTourismModifier(GameCore::EraTypes eMinEra, int iModifier) {
+    m_eMinEraEnhancedTourism = eMinEra;
+    m_iEnhancedTourismModifier = iModifier;
+}
+
+// Linux XP2 RVA 0x242b370
+void Culture::ChangeImprovementTourismModifier(int iDelta) {
+    m_iImprovementTourismModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242b390
+void Culture::ChangeNationalParkTourismModifier(int iDelta) {
+    m_iNationalParkTourismModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242b4f0
+void Culture::ChangeTourismPerFeature(int iDelta) {
+    m_iTourismPerFeature += iDelta;
+}
+
+// Linux XP2 RVA 0x2715590
+GameCore::FixedPoint Culture::GetCurrentCityCulture() const {
+    return m_xCulture;
+}
+
+// Linux XP2 RVA 0x241faf0
+void Culture::ChangeBorderExpansionModifier(int iDelta) {
+    m_iBorderExpansionModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x2882d50
+int Culture::GetBorderExpansionModifier() {
+    return m_iBorderExpansionModifier;
+}
+
+// Linux XP2 RVA 0x2879190
+int Culture::GetLoyaltyFromGreatWorksCitizen() const {
+    return m_iLoyaltyFromGreatWorksCitizenModifier;
+}
+
+// Linux XP2 RVA 0x242bf30
+void Culture::ChangeLoyaltyFromGreatWorksCitizen(int iValue) {
+    m_iLoyaltyFromGreatWorksCitizenModifier += iValue;
+}
+
+// Linux XP2 RVA 0x28830b0
+int Culture::GetTourismFromGreenEnergyModifier() const {
+    return m_iTourismFromGreenEnergyModifier;
+}
+
+// Linux XP2 RVA 0x242b350
+void Culture::ChangeTourismFromGreenEnergyModifier(int iValue) {
+    m_iTourismFromGreenEnergyModifier += iValue;
+}
+
+// Linux XP2 RVA 0x287fe70
+void Culture::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+}
+
+// Linux XP2 RVA 0x287fea0
+const GameCore::Player::Instance & Culture::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x287fee0
+GameCore::Player::Instance & Culture::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
 
 } // namespace GameCore::City

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Religion.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -36,3 +38,113 @@ bool GameCore::City::Religion::IsReligionIgnorePressure() const {
 bool GameCore::City::Religion::IsReligionIgnoreCombat() const {
     return m_bReligionIgnoreCombat;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c52a0
+const GameCore::City::Instance & Religion::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2002a80
+GameCore::ReligionTypes Religion::GetMajorityReligion() const {
+    return m_eMajorityReligion;
+}
+
+// Linux XP2 RVA 0x271fac0
+GameCore::ReligionTypes Religion::GetNextReligion() const {
+    return m_eNextReligion;
+}
+
+// Linux XP2 RVA 0x2939160
+GameCore::ReligionTypes Religion::GetLastRealReligion() const {
+    return m_ePreviousRealReligion;
+}
+
+// Linux XP2 RVA 0x28c4e30
+void Religion::SetNextReligionDirty() {
+    m_eNextReligion = static_cast<ReligionTypes>(-1);
+    m_iTurnsToNextReligion = -1;
+}
+
+// Linux XP2 RVA 0x2428660
+void Religion::ChangePressureModifier(int iDelta) {
+    m_iPressureModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x2be22e0
+int Religion::GetReligiousCombatBonus() const {
+    return m_iReligiousCombatBonus;
+}
+
+// Linux XP2 RVA 0x2428680
+void Religion::ChangeReligiousCombatBonus(int iDelta) {
+    m_iReligiousCombatBonus += iDelta;
+}
+
+// Linux XP2 RVA 0x2bf5670
+int Religion::GetExtraReligiousHeal() const {
+    return m_iExtraReligiousHeal;
+}
+
+// Linux XP2 RVA 0x24286a0
+void Religion::ChangeExtraReligiousHeal(int iDelta) {
+    m_iExtraReligiousHeal += iDelta;
+}
+
+// Linux XP2 RVA 0x28bcd40
+int Religion::GetNumExtraPromotions() const {
+    return m_iNumExtraPromotions;
+}
+
+// Linux XP2 RVA 0x2420440
+void Religion::ChangeNumExtraPromotions(int iDelta) {
+    m_iNumExtraPromotions += iDelta;
+}
+
+// Linux XP2 RVA 0x28c2bf0
+Religion::Religion()
+    : m_eMajorityReligion(ReligionTypes::NO_RELIGION),
+      m_ePreviousRealReligion(ReligionTypes::NO_RELIGION), m_eNextReligion(ReligionTypes::NO_RELIGION),
+      m_iTurnsToNextReligion(0), m_iPressureModifier(0), m_iReligiousCombatBonus(0),
+      m_iExtraReligiousHeal(0), m_bReligionIgnorePressure(false), m_bReligionIgnoreCombat(false),
+      m_iNumExtraPromotions(0) {}
+
+// Linux XP2 RVA 0x28c2c50
+Religion::~Religion() = default;
+
+// Linux XP2 RVA 0x28c2c70
+void Religion::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+    m_ReligionStatus.clear();
+}
+
+// Linux XP2 RVA 0x28c2cc0
+const GameCore::Player::Instance & Religion::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x28c2d00
+GameCore::Player::Instance & Religion::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x28c4e10
+void Religion::SetMajorityReligion(GameCore::ReligionTypes eNewReligion) {
+    if (m_eMajorityReligion != ReligionTypes::NO_RELIGION)
+        m_ePreviousRealReligion = m_eMajorityReligion;
+    m_eMajorityReligion = eNewReligion;
+}
+
+// Linux XP2 RVA 0x28c3420
+GameCore::BeliefTypes Religion::GetActivePantheon() const {
+    return GetPlayer().GetReligion().GetPantheon();
+}
+
+// Linux XP2 RVA 0x28c38a0
+void Religion::RemoveOtherReligions(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::PlayerTypes eResponsiblePlayer) {
+    GetMajorityReligion();
+    RemoveOtherReligionsFromList(eReligion, iRemovalPercent, m_ReligionStatus);
+}
+
+} // namespace GameCore::City
