@@ -31,6 +31,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "Simulation/TargetObservation.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "RecycledIDContainer.hpp"
 
 namespace Simulation {
@@ -146,7 +147,7 @@ AiTargetType Targets::resolve(const char* name) const {
 
 // Linux XP2 RVA 0x20def40
 const GameCore::AI::TargetList & Targets::GetTargetList() const {
-    return m_targets;
+    return m_targets.m_value;
 }
 
 // Linux XP2 RVA 0x213c9c0
@@ -155,10 +156,10 @@ int Targets::GetReleaseTurn() const {
 }
 
 // Linux XP2 RVA 0x213cc70
-Targets::const_iterator Targets::begin() const { return m_targets.begin(); }
+Targets::const_iterator Targets::begin() const { return GetTargetList().begin(); }
 
 // Linux XP2 RVA 0x213cc80
-Targets::const_iterator Targets::end() const { return m_targets.end(); }
+Targets::const_iterator Targets::end() const { return GetTargetList().end(); }
 
 // Linux XP2 RVA 0x213ce60
 const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
@@ -166,25 +167,24 @@ const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
 }
 
 // Linux XP2 RVA 0x2171630
-const std::vector<Simulation::PlotCoord> & Targets::GetOperationStartPoints() const {
-    return m_operationStartPoints;
+const Targets::OperationStartPoints& Targets::GetOperationStartPoints() const {
+    return m_operationStartPoints.m_value;
 }
 
 // Linux XP2 RVA 0x21a7c00
 void Targets::PrioritizeUnitsNearCamps() {
-    const auto* parameters = m_knowledgeBase.parameters ? m_knowledgeBase.parameters : Context::Globals::GetParameters();
+    const auto* parameters = GetKnowledgeBase().parameters ? GetKnowledgeBase().parameters : Context::Globals::GetParameters();
     if (!parameters) throw std::logic_error("missing camp defense parameters");
     const int all = parameters->BARBARIAN_DEFENSE_ALL_UNITS();
     const int ranged = parameters->BARBARIAN_DEFENSE_RANGED_UNITS();
-    const auto& game = *m_knowledgeBase.game;
+    const auto& game = *GetKnowledgeBase().game;
     const auto camp = resolve("TARGET_BARBARIAN_CAMP");
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
     const auto medium = resolve("TARGET_MEDIUM_PRIORITY_UNIT");
     const auto high = resolve("TARGET_HIGH_PRIORITY_UNIT");
     for (const auto& anchor : *this) {
         if (anchor.TargetType != camp) continue;
-        m_syncArchive.variables.at(4).dirty = true;
-        for (auto& target : m_targets) {
+        for (auto& target : editTargets()) {
             if (target.TargetType != low && target.TargetType != medium) continue;
             const auto* unit = findUnit(*game.grants, target.TargetId);
             if (!unit) continue;
@@ -198,7 +198,7 @@ void Targets::PrioritizeUnitsNearCamps() {
 
 // Linux XP2 RVA 0x21a7d80
 void Targets::PrioritizeUnitsNearMyCities() {
-    const auto& game = *m_knowledgeBase.game;
+    const auto& game = *GetKnowledgeBase().game;
     const auto mine = resolve("TARGET_FRIENDLY_CITY");
     const auto ally = resolve("TARGET_ALLY_SUPPORT");
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
@@ -206,8 +206,7 @@ void Targets::PrioritizeUnitsNearMyCities() {
     const auto high = resolve("TARGET_HIGH_PRIORITY_UNIT");
     for (const auto& anchor : *this) {
         if (anchor.TargetType != mine && anchor.TargetType != ally) continue;
-        m_syncArchive.variables.at(4).dirty = true;
-        for (auto& target : m_targets) {
+        for (auto& target : editTargets()) {
             if (target.TargetType != low && target.TargetType != medium) continue;
             const auto* unit = findUnit(*game.grants, target.TargetId);
             if (!unit) continue;
@@ -254,14 +253,23 @@ void Targets::InitializeSignals() {
         // The host publishes a read-only view of the city being removed.
         CityDestroyed(const_cast<City::Instance*>(city));
     }));
-    auto removed = signals->bind(7, game.player_destroyed.Subscribe([this](int id) {
-        EditKnowledgeBase().RemovePlayer(PlayerTypes{id});
+    // Linux XP2 RVA 0x21aba70
+    const auto removedPlayer = [this](Player::Instance* other) {
+        EditKnowledgeBase().RemovePlayer(PlayerTypes{other->GetID()});
+    };
+    auto removed = signals->bind(7, game.player_destroyed.Subscribe([this, removedPlayer](int id) {
+        auto& players = m_player->game->players;
+        if (unsigned(id) < players.size()) removedPlayer(&players.at(id));
     }));
-    auto met = signals->bind(8, game.players_met.Subscribe([this](int a, int b) {
-        const auto& players = m_player->game->players;
-        if (unsigned(a) >= players.size() || unsigned(b) >= players.size()) return;
-        if (&players.at(a) == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{players.at(b).GetID()});
-        else if (&players.at(b) == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{players.at(a).GetID()});
+    // Linux XP2 RVA 0x21abb80
+    const auto playersMet = [this](Player::Instance* a, Player::Instance* b) {
+        if (a == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{b->GetID()});
+        else if (b == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{a->GetID()});
+    };
+    auto met = signals->bind(8, game.players_met.Subscribe([this, playersMet](int a, int b) {
+        auto& players = m_player->game->players;
+        if (unsigned(a) < players.size() && unsigned(b) < players.size())
+            playersMet(&players.at(a), &players.at(b));
     }));
     auto captured = signals->bind(9, player.unit_event.Subscribe([this](AiEvent event, GameModifierAnalysis* trigger) {
         UnitCaptured(event, trigger);
@@ -269,9 +277,11 @@ void Targets::InitializeSignals() {
     auto created = signals->bind(10, player.unit_created_in_city.Subscribe([this](auto* unit, unsigned id) {
         UnitCreated(unit, id);
     }));
-    auto damaged = signals->bind(11, player.unit_damaged_by.Subscribe([this](const auto* unit) {
+    // Linux XP2 RVA 0x21abcc0
+    const auto damagedBy = [this](const Unit::Instance* unit) {
         observeUnit(EditKnowledgeBase(), *unit);
-    }));
+    };
+    auto damaged = signals->bind(11, player.unit_damaged_by.Subscribe(damagedBy));
     signals_ = std::move(signals);
     m_turnActivatedSignal = std::move(activate);
     m_turnDeactivatedSignal = std::move(deactivate);
@@ -289,394 +299,43 @@ void Targets::InitializeSignals() {
 
 // Linux XP2 RVA 0x21a8570
 void Targets::InitArchive() {
-    /* XP2 assembly
-    0x21a8570: push   r14
-    0x21a8572: push   rbx
-    0x21a8573: push   rax
-    0x21a8574: mov    rbx,rdi
-    0x21a8577: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a857e: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x21a8583: test   al,al
-    0x21a8585: je     21a85b7
-    0x21a8587: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a858e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21a8593: mov    r14,rsp
-    0x21a8596: xor    edx,edx
-    0x21a8598: mov    ecx,0x3c
-    0x21a859d: mov    rdi,r14
-    0x21a85a0: mov    esi,eax
-    0x21a85a2: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x21a85a7: mov    rdi,r14
-    0x21a85aa: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x21a85af: mov    rdi,rbx
-    0x21a85b2: mov    rsi,rax
-    0x21a85b5: jmp    21a85bf
-    0x21a85b7: mov    esi,0xffffffff
-    0x21a85bc: mov    rdi,rbx
-    0x21a85bf: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x21a85c4: add    rbx,0x270
-    0x21a85cb: mov    rdi,rbx
-    0x21a85ce: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21a85d3: mov    rdi,rax
-    0x21a85d6: call   1e54210 <GameCore::AI::CivKnowledge::InitLogging()@plt>
-    0x21a85db: add    rsp,0x8
-    0x21a85df: pop    rbx
-    0x21a85e0: pop    r14
-    0x21a85e2: ret
-    */
-    const Player::ComponentID id{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_TARGETS};
-    m_syncArchive.SetID(m_player->IsParticipant() ? id.GetBits() : UINT32_MAX);
-    // CivKnowledge::InitLogging remains pending.
+    if (m_player->IsParticipant()) {
+        const Player::ComponentID id{PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_TARGETS};
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
+    // The edit is observable even with diagnostic CivKnowledge::InitLogging excluded.
+    EditKnowledgeBase();
 }
 
 // Linux XP2 RVA 0x21a8720
-Targets::Targets() {
-    /* XP2 assembly
-    0x21a8720: push   rbp
-    0x21a8721: push   r15
-    0x21a8723: push   r14
-    0x21a8725: push   r13
-    0x21a8727: push   r12
-    0x21a8729: push   rbx
-    0x21a872a: sub    rsp,0xb8
-    0x21a8731: mov    rbx,rdi
-    0x21a8734: lea    rsi,[rip+0xc886f8]        # 2e30e33 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x93>
-    0x21a873b: lea    rdi,[rsp+0x18]
-    0x21a8740: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a8745: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x21a874a: lea    rdx,[rsp+0x18]
-    0x21a874f: mov    rdi,rbx
-    0x21a8752: mov    rsi,rbx
-    0x21a8755: mov    rcx,rax
-    0x21a8758: call   1f74cc0 <FAutoArchiveClassContainer<GameCore::AI::Targets>::FAutoArchiveClassContainer(GameCore::AI::Targets&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x21a875d: lea    rdi,[rsp+0x18]
-    0x21a8762: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8767: mov    BYTE PTR [rbx+0x98],0x0
-    0x21a876e: lea    rbp,[rbx+0xb8]
-    0x21a8775: xorps  xmm0,xmm0
-    0x21a8778: movups XMMWORD PTR [rbx+0xa0],xmm0
-    0x21a877f: mov    QWORD PTR [rbx+0xb0],0x0
-    0x21a878a: mov    rdi,rbp
-    0x21a878d: call   1ece740 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::IndexList()@plt>
-    0x21a8792: lea    rsi,[rip+0xc886a6]        # 2e30e3f <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x9f>
-    0x21a8799: lea    rdi,[rsp+0x18]
-    0x21a879e: mov    QWORD PTR [rsp+0xb0],rbp
-    0x21a87a6: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a87ab: lea    r15,[rbx+0xd8]
-    0x21a87b2: mov    DWORD PTR [rsp+0x14],0x0
-    0x21a87ba: lea    rsi,[rsp+0x18]
-    0x21a87bf: lea    rcx,[rsp+0x14]
-    0x21a87c4: xor    r8d,r8d
-    0x21a87c7: mov    rdi,r15
-    0x21a87ca: mov    rdx,rbx
-    0x21a87cd: call   1e403b0 <FAutoVariable<int, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x21a87d2: lea    rdi,[rsp+0x18]
-    0x21a87d7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a87dc: lea    rsi,[rip+0xc8866a]        # 2e30e4d <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xad>
-    0x21a87e3: lea    rdi,[rsp+0x18]
-    0x21a87e8: mov    QWORD PTR [rsp+0xa8],r15
-    0x21a87f0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a87f5: lea    r12,[rbx+0xf0]
-    0x21a87fc: mov    BYTE PTR [rsp+0x14],0x0
-    0x21a8801: lea    rsi,[rsp+0x18]
-    0x21a8806: lea    rcx,[rsp+0x14]
-    0x21a880b: xor    r8d,r8d
-    0x21a880e: mov    rdi,r12
-    0x21a8811: mov    rdx,rbx
-    0x21a8814: call   1fb3ca0 <FAutoVariable<bool, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x21a8819: lea    rdi,[rsp+0x18]
-    0x21a881e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8823: lea    rsi,[rip+0xc54092]        # 2dfc8bc <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xec>
-    0x21a882a: lea    rdi,[rsp+0x18]
-    0x21a882f: mov    QWORD PTR [rsp+0xa0],r12
-    0x21a8837: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a883c: lea    r14,[rbx+0x108]
-    0x21a8843: mov    DWORD PTR [rsp+0x14],0x4
-    0x21a884b: lea    rsi,[rsp+0x18]
-    0x21a8850: lea    rcx,[rsp+0x14]
-    0x21a8855: xor    r8d,r8d
-    0x21a8858: mov    rdi,r14
-    0x21a885b: mov    rdx,rbx
-    0x21a885e: call   1ede7b0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::ControlPriority&&, bool)@plt>
-    0x21a8863: lea    rdi,[rsp+0x18]
-    0x21a8868: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a886d: lea    r13,[rbx+0x120]
-    0x21a8874: mov    rdi,r13
-    0x21a8877: mov    QWORD PTR [rsp+0x98],r14
-    0x21a887f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a8884: lea    rdi,[rbx+0x130]
-    0x21a888b: mov    QWORD PTR [rsp+0x88],rdi
-    0x21a8893: mov    QWORD PTR [rsp+0x90],r13
-    0x21a889b: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88a0: lea    rdi,[rbx+0x140]
-    0x21a88a7: mov    QWORD PTR [rsp+0x80],rdi
-    0x21a88af: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88b4: lea    rdi,[rbx+0x150]
-    0x21a88bb: mov    QWORD PTR [rsp+0x78],rdi
-    0x21a88c0: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88c5: lea    rdi,[rbx+0x160]
-    0x21a88cc: mov    QWORD PTR [rsp+0x70],rdi
-    0x21a88d1: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88d6: lea    rdi,[rbx+0x170]
-    0x21a88dd: mov    QWORD PTR [rsp+0x68],rdi
-    0x21a88e2: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88e7: lea    rdi,[rbx+0x180]
-    0x21a88ee: mov    QWORD PTR [rsp+0x60],rdi
-    0x21a88f3: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a88f8: lea    rdi,[rbx+0x190]
-    0x21a88ff: mov    QWORD PTR [rsp+0x58],rdi
-    0x21a8904: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a8909: lea    rdi,[rbx+0x1a0]
-    0x21a8910: mov    QWORD PTR [rsp+0x50],rdi
-    0x21a8915: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a891a: lea    rdi,[rbx+0x1b0]
-    0x21a8921: mov    QWORD PTR [rsp+0x48],rdi
-    0x21a8926: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a892b: lea    rbp,[rbx+0x1c0]
-    0x21a8932: mov    rdi,rbp
-    0x21a8935: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a893a: mov    QWORD PTR [rsp+0x40],rbp
-    0x21a893f: lea    rbp,[rbx+0x1d0]
-    0x21a8946: mov    rdi,rbp
-    0x21a8949: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21a894e: mov    QWORD PTR [rsp+0x38],rbp
-    0x21a8953: lea    r15,[rbx+0x1e0]
-    0x21a895a: lea    rsi,[rip+0xc884fc]        # 2e30e5d <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xbd>
-    0x21a8961: lea    rbp,[rsp+0x18]
-    0x21a8966: mov    rdi,rbp
-    0x21a8969: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x21a896e: mov    rdi,r15
-    0x21a8971: mov    rsi,rbp
-    0x21a8974: call   1e43b20 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::map(eastl::allocator const&)@plt>
-    0x21a8979: lea    r12,[rbx+0x210]
-    0x21a8980: lea    rsi,[rip+0xc884d6]        # 2e30e5d <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xbd>
-    0x21a8987: lea    rbp,[rsp+0x18]
-    0x21a898c: mov    rdi,rbp
-    0x21a898f: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x21a8994: mov    rdi,r12
-    0x21a8997: mov    rsi,rbp
-    0x21a899a: call   1e43b20 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::map(eastl::allocator const&)@plt>
-    0x21a899f: lea    rsi,[rip+0xc884c1]        # 2e30e67 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xc7>
-    0x21a89a6: lea    rdi,[rsp+0x18]
-    0x21a89ab: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a89b0: lea    r13,[rbx+0x240]
-    0x21a89b7: lea    rsi,[rsp+0x18]
-    0x21a89bc: mov    rdi,r13
-    0x21a89bf: mov    rdx,rbx
-    0x21a89c2: call   1ee10a0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x21a89c7: lea    rdi,[rsp+0x18]
-    0x21a89cc: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a89d1: lea    rsi,[rip+0xc88499]        # 2e30e71 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xd1>
-    0x21a89d8: lea    rdi,[rsp+0x18]
-    0x21a89dd: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a89e2: lea    rbp,[rbx+0x270]
-    0x21a89e9: lea    rsi,[rsp+0x18]
-    0x21a89ee: mov    rdi,rbp
-    0x21a89f1: mov    rdx,rbx
-    0x21a89f4: call   1e05ff0 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x21a89f9: lea    rdi,[rsp+0x18]
-    0x21a89fe: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8a03: lea    rsi,[rip+0xc88477]        # 2e30e81 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0xe1>
-    0x21a8a0a: lea    rdi,[rsp+0x18]
-    0x21a8a0f: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x21a8a14: lea    rdi,[rbx+0x9a0]
-    0x21a8a1b: lea    rsi,[rsp+0x18]
-    0x21a8a20: mov    rdx,rbx
-    0x21a8a23: call   1e7a940 <FAutoVariable<Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Targets>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x21a8a28: lea    rdi,[rsp+0x18]
-    0x21a8a2d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8a32: add    rsp,0xb8
-    0x21a8a39: pop    rbx
-    0x21a8a3a: pop    r12
-    0x21a8a3c: pop    r13
-    0x21a8a3e: pop    r14
-    0x21a8a40: pop    r15
-    0x21a8a42: pop    rbp
-    0x21a8a43: ret
-    0x21a8a44: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a49: lea    rdi,[rsp+0x18]
-    0x21a8a4e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8a53: jmp    21a8a5a
-    0x21a8a55: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a5a: mov    rdi,rbp
-    0x21a8a5d: call   1f6f700 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8a62: jmp    21a8a7a
-    0x21a8a64: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a69: lea    rdi,[rsp+0x18]
-    0x21a8a6e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8a73: jmp    21a8a7a
-    0x21a8a75: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a7a: mov    rdi,r13
-    0x21a8a7d: call   1efab20 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8a82: jmp    21a8a9a
-    0x21a8a84: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a89: lea    rdi,[rsp+0x18]
-    0x21a8a8e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8a93: jmp    21a8a9a
-    0x21a8a95: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8a9a: mov    rdi,r12
-    0x21a8a9d: call   1eb7920 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::~rbtree()@plt>
-    0x21a8aa2: mov    rdi,r15
-    0x21a8aa5: call   1eb7920 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::~rbtree()@plt>
-    0x21a8aaa: mov    rdi,QWORD PTR [rsp+0x38]
-    0x21a8aaf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8ab4: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a8ab9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8abe: mov    rdi,QWORD PTR [rsp+0x48]
-    0x21a8ac3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8ac8: mov    rdi,QWORD PTR [rsp+0x50]
-    0x21a8acd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8ad2: mov    rdi,QWORD PTR [rsp+0x58]
-    0x21a8ad7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8adc: mov    rdi,QWORD PTR [rsp+0x60]
-    0x21a8ae1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8ae6: mov    rdi,QWORD PTR [rsp+0x68]
-    0x21a8aeb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8af0: mov    rdi,QWORD PTR [rsp+0x70]
-    0x21a8af5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8afa: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21a8aff: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8b04: mov    rdi,QWORD PTR [rsp+0x80]
-    0x21a8b0c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8b11: mov    rdi,QWORD PTR [rsp+0x88]
-    0x21a8b19: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8b1e: mov    rdi,QWORD PTR [rsp+0x90]
-    0x21a8b26: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8b2b: mov    rdi,QWORD PTR [rsp+0x98]
-    0x21a8b33: call   1e83030 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8b38: mov    rdi,QWORD PTR [rsp+0xa0]
-    0x21a8b40: call   1f62740 <FAutoVariable<bool, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8b45: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x21a8b4d: call   1e86be0 <FAutoVariable<int, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8b52: mov    rdi,QWORD PTR [rsp+0xb0]
-    0x21a8b5a: call   1f89200 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::~IndexList()@plt>
-    0x21a8b5f: mov    rdi,rbx
-    0x21a8b62: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x21a8b67: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a8b6c: call   1f76d40 <_Unwind_Resume@plt>
-    0x21a8b71: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8b76: jmp    21a8aa2
-    0x21a8b7b: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8b80: jmp    21a8aaa
-    0x21a8b85: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8b8a: jmp    21a8ab4
-    0x21a8b8f: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8b94: jmp    21a8abe
-    0x21a8b99: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8b9e: jmp    21a8ac8
-    0x21a8ba3: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8ba8: jmp    21a8ad2
-    0x21a8bad: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bb2: jmp    21a8adc
-    0x21a8bb7: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bbc: jmp    21a8ae6
-    0x21a8bc1: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bc6: jmp    21a8af0
-    0x21a8bcb: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bd0: jmp    21a8afa
-    0x21a8bd5: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bda: jmp    21a8b04
-    0x21a8bdf: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8be4: jmp    21a8b11
-    0x21a8be9: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bee: jmp    21a8b1e
-    0x21a8bf3: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8bf8: jmp    21a8b2b
-    0x21a8bfd: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c02: lea    rdi,[rsp+0x18]
-    0x21a8c07: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8c0c: jmp    21a8b38
-    0x21a8c11: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c16: jmp    21a8b38
-    0x21a8c1b: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c20: lea    rdi,[rsp+0x18]
-    0x21a8c25: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8c2a: jmp    21a8b45
-    0x21a8c2f: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c34: jmp    21a8b45
-    0x21a8c39: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c3e: lea    rdi,[rsp+0x18]
-    0x21a8c43: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8c48: jmp    21a8b52
-    0x21a8c4d: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c52: jmp    21a8b52
-    0x21a8c57: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c5c: jmp    21a8b5f
-    0x21a8c61: mov    QWORD PTR [rsp+0x8],rax
-    0x21a8c66: lea    rdi,[rsp+0x18]
-    0x21a8c6b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x21a8c70: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a8c75: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    m_syncArchive.Register("m_knowledgeBase", &m_knowledgeBase);
-    m_syncArchive.Register("m_operationStartPoints", &m_operationStartPoints);
-    m_syncArchive.Register("m_newWarStarted", &m_newWarStarted);
-    m_syncArchive.Register("m_priority", &m_priority);
-    m_syncArchive.Register("m_targets", &m_targets);
-}
+Targets::Targets()
+    : m_syncArchive(*this, "AI::Targets", Simulation::Components::CurrentArchiveSync()),
+      m_releaseTurn("m_releaseTurn", m_syncArchive, 0),
+      m_newWarStarted("m_newWarStarted", m_syncArchive, false),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{4}),
+      m_targets("m_targets", m_syncArchive),
+      m_knowledgeBase("m_knowledgeBase", m_syncArchive),
+      m_operationStartPoints("m_operationStartPoints", m_syncArchive) {}
 
 // Linux XP2 RVA 0x21a8d50
-Targets::~Targets() {
-    /* XP2 assembly
-    0x21a8d50: push   rbx
-    0x21a8d51: mov    rbx,rdi
-    0x21a8d54: lea    rdi,[rbx+0x9a0]
-    0x21a8d5b: call   1ee3490 <FAutoVariable<Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8d60: lea    rdi,[rbx+0x270]
-    0x21a8d67: call   1f6f700 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8d6c: lea    rdi,[rbx+0x240]
-    0x21a8d73: call   1efab20 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8d78: lea    rdi,[rbx+0x210]
-    0x21a8d7f: call   1eb7920 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::~rbtree()@plt>
-    0x21a8d84: lea    rdi,[rbx+0x1e0]
-    0x21a8d8b: call   1eb7920 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::~rbtree()@plt>
-    0x21a8d90: lea    rdi,[rbx+0x1d0]
-    0x21a8d97: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8d9c: lea    rdi,[rbx+0x1c0]
-    0x21a8da3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8da8: lea    rdi,[rbx+0x1b0]
-    0x21a8daf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8db4: lea    rdi,[rbx+0x1a0]
-    0x21a8dbb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8dc0: lea    rdi,[rbx+0x190]
-    0x21a8dc7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8dcc: lea    rdi,[rbx+0x180]
-    0x21a8dd3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8dd8: lea    rdi,[rbx+0x170]
-    0x21a8ddf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8de4: lea    rdi,[rbx+0x160]
-    0x21a8deb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8df0: lea    rdi,[rbx+0x150]
-    0x21a8df7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8dfc: lea    rdi,[rbx+0x140]
-    0x21a8e03: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8e08: lea    rdi,[rbx+0x130]
-    0x21a8e0f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8e14: lea    rdi,[rbx+0x120]
-    0x21a8e1b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21a8e20: lea    rdi,[rbx+0x108]
-    0x21a8e27: call   1e83030 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8e2c: lea    rdi,[rbx+0xf0]
-    0x21a8e33: call   1f62740 <FAutoVariable<bool, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8e38: lea    rdi,[rbx+0xd8]
-    0x21a8e3f: call   1e86be0 <FAutoVariable<int, GameCore::AI::Targets>::~FAutoVariable()@plt>
-    0x21a8e44: lea    rdi,[rbx+0xb8]
-    0x21a8e4b: call   1f89200 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::~IndexList()@plt>
-    0x21a8e50: mov    rdi,rbx
-    0x21a8e53: pop    rbx
-    0x21a8e54: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    m_syncArchive.Close();
+Targets::~Targets() = default;
+
+bool Targets::newWarStarted() const { return m_newWarStarted.m_value; }
+
+void Targets::setNewWarStarted(bool value) {
+    m_newWarStarted.edit() = value;
 }
+
+Targets::OperationStartPoints& Targets::editOperationStartPoints() { return m_operationStartPoints.edit(); }
+
+TargetList& Targets::editTargets() { return m_targets.edit(); }
 
 void Targets::bindServices(Simulation::DistrictConstruction::World& sites,
                            const Simulation::CityRangeAttack::DistrictStrength& strength) {
     sites_ = &sites;
     strength_ = &strength;
-}
-
-int& Targets::releaseTurnForLoad() {
-    return m_releaseTurn.m_value;
 }
 
 void Targets::bindOwner(Player::Instance& player, bool barbarian) {
@@ -686,79 +345,18 @@ void Targets::bindOwner(Player::Instance& player, bool barbarian) {
 
 void Targets::configureOwner(Player::Instance& player, bool barbarian) {
     bindOwner(player, barbarian);
-    m_desiredTargets.fallback = true;
-    m_desiredTargets.values.assign(targetTypes ? targetTypes->GetCount() :
-        Context::Globals::GetContext() ? Definitions::GetTargetTypeDefinitions().GetCount() : 0, true);
-    m_releaseTurn.m_value = barbarian ? 1 : 0;
+    if (!targetTypes && Context::Globals::GetContext()) {
+        m_desiredTargets.Reset(true);
+    } else {
+        m_desiredTargets.fallback = true;
+        m_desiredTargets.edit().assign(targetTypes ? targetTypes->GetCount() : 0, true);
+    }
+    m_releaseTurn.edit() = 0;
+    if (barbarian && player.game) m_releaseTurn.edit() = 1;
 }
 
 // Linux XP2 RVA 0x21a8e60
 bool Targets::Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
-    /* XP2 assembly
-    0x21a8e60: push   r15
-    0x21a8e62: push   r14
-    0x21a8e64: push   rbx
-    0x21a8e65: sub    rsp,0x10
-    0x21a8e69: mov    r14,rsi
-    0x21a8e6c: mov    rbx,rdi
-    0x21a8e6f: cmp    BYTE PTR [rbx+0x98],0x0
-    0x21a8e76: jne    21a8f6f
-    0x21a8e7c: mov    QWORD PTR [rbx+0xa0],r14
-    0x21a8e83: mov    BYTE PTR [rsp+0x7],0x0
-    0x21a8e88: lea    rdi,[rbx+0xf0]
-    0x21a8e8f: lea    rsi,[rsp+0x7]
-    0x21a8e94: call   1eb9da0 <FAutoVariable<bool, GameCore::AI::Targets>::operator=(bool&&)@plt>
-    0x21a8e99: lea    rdi,[rbx+0x240]
-    0x21a8ea0: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a8ea5: mov    esi,0x19
-    0x21a8eaa: mov    rdi,rax
-    0x21a8ead: call   1f49fe0 <GameCore::AI::TargetList::reserve(unsigned int)@plt>
-    0x21a8eb2: mov    rdi,rbx
-    0x21a8eb5: call   1f10380 <GameCore::AI::Targets::InitArchive()@plt>
-    0x21a8eba: mov    rdi,r14
-    0x21a8ebd: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x21a8ec2: test   al,al
-    0x21a8ec4: je     21a8ecf
-    0x21a8ec6: mov    rax,QWORD PTR [rip+0x196b643]        # 3b14510 <GameCore::AI::Targets::PrioritizeUnitsNearCamps()+0x196c910>
-    0x21a8ecd: jmp    21a8ed6
-    0x21a8ecf: mov    rax,QWORD PTR [rip+0x196e162]        # 3b17038 <GameCore::AI::Targets::PrioritizeUnitsNearMyCities()+0x196f2b8>
-    0x21a8ed6: mov    QWORD PTR [rbx+0xa8],rax
-    0x21a8edd: mov    QWORD PTR [rbx+0xb0],0x0
-    0x21a8ee8: lea    rdi,[rbx+0xb8]
-    0x21a8eef: mov    BYTE PTR [rsp+0x6],0x1
-    0x21a8ef4: lea    rsi,[rsp+0x6]
-    0x21a8ef9: call   1e5c7f0 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::Reset(bool const&)@plt>
-    0x21a8efe: mov    DWORD PTR [rsp+0xc],0x0
-    0x21a8f06: lea    r15,[rbx+0xd8]
-    0x21a8f0d: lea    rsi,[rsp+0xc]
-    0x21a8f12: mov    rdi,r15
-    0x21a8f15: call   1e46c90 <FAutoVariable<int, GameCore::AI::Targets>::operator=(int&&)@plt>
-    0x21a8f1a: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a8f21: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x21a8f26: test   al,al
-    0x21a8f28: je     21a8f49
-    0x21a8f2a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21a8f2f: test   rax,rax
-    0x21a8f32: je     21a8f49
-    0x21a8f34: mov    DWORD PTR [rsp+0x8],0x1
-    0x21a8f3c: lea    rsi,[rsp+0x8]
-    0x21a8f41: mov    rdi,r15
-    0x21a8f44: call   1e46c90 <FAutoVariable<int, GameCore::AI::Targets>::operator=(int&&)@plt>
-    0x21a8f49: lea    rdi,[rbx+0x270]
-    0x21a8f50: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21a8f55: mov    rdi,rax
-    0x21a8f58: mov    rsi,r14
-    0x21a8f5b: call   1f43a60 <GameCore::AI::CivKnowledge::Initialize(GameCore::Player::Instance*)@plt>
-    0x21a8f60: mov    rdi,rbx
-    0x21a8f63: call   1ef9f90 <GameCore::AI::Targets::InitializeSignals()@plt>
-    0x21a8f68: mov    BYTE PTR [rbx+0x98],0x1
-    0x21a8f6f: mov    al,0x1
-    0x21a8f71: add    rsp,0x10
-    0x21a8f75: pop    rbx
-    0x21a8f76: pop    r14
-    0x21a8f78: pop    r15
-    0x21a8f7a: ret
-    */
     if (m_Initialized) return true;
     auto& game = sites.terrain.builder.game.grants.game;
     if (!player || player->game != &game || !player->player_signals || !game.map_instance || !game.visibility)
@@ -768,13 +366,12 @@ bool Targets::Initialize(GameCore::Player::Instance* player, Simulation::Distric
     if (!npcTargets(config)) return false;
     bindServices(sites, strength);
     m_player = player;
-    m_newWarStarted = false;
-    m_syncArchive.variables.at(4).dirty = true;
-    m_targets.reserve(ESTIMATE_NUMBER_TARGETS);
+    setNewWarStarted(false);
+    editTargets().reserve(ESTIMATE_NUMBER_TARGETS);
     InitArchive();
     configureOwner(*player, barbarian);
     EditKnowledgeBase().Initialize(player);
-    m_knowledgeBase.relations = relations;
+    m_knowledgeBase.m_value.relations = relations;
     InitializeSignals();
     m_Initialized = true;
     return true;
@@ -788,13 +385,10 @@ void Targets::Uninitialize() {
     if (!m_Initialized) return;
     m_Initialized = false;
     m_syncArchive.SetID(UINT32_MAX);
-    m_syncArchive.variables.at(1).dirty = true;
-    m_operationStartPoints.clear();
-    m_syncArchive.variables.at(4).dirty = true;
-    m_targets.clear();
+    editOperationStartPoints().clear();
+    editTargets().clear();
     EditKnowledgeBase().Uninitialize();
-    if (m_newWarStarted) m_syncArchive.variables.at(2).dirty = true;
-    m_newWarStarted = false;
+    setNewWarStarted(false);
     if (!m_player) return;
     m_turnActivatedSignal.Unsubscribe();
     m_turnDeactivatedSignal.Unsubscribe();
@@ -812,8 +406,8 @@ void Targets::Uninitialize() {
     // A simulator host can reuse this instance with a different map and player.
     m_mapVisibility.clear();
     m_mapAreaVisibility.clear();
-    m_knowledgeBase.game = nullptr;
-    m_knowledgeBase.relations = nullptr;
+    m_knowledgeBase.m_value.game = nullptr;
+    m_knowledgeBase.m_value.relations = nullptr;
     m_player = nullptr;
     sites_ = nullptr;
     strength_ = nullptr;
@@ -824,1418 +418,7 @@ void Targets::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x21a9160
 void Targets::CollectTargets() {
-    /* XP2 assembly
-    0x21a9160: push   rbp
-    0x21a9161: push   r15
-    0x21a9163: push   r14
-    0x21a9165: push   r13
-    0x21a9167: push   r12
-    0x21a9169: push   rbx
-    0x21a916a: sub    rsp,0x128
-    0x21a9171: mov    r15,rdi
-    0x21a9174: lea    rdi,[r15+0x240]
-    0x21a917b: mov    QWORD PTR [rsp+0x8],rdi
-    0x21a9180: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9185: mov    rdi,rax
-    0x21a9188: call   1e1a290 <GameCore::AI::TargetList::clear()@plt>
-    0x21a918d: lea    rdi,[rsp+0xe0]
-    0x21a9195: call   1e80050 <std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> >::unordered_set()@plt>
-    0x21a919a: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x21a919f: mov    r14,rax
-    0x21a91a2: mov    rax,QWORD PTR [r14]
-    0x21a91a5: mov    rdi,r14
-    0x21a91a8: call   QWORD PTR [rax+0xc0]
-    0x21a91ae: mov    r12,rax
-    0x21a91b1: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21a91b8: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21a91bd: mov    edi,eax
-    0x21a91bf: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x21a91c4: mov    QWORD PTR [rsp+0xa8],rax
-    0x21a91cc: mov    rdi,r14
-    0x21a91cf: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x21a91d4: mov    r13d,eax
-    0x21a91d7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21a91dc: mov    rdi,rax
-    0x21a91df: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x21a91e4: mov    DWORD PTR [rsp+0xb8],eax
-    0x21a91eb: mov    eax,DWORD PTR [r15+0xe8]
-    0x21a91f2: mov    DWORD PTR [rsp+0xb4],eax
-    0x21a91f9: lea    rbx,[r15+0x1e0]
-    0x21a9200: mov    rdi,rbx
-    0x21a9203: call   1e74510 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::size() const@plt>
-    0x21a9208: test   eax,eax
-    0x21a920a: mov    QWORD PTR [rsp+0x70],r15
-    0x21a920f: mov    QWORD PTR [rsp+0x88],rbx
-    0x21a9217: je     21a92fc
-    0x21a921d: lea    rdi,[rsp+0x18]
-    0x21a9222: mov    rsi,rbx
-    0x21a9225: call   1eb9740 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::begin()@plt>
-    0x21a922a: lea    rdi,[rsp+0x58]
-    0x21a922f: mov    rsi,rbx
-    0x21a9232: call   1e9eca0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::end()@plt>
-    0x21a9237: lea    rdi,[rsp+0x18]
-    0x21a923c: lea    rsi,[rsp+0x58]
-    0x21a9241: call   1fa8c30 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&)@plt>
-    0x21a9246: test   al,al
-    0x21a9248: je     21a9287
-    0x21a924a: lea    rbx,[rsp+0x18]
-    0x21a924f: lea    rbp,[rsp+0x58]
-    0x21a9254: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21a9260: mov    rdi,rbx
-    0x21a9263: call   1e320d0 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>::operator*() const@plt>
-    0x21a9268: mov    QWORD PTR [rax+0x8],0x0
-    0x21a9270: mov    rdi,rbx
-    0x21a9273: call   1f06f40 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>::operator++()@plt>
-    0x21a9278: mov    rdi,rbx
-    0x21a927b: mov    rsi,rbp
-    0x21a927e: call   1fa8c30 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&)@plt>
-    0x21a9283: test   al,al
-    0x21a9285: jne    21a9260
-    0x21a9287: lea    rbx,[r15+0x210]
-    0x21a928e: lea    rdi,[rsp+0x18]
-    0x21a9293: mov    rsi,rbx
-    0x21a9296: call   1eb9740 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::begin()@plt>
-    0x21a929b: lea    rdi,[rsp+0x58]
-    0x21a92a0: mov    rsi,rbx
-    0x21a92a3: call   1e9eca0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::end()@plt>
-    0x21a92a8: lea    rdi,[rsp+0x18]
-    0x21a92ad: lea    rsi,[rsp+0x58]
-    0x21a92b2: call   1fa8c30 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&)@plt>
-    0x21a92b7: test   al,al
-    0x21a92b9: je     21a947e
-    0x21a92bf: lea    rbx,[rsp+0x18]
-    0x21a92c4: lea    rbp,[rsp+0x58]
-    0x21a92c9: nop    DWORD PTR [rax+0x0]
-    0x21a92d0: mov    rdi,rbx
-    0x21a92d3: call   1e320d0 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>::operator*() const@plt>
-    0x21a92d8: mov    QWORD PTR [rax+0x8],0x0
-    0x21a92e0: mov    rdi,rbx
-    0x21a92e3: call   1f06f40 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>::operator++()@plt>
-    0x21a92e8: mov    rdi,rbx
-    0x21a92eb: mov    rsi,rbp
-    0x21a92ee: call   1fa8c30 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>&> const&)@plt>
-    0x21a92f3: test   al,al
-    0x21a92f5: jne    21a92d0
-    0x21a92f7: jmp    21a947e
-    0x21a92fc: mov    rax,QWORD PTR [r14]
-    0x21a92ff: mov    rdi,r14
-    0x21a9302: call   QWORD PTR [rax+0x110]
-    0x21a9308: mov    rbx,rax
-    0x21a930b: mov    rdi,rbx
-    0x21a930e: call   1f9b720 <GameCore::Map::Region::Container::begin() const@plt>
-    0x21a9313: mov    DWORD PTR [rsp+0x84],r13d
-    0x21a931b: mov    QWORD PTR [rsp+0xa0],r12
-    0x21a9323: mov    QWORD PTR [rsp+0x58],rax
-    0x21a9328: mov    rdi,rbx
-    0x21a932b: call   1e261a0 <GameCore::Map::Region::Container::end() const@plt>
-    0x21a9330: mov    QWORD PTR [rsp+0x50],rax
-    0x21a9335: lea    rdi,[rsp+0x58]
-    0x21a933a: lea    rsi,[rsp+0x50]
-    0x21a933f: call   1f19730 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21a9344: test   al,al
-    0x21a9346: je     21a93c2
-    0x21a9348: lea    rbx,[rsp+0x58]
-    0x21a934d: lea    r15,[rsp+0x18]
-    0x21a9352: lea    r13,[rsp+0xbc]
-    0x21a935a: lea    r12,[rsp+0x50]
-    0x21a935f: nop
-    0x21a9360: mov    rdi,rbx
-    0x21a9363: call   1e5d6c0 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21a9368: mov    rbp,rax
-    0x21a936b: mov    rdi,rbp
-    0x21a936e: call   1f6a2d0 <GameCore::Map::Region::Instance::GetPlotCount() const@plt>
-    0x21a9373: mov    rdi,r15
-    0x21a9376: mov    esi,eax
-    0x21a9378: call   1e53cc0 <GameCore::AI::ExplorationInfo::ExplorationInfo(unsigned int)@plt>
-    0x21a937d: mov    rdi,rbp
-    0x21a9380: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x21a9385: mov    DWORD PTR [rsp+0xbc],eax
-    0x21a938c: mov    rdi,QWORD PTR [rsp+0x88]
-    0x21a9394: mov    rsi,r13
-    0x21a9397: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a939c: mov    ecx,DWORD PTR [rsp+0x20]
-    0x21a93a0: mov    DWORD PTR [rax+0x8],ecx
-    0x21a93a3: mov    rcx,QWORD PTR [rsp+0x18]
-    0x21a93a8: mov    QWORD PTR [rax],rcx
-    0x21a93ab: mov    rdi,rbx
-    0x21a93ae: call   1f54990 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21a93b3: mov    rdi,rbx
-    0x21a93b6: mov    rsi,r12
-    0x21a93b9: call   1f19730 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21a93be: test   al,al
-    0x21a93c0: jne    21a9360
-    0x21a93c2: mov    DWORD PTR [rsp+0x58],0x0
-    0x21a93ca: mov    rax,QWORD PTR [r14]
-    0x21a93cd: mov    rdi,r14
-    0x21a93d0: call   QWORD PTR [rax+0xe0]
-    0x21a93d6: lea    rsi,[rsp+0x58]
-    0x21a93db: xor    edx,edx
-    0x21a93dd: mov    rdi,rax
-    0x21a93e0: call   1e885f0 <GameCore::Map::Area::Container::First(int*, bool) const@plt>
-    0x21a93e5: mov    rbp,rax
-    0x21a93e8: test   rbp,rbp
-    0x21a93eb: je     21a9469
-    0x21a93ed: mov    rax,QWORD PTR [rsp+0x70]
-    0x21a93f2: lea    rbx,[rax+0x210]
-    0x21a93f9: lea    r15,[rsp+0x18]
-    0x21a93fe: lea    r13,[rsp+0x50]
-    0x21a9403: lea    r12,[rsp+0x58]
-    0x21a9408: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21a9410: mov    rdi,rbp
-    0x21a9413: call   1f62040 <GameCore::Map::Area::Instance::GetPlotCount() const@plt>
-    0x21a9418: mov    rdi,r15
-    0x21a941b: mov    esi,eax
-    0x21a941d: call   1e53cc0 <GameCore::AI::ExplorationInfo::ExplorationInfo(unsigned int)@plt>
-    0x21a9422: mov    rdi,rbp
-    0x21a9425: call   1f7c790 <GameCore::Map::Area::Instance::GetID() const@plt>
-    0x21a942a: mov    DWORD PTR [rsp+0x50],eax
-    0x21a942e: mov    rdi,rbx
-    0x21a9431: mov    rsi,r13
-    0x21a9434: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a9439: mov    ecx,DWORD PTR [rsp+0x20]
-    0x21a943d: mov    DWORD PTR [rax+0x8],ecx
-    0x21a9440: mov    rcx,QWORD PTR [rsp+0x18]
-    0x21a9445: mov    QWORD PTR [rax],rcx
-    0x21a9448: mov    rax,QWORD PTR [r14]
-    0x21a944b: mov    rdi,r14
-    0x21a944e: call   QWORD PTR [rax+0xe0]
-    0x21a9454: xor    edx,edx
-    0x21a9456: mov    rdi,rax
-    0x21a9459: mov    rsi,r12
-    0x21a945c: call   1e1b590 <GameCore::Map::Area::Container::Next(int*, bool) const@plt>
-    0x21a9461: mov    rbp,rax
-    0x21a9464: test   rbp,rbp
-    0x21a9467: jne    21a9410
-    0x21a9469: mov    r15,QWORD PTR [rsp+0x70]
-    0x21a946e: mov    r12,QWORD PTR [rsp+0xa0]
-    0x21a9476: mov    r13d,DWORD PTR [rsp+0x84]
-    0x21a947e: mov    rdi,r14
-    0x21a9481: call   1e61bd0 <GameCore::Map::Instance::GetImprovementBuilder() const@plt>
-    0x21a9486: mov    rdi,rax
-    0x21a9489: call   1e0c1c0 <GameCore::Map::Improvement::Builder::GetBarbarianCampImprovement() const@plt>
-    0x21a948e: mov    ebx,eax
-    0x21a9490: lea    rdi,[rsp+0x18]
-    0x21a9495: call   1ed3510 <GameCore::AI::AiTarget::AiTarget()@plt>
-    0x21a949a: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21a94a1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21a94a6: mov    DWORD PTR [rsp+0x4c],eax
-    0x21a94aa: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21a94b1: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21a94b6: mov    QWORD PTR [rsp+0x78],rax
-    0x21a94bb: xor    esi,esi
-    0x21a94bd: mov    rdi,r12
-    0x21a94c0: call   1e27500 <GameCore::Map::UnitContainer::FindLayer(unsigned int) const@plt>
-    0x21a94c5: mov    QWORD PTR [rsp+0xd0],rax
-    0x21a94cd: mov    esi,0x3
-    0x21a94d2: mov    rdi,r12
-    0x21a94d5: call   1e27500 <GameCore::Map::UnitContainer::FindLayer(unsigned int) const@plt>
-    0x21a94da: mov    QWORD PTR [rsp+0xc8],rax
-    0x21a94e2: mov    DWORD PTR [rsp+0x94],ebx
-    0x21a94e9: mov    esi,0x1
-    0x21a94ee: mov    QWORD PTR [rsp+0xa0],r12
-    0x21a94f6: mov    rdi,r12
-    0x21a94f9: call   1e27500 <GameCore::Map::UnitContainer::FindLayer(unsigned int) const@plt>
-    0x21a94fe: mov    QWORD PTR [rsp+0xd8],rax
-    0x21a9506: test   r13d,r13d
-    0x21a9509: jle    21aa5d1
-    0x21a950f: lea    rax,[r15+0x210]
-    0x21a9516: mov    QWORD PTR [rsp+0xc0],rax
-    0x21a951e: lea    rax,[r15+0xb8]
-    0x21a9525: mov    QWORD PTR [rsp+0x40],rax
-    0x21a952a: xor    ebx,ebx
-    0x21a952c: mov    DWORD PTR [rsp+0x84],r13d
-    0x21a9534: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x21a953c: mov    esi,ebx
-    0x21a953e: call   1e6db60 <GameCore::Map::Player::Visibility::Instance::IsVisible(unsigned int) const@plt>
-    0x21a9543: test   al,al
-    0x21a9545: mov    QWORD PTR [rsp+0x98],rbx
-    0x21a954d: je     21a9760
-    0x21a9553: mov    rax,QWORD PTR [r14]
-    0x21a9556: mov    rdi,r14
-    0x21a9559: mov    esi,ebx
-    0x21a955b: call   QWORD PTR [rax+0x58]
-    0x21a955e: mov    r13,rax
-    0x21a9561: mov    rdi,r13
-    0x21a9564: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x21a9569: test   rax,rax
-    0x21a956c: mov    rbx,QWORD PTR [rsp+0x88]
-    0x21a9574: lea    rbp,[rsp+0x58]
-    0x21a9579: je     21a95aa
-    0x21a957b: mov    rdi,rax
-    0x21a957e: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x21a9583: mov    DWORD PTR [rsp+0x58],eax
-    0x21a9587: mov    rdi,rbx
-    0x21a958a: mov    rsi,rbp
-    0x21a958d: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a9592: add    DWORD PTR [rax+0x4],0x1
-    0x21a9596: add    DWORD PTR [rax+0x8],0x1
-    0x21a959a: lea    rdi,[rsp+0xe0]
-    0x21a95a2: mov    rsi,rbp
-    0x21a95a5: call   1ea2160 <std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> >::insert(unsigned int const&)@plt>
-    0x21a95aa: mov    rdi,r13
-    0x21a95ad: call   1f3a0b0 <GameCore::Map::Plot::Instance::GetArea() const@plt>
-    0x21a95b2: test   rax,rax
-    0x21a95b5: je     21a95db
-    0x21a95b7: mov    rdi,rax
-    0x21a95ba: call   1f7c790 <GameCore::Map::Area::Instance::GetID() const@plt>
-    0x21a95bf: mov    DWORD PTR [rsp+0x58],eax
-    0x21a95c3: mov    rdi,QWORD PTR [rsp+0xc0]
-    0x21a95cb: mov    rsi,rbp
-    0x21a95ce: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a95d3: add    DWORD PTR [rax+0x4],0x1
-    0x21a95d7: add    DWORD PTR [rax+0x8],0x1
-    0x21a95db: mov    eax,DWORD PTR [rsp+0xb4]
-    0x21a95e2: cmp    DWORD PTR [rsp+0xb8],eax
-    0x21a95e9: jge    21a9610
-    0x21a95eb: mov    rdi,r13
-    0x21a95ee: call   1fb97b0 <GameCore::Map::Plot::Instance::IsOwned() const@plt>
-    0x21a95f3: test   al,al
-    0x21a95f5: je     21a9610
-    0x21a95f7: mov    rdi,r13
-    0x21a95fa: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x21a95ff: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21a9603: jne    21aa5b0
-    0x21a9609: nop    DWORD PTR [rax+0x0]
-    0x21a9610: lea    rdi,[rsp+0x58]
-    0x21a9615: mov    rsi,r13
-    0x21a9618: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x21a961d: mov    rax,QWORD PTR [rsp+0x58]
-    0x21a9622: mov    QWORD PTR [rsp+0x1c],rax
-    0x21a9627: mov    rdi,r13
-    0x21a962a: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x21a962f: mov    r12d,eax
-    0x21a9632: mov    rax,QWORD PTR [r13+0x0]
-    0x21a9636: mov    rdi,r13
-    0x21a9639: call   QWORD PTR [rax+0x38]
-    0x21a963c: mov    rdi,rax
-    0x21a963f: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x21a9644: cmp    eax,0xffffffff
-    0x21a9647: je     21a9c83
-    0x21a964d: mov    rax,QWORD PTR [r13+0x0]
-    0x21a9651: mov    rdi,r13
-    0x21a9654: call   QWORD PTR [rax+0x38]
-    0x21a9657: lea    rbx,[rsp+0x50]
-    0x21a965c: mov    rdi,rbx
-    0x21a965f: mov    rsi,rax
-    0x21a9662: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a9667: mov    rdi,rbx
-    0x21a966a: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x21a966f: mov    r15d,eax
-    0x21a9672: mov    rax,QWORD PTR [r13+0x0]
-    0x21a9676: mov    rdi,r13
-    0x21a9679: call   QWORD PTR [rax+0x38]
-    0x21a967c: mov    rdi,rbx
-    0x21a967f: mov    rsi,rax
-    0x21a9682: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a9687: lea    rdi,[rsp+0x28]
-    0x21a968c: mov    rsi,rbx
-    0x21a968f: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9694: mov    rbp,QWORD PTR [rsp+0x70]
-    0x21a9699: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x21a96a0: call   1ee6be0 <GameCore::Player::Instance::GetInfluenceMap() const@plt>
-    0x21a96a5: mov    rdi,rax
-    0x21a96a8: mov    rsi,QWORD PTR [rsp+0x98]
-    0x21a96b0: call   1e13e10 <GameCore::AI::InfluenceMap::GetInfluence(int) const@plt>
-    0x21a96b5: mov    DWORD PTR [rsp+0xb0],r12d
-    0x21a96bd: mov    DWORD PTR [rsp+0x34],eax
-    0x21a96c1: mov    WORD PTR [rsp+0x38],0x100
-    0x21a96c8: mov    rax,QWORD PTR [r13+0x0]
-    0x21a96cc: mov    rdi,r13
-    0x21a96cf: call   QWORD PTR [rax+0x38]
-    0x21a96d2: mov    rdi,rbx
-    0x21a96d5: mov    rsi,rax
-    0x21a96d8: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a96dd: mov    rdi,rbx
-    0x21a96e0: call   1eb3f60 <GameCore::City::CManager::GetDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x21a96e5: mov    r12,rax
-    0x21a96e8: mov    rdi,r12
-    0x21a96eb: call   1f6bb70 <GameCore::District::Instance::IsDefensible() const@plt>
-    0x21a96f0: mov    BYTE PTR [rsp+0x17],al
-    0x21a96f4: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x21a96f9: mov    rbx,rax
-    0x21a96fc: mov    rdi,r12
-    0x21a96ff: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x21a9704: mov    rdi,rbx
-    0x21a9707: mov    esi,eax
-    0x21a9709: call   1e67c10 <GameCore::Rules::Economic::Instance::IsSpecialtyDistrict(GameCore::DistrictTypes)@plt>
-    0x21a970e: mov    ebx,eax
-    0x21a9710: cmp    r15d,DWORD PTR [rsp+0x4c]
-    0x21a9715: jne    21a98fc
-    0x21a971b: mov    rax,QWORD PTR [rip+0x1963166]        # 3b0c888 <GameCore::AI::TARGET_MY_CITY-0xf4010>
-    0x21a9722: mov    esi,DWORD PTR [rax]
-    0x21a9724: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9729: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a972e: cmp    BYTE PTR [rax],0x0
-    0x21a9731: je     21a9c70
-    0x21a9737: mov    rax,QWORD PTR [rip+0x196314a]        # 3b0c888 <GameCore::AI::TARGET_MY_CITY-0xf4010>
-    0x21a973e: mov    eax,DWORD PTR [rax]
-    0x21a9740: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9744: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9749: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a974e: mov    rdi,rax
-    0x21a9751: lea    rsi,[rsp+0x18]
-    0x21a9756: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a975b: jmp    21a9c70
-    0x21a9760: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x21a9768: mov    esi,ebx
-    0x21a976a: call   1f29c80 <GameCore::Map::Player::Visibility::Instance::IsRevealed(unsigned int) const@plt>
-    0x21a976f: test   al,al
-    0x21a9771: je     21aa5b0
-    0x21a9777: mov    rax,QWORD PTR [r14]
-    0x21a977a: mov    rdi,r14
-    0x21a977d: mov    rsi,QWORD PTR [rsp+0x98]
-    0x21a9785: call   QWORD PTR [rax+0x58]
-    0x21a9788: mov    rbp,rax
-    0x21a978b: mov    rdi,rbp
-    0x21a978e: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x21a9793: test   rax,rax
-    0x21a9796: je     21a97e1
-    0x21a9798: mov    rdi,rax
-    0x21a979b: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x21a97a0: mov    DWORD PTR [rsp+0x58],eax
-    0x21a97a4: mov    rdi,QWORD PTR [rsp+0x88]
-    0x21a97ac: lea    rbx,[rsp+0x58]
-    0x21a97b1: mov    rsi,rbx
-    0x21a97b4: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a97b9: add    DWORD PTR [rax+0x4],0x1
-    0x21a97bd: mov    rdi,QWORD PTR [rsp+0xc0]
-    0x21a97c5: mov    rsi,rbx
-    0x21a97c8: call   1fa0b90 <eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>::operator[](unsigned int const&)@plt>
-    0x21a97cd: add    DWORD PTR [rax+0x4],0x1
-    0x21a97d1: lea    rdi,[rsp+0xe0]
-    0x21a97d9: mov    rsi,rbx
-    0x21a97dc: call   1ea2160 <std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> >::insert(unsigned int const&)@plt>
-    0x21a97e1: mov    rdi,rbp
-    0x21a97e4: call   1e56420 <GameCore::Map::Plot::Instance::IsGoodyHut() const@plt>
-    0x21a97e9: test   al,al
-    0x21a97eb: je     21a987a
-    0x21a97f1: mov    rax,QWORD PTR [rip+0x1963ee0]        # 3b0d6d8 <GameCore::AI::TARGET_GOODY_HUT-0xf31f8>
-    0x21a97f8: mov    esi,DWORD PTR [rax]
-    0x21a97fa: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a97ff: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9804: cmp    BYTE PTR [rax],0x0
-    0x21a9807: je     21aa5b0
-    0x21a980d: lea    rbx,[rsp+0x58]
-    0x21a9812: mov    rdi,rbx
-    0x21a9815: mov    rsi,rbp
-    0x21a9818: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x21a981d: mov    rax,QWORD PTR [rsp+0x58]
-    0x21a9822: mov    QWORD PTR [rsp+0x1c],rax
-    0x21a9827: mov    rax,QWORD PTR [rip+0x1963eaa]        # 3b0d6d8 <GameCore::AI::TARGET_GOODY_HUT-0xf31f8>
-    0x21a982e: mov    eax,DWORD PTR [rax]
-    0x21a9830: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9834: mov    rdi,rbx
-    0x21a9837: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a983c: lea    rdi,[rsp+0x28]
-    0x21a9841: mov    rsi,rbx
-    0x21a9844: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9849: lea    rax,[rsp+0x34]
-    0x21a984e: mov    BYTE PTR [rax+0x6],0x0
-    0x21a9852: mov    WORD PTR [rax+0x4],0x0
-    0x21a9858: mov    DWORD PTR [rax],0x0
-    0x21a985e: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9863: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9868: mov    rdi,rax
-    0x21a986b: lea    rsi,[rsp+0x18]
-    0x21a9870: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9875: jmp    21aa5b0
-    0x21a987a: mov    rdi,rbp
-    0x21a987d: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x21a9882: cmp    eax,DWORD PTR [rsp+0x94]
-    0x21a9889: jne    21a99cf
-    0x21a988f: lea    rbx,[rsp+0x58]
-    0x21a9894: mov    rdi,rbx
-    0x21a9897: mov    rsi,rbp
-    0x21a989a: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x21a989f: mov    rax,QWORD PTR [rsp+0x58]
-    0x21a98a4: mov    QWORD PTR [rsp+0x1c],rax
-    0x21a98a9: mov    rax,QWORD PTR [rip+0x1960788]        # 3b0a038 <GameCore::AI::TARGET_BARBARIAN_CAMP-0xf6870>
-    0x21a98b0: mov    eax,DWORD PTR [rax]
-    0x21a98b2: mov    DWORD PTR [rsp+0x18],eax
-    0x21a98b6: mov    rdi,rbx
-    0x21a98b9: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a98be: lea    rdi,[rsp+0x28]
-    0x21a98c3: mov    rsi,rbx
-    0x21a98c6: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a98cb: lea    rax,[rsp+0x34]
-    0x21a98d0: mov    BYTE PTR [rax+0x6],0x0
-    0x21a98d4: mov    WORD PTR [rax+0x4],0x0
-    0x21a98da: mov    DWORD PTR [rax],0x0
-    0x21a98e0: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a98e5: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a98ea: mov    rdi,rax
-    0x21a98ed: lea    rsi,[rsp+0x18]
-    0x21a98f2: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a98f7: jmp    21aa5b0
-    0x21a98fc: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x21a9903: mov    esi,r15d
-    0x21a9906: call   1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21a990b: test   al,al
-    0x21a990d: je     21a9be5
-    0x21a9913: cmp    BYTE PTR [rsp+0x17],0x0
-    0x21a9918: je     21a9962
-    0x21a991a: mov    rax,QWORD PTR [rip+0x196a7f7]        # 3b14118 <GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT-0xec784>
-    0x21a9921: mov    esi,DWORD PTR [rax]
-    0x21a9923: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9928: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a992d: cmp    BYTE PTR [rax],0x0
-    0x21a9930: je     21a9962
-    0x21a9932: mov    rax,QWORD PTR [rip+0x196a7df]        # 3b14118 <GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT-0xec784>
-    0x21a9939: mov    eax,DWORD PTR [rax]
-    0x21a993b: mov    DWORD PTR [rsp+0x18],eax
-    0x21a993f: mov    rdi,r12
-    0x21a9942: call   1f497f0 <GameCore::District::Instance::GetAttackRange() const@plt>
-    0x21a9947: mov    DWORD PTR [rsp+0x30],eax
-    0x21a994b: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9950: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9955: mov    rdi,rax
-    0x21a9958: lea    rsi,[rsp+0x18]
-    0x21a995d: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9962: test   bl,bl
-    0x21a9964: je     21a9c70
-    0x21a996a: mov    rax,QWORD PTR [rip+0x19613f7]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x21a9971: mov    esi,DWORD PTR [rax]
-    0x21a9973: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9978: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a997d: cmp    BYTE PTR [rax],0x0
-    0x21a9980: je     21a9c70
-    0x21a9986: mov    rdi,r12
-    0x21a9989: call   1fb8ee8 <GameCore::District::Instance::IsComplete() const@plt>
-    0x21a998e: test   al,al
-    0x21a9990: je     21a9c70
-    0x21a9996: mov    rdi,r12
-    0x21a9999: call   1fb8d68 <GameCore::District::Instance::IsPillaged() const@plt>
-    0x21a999e: test   al,al
-    0x21a99a0: jne    21a9c70
-    0x21a99a6: mov    rax,QWORD PTR [rip+0x19613bb]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x21a99ad: mov    eax,DWORD PTR [rax]
-    0x21a99af: mov    DWORD PTR [rsp+0x18],eax
-    0x21a99b3: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a99b8: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a99bd: mov    rdi,rax
-    0x21a99c0: lea    rsi,[rsp+0x18]
-    0x21a99c5: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a99ca: jmp    21a9c70
-    0x21a99cf: mov    rdi,rbp
-    0x21a99d2: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x21a99d7: cmp    eax,0xffffffff
-    0x21a99da: je     21a9aa6
-    0x21a99e0: mov    rdi,rbp
-    0x21a99e3: call   1fb8c20 <GameCore::Map::Plot::Instance::IsImprovementPillaged() const@plt>
-    0x21a99e8: test   al,al
-    0x21a99ea: jne    21a9aa6
-    0x21a99f0: mov    rdi,rbp
-    0x21a99f3: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x21a99f8: cmp    eax,0xffffffff
-    0x21a99fb: je     21a9aa6
-    0x21a9a01: mov    rdi,rbp
-    0x21a9a04: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x21a9a09: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21a9a0e: mov    esi,eax
-    0x21a9a10: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21a9a15: test   al,al
-    0x21a9a17: je     21a9aa6
-    0x21a9a1d: mov    rax,QWORD PTR [rip+0x195cf84]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x21a9a24: mov    esi,DWORD PTR [rax]
-    0x21a9a26: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9a2b: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9a30: cmp    BYTE PTR [rax],0x0
-    0x21a9a33: je     21aa5b0
-    0x21a9a39: lea    rbx,[rsp+0x58]
-    0x21a9a3e: mov    rdi,rbx
-    0x21a9a41: mov    rsi,rbp
-    0x21a9a44: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x21a9a49: mov    rax,QWORD PTR [rsp+0x58]
-    0x21a9a4e: mov    QWORD PTR [rsp+0x1c],rax
-    0x21a9a53: mov    rax,QWORD PTR [rip+0x195cf4e]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x21a9a5a: mov    eax,DWORD PTR [rax]
-    0x21a9a5c: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9a60: mov    rdi,rbx
-    0x21a9a63: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a9a68: lea    rdi,[rsp+0x28]
-    0x21a9a6d: mov    rsi,rbx
-    0x21a9a70: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9a75: lea    rax,[rsp+0x34]
-    0x21a9a7a: mov    BYTE PTR [rax+0x6],0x0
-    0x21a9a7e: mov    WORD PTR [rax+0x4],0x0
-    0x21a9a84: mov    DWORD PTR [rax],0x0
-    0x21a9a8a: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9a8f: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9a94: mov    rdi,rax
-    0x21a9a97: lea    rsi,[rsp+0x18]
-    0x21a9a9c: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9aa1: jmp    21aa5b0
-    0x21a9aa6: mov    rax,QWORD PTR [rbp+0x0]
-    0x21a9aaa: mov    rdi,rbp
-    0x21a9aad: call   QWORD PTR [rax+0x38]
-    0x21a9ab0: mov    rdi,rax
-    0x21a9ab3: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x21a9ab8: cmp    eax,0xffffffff
-    0x21a9abb: je     21aa5b0
-    0x21a9ac1: mov    rax,QWORD PTR [rbp+0x0]
-    0x21a9ac5: mov    rdi,rbp
-    0x21a9ac8: call   QWORD PTR [rax+0x38]
-    0x21a9acb: lea    r15,[rsp+0x58]
-    0x21a9ad0: mov    rdi,r15
-    0x21a9ad3: mov    rsi,rax
-    0x21a9ad6: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a9adb: mov    rdi,r15
-    0x21a9ade: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x21a9ae3: mov    r13d,eax
-    0x21a9ae6: mov    rdi,r15
-    0x21a9ae9: mov    rsi,rbp
-    0x21a9aec: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x21a9af1: mov    rbx,QWORD PTR [rsp+0x70]
-    0x21a9af6: mov    rax,QWORD PTR [rsp+0x58]
-    0x21a9afb: mov    QWORD PTR [rsp+0x1c],rax
-    0x21a9b00: mov    rax,QWORD PTR [rbp+0x0]
-    0x21a9b04: mov    rdi,rbp
-    0x21a9b07: call   QWORD PTR [rax+0x38]
-    0x21a9b0a: mov    rdi,r15
-    0x21a9b0d: mov    rsi,rax
-    0x21a9b10: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a9b15: lea    rdi,[rsp+0x28]
-    0x21a9b1a: mov    rsi,r15
-    0x21a9b1d: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9b22: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a9b29: call   1ee6be0 <GameCore::Player::Instance::GetInfluenceMap() const@plt>
-    0x21a9b2e: mov    rdi,rax
-    0x21a9b31: mov    rsi,QWORD PTR [rsp+0x98]
-    0x21a9b39: call   1e13e10 <GameCore::AI::InfluenceMap::GetInfluence(int) const@plt>
-    0x21a9b3e: mov    DWORD PTR [rsp+0x34],eax
-    0x21a9b42: mov    WORD PTR [rsp+0x38],0x100
-    0x21a9b49: mov    BYTE PTR [rsp+0x3a],0x0
-    0x21a9b4e: mov    rax,QWORD PTR [rbp+0x0]
-    0x21a9b52: mov    rdi,rbp
-    0x21a9b55: call   QWORD PTR [rax+0x38]
-    0x21a9b58: mov    rdi,r15
-    0x21a9b5b: mov    rsi,rax
-    0x21a9b5e: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21a9b63: mov    rdi,r15
-    0x21a9b66: call   1eb3f60 <GameCore::City::CManager::GetDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x21a9b6b: mov    r12,rax
-    0x21a9b6e: mov    rdi,r12
-    0x21a9b71: call   1f6bb70 <GameCore::District::Instance::IsDefensible() const@plt>
-    0x21a9b76: mov    ebx,eax
-    0x21a9b78: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x21a9b7d: mov    rbp,rax
-    0x21a9b80: mov    rdi,r12
-    0x21a9b83: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x21a9b88: mov    rdi,rbp
-    0x21a9b8b: mov    esi,eax
-    0x21a9b8d: call   1e67c10 <GameCore::Rules::Economic::Instance::IsSpecialtyDistrict(GameCore::DistrictTypes)@plt>
-    0x21a9b92: mov    r15d,eax
-    0x21a9b95: cmp    r13d,DWORD PTR [rsp+0x4c]
-    0x21a9b9a: jne    21aa192
-    0x21a9ba0: mov    rax,QWORD PTR [rip+0x1962ce1]        # 3b0c888 <GameCore::AI::TARGET_MY_CITY-0xf4010>
-    0x21a9ba7: mov    esi,DWORD PTR [rax]
-    0x21a9ba9: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9bae: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9bb3: cmp    BYTE PTR [rax],0x0
-    0x21a9bb6: je     21aa5b0
-    0x21a9bbc: mov    rax,QWORD PTR [rip+0x1962cc5]        # 3b0c888 <GameCore::AI::TARGET_MY_CITY-0xf4010>
-    0x21a9bc3: mov    eax,DWORD PTR [rax]
-    0x21a9bc5: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9bc9: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9bce: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9bd3: mov    rdi,rax
-    0x21a9bd6: lea    rsi,[rsp+0x18]
-    0x21a9bdb: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9be0: jmp    21aa5b0
-    0x21a9be5: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21a9bea: mov    esi,r15d
-    0x21a9bed: call   1fb9230 <GameCore::Player::Diplomacy::HasAllied(GameCore::PlayerTypes) const@plt>
-    0x21a9bf2: test   al,al
-    0x21a9bf4: je     21a9c34
-    0x21a9bf6: mov    rax,QWORD PTR [rip+0x1971f53]        # 3b1bb50 <GameCore::AI::TARGET_ALLY_SUPPORT-0xe4d84>
-    0x21a9bfd: mov    esi,DWORD PTR [rax]
-    0x21a9bff: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9c04: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9c09: cmp    BYTE PTR [rax],0x0
-    0x21a9c0c: je     21a9c34
-    0x21a9c0e: mov    rax,QWORD PTR [rip+0x1971f3b]        # 3b1bb50 <GameCore::AI::TARGET_ALLY_SUPPORT-0xe4d84>
-    0x21a9c15: mov    eax,DWORD PTR [rax]
-    0x21a9c17: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9c1b: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9c20: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9c25: mov    rdi,rax
-    0x21a9c28: lea    rsi,[rsp+0x18]
-    0x21a9c2d: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9c32: jmp    21a9c70
-    0x21a9c34: mov    rax,QWORD PTR [rip+0x196237d]        # 3b0bfb8 <GameCore::AI::TARGET_NEUTRAL_CITY-0xf48ec>
-    0x21a9c3b: mov    esi,DWORD PTR [rax]
-    0x21a9c3d: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9c42: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9c47: cmp    BYTE PTR [rax],0x0
-    0x21a9c4a: je     21a9c70
-    0x21a9c4c: mov    rax,QWORD PTR [rip+0x1962365]        # 3b0bfb8 <GameCore::AI::TARGET_NEUTRAL_CITY-0xf48ec>
-    0x21a9c53: mov    eax,DWORD PTR [rax]
-    0x21a9c55: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9c59: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9c5e: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9c63: mov    rdi,rax
-    0x21a9c66: lea    rsi,[rsp+0x18]
-    0x21a9c6b: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9c70: cmp    BYTE PTR [rsp+0x17],0x0
-    0x21a9c75: mov    r12d,DWORD PTR [rsp+0xb0]
-    0x21a9c7d: jne    21aa5b0
-    0x21a9c83: mov    esi,0xffffffff
-    0x21a9c88: xor    ecx,ecx
-    0x21a9c8a: mov    r8d,0x1
-    0x21a9c90: lea    rdi,[rsp+0x58]
-    0x21a9c95: mov    edx,DWORD PTR [rsp+0x4c]
-    0x21a9c99: call   1ee2ad0 <GameCore::Combat::Manager::GetBestDefender(GameCore::PlotCoord const&, GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Unit::Instance const*, unsigned int)@plt>
-    0x21a9c9e: mov    rbp,rax
-    0x21a9ca1: test   rbp,rbp
-    0x21a9ca4: je     21a9cc2
-    0x21a9ca6: mov    rdi,rbp
-    0x21a9ca9: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x21a9cae: test   al,al
-    0x21a9cb0: jne    21a9cc2
-    0x21a9cb2: mov    rdi,rbp
-    0x21a9cb5: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21a9cba: test   al,al
-    0x21a9cbc: je     21a9f23
-    0x21a9cc2: mov    ebx,DWORD PTR [rsp+0x94]
-    0x21a9cc9: cmp    ebx,0xffffffff
-    0x21a9ccc: je     21a9d48
-    0x21a9cce: mov    rdi,r13
-    0x21a9cd1: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x21a9cd6: cmp    eax,ebx
-    0x21a9cd8: jne    21a9d48
-    0x21a9cda: mov    rax,QWORD PTR [rip+0x1960357]        # 3b0a038 <GameCore::AI::TARGET_BARBARIAN_CAMP-0xf6870>
-    0x21a9ce1: mov    esi,DWORD PTR [rax]
-    0x21a9ce3: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9ce8: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9ced: cmp    BYTE PTR [rax],0x0
-    0x21a9cf0: je     21aa5b0
-    0x21a9cf6: mov    rax,QWORD PTR [rip+0x196033b]        # 3b0a038 <GameCore::AI::TARGET_BARBARIAN_CAMP-0xf6870>
-    0x21a9cfd: mov    eax,DWORD PTR [rax]
-    0x21a9cff: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9d03: lea    rbx,[rsp+0x50]
-    0x21a9d08: mov    rdi,rbx
-    0x21a9d0b: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a9d10: lea    rdi,[rsp+0x28]
-    0x21a9d15: mov    rsi,rbx
-    0x21a9d18: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9d1d: mov    DWORD PTR [rsp+0x34],0x0
-    0x21a9d25: mov    WORD PTR [rsp+0x38],0x0
-    0x21a9d2c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9d31: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9d36: mov    rdi,rax
-    0x21a9d39: lea    rsi,[rsp+0x18]
-    0x21a9d3e: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9d43: jmp    21aa5b0
-    0x21a9d48: mov    rdi,r13
-    0x21a9d4b: call   1e56420 <GameCore::Map::Plot::Instance::IsGoodyHut() const@plt>
-    0x21a9d50: test   al,al
-    0x21a9d52: je     21a9dc2
-    0x21a9d54: mov    rax,QWORD PTR [rip+0x196397d]        # 3b0d6d8 <GameCore::AI::TARGET_GOODY_HUT-0xf31f8>
-    0x21a9d5b: mov    esi,DWORD PTR [rax]
-    0x21a9d5d: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9d62: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9d67: cmp    BYTE PTR [rax],0x0
-    0x21a9d6a: je     21aa5b0
-    0x21a9d70: mov    rax,QWORD PTR [rip+0x1963961]        # 3b0d6d8 <GameCore::AI::TARGET_GOODY_HUT-0xf31f8>
-    0x21a9d77: mov    eax,DWORD PTR [rax]
-    0x21a9d79: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9d7d: lea    rbx,[rsp+0x50]
-    0x21a9d82: mov    rdi,rbx
-    0x21a9d85: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a9d8a: lea    rdi,[rsp+0x28]
-    0x21a9d8f: mov    rsi,rbx
-    0x21a9d92: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9d97: mov    DWORD PTR [rsp+0x34],0x0
-    0x21a9d9f: mov    WORD PTR [rsp+0x38],0x0
-    0x21a9da6: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9dab: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9db0: mov    rdi,rax
-    0x21a9db3: lea    rsi,[rsp+0x18]
-    0x21a9db8: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9dbd: jmp    21aa5b0
-    0x21a9dc2: mov    rbp,QWORD PTR [rsp+0xa0]
-    0x21a9dca: mov    rdi,rbp
-    0x21a9dcd: lea    r15,[rsp+0x58]
-    0x21a9dd2: mov    rsi,r15
-    0x21a9dd5: mov    rdx,QWORD PTR [rsp+0xd8]
-    0x21a9ddd: call   1f67de0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, GameCore::Map::SparseComponentIDGrid const*) const@plt>
-    0x21a9de2: mov    rbx,rax
-    0x21a9de5: mov    rdi,rbx
-    0x21a9de8: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x21a9ded: test   eax,eax
-    0x21a9def: je     21a9fe5
-    0x21a9df5: mov    rax,QWORD PTR [rip+0x1971e04]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x21a9dfc: mov    esi,DWORD PTR [rax]
-    0x21a9dfe: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9e03: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9e08: cmp    BYTE PTR [rax],0x0
-    0x21a9e0b: je     21aa5b0
-    0x21a9e11: mov    rdi,rbx
-    0x21a9e14: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x21a9e19: mov    rbp,rax
-    0x21a9e1c: mov    rdi,rbx
-    0x21a9e1f: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x21a9e24: mov    r12,rax
-    0x21a9e27: cmp    rbp,r12
-    0x21a9e2a: je     21aa5b0
-    0x21a9e30: mov    rdi,rbp
-    0x21a9e33: call   1e34320 <GameCore::Unit::CManager::GetUnit(GameCore::Player::ComponentID const&)@plt>
-    0x21a9e38: mov    rbx,rax
-    0x21a9e3b: test   rbx,rbx
-    0x21a9e3e: je     21a9f11
-    0x21a9e44: mov    rdi,rbx
-    0x21a9e47: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21a9e4c: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21a9e50: je     21a9f11
-    0x21a9e56: mov    rdi,rbx
-    0x21a9e59: call   1faa410 <GameCore::Unit::CInstance::GetFormationClass() const@plt>
-    0x21a9e5e: cmp    eax,0x2
-    0x21a9e61: jne    21a9f11
-    0x21a9e67: mov    rdi,rbx
-    0x21a9e6a: call   1f7ef30 <GameCore::Unit::Instance::GetTrade() const@plt>
-    0x21a9e6f: mov    rdi,rax
-    0x21a9e72: call   1e50bc0 <GameCore::Unit::Trade::IsOnActiveRoute() const@plt>
-    0x21a9e77: test   al,al
-    0x21a9e79: je     21a9f11
-    0x21a9e7f: mov    rdi,rbx
-    0x21a9e82: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21a9e87: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21a9e8c: mov    esi,eax
-    0x21a9e8e: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21a9e93: test   al,al
-    0x21a9e95: je     21a9f11
-    0x21a9e97: mov    rdi,rbx
-    0x21a9e9a: call   1f7ef30 <GameCore::Unit::Instance::GetTrade() const@plt>
-    0x21a9e9f: mov    r15,rax
-    0x21a9ea2: mov    rdi,r13
-    0x21a9ea5: call   1fb9660 <GameCore::Map::Plot::Instance::IsWater() const@plt>
-    0x21a9eaa: xor    al,0x1
-    0x21a9eac: movzx  esi,al
-    0x21a9eaf: add    esi,esi
-    0x21a9eb1: mov    rdi,r15
-    0x21a9eb4: call   1f77b00 <GameCore::Unit::Trade::IsImmuneToPlunder(GameCore::DomainTypes) const@plt>
-    0x21a9eb9: test   al,al
-    0x21a9ebb: jne    21a9f11
-    0x21a9ebd: mov    rax,QWORD PTR [rip+0x196438c]        # 3b0e250 <GameCore::AI::TARGET_TRADER-0xf2664>
-    0x21a9ec4: mov    eax,DWORD PTR [rax]
-    0x21a9ec6: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9eca: lea    r15,[rsp+0x50]
-    0x21a9ecf: mov    rdi,r15
-    0x21a9ed2: mov    rsi,rbx
-    0x21a9ed5: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21a9eda: lea    rdi,[rsp+0x28]
-    0x21a9edf: mov    rsi,r15
-    0x21a9ee2: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9ee7: mov    rdi,rbx
-    0x21a9eea: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21a9eef: mov    DWORD PTR [rsp+0x34],eax
-    0x21a9ef3: mov    WORD PTR [rsp+0x38],0x1
-    0x21a9efa: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9eff: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9f04: mov    rdi,rax
-    0x21a9f07: lea    rsi,[rsp+0x18]
-    0x21a9f0c: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9f11: add    rbp,0x8
-    0x21a9f15: cmp    r12,rbp
-    0x21a9f18: jne    21a9e30
-    0x21a9f1e: jmp    21aa5b0
-    0x21a9f23: mov    rdi,rbp
-    0x21a9f26: call   1e764f0 <GameCore::Unit::Instance::HasHiddenVisibility() const@plt>
-    0x21a9f2b: test   al,al
-    0x21a9f2d: je     21a9f53
-    0x21a9f2f: mov    rax,QWORD PTR [rsp+0x70]
-    0x21a9f34: mov    rdi,QWORD PTR [rax+0xa0]
-    0x21a9f3b: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x21a9f40: mov    rdi,rax
-    0x21a9f43: mov    rsi,rbp
-    0x21a9f46: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x21a9f4b: test   al,al
-    0x21a9f4d: je     21a9cc2
-    0x21a9f53: mov    rdi,rbp
-    0x21a9f56: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x21a9f5b: cmp    eax,0x1
-    0x21a9f5e: jne    21aa111
-    0x21a9f64: mov    rax,QWORD PTR [rip+0x196a665]        # 3b145d0 <GameCore::AI::TARGET_AIR_UNIT-0xec308>
-    0x21a9f6b: mov    esi,DWORD PTR [rax]
-    0x21a9f6d: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21a9f72: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21a9f77: cmp    BYTE PTR [rax],0x0
-    0x21a9f7a: je     21aa5b0
-    0x21a9f80: mov    rax,QWORD PTR [rip+0x196a649]        # 3b145d0 <GameCore::AI::TARGET_AIR_UNIT-0xec308>
-    0x21a9f87: mov    eax,DWORD PTR [rax]
-    0x21a9f89: mov    DWORD PTR [rsp+0x18],eax
-    0x21a9f8d: lea    rbx,[rsp+0x50]
-    0x21a9f92: mov    rdi,rbx
-    0x21a9f95: mov    rsi,rbp
-    0x21a9f98: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21a9f9d: lea    rdi,[rsp+0x28]
-    0x21a9fa2: mov    rsi,rbx
-    0x21a9fa5: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a9faa: mov    rdi,rbp
-    0x21a9fad: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21a9fb2: mov    DWORD PTR [rsp+0x34],eax
-    0x21a9fb6: mov    rdi,rbp
-    0x21a9fb9: call   1ec2d60 <GameCore::Unit::Instance::GetRange() const@plt>
-    0x21a9fbe: mov    DWORD PTR [rsp+0x30],eax
-    0x21a9fc2: mov    WORD PTR [rsp+0x38],0x101
-    0x21a9fc9: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21a9fce: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21a9fd3: mov    rdi,rax
-    0x21a9fd6: lea    rsi,[rsp+0x18]
-    0x21a9fdb: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21a9fe0: jmp    21aa5b0
-    0x21a9fe5: mov    rdi,rbp
-    0x21a9fe8: mov    rsi,r15
-    0x21a9feb: mov    rdx,QWORD PTR [rsp+0xd0]
-    0x21a9ff3: call   1f67de0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, GameCore::Map::SparseComponentIDGrid const*) const@plt>
-    0x21a9ff8: mov    rbx,rax
-    0x21a9ffb: mov    rdi,rbx
-    0x21a9ffe: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x21aa003: cmp    eax,0x1
-    0x21aa006: jne    21aa024
-    0x21aa008: xor    esi,esi
-    0x21aa00a: mov    rdi,rbx
-    0x21aa00d: call   1eabc30 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::operator[](unsigned long) const@plt>
-    0x21aa012: mov    rdi,rax
-    0x21aa015: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x21aa01a: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21aa01e: jne    21aa261
-    0x21aa024: mov    rdi,rbp
-    0x21aa027: mov    rsi,r15
-    0x21aa02a: mov    rdx,QWORD PTR [rsp+0xc8]
-    0x21aa032: call   1f67de0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, GameCore::Map::SparseComponentIDGrid const*) const@plt>
-    0x21aa037: mov    rbp,rax
-    0x21aa03a: mov    rdi,rbp
-    0x21aa03d: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x21aa042: cmp    eax,0x1
-    0x21aa045: jne    21aa063
-    0x21aa047: xor    esi,esi
-    0x21aa049: mov    rdi,rbp
-    0x21aa04c: call   1eabc30 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::operator[](unsigned long) const@plt>
-    0x21aa051: mov    rdi,rax
-    0x21aa054: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x21aa059: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21aa05d: jne    21aa481
-    0x21aa063: mov    rdi,r13
-    0x21aa066: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x21aa06b: cmp    eax,0xffffffff
-    0x21aa06e: je     21aa5b0
-    0x21aa074: mov    rdi,r13
-    0x21aa077: call   1fb8c20 <GameCore::Map::Plot::Instance::IsImprovementPillaged() const@plt>
-    0x21aa07c: cmp    r12d,0xffffffff
-    0x21aa080: je     21aa5b0
-    0x21aa086: test   al,al
-    0x21aa088: jne    21aa5b0
-    0x21aa08e: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21aa093: mov    esi,r12d
-    0x21aa096: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21aa09b: test   al,al
-    0x21aa09d: je     21aa5b0
-    0x21aa0a3: mov    rax,QWORD PTR [rip+0x195c8fe]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x21aa0aa: mov    esi,DWORD PTR [rax]
-    0x21aa0ac: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa0b1: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa0b6: cmp    BYTE PTR [rax],0x0
-    0x21aa0b9: je     21aa5b0
-    0x21aa0bf: mov    rax,QWORD PTR [rip+0x195c8e2]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x21aa0c6: mov    eax,DWORD PTR [rax]
-    0x21aa0c8: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa0cc: lea    rbx,[rsp+0x50]
-    0x21aa0d1: mov    rdi,rbx
-    0x21aa0d4: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21aa0d9: lea    rdi,[rsp+0x28]
-    0x21aa0de: mov    rsi,rbx
-    0x21aa0e1: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa0e6: mov    DWORD PTR [rsp+0x34],0x0
-    0x21aa0ee: mov    WORD PTR [rsp+0x38],0x0
-    0x21aa0f5: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa0fa: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa0ff: mov    rdi,rax
-    0x21aa102: lea    rsi,[rsp+0x18]
-    0x21aa107: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa10c: jmp    21aa5b0
-    0x21aa111: mov    rax,QWORD PTR [rip+0x1975f60]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x21aa118: mov    esi,DWORD PTR [rax]
-    0x21aa11a: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa11f: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa124: cmp    BYTE PTR [rax],0x0
-    0x21aa127: je     21aa5b0
-    0x21aa12d: mov    rax,QWORD PTR [rip+0x1975f44]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x21aa134: mov    eax,DWORD PTR [rax]
-    0x21aa136: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa13a: lea    rbx,[rsp+0x50]
-    0x21aa13f: mov    rdi,rbx
-    0x21aa142: mov    rsi,rbp
-    0x21aa145: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21aa14a: lea    rdi,[rsp+0x28]
-    0x21aa14f: mov    rsi,rbx
-    0x21aa152: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa157: mov    rdi,rbp
-    0x21aa15a: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21aa15f: mov    DWORD PTR [rsp+0x34],eax
-    0x21aa163: mov    rdi,rbp
-    0x21aa166: call   1ec2d60 <GameCore::Unit::Instance::GetRange() const@plt>
-    0x21aa16b: mov    DWORD PTR [rsp+0x30],eax
-    0x21aa16f: mov    WORD PTR [rsp+0x38],0x101
-    0x21aa176: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa17b: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa180: mov    rdi,rax
-    0x21aa183: lea    rsi,[rsp+0x18]
-    0x21aa188: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa18d: jmp    21aa5b0
-    0x21aa192: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21aa197: mov    esi,r13d
-    0x21aa19a: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21aa19f: test   al,al
-    0x21aa1a1: je     21aa427
-    0x21aa1a7: test   bl,bl
-    0x21aa1a9: je     21aa1f3
-    0x21aa1ab: mov    rax,QWORD PTR [rip+0x1969f66]        # 3b14118 <GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT-0xec784>
-    0x21aa1b2: mov    esi,DWORD PTR [rax]
-    0x21aa1b4: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa1b9: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa1be: cmp    BYTE PTR [rax],0x0
-    0x21aa1c1: je     21aa1f3
-    0x21aa1c3: mov    rax,QWORD PTR [rip+0x1969f4e]        # 3b14118 <GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT-0xec784>
-    0x21aa1ca: mov    eax,DWORD PTR [rax]
-    0x21aa1cc: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa1d0: mov    rdi,r12
-    0x21aa1d3: call   1f497f0 <GameCore::District::Instance::GetAttackRange() const@plt>
-    0x21aa1d8: mov    DWORD PTR [rsp+0x30],eax
-    0x21aa1dc: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa1e1: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa1e6: mov    rdi,rax
-    0x21aa1e9: lea    rsi,[rsp+0x18]
-    0x21aa1ee: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa1f3: test   r15b,r15b
-    0x21aa1f6: je     21aa5b0
-    0x21aa1fc: mov    rax,QWORD PTR [rip+0x1960b65]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x21aa203: mov    esi,DWORD PTR [rax]
-    0x21aa205: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa20a: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa20f: cmp    BYTE PTR [rax],0x0
-    0x21aa212: je     21aa5b0
-    0x21aa218: mov    rdi,r12
-    0x21aa21b: call   1fb8ee8 <GameCore::District::Instance::IsComplete() const@plt>
-    0x21aa220: test   al,al
-    0x21aa222: je     21aa5b0
-    0x21aa228: mov    rdi,r12
-    0x21aa22b: call   1fb8d68 <GameCore::District::Instance::IsPillaged() const@plt>
-    0x21aa230: test   al,al
-    0x21aa232: jne    21aa5b0
-    0x21aa238: mov    rax,QWORD PTR [rip+0x1960b29]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x21aa23f: mov    eax,DWORD PTR [rax]
-    0x21aa241: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa245: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa24a: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa24f: mov    rdi,rax
-    0x21aa252: lea    rsi,[rsp+0x18]
-    0x21aa257: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa25c: jmp    21aa5b0
-    0x21aa261: mov    rax,QWORD PTR [rip+0x1971998]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x21aa268: mov    esi,DWORD PTR [rax]
-    0x21aa26a: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa26f: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa274: cmp    BYTE PTR [rax],0x0
-    0x21aa277: je     21aa5b0
-    0x21aa27d: mov    rdi,rbx
-    0x21aa280: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x21aa285: mov    rbp,rax
-    0x21aa288: mov    rdi,rbx
-    0x21aa28b: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x21aa290: mov    r15,rax
-    0x21aa293: cmp    rbp,r15
-    0x21aa296: je     21aa5b0
-    0x21aa29c: mov    rdi,rbp
-    0x21aa29f: call   1e34320 <GameCore::Unit::CManager::GetUnit(GameCore::Player::ComponentID const&)@plt>
-    0x21aa2a4: mov    r13,rax
-    0x21aa2a7: test   r13,r13
-    0x21aa2aa: je     21aa415
-    0x21aa2b0: mov    rdi,r13
-    0x21aa2b3: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21aa2b8: test   al,al
-    0x21aa2ba: jne    21aa415
-    0x21aa2c0: mov    rdi,r13
-    0x21aa2c3: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21aa2c8: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21aa2cc: je     21aa415
-    0x21aa2d2: mov    rdi,r13
-    0x21aa2d5: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x21aa2da: mov    rdi,rax
-    0x21aa2dd: call   1eb1900 <GameCore::Definition::Unit::IsSpy() const@plt>
-    0x21aa2e2: test   al,al
-    0x21aa2e4: jne    21aa415
-    0x21aa2ea: mov    rdi,r13
-    0x21aa2ed: call   1e764f0 <GameCore::Unit::Instance::HasHiddenVisibility() const@plt>
-    0x21aa2f2: test   al,al
-    0x21aa2f4: je     21aa31a
-    0x21aa2f6: mov    rax,QWORD PTR [rsp+0x70]
-    0x21aa2fb: mov    rdi,QWORD PTR [rax+0xa0]
-    0x21aa302: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x21aa307: mov    rdi,rax
-    0x21aa30a: mov    rsi,r13
-    0x21aa30d: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x21aa312: test   al,al
-    0x21aa314: je     21aa415
-    0x21aa31a: mov    rdi,r13
-    0x21aa31d: call   1faa410 <GameCore::Unit::CInstance::GetFormationClass() const@plt>
-    0x21aa322: cmp    eax,0x2
-    0x21aa325: jne    21aa39c
-    0x21aa327: mov    rdi,r13
-    0x21aa32a: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21aa32f: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21aa334: mov    esi,eax
-    0x21aa336: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21aa33b: mov    rcx,QWORD PTR [rip+0x195dc4e]        # 3b07f90 <GameCore::AI::TARGET_NEUTRAL_CIVILIAN-0xf891c>
-    0x21aa342: test   al,al
-    0x21aa344: je     21aa34d
-    0x21aa346: mov    rcx,QWORD PTR [rip+0x19718b3]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x21aa34d: mov    eax,DWORD PTR [rcx]
-    0x21aa34f: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa353: lea    rbx,[rsp+0x50]
-    0x21aa358: mov    rdi,rbx
-    0x21aa35b: mov    rsi,r13
-    0x21aa35e: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21aa363: lea    rdi,[rsp+0x28]
-    0x21aa368: mov    rsi,rbx
-    0x21aa36b: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa370: mov    rdi,r13
-    0x21aa373: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21aa378: mov    DWORD PTR [rsp+0x34],eax
-    0x21aa37c: mov    WORD PTR [rsp+0x38],0x1
-    0x21aa383: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa388: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa38d: mov    rdi,rax
-    0x21aa390: lea    rsi,[rsp+0x18]
-    0x21aa395: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa39a: jmp    21aa415
-    0x21aa39c: mov    rdi,r13
-    0x21aa39f: call   1faa410 <GameCore::Unit::CInstance::GetFormationClass() const@plt>
-    0x21aa3a4: cmp    eax,0x1
-    0x21aa3a7: jne    21aa415
-    0x21aa3a9: mov    rdi,r13
-    0x21aa3ac: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21aa3b1: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21aa3b6: mov    esi,eax
-    0x21aa3b8: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21aa3bd: test   al,al
-    0x21aa3bf: je     21aa415
-    0x21aa3c1: mov    rax,QWORD PTR [rip+0x1975cb0]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x21aa3c8: mov    eax,DWORD PTR [rax]
-    0x21aa3ca: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa3ce: lea    rbx,[rsp+0x50]
-    0x21aa3d3: mov    rdi,rbx
-    0x21aa3d6: mov    rsi,r13
-    0x21aa3d9: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21aa3de: lea    rdi,[rsp+0x28]
-    0x21aa3e3: mov    rsi,rbx
-    0x21aa3e6: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa3eb: mov    rdi,r13
-    0x21aa3ee: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21aa3f3: mov    DWORD PTR [rsp+0x34],eax
-    0x21aa3f7: mov    WORD PTR [rsp+0x38],0x101
-    0x21aa3fe: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa403: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa408: mov    rdi,rax
-    0x21aa40b: lea    rsi,[rsp+0x18]
-    0x21aa410: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa415: add    rbp,0x8
-    0x21aa419: cmp    r15,rbp
-    0x21aa41c: jne    21aa29c
-    0x21aa422: jmp    21aa5b0
-    0x21aa427: mov    rdi,QWORD PTR [rsp+0x78]
-    0x21aa42c: mov    esi,r13d
-    0x21aa42f: call   1fb9230 <GameCore::Player::Diplomacy::HasAllied(GameCore::PlayerTypes) const@plt>
-    0x21aa434: test   al,al
-    0x21aa436: je     21aa56e
-    0x21aa43c: mov    rax,QWORD PTR [rip+0x197170d]        # 3b1bb50 <GameCore::AI::TARGET_ALLY_SUPPORT-0xe4d84>
-    0x21aa443: mov    esi,DWORD PTR [rax]
-    0x21aa445: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa44a: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa44f: cmp    BYTE PTR [rax],0x0
-    0x21aa452: je     21aa56e
-    0x21aa458: mov    rax,QWORD PTR [rip+0x19716f1]        # 3b1bb50 <GameCore::AI::TARGET_ALLY_SUPPORT-0xe4d84>
-    0x21aa45f: mov    eax,DWORD PTR [rax]
-    0x21aa461: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa465: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa46a: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa46f: mov    rdi,rax
-    0x21aa472: lea    rsi,[rsp+0x18]
-    0x21aa477: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa47c: jmp    21aa5b0
-    0x21aa481: mov    rax,QWORD PTR [rsp+0x70]
-    0x21aa486: mov    rdi,QWORD PTR [rax+0xa0]
-    0x21aa48d: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21aa492: mov    rdi,rax
-    0x21aa495: call   1fb8ea0 <GameCore::Player::Religion::GetReligionTypeCreated() const@plt>
-    0x21aa49a: mov    r15d,eax
-    0x21aa49d: mov    rax,QWORD PTR [rip+0x197175c]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x21aa4a4: mov    esi,DWORD PTR [rax]
-    0x21aa4a6: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa4ab: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa4b0: cmp    BYTE PTR [rax],0x0
-    0x21aa4b3: je     21aa5b0
-    0x21aa4b9: mov    rdi,rbp
-    0x21aa4bc: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x21aa4c1: mov    rbx,rax
-    0x21aa4c4: mov    rdi,rbp
-    0x21aa4c7: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x21aa4cc: mov    r12,rax
-    0x21aa4cf: cmp    rbx,r12
-    0x21aa4d2: je     21aa5b0
-    0x21aa4d8: mov    rdi,rbx
-    0x21aa4db: call   1e34320 <GameCore::Unit::CManager::GetUnit(GameCore::Player::ComponentID const&)@plt>
-    0x21aa4e0: mov    rbp,rax
-    0x21aa4e3: test   rbp,rbp
-    0x21aa4e6: je     21aa55f
-    0x21aa4e8: mov    rdi,rbp
-    0x21aa4eb: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21aa4f0: cmp    eax,DWORD PTR [rsp+0x4c]
-    0x21aa4f4: je     21aa55f
-    0x21aa4f6: mov    rdi,rbp
-    0x21aa4f9: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x21aa4fe: mov    rdi,rax
-    0x21aa501: call   1fb8c28 <GameCore::Unit::Religion::GetReligionType() const@plt>
-    0x21aa506: cmp    eax,r15d
-    0x21aa509: je     21aa55f
-    0x21aa50b: mov    rax,QWORD PTR [rip+0x195eaae]        # 3b08fc0 <GameCore::AI::TARGET_RELIGIOUS_UNIT-0xf78f0>
-    0x21aa512: mov    eax,DWORD PTR [rax]
-    0x21aa514: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa518: lea    r13,[rsp+0x50]
-    0x21aa51d: mov    rdi,r13
-    0x21aa520: mov    rsi,rbp
-    0x21aa523: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x21aa528: lea    rdi,[rsp+0x28]
-    0x21aa52d: mov    rsi,r13
-    0x21aa530: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa535: mov    rdi,rbp
-    0x21aa538: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21aa53d: mov    DWORD PTR [rsp+0x34],eax
-    0x21aa541: mov    WORD PTR [rsp+0x38],0x1
-    0x21aa548: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa54d: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa552: mov    rdi,rax
-    0x21aa555: lea    rsi,[rsp+0x18]
-    0x21aa55a: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa55f: add    rbx,0x8
-    0x21aa563: cmp    r12,rbx
-    0x21aa566: jne    21aa4d8
-    0x21aa56c: jmp    21aa5b0
-    0x21aa56e: mov    rax,QWORD PTR [rip+0x1961a43]        # 3b0bfb8 <GameCore::AI::TARGET_NEUTRAL_CITY-0xf48ec>
-    0x21aa575: mov    esi,DWORD PTR [rax]
-    0x21aa577: mov    rdi,QWORD PTR [rsp+0x40]
-    0x21aa57c: call   1fa5980 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>, &GameCore::Definitions::GetTargetTypeDefinitions, void>::operator[](int)@plt>
-    0x21aa581: cmp    BYTE PTR [rax],0x0
-    0x21aa584: je     21aa5b0
-    0x21aa586: mov    rax,QWORD PTR [rip+0x1961a2b]        # 3b0bfb8 <GameCore::AI::TARGET_NEUTRAL_CITY-0xf48ec>
-    0x21aa58d: mov    eax,DWORD PTR [rax]
-    0x21aa58f: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa593: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa598: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa59d: mov    rdi,rax
-    0x21aa5a0: lea    rsi,[rsp+0x18]
-    0x21aa5a5: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa5aa: nop    WORD PTR [rax+rax*1+0x0]
-    0x21aa5b0: mov    rbx,QWORD PTR [rsp+0x98]
-    0x21aa5b8: add    ebx,0x1
-    0x21aa5bb: mov    r13d,DWORD PTR [rsp+0x84]
-    0x21aa5c3: cmp    ebx,r13d
-    0x21aa5c6: mov    r15,QWORD PTR [rsp+0x70]
-    0x21aa5cb: jl     21a9534
-    0x21aa5d1: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21aa5d8: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x21aa5dd: lea    rsi,[rsp+0xe0]
-    0x21aa5e5: mov    rdi,rax
-    0x21aa5e8: call   1f26b60 <GameCore::AI::GrandStrategic::CreateTertiaryRegions(std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> > const&)@plt>
-    0x21aa5ed: lea    rdi,[rsp+0x58]
-    0x21aa5f2: call   1effc20 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21aa5f7: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21aa5fc: mov    rdi,rax
-    0x21aa5ff: call   1e9b910 <GameCore::Player::Manager::GetAliveIDs() const@plt>
-    0x21aa604: mov    rbp,rax
-    0x21aa607: mov    rdi,rbp
-    0x21aa60a: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21aa60f: mov    rbx,rax
-    0x21aa612: mov    rdi,rbp
-    0x21aa615: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21aa61a: mov    QWORD PTR [rsp+0x88],rax
-    0x21aa622: cmp    rbx,rax
-    0x21aa625: je     21aa767
-    0x21aa62b: mov    rbp,QWORD PTR [rip+0x19715ce]        # 3b1bc00 <GameCore::AI::TARGET_CIVILIAN-0xe4cb8>
-    0x21aa632: mov    r14d,DWORD PTR [rbx]
-    0x21aa635: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21aa63c: mov    esi,r14d
-    0x21aa63f: call   1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21aa644: test   al,al
-    0x21aa646: je     21aa750
-    0x21aa64c: mov    rdi,QWORD PTR [rsp+0x70]
-    0x21aa651: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x21aa656: mov    ecx,0x1
-    0x21aa65b: mov    r8d,0x2
-    0x21aa661: mov    rdi,rax
-    0x21aa664: mov    esi,r14d
-    0x21aa667: lea    rdx,[rsp+0x58]
-    0x21aa66c: call   1e4cb60 <GameCore::AI::CivKnowledge::GetUnseenUnits(GameCore::PlayerTypes, Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >&, int, int) const@plt>
-    0x21aa671: mov    r12,rbp
-    0x21aa674: lea    rbp,[rsp+0x58]
-    0x21aa679: mov    rdi,rbp
-    0x21aa67c: call   1ef0d10 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21aa681: mov    r15,rax
-    0x21aa684: mov    rdi,rbp
-    0x21aa687: mov    rbp,r12
-    0x21aa68a: call   1f8c230 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21aa68f: mov    r12,rax
-    0x21aa692: cmp    r15,r12
-    0x21aa695: je     21aa750
-    0x21aa69b: sub    r12,r15
-    0x21aa69e: add    r15,0x8
-    0x21aa6a2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21aa6b0: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x21aa6b8: mov    rsi,r15
-    0x21aa6bb: call   1f16c10 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::PlotCoord const&) const@plt>
-    0x21aa6c0: test   al,al
-    0x21aa6c2: jne    21aa740
-    0x21aa6c4: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21aa6c9: mov    esi,DWORD PTR [r15-0x8]
-    0x21aa6cd: mov    rdi,rax
-    0x21aa6d0: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x21aa6d5: mov    rdi,rax
-    0x21aa6d8: call   1f5b350 <GameCore::Definition::Unit::GetCombat() const@plt>
-    0x21aa6dd: mov    rcx,rbp
-    0x21aa6e0: test   eax,eax
-    0x21aa6e2: jle    21aa6eb
-    0x21aa6e4: mov    rcx,QWORD PTR [rip+0x197598d]        # 3b20078 <GameCore::AI::TARGET_LOW_PRIORITY_UNIT-0xe0844>
-    0x21aa6eb: mov    eax,DWORD PTR [rcx]
-    0x21aa6ed: mov    DWORD PTR [rsp+0x18],eax
-    0x21aa6f1: mov    rax,QWORD PTR [r15]
-    0x21aa6f4: mov    QWORD PTR [rsp+0x1c],rax
-    0x21aa6f9: mov    edx,DWORD PTR [r15-0x4]
-    0x21aa6fd: lea    r13,[rsp+0x50]
-    0x21aa702: mov    rdi,r13
-    0x21aa705: mov    esi,r14d
-    0x21aa708: call   1fb3c20 <GameCore::Player::UnitID::UnitID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x21aa70d: lea    rdi,[rsp+0x28]
-    0x21aa712: mov    rsi,r13
-    0x21aa715: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21aa71a: mov    DWORD PTR [rsp+0x34],0x0
-    0x21aa722: mov    WORD PTR [rsp+0x38],0x0
-    0x21aa729: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21aa72e: call   1e7ffc0 <FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::edit()@plt>
-    0x21aa733: mov    rdi,rax
-    0x21aa736: lea    rsi,[rsp+0x18]
-    0x21aa73b: call   1fb7ba0 <GameCore::AI::TargetList::push_back(GameCore::AI::AiTarget&)@plt>
-    0x21aa740: add    r15,0x10
-    0x21aa744: add    r12,0xfffffffffffffff0
-    0x21aa748: jne    21aa6b0
-    0x21aa74e: xchg   ax,ax
-    0x21aa750: add    rbx,0x4
-    0x21aa754: cmp    rbx,QWORD PTR [rsp+0x88]
-    0x21aa75c: mov    r15,QWORD PTR [rsp+0x70]
-    0x21aa761: jne    21aa632
-    0x21aa767: lea    rdi,[rsp+0x58]
-    0x21aa76c: call   1e45000 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21aa771: mov    rdi,r15
-    0x21aa774: call   1e729f0 <GameCore::AI::Targets::PrioritizeCivilianEscorts()@plt>
-    0x21aa779: mov    rax,QWORD PTR [r15+0xa8]
-    0x21aa780: mov    rdi,QWORD PTR [r15+0xb0]
-    0x21aa787: add    rdi,r15
-    0x21aa78a: test   al,0x1
-    0x21aa78c: je     21aa796
-    0x21aa78e: mov    rcx,QWORD PTR [rdi]
-    0x21aa791: mov    rax,QWORD PTR [rcx+rax*1-0x1]
-    0x21aa796: call   rax
-    0x21aa798: add    r15,0x280
-    0x21aa79f: mov    rdi,r15
-    0x21aa7a2: call   1ebdec0 <GameCore::AI::CivKnowledge::LogCivKnowledge() const@plt>
-    0x21aa7a7: lea    rdi,[rsp+0xe0]
-    0x21aa7af: call   1ed97f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Uset_traits<unsigned int, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<unsigned int>, false> >::~_Hash()@plt>
-    0x21aa7b4: add    rsp,0x128
-    0x21aa7bb: pop    rbx
-    0x21aa7bc: pop    r12
-    0x21aa7be: pop    r13
-    0x21aa7c0: pop    r14
-    0x21aa7c2: pop    r15
-    0x21aa7c4: pop    rbp
-    0x21aa7c5: ret
-    0x21aa7c6: jmp    21aa868
-    0x21aa7cb: jmp    21aa879
-    0x21aa7d0: jmp    21aa879
-    0x21aa7d5: jmp    21aa879
-    0x21aa7da: jmp    21aa879
-    0x21aa7df: jmp    21aa879
-    0x21aa7e4: jmp    21aa879
-    0x21aa7e9: jmp    21aa879
-    0x21aa7ee: jmp    21aa879
-    0x21aa7f3: jmp    21aa879
-    0x21aa7f8: jmp    21aa879
-    0x21aa7fa: jmp    21aa879
-    0x21aa7fc: jmp    21aa879
-    0x21aa7fe: jmp    21aa879
-    0x21aa800: jmp    21aa879
-    0x21aa802: jmp    21aa879
-    0x21aa804: jmp    21aa879
-    0x21aa806: jmp    21aa879
-    0x21aa808: jmp    21aa879
-    0x21aa80a: jmp    21aa879
-    0x21aa80c: jmp    21aa879
-    0x21aa80e: jmp    21aa879
-    0x21aa810: jmp    21aa879
-    0x21aa812: jmp    21aa879
-    0x21aa814: jmp    21aa879
-    0x21aa816: jmp    21aa879
-    0x21aa818: jmp    21aa879
-    0x21aa81a: jmp    21aa879
-    0x21aa81c: jmp    21aa879
-    0x21aa81e: jmp    21aa879
-    0x21aa820: jmp    21aa879
-    0x21aa822: jmp    21aa879
-    0x21aa824: jmp    21aa879
-    0x21aa826: jmp    21aa879
-    0x21aa828: jmp    21aa879
-    0x21aa82a: jmp    21aa879
-    0x21aa82c: jmp    21aa879
-    0x21aa82e: jmp    21aa879
-    0x21aa830: jmp    21aa879
-    0x21aa832: jmp    21aa879
-    0x21aa834: jmp    21aa879
-    0x21aa836: jmp    21aa879
-    0x21aa838: jmp    21aa879
-    0x21aa83a: jmp    21aa879
-    0x21aa83c: jmp    21aa879
-    0x21aa83e: jmp    21aa879
-    0x21aa840: jmp    21aa879
-    0x21aa842: jmp    21aa879
-    0x21aa844: jmp    21aa879
-    0x21aa846: jmp    21aa879
-    0x21aa848: jmp    21aa879
-    0x21aa84a: jmp    21aa879
-    0x21aa84c: jmp    21aa879
-    0x21aa84e: jmp    21aa879
-    0x21aa850: jmp    21aa879
-    0x21aa852: jmp    21aa879
-    0x21aa854: jmp    21aa879
-    0x21aa856: jmp    21aa879
-    0x21aa858: jmp    21aa879
-    0x21aa85a: jmp    21aa868
-    0x21aa85c: jmp    21aa879
-    0x21aa85e: jmp    21aa879
-    0x21aa860: jmp    21aa879
-    0x21aa862: jmp    21aa879
-    0x21aa864: jmp    21aa879
-    0x21aa866: jmp    21aa879
-    0x21aa868: mov    rbx,rax
-    0x21aa86b: lea    rdi,[rsp+0x58]
-    0x21aa870: call   1e45000 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21aa875: jmp    21aa87c
-    0x21aa877: jmp    21aa879
-    0x21aa879: mov    rbx,rax
-    0x21aa87c: lea    rdi,[rsp+0xe0]
-    0x21aa884: call   1ed97f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Uset_traits<unsigned int, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<unsigned int>, false> >::~_Hash()@plt>
-    0x21aa889: mov    rdi,rbx
-    0x21aa88c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    m_syncArchive.variables.at(4).dirty = true;
-    m_targets.clear();
+    editTargets().clear();
     Simulation::Regions::KnownRegions knownRegions;
     if (!m_player || !sites_) return;
     auto& builder = sites_->terrain.builder;
@@ -2245,6 +428,7 @@ void Targets::CollectTargets() {
     const auto& config = game.GetConfiguration(owner);
     if (!npcTargets(config)) return;
     const auto& visibility = m_player->GetVisibility(*game.visibility);
+    const int plotCount = game.map->GetPlotCount();
     const int turn = game.GetCurrentGameTurn();
     const int release = GetReleaseTurn();
     if (m_mapVisibility.empty()) {
@@ -2271,7 +455,7 @@ void Targets::CollectTargets() {
     const auto push = [&](AiTargetType type) {
         if (int(type) < 0) return;
         target.TargetType = type;
-        m_targets.push_back(target);
+        editTargets().push_back(target);
     };
     const auto stationary = [&](AiTargetType type, bool visible) {
         target.TargetId = {};
@@ -2296,7 +480,7 @@ void Targets::CollectTargets() {
     const auto campType = resolve("TARGET_BARBARIAN_CAMP");
     const auto civilian = resolve("TARGET_CIVILIAN_UNIT");
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
-    for (unsigned i = 0; i < game.map->GetPlotCount(); ++i) {
+    for (int i = 0; i < plotCount; ++i) {
         const bool visible = visibility.IsVisible(i);
         if (!visible && !visibility.IsRevealed(i)) continue;
         const auto& plot = *game.map->GetPlot(i);
@@ -2454,17 +638,19 @@ void Targets::CollectTargets() {
     if (m_player->grand_strategic_ai)
         m_player->GetGrandStrategicAI().CreateTertiaryRegions(knownRegions);
 
-    CivKnowledge::ArmyInfo unseen;
-    for (int other : game.lists.alive) {
-        if (!war(other)) continue;
-        GetKnowledgeBase().GetUnseenUnits(PlayerTypes(other), unseen, 1, 2);
-        for (const auto& entry : unseen) {
-            if (visibility.IsVisible(entry.Location)) continue;
-            target.Location = entry.Location;
-            target.TargetId = Player::UnitID(PlayerTypes(other), entry.Num);
-            target.TargetPriority = 0;
-            target.RefreshLocation = target.RefreshPriority = false;
-            push(grants.types.at(unsigned(entry.UnitType)).combat > 0 ? low : civilian);
+    {
+        CivKnowledge::ArmyInfo unseen;
+        for (int other : game.lists.alive) {
+            if (!war(other)) continue;
+            GetKnowledgeBase().GetUnseenUnits(PlayerTypes(other), unseen, 1, 2);
+            for (const auto& entry : unseen) {
+                if (visibility.IsVisible(entry.Location)) continue;
+                target.Location = entry.Location;
+                target.TargetId = Player::UnitID(PlayerTypes(other), entry.Num);
+                target.TargetPriority = 0;
+                target.RefreshLocation = target.RefreshPriority = false;
+                push(grants.types.at(unsigned(entry.UnitType)).combat > 0 ? low : civilian);
+            }
         }
     }
     PrioritizeCivilianEscorts();
@@ -2473,16 +659,15 @@ void Targets::CollectTargets() {
 
 // Linux XP2 RVA 0x21aa8a0
 const GameCore::AI::CivKnowledge & Targets::GetKnowledgeBase() const {
-    return m_knowledgeBase;
+    return m_knowledgeBase.m_value;
 }
 
 // Linux XP2 RVA 0x21aa8b0
 void Targets::PrioritizeCivilianEscorts() {
-    auto& grants = *m_knowledgeBase.game->grants;
+    auto& grants = *GetKnowledgeBase().game->grants;
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
     const auto medium = resolve("TARGET_MEDIUM_PRIORITY_UNIT");
-    m_syncArchive.variables.at(4).dirty = true;
-    for (auto& target : m_targets) {
+    for (auto& target : editTargets()) {
         if (target.TargetType != low) continue;
         const auto& occupants = grants.occupants.GetUnits(target.Location);
         if (occupants.size() < 2) continue;
@@ -2512,7 +697,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     if (!m_Initialized && (m_player != &player || m_prioritizeUnits !=
             (barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities)))
         configureOwner(player, barbarian);
-    m_knowledgeBase.game = &game;
+    m_knowledgeBase.m_value.game = &game;
     const int camp = builder.GetBarbarianCampImprovement();
     const auto& visibility = m_player->GetVisibility(*game.visibility);
     const auto* layer = std::as_const(grants.occupants).FindLayer(0);
@@ -2543,23 +728,23 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
             EditKnowledgeBase().UpdateBarbarianCamp({game.map_instance->GetTerrainBuilder(), plot});
     }
 
-    m_syncArchive.variables.at(1).dirty = true;
-    m_operationStartPoints.clear();
+    auto& origins = editOperationStartPoints();
+    origins.clear();
     if (barbarian) {
         const auto& camps = EditKnowledgeBase().GetKnownBarbCamps();
-        m_operationStartPoints.reserve(camps.size());
-        for (const auto& known : camps) m_operationStartPoints.push_back(known.GetLocation());
+        origins.reserve(camps.size());
+        for (const auto& known : camps) origins.push_back(known.GetLocation());
         return;
     }
     const auto& cities = world.players.at(m_player->GetID());
-    m_operationStartPoints.reserve(cities.Size());
+    origins.reserve(cities.Size());
     for (const auto& [id, city] : cities.GetList())
-        m_operationStartPoints.push_back(city.GetLocation());
+        origins.push_back(city.GetLocation());
 }
 
 // Linux XP2 RVA 0x21aaeb0
 void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
-    if (!firstActivation || m_priority != priority) return;
+    if (!firstActivation || m_priority.m_value != priority) return;
     if (m_Initialized && (m_player != &player || sites_ != &sites || strength_ != &strength)) return;
     auto& game = sites.terrain.builder.game.grants.game;
     const auto& config = game.GetConfiguration(player.GetID());
@@ -2569,24 +754,20 @@ void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     knowledge.relations = relations;
     knowledge.IncrementTurn();
     UpdateKnowledgeBase(priority, player, sites, strength);
-    if (m_newWarStarted) {
-        m_syncArchive.variables.at(2).dirty = true;
-        m_newWarStarted = false;
-    }
+    setNewWarStarted(false);
     CollectTargets();
 }
 
 // Linux XP2 RVA 0x21aaf20
 bool Targets::DoTurn(GameCore::AI::Control::ControlPriority) {
-    if (!m_newWarStarted) return true;
+    if (!newWarStarted()) return true;
     CollectTargets();
     if (!m_player->military_ai) throw std::logic_error("war refresh requires military AI");
     m_player->GetMilitaryAI().WarUpdateOps();
     if (!m_player->unit_planning || !m_player->unit_planning->IsInitialized())
         throw std::logic_error("war refresh requires initialized unit planning");
     m_player->EditUnitPlanning().OnWarDeclared();
-    m_syncArchive.variables.at(2).dirty = true;
-    m_newWarStarted = false;
+    setNewWarStarted(false);
     return true;
 }
 
@@ -2675,8 +856,7 @@ void Targets::WarStarted(GameCore::Player::Instance* a, GameCore::Player::Instan
     const auto opponent = (m_player == a ? b : a)->GetID();
     if (opponent == -1) return;
     EditKnowledgeBase().StartWar(PlayerTypes(opponent), war, FixedPointT<8>{0});
-    m_syncArchive.variables.at(2).dirty = true;
-    m_newWarStarted = true;
+    setNewWarStarted(true);
 }
 
 // Linux XP2 RVA 0x21ab630
@@ -2694,8 +874,7 @@ void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, Game
 
 // Linux XP2 RVA 0x21ab6f0
 GameCore::AI::CivKnowledge & Targets::EditKnowledgeBase() {
-    m_syncArchive.variables.front().dirty = true;
-    return m_knowledgeBase;
+    return m_knowledgeBase.edit();
 }
 
 // Linux XP2 RVA 0x21ab700
