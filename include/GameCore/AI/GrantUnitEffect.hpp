@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class GrantUnitEffect : public GameCore::AI::GameEffectAnalysis {
+    struct GrantUnitData;
 public:
-    class GrantUnitData;
     // XP2 declaration 0x20d6420
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class GrantUnitEffect::GrantUnitData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct GrantUnitEffect::GrantUnitData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e0180
     GrantUnitData();
     // XP2 declaration 0x20e2220
     virtual ~GrantUnitData();
-private:
     int m_amount;  // 0x8
     GameCore::UnitTypes m_unit;  // 0xc
 };

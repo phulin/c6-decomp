@@ -1,3 +1,14 @@
+#include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
+#include "GameCore/AI/AdjustExtraUnitEffect.hpp"
+#include "GameCore/AI/AdjustHealingFromDispersalEffect.hpp"
+#include "GameCore/AI/AdjustPlayerPropertyEffect.hpp"
+#include "GameCore/AI/AdjustSpyBonusEffect.hpp"
+#include "GameCore/AI/AdjustUnitChargesEffect.hpp"
+#include "GameCore/AI/AdjustUnitPropertyEffect.hpp"
+#include "GameCore/AI/AdjustUnitRockBandTourismBomValuePeaceEffect.hpp"
+#include "GameCore/AI/AdjustWmdCountEffect.hpp"
+#include "GameCore/AI/ExploreMapEffect.hpp"
+#include "GameCore/AI/GrantUnitEffect.hpp"
 #include "GameCore/AI/AdjustBanResourceEffect.hpp"
 #include "GameCore/AI/AdjustFullAccessStrategicEffect.hpp"
 #include "GameCore/AI/AdjustNoCapResourceEffect.hpp"
@@ -3357,7 +3368,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"), &resourceStockpile);
     static AdjustPlayerValidBuildingEffect adjustPlayerValidBuildingEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_VALID_BUILDING"), &adjustPlayerValidBuildingEffect);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_EXTRA_UNIT_COPY"), nullptr);
+    static AdjustExtraUnitEffect adjustExtraUnit;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_EXTRA_UNIT_COPY"), &adjustExtraUnit);
     static AdjustGreatPersonBonusEffect flatBonus;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FLAT_BONUS"), &flatBonus);
     static AdjustFullAccessStrategicEffect adjustFullAccessStrategic;
@@ -3386,7 +3398,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"), &adjustBanCityProductionEffect);
     static AdjustBanResourceEffect adjustBanResource;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_RESOURCE"), &adjustBanResource);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), nullptr);
+    static AdjustBlockUnitEntryEffect adjustBlockUnitEntry;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), &adjustBlockUnitEntry);
     static AdjustDiplomaticBuildingFavorPerTurnEffect adjustDiplomaticBuildingFavorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), &adjustDiplomaticBuildingFavorPerTurn);
     static AdjustDistrictCreationEffect adjustDistrictCreationEffect;
@@ -3405,16 +3418,19 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustGrievanceGenerationEffect adjustGrievanceGeneration;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION"), &adjustGrievanceGeneration);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HAPPINESS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"), nullptr);
+    static AdjustHealingFromDispersalEffect adjustHealingFromDispersal;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"), &adjustHealingFromDispersal);
     static AdjustNoCapResourceEffect adjustNoCapResource;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE"), &adjustNoCapResource);
     static AdjustOpenBordersInfluenceEffect adjustOpenBordersInfluence;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE"), &adjustOpenBordersInfluence);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_PROPERTY"), nullptr);
+    static AdjustPlayerPropertyEffect adjustPlayerProperty;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_PROPERTY"), &adjustPlayerProperty);
     static AdjustResourceAccumulationEffect resourceAccumulation;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"), &resourceAccumulation);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN"), &adjustScienceVictoryPointsEffect);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SPY_BONUS"), nullptr);
+    static AdjustSpyBonusEffect adjustSpyBonus;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SPY_BONUS"), &adjustSpyBonus);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"), &adjustNumberStolenTechsEffect);
     static PlayerUnitStrengthEffect unitCombatStrength;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), &unitCombatStrength);
@@ -3478,7 +3494,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), &barbarianCombatEffect);
     static AdjustUnitXpEffect adjustUnitXp;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), &adjustUnitXp);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BUILD_CHARGES"), nullptr);
+    static AdjustUnitChargesEffect adjustUnitCharges;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BUILD_CHARGES"), &adjustUnitCharges);
     static AdjustUnitBypassWallEffect bypassWall;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BYPASS_WALLS"), &bypassWall);
     static AdjustUnitCannotAttackEffect cannotAttack;
@@ -3521,13 +3538,16 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PRODUCTION"), &unitProduction);
     static AdjustUnitPurchaseCostEffect unitPurchaseCost;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"), &unitPurchaseCost);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PROPERTY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"), nullptr);
+    static AdjustUnitPropertyEffect adjustUnitProperty;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PROPERTY"), &adjustUnitProperty);
+    static AdjustUnitRockBandTourismBomValuePeaceEffect adjustUnitRockBandTourismBomValuePeace;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"), &adjustUnitRockBandTourismBomValuePeace);
     static AdjustUnitSeaMovesEffect adjustUnitSeaMoves;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEA_MOVEMENT"), &adjustUnitSeaMoves);
     static AdjustUnitSightEffect unitSight;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SIGHT"), &unitSight);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_WMD_COUNT"), nullptr);
+    static AdjustWmdCountEffect adjustWmdCount;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_WMD_COUNT"), &adjustWmdCount);
     static AdjustDistrictFeaturesEffect adjustDistrictFeaturesEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_DISTRICTS"), &adjustDistrictFeaturesEffect);
     static AdjustWonderFeaturesEffect adjustWonderFeaturesEffect;
@@ -3558,7 +3578,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY"), &disableGrievanceDecay);
     static EnableUnitFaithPurchaseEffect enableUnitFaithPurchase;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ENABLE_UNIT_FAITH_PURCHASE"), &enableUnitFaithPurchase);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_EXPLORE_ENTIRE_MAP"), nullptr);
+    static ExploreMapEffect exploreMap;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_EXPLORE_ENTIRE_MAP"), &exploreMap);
     static FeatureAdjacencyEffect featureAdjacencyEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_FEATURE_ADJACENCY"), &featureAdjacencyEffect);
     static GovernorCopyLuxuriesEffect governorCopyLuxuries;
@@ -3596,7 +3617,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"), &grantRandomCivicBoostEffect);
     static GrantSpyEffect grantSpy;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_SPY"), &grantSpy);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_UNIT_IN_CITY"), nullptr);
+    static GrantUnitEffect grantUnit;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_UNIT_IN_CITY"), &grantUnit);
     static GrantYieldEffect grantYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD"), &grantYield);
     static GrantYieldFromYieldRateEffect grantYieldFromYieldRate;

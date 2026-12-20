@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustUnitChargesEffect : public GameCore::AI::GameEffectAnalysis {
+    struct ChargeData;
 public:
-    class ChargeData;
     // XP2 declaration 0x20ccff0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustUnitChargesEffect::ChargeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustUnitChargesEffect::ChargeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20deed0
     ChargeData();
     // XP2 declaration 0x20e1970
     virtual ~ChargeData();
-private:
     int m_amount;  // 0x8
 };
 

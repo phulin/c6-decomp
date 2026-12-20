@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustWmdCountEffect : public GameCore::AI::GameEffectAnalysis {
+    struct WmdData;
 public:
-    class WmdData;
     // XP2 declaration 0x20d0450
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustWmdCountEffect::WmdData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustWmdCountEffect::WmdData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20df500
     WmdData();
     // XP2 declaration 0x20e1c10
     virtual ~WmdData();
-private:
     int m_amount;  // 0x8
     GameCore::WMDTypes m_bombType;  // 0xc
 };
