@@ -185,6 +185,8 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
@@ -489,6 +491,86 @@ struct ImprovementTimingTest {
         civic.Uninitialize();
         culture.Uninitialize();
         player.culture_ai = nullptr;
+    }
+
+    static void researchArchive() {
+        constexpr std::string_view names[] = {
+            "m_priority", "m_doneOffTurn", "m_managedContracts", "m_boostManager", "m_treeAnalysis",
+            "m_turnsToResearchUnit", "m_researchTarget", "m_favoredTechs", "m_turnsRemainingOnCurrentResearch"
+        };
+        struct Releases final : Simulation::ArchiveSync {
+            std::array<std::string_view, 9> fields{};
+            unsigned count{};
+            bool detached{};
+            void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+                if (count < fields.size()) fields[count] = field.name;
+                ++count;
+            }
+            void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+        } released;
+        Player::Instance participant;
+        participant.id = 7;
+        participant.ever_alive = true;
+        {
+            Research research;
+            auto& archive = research.m_syncArchive;
+            const auto& fields = archive.variables;
+            check(archive.owner == &research && archive.header.m_typeName == "AI::Research" &&
+                  fields.size() == std::size(names) && !research.m_pPlayer && !research.IsInitialized(),
+                  "research binds its own archive before player initialization");
+            for (unsigned i = 0; i < std::size(names); ++i)
+                check(fields[i].name == names[i] && fields[i].value && !fields[i].dirty,
+                      "research fields register clean in native order");
+            check(*static_cast<const Control::ControlPriority*>(fields[0].value) == Control::ControlPriority{3} &&
+                  !*static_cast<const bool*>(fields[1].value) &&
+                  *static_cast<const TechTypes*>(fields[6].value) == TechTypes{-1}, "initial research values");
+            research.m_pPlayer = &participant;
+            research.InitArchive();
+            research.SetResearchTarget(TechTypes{4});
+            check(archive.GetID() == 0x3a0007 && fields[6].dirty && !fields[5].dirty &&
+                  *static_cast<const TechTypes*>(fields[6].value) == TechTypes{4},
+                  "participant ID and live target binding");
+            archive.sync = &released;
+        }
+        check(released.detached && released.count == std::size(names) &&
+              std::equal(std::begin(names), std::end(names), released.fields.rbegin()),
+              "research fields release in reverse order before detach");
+    }
+
+    static void queueChoices(Player::Instance& player, Player::Techs& techs) {
+        Research research;
+        TechTreeAnalysis::Rows rows;
+        rows.reserve(2);
+        for (int i : {0, 1}) {
+            rows.emplace_back();
+            auto& row = rows.back();
+            row.m_tech = TechTypes{i};
+            row.m_nextTech = TechTypes{i};
+            row.m_turnsToResearch = 2;
+            row.m_fullValue = FixedPoint{i ? 500 : 1};
+            row.m_isLeaf = false;
+            row.m_hasTech = false;
+        }
+        auto& first = rows[0];
+        auto& second = rows[1];
+        research.BindAnalysis(player, std::move(rows), 0);
+        research.QueueNextTech(TechTypes{1});
+        check(techs.GetResearchingTech() == 0, "completed step loses despite higher score");
+        second.m_hasTech = true;
+        research.QueueNextTech(TechTypes{-1});
+        check(techs.GetResearchingTech() == 0, "owned challenger loses despite higher score");
+        second.m_hasTech = false;
+        first.m_isLeaf = true;
+        second.m_nextTech = TechTypes{2};
+        research.QueueNextTech(TechTypes{-1});
+        check(techs.GetResearchingTech() == 0, "direct leaf beats a higher scoring indirect goal");
+        first.m_turnsToResearch = 0;
+        second.m_nextTech = TechTypes{0};
+        second.m_fullValue = FixedPoint{0};
+        research.QueueNextTech(TechTypes{-1});
+        const auto& target = research.m_syncArchive.variables[6];
+        check(techs.GetResearchingTech() == 0 && *static_cast<const TechTypes*>(target.value) == TechTypes{1},
+              "shared step chooses positive duration while retaining the indirect goal");
     }
 
     static void treeJobs(Player::Instance& player, Game::Techs& techRules, Game::Culture& civicRules,
@@ -3801,6 +3883,7 @@ void culturePoliciesAndGreatWorks() {
 
 void treeJobs() {
     using namespace GameCore::AI;
+    ImprovementTimingTest::researchArchive();
     using namespace GameCore::Definitions;
     Fixture f;
     UnitDefinitions definitions{f.game};
@@ -3904,6 +3987,8 @@ void treeJobs() {
     techs.Initialize(f.techs, owner);
     techs.acquired[3] = true;
     techs.boost_triggered[2] = true;
+    ImprovementTimingTest::queueChoices(owner, techs);
+    check(!f.gameplay.calls, "scored queue choices use no gameplay draws");
     techs.queue = {4};
     f.turns.players[0].valid = true;
     Control::Manager scheduler;
@@ -3947,12 +4032,22 @@ void treeJobs() {
     science.EditFavoredTechs().assign(6, false);
     science.AddFavoredTech(GameCore::TechTypes{5}, true);
     science.AddFavoredTech(GameCore::TechTypes{5}, true);
+    const bool reporting = GameCore::Reporting::Event::Enable(true);
+    const bool updates = GameCore::Cache::Dispatcher::EnableUpdates(true);
+    auto reports = std::make_shared<std::vector<std::array<int, 2>>>();
+    GameCore::Cache::Dispatcher::Register(0x48062f97u, [reports](unsigned, const auto* data, const auto*) {
+        reports->push_back({data->iData1, data->iData2});
+    }, {});
     science.DoTurnActivate(Control::ControlPriority{2}, true);
     scheduler.DoTurnActivate(false, f.gameplay);
-    check(budget.balance() == 0 && science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} &&
+    check(reports->empty() && budget.balance() == 0 && science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} &&
           !signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
           "wrong priority and later activation skip scoring");
     scheduler.DoTurnActivate(true, f.gameplay);
+    GameCore::Cache::Dispatcher::EnableUpdates(updates);
+    GameCore::Reporting::Event::Enable(reporting);
+    check(reports->size() == 1 && reports->front() == std::array<int, 2>{owner.GetID(), -1},
+          "first activation reports owner and invalid tech once");
     check(budget.balance() == 600 && budget.savings()[1] == 600 &&
           science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{285} && techs.queue == std::vector<int>{4},
           "first activation applies the favored multiplier once and respects the current task bias");

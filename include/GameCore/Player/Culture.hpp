@@ -697,7 +697,7 @@ private:
 
 public:
     // XP2 declaration 0x2a71590
-    void Destruct();
+    ~Culture();
     // XP2 declaration 0x2a718a0
     GameCore::Player::Culture & Assign(const GameCore::Player::Culture & rhs);
     bool DoesLockExist(GameCore::PolicyTypes ePolicy) const;

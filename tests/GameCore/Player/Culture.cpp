@@ -246,6 +246,14 @@ void CheckCultureInitialization() {
         "construction binds the player before graph and archive initialization");
     participant.id = 9;
     participant.ever_alive = true;
+    {
+        GameCore::Player::Culture other{game, &participant};
+        other.queue = {1, 2};
+        other.locations.push_back(Location(4, 8, 3));
+        Check(other.GetTouristsAt(4) == 3 && !player.GetTouristsAt(4), "independent player tourism history");
+    }
+    Check(&bound.GetPlayer() == &participant && participant.GetID() == 9 && player.queue.empty(),
+          "culture teardown preserves borrowed player and sibling component");
     observer.id = 14;
     player.EditCivicQueue().push_back(3);
     Check(player.GetProgressingCivic() == 3, "editable civic queue is live");
@@ -1463,7 +1471,6 @@ int main() {
 // XP2 test 0x2977500 CivicNode::toString
 
 
-// XP2 test 0x2a71590 Culture::~Culture
 // XP2 test 0x2a718a0 Culture::operator=
 // XP2 test 0x2a76420 Culture::GetTypeName
 // XP2 test 0x2a76450 Culture::GetTypeName

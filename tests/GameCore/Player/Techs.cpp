@@ -294,6 +294,18 @@ void CheckEligibilityAndCounts() {
     auto graph = Example();
     auto& game = *graph;
     GameCore::Player::Techs player{game};
+    GameCore::Player::Instance owner;
+    owner.id = 5;
+    owner.ever_alive = true;
+    {
+        GameCore::Player::Techs other{&owner};
+        other.Initialize(game, owner);
+        other.SetTech(game, 0, true);
+        other.queue = {1, 2};
+        Check(other.HasTech(game, 0) && !player.HasTech(game, 0), "independent player technology state");
+    }
+    Check(owner.GetID() == 5 && player.queue.empty() && player.CanResearch(game, 0),
+          "technology teardown preserves borrowed player and shared rules");
     Check(!player.IsRemainingTech(game, no_tech) && player.IsRemainingTech(game, 0),
         "missing definition and unowned choice");
     game.definitions[3].present = false;
@@ -935,6 +947,3 @@ int main() {
 }
 
 // XP2 test 0x2a2c630 TechNode::toString
-
-
-// XP2 test 0x2b8a800 Techs::~Techs

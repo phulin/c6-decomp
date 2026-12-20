@@ -524,7 +524,7 @@ private:
 
 public:
     // XP2 declaration 0x2b8a800
-    void Destruct();
+    ~Techs();
     int EstimateTurnsTo(GameCore::TechTypes eTech) const;
 };
 
