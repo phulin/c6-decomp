@@ -1,3 +1,10 @@
+#include "GameCore/Cache/Entry.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -3122,20 +3129,17 @@ void all_members() {
     r.SetUnit(Slot::interceptor, &f.i.actor);
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     r.anti_air.hit.maximum = r.interceptor.hit.maximum = r.attack.maximum = r.defense.maximum = 100;
-    w.generate_icbm = [&](GameCore::Combat::Results& out, GameCore::Random* stream, bool execution) {
-        return &out == &r && !execution && stream == &f.gameplay;
-    };
-    check(w.GenerateCombatResults(r, &f.gameplay, false) && r.type == Type::icbm, "generator binding");
+    check(w.GenerateCombatResults(r, &f.gameplay, false) && r.type == Type::icbm &&
+          r.wmd_status == WMDStatus::incapable && f.gameplay.calls == 602, "ICBM generator dispatch");
     order.clear();
     w.report_visibility = [&](const GameCore::Combat::Results&, Id member) { order.push_back(member); };
     w.report_combat = [&](const GameCore::Combat::Results& out) {
         check(out.individual_placement && order == std::vector<Hash>{0, 1, 2}, "visibility before report");
         order.push_back(3);
     };
-    w.resolve_icbm = [&](const GameCore::Combat::Results&) { order.push_back(4); };
     w.ResolveCombat(r);
-    check(order == std::vector<Hash>{0, 1, 2, 3, 4} && !f.a.move.attacks_remaining &&
-          f.stages.back() == Stage::player_signal, "common accounting after supplied resolution");
+    check(order == std::vector<Hash>{0, 1, 2, 3} && !f.a.move.attacks_remaining &&
+          f.stages.back() == Stage::player_signal, "common accounting after ICBM resolution");
 }
 
 void district_strike() {
@@ -3775,6 +3779,291 @@ void air_districts() {
           !f.d.unit.health.damage && !f.a.move.attacks_remaining, "air attack district priority");
 }
 
+struct Arsenal {
+    AirFixture& f;
+    GameCore::Context::Instance* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    Test::DefinitionContext context;
+    const GameCore::Game::GlobalParameters* previous_parameters = GameCore::Context::Globals::ms_pkParameters;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Game::Fallout::Manager fallout;
+    GameCore::Definition::WMD* weapon;
+    GameCore::Player::WMDs& inventory;
+    static constexpr GameCore::WMDTypes type{0};
+
+    static GameCore::Player::WMDs& bind(AirFixture& f) {
+        auto& player = f.game.players[0];
+        player.game = &f.game;
+        player.id = 0;
+        player.owned_wmds.reset(new GameCore::Player::WMDs(&player));
+        player.m_pkWMDs = player.owned_wmds.get();
+        return player.EditWMDs();
+    }
+
+    explicit Arsenal(AirFixture& fixture, int count)
+        : f(fixture), context(f.game), fallout(f.grid), inventory(bind(f)) {
+        context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        GameCore::Context::Globals::ms_pkParameters = &parameters;
+        auto& rows = const_cast<GameCore::Definition::WMDCollection&>(GameCore::Definitions::GetWMDDefinitions());
+        auto row = std::make_unique<GameCore::Definition::WMD>();
+        weapon = row.get();
+        row->SetWeaponType("WMD_TEST");
+        row->SetCollectionIndex(0);
+        row->SetBlastRadius(1);
+        row->SetFalloutDuration(4);
+        row->SetIsAffectUnits(false);
+        row->SetIsAffectBuildings(false);
+        row->SetIsAffectPopulation(false);
+        row->SetIsAffectResources(false);
+        row->SetIsAffectRoutes(false);
+        row->SetIsAffectImprovements(false);
+        rows.push_back(std::move(row));
+        inventory.Initialize(f.game.GameGetPlayer(0));
+        inventory.SetWeaponCount(type, count);
+        f.game.map_instance = &f.arena;
+        f.arena.fallout = &fallout;
+        fallout.OnMapInitialized(&f.arena);
+    }
+    ~Arsenal() {
+        f.game.map_instance = nullptr;
+        f.arena.fallout = nullptr;
+        GameCore::Context::Globals::ms_pkCurrentContext = previous;
+        GameCore::Context::Globals::ms_pkParameters = previous_parameters;
+    }
+};
+
+void blast_population() {
+    AirFixture f;
+    Arsenal arsenal{f, 1};
+    arsenal.weapon->SetIsAffectPopulation(true);
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    roster.grants.statistics = &f.stats;
+    f.tiles.players.slots[0] = {0, &f.viewer};
+    f.defs.yields = {{PlotYield::food}};
+    f.defs.terrain_changes.push_back({100, {PlotYield::food, 1}});
+    f.cities.yield_rules = &f.tiles;
+    auto& other = f.cities.players.at(0).cities.try_emplace(43, WorkerCityID{0, 43},
+                                                            f.grants.State(0).religion).first->second;
+    std::map<Hash, std::vector<WorkerPlot>> plots;
+    f.cities.workers = [&](GameCore::City::Instance& city) {
+        return WorkerInputs{.plots = plots.at(city.key.id), .food_surplus_q8 = [] { return 0; }};
+    };
+    const auto prepare = [&](GameCore::City::Instance& city, PlotCoord center, std::initializer_list<int> directions) {
+        city.identity.location = center;
+        city.city.population = 6;
+        city.faith.Initialize(city.view);
+        city.citizens.Initialize(city, 1);
+        auto& workers = plots[city.key.id];
+        workers.resize(city.citizens.plots.size());
+        for (auto& row : workers) row.present = false;
+        workers[0].location = center;
+        for (int direction : directions) {
+            const auto location = f.grid.GetAdjacentPlotLocation(to, direction);
+            const int index = FoundCity::CityHexspace::GetCityIndexFromPlot(f.grid, city, location);
+            workers.at(index) = WorkerPlot{.location = location};
+            city.citizens.plots.at(index).ordinary = 1;
+            ++city.citizens.assigned;
+            f.tiles.plots.at(f.grid.GetPlotIndex(location)).terrain = 0;
+            f.cities.EditCityAttributes(*f.grid.GetPlot(location)).SetOwningCity(city.key);
+            f.arena.GetCityPlots().SetWorkingCity(location, city.key);
+        }
+        city.citizens.unassigned = 6 - city.citizens.assigned;
+    };
+    prepare(f.city, {18, 11}, {0, 1});
+    prepare(other, {18, 15}, {3});
+    f.tile.owner = barbarian;
+    PlotYield::DistrictState center{0, true};
+    f.tile.district = &center;
+    bool signaled = false;
+    auto used = f.game.GetSignals().nuke_used.Subscribe([&](Id, PlotCoord, Id) {
+        signaled = f.stats.GetWMDCityHits() == 1 && f.city.city.population == 4 && other.city.population == 5;
+    });
+    check(f.combat_world.DetonateWMD(PlayerTypes(0), arsenal.type, to) && signaled,
+          "foreign center counted and worker losses aggregated by city before blast signal");
+    roster.grants.statistics = nullptr;
+}
+
+void icbm_deployments() {
+    AirFixture f;
+    Arsenal stock{f, 2};
+    auto& world = f.combat_world;
+    f.grants.types[0].wmd_capable = true;
+    f.a.move.domain = 2;
+    f.defenders.clear();
+    UnitPillage::World pillage{f.arenaBuilder, f};
+    auto* previous = std::exchange(f.game.GetSignals().pillage, &pillage);
+    auto& road = pillage.routes.at(f.dest->index);
+    road.type = f.tile.improvement = 0;
+    int changes = 0;
+    pillage.connectivity = [&](const auto& plot, Hash mask) {
+        check(f.tile.pillaged && plot.index == f.dest->index && mask == 0x3f,
+              "improvement precedes route connectivity change");
+        ++changes;
+    };
+    int launches = 0;
+    auto used = f.game.GetSignals().nuke_used.Subscribe([&](int, PlotCoord p, int) {
+        ++launches;
+        check(p == to && stock.inventory.GetWeaponCount(stock.type) == 2 - launches,
+              "inventory spent before each launch signal");
+    });
+    int resolved = 0;
+    auto combat_occurred = f.game.GetSignals().combat_occurred.Subscribe([&](const GameCore::Combat::Results& r) {
+        ++resolved;
+        check(launches == resolved && r.type == Type::icbm && r.wmd_status == WMDStatus::deployed &&
+              (resolved == 1 ? r.attacker == &f.a.actor : r.attacking_district == &f.district),
+              "combat signal follows detonation and identifies launcher");
+    });
+    check(world.WMDStrikeInto(&f.a.unit, to, stock.type) && resolved == 1 && !f.a.move.attacks_remaining,
+          "unopposed unit launch costs one attack");
+    check(!f.tile.pillaged && !road.IsRoutePillaged(), "disabled infrastructure survives");
+    stock.weapon->SetIsAffectImprovements(true);
+    stock.weapon->SetIsAffectRoutes(true);
+
+    PlotYield::DistrictState state{0};
+    DistrictWork work{state, f.grid.GetPlotIndex(from)};
+    GameCore::District::Instance site{work, nullptr};
+    GameCore::District::Combat combat{200};
+    CityDefenses defenses{false, {}, 0, 20};
+    CityRangeAttack::District source{{0, 8}, from, f.city, combat, defenses};
+    f.site.owner = 0;
+    f.district.strike = &source;
+    world.launch_sites[&site] = &f.district;
+    check(world.WMDStrikeInto(&site, from, to, stock.type) && resolved == 2 && f.gameplay.calls == 601,
+          "unopposed district and unit launches require no damage draws");
+    check(changes == 1 && road.IsRoutePillaged(), "district blast cuts the route once");
+    f.game.GetSignals().pillage = previous;
+}
+
+void icbm() {
+    AirFixture f;
+    Arsenal stock{f, 4};
+    auto& world = f.combat_world;
+    world.Uninitialize();
+    auto reports = std::make_shared<std::vector<unsigned>>();
+    for (unsigned event : {0x45b517d6u, 0x754cbd1bu, 0x9cc603a8u}) {
+        GameCore::Cache::Dispatcher::Register(event, [reports](unsigned id, const GameCore::Events::EventData1* data,
+                                                              const Data::TypedVariantMap* parameters) {
+            reports->push_back(id);
+            if (id == 0x45b517d6)
+                check(data->kLocation == to && (parameters->contains(0xf0548bb7) || parameters->contains(0xf343dc5a)),
+                      "destroyed missile carries launch identity and target");
+            if (id == 0x754cbd1b) check(data->kUnit1.GetID() == 11, "lethal blast report");
+            if (id == 0x9cc603a8) check(!data->iData1 && !data->iData2 && data->kLocation == to, "detonation report");
+        }, {});
+    }
+    const PlayerTypes owner{0}, any{-1}, enemy{barbarian};
+    const auto weapon = stock.type;
+    const auto count = [&] { return stock.inventory.GetWeaponCount(weapon); };
+    GameCore::Combat::Results result;
+    check(!world.GenerateICBMCombatResults(nullptr, true, true) &&
+          !world.GenerateICBMCombatResults(&result, true, true) &&
+          !world.GenerateCityICBMCombatResults(&result, true, true) &&
+          !world.WMDStrikeInto(&f.a.unit, nullptr, weapon), "empty launch inputs");
+    world.ResolveICBMCombat(result, 1);
+    check(!world.DetonateWMD(owner, weapon, PlotCoord::Default()) &&
+          !world.DetonateWMD(owner, GameCore::WMDTypes(-1), to) && count() == 4, "invalid strikes preserve inventory");
+
+    f.a.move.domain = 2;
+    f.grants.types[0].wmd_capable = true;
+    result.SetType(Type::icbm);
+    result.SetLocation(to);
+    result.SetUnit(Slot::attacker, &f.a.actor);
+    result.SetWMDType(weapon);
+    check(world.GenerateICBMCombatResults(&result, false, true) && result.wmd_status == WMDStatus::deployed &&
+          f.gameplay.calls == 601, "no anti-air consumes no roll");
+    result.SetUnit(Slot::anti_air, &f.aa.actor);
+    check(world.GenerateUnitICBMCombatResults(&result, true, false) && result.anti_air.hit.damage_from == 30 &&
+          !result.attack.damage_to && result.defense.xp && !result.anti_air.hit.xp && f.gameplay.calls == 601,
+          "unit ICBM only records support damage and defender XP");
+    f.aa.unit.health.anti_air_combat = 90;
+    check(world.GenerateICBMCombatResults(&result, false, true) && result.wmd_status == WMDStatus::intercepted &&
+          f.gameplay.calls == 602, "one roll intercepts the missile");
+    result.attack.SetExperience(3);
+    world.ResolveUnitICBMCombat(result, 5);
+    check(count() == 3 && f.a.xp.points == 3 && !f.a.unit.health.damage &&
+          f.stages.back() == Stage::wmd_intercepted, "unit interception spends the weapon then awards XP");
+
+    PlotYield::DistrictState state{0};
+    DistrictWork work{state, f.grid.GetPlotIndex(from)};
+    GameCore::District::Instance site{work, nullptr};
+    GameCore::District::Combat combat{200};
+    CityDefenses defenses{false, {}, 0, 20};
+    CityRangeAttack::District source{{0, 8}, from, f.city, combat, defenses};
+    f.site.owner = 0;
+    f.district.strike = &source;
+    world.launch_sites[&site] = &f.district;
+    Combat::StrengthRules rules;
+    check(rules.IsBetterAntiAirThan(nullptr, nullptr, &site, world) &&
+          !rules.IsBetterAntiAirThan(nullptr, &f.aa.unit, &site, world), "empty anti-air comparisons");
+    f.d.unit.health.anti_air_combat = 90;
+    f.d.unit.health.damage = 50;
+    check(!rules.IsBetterAntiAirThan(&f.aa.unit, &f.d.unit, nullptr, world) &&
+          rules.IsBetterAntiAirThan(&f.aa.unit, &f.d.unit, &site, world), "strict ties and district defense modifiers");
+    f.d.unit.health.damage = f.d.unit.health.anti_air_combat = 0;
+    auto best = [&](PlayerTypes defender, unsigned flags) {
+        return world.GetBestAntiAir(to, &f.d.unit, defender, owner, &site, flags);
+    };
+    f.grants.occupants.AddUnit({enemy, 11, ComponentID::UNIT}, from, 0, f.grid);
+    check(best(any, 0) == &f.aa.unit && !best(owner, 0), "district search sees adjacent anti-air");
+    f.d.unit.health.anti_air_combat = 20;
+    f.grants.occupants.AddUnit({enemy, warrior, ComponentID::UNIT}, to, 0, f.grid);
+    check(best(enemy, 0) == &f.d.unit, "center wins even over stronger adjacent unit and excluded argument");
+    f.d.move.remaining_q8 = 0;
+    check(best(enemy, 4) == &f.aa.unit, "movement option filters stationary anti-air");
+    GameCore::Combat::Results city;
+    city.SetType(Type::icbm);
+    city.SetLocation(to);
+    city.SetAltSourceLocation(from);
+    city.SetDistrict(Slot::attacker, &f.district);
+    city.SetWMDType(weapon);
+    city.SetUnit(Slot::anti_air, &f.d.actor);
+    check(world.GenerateCityICBMCombatResults(&city, true, false) && city.anti_air.hit.damage_from == 30 &&
+          city.wmd_status == WMDStatus::deployed && !city.defense.xp && f.gameplay.calls == 602,
+          "district ignores walls and grants no unit XP");
+    city.wmd_status = WMDStatus::none;
+    world.ResolveDistrictICBMCombat(city, 4);
+    check(count() == 2 && f.stages.back() == Stage::wmd_intercepted, "district spends any failed deployment");
+    f.d.unit.health.anti_air_combat = 90;
+    bool reported = false;
+    world.report_combat = [&](const auto& r) {
+        reported = r.type == Type::icbm && r.alt_source == from && r.location == to &&
+            r.attacking_district == &f.district && r.anti_air.actor == &f.d.actor && r.wmd_status == WMDStatus::intercepted;
+    };
+    check(world.WMDStrikeInto(&site, from, to, weapon) && reported && count() == 1 && f.gameplay.calls == 603,
+          "district launch selects anti-air and resolves interception");
+    world.report_combat = {};
+    stock.weapon->SetIsAffectUnits(true);
+    f.d.unit.health.ChangeWMDBlastResistance(50);
+    std::vector<int> events;
+    auto inventory = f.game.GetSignals().wmd_count_changed.Subscribe([&](const auto*, int type, int delta) {
+        check(type == 0 && delta == -1 && count() == 0, "spent stock before blast");
+        events.push_back(1);
+    });
+    stock.fallout.signal = [&](PlotCoord, int turns, bool) {
+        check(turns == 4 && f.hits.empty(), "fallout precedes unit damage");
+        events.push_back(2);
+    };
+    auto used = f.game.GetSignals().nuke_used.Subscribe([&](int id, PlotCoord p, int type) {
+        check(id == 0 && p == to && !type && f.d.unit.health.damage == 50 && f.aa.unit.health.IsDead(),
+              "blast signal follows resisted and lethal hits");
+        events.push_back(3);
+    });
+    check(world.DetonateWMD(owner, weapon, to) && !world.DetonateWMD(owner, weapon, to) &&
+          events == std::vector<int>{1,2,2,2,2,2,2,2,3} && f.gameplay.calls == 603,
+          "radius one fallout, ordered blast, empty inventory veto, no rolls");
+    check(*reports == std::vector<unsigned>{0x45b517d6, 0x45b517d6, 0x45b517d6, 0x754cbd1b, 0x9cc603a8},
+          "interceptions precede the unit loss and blast reports");
+    f.grants.types[0].wmd_capable = false;
+    f.defenders.clear();
+    const auto plot = f.arena.View(f.dest->index);
+    check(world.WMDStrikeInto(&f.a.unit, &plot, weapon) && !f.a.move.attacks_remaining,
+          "unit plot overload resolves even an incapable launcher");
+    f.a.move.domain = 1;
+    check(world.WMDStrikeInto(&f.a.unit, to.x, to.y, weapon) && f.gameplay.calls == 603,
+          "coordinate overload selects air combat for aircraft");
+}
+
 void air_payloads() {
     AirFixture f;
     auto& w = f.combat_world;
@@ -3819,16 +4108,16 @@ void air_payloads() {
           !r.defense.damage_to && r.attack.xp == 4 && r.defense.xp && !r.anti_air.hit.xp &&
           f.gameplay.calls == 604 && f.gameplay.seed == 0x85de4f29,
           "payload overrides unit target, tests after three support draws and uses location XP slots");
-    Id count = 2;
-    w.change_weapon_count = [&](Id player, Hash type, Id delta) {
-        check(player == 0 && type == 7 && delta == -1 && f.a.unit.health.damage == 54 &&
+    Arsenal stock{f, 2};
+    r.SetWMDType(stock.type);
+    auto spent = f.game.GetSignals().wmd_count_changed.Subscribe([&](const auto*, int type, int delta) {
+        check(type == 0 && delta == -1 && f.a.unit.health.damage == 54 &&
               f.i.unit.health.damage == 26 && f.awards.size() == 1 && !f.a.xp.points,
               "interception changes inventory between support and attacker XP");
-        count += delta;
-    };
+    });
     f.config.game_mode = 0x0c67cee3;
     w.ResolveAirCombat(r);
-    check(count == 1 && !f.tile.pillaged && !f.d.unit.health.damage && !f.d.xp.points &&
+    check(stock.inventory.GetWeaponCount(stock.type) == 1 && !f.tile.pillaged && !f.d.unit.health.damage && !f.d.xp.points &&
           f.a.xp.points == 4 && f.awards.size() == 1 && f.a.move.remaining_q8 == 512 &&
           std::ranges::count(f.stages, Stage::multiplayer_notice) == 0,
           "location resolution ignores primary unit even in multiplayer");
@@ -3858,15 +4147,16 @@ void air_payloads() {
           forgotten && strike.attack.GetStrengthModifier() == 2 && strike.interceptor.hit.GetStrengthModifier() == 2,
           "payload also overrides district");
     bool detonated = false;
-    world.detonate_wmd = [&](Id player, Hash type, PlotCoord p) {
-        check(player == 0 && type == 8 && p == to && g.i.unit.health.damage == 30 &&
+    Arsenal bomber{g, 1};
+    strike.SetWMDType(bomber.type);
+    auto blast = g.game.GetSignals().nuke_used.Subscribe([&](Id player, PlotCoord p, Id type) {
+        check(player == 0 && type == 0 && p == to && g.i.unit.health.damage == 30 &&
               g.a.unit.health.damage == 30 && !g.a.xp.points, "deployment after support");
         detonated = true;
-        return false;
-    };
+    });
     world.ResolveAirUnitVsLocationCombat(strike);
     check(detonated && g.a.xp.points == 4 && g.awards.size() == 1 && g.damage_types.empty() &&
-          g.gameplay.calls == 601, "ignored detonation return, no extra inventory change or draw");
+          g.gameplay.calls == 601, "detonation after support without extra draw");
 }
 
 void air_locations() {
@@ -4025,23 +4315,12 @@ int main() {
         air_units();
         air_districts();
         air_locations();
+        blast_population();
+        icbm_deployments();
+        icbm();
         air_payloads();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
-
-// XP2 test 0x28c9780 Manager::Uninitialize
-// XP2 test 0x28ce400 Manager::WMDStrikeInto
-// XP2 test 0x28ce4f0 Manager::WMDStrikeInto
-// XP2 test 0x28ce5f0 Manager::GetBestAntiAir
-// XP2 test 0x28ce960 Manager::WMDStrikeInto
-// XP2 test 0x28ce990 Manager::WMDStrikeInto
-// XP2 test 0x28cf370 Manager::GenerateICBMCombatResults
-// XP2 test 0x28d4a40 Manager::GenerateUnitICBMCombatResults
-// XP2 test 0x28d4d70 Manager::GenerateCityICBMCombatResults
-// XP2 test 0x28d5660 Manager::ResolveICBMCombat
-// XP2 test 0x28dc990 Manager::DetonateWMD
-// XP2 test 0x28dd7e0 Manager::ResolveUnitICBMCombat
-// XP2 test 0x28dd980 Manager::ResolveDistrictICBMCombat

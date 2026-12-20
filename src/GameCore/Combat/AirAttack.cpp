@@ -741,11 +741,9 @@ void Manager::ResolveAirUnitVsLocationCombat(const Results& r) const {
     Simulation::Combat::ChangeDamage(a.maintenance.unit.health, r.GetDamageTo(Simulation::RangedOperations::Slot::attacker), -1, health);
     resolve_support(r, loss);
     if (r.wmd != UINT32_MAX && r.wmd_status == Simulation::RangedOperations::WMDStatus::deployed) {
-        if (!detonate_wmd) throw std::logic_error("Missing DetonateWMD binding");
-        detonate_wmd(a.orders.unit.owner, r.wmd, r.location);
+        DetonateWMD(PlayerTypes(a.orders.unit.owner), r.GetWMDType(), r.location);
     } else if (r.wmd_status == Simulation::RangedOperations::WMDStatus::intercepted) {
-        if (!change_weapon_count) throw std::logic_error("Missing ChangeWeaponCount binding");
-        change_weapon_count(a.orders.unit.owner, r.wmd, -1);
+        SpendInterceptedWeapon(r, a.orders.unit.owner);
     }
     Simulation::RangedOperations::Id owner = -1;
     if (r.location_pillaged) {
