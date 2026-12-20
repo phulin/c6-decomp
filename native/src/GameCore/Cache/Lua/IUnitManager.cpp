@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IUnitManager.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -40,5 +42,11 @@ void IUnitManager::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x27b41b0
 const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
+
+// Linux XP2 RVA 0x27b1210
+void IUnitManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitManager>();
+    RegisterMethods(L);
+}
 
 } // namespace GameCore::Cache::Lua

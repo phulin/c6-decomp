@@ -21,6 +21,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Lua/Details/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -29,5 +33,238 @@ void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstanc
 
 // Linux XP2 RVA 0x2cd33b0
 const char * IPlayer::GetTypeName() { return "Player"; }
+
+// Linux XP2 RVA 0x2cd1aa0
+void IPlayer::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayer>();
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+// Linux XP2 RVA 0x2cd1d00
+void IPlayer::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetID, 0, "lGetID", 0);
+    lua_setfield(L, t, "GetID");
+    hks_pushnamedcclosure(L, lGetComponentID, 0, "lGetComponentID", 0);
+    lua_setfield(L, t, "GetComponentID");
+    hks_pushnamedcclosure(L, lGetTeam, 0, "lGetTeam", 0);
+    lua_setfield(L, t, "GetTeam");
+    hks_pushnamedcclosure(L, lGetCities, 0, "lGetCities", 0);
+    lua_setfield(L, t, "GetCities");
+    hks_pushnamedcclosure(L, lGetDistricts, 0, "lGetDistricts", 0);
+    lua_setfield(L, t, "GetDistricts");
+    hks_pushnamedcclosure(L, lGetUnits, 0, "lGetUnits", 0);
+    lua_setfield(L, t, "GetUnits");
+    hks_pushnamedcclosure(L, lGetTechs, 0, "lGetTechs", 0);
+    lua_setfield(L, t, "GetTechs");
+    hks_pushnamedcclosure(L, lGetTrade, 0, "lGetTrade", 0);
+    lua_setfield(L, t, "GetTrade");
+    hks_pushnamedcclosure(L, lGetStats, 0, "lGetStats", 0);
+    lua_setfield(L, t, "GetStats");
+    hks_pushnamedcclosure(L, lGetTreasury, 0, "lGetTreasury", 0);
+    lua_setfield(L, t, "GetTreasury");
+    hks_pushnamedcclosure(L, lGetCulture, 0, "lGetCulture", 0);
+    lua_setfield(L, t, "GetCulture");
+    hks_pushnamedcclosure(L, lGetDiplomacy, 0, "lGetDiplomacy", 0);
+    lua_setfield(L, t, "GetDiplomacy");
+    hks_pushnamedcclosure(L, lGetReligion, 0, "lGetReligion", 0);
+    lua_setfield(L, t, "GetReligion");
+    hks_pushnamedcclosure(L, lGetResources, 0, "lGetResources", 0);
+    lua_setfield(L, t, "GetResources");
+    hks_pushnamedcclosure(L, lGetGreatPeoplePoints, 0, "lGetGreatPeoplePoints", 0);
+    lua_setfield(L, t, "GetGreatPeoplePoints");
+    hks_pushnamedcclosure(L, lGetInfluence, 0, "lGetInfluence", 0);
+    lua_setfield(L, t, "GetInfluence");
+    hks_pushnamedcclosure(L, lGetEras, 0, "lGetEras", 0);
+    lua_setfield(L, t, "GetEras");
+    hks_pushnamedcclosure(L, lGetAi_Diplomacy, 0, "lGetAi_Diplomacy", 0);
+    lua_setfield(L, t, "GetAi_Diplomacy");
+    hks_pushnamedcclosure(L, lGetAi_Military, 0, "lGetAi_Military", 0);
+    lua_setfield(L, t, "GetAi_Military");
+    hks_pushnamedcclosure(L, lGetAi_Religion, 0, "lGetAi_Religion", 0);
+    lua_setfield(L, t, "GetAi_Religion");
+    hks_pushnamedcclosure(L, lGetStartingPlot, 0, "lGetStartingPlot", 0);
+    lua_setfield(L, t, "GetStartingPlot");
+    hks_pushnamedcclosure(L, lSetStartingPlot, 0, "lSetStartingPlot", 0);
+    lua_setfield(L, t, "SetStartingPlot");
+    hks_pushnamedcclosure(L, lIsInitialized, 0, "lIsInitialized", 0);
+    lua_setfield(L, t, "IsInitialized");
+    hks_pushnamedcclosure(L, lIsHuman, 0, "lIsHuman", 0);
+    lua_setfield(L, t, "IsHuman");
+    hks_pushnamedcclosure(L, lIsBarbarian, 0, "lIsBarbarian", 0);
+    lua_setfield(L, t, "IsBarbarian");
+    hks_pushnamedcclosure(L, lIsTurnActive, 0, "lIsTurnActive", 0);
+    lua_setfield(L, t, "IsTurnActive");
+    hks_pushnamedcclosure(L, lIsTurnActiveComplete, 0, "lIsTurnActiveComplete", 0);
+    lua_setfield(L, t, "IsTurnActiveComplete");
+    hks_pushnamedcclosure(L, lIsAlive, 0, "lIsAlive", 0);
+    lua_setfield(L, t, "IsAlive");
+    hks_pushnamedcclosure(L, lWasEverAlive, 0, "lWasEverAlive", 0);
+    lua_setfield(L, t, "WasEverAlive");
+    hks_pushnamedcclosure(L, lIsMajor, 0, "lIsMajor", 0);
+    lua_setfield(L, t, "IsMajor");
+    hks_pushnamedcclosure(L, lGetScore, 0, "lGetScore", 0);
+    lua_setfield(L, t, "GetScore");
+    hks_pushnamedcclosure(L, lGetEra, 0, "lGetEra", 0);
+    lua_setfield(L, t, "GetEra");
+    hks_pushnamedcclosure(L, lGrantYield, 0, "lGrantYield", 0);
+    lua_setfield(L, t, "GrantYield");
+    hks_pushnamedcclosure(L, lGrantWMDs, 0, "lGrantWMDs", 0);
+    lua_setfield(L, t, "GrantWMDs");
+    hks_pushnamedcclosure(L, lGetWMDs, 0, "lGetWMDs", 0);
+    lua_setfield(L, t, "GetWMDs");
+    hks_pushnamedcclosure(L, lGetScoringScenario1, 0, "lGetScoringScenario1", 0);
+    lua_setfield(L, t, "GetScoringScenario1");
+    hks_pushnamedcclosure(L, lGetScoringScenario2, 0, "lGetScoringScenario2", 0);
+    lua_setfield(L, t, "GetScoringScenario2");
+    hks_pushnamedcclosure(L, lGetScoringScenario3, 0, "lGetScoringScenario3", 0);
+    lua_setfield(L, t, "GetScoringScenario3");
+    hks_pushnamedcclosure(L, lChangeScoringScenario1, 0, "lChangeScoringScenario1", 0);
+    lua_setfield(L, t, "ChangeScoringScenario1");
+    hks_pushnamedcclosure(L, lChangeScoringScenario2, 0, "lChangeScoringScenario2", 0);
+    lua_setfield(L, t, "ChangeScoringScenario2");
+    hks_pushnamedcclosure(L, lChangeScoringScenario3, 0, "lChangeScoringScenario3", 0);
+    lua_setfield(L, t, "ChangeScoringScenario3");
+    hks_pushnamedcclosure(L, lSetScoringScenario1, 0, "lSetScoringScenario1", 0);
+    lua_setfield(L, t, "SetScoringScenario1");
+    hks_pushnamedcclosure(L, lSetScoringScenario2, 0, "lSetScoringScenario2", 0);
+    lua_setfield(L, t, "SetScoringScenario2");
+    hks_pushnamedcclosure(L, lSetScoringScenario3, 0, "lSetScoringScenario3", 0);
+    lua_setfield(L, t, "SetScoringScenario3");
+    hks_pushnamedcclosure(L, lGetProperty, 0, "lGetProperty", 0);
+    lua_setfield(L, t, "GetProperty");
+    hks_pushnamedcclosure(L, lSetProperty, 0, "lSetProperty", 0);
+    lua_setfield(L, t, "SetProperty");
+    hks_pushnamedcclosure(L, lAttachModifierByID, 0, "lAttachModifierByID", 0);
+    lua_setfield(L, t, "AttachModifierByID");
+}
+
+// Linux XP2 RVA 0x2cd3110
+void IPlayer::PushPlayer(lua_State* L, GameCore::PlayerTypes ePlayer) {
+    Push(L, &GetPlayerReference(ePlayer));
+}
+
+// Linux XP2 RVA 0x2cd3220
+GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State* L, int iIndex) {
+    if (CheckScopedInstanceType(L, iIndex, GetTypeName()))
+        return GetInstance(L, iIndex, true)->m_id;
+    return static_cast<PlayerTypes>(lua_isnumber(L, iIndex) ? lua_tointeger(L, iIndex) : -1);
+}
+
+// Linux XP2 RVA 0x2cd29d0
+int32 IPlayer::lIsInitialized(lua_State* L) {
+    const auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->IsInitialized());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2af0
+int32 IPlayer::lWasEverAlive(lua_State* L) {
+    const auto* player = GetPlayerInstance(L);
+    lua_pushboolean(L, player && player->WasEverAlive());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2560
+int32 IPlayer::lGetComponentID(lua_State* L) {
+    const auto* player = GetPlayerInstance(L);
+    ::Lua::Details::Push(L, player->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2600
+int32 IPlayer::lGetDistricts(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerDistricts::Push(L, &player->EditDistricts());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2660
+int32 IPlayer::lGetTechs(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerTechs::Push(L, &player->EditTechs());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2690
+int32 IPlayer::lGetTrade(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerTrade::Push(L, &player->EditTrade());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd26f0
+int32 IPlayer::lGetTreasury(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerTreasury::Push(L, &player->EditTreasury());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2750
+int32 IPlayer::lGetDiplomacy(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerDiplomacy::Push(L, &player->EditDiplomacy());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2720
+int32 IPlayer::lGetCulture(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerCulture::Push(L, &player->EditCulture());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2780
+int32 IPlayer::lGetReligion(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerReligion::Push(L, &player->EditReligion());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd27b0
+int32 IPlayer::lGetResources(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerResources::Push(L, &player->EditResources());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd26c0
+int32 IPlayer::lGetStats(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerStats::Push(L, &player->EditStats());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd27e0
+int32 IPlayer::lGetGreatPeoplePoints(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerGreatPeoplePoints::Push(L, &player->EditGreatPeoplePoints());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2810
+int32 IPlayer::lGetInfluence(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerInfluence::Push(L, &player->EditInfluence());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2840
+int32 IPlayer::lGetEras(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerEras::Push(L, &player->EditEras());
+    return 1;
+}
 
 } // namespace GameCore::Lua

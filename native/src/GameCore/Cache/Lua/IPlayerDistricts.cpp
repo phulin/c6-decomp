@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IPlayerDistricts.hpp"
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,21 @@ const char * IPlayerDistricts::GetTypeName() { return "CachePlayerDistricts"; }
 
 // Linux XP2 RVA 0x27a3590
 void IPlayerDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27a3520
+void IPlayerDistricts::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerDistricts>();
+}
+
+// Linux XP2 RVA 0x27a35a0
+void IPlayerDistricts::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lMembersAux, 0, "lMembersAux", 0);
+    hks_pushnamedcclosure(L, lMembers, 1, "lMembers", 0);
+    lua_setfield(L, t, "Members");
+    hks_pushnamedcclosure(L, lGetCount, 0, "lGetCount", 0);
+    lua_setfield(L, t, "GetCount");
+    hks_pushnamedcclosure(L, lFindID, 0, "lFindID", 0);
+    lua_setfield(L, t, "FindID");
+}
 
 } // namespace GameCore::Cache::Lua

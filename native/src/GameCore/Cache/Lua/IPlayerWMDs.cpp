@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IPlayerWMDs.hpp"
 #include "GameCore/Cache/Player/WMDs.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,18 @@ const char * IPlayerWMDs::GetTypeName() { return "CachePlayerWMDs"; }
 
 // Linux XP2 RVA 0x27aabf0
 void IPlayerWMDs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27aab80
+void IPlayerWMDs::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerWMDs>();
+}
+
+// Linux XP2 RVA 0x27aac00
+void IPlayerWMDs::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetWeaponCount, 0, "lGetWeaponCount", 0);
+    lua_setfield(L, t, "GetWeaponCount");
+    hks_pushnamedcclosure(L, lCanDeployWMD, 0, "lCanDeployWMD", 0);
+    lua_setfield(L, t, "CanDeployWMD");
+}
 
 } // namespace GameCore::Cache::Lua

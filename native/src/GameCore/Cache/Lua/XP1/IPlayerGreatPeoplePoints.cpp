@@ -1,0 +1,19 @@
+#include "GameCore/Cache/Lua/XP1/IPlayerGreatPeoplePoints.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f580
+void IPlayerGreatPeoplePoints::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerGreatPeoplePoints>();
+}
+
+// Linux XP2 RVA 0x280f5f0
+void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IPlayerGreatPeoplePoints::PushMethods(L, t);
+    hks_pushnamedcclosure(L, lIsNoPatronageWith, 0, "lIsNoPatronageWith", 0);
+    lua_setfield(L, t, "IsNoPatronageWith");
+}
+
+} // namespace GameCore::Cache::Lua::XP1

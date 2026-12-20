@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IGameEras.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -14,5 +16,18 @@ int32 IGameEras::lGetCurrentEra(lua_State * L) {
 
 // Linux XP2 RVA 0x2cbd340
 const char * IGameEras::GetTypeName() { return "GameEras"; }
+
+// Linux XP2 RVA 0x2cbd080
+void IGameEras::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameEras>();
+}
+
+// Linux XP2 RVA 0x2cbd100
+void IGameEras::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetCurrentEra, 0, "lGetCurrentEra", 0);
+    lua_setfield(L, t, "GetCurrentEra");
+    hks_pushnamedcclosure(L, lChangePlayerEraScore, 0, "lChangePlayerEraScore", 0);
+    lua_setfield(L, t, "ChangePlayerEraScore");
+}
 
 } // namespace GameCore::Lua

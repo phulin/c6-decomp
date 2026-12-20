@@ -4,6 +4,9 @@
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ICityReligion.hpp"
 #include "lua_State.hpp"
+#include "GameCore/City/Gold.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -12,5 +15,123 @@ const char * ICity::GetTypeName() { return "City"; }
 
 // Linux XP2 RVA 0x2ca1460
 void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca13f0
+void ICity::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICity>();
+}
+
+// Linux XP2 RVA 0x2ca1470
+void ICity::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetID, 0, "lGetID", 0);
+    lua_setfield(L, t, "GetID");
+    hks_pushnamedcclosure(L, lGetX, 0, "lGetX", 0);
+    lua_setfield(L, t, "GetX");
+    hks_pushnamedcclosure(L, lGetY, 0, "lGetY", 0);
+    lua_setfield(L, t, "GetY");
+    hks_pushnamedcclosure(L, lGetLocation, 0, "lGetLocation", 0);
+    lua_setfield(L, t, "GetLocation");
+    hks_pushnamedcclosure(L, lGetPlot, 0, "lGetPlot", 0);
+    lua_setfield(L, t, "GetPlot");
+    hks_pushnamedcclosure(L, lGetOwner, 0, "lGetOwner", 0);
+    lua_setfield(L, t, "GetOwner");
+    hks_pushnamedcclosure(L, lGetOriginalOwner, 0, "lGetOriginalOwner", 0);
+    lua_setfield(L, t, "GetOriginalOwner");
+    hks_pushnamedcclosure(L, lGetPopulation, 0, "lGetPopulation", 0);
+    lua_setfield(L, t, "GetPopulation");
+    hks_pushnamedcclosure(L, lChangePopulation, 0, "lChangePopulation", 0);
+    lua_setfield(L, t, "ChangePopulation");
+    hks_pushnamedcclosure(L, lGetName, 0, "lGetName", 0);
+    lua_setfield(L, t, "GetName");
+    hks_pushnamedcclosure(L, lSetName, 0, "lSetName", 0);
+    lua_setfield(L, t, "SetName");
+    hks_pushnamedcclosure(L, lGetBuildings, 0, "lGetBuildings", 0);
+    lua_setfield(L, t, "GetBuildings");
+    hks_pushnamedcclosure(L, lGetCitizens, 0, "lGetCitizens", 0);
+    lua_setfield(L, t, "GetCitizens");
+    hks_pushnamedcclosure(L, lGetGrowth, 0, "lGetGrowth", 0);
+    lua_setfield(L, t, "GetGrowth");
+    hks_pushnamedcclosure(L, lGetBuildQueue, 0, "lGetBuildQueue", 0);
+    lua_setfield(L, t, "GetBuildQueue");
+    hks_pushnamedcclosure(L, lGetDistricts, 0, "lGetDistricts", 0);
+    lua_setfield(L, t, "GetDistricts");
+    hks_pushnamedcclosure(L, lGetReligion, 0, "lGetReligion", 0);
+    lua_setfield(L, t, "GetReligion");
+    hks_pushnamedcclosure(L, lGetOwnedPlots, 0, "lGetOwnedPlots", 0);
+    lua_setfield(L, t, "GetOwnedPlots");
+    hks_pushnamedcclosure(L, lGetBuildingFaithPurchaseEnabled, 0, "lGetBuildingFaithPurchaseEnabled", 0);
+    lua_setfield(L, t, "GetBuildingFaithPurchaseEnabled");
+    hks_pushnamedcclosure(L, lSetBuildingFaithPurchaseEnabled, 0, "lSetBuildingFaithPurchaseEnabled", 0);
+    lua_setfield(L, t, "SetBuildingFaithPurchaseEnabled");
+    hks_pushnamedcclosure(L, lGetUnitFaithPurchaseEnabled, 0, "lGetUnitFaithPurchaseEnabled", 0);
+    lua_setfield(L, t, "GetUnitFaithPurchaseEnabled");
+    hks_pushnamedcclosure(L, lSetUnitFaithPurchaseEnabled, 0, "lSetUnitFaithPurchaseEnabled", 0);
+    lua_setfield(L, t, "SetUnitFaithPurchaseEnabled");
+    hks_pushnamedcclosure(L, lGetYield, 0, "lGetYield", 0);
+    lua_setfield(L, t, "GetYield");
+    hks_pushnamedcclosure(L, lGetProperty, 0, "lGetProperty", 0);
+    lua_setfield(L, t, "GetProperty");
+    hks_pushnamedcclosure(L, lSetProperty, 0, "lSetProperty", 0);
+    lua_setfield(L, t, "SetProperty");
+    hks_pushnamedcclosure(L, lGetProperties, 0, "lGetProperties", 0);
+    lua_setfield(L, t, "GetProperties");
+    hks_pushnamedcclosure(L, lAttachModifierByID, 0, "lAttachModifierByID", 0);
+    lua_setfield(L, t, "AttachModifierByID");
+}
+
+// Linux XP2 RVA 0x2ca1b60
+int32 ICity::lGetCitizens(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityCitizens::Push(L, &city->EditCitizens());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1bc0
+int32 ICity::lGetBuildQueue(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityBuildQueue::Push(L, &city->EditBuildQueue());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1c20
+int32 ICity::lGetReligion(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityReligion::Push(L, &city->EditReligion());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1d30
+int32 ICity::lGetBuildingFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto type = static_cast<BuildingTypes>(lua_tointeger(L, 2));
+    lua_pushboolean(L, city->GetGold().IsBuildingFaithPurchaseEnabled(type));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1d80
+int32 ICity::lSetBuildingFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto type = static_cast<BuildingTypes>(lua_tointeger(L, 2));
+    const bool enabled = lua_toboolean(L, 3) != 0;
+    city->EditGold().SetBuildingFaithPurchaseEnabled(type, enabled);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca1de0
+int32 ICity::lGetUnitFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto type = static_cast<UnitTypes>(lua_tointeger(L, 2));
+    lua_pushboolean(L, city->GetGold().IsUnitFaithPurchaseEnabled(type));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1e30
+int32 ICity::lSetUnitFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    const auto type = static_cast<UnitTypes>(lua_tointeger(L, 2));
+    const bool enabled = lua_toboolean(L, 3) != 0;
+    city->EditGold().SetUnitFaithPurchaseEnabled(type, enabled);
+    return 0;
+}
 
 } // namespace GameCore::Lua

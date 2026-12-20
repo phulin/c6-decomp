@@ -18,6 +18,11 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Lua/Details/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -67,5 +72,17 @@ void IGame::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2cb5590
 const char * IGame::GetInstanceName() { return "Game"; }
+
+// Linux XP2 RVA 0x2cb2720
+void IGame::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGame>();
+    RegisterMethods(L);
+}
+
+// Linux XP2 RVA 0x2cb3ba0
+int32 IGame::lGetObjectFromComponentID(lua_State* L) {
+    Player::ComponentID key;
+    return ::Lua::Details::Get(L, &key, 1) && Utility::PushObject(L, key) ? 1 : 0;
+}
 
 } // namespace GameCore::Lua

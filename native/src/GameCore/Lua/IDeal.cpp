@@ -2,6 +2,8 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Lua/IDealItem.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -25,5 +27,63 @@ int32 IDeal::lIsGift(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca9bc0
 const char * IDeal::GetTypeName() { return "DiplomacyDeal"; }
+
+// Linux XP2 RVA 0x2ca81b0
+void IDeal::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetPlayer1ID, 0, "lGetPlayer1ID", 0);
+    lua_setfield(L, t, "GetPlayer1ID");
+    hks_pushnamedcclosure(L, lGetPlayer2ID, 0, "lGetPlayer2ID", 0);
+    lua_setfield(L, t, "GetPlayer2ID");
+    hks_pushnamedcclosure(L, lGetOtherPlayerID, 0, "lGetOtherPlayerID", 0);
+    lua_setfield(L, t, "GetOtherPlayerID");
+    hks_pushnamedcclosure(L, lGetItemCount, 0, "lGetItemCount", 0);
+    lua_setfield(L, t, "GetItemCount");
+    hks_pushnamedcclosure(L, lClearItemsByValue, 0, "lClearItemsByValue", 0);
+    lua_setfield(L, t, "ClearItemsByValue");
+    hks_pushnamedcclosure(L, lClearItemsByType, 0, "lClearItemsByType", 0);
+    lua_setfield(L, t, "ClearItemsByType");
+    hks_pushnamedcclosure(L, lIsValid, 0, "lIsValid", 0);
+    lua_setfield(L, t, "IsValid");
+    hks_pushnamedcclosure(L, lValidate, 0, "lValidate", 0);
+    lua_setfield(L, t, "Validate");
+    hks_pushnamedcclosure(L, lAddItemOfType, 0, "lAddItemOfType", 0);
+    lua_setfield(L, t, "AddItemOfType");
+    hks_pushnamedcclosure(L, lRemoveItem, 0, "lRemoveItem", 0);
+    lua_setfield(L, t, "RemoveItem");
+    hks_pushnamedcclosure(L, lRemoveItemByID, 0, "lRemoveItemByID", 0);
+    lua_setfield(L, t, "RemoveItemByID");
+    hks_pushnamedcclosure(L, lSetUnacceptableItem, 0, "lSetUnacceptableItem", 0);
+    lua_setfield(L, t, "SetUnacceptableItem");
+    hks_pushnamedcclosure(L, lSetUnacceptableItemByID, 0, "lSetUnacceptableItemByID", 0);
+    lua_setfield(L, t, "SetUnacceptableItemByID");
+    hks_pushnamedcclosure(L, lHasUnacceptableItems, 0, "lHasUnacceptableItems", 0);
+    lua_setfield(L, t, "HasUnacceptableItems");
+    hks_pushnamedcclosure(L, lIsDemand, 0, "lIsDemand", 0);
+    lua_setfield(L, t, "IsDemand");
+    hks_pushnamedcclosure(L, lIsGift, 0, "lIsGift", 0);
+    lua_setfield(L, t, "IsGift");
+    hks_pushnamedcclosure(L, lFindItemsByValueType, 0, "lFindItemsByValueType", 0);
+    lua_setfield(L, t, "FindItemsByValueType");
+    hks_pushnamedcclosure(L, lFindItemByValueType, 0, "lFindItemByValueType", 0);
+    lua_setfield(L, t, "FindItemByValueType");
+    hks_pushnamedcclosure(L, lFindItemsByType, 0, "lFindItemsByType", 0);
+    lua_setfield(L, t, "FindItemsByType");
+    hks_pushnamedcclosure(L, lFindItemByType, 0, "lFindItemByType", 0);
+    lua_setfield(L, t, "FindItemByType");
+    hks_pushnamedcclosure(L, lFindItemByID, 0, "lFindItemByID", 0);
+    lua_setfield(L, t, "FindItemByID");
+    hks_pushnamedcclosure(L, lGetItemParent, 0, "lGetItemParent", 0);
+    lua_setfield(L, t, "GetItemParent");
+    hks_pushnamedcclosure(L, lItems, 0, "lItems", 0);
+    lua_setfield(L, t, "Items");
+}
+
+// Linux XP2 RVA 0x2ca93f0
+int32 IDeal::lItems(lua_State* L) {
+    lua_createtable(L, 1, 0);
+    hks_pushnamedcclosure(L, lItemsAux, 1, "IDeal::lItemsAux", 0);
+    lua_pushvalue(L, 1);
+    return 2;
+}
 
 } // namespace GameCore::Lua

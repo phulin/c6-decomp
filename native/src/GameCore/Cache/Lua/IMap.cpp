@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IMap.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -38,5 +40,11 @@ void IMap::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x27997a0
 const char * IMap::GetInstanceName() { return "Map"; }
+
+// Linux XP2 RVA 0x2797930
+void IMap::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IMap>();
+    RegisterMethods(L);
+}
 
 } // namespace GameCore::Cache::Lua

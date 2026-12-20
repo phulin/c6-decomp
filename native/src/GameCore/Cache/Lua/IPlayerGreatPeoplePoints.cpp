@@ -1,6 +1,8 @@
 #include "GameCore/Cache/Lua/IPlayerGreatPeoplePoints.hpp"
 #include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -9,5 +11,18 @@ const char * IPlayerGreatPeoplePoints::GetTypeName() { return "CachePlayerGreatP
 
 // Linux XP2 RVA 0x27a4c30
 void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27a4bc0
+void IPlayerGreatPeoplePoints::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerGreatPeoplePoints>();
+}
+
+// Linux XP2 RVA 0x27a4c40
+void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetPointsTotal, 0, "lGetPointsTotal", 0);
+    lua_setfield(L, t, "GetPointsTotal");
+    hks_pushnamedcclosure(L, lGetPointsPerTurn, 0, "lGetPointsPerTurn", 0);
+    lua_setfield(L, t, "GetPointsPerTurn");
+}
 
 } // namespace GameCore::Cache::Lua

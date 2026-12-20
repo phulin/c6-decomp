@@ -4,6 +4,8 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Lua/IDeal.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -36,6 +38,122 @@ int32 IDealItem::lIsUnacceptable(lua_State * L) {
 // Linux XP2 RVA 0x2caad70
 int32 IDealItem::lSetLocked(lua_State * L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetLocked);
+}
+
+// Linux XP2 RVA 0x2ca9bd0
+void IDealItem::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetType, 0, "lGetType", 0);
+    lua_setfield(L, t, "GetType");
+    hks_pushnamedcclosure(L, lGetID, 0, "lGetID", 0);
+    lua_setfield(L, t, "GetID");
+    hks_pushnamedcclosure(L, lGetParentID, 0, "lGetParentID", 0);
+    lua_setfield(L, t, "GetParentID");
+    hks_pushnamedcclosure(L, lIsChild, 0, "lIsChild", 0);
+    lua_setfield(L, t, "IsChild");
+    hks_pushnamedcclosure(L, lGetSubType, 0, "lGetSubType", 0);
+    lua_setfield(L, t, "GetSubType");
+    hks_pushnamedcclosure(L, lSetSubType, 0, "lSetSubType", 0);
+    lua_setfield(L, t, "SetSubType");
+    hks_pushnamedcclosure(L, lGetSubTypeID, 0, "lGetSubTypeID", 0);
+    lua_setfield(L, t, "GetSubTypeID");
+    hks_pushnamedcclosure(L, lGetSubTypeNameID, 0, "lGetSubTypeNameID", 0);
+    lua_setfield(L, t, "GetSubTypeNameID");
+    hks_pushnamedcclosure(L, lGetValueType, 0, "lGetValueType", 0);
+    lua_setfield(L, t, "GetValueType");
+    hks_pushnamedcclosure(L, lSetValueType, 0, "lSetValueType", 0);
+    lua_setfield(L, t, "SetValueType");
+    hks_pushnamedcclosure(L, lGetValueTypeID, 0, "lGetValueTypeID", 0);
+    lua_setfield(L, t, "GetValueTypeID");
+    hks_pushnamedcclosure(L, lGetValueTypeNameID, 0, "lGetValueTypeNameID", 0);
+    lua_setfield(L, t, "GetValueTypeNameID");
+    hks_pushnamedcclosure(L, lGetValueCategory, 0, "lGetValueCategory", 0);
+    lua_setfield(L, t, "GetValueCategory");
+    hks_pushnamedcclosure(L, lGetEnactedTurn, 0, "lGetEnactedTurn", 0);
+    lua_setfield(L, t, "GetEnactedTurn");
+    hks_pushnamedcclosure(L, lGetEndTurn, 0, "lGetEndTurn", 0);
+    lua_setfield(L, t, "GetEndTurn");
+    hks_pushnamedcclosure(L, lGetDuration, 0, "lGetDuration", 0);
+    lua_setfield(L, t, "GetDuration");
+    hks_pushnamedcclosure(L, lSetDuration, 0, "lSetDuration", 0);
+    lua_setfield(L, t, "SetDuration");
+    hks_pushnamedcclosure(L, lGetAmount, 0, "lGetAmount", 0);
+    lua_setfield(L, t, "GetAmount");
+    hks_pushnamedcclosure(L, lSetAmount, 0, "lSetAmount", 0);
+    lua_setfield(L, t, "SetAmount");
+    hks_pushnamedcclosure(L, lGetMaxAmount, 0, "lGetMaxAmount", 0);
+    lua_setfield(L, t, "GetMaxAmount");
+    hks_pushnamedcclosure(L, lGetMinAmount, 0, "lGetMinAmount", 0);
+    lua_setfield(L, t, "GetMinAmount");
+    hks_pushnamedcclosure(L, lIsExpired, 0, "lIsExpired", 0);
+    lua_setfield(L, t, "IsExpired");
+    hks_pushnamedcclosure(L, lIsLocked, 0, "lIsLocked", 0);
+    lua_setfield(L, t, "IsLocked");
+    hks_pushnamedcclosure(L, lIsUnacceptable, 0, "lIsUnacceptable", 0);
+    lua_setfield(L, t, "IsUnacceptable");
+    hks_pushnamedcclosure(L, lSetLocked, 0, "lSetLocked", 0);
+    lua_setfield(L, t, "SetLocked");
+    hks_pushnamedcclosure(L, lIsValid, 0, "lIsValid", 0);
+    lua_setfield(L, t, "IsValid");
+    hks_pushnamedcclosure(L, lHasPossibleValues, 0, "lHasPossibleValues", 0);
+    lua_setfield(L, t, "HasPossibleValues");
+    hks_pushnamedcclosure(L, lHasPossibleAmounts, 0, "lHasPossibleAmounts", 0);
+    lua_setfield(L, t, "HasPossibleAmounts");
+    hks_pushnamedcclosure(L, lHasPossibleDurations, 0, "lHasPossibleDurations", 0);
+    lua_setfield(L, t, "HasPossibleDurations");
+    hks_pushnamedcclosure(L, lGetFromPlayerID, 0, "lGetFromPlayerID", 0);
+    lua_setfield(L, t, "GetFromPlayerID");
+    hks_pushnamedcclosure(L, lSetFromPlayerID, 0, "lSetFromPlayerID", 0);
+    lua_setfield(L, t, "SetFromPlayerID");
+    hks_pushnamedcclosure(L, lGetToPlayerID, 0, "lGetToPlayerID", 0);
+    lua_setfield(L, t, "GetToPlayerID");
+    hks_pushnamedcclosure(L, lSetToPlayerID, 0, "lSetToPlayerID", 0);
+    lua_setfield(L, t, "SetToPlayerID");
+    hks_pushnamedcclosure(L, lSetPlayerIDs, 0, "lSetPlayerIDs", 0);
+    lua_setfield(L, t, "SetPlayerIDs");
+    hks_pushnamedcclosure(L, lGetPlayerIDs, 0, "lGetPlayerIDs", 0);
+    lua_setfield(L, t, "GetPlayerIDs");
+    hks_pushnamedcclosure(L, lGetParameterValue, 0, "lGetParameterValue", 0);
+    lua_setfield(L, t, "GetParameterValue");
+    hks_pushnamedcclosure(L, lSetParameterValue, 0, "lSetParameterValue", 0);
+    lua_setfield(L, t, "SetParameterValue");
+}
+
+// Linux XP2 RVA 0x2caa860
+int32 IDealItem::lHasPossibleValues(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasPossibleValues());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa8a0
+int32 IDealItem::lHasPossibleAmounts(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasPossibleAmounts());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa8e0
+int32 IDealItem::lHasPossibleDurations(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasPossibleDurations());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa950
+int32 IDealItem::lSetFromPlayerID(lua_State* L) {
+    GetInstance(L, 1, true)->SetFromPlayer(PlayerTypes(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2caa9c0
+int32 IDealItem::lSetToPlayerID(lua_State* L) {
+    GetInstance(L, 1, true)->SetToPlayer(PlayerTypes(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2caaa00
+int32 IDealItem::lSetPlayerIDs(lua_State* L) {
+    auto* item = GetInstance(L, 1, true);
+    item->SetFromPlayer(PlayerTypes(lua_tointeger(L, 2)));
+    item->SetToPlayer(PlayerTypes(lua_tointeger(L, 3)));
+    return 0;
 }
 
 } // namespace GameCore::Lua

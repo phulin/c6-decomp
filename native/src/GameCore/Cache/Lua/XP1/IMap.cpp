@@ -1,5 +1,7 @@
 #include "GameCore/Cache/Lua/XP1/IMap.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua::XP1 {
 
@@ -7,6 +9,12 @@ namespace GameCore::Cache::Lua::XP1 {
 void IMap::RegisterMembers(lua_State * L) {
     GameCore::Cache::Lua::IMap::RegisterMembers(L);
     RegisterMethod(L, lGetContinentPlotsLoyalty, "GetContinentPlotsLoyalty");
+}
+
+// Linux XP2 RVA 0x280e970
+void IMap::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IMap>();
+    RegisterMethods(L);
 }
 
 } // namespace GameCore::Cache::Lua::XP1

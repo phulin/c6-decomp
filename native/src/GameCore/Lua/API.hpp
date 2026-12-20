@@ -32,6 +32,14 @@ void lua_getfield(lua_State*, int, const char*);
 void lua_setfield(lua_State*, int, const char*);
 void lua_rawget(lua_State*, int);
 void lua_rawset(lua_State*, int);
+void lua_rawseti(lua_State*, int, int);
+int lua_isnumber(lua_State*, int);
+lua_Integer luaL_checkinteger(lua_State*, int);
+lua_Integer luaL_optinteger(lua_State*, int, lua_Integer);
+void luaL_checktype(lua_State*, int, int);
+void* lua_newuserdata(lua_State*, std::size_t);
+void lua_rawgeti(lua_State*, int, int);
+int lua_istable(lua_State*, int);
 int lua_setmetatable(lua_State*, int);
 int luaL_error(lua_State*, const char*, ...);
 void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);
@@ -51,6 +59,6 @@ bool CheckScopedInstanceType(lua_State*, int, const char*);
 namespace detail {
 inline constexpr int lightUserdata = 2;
 inline constexpr int table = 5;
-void pushGlobalTable(lua_State*, const char*);
+void pushGlobalTable(lua_State*, const char*, int capacity = 0);
 }
 }

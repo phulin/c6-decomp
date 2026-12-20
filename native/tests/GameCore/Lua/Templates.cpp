@@ -2,6 +2,9 @@
 #include "GameCore/Lua/StaticInstance.inl"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/IPlayerCities.hpp"
+#include "GameCore/Lua/IPlayerUnits.hpp"
 #include "GameCore/HashID.hpp"
 
 #include <dlfcn.h>
@@ -64,6 +67,9 @@ void lua_pushlightuserdata(lua_State* L, void* a) {
 }
 int lua_type(lua_State* L, int a) {
     return symbol<decltype(&lua_type)>("lua_type")(L, a);
+}
+int lua_isnumber(lua_State* L, int a) {
+    return symbol<decltype(&lua_isnumber)>("lua_isnumber")(L, a);
 }
 int lua_isstring(lua_State* L, int a) {
     return symbol<decltype(&lua_isstring)>("lua_isstring")(L, a);
@@ -299,6 +305,30 @@ void dispatch(lua_State* L) {
     lua_settop(L, 0);
 }
 
+struct Cities : IPlayerCities { using IPlayerCities::lMembers; };
+struct Units : IPlayerUnits { using IPlayerUnits::lMembers; };
+
+void playerBindings(lua_State* L) {
+    lua_pushinteger(L, 12);
+    lua_pushstring(L, "7");
+    lua_pushnil(L);
+    check(int(IPlayer::GetPlayerID(L, 1)) == 12 && int(IPlayer::GetPlayerID(L, 2)) == 7 &&
+          int(IPlayer::GetPlayerID(L, -1)) == -1 && lua_gettop(L) == 3, "player id conversion");
+    lua_settop(L, 0);
+
+    for (auto members : {Cities::lMembers, Units::lMembers}) {
+        lua_pushcclosure(L, registeredMethod, 0);
+        lua_pushcclosure(L, members, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, 1);
+        lua_pushvalue(L, 2);
+        check(lua_pcall(L, 1, 3, 0) == 0 && lua_gettop(L) == 5 &&
+              lua_tocfunction(L, 3) == registeredMethod && lua_rawequal(L, 2, 4) &&
+              lua_type(L, 5) == 3 && lua_tointeger(L, 5) == 0, "members iterator triple");
+        lua_settop(L, 0);
+    }
+}
+
 void registration(lua_State* L) {
     check(Global::GetStartingArgIndex() == 1, "global index");
     check(Global::pRegister(L) == 0 && Global::pRegister(L) == 0 && lua_rawequal(L, 1, 2),
@@ -327,6 +357,7 @@ int main() {
     instances(state.get());
     dispatch(state.get());
     registration(state.get());
+    playerBindings(state.get());
     std::unique_ptr<lua_State, decltype(lua_close)> second(luaL_newstate(), lua_close);
     check(bool(second), "second state");
     Object object;

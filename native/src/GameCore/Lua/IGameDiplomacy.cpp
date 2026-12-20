@@ -1,6 +1,8 @@
 #include "GameCore/Lua/IGameDiplomacy.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
 
@@ -13,6 +15,17 @@ void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissing
 // Linux XP2 RVA 0x2cb79b0
 int32 IGameDiplomacy::lSetAlliesShareVisFlag(lua_State * L) {
     return BasicLuaMethod(L, &Game::DiplomaticRelations::SetAlliesShareVisFlag);
+}
+
+// Linux XP2 RVA 0x2cb78d0
+void IGameDiplomacy::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameDiplomacy>();
+}
+
+// Linux XP2 RVA 0x2cb7950
+void IGameDiplomacy::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lSetAlliesShareVisFlag, 0, "lSetAlliesShareVisFlag", 0);
+    lua_setfield(L, t, "SetAlliesShareVisFlag");
 }
 
 } // namespace GameCore::Lua

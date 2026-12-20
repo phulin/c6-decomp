@@ -1,0 +1,33 @@
+#include "GameCore/Cache/Lua/XP2/IPlayerResources.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813ad0
+void IPlayerResources::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerResources>();
+}
+
+// Linux XP2 RVA 0x2813b40
+void IPlayerResources::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IPlayerResources::PushMethods(L, t);
+    hks_pushnamedcclosure(L, lGetReservedResourceAmount, 0, "lGetReservedResourceAmount", 0);
+    lua_setfield(L, t, "GetReservedResourceAmount");
+    hks_pushnamedcclosure(L, lIsResourceBanned, 0, "lIsResourceBanned", 0);
+    lua_setfield(L, t, "IsResourceBanned");
+    hks_pushnamedcclosure(L, lGetResourceAccumulationPerTurn, 0, "lGetResourceAccumulationPerTurn", 0);
+    lua_setfield(L, t, "GetResourceAccumulationPerTurn");
+    hks_pushnamedcclosure(L, lGetResourceImportPerTurn, 0, "lGetResourceImportPerTurn", 0);
+    lua_setfield(L, t, "GetResourceImportPerTurn");
+    hks_pushnamedcclosure(L, lGetBonusResourcePerTurn, 0, "lGetBonusResourcePerTurn", 0);
+    lua_setfield(L, t, "GetBonusResourcePerTurn");
+    hks_pushnamedcclosure(L, lGetUnitResourceDemandPerTurn, 0, "lGetUnitResourceDemandPerTurn", 0);
+    lua_setfield(L, t, "GetUnitResourceDemandPerTurn");
+    hks_pushnamedcclosure(L, lGetPowerResourceDemandPerTurn, 0, "lGetPowerResourceDemandPerTurn", 0);
+    lua_setfield(L, t, "GetPowerResourceDemandPerTurn");
+    hks_pushnamedcclosure(L, lGetResourceStockpileCap, 0, "lGetResourceStockpileCap", 0);
+    lua_setfield(L, t, "GetResourceStockpileCap");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
