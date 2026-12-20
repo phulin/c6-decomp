@@ -43,6 +43,7 @@ void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 BuildingPrereq::BuildingPrereq() = default;
 
 // Linux XP2 RVA 0x2279400
+// Linux XP2 RVA 0x2279430
 BuildingPrereq::~BuildingPrereq() = default;
 
 } // namespace GameCore::Definition

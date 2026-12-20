@@ -433,6 +433,7 @@ const GameCore::Definition::Era * GreatPersonIndividual::GetEraReference() const
 GreatPersonIndividual::GreatPersonIndividual() = default;
 
 // Linux XP2 RVA 0x227cc60
+// Linux XP2 RVA 0x227cd50
 GreatPersonIndividual::~GreatPersonIndividual() = default;
 
 // Linux XP2 RVA 0x2c1bb00

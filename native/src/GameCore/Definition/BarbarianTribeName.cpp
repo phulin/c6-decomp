@@ -100,6 +100,7 @@ const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
 BarbarianTribeName::BarbarianTribeName() = default;
 
 // Linux XP2 RVA 0x2278930
+// Linux XP2 RVA 0x2278990
 BarbarianTribeName::~BarbarianTribeName() = default;
 
 // Linux XP2 RVA 0x28293f0

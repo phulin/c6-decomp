@@ -41,6 +41,7 @@ void Strategy_Priority::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Strategy_Priority::Strategy_Priority() = default;
 
 // Linux XP2 RVA 0x2280960
+// Linux XP2 RVA 0x2280990
 Strategy_Priority::~Strategy_Priority() = default;
 
 } // namespace GameCore::Definition

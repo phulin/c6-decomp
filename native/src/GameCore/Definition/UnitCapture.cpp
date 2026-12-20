@@ -43,6 +43,7 @@ void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * beco
 UnitCapture::UnitCapture() = default;
 
 // Linux XP2 RVA 0x22815d0
+// Linux XP2 RVA 0x2281600
 UnitCapture::~UnitCapture() = default;
 
 } // namespace GameCore::Definition

@@ -61,6 +61,7 @@ const GameCore::Definition::Building * BuildingReplace::GetBaseBuildingReference
 BuildingReplace::BuildingReplace() = default;
 
 // Linux XP2 RVA 0x2279450
+// Linux XP2 RVA 0x2279480
 BuildingReplace::~BuildingReplace() = default;
 
 } // namespace GameCore::Definition

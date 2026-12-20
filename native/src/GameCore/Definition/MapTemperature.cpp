@@ -51,6 +51,7 @@ const char * MapTemperature::GetTypeName() const {
 MapTemperature::MapTemperature() = default;
 
 // Linux XP2 RVA 0x227de30
+// Linux XP2 RVA 0x227de70
 MapTemperature::~MapTemperature() = default;
 
 // Linux XP2 RVA 0x2973ec0

@@ -46,6 +46,7 @@ const GameCore::Definition::NamedVolcano * NamedVolcanoCivilization::GetNamedVol
 NamedVolcanoCivilization::NamedVolcanoCivilization() = default;
 
 // Linux XP2 RVA 0x227e6a0
+// Linux XP2 RVA 0x227e6d0
 NamedVolcanoCivilization::~NamedVolcanoCivilization() = default;
 
 } // namespace GameCore::Definition

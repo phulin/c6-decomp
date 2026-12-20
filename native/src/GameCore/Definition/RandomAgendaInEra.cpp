@@ -76,6 +76,7 @@ const GameCore::Definition::Visibility * RandomAgendaInEra::GetVisibilityReferen
 RandomAgendaInEra::RandomAgendaInEra() = default;
 
 // Linux XP2 RVA 0x227f2b0
+// Linux XP2 RVA 0x227f2f0
 RandomAgendaInEra::~RandomAgendaInEra() = default;
 
 // Linux XP2 RVA 0x29fba30

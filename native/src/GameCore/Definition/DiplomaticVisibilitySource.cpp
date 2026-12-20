@@ -168,6 +168,7 @@ const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::
 DiplomaticVisibilitySource::DiplomaticVisibilitySource() = default;
 
 // Linux XP2 RVA 0x227aae0
+// Linux XP2 RVA 0x227ab40
 DiplomaticVisibilitySource::~DiplomaticVisibilitySource() = default;
 
 } // namespace GameCore::Definition

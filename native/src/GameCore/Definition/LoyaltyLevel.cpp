@@ -105,6 +105,7 @@ const char * LoyaltyLevel::GetName() const { return m_Name.c_str(); }
 LoyaltyLevel::LoyaltyLevel() = default;
 
 // Linux XP2 RVA 0x227dcd0
+// Linux XP2 RVA 0x227dd10
 LoyaltyLevel::~LoyaltyLevel() = default;
 
 } // namespace GameCore::Definition

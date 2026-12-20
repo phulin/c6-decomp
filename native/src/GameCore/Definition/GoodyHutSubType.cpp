@@ -173,6 +173,7 @@ const char * GoodyHutSubType::GetDescription() const {
 GoodyHutSubType::GoodyHutSubType() = default;
 
 // Linux XP2 RVA 0x227c3b0
+// Linux XP2 RVA 0x227c3f0
 GoodyHutSubType::~GoodyHutSubType() = default;
 
 } // namespace GameCore::Definition

@@ -50,6 +50,7 @@ const char * Month::GetDescription() const {
 Month::Month() = default;
 
 // Linux XP2 RVA 0x227e130
+// Linux XP2 RVA 0x227e160
 Month::~Month() = default;
 
 } // namespace GameCore::Definition

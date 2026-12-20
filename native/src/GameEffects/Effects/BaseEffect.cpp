@@ -62,6 +62,7 @@ bool BaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::Mo
 BaseEffect::BaseEffect() = default;
 
 // Linux XP2 RVA 0x2431c70
+// Linux XP2 RVA 0x2430a30
 BaseEffect::~BaseEffect() = default;
 
 } // namespace GameEffects::Effects

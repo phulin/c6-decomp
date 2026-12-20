@@ -43,6 +43,7 @@ const GameCore::Definition::Trait * ExcludedDistrict::GetTraitReference() const 
 ExcludedDistrict::ExcludedDistrict() = default;
 
 // Linux XP2 RVA 0x227bb50
+// Linux XP2 RVA 0x227bb80
 ExcludedDistrict::~ExcludedDistrict() = default;
 
 } // namespace GameCore::Definition

@@ -208,6 +208,7 @@ const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_Membe
 EmergencyAlliance::EmergencyAlliance() = default;
 
 // Linux XP2 RVA 0x227b340
+// Linux XP2 RVA 0x227b3c0
 EmergencyAlliance::~EmergencyAlliance() = default;
 
 // Linux XP2 RVA 0x272e8e0

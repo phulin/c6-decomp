@@ -89,6 +89,7 @@ const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivic
 Improvement_BonusYieldChange::Improvement_BonusYieldChange() = default;
 
 // Linux XP2 RVA 0x227d670
+// Linux XP2 RVA 0x227d6b0
 Improvement_BonusYieldChange::~Improvement_BonusYieldChange() = default;
 
 } // namespace GameCore::Definition

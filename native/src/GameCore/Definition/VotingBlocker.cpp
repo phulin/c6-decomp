@@ -65,6 +65,7 @@ const char * VotingBlocker::GetTypeName() const {
 VotingBlocker::VotingBlocker() = default;
 
 // Linux XP2 RVA 0x2281d50
+// Linux XP2 RVA 0x2281d80
 VotingBlocker::~VotingBlocker() = default;
 
 } // namespace GameCore::Definition

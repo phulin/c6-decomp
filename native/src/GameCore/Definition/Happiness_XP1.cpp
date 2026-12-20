@@ -50,6 +50,7 @@ const char * Happiness_XP1::GetTypeName() const {
 Happiness_XP1::Happiness_XP1() = default;
 
 // Linux XP2 RVA 0x227d150
+// Linux XP2 RVA 0x227d180
 Happiness_XP1::~Happiness_XP1() = default;
 
 } // namespace GameCore::Definition

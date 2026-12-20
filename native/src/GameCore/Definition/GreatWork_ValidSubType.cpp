@@ -63,6 +63,7 @@ void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GreatWork_ValidSubType::GreatWork_ValidSubType() = default;
 
 // Linux XP2 RVA 0x227d040
+// Linux XP2 RVA 0x227d070
 GreatWork_ValidSubType::~GreatWork_ValidSubType() = default;
 
 } // namespace GameCore::Definition

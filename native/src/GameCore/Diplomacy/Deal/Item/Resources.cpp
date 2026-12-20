@@ -27,6 +27,7 @@ bool GameCore::Diplomacy::Deal::Item::Resources::HasPossibleAmounts() const {
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c72d70
+// Linux XP2 RVA 0x2c72c40
 Resources::~Resources() {
     Revoke();
 }

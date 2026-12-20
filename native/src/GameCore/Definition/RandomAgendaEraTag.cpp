@@ -31,6 +31,7 @@ void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 RandomAgendaEraTag::RandomAgendaEraTag() = default;
 
 // Linux XP2 RVA 0x227f1c0
+// Linux XP2 RVA 0x227f1f0
 RandomAgendaEraTag::~RandomAgendaEraTag() = default;
 
 } // namespace GameCore::Definition

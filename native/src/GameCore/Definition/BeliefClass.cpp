@@ -70,6 +70,7 @@ const char * BeliefClass::GetTypeName() const {
 BeliefClass::BeliefClass() = default;
 
 // Linux XP2 RVA 0x2278c20
+// Linux XP2 RVA 0x2278c50
 BeliefClass::~BeliefClass() = default;
 
 } // namespace GameCore::Definition

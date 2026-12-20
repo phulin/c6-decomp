@@ -53,6 +53,7 @@ void TurnPhase::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 TurnPhase::TurnPhase() = default;
 
 // Linux XP2 RVA 0x2281020
+// Linux XP2 RVA 0x2281060
 TurnPhase::~TurnPhase() = default;
 
 // Linux XP2 RVA 0x23237a0

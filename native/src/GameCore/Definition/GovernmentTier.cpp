@@ -67,6 +67,7 @@ const char * GovernmentTier::GetTypeName() const {
 GovernmentTier::GovernmentTier() = default;
 
 // Linux XP2 RVA 0x227c650
+// Linux XP2 RVA 0x227c680
 GovernmentTier::~GovernmentTier() = default;
 
 // Linux XP2 RVA 0x2a81540

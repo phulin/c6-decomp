@@ -74,6 +74,7 @@ const GameCore::Definition::Technology * Resource_Harvest::GetPrereqTechReferenc
 Resource_Harvest::Resource_Harvest() = default;
 
 // Linux XP2 RVA 0x227fe40
+// Linux XP2 RVA 0x227fe80
 Resource_Harvest::~Resource_Harvest() = default;
 
 } // namespace GameCore::Definition

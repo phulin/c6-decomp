@@ -125,6 +125,7 @@ const char * Unit_RockbandResult_XP2::GetName() const {
 Unit_RockbandResult_XP2::Unit_RockbandResult_XP2() = default;
 
 // Linux XP2 RVA 0x2281b80
+// Linux XP2 RVA 0x2281bc0
 Unit_RockbandResult_XP2::~Unit_RockbandResult_XP2() = default;
 
 } // namespace GameCore::Definition

@@ -153,6 +153,7 @@ const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMai
 Unit_XP2::Unit_XP2() = default;
 
 // Linux XP2 RVA 0x2281be0
+// Linux XP2 RVA 0x2281c10
 Unit_XP2::~Unit_XP2() = default;
 
 } // namespace GameCore::Definition

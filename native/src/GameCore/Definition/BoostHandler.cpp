@@ -99,6 +99,7 @@ void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 BoostHandler::BoostHandler() = default;
 
 // Linux XP2 RVA 0x2278dc0
+// Linux XP2 RVA 0x2278e20
 BoostHandler::~BoostHandler() = default;
 
 } // namespace GameCore::Definition

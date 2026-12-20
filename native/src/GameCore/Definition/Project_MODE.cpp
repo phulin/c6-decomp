@@ -60,6 +60,7 @@ const char * Project_MODE::GetTypeName() const {
 Project_MODE::Project_MODE() = default;
 
 // Linux XP2 RVA 0x227ed50
+// Linux XP2 RVA 0x227ed90
 Project_MODE::~Project_MODE() = default;
 
 } // namespace GameCore::Definition

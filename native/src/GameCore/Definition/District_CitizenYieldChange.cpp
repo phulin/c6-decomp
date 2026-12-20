@@ -61,6 +61,7 @@ void District_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 
 District_CitizenYieldChange::District_CitizenYieldChange() = default;
 
 // Linux XP2 RVA 0x227b1e0
+// Linux XP2 RVA 0x227b210
 District_CitizenYieldChange::~District_CitizenYieldChange() = default;
 
 } // namespace GameCore::Definition

@@ -46,6 +46,7 @@ const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldCha
 Improvement_Adjacency::Improvement_Adjacency() = default;
 
 // Linux XP2 RVA 0x227d620
+// Linux XP2 RVA 0x227d650
 Improvement_Adjacency::~Improvement_Adjacency() = default;
 
 } // namespace GameCore::Definition

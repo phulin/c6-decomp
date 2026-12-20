@@ -31,6 +31,7 @@ void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Kind::Kind() = default;
 
 // Linux XP2 RVA 0x227dac0
+// Linux XP2 RVA 0x227daf0
 Kind::~Kind() = default;
 
 } // namespace GameCore::Definition

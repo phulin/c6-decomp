@@ -143,6 +143,7 @@ const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const
 HeroClass::HeroClass() = default;
 
 // Linux XP2 RVA 0x227d1a0
+// Linux XP2 RVA 0x227d210
 HeroClass::~HeroClass() = default;
 
 } // namespace GameCore::Definition

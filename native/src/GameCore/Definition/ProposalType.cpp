@@ -67,6 +67,7 @@ const char * ProposalType::GetTypeName() const {
 ProposalType::ProposalType() = default;
 
 // Linux XP2 RVA 0x227efa0
+// Linux XP2 RVA 0x227efe0
 ProposalType::~ProposalType() = default;
 
 // Linux XP2 RVA 0x2244190

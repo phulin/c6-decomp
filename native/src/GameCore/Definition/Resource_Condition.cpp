@@ -64,6 +64,7 @@ void Resource_Condition::SetResourceReference(const GameCore::Definition::Resour
 Resource_Condition::Resource_Condition() = default;
 
 // Linux XP2 RVA 0x227fd80
+// Linux XP2 RVA 0x227fdb0
 Resource_Condition::~Resource_Condition() = default;
 
 } // namespace GameCore::Definition

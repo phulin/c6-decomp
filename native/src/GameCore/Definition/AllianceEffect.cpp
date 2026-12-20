@@ -39,6 +39,7 @@ void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 AllianceEffect::AllianceEffect() = default;
 
 // Linux XP2 RVA 0x2278600
+// Linux XP2 RVA 0x2278630
 AllianceEffect::~AllianceEffect() = default;
 
 } // namespace GameCore::Definition

@@ -108,6 +108,7 @@ const char * Civilization::GetAdjective() const { return m_Adjective.c_str(); }
 Civilization::Civilization() = default;
 
 // Linux XP2 RVA 0x2279d90
+// Linux XP2 RVA 0x2279e40
 Civilization::~Civilization() = default;
 
 // Linux XP2 RVA 0x29b3640

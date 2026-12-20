@@ -100,6 +100,7 @@ const char * Map_XP2::GetTypeName() const {
 Map_XP2::Map_XP2() = default;
 
 // Linux XP2 RVA 0x227dee0
+// Linux XP2 RVA 0x227df10
 Map_XP2::~Map_XP2() = default;
 
 } // namespace GameCore::Definition

@@ -100,6 +100,7 @@ const GameCore::Definition::Building * Project::GetVisualBuildingReference() con
 Project::Project() = default;
 
 // Linux XP2 RVA 0x227eac0
+// Linux XP2 RVA 0x227eba0
 Project::~Project() = default;
 
 // Linux XP2 RVA 0x20e2c50

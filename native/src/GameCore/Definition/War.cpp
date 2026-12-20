@@ -63,6 +63,7 @@ const char * War::GetTypeName() const {
 War::War() = default;
 
 // Linux XP2 RVA 0x2281df0
+// Linux XP2 RVA 0x2281e30
 War::~War() = default;
 
 } // namespace GameCore::Definition

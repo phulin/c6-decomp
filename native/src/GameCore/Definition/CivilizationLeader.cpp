@@ -36,6 +36,7 @@ void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 CivilizationLeader::CivilizationLeader() = default;
 
 // Linux XP2 RVA 0x227a000
+// Linux XP2 RVA 0x227a040
 CivilizationLeader::~CivilizationLeader() = default;
 
 } // namespace GameCore::Definition

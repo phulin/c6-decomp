@@ -45,6 +45,7 @@ const char * GovernmentBonusName::GetTypeName() const {
 GovernmentBonusName::GovernmentBonusName() = default;
 
 // Linux XP2 RVA 0x227c5b0
+// Linux XP2 RVA 0x227c5e0
 GovernmentBonusName::~GovernmentBonusName() = default;
 
 } // namespace GameCore::Definition

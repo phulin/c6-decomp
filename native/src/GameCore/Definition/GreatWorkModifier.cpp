@@ -31,6 +31,7 @@ void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 GreatWorkModifier::GreatWorkModifier() = default;
 
 // Linux XP2 RVA 0x227ce80
+// Linux XP2 RVA 0x227ceb0
 GreatWorkModifier::~GreatWorkModifier() = default;
 
 } // namespace GameCore::Definition

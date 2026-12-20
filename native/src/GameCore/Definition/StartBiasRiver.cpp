@@ -54,6 +54,7 @@ void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civili
 StartBiasRiver::StartBiasRiver() = default;
 
 // Linux XP2 RVA 0x22804f0
+// Linux XP2 RVA 0x2280520
 StartBiasRiver::~StartBiasRiver() = default;
 
 } // namespace GameCore::Definition

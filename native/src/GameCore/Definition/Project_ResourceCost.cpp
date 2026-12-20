@@ -60,6 +60,7 @@ const GameCore::Definition::Resource * Project_ResourceCost::GetResourceReferenc
 Project_ResourceCost::Project_ResourceCost() = default;
 
 // Linux XP2 RVA 0x227edb0
+// Linux XP2 RVA 0x227ede0
 Project_ResourceCost::~Project_ResourceCost() = default;
 
 } // namespace GameCore::Definition

@@ -47,6 +47,7 @@ const char * Calendar::GetTypeName() const {
 Calendar::Calendar() = default;
 
 // Linux XP2 RVA 0x2279870
+// Linux XP2 RVA 0x22798a0
 Calendar::~Calendar() = default;
 
 } // namespace GameCore::Definition

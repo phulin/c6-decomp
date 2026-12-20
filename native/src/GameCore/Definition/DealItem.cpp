@@ -65,6 +65,7 @@ const char * DealItem::GetName() const {
 DealItem::DealItem() = default;
 
 // Linux XP2 RVA 0x227a470
+// Linux XP2 RVA 0x227a4b0
 DealItem::~DealItem() = default;
 
 } // namespace GameCore::Definition

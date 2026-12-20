@@ -58,6 +58,7 @@ const char * Continent::GetDescription() const { return m_Description ? m_Descri
 Continent::Continent() = default;
 
 // Linux XP2 RVA 0x227a3d0
+// Linux XP2 RVA 0x227a400
 Continent::~Continent() = default;
 
 } // namespace GameCore::Definition

@@ -49,6 +49,7 @@ void Improvement_ValidAdjacentResource::ResolveProperties(::Database::IDatabaseQ
 Improvement_ValidAdjacentResource::Improvement_ValidAdjacentResource() = default;
 
 // Linux XP2 RVA 0x227d7d0
+// Linux XP2 RVA 0x227d800
 Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource() = default;
 
 } // namespace GameCore::Definition

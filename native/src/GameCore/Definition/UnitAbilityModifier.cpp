@@ -41,6 +41,7 @@ void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 UnitAbilityModifier::UnitAbilityModifier() = default;
 
 // Linux XP2 RVA 0x22814e0
+// Linux XP2 RVA 0x2281510
 UnitAbilityModifier::~UnitAbilityModifier() = default;
 
 } // namespace GameCore::Definition

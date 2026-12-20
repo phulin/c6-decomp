@@ -60,6 +60,7 @@ const char * NamedOcean::GetName() const { return m_Name.c_str(); }
 NamedOcean::NamedOcean() = default;
 
 // Linux XP2 RVA 0x227e430
+// Linux XP2 RVA 0x227e470
 NamedOcean::~NamedOcean() = default;
 
 // Linux XP2 RVA 0x2df2eb0

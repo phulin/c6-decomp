@@ -82,6 +82,7 @@ const char * DiplomaticState::GetName() const {
 DiplomaticState::DiplomaticState() = default;
 
 // Linux XP2 RVA 0x227a860
+// Linux XP2 RVA 0x227a8b0
 DiplomaticState::~DiplomaticState() = default;
 
 // Linux XP2 RVA 0x2096c70

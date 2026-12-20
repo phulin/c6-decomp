@@ -46,6 +46,7 @@ const GameCore::Definition::Technology * TechnologyPrereq::GetPrereqTechReferenc
 TechnologyPrereq::TechnologyPrereq() = default;
 
 // Linux XP2 RVA 0x2280be0
+// Linux XP2 RVA 0x2280c10
 TechnologyPrereq::~TechnologyPrereq() = default;
 
 } // namespace GameCore::Definition

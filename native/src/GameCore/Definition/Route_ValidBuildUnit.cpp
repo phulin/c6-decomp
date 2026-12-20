@@ -50,6 +50,7 @@ const GameCore::Definition::Route * Route_ValidBuildUnit::GetRouteReference() co
 Route_ValidBuildUnit::Route_ValidBuildUnit() = default;
 
 // Linux XP2 RVA 0x22800d0
+// Linux XP2 RVA 0x2280100
 Route_ValidBuildUnit::~Route_ValidBuildUnit() = default;
 
 } // namespace GameCore::Definition

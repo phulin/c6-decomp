@@ -89,6 +89,7 @@ const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); 
 Religion::Religion() = default;
 
 // Linux XP2 RVA 0x227f970
+// Linux XP2 RVA 0x227f9b0
 Religion::~Religion() = default;
 
 } // namespace GameCore::Definition

@@ -51,6 +51,7 @@ const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const 
 UnitUpgrade::UnitUpgrade() = default;
 
 // Linux XP2 RVA 0x2281a40
+// Linux XP2 RVA 0x2281a70
 UnitUpgrade::~UnitUpgrade() = default;
 
 } // namespace GameCore::Definition

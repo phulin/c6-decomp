@@ -53,6 +53,7 @@ const GameCore::Definition::Yield * Feature_AdjacentYield::GetYieldReference() c
 Feature_AdjacentYield::Feature_AdjacentYield() = default;
 
 // Linux XP2 RVA 0x227beb0
+// Linux XP2 RVA 0x227bee0
 Feature_AdjacentYield::~Feature_AdjacentYield() = default;
 
 } // namespace GameCore::Definition

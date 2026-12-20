@@ -50,6 +50,7 @@ const char * CityEvent::GetTypeName() const {
 CityEvent::CityEvent() = default;
 
 // Linux XP2 RVA 0x22798c0
+// Linux XP2 RVA 0x22798f0
 CityEvent::~CityEvent() = default;
 
 } // namespace GameCore::Definition

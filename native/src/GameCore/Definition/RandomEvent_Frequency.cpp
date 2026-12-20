@@ -54,6 +54,7 @@ void RandomEvent_Frequency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 RandomEvent_Frequency::RandomEvent_Frequency() = default;
 
 // Linux XP2 RVA 0x227f680
+// Linux XP2 RVA 0x227f6b0
 RandomEvent_Frequency::~RandomEvent_Frequency() = default;
 
 } // namespace GameCore::Definition

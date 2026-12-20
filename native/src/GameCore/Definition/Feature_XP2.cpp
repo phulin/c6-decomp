@@ -90,6 +90,7 @@ const char * Feature_XP2::GetTypeName() const {
 Feature_XP2::Feature_XP2() = default;
 
 // Linux XP2 RVA 0x227bff0
+// Linux XP2 RVA 0x227c020
 Feature_XP2::~Feature_XP2() = default;
 
 } // namespace GameCore::Definition

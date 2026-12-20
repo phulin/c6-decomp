@@ -97,6 +97,7 @@ void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 DiplomaticStateAction::DiplomaticStateAction() = default;
 
 // Linux XP2 RVA 0x227a930
+// Linux XP2 RVA 0x227a960
 DiplomaticStateAction::~DiplomaticStateAction() = default;
 
 } // namespace GameCore::Definition

@@ -294,6 +294,7 @@ const char * RandomEvent::GetLongDescription() const { return m_LongDescription 
 RandomEvent::RandomEvent() = default;
 
 // Linux XP2 RVA 0x227f3c0
+// Linux XP2 RVA 0x227f480
 RandomEvent::~RandomEvent() = default;
 
 // Linux XP2 RVA 0x2974a00

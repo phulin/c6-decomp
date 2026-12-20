@@ -489,6 +489,7 @@ const char * Building::GetObsoleteEra() const { return m_ObsoleteEra.c_str(); }
 Building::Building() = default;
 
 // Linux XP2 RVA 0x2278f70
+// Linux XP2 RVA 0x2279110
 Building::~Building() = default;
 
 // Linux XP2 RVA 0x2871030

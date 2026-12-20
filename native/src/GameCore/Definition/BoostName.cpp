@@ -55,6 +55,7 @@ const char * BoostName::GetTypeName() const {
 BoostName::BoostName() = default;
 
 // Linux XP2 RVA 0x2278e40
+// Linux XP2 RVA 0x2278e70
 BoostName::~BoostName() = default;
 
 } // namespace GameCore::Definition

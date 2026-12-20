@@ -59,6 +59,7 @@ const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag 
 Unit_RebellionTag::Unit_RebellionTag() = default;
 
 // Linux XP2 RVA 0x2281b30
+// Linux XP2 RVA 0x2281b60
 Unit_RebellionTag::~Unit_RebellionTag() = default;
 
 } // namespace GameCore::Definition

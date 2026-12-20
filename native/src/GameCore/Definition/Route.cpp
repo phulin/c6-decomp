@@ -28,6 +28,7 @@ void Route::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Route::Route() = default;
 
 // Linux XP2 RVA 0x227ffe0
+// Linux XP2 RVA 0x2280030
 Route::~Route() = default;
 
 // Linux XP2 RVA 0x23205f0

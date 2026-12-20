@@ -50,6 +50,7 @@ const char * GreatWorkSlotType::GetTypeName() const {
 GreatWorkSlotType::GreatWorkSlotType() = default;
 
 // Linux XP2 RVA 0x227cf40
+// Linux XP2 RVA 0x227cf70
 GreatWorkSlotType::~GreatWorkSlotType() = default;
 
 } // namespace GameCore::Definition

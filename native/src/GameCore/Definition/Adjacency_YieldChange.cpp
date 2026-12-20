@@ -259,6 +259,7 @@ const char * Adjacency_YieldChange::GetID() const { return m_ID.c_str(); }
 Adjacency_YieldChange::Adjacency_YieldChange() = default;
 
 // Linux XP2 RVA 0x2278030
+// Linux XP2 RVA 0x22780d0
 Adjacency_YieldChange::~Adjacency_YieldChange() = default;
 
 } // namespace GameCore::Definition

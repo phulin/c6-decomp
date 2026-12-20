@@ -47,6 +47,7 @@ const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerra
 Improvement_ValidAdjacentTerrain::Improvement_ValidAdjacentTerrain() = default;
 
 // Linux XP2 RVA 0x227d820
+// Linux XP2 RVA 0x227d850
 Improvement_ValidAdjacentTerrain::~Improvement_ValidAdjacentTerrain() = default;
 
 } // namespace GameCore::Definition

@@ -110,6 +110,7 @@ void Technology::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Technology::Technology() = default;
 
 // Linux XP2 RVA 0x2280a80
+// Linux XP2 RVA 0x2280b60
 Technology::~Technology() = default;
 
 // Linux XP2 RVA 0x231e890

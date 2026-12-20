@@ -88,6 +88,7 @@ const char * RealismSetting::GetName() const {
 RealismSetting::RealismSetting() = default;
 
 // Linux XP2 RVA 0x227f920
+// Linux XP2 RVA 0x227f950
 RealismSetting::~RealismSetting() = default;
 
 } // namespace GameCore::Definition

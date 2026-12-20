@@ -23,6 +23,7 @@ void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Route_ResourceCost::Route_ResourceCost() = default;
 
 // Linux XP2 RVA 0x2280080
+// Linux XP2 RVA 0x22800b0
 Route_ResourceCost::~Route_ResourceCost() = default;
 
 // Linux XP2 RVA 0x23209b0

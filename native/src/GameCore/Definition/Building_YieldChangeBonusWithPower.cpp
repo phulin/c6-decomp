@@ -60,6 +60,7 @@ const GameCore::Definition::Yield * Building_YieldChangeBonusWithPower::GetYield
 Building_YieldChangeBonusWithPower::Building_YieldChangeBonusWithPower() = default;
 
 // Linux XP2 RVA 0x2279770
+// Linux XP2 RVA 0x22797a0
 Building_YieldChangeBonusWithPower::~Building_YieldChangeBonusWithPower() = default;
 
 } // namespace GameCore::Definition

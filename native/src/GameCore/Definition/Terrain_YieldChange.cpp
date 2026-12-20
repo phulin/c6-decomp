@@ -63,6 +63,7 @@ void Terrain_YieldChange::SetYieldReference(const GameCore::Definition::Yield * 
 Terrain_YieldChange::Terrain_YieldChange() = default;
 
 // Linux XP2 RVA 0x2280e80
+// Linux XP2 RVA 0x2280eb0
 Terrain_YieldChange::~Terrain_YieldChange() = default;
 
 } // namespace GameCore::Definition

@@ -47,6 +47,7 @@ const char * District_BuildChargeProduction::GetUnitType() const { return m_Unit
 District_BuildChargeProduction::District_BuildChargeProduction() = default;
 
 // Linux XP2 RVA 0x227b140
+// Linux XP2 RVA 0x227b170
 District_BuildChargeProduction::~District_BuildChargeProduction() = default;
 
 } // namespace GameCore::Definition

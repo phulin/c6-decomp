@@ -91,6 +91,7 @@ const char * GreatWorkObjectType::GetGreatWorkObjectType() const { return m_Grea
 GreatWorkObjectType::GreatWorkObjectType() = default;
 
 // Linux XP2 RVA 0x227ced0
+// Linux XP2 RVA 0x227cf20
 GreatWorkObjectType::~GreatWorkObjectType() = default;
 
 // Linux XP2 RVA 0x2b627e0

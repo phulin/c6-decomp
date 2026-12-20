@@ -60,6 +60,7 @@ const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
 NamedVolcano::NamedVolcano() = default;
 
 // Linux XP2 RVA 0x227e640
+// Linux XP2 RVA 0x227e680
 NamedVolcano::~NamedVolcano() = default;
 
 // Linux XP2 RVA 0x2dd96e0

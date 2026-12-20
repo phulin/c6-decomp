@@ -44,6 +44,7 @@ void RandomEvent_Feature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 RandomEvent_Feature::RandomEvent_Feature() = default;
 
 // Linux XP2 RVA 0x227f630
+// Linux XP2 RVA 0x227f660
 RandomEvent_Feature::~RandomEvent_Feature() = default;
 
 } // namespace GameCore::Definition

@@ -72,6 +72,7 @@ const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
 BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
 
 // Linux XP2 RVA 0x2278ad0
+// Linux XP2 RVA 0x2278b10
 BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
 
 } // namespace GameCore::Definition

@@ -379,6 +379,7 @@ bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
 DiplomaticAction::DiplomaticAction() = default;
 
 // Linux XP2 RVA 0x227a640
+// Linux XP2 RVA 0x227a6d0
 DiplomaticAction::~DiplomaticAction() = default;
 
 // Linux XP2 RVA 0x2096f30

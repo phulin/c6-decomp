@@ -44,6 +44,7 @@ void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 RandomEvent_Terrain::RandomEvent_Terrain() = default;
 
 // Linux XP2 RVA 0x227f870
+// Linux XP2 RVA 0x227f8a0
 RandomEvent_Terrain::~RandomEvent_Terrain() = default;
 
 } // namespace GameCore::Definition

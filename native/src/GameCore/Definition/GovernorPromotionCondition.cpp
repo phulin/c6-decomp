@@ -69,6 +69,7 @@ const GameCore::Definition::Era * GovernorPromotionCondition::GetEarliestGameEra
 GovernorPromotionCondition::GovernorPromotionCondition() = default;
 
 // Linux XP2 RVA 0x227c9a0
+// Linux XP2 RVA 0x227c9d0
 GovernorPromotionCondition::~GovernorPromotionCondition() = default;
 
 } // namespace GameCore::Definition

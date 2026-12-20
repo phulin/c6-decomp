@@ -45,6 +45,7 @@ void Resource_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yie
 Resource_TradeRouteYield::Resource_TradeRouteYield() = default;
 
 // Linux XP2 RVA 0x227fee0
+// Linux XP2 RVA 0x227ff10
 Resource_TradeRouteYield::~Resource_TradeRouteYield() = default;
 
 } // namespace GameCore::Definition

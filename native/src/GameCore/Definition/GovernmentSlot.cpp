@@ -68,6 +68,7 @@ const char * GovernmentSlot::GetName() const {
 GovernmentSlot::GovernmentSlot() = default;
 
 // Linux XP2 RVA 0x227c600
+// Linux XP2 RVA 0x227c630
 GovernmentSlot::~GovernmentSlot() = default;
 
 } // namespace GameCore::Definition

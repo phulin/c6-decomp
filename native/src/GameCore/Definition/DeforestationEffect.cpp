@@ -77,6 +77,7 @@ const char * DeforestationEffect::GetName() const {
 DeforestationEffect::DeforestationEffect() = default;
 
 // Linux XP2 RVA 0x227a530
+// Linux XP2 RVA 0x227a560
 DeforestationEffect::~DeforestationEffect() = default;
 
 } // namespace GameCore::Definition

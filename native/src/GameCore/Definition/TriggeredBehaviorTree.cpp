@@ -94,6 +94,7 @@ void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::Behavio
 TriggeredBehaviorTree::TriggeredBehaviorTree() = default;
 
 // Linux XP2 RVA 0x2280fc0
+// Linux XP2 RVA 0x2281000
 TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;
 
 } // namespace GameCore::Definition

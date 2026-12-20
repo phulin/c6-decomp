@@ -95,6 +95,7 @@ const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceTy
 DiplomaticAction_XP1::DiplomaticAction_XP1() = default;
 
 // Linux XP2 RVA 0x227a720
+// Linux XP2 RVA 0x227a760
 DiplomaticAction_XP1::~DiplomaticAction_XP1() = default;
 
 } // namespace GameCore::Definition

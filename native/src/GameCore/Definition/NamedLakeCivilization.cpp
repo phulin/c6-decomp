@@ -46,6 +46,7 @@ const GameCore::Definition::NamedLake * NamedLakeCivilization::GetNamedLakeRefer
 NamedLakeCivilization::NamedLakeCivilization() = default;
 
 // Linux XP2 RVA 0x227e330
+// Linux XP2 RVA 0x227e360
 NamedLakeCivilization::~NamedLakeCivilization() = default;
 
 } // namespace GameCore::Definition

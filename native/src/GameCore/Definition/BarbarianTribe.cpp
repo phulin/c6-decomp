@@ -216,6 +216,7 @@ const GameCore::Definition::Resource * BarbarianTribe::GetRequiredResourceRefere
 BarbarianTribe::BarbarianTribe() = default;
 
 // Linux XP2 RVA 0x2278790
+// Linux XP2 RVA 0x2278840
 BarbarianTribe::~BarbarianTribe() = default;
 
 // Linux XP2 RVA 0x28299b0

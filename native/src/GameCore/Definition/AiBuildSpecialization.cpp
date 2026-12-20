@@ -80,6 +80,7 @@ void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 AiBuildSpecialization::AiBuildSpecialization() = default;
 
 // Linux XP2 RVA 0x2278390
+// Linux XP2 RVA 0x22783d0
 AiBuildSpecialization::~AiBuildSpecialization() = default;
 
 } // namespace GameCore::Definition

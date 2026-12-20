@@ -19,6 +19,7 @@
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2660bf0
+// Linux XP2 RVA 0x2660a70
 Instance::~Instance() {
     while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
 }

@@ -11,6 +11,7 @@ namespace GameCore::Definition {
 Resolution::Resolution() = default;
 
 // Linux XP2 RVA 0x227f9e0
+// Linux XP2 RVA 0x227fa80
 Resolution::~Resolution() = default;
 
 // Linux XP2 RVA 0x210e420

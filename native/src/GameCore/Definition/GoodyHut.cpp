@@ -84,6 +84,7 @@ const GameCore::Definition::Improvement * GoodyHut::GetImprovementReference() co
 GoodyHut::GoodyHut() = default;
 
 // Linux XP2 RVA 0x227c320
+// Linux XP2 RVA 0x227c360
 GoodyHut::~GoodyHut() = default;
 
 // Linux XP2 RVA 0x2b07a30

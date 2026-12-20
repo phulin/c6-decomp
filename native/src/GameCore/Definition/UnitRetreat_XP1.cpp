@@ -70,6 +70,7 @@ const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementT
 UnitRetreat_XP1::UnitRetreat_XP1() = default;
 
 // Linux XP2 RVA 0x22819e0
+// Linux XP2 RVA 0x2281a20
 UnitRetreat_XP1::~UnitRetreat_XP1() = default;
 
 } // namespace GameCore::Definition

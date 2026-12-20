@@ -80,6 +80,7 @@ const char * DeforestationLevel::GetName() const {
 DeforestationLevel::DeforestationLevel() = default;
 
 // Linux XP2 RVA 0x227a580
+// Linux XP2 RVA 0x227a5c0
 DeforestationLevel::~DeforestationLevel() = default;
 
 } // namespace GameCore::Definition

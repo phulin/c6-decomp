@@ -44,6 +44,7 @@ void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 UnitOperation::UnitOperation() = default;
 
 // Linux XP2 RVA 0x22816d0
+// Linux XP2 RVA 0x2281770
 UnitOperation::~UnitOperation() = default;
 
 // Linux XP2 RVA 0x2324e50

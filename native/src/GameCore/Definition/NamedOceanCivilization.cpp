@@ -46,6 +46,7 @@ const GameCore::Definition::NamedOcean * NamedOceanCivilization::GetNamedOceanRe
 NamedOceanCivilization::NamedOceanCivilization() = default;
 
 // Linux XP2 RVA 0x227e490
+// Linux XP2 RVA 0x227e4c0
 NamedOceanCivilization::~NamedOceanCivilization() = default;
 
 } // namespace GameCore::Definition

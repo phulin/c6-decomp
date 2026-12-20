@@ -36,6 +36,7 @@ void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 CorporationName::CorporationName() = default;
 
 // Linux XP2 RVA 0x227a420
+// Linux XP2 RVA 0x227a450
 CorporationName::~CorporationName() = default;
 
 } // namespace GameCore::Definition

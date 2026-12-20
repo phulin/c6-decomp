@@ -91,6 +91,7 @@ const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTe
 Improvement_ValidTerrain::Improvement_ValidTerrain() = default;
 
 // Linux XP2 RVA 0x227d970
+// Linux XP2 RVA 0x227d9b0
 Improvement_ValidTerrain::~Improvement_ValidTerrain() = default;
 
 } // namespace GameCore::Definition

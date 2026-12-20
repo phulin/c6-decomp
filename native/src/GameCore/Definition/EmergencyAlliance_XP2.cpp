@@ -91,6 +91,7 @@ const char * EmergencyAlliance_XP2::GetTypeName() const {
 EmergencyAlliance_XP2::EmergencyAlliance_XP2() = default;
 
 // Linux XP2 RVA 0x227b460
+// Linux XP2 RVA 0x227b4b0
 EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;
 
 // Linux XP2 RVA 0x203bb70

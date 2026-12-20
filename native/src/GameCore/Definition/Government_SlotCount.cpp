@@ -59,6 +59,7 @@ void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Government_SlotCount::Government_SlotCount() = default;
 
 // Linux XP2 RVA 0x227c6a0
+// Linux XP2 RVA 0x227c6d0
 Government_SlotCount::~Government_SlotCount() = default;
 
 } // namespace GameCore::Definition

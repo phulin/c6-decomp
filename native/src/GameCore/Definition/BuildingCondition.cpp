@@ -64,6 +64,7 @@ const char * BuildingCondition::GetTypeName() const {
 BuildingCondition::BuildingCondition() = default;
 
 // Linux XP2 RVA 0x22793b0
+// Linux XP2 RVA 0x22793e0
 BuildingCondition::~BuildingCondition() = default;
 
 } // namespace GameCore::Definition

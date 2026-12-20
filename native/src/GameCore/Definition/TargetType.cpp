@@ -50,6 +50,7 @@ const char * TargetType::GetTypeName() const {
 TargetType::TargetType() = default;
 
 // Linux XP2 RVA 0x2280a10
+// Linux XP2 RVA 0x2280a40
 TargetType::~TargetType() = default;
 
 } // namespace GameCore::Definition

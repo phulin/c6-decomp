@@ -44,6 +44,7 @@ void RandomEvent_PillagedDistrict::ResolveProperties(::Database::IDatabaseQuery1
 RandomEvent_PillagedDistrict::RandomEvent_PillagedDistrict() = default;
 
 // Linux XP2 RVA 0x227f7d0
+// Linux XP2 RVA 0x227f800
 RandomEvent_PillagedDistrict::~RandomEvent_PillagedDistrict() = default;
 
 } // namespace GameCore::Definition

@@ -52,6 +52,7 @@ const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c
 BarbarianTribe_ExtraUnit::BarbarianTribe_ExtraUnit() = default;
 
 // Linux XP2 RVA 0x22789c0
+// Linux XP2 RVA 0x22789f0
 BarbarianTribe_ExtraUnit::~BarbarianTribe_ExtraUnit() = default;
 
 } // namespace GameCore::Definition

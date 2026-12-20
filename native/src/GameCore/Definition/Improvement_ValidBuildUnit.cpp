@@ -63,6 +63,7 @@ void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *
 Improvement_ValidBuildUnit::Improvement_ValidBuildUnit() = default;
 
 // Linux XP2 RVA 0x227d870
+// Linux XP2 RVA 0x227d8a0
 Improvement_ValidBuildUnit::~Improvement_ValidBuildUnit() = default;
 
 } // namespace GameCore::Definition

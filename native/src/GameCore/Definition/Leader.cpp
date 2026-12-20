@@ -118,6 +118,7 @@ const char * Leader::GetName() const { return m_Name.c_str(); }
 Leader::Leader() = default;
 
 // Linux XP2 RVA 0x227db30
+// Linux XP2 RVA 0x227dbb0
 Leader::~Leader() = default;
 
 // Linux XP2 RVA 0x21043a0

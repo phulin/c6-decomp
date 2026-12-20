@@ -36,6 +36,7 @@ void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 PolicyModifier::PolicyModifier() = default;
 
 // Linux XP2 RVA 0x227e940
+// Linux XP2 RVA 0x227e970
 PolicyModifier::~PolicyModifier() = default;
 
 } // namespace GameCore::Definition

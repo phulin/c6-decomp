@@ -84,6 +84,7 @@ const GameCore::Definition::Difficulty * StartingBuilding::GetDifficultyReferenc
 StartingBuilding::StartingBuilding() = default;
 
 // Linux XP2 RVA 0x22806d0
+// Linux XP2 RVA 0x2280710
 StartingBuilding::~StartingBuilding() = default;
 
 } // namespace GameCore::Definition

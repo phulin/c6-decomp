@@ -65,6 +65,7 @@ const char * NodeDefinition::GetNodeType() const {
 NodeDefinition::NodeDefinition() = default;
 
 // Linux XP2 RVA 0x227e6f0
+// Linux XP2 RVA 0x227e720
 NodeDefinition::~NodeDefinition() = default;
 
 } // namespace GameCore::Definition

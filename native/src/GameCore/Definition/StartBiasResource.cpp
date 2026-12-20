@@ -51,6 +51,7 @@ void StartBiasResource::SetResourceReference(const GameCore::Definition::Resourc
 StartBiasResource::StartBiasResource() = default;
 
 // Linux XP2 RVA 0x22804a0
+// Linux XP2 RVA 0x22804d0
 StartBiasResource::~StartBiasResource() = default;
 
 } // namespace GameCore::Definition

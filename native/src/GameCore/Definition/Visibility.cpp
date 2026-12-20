@@ -60,6 +60,7 @@ const char * Visibility::GetTypeName() const {
 Visibility::Visibility() = default;
 
 // Linux XP2 RVA 0x2281cb0
+// Linux XP2 RVA 0x2281ce0
 Visibility::~Visibility() = default;
 
 } // namespace GameCore::Definition

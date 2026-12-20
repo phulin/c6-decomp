@@ -44,6 +44,7 @@ void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {
 RandomEvent_DamagedUnit::RandomEvent_DamagedUnit() = default;
 
 // Linux XP2 RVA 0x227f5e0
+// Linux XP2 RVA 0x227f610
 RandomEvent_DamagedUnit::~RandomEvent_DamagedUnit() = default;
 
 } // namespace GameCore::Definition

@@ -56,6 +56,7 @@ void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 AppealHousingChange::AppealHousingChange() = default;
 
 // Linux XP2 RVA 0x22786a0
+// Linux XP2 RVA 0x22786d0
 AppealHousingChange::~AppealHousingChange() = default;
 
 } // namespace GameCore::Definition

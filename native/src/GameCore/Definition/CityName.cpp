@@ -55,6 +55,7 @@ void CityName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 CityName::CityName() = default;
 
 // Linux XP2 RVA 0x2279910
+// Linux XP2 RVA 0x2279950
 CityName::~CityName() = default;
 
 // Linux XP2 RVA 0x2228520

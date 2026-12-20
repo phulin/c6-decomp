@@ -80,6 +80,7 @@ const char * CoastalLowland::GetName() const { return m_Name.c_str(); }
 CoastalLowland::CoastalLowland() = default;
 
 // Linux XP2 RVA 0x227a140
+// Linux XP2 RVA 0x227a190
 CoastalLowland::~CoastalLowland() = default;
 
 } // namespace GameCore::Definition

@@ -32,6 +32,7 @@ Container::Container(GameCore::Map::IInstance * owner)
 namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d1e3e0
+// Linux XP2 RVA 0x2d1e410
 Container::~Container() = default;
 
 } // namespace GameCore::Map::Territory

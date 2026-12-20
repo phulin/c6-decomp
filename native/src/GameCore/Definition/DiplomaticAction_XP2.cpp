@@ -103,6 +103,7 @@ const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_Require
 DiplomaticAction_XP2::DiplomaticAction_XP2() = default;
 
 // Linux XP2 RVA 0x227a780
+// Linux XP2 RVA 0x227a7c0
 DiplomaticAction_XP2::~DiplomaticAction_XP2() = default;
 
 } // namespace GameCore::Definition

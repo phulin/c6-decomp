@@ -53,6 +53,7 @@ void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield *
 Resource_YieldChange::Resource_YieldChange() = default;
 
 // Linux XP2 RVA 0x227ff80
+// Linux XP2 RVA 0x227ffb0
 Resource_YieldChange::~Resource_YieldChange() = default;
 
 } // namespace GameCore::Definition

@@ -116,6 +116,7 @@ const char * Discussion::GetDiscussionType() const {
 Discussion::Discussion() = default;
 
 // Linux XP2 RVA 0x227abc0
+// Linux XP2 RVA 0x227ac20
 Discussion::~Discussion() = default;
 
 // Linux XP2 RVA 0x203bba0

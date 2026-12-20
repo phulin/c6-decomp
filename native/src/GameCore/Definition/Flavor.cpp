@@ -40,6 +40,7 @@ const char * Flavor::GetTypeName() const {
 Flavor::Flavor() = default;
 
 // Linux XP2 RVA 0x227c090
+// Linux XP2 RVA 0x227c0c0
 Flavor::~Flavor() = default;
 
 } // namespace GameCore::Definition

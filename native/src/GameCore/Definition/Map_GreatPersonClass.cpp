@@ -48,6 +48,7 @@ const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPer
 Map_GreatPersonClass::Map_GreatPersonClass() = default;
 
 // Linux XP2 RVA 0x227de90
+// Linux XP2 RVA 0x227dec0
 Map_GreatPersonClass::~Map_GreatPersonClass() = default;
 
 // Linux XP2 RVA 0x29d4150

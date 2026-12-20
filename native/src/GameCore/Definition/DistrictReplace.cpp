@@ -71,6 +71,7 @@ const char * DistrictReplace::GetReplacesDistrictType() const { return m_Replace
 DistrictReplace::DistrictReplace() = default;
 
 // Linux XP2 RVA 0x227b0a0
+// Linux XP2 RVA 0x227b0d0
 DistrictReplace::~DistrictReplace() = default;
 
 } // namespace GameCore::Definition

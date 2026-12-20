@@ -96,6 +96,7 @@ const char * UnitAbility::GetName() const {
 UnitAbility::UnitAbility() = default;
 
 // Linux XP2 RVA 0x2281450
+// Linux XP2 RVA 0x2281490
 UnitAbility::~UnitAbility() = default;
 
 // Linux XP2 RVA 0x20dfbb0

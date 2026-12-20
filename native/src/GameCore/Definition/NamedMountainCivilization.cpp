@@ -46,6 +46,7 @@ const GameCore::Definition::NamedMountain * NamedMountainCivilization::GetNamedM
 NamedMountainCivilization::NamedMountainCivilization() = default;
 
 // Linux XP2 RVA 0x227e3e0
+// Linux XP2 RVA 0x227e410
 NamedMountainCivilization::~NamedMountainCivilization() = default;
 
 } // namespace GameCore::Definition

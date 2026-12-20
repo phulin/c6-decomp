@@ -86,6 +86,7 @@ void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 RandomEvent_Yield::RandomEvent_Yield() = default;
 
 // Linux XP2 RVA 0x227f8c0
+// Linux XP2 RVA 0x227f900
 RandomEvent_Yield::~RandomEvent_Yield() = default;
 
 // Linux XP2 RVA 0x2974dd0

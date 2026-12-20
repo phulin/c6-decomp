@@ -57,6 +57,7 @@ const GameCore::Definition::RandomAgenda * AgendaPreferredLeader::GetRandomAgend
 AgendaPreferredLeader::AgendaPreferredLeader() = default;
 
 // Linux XP2 RVA 0x22782a0
+// Linux XP2 RVA 0x22782d0
 AgendaPreferredLeader::~AgendaPreferredLeader() = default;
 
 } // namespace GameCore::Definition

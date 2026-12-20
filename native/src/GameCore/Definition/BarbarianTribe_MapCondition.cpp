@@ -114,6 +114,7 @@ const char * BarbarianTribe_MapCondition::GetResourceType() const {
 BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
 
 // Linux XP2 RVA 0x2278a10
+// Linux XP2 RVA 0x2278a50
 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
 
 } // namespace GameCore::Definition

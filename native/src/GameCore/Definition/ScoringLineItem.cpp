@@ -23,6 +23,7 @@ const char * ScoringLineItem::GetTypeName() const {
 ScoringLineItem::ScoringLineItem() = default;
 
 // Linux XP2 RVA 0x22802c0
+// Linux XP2 RVA 0x2280300
 ScoringLineItem::~ScoringLineItem() = default;
 
 // Linux XP2 RVA 0x2320be0

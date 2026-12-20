@@ -41,6 +41,7 @@ void MomentIllustration::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 MomentIllustration::MomentIllustration() = default;
 
 // Linux XP2 RVA 0x227e080
+// Linux XP2 RVA 0x227e0c0
 MomentIllustration::~MomentIllustration() = default;
 
 } // namespace GameCore::Definition

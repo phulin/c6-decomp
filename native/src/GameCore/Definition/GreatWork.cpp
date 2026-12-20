@@ -147,6 +147,7 @@ const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPer
 GreatWork::GreatWork() = default;
 
 // Linux XP2 RVA 0x227cdb0
+// Linux XP2 RVA 0x227ce30
 GreatWork::~GreatWork() = default;
 
 // Linux XP2 RVA 0x26d7520

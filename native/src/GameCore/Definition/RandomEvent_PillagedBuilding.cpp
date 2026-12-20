@@ -44,6 +44,7 @@ void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1
 RandomEvent_PillagedBuilding::RandomEvent_PillagedBuilding() = default;
 
 // Linux XP2 RVA 0x227f780
+// Linux XP2 RVA 0x227f7b0
 RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding() = default;
 
 } // namespace GameCore::Definition

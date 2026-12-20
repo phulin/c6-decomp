@@ -61,6 +61,7 @@ const char * MinorCivBonus::GetMinorCivBonusType() const { return m_MinorCivBonu
 MinorCivBonus::MinorCivBonus() = default;
 
 // Linux XP2 RVA 0x227df30
+// Linux XP2 RVA 0x227df60
 MinorCivBonus::~MinorCivBonus() = default;
 
 } // namespace GameCore::Definition

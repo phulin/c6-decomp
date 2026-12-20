@@ -142,6 +142,7 @@ void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Building_GreatWork::Building_GreatWork() = default;
 
 // Linux XP2 RVA 0x22795a0
+// Linux XP2 RVA 0x22795e0
 Building_GreatWork::~Building_GreatWork() = default;
 
 // Linux XP2 RVA 0x21d5300

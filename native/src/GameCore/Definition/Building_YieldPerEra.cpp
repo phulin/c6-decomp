@@ -59,6 +59,7 @@ void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Building_YieldPerEra::Building_YieldPerEra() = default;
 
 // Linux XP2 RVA 0x2279820
+// Linux XP2 RVA 0x2279850
 Building_YieldPerEra::~Building_YieldPerEra() = default;
 
 } // namespace GameCore::Definition

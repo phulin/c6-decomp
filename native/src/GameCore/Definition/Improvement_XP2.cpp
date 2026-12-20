@@ -38,6 +38,7 @@ const char * Improvement_XP2::GetTypeName() const {
 Improvement_XP2::Improvement_XP2() = default;
 
 // Linux XP2 RVA 0x227d9d0
+// Linux XP2 RVA 0x227da00
 Improvement_XP2::~Improvement_XP2() = default;
 
 // Linux XP2 RVA 0x223d5e0

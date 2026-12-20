@@ -60,6 +60,7 @@ const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingRef
 Building_GreatPersonPoint::Building_GreatPersonPoint() = default;
 
 // Linux XP2 RVA 0x2279540
+// Linux XP2 RVA 0x2279570
 Building_GreatPersonPoint::~Building_GreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

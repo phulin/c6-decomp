@@ -54,6 +54,7 @@ void HeroClassProgression::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 HeroClassProgression::HeroClassProgression() = default;
 
 // Linux XP2 RVA 0x227d230
+// Linux XP2 RVA 0x227d260
 HeroClassProgression::~HeroClassProgression() = default;
 
 // Linux XP2 RVA 0x265b1a0
