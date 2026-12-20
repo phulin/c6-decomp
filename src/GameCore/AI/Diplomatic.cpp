@@ -11,6 +11,12 @@
 #include "GameCore/Definition/GreatWork_YieldChange.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "Simulation/CityDefenseAnalysis.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -407,6 +413,41 @@ void Diplomatic::Uninitialize() {
     // Both jobs have cleared their slots before the final XP2 teardown loops.
     m_pPlayer = nullptr;
 }
+
+namespace {
+
+// The native district reads the game directly. A roster can precede Targets
+// startup, so borrow the same live units and definitions for this scan only.
+struct RosterDefense {
+    Formation::Instance formation;
+    Rules::Players::Shared::Instance placement;
+    std::vector<int> walls, districts;
+    std::vector<std::optional<int>> hitPoints;
+    Simulation::CityRangeAttack::DistrictStrength strength;
+
+    explicit RosterDefense(Player::Instance& player)
+        : placement{*player.game->map, formation, player.roster->grants.movement.units, player.GetID(), 0},
+          strength{player.roster->player.world.cities.grants, placement} {
+        Planning::Instance::bindUnits(player.roster->player.world.cities.grants, placement);
+        for (const auto& row : Definitions::GetDistrictDefinitions())
+            districts.push_back(row->GetCityStrengthModifier());
+        for (const auto& row : Definitions::GetBuildingDefinitions()) {
+            walls.push_back(row->GetOuterDefenseStrength());
+            hitPoints.push_back(row->GetOuterDefenseHitPoints());
+        }
+        strength.outer_strength = walls;
+        strength.city_strength = districts;
+        const auto* diplomacy = player.game->player_lifecycle.diplomacy;
+        auto* envoys = diplomacy ? diplomacy->proposals.world.envoys : nullptr;
+        if (envoys) strength.most_tokens = [envoys](int owner) -> std::optional<int> {
+            if (!envoys->players.contains(owner) || !Simulation::Influence::CanReceiveInfluence(envoys->Owner(owner)))
+                return {};
+            return envoys->GetMostTokensReceived(owner);
+        };
+    }
+};
+
+} // namespace
 
 // Linux XP2 RVA 0x205ef60
 void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
@@ -1312,14 +1353,40 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     const auto* targets = m_pPlayer->external_targets;
     if (targets && targets->m_player != m_pPlayer) targets = nullptr;
     if (!strength && targets) strength = targets->strength_;
-    if (auto* cities = m_pPlayer->EditCities(); cities && strength) {
+    std::optional<RosterDefense> roster;
+    if (auto* cities = m_pPlayer->EditCities()) {
         for (auto&& [id, city] : cities->cities) {
             const auto* center = city.GetDistrict();
             if (!center || !center->defenses) continue;
+            if (!strength) {
+                if (!m_pPlayer->roster || !m_pPlayer->game->map || !Context::Globals::GetContext() ||
+                    !Context::Globals::GetDefinitions()) continue;
+                strength = &roster.emplace(*m_pPlayer).strength;
+            }
             const auto* sites = city.GetDistricts().production->Roster().sites;
             if (!sites && targets) sites = targets->sites_;
             auto defenses = sites && sites->city_defenses ? sites->city_defenses(city) : Simulation::CityDefenses{};
             defenses.free_cities = m_pPlayer->IsFreeCities(m_pPlayer->game->config);
+            if (roster) {
+                const auto owner = defenses.free_cities ? city.identity.original_owner : city.GetOwner();
+                if (!strength->units.players.contains(owner)) continue;
+                if (defenses.building_hit_points.empty()) defenses.building_hit_points = roster->hitPoints;
+                if (defenses.free_cities) {
+                    const auto* registry = m_pPlayer->game->components;
+                    const auto* free = registry ? FreeCities::Manager::Get(*registry) : nullptr;
+                    if (!free) free = m_pPlayer->roster->player.world.free_cities;
+                    if (const auto* site = free ? free->GetFreeCityAt(city.GetLocation()) : nullptr)
+                        defenses.free_city_defenses = site->GetUrbanDefenses();
+                } else if (cities->production) {
+                    defenses.urban_defenses = cities->production->GetCityUrbanDefenses();
+                }
+                // Standalone placement rows can omit district bonus definitions.
+                const auto count = city.GetDistricts().production->Roster().definitions.size();
+                if (count > roster->districts.size()) {
+                    roster->districts.resize(count);
+                    roster->strength.city_strength = roster->districts;
+                }
+            }
             const Simulation::CityRangeAttack::District district{{city.GetOwner(), center->id}, city.GetLocation(),
                 city, *center->defenses, defenses, {}, center->IsComplete(), center->IsPillaged(), nullptr, strength};
             const auto defense = FixedPoint::FromRaw(district.GetDefenseStrength(false));
