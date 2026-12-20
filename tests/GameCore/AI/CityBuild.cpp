@@ -6981,6 +6981,15 @@ void districtValues() {
     // Forty production at five per turn. The forced plot doubles the rate.
     prefs[1] = 0;
     auto& evaluator = ai.evaluators.at(1);
+    district.SetIsAqueduct(true);
+    evaluator.Execute(0);
+    check(!ai.plots[1].can_build_district, "dry aqueduct rejected by city-state plot evaluation");
+    terrain.SetWOfRiver(*site, true, 0);
+    evaluator.Execute(0);
+    check(ai.plots[1].can_build_district && !f.gameplay.calls,
+          "city-state recognizes aqueduct water from the live district row and site crossing");
+    terrain.SetWOfRiver(*site, false, -1);
+    district.SetIsAqueduct(false);
     evaluator.Execute(0);
     check(planner.GetDistrictPreference(type) == BuildingPreference{0} &&
           ValueManager::Value(type, {}, 4, 21, &plot, f.record, changes).GetRaw() == 34 * 256 &&
