@@ -1,4 +1,5 @@
 #include "Simulation/Stats/Units.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/City/Instance.hpp"

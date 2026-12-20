@@ -1,4 +1,5 @@
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "Simulation/DistrictYields.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -196,10 +197,10 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
 void ImprovementConstructedMomentDispatcher::OnImprovementConstructed(
     const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) const {
     const auto& world = manager.cities.terrain.builder;
-    const Simulation::History::Id type = params.type;
+    const Simulation::History::Id type = int(params.m_eType);
     if (!plot || Simulation::History::Hash(type) >= world.definitions.size()) return;
     const Simulation::History::Id owner = world.game.plots.at(plot->index).GetImprovementOwner();
-    if (owner == -1 || params.flag) return;
+    if (owner == -1 || params.m_bFromCityTransfer) return;
     const auto& rules = world.yields;
     const auto owning_city = [&] {
         const auto key = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));

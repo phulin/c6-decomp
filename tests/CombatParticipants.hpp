@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 namespace Simulation::Test {

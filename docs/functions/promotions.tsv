@@ -27,8 +27,8 @@ rva	implementation	test	status	limits
 0x2ba8f00	Simulation::ProposedPromotion::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
 0x2ba8f20	Simulation::RandomPromotionSelection::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
 0x2c17fe0	GameCore::Unit::Experience::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor resets the bound unit and flags. Sparse promotion membership.
-0x2c18060	GameCore::Unit::Experience::Reset	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved veteran name and sparse promotion membership.
-0x2c18100	GameCore::Unit::Experience::Initialize	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Parent bound at view construction.
+0x2c18060	GameCore::Unit::Experience::Reset	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved veteran name and sparse promotion membership. Cache the supplied promotion definition count.
+0x2c18100	GameCore::Unit::Experience::Initialize	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Bind the borrowed parent to the destination unit before reset.
 0x2c18be0	GameCore::Unit::Experience::GetExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Supplied government bonus c819e0a3. Also tested through Simulation::Village::Experience.
 0x2c18cc0	GameCore::Unit::Experience::ChangeGeneralExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
 0x2c18d00	GameCore::Unit::Experience::ChangeAttackingExperienceModifier	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-

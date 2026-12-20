@@ -1,4 +1,5 @@
 #include "GameCore/Lua/GameSignals.hpp"
+#include "GameCore/Unit/Experience.hpp"
 
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

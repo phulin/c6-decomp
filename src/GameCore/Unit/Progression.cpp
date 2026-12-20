@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Progression.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 
 namespace Simulation::UnitProgression {
 

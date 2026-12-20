@@ -1,4 +1,5 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/PlotYield/Plot.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

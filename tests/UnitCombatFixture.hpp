@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Unit/Instance.hpp"

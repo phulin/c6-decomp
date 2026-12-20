@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -1144,7 +1145,11 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
         const auto* site = game.map->GetPlot(improvement.location);
         if (build) {
             if (!build->CanBuildImprovement(improvement.type, target, -1, false)) continue;
-            build->SetImprovementType(site, improvement.type, target, -1, true);
+            GameCore::ImprovementInitializationParameters params;
+            params.m_eType = GameCore::ImprovementTypes{improvement.type};
+            params.m_eBuilder = GameCore::PlayerTypes{target};
+            params.m_bFromCityTransfer = true;
+            build->SetImprovementType(site, params);
             if (improvement.pillaged) {
                 if (pillage) pillage->SetImprovementPillaged(site, true, -1);
                 else if (!build->yields.plots.at(site->index).impassable)

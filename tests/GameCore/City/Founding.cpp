@@ -1,4 +1,5 @@
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
@@ -1514,7 +1515,7 @@ void test_annex_transition() {
         trace += 'D';
     };
     build.constructed = [&](const auto&, const auto& params) {
-        check(!params.type && !params.owner && params.direction == -1 && !live.pillaged &&
+        check(!int(params.m_eType) && !int(params.m_eBuilder) && int(params.m_eDirection) == -1 && !live.pillaged &&
               tile.improvement_owner == 0, "captured improvement rebuilt");
         trace += 'C';
     };

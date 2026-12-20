@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"

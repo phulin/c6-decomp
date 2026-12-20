@@ -1,4 +1,5 @@
 #include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
@@ -1880,7 +1881,7 @@ void Manager::BindCamps(GameCore::Map::Improvement::Builder& world) {
     Simulation::disconnect(handles[4]);
     handles[4] = signals.improvement_constructed.Subscribe(
         [this, &instance](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-            OnImprovementCreated(plot->index, params.type, instance.gameplay);
+            OnImprovementCreated(plot->index, int(params.m_eType), instance.gameplay);
         });
     set_improvement = [&world](Simulation::Int index, Simulation::Int type, Simulation::Int owner) {
         world.SetImprovementType(world.yields.map.GetPlot(index), type, owner, -1, false);

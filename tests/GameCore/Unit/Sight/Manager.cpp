@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"

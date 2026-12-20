@@ -128,21 +128,6 @@ public:
 
 } // namespace GameCore::Definition
 
-namespace GameCore {
-
-struct ImprovementInitializationParameters {
-    Simulation::Builder::Id type, owner, direction;
-    bool flag;
-    explicit ImprovementInitializationParameters(Simulation::Builder::Id type);
-    ImprovementInitializationParameters(Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag);
-
-public:
-    // XP2 declaration 0x28bcf70
-    static void Construct();
-};
-
-} // namespace GameCore
-
 namespace Simulation::Builder {
 
 struct Tile {

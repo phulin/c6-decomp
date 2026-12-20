@@ -1,4 +1,6 @@
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Player/Religion.hpp"

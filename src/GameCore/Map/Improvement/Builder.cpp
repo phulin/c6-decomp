@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -668,7 +669,7 @@ void Builder::HandleResourceChangeOnTile(Simulation::Builder::Id player, const S
 // Linux XP2 RVA 0x2b70840
 void Builder::OnImprovementConstructed(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, const GameCore::ImprovementInitializationParameters& params) {
     if (!p || yields.plots.at(p->index).owner != player) return;
-    const auto after = GetResourceExtractableAt(player, p, params.type);
+    const auto after = GetResourceExtractableAt(player, p, int(params.m_eType));
     const auto before = GetResourceExtractableAt(player, p, -1);
     HandleResourceChangeOnTile(player, p, before, after);
 }
@@ -697,12 +698,17 @@ void Builder::OnImprovementConstructed(const Simulation::Builder::Plot& p, Simul
 
 namespace GameCore {
 
+// Linux XP2 RVA 0x28bcf70
+ImprovementInitializationParameters::ImprovementInitializationParameters()
+    : m_eType{-1}, m_eBuilder{-1}, m_eDirection{-1}, m_bFromCityTransfer(false) {}
+
 // Linux XP2 RVA 0x2525e80
-ImprovementInitializationParameters::ImprovementInitializationParameters(Simulation::Builder::Id type) : type(type), owner(-1), direction(-1), flag(false) {}
+ImprovementInitializationParameters::ImprovementInitializationParameters(Simulation::Builder::Id type)
+    : m_eType{type}, m_eBuilder{-1}, m_eDirection{-1}, m_bFromCityTransfer(false) {}
 
 // Linux XP2 RVA 0x2a3ddc0
 ImprovementInitializationParameters::ImprovementInitializationParameters(Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag)
-    : type(type), owner(owner), direction(direction), flag(flag) {}
+    : m_eType{type}, m_eBuilder{owner}, m_eDirection{direction}, m_bFromCityTransfer(flag) {}
 
 } // namespace GameCore
 
@@ -1055,7 +1061,7 @@ void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameC
     if (map) owner.emplace(map->GetTerrainBuilder(), *p, map->GetRegionBuilder().owners);
     auto improvement = owner ? owner->EditImprovement() : Instance(nullptr);
     const auto old = improvement.IsValid() ? int(improvement.GetType()) : plot.GetImprovementType();
-    if (old == params.type) return;
+    if (old == int(params.m_eType)) return;
     auto& city_plot = game.plots.at(p->index);
     auto& tile = tiles.at(p->index);
     const auto area = areas.find(tile.area);
@@ -1077,23 +1083,23 @@ void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameC
         if (!game.grants.game.visibility_disabled && plot_report)
             plot_report(0xb1a27578, p->location, previous);
     }
-    write(params.type);
-    if (params.type == -1) return;
+    write(int(params.m_eType));
+    if (int(params.m_eType) == -1) return;
     if (improvement.IsValid()) {
-        improvement.SetDirection(DirectionTypes{params.direction}, true);
+        improvement.SetDirection(params.m_eDirection, true);
     } else {
         // Isolated builder worlds have the plot storage but no terrain view.
         auto* properties = plot.EditDynamicProperties(Simulation::PlotYield::improvement_properties);
         if (!properties) throw std::logic_error("invalid improvement properties");
-        writeDirection(*properties, DirectionTypes{params.direction}, 0);
+        writeDirection(*properties, params.m_eDirection, 0);
     }
-    if (area != areas.end()) area->second.ChangeImprovementCount(params.type, 1);
-    if (city_plot.improvement_owner != params.owner) SetImprovementOwner(*p, params.owner);
+    if (area != areas.end()) area->second.ChangeImprovementCount(int(params.m_eType), 1);
+    if (city_plot.improvement_owner != int(params.m_eBuilder)) SetImprovementOwner(*p, int(params.m_eBuilder));
     auto& signals = game.grants.game.GetSignals();
     if (signals.build == this) signals.improvement_constructed.Emit(p, params);
     else if (plot.owner != -1 && State(plot.owner).stock)
         OnImprovementConstructed(plot.owner, p, params);
-    for (const auto& boost : boosts) OnImprovementConstructed(*p, params.type, boost);
+    for (const auto& boost : boosts) OnImprovementConstructed(*p, int(params.m_eType), boost);
     if (constructed) constructed(*p, params);
     RestoreVisualState(*p);
     if (economy) economy->manager.CalculateResourceMonopolies();
@@ -1588,21 +1594,6 @@ const char* Improvement_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
-
-namespace GameCore {
-
-// XP2 pending 0x28bcf70
-void ImprovementInitializationParameters::Construct() {
-    /* XP2 assembly
-    0x28bcf70: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x28bcf77: mov    DWORD PTR [rdi+0x8],0xffffffff
-    0x28bcf7e: mov    BYTE PTR [rdi+0xc],0x0
-    0x28bcf82: ret
-    */
-    ::xp2::unimplemented(0x28bcf70);
-}
-
-} // namespace GameCore
 
 namespace GameCore::Map::Improvement {
 

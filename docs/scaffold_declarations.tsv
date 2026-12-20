@@ -26,6 +26,7 @@ GameCore/Diplomacy/Statement/Instance	GameCore::Diplomacy::Statement::Warning	Ga
 GameCore/Diplomacy/Statement/Instance	GameCore::Messages::DiplomacyAction	GameCore/Messages/DiplomacyAction
 GameCore/Diplomacy/Statement/Instance	GameCore::Messages::DiplomacySession	GameCore/Messages/DiplomacySession
 GameCore/Diplomacy/Statement/Instance	GameCore::Messages::DiplomacyStatement	GameCore/Messages/DiplomacyStatement
+GameCore/Map/Improvement/Builder	GameCore::ImprovementInitializationParameters	GameCore/ImprovementInitializationParameters
 GameCore/Map/Plot/Yields	GameCore::AI::ValueManager	GameCore/AI/ValueManager
 GameCore/Map/Plot/Yields	GameCore::Cache::Map::Plot::Instance	GameCore/Cache/Map/Plot/Instance
 GameCore/Map/Plot/Yields	GameCore::Definition::Feature	GameCore/Definition/Feature
@@ -34,3 +35,4 @@ GameCore/Map/Plot/Yields	GameCore::Definition::Resource_ValidFeature	GameCore/De
 GameCore/Map/Plot/Yields	GameCore::Definition::Terrain	GameCore/Definition/Terrain
 GameCore/Map/Plot/Yields	GameCore::Map::Improvement::Yields	GameCore/Map/Improvement/Yields
 GameCore/Map/Plot/Yields	GameCore::Map::Improvement::Yields::YieldContributions	GameCore/Map/Improvement/Yields
+GameCore/Player/Espionage	GameCore::Unit::Experience	GameCore/Unit/Experience

@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Faith.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "Simulation/GameCommand.hpp"

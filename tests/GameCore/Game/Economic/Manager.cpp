@@ -1,4 +1,5 @@
 #include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"

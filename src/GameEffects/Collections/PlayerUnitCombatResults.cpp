@@ -1,4 +1,6 @@
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/EventManager.hpp"

@@ -1,4 +1,5 @@
 #include "Simulation/Stats/Units.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/AI/ValueManager.hpp"

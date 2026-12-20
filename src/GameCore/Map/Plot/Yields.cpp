@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "Simulation/Diplomacy/DiplomacyState.hpp"

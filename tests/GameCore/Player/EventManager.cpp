@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "PlotRows.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/BuildingProduction.hpp"

@@ -1,4 +1,5 @@
 #include "Data/TypedVariant.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Combat/Results.hpp"

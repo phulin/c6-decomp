@@ -1,4 +1,5 @@
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "Simulation/CityTransfer/Player.hpp"

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameEffects/Objects/EffectOwners.hpp"

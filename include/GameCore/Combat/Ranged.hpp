@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 #include "Simulation/Movement/Placement.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Experience.hpp"
 
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

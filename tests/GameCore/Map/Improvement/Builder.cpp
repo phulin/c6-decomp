@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -1046,9 +1047,9 @@ void placement() {
           f.cities.plots[f.p.index].improvement_owner == -1, "invalid replacement clears sight and owner");
     std::vector<Id> order;
     w.constructed = [&](const Plot& p, const GameCore::ImprovementInitializationParameters& params) {
-        check(f.plot.improvement == params.type && std::ranges::equal(state.Plots(), std::vector<Id>{p.index}) &&
-              area.counts[params.type] == 1, "constructed state visible");
-        order.push_back(params.type);
+        check(f.plot.improvement == int(params.m_eType) && std::ranges::equal(state.Plots(), std::vector<Id>{p.index}) &&
+              area.counts[int(params.m_eType)] == 1, "constructed state visible");
+        order.push_back(int(params.m_eType));
     };
     w.destroyed = [&](const Plot&, Id owner, Id type, bool pillaged) {
         check(owner == 0 && f.plot.improvement == -1 && !f.plot.pillaged &&
@@ -1058,7 +1059,7 @@ void placement() {
     };
     w.calculate_monopolies = [&] { order.push_back(8); };
     GameCore::ImprovementInitializationParameters params{farm, 0, 3, true};
-    check(params.flag && params.type == farm && params.owner == 0 && params.direction == 3, "params");
+    check(params.m_bFromCityTransfer && int(params.m_eType) == farm && int(params.m_eBuilder) == 0 && int(params.m_eDirection) == 3, "params");
     w.SetImprovementType(nullptr, params);
     w.SetImprovementType(&f.p, params);
     f.plot.pillaged = true;
@@ -1066,7 +1067,12 @@ void placement() {
     check(f.plot.pillaged && directions() && directions()->AsUnsigned() == 8, "same type is a no-op");
     w.SetImprovementType(f.p.location.x, f.p.location.y, plantation, 0, -1, false);
     check(!directions() && f.cities.plots[f.p.index].improvement == plantation, "replacement");
-    w.SetImprovementType(&f.p, -1, -1, -1, false);
+    const GameCore::ImprovementInitializationParameters empty;
+    check(empty.m_eType == GameCore::ImprovementTypes{-1} && empty.m_eBuilder == GameCore::PlayerTypes{-1} &&
+          empty.m_eDirection == GameCore::DirectionTypes{-1} && !empty.m_bFromCityTransfer, "default parameters");
+    w.SetImprovementType(&f.p, empty);
+    w.SetImprovementType(&f.p, empty);
+    check(f.plot.improvement == -1 && state.Plots().empty(), "default removes once");
     check(order == std::vector<Id>{farm, 8, -1, plantation, 8, -1}, "signal and monopoly order");
 }
 
@@ -1117,7 +1123,7 @@ void revealed_improvements() {
     };
     check(w.RestoreVisualState(f.p) && reports.empty(), "bare tile skips updates");
     w.constructed = [&](const Plot&, const GameCore::ImprovementInitializationParameters& params) {
-        reports.emplace_back(1, params.type);
+        reports.emplace_back(1, int(params.m_eType));
     };
     w.destroyed = [&](const Plot&, Id, Id type, bool) { reports.emplace_back(2, type); };
     w.calculate_monopolies = [&] { reports.emplace_back(3, sight.GetRevealedImprovementType(1000, index)); };
@@ -1648,7 +1654,5 @@ int main() {
     }
 }
 
-
-// XP2 test 0x28bcf70 ImprovementInitializationParameters::ImprovementInitializationParameters
 
 // XP2 test 0x2a3d100 Builder::RestoreVisualState

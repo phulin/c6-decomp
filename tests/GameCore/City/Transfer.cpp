@@ -1,4 +1,5 @@
 #include "GameCore/AI/Espionage.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -3040,7 +3041,7 @@ void captured_districts() {
         order += 'R';
     };
     builder.constructed = [&](const GameCore::Map::IInstance::Plot&, const GameCore::ImprovementInitializationParameters& params) {
-        check(params.owner == 1 && params.flag && params.direction == -1, "transferred improvement parameters");
+        check(int(params.m_eBuilder) == 1 && params.m_bFromCityTransfer && int(params.m_eDirection) == -1, "transferred improvement parameters");
         order += 'B';
     };
     const auto key = old.key;

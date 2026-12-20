@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Belief.hpp"
@@ -175,7 +176,7 @@ ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance*
 
 ImprovementReference ImprovementReference::Create(const GameCore::City::Placement& game, const GameCore::Map::IInstance::Plot* plot,
                                                   const GameCore::ImprovementInitializationParameters& parameters) {
-    return ImprovementReference(game, plot, parameters.type);
+    return ImprovementReference(game, plot, int(parameters.m_eType));
 }
 
 // Linux XP2 RVA 0x23ddeb0
@@ -922,7 +923,7 @@ bool PlayerHasImprovement::OnInitialize(const Simulation::Requirements::Paramete
         // Linux XP2 RVA 0x2402fd0
         [this](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& built) {
             OnImprovementConstructedOrDestroyed(GameEffects::ImprovementReference::Create(
-                data_->build.game, plot, GameCore::ImprovementInitializationParameters(built.type)));
+                data_->build.game, plot, GameCore::ImprovementInitializationParameters(int(built.m_eType))));
         });
     m_ImprovementDestroyedEventHandle = signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x24030f0

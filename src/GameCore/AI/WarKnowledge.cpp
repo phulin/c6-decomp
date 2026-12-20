@@ -13,7 +13,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include <stdexcept>
 
 namespace GameCore::AI {
