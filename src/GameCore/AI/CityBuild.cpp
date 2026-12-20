@@ -1185,13 +1185,13 @@ void CityBuild::CheckForDistrict(GameCore::Random& gameplay) {
     if (district == -1) return;
     const auto& catalog = *city().queue.effects.districts;
     int technology = -1, civic = -1;
-    (void)catalog.player.HaveTechToZone(district, &technology);
-    (void)catalog.player.HaveCivicToZone(district, &civic);
+    (void)catalog.Roster().HaveTechToZone(district, &technology);
+    (void)catalog.Roster().HaveCivicToZone(district, &civic);
     GameModifierAnalysis trigger;
     trigger.District = DistrictTypes{district};
     trigger.Technology = TechTypes{technology};
     trigger.Civic = CivicTypes{civic};
-    if (const auto* plot = catalog.world.map.GetPlot(location)) startPlotTree(*this, 2, *plot, trigger);
+    if (const auto* plot = catalog.Yields().map.GetPlot(location)) startPlotTree(*this, 2, *plot, trigger);
 }
 
 // Linux XP2 RVA 0x1fe4ff0
@@ -2305,7 +2305,7 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     }
     const auto& knowledge = player.GetTargets().GetKnowledgeBase();
     const auto& production = *record.GetDistricts().production;
-    const auto* sites = production.player.sites;
+    const auto* sites = production.Roster().sites;
     if (!sites && targets->m_player == &player) sites = targets->sites_;
     auto defenses = sites && sites->city_defenses ? sites->city_defenses(record) : Simulation::CityDefenses{};
     defenses.free_cities = game.IsFreeCities(owner);
@@ -2407,7 +2407,7 @@ void CityBuild::CalculateDistrictValues() {
         }
         const auto& value = center.BuildingAdjacencyBonuses[type];
         if (!excluded && value.GetRaw() > 0 && row->GetPrereqDistrictReference() && !row->IsMustPurchase() && districts) {
-            const int district = districts->player.GetBuildDistrict(row->GetPrereqDistrictReference()->GetCollectionIndex());
+            const int district = districts->Roster().GetBuildDistrict(row->GetPrereqDistrictReference()->GetCollectionIndex());
             if (district != -1 && (!districts->GetNumDistrictsOfType(district, true, true) ||
                                    districts->AreAllPillaged(district)))
                 accumulate(bonuses.at(district), value);
@@ -2577,7 +2577,7 @@ const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(GameCore::Di
     const Simulation::AICities::Int type = static_cast<Simulation::AICities::Int>(district);
     if (work.GetNumDistrictsOfType(type, false, true) > 0) {
         const auto* current = work.GetDistrict(type);
-        return current && current->IsPillaged() ? work.world.map.GetPlot(current->plot) : nullptr;
+        return current && current->IsPillaged() ? work.Yields().map.GetPlot(current->plot) : nullptr;
     }
     const Simulation::AICities::PlotEvaluation* best = nullptr;
     Simulation::AICities::Int value = Simulation::AICities::invalid_value;
@@ -2591,7 +2591,7 @@ const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(GameCore::Di
         }
     }
     if (!best || (mustBeClear && best->feature != -1 && !best->owned)) return nullptr;
-    return work.world.map.GetPlot(best->location);
+    return work.Yields().map.GetPlot(best->location);
 }
 
 // Linux XP2 RVA 0x1fdead0
@@ -2663,7 +2663,7 @@ bool CityBuild::BuildDistrict(GameCore::DistrictTypes district, Simulation::AICi
         if (const auto* best = GetBestLocationFor(district, true)) loc = best->location;
     }
     const auto& queue = city().queue;
-    const auto* plot = queue.effects.districts->world.map.GetPlot(loc);
+    const auto* plot = queue.effects.districts->Yields().map.GetPlot(loc);
     const Simulation::AICities::Int type = static_cast<Simulation::AICities::Int>(district);
     if (!plot || !queue.CanZone(type, plot->index)) return false;
     Simulation::BuildRequest request;

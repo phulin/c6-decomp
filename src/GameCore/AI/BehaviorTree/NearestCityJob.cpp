@@ -132,7 +132,7 @@ void NearestCityJob::Execute(const uint32_t) {
         const auto* districts = city.GetDistricts().production;
         if (domain == 0 && !world.IsCoastalLand(*map.GetPlot(location), -1) && districts) {
             // XP2 carries this choice into subsequent city iterations.
-            const auto harbor = districts->player.GetDistrictIndex(static_cast<int>(0xcbecc739u));
+            const auto harbor = districts->Roster().GetDistrictIndex(static_cast<int>(0xcbecc739u));
             if (harbor != -1) district = harbor;
         }
         if (districts) {

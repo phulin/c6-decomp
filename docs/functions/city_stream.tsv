@@ -25,8 +25,8 @@ rva	implementation	test	status	limits
 0x287f950	Simulation::CityStream::Read(GameCore::City::Culture::GreatWorkYield)	tests/Serialization/CityStream.cpp culture	implemented	Uses the supplied food yield before version 8.
 0x287f9e0	Simulation::CityStream::WriteCulture	tests/Serialization/CityStream.cpp culture	implemented	Version 17. The city owns the tourism rates and both modifier lists.
 0x287fad0	Simulation::CityStream::ReadCulture	tests/Serialization/CityStream.cpp culture	implemented	Reads into the existing city culture without replacing its parent.
-0x2884a40	Simulation::CityStream::Write(Simulation::FoundCity::CityDistricts)	tests/Serialization/CityStream.cpp economy	implemented	Ordered IDs and signed extra count, including detached districts.
-0x2884a90	Simulation::CityStream::Read(Simulation::FoundCity::CityDistricts)	tests/Serialization/CityStream.cpp economy	implemented	Retains the signed extra count with or without a production manager. V3 pillage migration needs a player roster and has no archived check.
+0x2884a40	Simulation::CityStream::Write(GameCore::City::Districts)	tests/Serialization/CityStream.cpp economy	implemented	Ordered IDs and signed extra count, including detached districts.
+0x2884a90	Simulation::CityStream::Read(GameCore::City::Districts)	tests/Serialization/CityStream.cpp economy	implemented	Retains the signed extra count with or without a production manager. V3 pillage migration needs a player roster and has no archived check.
 0x2887340	Simulation::CityStream::Write(CityGold)	tests/Serialization/CityStream.cpp economy	implemented	Six hashed cost and faith arrays.
 0x2887460	Simulation::CityStream::Read(CityGold)	tests/Serialization/CityStream.cpp economy	implemented	Legacy boolean faith lists are consumed into temporaries. Early cost conversion has synthetic evidence only.
 0x2889970	Simulation::CityStream::WriteGrowth	tests/Serialization/CityStream.cpp growth	implemented	Version 23. Requires valid feature indices.

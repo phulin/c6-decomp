@@ -96,8 +96,8 @@ bool Manager::CanAccessResourceForUnitProduction(const GameCore::City::BuildQueu
     const auto* districts = city.effects.districts;
     if (amount >= local && districts && districts->HasDistrictOfMilitaryDomain(domain)) return true;
     if (results && districts) {
-        const auto district = districts->player.GetMilitaryDomainDistrict(domain);
-        if (static_cast<unsigned int>(resource) < districts->world.defs.resources.size() && district != -1)
+        const auto district = districts->Roster().GetMilitaryDomainDistrict(domain);
+        if (static_cast<unsigned int>(resource) < districts->Yields().defs.resources.size() && district != -1)
             results->AddString(Simulation::ProductionDiagnostics::failure,
                 {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {resource, anywhere, local, district}});
     }

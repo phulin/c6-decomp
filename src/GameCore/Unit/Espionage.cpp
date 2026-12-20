@@ -1140,7 +1140,7 @@ PlotYield::CityState district_view(const GameCore::City::Instance& city, const G
 
 bool has_district(const GameCore::City::Instance& city, Id type) {
     const auto& manager = district_manager(city);
-    return district_view(city, manager).HasDistrict(manager.world.defs, type, true, true);
+    return district_view(city, manager).HasDistrict(manager.Yields().defs, type, true, true);
 }
 
 const GameCore::City::Instance* current_city(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor) {
@@ -1190,7 +1190,7 @@ void Instance::JumpToDistrict(GameCore::Unit::Operations::Manager& actor, Simula
 bool Instance::IsRequiredDistrictContaminated(const GameCore::City::Instance* city, Simulation::SpyOperations::Id type) const {
     if (!city) return false;
     const auto& districts = Simulation::SpyOperations::district_manager(*city);
-    return districts.IsContaminated(districts.player.GetBuildDistrict(type));
+    return districts.IsContaminated(districts.Roster().GetBuildDistrict(type));
 }
 
 } // namespace GameCore::Rules::Espionage::Shared
@@ -2451,7 +2451,7 @@ namespace Simulation::SpyOperations {
 bool AreAnyPillaged(const GameCore::City::Instance& city, Id type) {
     const auto& manager = district_manager(city);
     for (const auto* district : manager.districts) {
-        if (!district || manager.world.plots.at(district->plot).city_id != city.key.id) continue;
+        if (!district || manager.Yields().plots.at(district->plot).city_id != city.key.id) continue;
         if (district->GetType() == type && district->IsPillaged()) return true;
     }
     return false;
@@ -3078,7 +3078,7 @@ Simulation::SpyOperations::Id Instance::GetTravelTime(const GameCore::Unit::Oper
     if (city) {
         const auto& manager = Simulation::SpyOperations::district_manager(*city);
         const auto view = Simulation::SpyOperations::district_view(*city, manager);
-        const auto& defs = manager.world.defs;
+        const auto& defs = manager.Yields().defs;
         for (Simulation::SpyOperations::Hash i = 0; i < defs.districts.size(); ++i) {
             if (!view.HasDistrict(defs, i, true, true)) continue;
             const auto time = types().GetTravelTime(i);
@@ -3442,7 +3442,7 @@ bool SpyCounterspy::CheckTargets(const Manager& actor, const Simulation::SkipTur
     const auto* city = world.placement().GetCityAt(origin);
     if (!city) return false;
     const auto& manager = Simulation::SpyOperations::district_manager(*city);
-    const auto& rules = manager.world;
+    const auto& rules = manager.Yields();
     std::vector<Simulation::SpyOperations::Hash> targets;
     for (const auto* district : manager.districts) {
         if (!district || rules.plots.at(district->plot).wonder != -1 || !district->state.complete ||
@@ -3585,7 +3585,7 @@ bool SpyBreachDam::HasDamToBreach(const GameCore::Unit::Operations::Manager&, co
     const auto& districts = Simulation::SpyOperations::district_manager(*city);
     const auto* district = districts.GetDistrict(type, true);
     if (!district || world.IsRequiredDistrictContaminated(city, type)) return false;
-    const auto location = district->GetLocation(districts.world.map);
+    const auto location = district->GetLocation(districts.Yields().map);
     return !districts.IsPillaged(type, location) && districts.IsComplete(type, location);
 }
 

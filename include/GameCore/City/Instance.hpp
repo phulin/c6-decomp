@@ -13,7 +13,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "Simulation/FoundCity/CInstance.hpp"
 #include "Simulation/FoundCity/CityArchive.hpp"
-#include "Simulation/FoundCity/CityDistricts.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "Simulation/FoundCity/Types.hpp"
 #include "Simulation/PlotYield/CityState.hpp"
 #include "Simulation/Religion/City.hpp"
@@ -44,7 +44,6 @@ namespace GameCore::City {
 
 struct Instance : Simulation::FoundCity::CInstance {
     std::shared_ptr<Simulation::FoundCity::LoadedCity> loaded{}; // Owns production and tourism bindings for a loaded city.
-    Buildings buildings = Buildings::Construct();
     Citizens citizens{};
     Simulation::CityTurnState turn{city, queue, citizens};
     TurnManager turn_manager{};
@@ -70,7 +69,6 @@ struct Instance : Simulation::FoundCity::CInstance {
     Simulation::FoundCity::Hash city_build_ai_id = Simulation::Initialization::none;
     std::array<Simulation::FoundCity::Id, 64> last_warmonger_penalty{};
 
-    Simulation::FoundCity::CityDistricts districts{queue.effects.districts, plot_state.districts};
     Resources resources{key, yields, growth.amenities.extra_per_local_luxury};
     Gold gold = Gold::Construct();
     Simulation::FoundCity::Hash controller_id = Simulation::Initialization::none;
@@ -84,6 +82,10 @@ struct Instance : Simulation::FoundCity::CInstance {
     // Close the archive before its borrowed values leave scope, including on
     // failed construction. The transfer manager owns the three transfer fields.
     Simulation::FoundCity::CityArchive archive;
+    Districts districts{queue.effects.districts};
+    Simulation::FoundCity::CityArchive::Through district_fields{archive, &districts};
+    Buildings buildings = Buildings::Construct();
+    Simulation::FoundCity::CityArchive::Through building_fields{archive, &buildings};
     std::uint64_t& archive_id = archive.getHeader().m_id;
     FAutoVariable<Trade, Instance> m_kTrade;
     Simulation::FoundCity::CityArchive::Tail archive_tail{archive};
@@ -131,7 +133,7 @@ public:
     void AddCityAllowedImprovement(ImprovementTypes);
     void RemoveCityAllowedImprovement(ImprovementTypes);
     [[nodiscard]] bool GetCityAllowedImprovement(ImprovementTypes) const;
-    [[nodiscard]] Simulation::FoundCity::CityDistricts& EditDistricts();
+    [[nodiscard]] Districts& EditDistricts();
     [[nodiscard]] Simulation::DistrictWork* EditDistrict();
     [[nodiscard]] Religion& EditReligion();
     [[nodiscard]] Trade& EditTrade();
@@ -139,7 +141,7 @@ public:
     [[nodiscard]] Simulation::FoundCity::Id GetWonderGrantEnvoys() const;
     [[nodiscard]] CulturalIdentity& EditCulturalIdentity();
     [[nodiscard]] Power& EditPower();
-    [[nodiscard]] const Simulation::FoundCity::CityDistricts& GetDistricts() const;
+    [[nodiscard]] const Districts& GetDistricts() const;
     [[nodiscard]] const Simulation::DistrictWork* GetDistrict() const;
     [[nodiscard]] const Buildings& GetBuildings() const;
     Buildings& EditBuildings();

@@ -17,6 +17,12 @@ struct CityArchive : FAutoArchive {
     void ReleasePowerAndIdentity() noexcept;
 
     // Later logical fields must unwind before the preceding typed auto variable.
+    struct Through {
+        CityArchive& archive;
+        const void* value;
+        ~Through();
+    };
+
     struct Tail {
         CityArchive& archive;
         std::size_t first = archive.variables.size();

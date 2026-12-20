@@ -295,7 +295,7 @@ void release_placements(DistrictConstruction::World& world, GameCore::Player::Di
     auto& rules = builder.yields;
     if (auto cities = builder.game.players.find(owner); cities != builder.game.players.end()) {
         for (auto& city : cities->second.cities.Native()) {
-            if (auto* production = city.queue.effects.districts; production && &production->player == &manager)
+            if (auto* production = city.queue.effects.districts; production && &production->Roster() == &manager)
                 production->districts.clear();
             city.plot_state.districts.clear();
             if (city.yields) {
@@ -549,7 +549,7 @@ void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts
     if (cities != builder.game.players.end()) {
         for (auto& city : cities->second.cities.Native()) {
             const auto* production = city.queue.effects.districts;
-            if (production && &production->player != &manager)
+            if (production && &production->Roster() != &manager)
                 throw std::invalid_argument("city uses another district roster");
         }
     }

@@ -650,7 +650,7 @@ void container() {
           r.turn.culture.expended_person_tiles == 4 && r.city.growth.universal_fresh_water, "city and transfer maps");
     check(r.queue.parent == &r && r.yields->gold == &r.gold && r.yields->religion == &r.faith &&
           &r.view.owner == &b.grants.State(0).religion && r.queue.effects.buildings->player == &b.production &&
-          &r.queue.effects.districts->player == &b.zoning && b.production.cities[0] == &r.queue &&
+          &r.queue.effects.districts->Roster() == &b.zoning && b.production.cities[0] == &r.queue &&
           b.production.cities[1] == &b.roster.cities.at(0x10005).queue, "live production and yield references");
     check(b.production.GetNumBuildings(0) == 1 && b.production.GetNumBuildings(2) == 0,
           "counts use the loaded city buildings");
@@ -730,12 +730,12 @@ void release_city() {
     city.queue.effects.report = [&](QueueChange change) {
         if (change == QueueChange::cleared) trace += 'q';
     };
-    FoundCity::ReleaseCity(city);
-    check(trace == "svdq" && !city.GetModifierObject() && !city.has_city_build_ai && city.queue.IsEmpty(),
+    f.roster.Remove(city.GetID());
+    check(trace == "svdq" && !f.roster.Size(),
           "city destructor call order");
     f.no_draws();
 
-    for (bool already_released : {false, true}) {
+    {
         auto heap = std::make_unique<GameCore::City::Instance>(WorkerCityID{0, 0x60002},
             f.grants.State(0).religion, FoundCity::CityConstruction{.world = &f.cities});
         trace.clear();
@@ -748,7 +748,6 @@ void release_city() {
         heap->queue.effects.report = [&](QueueChange change) {
             if (change == QueueChange::cleared) trace += 'q';
         };
-        if (already_released) FoundCity::ReleaseCity(*heap);
         heap.reset();
         check(trace == "vdq", "heap deletion releases gameplay bindings exactly once");
     }

@@ -64,41 +64,42 @@ namespace Simulation::FoundCity {
 // Linux XP2 RVA 0x28c65c0
 void UninitializeResources(GameCore::City::Resources&) {}
 
-// Release the live bindings before the roster erases the C++ storage.
-// Linux XP2 RVA 0x2893ac0
-void ReleaseCity(GameCore::City::Instance& city) {
-    city.UnsubscribeFromSignals(true);
-    UninitializeResources(city.EditResources());
-    city.events.Uninitialize();
-    city.EditReligion().Uninitialize();
-    city.SetModifierObject({});
-    if (auto* game = GameCore::Context::Globals::GetGame(); game && game->effects)
-        GameEffects::Validation(*game->effects).Check_NoCityReferences(&city);
-    if (auto* world = city.districts.world) {
-        if (world->check_no_city_references) world->check_no_city_references(city);
-        if (!city.m_pCityBuildAI && world->destroy_city_build_ai) {
-            const auto component = city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
-            world->destroy_city_build_ai(city.GetOwner(), component);
-        }
-    }
-    city.ReleaseCityBuildAI();
-    city.has_city_build_ai = false;
-    // FAutoVariable removes itself before destroying its contained value.
-    // The queue destructor can notify live gameplay observers at that point.
-    city.archive.ReleasePowerAndIdentity();
-    while (!city.archive.variables.empty()) {
-        const auto* value = city.archive.variables.back().value;
-        city.archive.ReleaseLast();
-        if (value == &city.queue) ReleaseBuildQueue(city.queue);
-        if (value == &city.buildings) city.buildings.Release();
-        if (value == &city.districts) city.districts.DestroyAll();
-    }
-    city.archive.Close();
-}
-
 } // namespace Simulation::FoundCity
 
 namespace GameCore::City {
+
+// Linux XP2 RVA 0x2893ac0
+Instance::~Instance() {
+    UnsubscribeFromSignals(true);
+    if (!districts.world) {
+        ReleaseCityBuildAI();
+        return;
+    }
+    Simulation::FoundCity::UninitializeResources(EditResources());
+    events.Uninitialize();
+    EditReligion().Uninitialize();
+    SetModifierObject({});
+    if (auto* game = GameCore::Context::Globals::GetGame(); game && game->effects)
+        GameEffects::Validation(*game->effects).Check_NoCityReferences(this);
+    auto& world = *districts.world;
+    if (world.check_no_city_references) world.check_no_city_references(*this);
+    if (!m_pCityBuildAI && world.destroy_city_build_ai) {
+        const auto component = has_city_build_ai ? std::optional{city_build_ai_id} : std::nullopt;
+        world.destroy_city_build_ai(GetOwner(), component);
+    }
+    ReleaseCityBuildAI();
+    has_city_build_ai = false;
+    archive.ReleasePowerAndIdentity();
+    while (!archive.variables.empty()) {
+        const auto* value = archive.variables.back().value;
+        archive.ReleaseLast();
+        if (value == &queue) {
+            Simulation::FoundCity::ReleaseBuildQueue(queue);
+            break;
+        }
+    }
+    // Trade, buildings and districts now unwind in member destruction order.
+}
 
 // Linux XP2 RVA 0x2863db0
 void Buildings::InitializePostLoad(Simulation::Relics::Buildings& slots, const Simulation::Relics::Culture* culture) {
@@ -581,17 +582,17 @@ void World::DestroyAll(GameCore::City::Instance& city) {
         work->districts.pop_back();
         if (!district) continue;
         // External allocation without a placement manager.
-        auto& roster = work->player;
+        auto& roster = work->Roster();
         auto row = std::ranges::find(roster.districts, district, &GameCore::Player::Districts::List::value_type::second);
         if (row != roster.districts.end()) (void)roster.Remove(row->first);
         district->MarkForDelete();
         auto& tile = cities.plots.at(district->plot);
         tile.district = -1;
         tile.SetDistrict(UINT32_MAX);
-        if (Hash(district->GetType()) < work->player.definitions.size() &&
-            work->player.definitions[district->GetType()].canal) tile.SetDomainValid(1, false);
-        work->world.plots.at(district->plot).district = nullptr;
-        for (auto& view : work->world.cities)
+        if (Hash(district->GetType()) < work->Roster().definitions.size() &&
+            work->Roster().definitions[district->GetType()].canal) tile.SetDomainValid(1, false);
+        work->Yields().plots.at(district->plot).district = nullptr;
+        for (auto& view : work->Yields().cities)
             if (view.key == city.key) std::erase(view.districts, &district->state);
         if (effects.destroy_district) effects.destroy_district(city, district->plot);
     }
@@ -626,7 +627,7 @@ void remove_governors(World& world, GameCore::City::Instance& city) {
 }
 
 GameCore::Player::ComponentID district_id(const World& world, const GameCore::City::Districts& work, const DistrictWork& district) {
-    if (district.GetID() != Initialization::none) return district.GetComponentID(work.world);
+    if (district.GetID() != Initialization::none) return district.GetComponentID(work.Yields());
     const auto owner = world.cities.plots.at(district.plot).owner;
     return {GameCore::PlayerTypes(owner), district.combat ? district.combat->id : Initialization::none, GameCore::Player::ComponentID::DISTRICT};
 }
@@ -844,7 +845,7 @@ void restore_damage(World& world, TurnDistrict& defense, Int garrison, std::opti
 void restore_district(World& world, GameCore::City::Instance& city, const DistrictEntry& saved, Hash transfer) {
     auto* work = city.queue.effects.districts;
     if (!work) throw std::logic_error("missing recipient district manager");
-    const auto& player = work->player;
+    const auto& player = work->Roster();
     if (Hash(saved.type) >= player.definitions.size() || world.capture_removes_district.contains(saved.type))
         return;
     const auto& def = player.definitions[saved.type];
@@ -865,7 +866,7 @@ void restore_district(World& world, GameCore::City::Instance& city, const Distri
     if (!player.definitions[type].canal || saved.pillaged) return;
     auto& tile = world.cities.plots.at(district->plot);
     if (tile.HasCityAttributes()) tile.SetDomainValid(1, true);
-    if (work->sites) work->sites->world.terrain.MarkAdjacentCitiesNavigable(*district->GetPlot(work->world.map));
+    if (work->sites) work->sites->world.terrain.MarkAdjacentCitiesNavigable(*district->GetPlot(work->Yields().map));
     else if (world.effects.enable_canal) world.effects.enable_canal(city, district->plot);
 }
 
@@ -1031,7 +1032,7 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
         const auto save = [&](const DistrictWork* d) {
             if (!d || !d->IsComplete()) return;
             if (work->sites ? d->IsCityCenter(work->sites->world) : d->GetType() == cities.center_district) return;
-            if (d->GetTypeHash(work->player.definitions) == 0x62f1b509 && !wonder_at(old, d->plot)) return;
+            if (d->GetTypeHash(work->Roster().definitions) == 0x62f1b509 && !wonder_at(old, d->plot)) return;
             auto& row = districts.emplace_back();
             row.type = d->GetType();
             row.location = d->GetLocation(*game.map);
@@ -1494,7 +1495,6 @@ void Roster::Send(Simulation::Movement::Event event) { player.world.cities.grant
 void CityRules::Clear(FoundCity::Player& manager) {
     while (!manager.cities.empty()) {
         auto it = manager.cities.begin();
-        FoundCity::ReleaseCity(it->second);
         manager.cities.erase(it);
         manager.RefreshQueues();
     }
@@ -1635,7 +1635,7 @@ void CityRules::OnDistrictRemoved(GameCore::City::Instance& city, DistrictWork* 
 bool CityRules::JustRemoveDistrict(GameCore::City::Instance& city, Int district) {
     auto& queue = city.queue;
     auto* work = queue.effects.districts;
-    if (work) district = work->player.GetDistrictIndex(district);
+    if (work) district = work->Roster().GetDistrictIndex(district);
     if (district == -1) return false;
     auto* instance = work && work->sites ? city.districts.EditDistrict(district) :
         work ? work->GetDistrict(district) : nullptr;

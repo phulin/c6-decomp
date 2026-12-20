@@ -168,7 +168,7 @@ bool PurchaseDistrict(const CityPurchase& p, const GameCore::City::BuildQueueNod
     auto plot = node.plot;
     const auto index = node.item.index;
     if (plot < 0 && p.queue.HasDistrictBeenPlaced(index)) plot = p.queue.GetZoningPlot(index);
-    if (plot < 0 || !Valid(work->player.definitions, index) || !work->world.map.GetPlot(plot)) return false;
+    if (plot < 0 || !Valid(work->Roster().definitions, index) || !work->Yields().map.GetPlot(plot)) return false;
     Charge(p, yield, node);
     const bool created = p.queue.CreateDistrict(index, plot, 100);
     if (p.report) p.report(node.item);
@@ -404,7 +404,7 @@ int QueueUnitIndex(const Instance* city, HashID hash) {
 int QueueDistrictIndex(const Instance& city, HashID hash) {
     const auto* districts = city.GetBuildQueue().effects.districts;
     if (districts) {
-        const auto rows = districts->player.definitions;
+        const auto rows = districts->Roster().definitions;
         for (int i = 0; i < std::ssize(rows); ++i)
             if (rows[i].hash == hash.ID) return i;
     }
@@ -623,8 +623,8 @@ Int PurchaseView::BuildingCost(Yield yield, Int index) const {
 
 Int PurchaseView::DistrictCost(Yield yield, Int index) const {
     const auto* work = queue.effects.districts;
-    if (!work || !Valid(work->player.definitions, index)) return 0;
-    auto cost = CityPurchase::CalculatePurchaseCostFromProductionCost(work->player.GetCost(index), yield);
+    if (!work || !Valid(work->Roster().definitions, index)) return 0;
+    auto cost = CityPurchase::CalculatePurchaseCostFromProductionCost(work->Roster().GetCost(index), yield);
     const auto modifier = gold ? gold->GetDistrictCostModifier(static_cast<GameCore::DistrictTypes>(index))
                                : command->GetDistrictCostModifier(index);
     const auto percent = Add(modifier, OwnerBonus(yield));
@@ -948,14 +948,14 @@ bool PlacementScan(const GameCore::City::BuildQueue& queue, Int unit, Int center
         for (const auto* district : work->districts) {
             if (!district || !district->IsComplete() || district->IsPillaged()) continue;
             const auto type = district->GetType();
-            if (work->IsOccupiedByEnemy(type) || !Valid(work->player.definitions, type)) continue;
+            if (work->IsOccupiedByEnemy(type) || !Valid(work->Roster().definitions, type)) continue;
             if (holy) {
                 // The religious branch keeps the last eligible location.
                 const auto* row = GameCore::City::HasPurchaseCatalog()
                     ? GameCore::Definitions::GetDistrictDefinitions().At(type) : nullptr;
-                if (row ? row->IsAllowsHolyCity() : work->player.definitions[type].allows_holy_city)
+                if (row ? row->IsAllowsHolyCity() : work->Roster().definitions[type].allows_holy_city)
                     holy_site = district->plot;
-            } else if (district->GetMilitaryDomain(&work->player.definitions[type]) == domain &&
+            } else if (district->GetMilitaryDomain(&work->Roster().definitions[type]) == domain &&
                        can_place(district->plot)) {
                 return true;
             }
@@ -1063,7 +1063,7 @@ bool CityPurchase::CanAccessResourceForUnitPurchase(Int domain, Int resource,
     if (amount >= minimum_with_district && districts && districts->HasDistrictOfMilitaryDomain(domain))
         return true;
     if (diagnostics && districts && Valid(stock.Stock(), resource)) {
-        const auto type = districts->player.GetMilitaryDomainDistrict(domain);
+        const auto type = districts->Roster().GetMilitaryDomainDistrict(domain);
         if (type != -1) diagnostics->AddString(ProductionDiagnostics::failure,
             {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {resource, minimum_anywhere, minimum_with_district, type}});
     }

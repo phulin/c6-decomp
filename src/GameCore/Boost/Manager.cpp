@@ -1409,9 +1409,9 @@ void Manager::CheckBuildingMountain(const GameCore::City::Instance& city, Simula
     const auto* districts = city.queue.effects.districts;
     if (!districts || std::size_t(row.building) >= definitions.size()) return;
     const auto prereq = definitions[row.building].rules.prerequisite_district;
-    const auto* district = districts->GetDistrict(districts->player.GetBuildDistrict(prereq), false);
+    const auto* district = districts->GetDistrict(districts->Roster().GetBuildDistrict(prereq), false);
     if (!district) return;
-    const auto& world = districts->world;
+    const auto& world = districts->Yields();
     const auto location = district->GetLocation(world.map);
     for (Simulation::Int direction = 0; direction < 6; ++direction) {
         const auto* plot = world.map.GetAdjacentPlot(location, direction);

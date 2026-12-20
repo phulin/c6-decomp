@@ -211,7 +211,7 @@ void test_components() {
     city.identity.capital = true;
     city.yields->local_resources = {2, 1};
     check(city.IsCapital() && growth.food_q8 == 257 && queue.overflow_q8 == 41 &&
-          resources.rates->local_resources[0] == 2 && districts.states.front() == &f.center &&
+          resources.rates->local_resources[0] == 2 && city.plot_state.districts.front() == &f.center &&
           districts.production == &f.roster && city.GetDistrict() == &f.first,
           "references follow the live record after rebinding");
     f.roster.districts.pop_back();

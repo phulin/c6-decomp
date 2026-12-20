@@ -42,7 +42,7 @@ void Buildings::SetPillaged(Simulation::Index index, bool value, bool force, Sim
     if (static_cast<std::size_t>(index) >= entries.size() || (IsPillaged(index) == value && !force)) return;
     const auto* effects = queue.effects.pillage;
     const auto* districts = queue.effects.districts;
-    const auto* map = effects ? &effects->map : districts ? &districts->world.map : nullptr;
+    const auto* map = effects ? &effects->map : districts ? &districts->Yields().map : nullptr;
     const auto plot = GetBuildingLocation(index);
     // Unbound production fixtures supply prevalidated locations.
     if ((!effects || effects->editable_map) && (map ? map->GetPlot(plot) != nullptr : plot >= 0)) {
@@ -120,11 +120,11 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28852f0
 Simulation::DistrictWork* Districts::GetDistrict(Simulation::Index type, bool replacements) const {
-    const auto index = player.GetDistrictIndex(type);
+    const auto index = Roster().GetDistrictIndex(type);
     if (index == -1) return nullptr;
     for (auto* district : districts) {
         if (!district || district->GetType() == index) return district;
-        if (replacements && world.defs.AreSameOrReplacement(district->GetType(), index)) return district;
+        if (replacements && Yields().defs.AreSameOrReplacement(district->GetType(), index)) return district;
     }
     return nullptr;
 }
@@ -132,20 +132,20 @@ Simulation::DistrictWork* Districts::GetDistrict(Simulation::Index type, bool re
 // Linux XP2 RVA 0x28858b0
 const Simulation::DistrictWork* Districts::GetDistrictAt(Simulation::PlotCoord location) const {
     for (const auto* district : districts)
-        if (district && district->GetLocation(world.map) == location) return district;
+        if (district && district->GetLocation(Yields().map) == location) return district;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2885940
 bool Districts::IsPillaged(Simulation::Index type, Simulation::PlotCoord location) const {
-    if (player.GetDistrictIndex(type) == -1) return false;
+    if (Roster().GetDistrictIndex(type) == -1) return false;
     const auto* district = GetDistrictAt(location);
     return district && IsPillaged(district);
 }
 
 // Linux XP2 RVA 0x2885870
 bool Districts::IsComplete(Simulation::Index type, Simulation::PlotCoord location) const {
-    if (player.GetDistrictIndex(type) == -1) return false;
+    if (Roster().GetDistrictIndex(type) == -1) return false;
     const auto* district = GetDistrictAt(location);
     return district && district->state.complete;
 }
@@ -153,7 +153,7 @@ bool Districts::IsComplete(Simulation::Index type, Simulation::PlotCoord locatio
 // Linux XP2 RVA 0x2885b80
 Simulation::DistrictWork* Districts::EditDistrictAt(Simulation::PlotCoord location) const {
     for (auto* district : districts) {
-        if (district && location == district->GetLocation(world.map)) return district;
+        if (district && location == district->GetLocation(Yields().map)) return district;
     }
     return nullptr;
 }
@@ -161,7 +161,7 @@ Simulation::DistrictWork* Districts::EditDistrictAt(Simulation::PlotCoord locati
 // Linux XP2 RVA 0x2885b20
 void Districts::SetPillaged(Simulation::Index type, Simulation::PlotCoord location, bool value, Simulation::Index actor,
     Simulation::Index transfer, BuildQueue& queue) {
-    if (player.GetDistrictIndex(type) == -1) return;
+    if (Roster().GetDistrictIndex(type) == -1) return;
     if (auto* district = EditDistrictAt(location)) SetPillaged(district, value, actor, transfer, queue);
 }
 
@@ -172,8 +172,8 @@ void Districts::SetPillaged(Simulation::DistrictWork* district, bool value, Simu
     if (queue.effects.districts != this) throw std::invalid_argument("district queue belongs to another city");
     const auto index = district->GetType();
     district->SetPillaged(value);
-    const bool defined = static_cast<std::size_t>(index) < player.definitions.size();
-    const bool canal = defined && player.definitions[index].canal;
+    const bool defined = static_cast<std::size_t>(index) < Roster().definitions.size();
+    const bool canal = defined && Roster().definitions[index].canal;
     const auto percent = queue.OnDistrictPillagedStateChanged(district);
     const auto* effects = queue.effects.pillage;
     if (canal) {
@@ -189,7 +189,7 @@ void Districts::SetPillaged(Simulation::DistrictWork* district, bool value, Simu
             effects->notify({Simulation::ProductionKind::district, index}, district->plot, actor);
     } else {
         if (district->combat) district->combat->contaminated = false;
-        if (const auto* plot = district->GetPlot(world.map)) {
+        if (const auto* plot = district->GetPlot(Yields().map)) {
             if (effects && effects->fallout) effects->fallout->RemoveFallout(plot->index);
             else if (remove_fallout) remove_fallout(plot->index);
         }

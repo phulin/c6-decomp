@@ -28,7 +28,7 @@ rva	implementation	test	status	limits
 0x28734e0	GameCore::City::CulturalIdentity::BeginMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Uses processor major flag
 0x2873540	GameCore::City::CulturalIdentity::EndMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Clears target
 0x2878da0	GameCore::City::CulturalIdentity::IsMartialLaw	tests/GameCore/City/Transfer.cpp loyalty	implemented	Tests non-sentinel target
-0x2884cf0	Simulation::FoundCity::CityDistricts::DestroyAll	tests/GameCore/City/Transfer.cpp building_and_district_cleanup, captured_districts, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bound placement or external district stores, pops unresolved IDs
+0x2884cf0	GameCore::City::Districts::DestroyAll	tests/GameCore/City/Transfer.cpp building_and_district_cleanup, captured_districts, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bound placement or external district stores, pops unresolved IDs
 0x2894a10	Simulation::CityTransfer::World::IsOccupied	tests/GameCore/City/Transfer.cpp occupation	implemented	Raw and penalty-aware paths
 0x2894a50	Simulation::CityTransfer::World::SetOccupied	tests/GameCore/City/Transfer.cpp occupation	implemented	Report callback for state changes
 0x289bd60	Simulation::CityTransfer::SetLastTransferType	tests/GameCore/City/Transfer.cpp occupation	implemented	Founding record

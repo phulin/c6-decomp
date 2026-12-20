@@ -28,7 +28,7 @@ CityDefenseAnalysis::CityDefenseAnalysis(const GameCore::City::Instance& city) {
     const auto& units = world.cities.grants;
     const int owner = city.GetOwner();
     const auto& player = units.game.players.at(owner);
-    const auto* sites = city.GetDistricts().production->player.sites;
+    const auto* sites = city.GetDistricts().production->Roster().sites;
     const auto* production = city.queue.effects.buildings;
     if (sites && sites->city_defenses) defenses = sites->city_defenses(city);
     else if (production && production->defenses) defenses = *production->defenses;

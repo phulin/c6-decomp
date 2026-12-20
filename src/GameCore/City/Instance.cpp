@@ -89,7 +89,7 @@ GameCore::Player::ComponentID Placement::GetComponentID(const Simulation::Distri
 const BuildQueue& Instance::GetBuildQueue() const { return queue; }
 
 // Linux XP2 RVA 0x1fe24a0
-const Simulation::FoundCity::CityDistricts& Instance::GetDistricts() const { return districts; }
+const Districts& Instance::GetDistricts() const { return districts; }
 
 // Linux XP2 RVA 0x1fe26d0
 const Buildings& Instance::GetBuildings() const { return buildings; }

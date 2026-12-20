@@ -411,7 +411,7 @@ Simulation::Int Treasury::CalculateMaintenanceFromCities(std::span<const GameCor
         for (std::size_t type = 0; type < city.districts.size(); ++type) {
             const auto& district = city.districts[type];
             const auto index = static_cast<Simulation::Int>(type);
-            if (live ? view.HasDistrict(live->world.defs, index, true, false) && !live->AreAllPillaged(index)
+            if (live ? view.HasDistrict(live->Yields().defs, index, true, false) && !live->AreAllPillaged(index)
                      : district.present && !district.all_pillaged)
                 amount = Simulation::Add(amount, Simulation::WholeToQ8(district.cost));
         }

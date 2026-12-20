@@ -36,6 +36,7 @@ namespace GameCore::City {
 // Per-game city stores, shared map queries, definitions and subscriber hooks.
 // The initializer supplies the map, player lists, turn, configuration and RNG.
 struct Placement {
+    ~Placement();
     Simulation::Initialization::StartingGrants& grants;
     GameCore::Game::Religion& religions;
     std::map<Simulation::FoundCity::Id, Simulation::FoundCity::Player> players{};

@@ -265,7 +265,7 @@ Index CityYields::GetYieldChange(Index type, Index yield) const {
         if (work && production && static_cast<Hash>(type) < production->definitions.size()) {
             const auto required = production->definitions[type].rules.prerequisite_district;
             const auto* district = required == -1 ? nullptr :
-                work->GetDistrict(work->player.GetBuildDistrict(required), false);
+                work->GetDistrict(work->Roster().GetBuildDistrict(required), false);
             prerequisite = district ? &district->state : nullptr;
         }
         if (prerequisite) amount = district_value(*this, *prerequisite, copy.old_yield);

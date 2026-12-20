@@ -246,7 +246,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
             } else if (live) {
                 const auto* zone = Definitions::GetDistrictDefinitions().At(type);
                 if (!zone || !zone->GetHitPoints().value_or(0)) return false;
-            } else if (!queue.effects.districts->player.definitions[type].hit_points.value_or(0)) return false;
+            } else if (!queue.effects.districts->Roster().definitions[type].hit_points.value_or(0)) return false;
         }
         if (GetProgress() == Progress::CP_IN_PROGRESS && queue.GetCurrentProduction(kind) != type) return false;
         if (GetTimeLimit() > 0 && structureTurns(controller, {kind, type}) > GetTimeLimit()) return false;

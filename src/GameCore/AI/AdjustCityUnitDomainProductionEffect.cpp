@@ -34,8 +34,8 @@ bool AdjustCityUnitDomainProductionEffect::Analyze(
     if (!analysis.Player && analysis.DistrictInstance && city.queue.effects.districts) {
         // XP2 performs the lookup but still normalizes with analysis.Player.
         const auto& districts = *city.queue.effects.districts;
-        if (const auto* owner = districts.player.owner.get(); owner && owner->game)
-            (void)owner->game->GetPlayer(analysis.DistrictInstance->GetOwner(districts.world));
+        if (const auto* owner = districts.Roster().owner.get(); owner && owner->game)
+            (void)owner->game->GetPlayer(analysis.DistrictInstance->GetOwner(districts.Yields()));
     }
     if (data->m_domain == DomainTypes{-1}) return true;
     return Simulation::YieldAnalysis::AddUnitProduction(analysis, FixedPoint{data->m_amount});

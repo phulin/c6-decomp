@@ -260,8 +260,8 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
                      (external->city && external->city != &record) ||
                      (external->game && external->game != &b.world)))
         throw std::invalid_argument("building production belongs to another city or player");
-    if (effects.districts && (&effects.districts->player != b.player.districts ||
-                              &effects.districts->world != plots))
+    if (effects.districts && (&effects.districts->Roster() != b.player.districts ||
+                              &effects.districts->Yields() != plots))
         throw std::invalid_argument("district production belongs to another player or map");
     auto* slots = external ? external->great_works : nullptr;
     if (slots && (&slots->city != &record.identity || &slots->buildings != &record.buildings))
