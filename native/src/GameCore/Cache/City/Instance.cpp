@@ -6,6 +6,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameAttribute.hpp"
 
 namespace GameCore::Cache::City {
 

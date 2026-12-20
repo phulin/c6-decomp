@@ -1,4 +1,5 @@
 #include "GameCore/Unit/RockBand.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"

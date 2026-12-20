@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Instance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Functions.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Archaeology.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"

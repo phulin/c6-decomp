@@ -1,4 +1,5 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
+#include "FAutoVariableAccess.inl"
 
 namespace GameCore::Map {
 
