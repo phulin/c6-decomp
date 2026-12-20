@@ -13,7 +13,6 @@
 // XP2 test 0x209ed00 CongressSupport::PowerBuilding
 // XP2 test 0x209f000 CongressSupport::Project
 // XP2 test 0x209f6d0 CongressSupport::ReligiousTarget
-// XP2 test 0x209f7d0 CongressSupport::SpyOperation
 // XP2 test 0x209f7f0 CongressSupport::TradingPartners
 // XP2 test 0x209f950 CongressSupport::UnitBuildYield
 // XP2 test 0x209fb50 CongressSupport::UnitPromotionClass

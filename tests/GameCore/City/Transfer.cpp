@@ -635,6 +635,9 @@ void diplomaticValues() {
         global.Initialize();
         check(global.IsInitialized() && !f.game.GetSignals().war_declared.Empty() &&
               !f.game.GetSignals().player_denounced.Empty(), "global mayhem listeners precede diplomacy");
+        check(global.indices.DIPLO_STATE_AWARE == GameCore::AI::DiplomaticStates{-1} &&
+              global.indices.DIPLO_STATE_MINOR_MINOR_WAR == GameCore::AI::DiplomaticStates{-1},
+              "unavailable states do not borrow another definition's index");
         owner.InitializeAiSystems();
         check(&owner.GetDiplomaticAI() == &ai && &std::as_const(owner).GetDiplomaticAI() == &ai &&
               ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(free) == 1 &&
@@ -1058,16 +1061,62 @@ void stockContact() {
     auto major = std::make_unique<def::CivilizationLevel>();
     minor->m_CivilizationLevelTypeHash = Religion::minor_level;
     major->m_CivilizationLevelTypeHash = init::major;
-    auto aware = std::make_unique<def::DiplomaticState>();
-    aware->SetStateType("DIPLO_STATE_AWARE");
-    aware->SetCollectionIndex(0);
+    using GameCore::AI::DiplomaticStates;
+    constexpr const char* stockStates[] = {
+        "DIPLO_STATE_ALLIED",
+        "DIPLO_STATE_DECLARED_FRIEND",
+        "DIPLO_STATE_FRIENDLY",
+        "DIPLO_STATE_NEUTRAL",
+        "DIPLO_STATE_UNFRIENDLY",
+        "DIPLO_STATE_DENOUNCED",
+        "DIPLO_STATE_WAR",
+        "DIPLO_STATE_NO_INFLUENCE",
+        "DIPLO_STATE_INFLUENTIAL",
+        "DIPLO_STATE_MAX_INFLUENCE",
+        "DIPLO_STATE_WAR_WITH_MINOR",
+        "DIPLO_STATE_AWARE",
+        "DIPLO_STATE_PATRON",
+        "DIPLO_STATE_PROTECTOR",
+        "DIPLO_STATE_WAR_WITH_MAJOR",
+        "DIPLO_STATE_MINOR_MINOR",
+        "DIPLO_STATE_MINOR_MINOR_WAR",
+        "DIPLO_STATE_FREE_CITIES_NEUTRAL",
+    };
+    for (const auto* name : stockStates) {
+        auto state = std::make_unique<def::DiplomaticState>();
+        state->SetStateType(name);
+        state->SetCollectionIndex(states.size());
+        states.push_back(std::move(state));
+    }
+    // City-state to full civilization rows of DiplomaticTriggeredTransitions.
+    auto& triggers = const_cast<def::DiplomaticTriggerCollection&>(rows::GetDiplomaticTriggerDefinitions());
+    auto& transitions = const_cast<def::DiplomaticTriggeredTransitionCollection&>(
+        rows::GetDiplomaticTriggeredTransitionDefinitions());
+    for (int id : {0, 1}) {
+        auto trigger = std::make_unique<def::DiplomaticTrigger>();
+        trigger->SetCollectionIndex(id);
+        trigger->SetTriggerType(id == 0 ? "GO_TO_WAR" : "MAKE_PEACE");
+        if (id == 1) {
+            def::DiplomaticStateReferenceCollection required;
+            for (int index : {6, 10, 14, 16}) required.push_back(states.At(index));
+            trigger->SetRequiredStateCollection(std::move(required));
+        }
+        auto rule = std::make_unique<def::DiplomaticTriggeredTransition>();
+        rule->SetCivLevelReference(minor.get());
+        rule->SetOpponentCivLevelReference(major.get());
+        rule->SetTriggerReference(trigger.get());
+        const auto* next = states.At(id == 0 ? 14 : 11);
+        rule->SetTransitionState(next->GetStateType());
+        rule->SetTransitionStateReference(next);
+        triggers.push_back(std::move(trigger));
+        transitions.push_back(std::move(rule));
+    }
     def::DiplomaticStartState start;
     start.SetOpponentCivLevelReference(major.get());
-    start.SetDiplomaticStateReference(aware.get());
+    start.SetDiplomaticStateReference(states.At(11));
     minor->m_DiplomaticStartCollection.push_back(&start);
     levels.push_back(std::move(minor));
     levels.push_back(std::move(major));
-    states.push_back(std::move(aware));
 
     GameCore::AI::GlobalAi global;
     Test::BehaviorTreeGame active(&global);
@@ -1129,6 +1178,32 @@ void stockContact() {
     }
     context.deals.Initialize();
     global.Initialize();
+    const auto& indices = global.indices;
+    const DiplomaticStates resolved[] = {
+        indices.DIPLO_STATE_ALLIED,
+        indices.DIPLO_STATE_DECLARED_FRIEND,
+        indices.DIPLO_STATE_FRIENDLY,
+        indices.DIPLO_STATE_NEUTRAL,
+        indices.DIPLO_STATE_UNFRIENDLY,
+        indices.DIPLO_STATE_DENOUNCED,
+        indices.DIPLO_STATE_WAR,
+        indices.DIPLO_STATE_NO_INFLUENCE,
+        indices.DIPLO_STATE_INFLUENTIAL,
+        indices.DIPLO_STATE_MAX_INFLUENCE,
+        indices.DIPLO_STATE_WAR_WITH_MINOR,
+        indices.DIPLO_STATE_AWARE,
+        indices.DIPLO_STATE_PATRON,
+        indices.DIPLO_STATE_PROTECTOR,
+        indices.DIPLO_STATE_WAR_WITH_MAJOR,
+        indices.DIPLO_STATE_MINOR_MINOR,
+        indices.DIPLO_STATE_MINOR_MINOR_WAR,
+    };
+    for (int i = 0; i < 17; ++i)
+        check(resolved[i] == DiplomaticStates{i}, stockStates[i]);
+    check(indices.DIPLOACTION_VIEW_DEMAND == DiplomaticActions{29} &&
+          indices.DIPLOACTION_DEFENSIVE_PACT == DiplomaticActions{-1} &&
+          indices.DIPLOACTION_ALLIANCE_TEAMUP == DiplomaticActions{-1},
+          "stock action alias and unavailable actions");
     global.InitializeAnalyzers();
     global.m_defaultAiDiscount = FixedPoint::FromRaw(6);
     {
@@ -1155,6 +1230,7 @@ void stockContact() {
         const auto verify = [&](int id, int strength) {
             const auto& handler = handlers[id];
             check(handler.IsInitialized() && handler.GetOpponent() == PlayerTypes{id} &&
+                  ai.GetDiplomaticStateIndex(PlayerTypes{id}) == int(indices.DIPLO_STATE_AWARE) &&
                   std::string_view(ai.GetDiplomaticState(PlayerTypes{id})) == "DIPLO_STATE_AWARE" &&
                   handler.GetWarCost() == FixedPoint{strength} && handler.GetWarValue() == FixedPoint{-9999} &&
                   !handler.GetAllianceValue().raw, "contact caches opponent values");
@@ -1212,6 +1288,17 @@ void stockContact() {
         check(owner.GetSignals().start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{-1}) &&
               !handlers.IsReady() && handlers[1].IsInitialized() && handlers[2].IsInitialized(),
               "turn reset reopens score calculation and preserves contacts");
+        auto& signals = f.game.GetSignals();
+        signals.war_declared.Emit(1, 2, 0, false);
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_AWARE),
+              "war elsewhere leaves city-state awareness unchanged");
+        signals.war_declared.Emit(1, 0, 0, false);
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_WAR_WITH_MAJOR) &&
+              ai.GetDiplomaticStateIndex(PlayerTypes{2}) == int(indices.DIPLO_STATE_AWARE),
+              "city-state war trigger selects the declaring major only");
+        signals.peace_declared.Emit(0, 1);
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_AWARE),
+              "peace restores the city-state start state");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "contact evaluation and activation preserve gameplay RNG");
         auto& humanHandler = ai.EditDiploActionEvaluators()[1];

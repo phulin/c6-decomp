@@ -107,6 +107,24 @@ struct AiIndices {
     GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_DONT_ATTACK_CITY_STATE{-1};
     GameCore::AI::DiplomaticActions DIPLOACTION_KEEP_DONT_ATTACK_ALLY{-1};
     GameCore::AI::DiplomaticActions DIPLOACTION_PROPOSE_PEACE_DEAL{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_ALLIED{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_DECLARED_FRIEND{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_FRIENDLY{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_NEUTRAL{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_UNFRIENDLY{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_DENOUNCED{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_NO_INFLUENCE{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_INFLUENTIAL{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_MAX_INFLUENCE{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR_WITH_MINOR{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_AWARE{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_PATRON{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_PROTECTOR{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_WAR_WITH_MAJOR{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_MINOR_MINOR{-1};
+    GameCore::AI::DiplomaticStates DIPLO_STATE_MINOR_MINOR_WAR{-1};
+
 
     GameCore::UnitTypes UNIT_BUILDER{-1};
 

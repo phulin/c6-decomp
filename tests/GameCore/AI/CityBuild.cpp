@@ -18643,6 +18643,8 @@ struct StrategicLifetimeTest {
               "great works count uses the recorded player");
         f.culture.works = nullptr;
 
+        Simulation::Score::Eras eraScores;
+        Game::GreatPeople people;
         Simulation::Components::Context context;
         Simulation::Components::Game components{context, {}};
         components.great_people_index = components.GetComponentCount();
@@ -18650,6 +18652,15 @@ struct StrategicLifetimeTest {
         components.relations_index = components.GetComponentCount();
         components.AddComponent(std::make_unique<Game::DiplomaticRelations>(2), "DiplomaticRelations");
         f.game.components = &components;
+        components.eras_index = components.GetComponentCount();
+        components.AddComponent(std::make_unique<Game::Eras>(f.game, people, f.techs, f.culture, eraScores), "GameEras");
+        auto& eras = *Game::Eras::Edit(components);
+        eras.Reset();
+        eras.SetDarkAge(1, true);
+        check(!meets("Is In Dark Age", 0), "opponent dark age does not count");
+        eras.SetDarkAge(0, true);
+        check(meets("Is In Dark Age", 99), "dark age reads owner status without a threshold");
+        eras.SetDarkAge(0, false);
         auto& past = Game::GreatPeople::Edit(components)->past;
         check(!meets("Has Great Artist", 0), "unresolved class fails even with a zero threshold");
         for (const auto* name : {"GREAT_PERSON_CLASS_WRITER", "GREAT_PERSON_CLASS_ARTIST", "GREAT_PERSON_CLASS_MUSICIAN"})
@@ -18672,13 +18683,26 @@ struct StrategicLifetimeTest {
         upkeep.diplomacy = &diplomacy;
         upkeep.stats = &own;
         f.roster.manager.upkeep = &upkeep;
-        Simulation::PlayerUpkeep otherUpkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+        Player::Culture rivalCulture{f.culture};
+        Simulation::PlayerUpkeep otherUpkeep{f.techs, units.techs, units.treasury, f.culture, rivalCulture, influence, resources};
         otherUpkeep.stats = &rival;
         auto& other = f.game.players[1];
         other.id = 1;
         other.game = &f.game;
         other.upkeep = &otherUpkeep;
         f.game.lists.majors = {1};
+        f.turns.players[1].valid = true;
+        Simulation::Civics::Major majors[]{{0, 0, units.culture}, {1, 1, rivalCulture}};
+        Simulation::Civics::TourismWorld tourism{majors[0], majors, 2};
+        upkeep.culture_turn.tourism = &tourism;
+        units.culture.tourists_from[1] = 5;
+        check(!meets("Tourists Taken", 0), "no positive rival staycationers");
+        rivalCulture.staycationers = 11;
+        check(!meets("Tourists Taken", 50), "tourists from an unmet major do not count");
+        majors[0].met.set(1);
+        check(meets("Tourists Taken", 50) && !meets("Tourists Taken", 55),
+              "tourism threshold truncates the percentage of rival staycationers");
+        upkeep.culture_turn.tourism = nullptr;
         auto& relations = *Game::DiplomaticRelations::Edit(components);
         Player::Diplomacy opponent;
         opponent.player = 1;
