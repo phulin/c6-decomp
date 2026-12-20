@@ -1,3 +1,4 @@
+#include "Data/TypedVariant.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Combat/Results.hpp"
@@ -610,472 +611,69 @@ const char* Results::GetMemberTypeName(Simulation::RangedOperations::Slot slot, 
     return "Unknown";
 }
 
-// XP2 pending 0x26acd50
+// Linux XP2 RVA 0x26acd50
 void Member::AddPreviewText(Member::PreviewTextType eType, const Localization::String & str) {
-    /* XP2 assembly
-    0x26acd50: push   rbp
-    0x26acd51: push   r15
-    0x26acd53: push   r14
-    0x26acd55: push   rbx
-    0x26acd56: sub    rsp,0x28
-    0x26acd5a: mov    r14,rdx
-    0x26acd5d: mov    ebp,esi
-    0x26acd5f: mov    rbx,rdi
-    0x26acd62: mov    rdi,r14
-    0x26acd65: call   1f0edf0 <Localization::String::IsEmpty() const@plt>
-    0x26acd6a: test   al,al
-    0x26acd6c: jne    26acdce
-    0x26acd6e: mov    rdi,rbx
-    0x26acd71: mov    esi,ebp
-    0x26acd73: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x26acd78: test   rax,rax
-    0x26acd7b: je     26acd96
-    0x26acd7d: add    rax,0x8
-    0x26acd81: mov    rdi,rax
-    0x26acd84: mov    rsi,r14
-    0x26acd87: add    rsp,0x28
-    0x26acd8b: pop    rbx
-    0x26acd8c: pop    r14
-    0x26acd8e: pop    r15
-    0x26acd90: pop    rbp
-    0x26acd91: jmp    1ef7130 <eastl::vector<Localization::String, eastl::allocator>::push_back(Localization::String const&)@plt>
-    0x26acd96: add    rbx,0x30
-    0x26acd9a: mov    r15,rsp
-    0x26acd9d: mov    rdi,r15
-    0x26acda0: mov    esi,ebp
-    0x26acda2: call   1ea3980 <GameCore::Combat::Member::PreviewText::PreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x26acda7: mov    rdi,rbx
-    0x26acdaa: mov    rsi,r15
-    0x26acdad: call   1dfe5a0 <eastl::list<GameCore::Combat::Member::PreviewText, eastl::allocator>::push_back(GameCore::Combat::Member::PreviewText const&)@plt>
-    0x26acdb2: mov    rdi,rsp
-    0x26acdb5: call   1f9d540 <GameCore::Combat::Member::PreviewText::~PreviewText()@plt>
-    0x26acdba: mov    rdi,rbx
-    0x26acdbd: call   1e94410 <eastl::list<GameCore::Combat::Member::PreviewText, eastl::allocator>::back()@plt>
-    0x26acdc2: lea    rdi,[rax+0x8]
-    0x26acdc6: mov    rsi,r14
-    0x26acdc9: call   1ef7130 <eastl::vector<Localization::String, eastl::allocator>::push_back(Localization::String const&)@plt>
-    0x26acdce: add    rsp,0x28
-    0x26acdd2: pop    rbx
-    0x26acdd3: pop    r14
-    0x26acdd5: pop    r15
-    0x26acdd7: pop    rbp
-    0x26acdd8: ret
-    0x26acdd9: mov    rbx,rax
-    0x26acddc: mov    rdi,rsp
-    0x26acddf: call   1f9d540 <GameCore::Combat::Member::PreviewText::~PreviewText()@plt>
-    0x26acde4: mov    rdi,rbx
-    0x26acde7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x26acd50);
+    if (!str.base.length) return;
+    auto* group = FindPreviewText(eType);
+    if (!group) {
+        preview_text.emplace_back(eType);
+        group = &preview_text.back();
+    }
+    group->aTextStrings.push_back(str);
 }
 
-// XP2 pending 0x26acdf0
+// Linux XP2 RVA 0x26acdf0
 Member::PreviewText * Member::FindPreviewText(Member::PreviewTextType eType) {
-    /* XP2 assembly
-    0x26acdf0: push   rbp
-    0x26acdf1: push   r15
-    0x26acdf3: push   r14
-    0x26acdf5: push   rbx
-    0x26acdf6: sub    rsp,0x18
-    0x26acdfa: mov    ebp,esi
-    0x26acdfc: mov    rbx,rdi
-    0x26acdff: add    rbx,0x30
-    0x26ace03: lea    r14,[rsp+0x10]
-    0x26ace08: mov    rdi,r14
-    0x26ace0b: mov    rsi,rbx
-    0x26ace0e: call   1efaf60 <eastl::list<GameCore::Combat::Member::PreviewText, eastl::allocator>::begin()@plt>
-    0x26ace13: lea    r15,[rsp+0x8]
-    0x26ace18: mov    rdi,r15
-    0x26ace1b: mov    rsi,rbx
-    0x26ace1e: call   1e38180 <eastl::list<GameCore::Combat::Member::PreviewText, eastl::allocator>::end()@plt>
-    0x26ace23: mov    rdi,r14
-    0x26ace26: mov    rsi,r15
-    0x26ace29: call   1e3d4c0 <bool eastl::operator!=<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&>(eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&> const&, eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&> const&)@plt>
-    0x26ace2e: test   al,al
-    0x26ace30: je     26ace63
-    0x26ace32: lea    rbx,[rsp+0x10]
-    0x26ace37: lea    r14,[rsp+0x8]
-    0x26ace3c: nop    DWORD PTR [rax+0x0]
-    0x26ace40: mov    rdi,rbx
-    0x26ace43: call   1f87670 <eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&>::operator*() const@plt>
-    0x26ace48: cmp    DWORD PTR [rax],ebp
-    0x26ace4a: je     26ace65
-    0x26ace4c: mov    rdi,rbx
-    0x26ace4f: call   1f660f0 <eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&>::operator++()@plt>
-    0x26ace54: mov    rdi,rbx
-    0x26ace57: mov    rsi,r14
-    0x26ace5a: call   1e3d4c0 <bool eastl::operator!=<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&>(eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&> const&, eastl::ListIterator<GameCore::Combat::Member::PreviewText, GameCore::Combat::Member::PreviewText*, GameCore::Combat::Member::PreviewText&> const&)@plt>
-    0x26ace5f: test   al,al
-    0x26ace61: jne    26ace40
-    0x26ace63: xor    eax,eax
-    0x26ace65: add    rsp,0x18
-    0x26ace69: pop    rbx
-    0x26ace6a: pop    r14
-    0x26ace6c: pop    r15
-    0x26ace6e: pop    rbp
-    0x26ace6f: ret
-    */
-    ::xp2::unimplemented(0x26acdf0);
+    for (auto& group : preview_text)
+        if (group.eType == eType) return &group;
+    return nullptr;
 }
 
-// XP2 pending 0x28e27e0
+// Reporting::AddString (0x2d4c7f0) appends only to vector values.
+// The simulator keeps supplied text without running host localization.
+static void appendPreviewString(Data::TypedVariantMap& map, unsigned key, const Localization::String& text) {
+    auto* value = map.FindVariant(key);
+    if (!value)
+        value = map.SetVariant(key, Data::TypedVariant{11, 0, 0x11000000, std::make_shared<Data::TypedVariantMap>()});
+    if (value->GetType() != Data::VariantValueType::dvt_TypedVariantVector || !value->entries) return;
+    const auto& source = text.composed.buffer ? text.composed : text.base;
+    const std::string utf8 = source.buffer ? std::string(source.buffer.get() + source.offset, source.length) : "";
+    value->entries->SetVariant(value->entries->GetSize(), utf8.c_str());
+}
+
+// Linux XP2 RVA 0x28e27e0
 void Member::Write(::Data::TypedVariantMap & kTo) {
-    /* XP2 assembly
-    0x28e27e0: push   r15
-    0x28e27e2: push   r14
-    0x28e27e4: push   r12
-    0x28e27e6: push   rbx
-    0x28e27e7: push   rax
-    0x28e27e8: mov    r15,rsi
-    0x28e27eb: mov    r14,rdi
-    0x28e27ee: mov    esi,0x57c6ed30
-    0x28e27f3: mov    ecx,0x400
-    0x28e27f8: mov    r8d,0x1000000
-    0x28e27fe: mov    rdi,r15
-    0x28e2801: mov    rdx,r14
-    0x28e2804: call   1e4fe60 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Player::ComponentID>(unsigned int, GameCore::Player::ComponentID const&, Data::VariantValueType, unsigned int)@plt>
-    0x28e2809: mov    rax,QWORD PTR [r15]
-    0x28e280c: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2813: mov    rdi,r14
-    0x28e2816: call   1f1d0b0 <GameCore::Combat::Member::GetDamageTo() const@plt>
-    0x28e281b: mov    esi,0x730c22a7
-    0x28e2820: mov    rdi,r15
-    0x28e2823: mov    edx,eax
-    0x28e2825: call   rbx
-    0x28e2827: mov    rax,QWORD PTR [r15]
-    0x28e282a: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2831: mov    rdi,r14
-    0x28e2834: call   1e65ec0 <GameCore::Combat::Member::GetDamageFrom() const@plt>
-    0x28e2839: mov    esi,0xa544d916
-    0x28e283e: mov    rdi,r15
-    0x28e2841: mov    edx,eax
-    0x28e2843: call   rbx
-    0x28e2845: mov    rax,QWORD PTR [r15]
-    0x28e2848: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e284f: mov    rdi,r14
-    0x28e2852: call   1ed5830 <GameCore::Combat::Member::GetFinalDamageTo() const@plt>
-    0x28e2857: mov    esi,0xc6d9cb06
-    0x28e285c: mov    rdi,r15
-    0x28e285f: mov    edx,eax
-    0x28e2861: call   rbx
-    0x28e2863: mov    rax,QWORD PTR [r15]
-    0x28e2866: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e286d: mov    rdi,r14
-    0x28e2870: call   1fa22a0 <GameCore::Combat::Member::GetDefenseDamageTo() const@plt>
-    0x28e2875: mov    esi,0x6d8dcc3e
-    0x28e287a: mov    rdi,r15
-    0x28e287d: mov    edx,eax
-    0x28e287f: call   rbx
-    0x28e2881: mov    rax,QWORD PTR [r15]
-    0x28e2884: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e288b: mov    rdi,r14
-    0x28e288e: call   1f2a210 <GameCore::Combat::Member::GetFinalDefenseDamageTo() const@plt>
-    0x28e2893: mov    esi,0x786c210
-    0x28e2898: mov    rdi,r15
-    0x28e289b: mov    edx,eax
-    0x28e289d: call   rbx
-    0x28e289f: mov    rax,QWORD PTR [r15]
-    0x28e28a2: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e28a9: mov    rdi,r14
-    0x28e28ac: call   1ecf890 <GameCore::Combat::Member::GetCombatStrength() const@plt>
-    0x28e28b1: mov    esi,0xb223c62d
-    0x28e28b6: mov    rdi,r15
-    0x28e28b9: mov    edx,eax
-    0x28e28bb: call   rbx
-    0x28e28bd: mov    rax,QWORD PTR [r15]
-    0x28e28c0: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e28c7: mov    rdi,r14
-    0x28e28ca: call   1fb5af0 <GameCore::Combat::Member::GetStrengthModifier() const@plt>
-    0x28e28cf: mov    esi,0x4292e3cf
-    0x28e28d4: mov    rdi,r15
-    0x28e28d7: mov    edx,eax
-    0x28e28d9: call   rbx
-    0x28e28db: mov    rax,QWORD PTR [r15]
-    0x28e28de: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e28e5: mov    rdi,r14
-    0x28e28e8: call   1edb840 <GameCore::Combat::Member::GetMaxHitPoints() const@plt>
-    0x28e28ed: mov    esi,0xd385cd83
-    0x28e28f2: mov    rdi,r15
-    0x28e28f5: mov    edx,eax
-    0x28e28f7: call   rbx
-    0x28e28f9: mov    rax,QWORD PTR [r15]
-    0x28e28fc: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2903: mov    rdi,r14
-    0x28e2906: call   1f18670 <GameCore::Combat::Member::GetMaxDefenseHitPoints() const@plt>
-    0x28e290b: mov    esi,0xb4b611cf
-    0x28e2910: mov    rdi,r15
-    0x28e2913: mov    edx,eax
-    0x28e2915: call   rbx
-    0x28e2917: mov    rax,QWORD PTR [r15]
-    0x28e291a: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2921: mov    rdi,r14
-    0x28e2924: call   1f0d1d0 <GameCore::Combat::Member::GetExperience() const@plt>
-    0x28e2929: mov    esi,0xaf6eeeff
-    0x28e292e: mov    rdi,r15
-    0x28e2931: mov    edx,eax
-    0x28e2933: call   rbx
-    0x28e2935: mov    rdi,r14
-    0x28e2938: call   1ebd640 <GameCore::Combat::Member::GetLocation() const@plt>
-    0x28e293d: mov    esi,0x95f2cf6e
-    0x28e2942: mov    ecx,0xd
-    0x28e2947: mov    r8d,0x1000000
-    0x28e294d: mov    rdi,r15
-    0x28e2950: mov    rdx,rax
-    0x28e2953: call   1f72030 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::PlotCoord>(unsigned int, GameCore::PlotCoord const&, Data::VariantValueType, unsigned int)@plt>
-    0x28e2958: mov    rax,QWORD PTR [r15]
-    0x28e295b: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2962: mov    rdi,r14
-    0x28e2965: call   1f800f0 <GameCore::Combat::Member::GetCombatSubType() const@plt>
-    0x28e296a: mov    esi,0xe13c019
-    0x28e296f: mov    rdi,r15
-    0x28e2972: mov    edx,eax
-    0x28e2974: call   rbx
-    0x28e2976: mov    rax,QWORD PTR [r15]
-    0x28e2979: mov    rbx,QWORD PTR [rax+0x90]
-    0x28e2980: mov    rdi,r14
-    0x28e2983: call   1f76090 <GameCore::Combat::Member::GetEra() const@plt>
-    0x28e2988: mov    esi,0x32d7cbf4
-    0x28e298d: mov    rdi,r15
-    0x28e2990: mov    edx,eax
-    0x28e2992: call   rbx
-    0x28e2994: xor    esi,esi
-    0x28e2996: mov    rdi,r14
-    0x28e2999: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e299e: mov    r12,rax
-    0x28e29a1: test   r12,r12
-    0x28e29a4: je     28e29e9
-    0x28e29a6: add    r12,0x8
-    0x28e29aa: mov    rdi,r12
-    0x28e29ad: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e29b2: mov    rbx,rax
-    0x28e29b5: mov    rdi,r12
-    0x28e29b8: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e29bd: mov    r12,rax
-    0x28e29c0: cmp    rbx,r12
-    0x28e29c3: je     28e29e9
-    0x28e29c5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28e29d0: mov    esi,0x240b41bc
-    0x28e29d5: mov    rdi,r15
-    0x28e29d8: mov    rdx,rbx
-    0x28e29db: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e29e0: sub    rbx,0xffffffffffffff80
-    0x28e29e4: cmp    r12,rbx
-    0x28e29e7: jne    28e29d0
-    0x28e29e9: mov    esi,0x3
-    0x28e29ee: mov    rdi,r14
-    0x28e29f1: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e29f6: mov    r12,rax
-    0x28e29f9: test   r12,r12
-    0x28e29fc: je     28e2a39
-    0x28e29fe: add    r12,0x8
-    0x28e2a02: mov    rdi,r12
-    0x28e2a05: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2a0a: mov    rbx,rax
-    0x28e2a0d: mov    rdi,r12
-    0x28e2a10: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2a15: mov    r12,rax
-    0x28e2a18: cmp    rbx,r12
-    0x28e2a1b: je     28e2a39
-    0x28e2a1d: nop    DWORD PTR [rax]
-    0x28e2a20: mov    esi,0x3e03e415
-    0x28e2a25: mov    rdi,r15
-    0x28e2a28: mov    rdx,rbx
-    0x28e2a2b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2a30: sub    rbx,0xffffffffffffff80
-    0x28e2a34: cmp    r12,rbx
-    0x28e2a37: jne    28e2a20
-    0x28e2a39: mov    esi,0x1
-    0x28e2a3e: mov    rdi,r14
-    0x28e2a41: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2a46: mov    r12,rax
-    0x28e2a49: test   r12,r12
-    0x28e2a4c: je     28e2a89
-    0x28e2a4e: add    r12,0x8
-    0x28e2a52: mov    rdi,r12
-    0x28e2a55: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2a5a: mov    rbx,rax
-    0x28e2a5d: mov    rdi,r12
-    0x28e2a60: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2a65: mov    r12,rax
-    0x28e2a68: cmp    rbx,r12
-    0x28e2a6b: je     28e2a89
-    0x28e2a6d: nop    DWORD PTR [rax]
-    0x28e2a70: mov    esi,0x3c8e1717
-    0x28e2a75: mov    rdi,r15
-    0x28e2a78: mov    rdx,rbx
-    0x28e2a7b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2a80: sub    rbx,0xffffffffffffff80
-    0x28e2a84: cmp    r12,rbx
-    0x28e2a87: jne    28e2a70
-    0x28e2a89: mov    esi,0x4
-    0x28e2a8e: mov    rdi,r14
-    0x28e2a91: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2a96: mov    r12,rax
-    0x28e2a99: test   r12,r12
-    0x28e2a9c: je     28e2ad9
-    0x28e2a9e: add    r12,0x8
-    0x28e2aa2: mov    rdi,r12
-    0x28e2aa5: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2aaa: mov    rbx,rax
-    0x28e2aad: mov    rdi,r12
-    0x28e2ab0: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2ab5: mov    r12,rax
-    0x28e2ab8: cmp    rbx,r12
-    0x28e2abb: je     28e2ad9
-    0x28e2abd: nop    DWORD PTR [rax]
-    0x28e2ac0: mov    esi,0xb064dc49
-    0x28e2ac5: mov    rdi,r15
-    0x28e2ac8: mov    rdx,rbx
-    0x28e2acb: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2ad0: sub    rbx,0xffffffffffffff80
-    0x28e2ad4: cmp    r12,rbx
-    0x28e2ad7: jne    28e2ac0
-    0x28e2ad9: mov    esi,0x7
-    0x28e2ade: mov    rdi,r14
-    0x28e2ae1: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2ae6: mov    r12,rax
-    0x28e2ae9: test   r12,r12
-    0x28e2aec: je     28e2b29
-    0x28e2aee: add    r12,0x8
-    0x28e2af2: mov    rdi,r12
-    0x28e2af5: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2afa: mov    rbx,rax
-    0x28e2afd: mov    rdi,r12
-    0x28e2b00: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2b05: mov    r12,rax
-    0x28e2b08: cmp    rbx,r12
-    0x28e2b0b: je     28e2b29
-    0x28e2b0d: nop    DWORD PTR [rax]
-    0x28e2b10: mov    esi,0xb3ac66b4
-    0x28e2b15: mov    rdi,r15
-    0x28e2b18: mov    rdx,rbx
-    0x28e2b1b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2b20: sub    rbx,0xffffffffffffff80
-    0x28e2b24: cmp    r12,rbx
-    0x28e2b27: jne    28e2b10
-    0x28e2b29: mov    esi,0x8
-    0x28e2b2e: mov    rdi,r14
-    0x28e2b31: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2b36: mov    r12,rax
-    0x28e2b39: test   r12,r12
-    0x28e2b3c: je     28e2b79
-    0x28e2b3e: add    r12,0x8
-    0x28e2b42: mov    rdi,r12
-    0x28e2b45: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2b4a: mov    rbx,rax
-    0x28e2b4d: mov    rdi,r12
-    0x28e2b50: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2b55: mov    r12,rax
-    0x28e2b58: cmp    rbx,r12
-    0x28e2b5b: je     28e2b79
-    0x28e2b5d: nop    DWORD PTR [rax]
-    0x28e2b60: mov    esi,0x41370dd6
-    0x28e2b65: mov    rdi,r15
-    0x28e2b68: mov    rdx,rbx
-    0x28e2b6b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2b70: sub    rbx,0xffffffffffffff80
-    0x28e2b74: cmp    r12,rbx
-    0x28e2b77: jne    28e2b60
-    0x28e2b79: mov    esi,0x5
-    0x28e2b7e: mov    rdi,r14
-    0x28e2b81: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2b86: mov    r12,rax
-    0x28e2b89: test   r12,r12
-    0x28e2b8c: je     28e2bc9
-    0x28e2b8e: add    r12,0x8
-    0x28e2b92: mov    rdi,r12
-    0x28e2b95: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2b9a: mov    rbx,rax
-    0x28e2b9d: mov    rdi,r12
-    0x28e2ba0: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2ba5: mov    r12,rax
-    0x28e2ba8: cmp    rbx,r12
-    0x28e2bab: je     28e2bc9
-    0x28e2bad: nop    DWORD PTR [rax]
-    0x28e2bb0: mov    esi,0xdf5078d4
-    0x28e2bb5: mov    rdi,r15
-    0x28e2bb8: mov    rdx,rbx
-    0x28e2bbb: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2bc0: sub    rbx,0xffffffffffffff80
-    0x28e2bc4: cmp    r12,rbx
-    0x28e2bc7: jne    28e2bb0
-    0x28e2bc9: mov    esi,0x2
-    0x28e2bce: mov    rdi,r14
-    0x28e2bd1: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2bd6: mov    r12,rax
-    0x28e2bd9: test   r12,r12
-    0x28e2bdc: je     28e2c19
-    0x28e2bde: add    r12,0x8
-    0x28e2be2: mov    rdi,r12
-    0x28e2be5: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2bea: mov    rbx,rax
-    0x28e2bed: mov    rdi,r12
-    0x28e2bf0: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2bf5: mov    r12,rax
-    0x28e2bf8: cmp    rbx,r12
-    0x28e2bfb: je     28e2c19
-    0x28e2bfd: nop    DWORD PTR [rax]
-    0x28e2c00: mov    esi,0x6839883c
-    0x28e2c05: mov    rdi,r15
-    0x28e2c08: mov    rdx,rbx
-    0x28e2c0b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2c10: sub    rbx,0xffffffffffffff80
-    0x28e2c14: cmp    r12,rbx
-    0x28e2c17: jne    28e2c00
-    0x28e2c19: mov    esi,0x6
-    0x28e2c1e: mov    rdi,r14
-    0x28e2c21: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2c26: mov    r12,rax
-    0x28e2c29: test   r12,r12
-    0x28e2c2c: je     28e2c69
-    0x28e2c2e: add    r12,0x8
-    0x28e2c32: mov    rdi,r12
-    0x28e2c35: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2c3a: mov    rbx,rax
-    0x28e2c3d: mov    rdi,r12
-    0x28e2c40: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2c45: mov    r12,rax
-    0x28e2c48: cmp    rbx,r12
-    0x28e2c4b: je     28e2c69
-    0x28e2c4d: nop    DWORD PTR [rax]
-    0x28e2c50: mov    esi,0xac8b21a7
-    0x28e2c55: mov    rdi,r15
-    0x28e2c58: mov    rdx,rbx
-    0x28e2c5b: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2c60: sub    rbx,0xffffffffffffff80
-    0x28e2c64: cmp    r12,rbx
-    0x28e2c67: jne    28e2c50
-    0x28e2c69: mov    esi,0x9
-    0x28e2c6e: mov    rdi,r14
-    0x28e2c71: call   1e6c100 <GameCore::Combat::Member::FindPreviewText(GameCore::Combat::Member::PreviewTextType)@plt>
-    0x28e2c76: mov    r14,rax
-    0x28e2c79: test   r14,r14
-    0x28e2c7c: je     28e2cb9
-    0x28e2c7e: add    r14,0x8
-    0x28e2c82: mov    rdi,r14
-    0x28e2c85: call   1eee9a0 <eastl::vector<Localization::String, eastl::allocator>::begin()@plt>
-    0x28e2c8a: mov    rbx,rax
-    0x28e2c8d: mov    rdi,r14
-    0x28e2c90: call   1e28460 <eastl::vector<Localization::String, eastl::allocator>::end()@plt>
-    0x28e2c95: mov    r14,rax
-    0x28e2c98: cmp    rbx,r14
-    0x28e2c9b: je     28e2cb9
-    0x28e2c9d: nop    DWORD PTR [rax]
-    0x28e2ca0: mov    esi,0x46421e43
-    0x28e2ca5: mov    rdi,r15
-    0x28e2ca8: mov    rdx,rbx
-    0x28e2cab: call   1f3e910 <GameCore::Reporting::AddString(Data::TypedVariantMap&, unsigned int, Localization::String const&)@plt>
-    0x28e2cb0: sub    rbx,0xffffffffffffff80
-    0x28e2cb4: cmp    r14,rbx
-    0x28e2cb7: jne    28e2ca0
-    0x28e2cb9: add    rsp,0x8
-    0x28e2cbd: pop    rbx
-    0x28e2cbe: pop    r12
-    0x28e2cc0: pop    r14
-    0x28e2cc2: pop    r15
-    0x28e2cc4: ret
-    */
-    ::xp2::unimplemented(0x28e27e0);
+    using Data::VariantValueType;
+    kTo.SetVariant(0x57c6ed30, id, VariantValueType::dvt_UserType, 0x01000000);
+    kTo.SetVariant(0x730c22a7, GetDamageTo());
+    kTo.SetVariant(0xa544d916, GetDamageFrom());
+    kTo.SetVariant(0xc6d9cb06, GetFinalDamageTo());
+    kTo.SetVariant(0x6d8dcc3e, GetDefenseDamageTo());
+    kTo.SetVariant(0x0786c210, GetFinalDefenseDamageTo());
+    kTo.SetVariant(0xb223c62d, GetCombatStrength());
+    kTo.SetVariant(0x4292e3cf, GetStrengthModifier());
+    kTo.SetVariant(0xd385cd83, GetMaxHitPoints());
+    kTo.SetVariant(0xb4b611cf, GetMaxDefenseHitPoints());
+    kTo.SetVariant(0xaf6eeeff, GetExperience());
+    kTo.SetVariant(0x95f2cf6e, GetLocation(), VariantValueType::dvt_Coord2DInt32, 0x01000000);
+    kTo.SetVariant(0x0e13c019, int(GetCombatSubType()));
+    kTo.SetVariant(0x32d7cbf4, GetEra());
+
+    const auto append = [&](PreviewTextType category, unsigned key) {
+        if (const auto* group = FindPreviewText(category))
+            for (const auto& text : group->aTextStrings)
+                appendPreviewString(kTo, key, text);
+    };
+    append(TERRAIN, 0x240b41bc);
+    append(OPPONENT, 0x3e03e415);
+    append(MODIFIER, 0x3c8e1717);
+    append(ASSIST, 0xb064dc49);
+    append(INTERCEPTOR, 0xb3ac66b4);
+    append(ANTI_AIR, 0x41370dd6);
+    append(HEALTH, 0xdf5078d4);
+    append(PROMOTION, 0x6839883c);
+    append(DEFENSES, 0xac8b21a7);
+    append(RESOURCES, 0x46421e43);
 }
 
 // XP2 pending 0x28e2cd0
@@ -1221,18 +819,9 @@ bool Member::Read(const ::Data::TypedVariantMap & kFrom) {
     ::xp2::unimplemented(0x28e2cd0);
 }
 
-// XP2 pending 0x26acd10
+// Linux XP2 RVA 0x26acd10
 void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Member::PreviewTextType eType, const Localization::String & str) {
-    /* XP2 assembly
-    0x26acd10: mov    eax,esi
-    0x26acd12: lea    rax,[rax+rax*8]
-    0x26acd16: lea    rdi,[rdi+rax*8]
-    0x26acd1a: add    rdi,0x70
-    0x26acd1e: mov    esi,edx
-    0x26acd20: mov    rdx,rcx
-    0x26acd23: jmp    1f0b090 <GameCore::Combat::Member::AddPreviewText(GameCore::Combat::Member::PreviewTextType, Localization::String const&)@plt>
-    */
-    ::xp2::unimplemented(0x26acd10);
+    EditCombatMember(Simulation::RangedOperations::Slot(memberType))->AddPreviewText(eType, str);
 }
 
 // Linux XP2 RVA 0x28e0480
@@ -1245,31 +834,19 @@ GameCore::WMDTypes Results::GetWMDType() const {
     return GameCore::WMDTypes(wmd);
 }
 
-// XP2 pending 0x28e07e0
+// Linux XP2 RVA 0x28e07e0
 void Results::SetVisualizeCombat(bool bVisualize) {
-    /* XP2 assembly
-    0x28e07e0: mov    BYTE PTR [rdi+0x68],sil
-    0x28e07e4: ret
-    */
-    ::xp2::unimplemented(0x28e07e0);
+    visualize = bVisualize;
 }
 
-// XP2 pending 0x28e07f0
+// Linux XP2 RVA 0x28e07f0
 void Results::SetAttackerAdvancedVisualization(bool bAdvance) {
-    /* XP2 assembly
-    0x28e07f0: mov    BYTE PTR [rdi+0x69],sil
-    0x28e07f4: ret
-    */
-    ::xp2::unimplemented(0x28e07f0);
+    attacker_advanced_vis = bAdvance;
 }
 
-// XP2 pending 0x28e09c0
+// Linux XP2 RVA 0x28e09c0
 bool Results::GetAttackerAdvancedVisualization() const {
-    /* XP2 assembly
-    0x28e09c0: mov    al,BYTE PTR [rdi+0x69]
-    0x28e09c3: ret
-    */
-    ::xp2::unimplemented(0x28e09c0);
+    return attacker_advanced_vis;
 }
 
 // Linux XP2 RVA 0x28e0a30
@@ -1277,199 +854,33 @@ GameCore::WMDStatus Results::GetWMDStatus() const {
     return GameCore::WMDStatus(wmd_status);
 }
 
-// XP2 pending 0x28e3350
+// Linux XP2 RVA 0x28e3350
 void Results::Write(::Data::TypedVariantMap & kTo) {
-    /* XP2 assembly
-    0x28e3350: push   rbp
-    0x28e3351: push   r15
-    0x28e3353: push   r14
-    0x28e3355: push   rbx
-    0x28e3356: push   rax
-    0x28e3357: mov    rbx,rsi
-    0x28e335a: mov    r14,rdi
-    0x28e335d: lea    rdx,[r14+0x48]
-    0x28e3361: mov    esi,0x95f2cf6e
-    0x28e3366: mov    ecx,0xd
-    0x28e336b: mov    r8d,0x1000000
-    0x28e3371: mov    rdi,rbx
-    0x28e3374: call   1f72030 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::PlotCoord>(unsigned int, GameCore::PlotCoord const&, Data::VariantValueType, unsigned int)@plt>
-    0x28e3379: lea    rdx,[r14+0x40]
-    0x28e337d: mov    esi,0xfb690aab
-    0x28e3382: mov    ecx,0xd
-    0x28e3387: mov    r8d,0x1000000
-    0x28e338d: mov    rdi,rbx
-    0x28e3390: call   1f72030 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::PlotCoord>(unsigned int, GameCore::PlotCoord const&, Data::VariantValueType, unsigned int)@plt>
-    0x28e3395: mov    rax,QWORD PTR [rbx]
-    0x28e3398: mov    edx,DWORD PTR [r14+0x50]
-    0x28e339c: mov    esi,0x82a7e998
-    0x28e33a1: mov    rdi,rbx
-    0x28e33a4: call   QWORD PTR [rax+0x90]
-    0x28e33aa: mov    rax,QWORD PTR [rbx]
-    0x28e33ad: movzx  edx,BYTE PTR [r14+0x58]
-    0x28e33b2: mov    esi,0x3399a202
-    0x28e33b7: mov    rdi,rbx
-    0x28e33ba: call   QWORD PTR [rax+0x88]
-    0x28e33c0: mov    rax,QWORD PTR [rbx]
-    0x28e33c3: movzx  edx,BYTE PTR [r14+0x59]
-    0x28e33c8: mov    esi,0x23adddf8
-    0x28e33cd: mov    rdi,rbx
-    0x28e33d0: call   QWORD PTR [rax+0x88]
-    0x28e33d6: mov    rax,QWORD PTR [rbx]
-    0x28e33d9: movzx  edx,BYTE PTR [r14+0x5a]
-    0x28e33de: mov    esi,0x38e3f060
-    0x28e33e3: mov    rdi,rbx
-    0x28e33e6: call   QWORD PTR [rax+0x88]
-    0x28e33ec: mov    rax,QWORD PTR [rbx]
-    0x28e33ef: movzx  edx,BYTE PTR [r14+0x5b]
-    0x28e33f4: mov    esi,0xef680bed
-    0x28e33f9: mov    rdi,rbx
-    0x28e33fc: call   QWORD PTR [rax+0x88]
-    0x28e3402: mov    rax,QWORD PTR [rbx]
-    0x28e3405: movzx  edx,BYTE PTR [r14+0x68]
-    0x28e340a: mov    esi,0x19cc5583
-    0x28e340f: mov    rdi,rbx
-    0x28e3412: call   QWORD PTR [rax+0x88]
-    0x28e3418: mov    rax,QWORD PTR [rbx]
-    0x28e341b: movzx  edx,BYTE PTR [r14+0x69]
-    0x28e3420: mov    esi,0xffa71056
-    0x28e3425: mov    rdi,rbx
-    0x28e3428: call   QWORD PTR [rax+0x88]
-    0x28e342e: mov    rax,QWORD PTR [rbx]
-    0x28e3431: mov    edx,DWORD PTR [r14+0x54]
-    0x28e3435: mov    esi,0xf142173d
-    0x28e343a: mov    rdi,rbx
-    0x28e343d: call   QWORD PTR [rax+0x90]
-    0x28e3443: mov    rax,QWORD PTR [rbx]
-    0x28e3446: mov    edx,DWORD PTR [r14+0x5c]
-    0x28e344a: mov    esi,0xa7c79e07
-    0x28e344f: mov    rdi,rbx
-    0x28e3452: call   QWORD PTR [rax+0x90]
-    0x28e3458: mov    rax,QWORD PTR [rbx]
-    0x28e345b: mov    edx,DWORD PTR [r14+0x60]
-    0x28e345f: mov    esi,0x1bf8bff0
-    0x28e3464: mov    rdi,rbx
-    0x28e3467: call   QWORD PTR [rax+0x90]
-    0x28e346d: mov    rax,QWORD PTR [rbx]
-    0x28e3470: mov    edx,DWORD PTR [r14+0x64]
-    0x28e3474: mov    esi,0x2a10b898
-    0x28e3479: mov    rdi,rbx
-    0x28e347c: call   QWORD PTR [rax+0x90]
-    0x28e3482: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28e3487: mov    r15d,eax
-    0x28e348a: lea    rdx,[rip+0x641fef]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e3491: mov    edi,0x58
-    0x28e3496: mov    ecx,0x143
-    0x28e349b: mov    r8d,0x33
-    0x28e34a1: xor    r9d,r9d
-    0x28e34a4: mov    esi,r15d
-    0x28e34a7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28e34ac: mov    rbp,rax
-    0x28e34af: mov    rdi,rbp
-    0x28e34b2: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x28e34b7: lea    rdi,[r14+0x70]
-    0x28e34bb: mov    rsi,rbp
-    0x28e34be: call   1e3afd0 <GameCore::Combat::Member::Write(Data::TypedVariantMap&)@plt>
-    0x28e34c3: mov    rax,QWORD PTR [rbx]
-    0x28e34c6: mov    esi,0x55592f25
-    0x28e34cb: mov    rdi,rbx
-    0x28e34ce: mov    rdx,rbp
-    0x28e34d1: call   QWORD PTR [rax+0x118]
-    0x28e34d7: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28e34dc: mov    r15d,eax
-    0x28e34df: lea    rdx,[rip+0x641f9a]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e34e6: mov    edi,0x58
-    0x28e34eb: mov    ecx,0x147
-    0x28e34f0: mov    r8d,0x33
-    0x28e34f6: xor    r9d,r9d
-    0x28e34f9: mov    esi,r15d
-    0x28e34fc: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28e3501: mov    rbp,rax
-    0x28e3504: mov    rdi,rbp
-    0x28e3507: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x28e350c: lea    rdi,[r14+0xb8]
-    0x28e3513: mov    rsi,rbp
-    0x28e3516: call   1e3afd0 <GameCore::Combat::Member::Write(Data::TypedVariantMap&)@plt>
-    0x28e351b: mov    rax,QWORD PTR [rbx]
-    0x28e351e: mov    esi,0x9eb82c8b
-    0x28e3523: mov    rdi,rbx
-    0x28e3526: mov    rdx,rbp
-    0x28e3529: call   QWORD PTR [rax+0x118]
-    0x28e352f: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28e3534: mov    r15d,eax
-    0x28e3537: lea    rdx,[rip+0x641f42]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e353e: mov    edi,0x58
-    0x28e3543: mov    ecx,0x14b
-    0x28e3548: mov    r8d,0x33
-    0x28e354e: xor    r9d,r9d
-    0x28e3551: mov    esi,r15d
-    0x28e3554: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28e3559: mov    rbp,rax
-    0x28e355c: mov    rdi,rbp
-    0x28e355f: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x28e3564: lea    rdi,[r14+0x100]
-    0x28e356b: mov    rsi,rbp
-    0x28e356e: call   1e3afd0 <GameCore::Combat::Member::Write(Data::TypedVariantMap&)@plt>
-    0x28e3573: mov    rax,QWORD PTR [rbx]
-    0x28e3576: mov    esi,0x2eea931f
-    0x28e357b: mov    rdi,rbx
-    0x28e357e: mov    rdx,rbp
-    0x28e3581: call   QWORD PTR [rax+0x118]
-    0x28e3587: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28e358c: mov    r15d,eax
-    0x28e358f: lea    rdx,[rip+0x641eea]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e3596: mov    edi,0x58
-    0x28e359b: mov    ecx,0x14f
-    0x28e35a0: mov    r8d,0x33
-    0x28e35a6: xor    r9d,r9d
-    0x28e35a9: mov    esi,r15d
-    0x28e35ac: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28e35b1: mov    rbp,rax
-    0x28e35b4: mov    rdi,rbp
-    0x28e35b7: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x28e35bc: add    r14,0x148
-    0x28e35c3: mov    rdi,r14
-    0x28e35c6: mov    rsi,rbp
-    0x28e35c9: call   1e3afd0 <GameCore::Combat::Member::Write(Data::TypedVariantMap&)@plt>
-    0x28e35ce: mov    rax,QWORD PTR [rbx]
-    0x28e35d1: mov    esi,0x1d6a8599
-    0x28e35d6: mov    rdi,rbx
-    0x28e35d9: mov    rdx,rbp
-    0x28e35dc: call   QWORD PTR [rax+0x118]
-    0x28e35e2: mov    rax,QWORD PTR [rbx]
-    0x28e35e5: mov    rax,QWORD PTR [rax+0x90]
-    0x28e35ec: mov    esi,0x19d2b3f6
-    0x28e35f1: xor    edx,edx
-    0x28e35f3: mov    rdi,rbx
-    0x28e35f6: add    rsp,0x8
-    0x28e35fa: pop    rbx
-    0x28e35fb: pop    r14
-    0x28e35fd: pop    r15
-    0x28e35ff: pop    rbp
-    0x28e3600: jmp    rax
-    0x28e3602: mov    rbx,rax
-    0x28e3605: lea    rdx,[rip+0x641e74]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e360c: mov    ecx,0x14f
-    0x28e3611: jmp    28e3644
-    0x28e3613: mov    rbx,rax
-    0x28e3616: lea    rdx,[rip+0x641e63]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e361d: mov    ecx,0x14b
-    0x28e3622: jmp    28e3644
-    0x28e3624: mov    rbx,rax
-    0x28e3627: lea    rdx,[rip+0x641e52]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e362e: mov    ecx,0x147
-    0x28e3633: jmp    28e3644
-    0x28e3635: mov    rbx,rax
-    0x28e3638: lea    rdx,[rip+0x641e41]        # 2f25480 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x990>
-    0x28e363f: mov    ecx,0x143
-    0x28e3644: mov    r8d,0x33
-    0x28e364a: xor    r9d,r9d
-    0x28e364d: mov    rdi,rbp
-    0x28e3650: mov    esi,r15d
-    0x28e3653: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x28e3658: mov    rdi,rbx
-    0x28e365b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28e3350);
+    using Data::VariantValueType;
+    kTo.SetVariant(0x95f2cf6e, location, VariantValueType::dvt_Coord2DInt32, 0x01000000);
+    kTo.SetVariant(0xfb690aab, alt_source, VariantValueType::dvt_Coord2DInt32, 0x01000000);
+    kTo.SetVariant(0x82a7e998, int(type));
+    kTo.SetVariant(0x3399a202, advances);
+    kTo.SetVariant(0x23adddf8, retaliates);
+    kTo.SetVariant(0x38e3f060, captured);
+    kTo.SetVariant(0xef680bed, location_pillaged);
+    kTo.SetVariant(0x19cc5583, visualize);
+    kTo.SetVariant(0xffa71056, attacker_advanced_vis);
+    kTo.SetVariant(0xf142173d, int(defense_type));
+    kTo.SetVariant(0xa7c79e07, int(wmd));
+    kTo.SetVariant(0x1bf8bff0, wmd_strike_range);
+    kTo.SetVariant(0x2a10b898, int(wmd_status));
+
+    const auto writeMember = [&](unsigned key, Member& member) {
+        auto contents = std::make_shared<Data::TypedVariantMap>();
+        member.Write(*contents);
+        kTo.SetVariant(key, Data::TypedVariant{10, 0, 0x05000000, std::move(contents)});
+    };
+    writeMember(0x55592f25, attack);
+    writeMember(0x9eb82c8b, defense);
+    writeMember(0x2eea931f, interceptor.hit);
+    writeMember(0x1d6a8599, anti_air.hit);
+    kTo.SetVariant(0x19d2b3f6, 0);
 }
 
 // XP2 pending 0x28e3660

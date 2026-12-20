@@ -14,6 +14,9 @@ rva	implementation	test	status	limits
 0x2429c80	GameCore::Combat::Member::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
 0x243c650	GameCore::Combat::Member::IsValid	tests/GameCore/Combat/Results.cpp identity	implemented	-
 0x265afe0	GameCore::Combat::Results::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x26acd10	GameCore::Combat::Results::AddPreviewText	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:354. Four valid member indices.
+0x26acd50	GameCore::Combat::Member::AddPreviewText	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:235. Host IsEmpty (VA 0x3be09d0) uses base length. Copy nonempty strings into first matching group.
+0x26acdf0	GameCore::Combat::Member::FindPreviewText	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:226. First matching node or null.
 0x26de520	GameCore::Combat::Results::SetType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
 0x28e0440	GameCore::Combat::Member::GetFlag	tests/GameCore/Combat/Results.cpp identity	implemented	Indices 0 through 15. Retreat uses bit zero.
 0x28e0490	GameCore::Combat::Results::SetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
@@ -39,10 +42,13 @@ rva	implementation	test	status	limits
 0x28e0780	GameCore::Combat::Results::SetEra	tests/GameCore/Combat/Results.cpp slots	implemented	-
 0x28e07c0	GameCore::Combat::Results::SetLocationIsPillaged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
 0x28e07d0	GameCore::Combat::Results::GetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e07e0	GameCore::Combat::Results::SetVisualizeCombat	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:357. Report flag at +0x68.
+0x28e07f0	GameCore::Combat::Results::SetAttackerAdvancedVisualization	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:360. Independent report flag at +0x69.
 0x28e0820	GameCore::Combat::Member::GetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
 0x28e0830	GameCore::Combat::Member::GetCombatStrength	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
 0x28e0840	GameCore::Combat::Member::GetStrengthModifier	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
 0x28e0970	GameCore::Combat::Results::GetExperience	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e09c0	GameCore::Combat::Results::GetAttackerAdvancedVisualization	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.h:359. Read +0x69.
 0x28e09d0	GameCore::Combat::Results::GetDefenseType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
 0x28e09e0	GameCore::Combat::Results::GetDamageFrom	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
 0x28e0a00	GameCore::Combat::Results::GetAttackIsRanged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
@@ -61,11 +67,13 @@ rva	implementation	test	status	limits
 0x28e1590	GameCore::Combat::Member::SetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
 0x28e15a0	GameCore::Combat::Member::GetExperience	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
 0x28e15b0	GameCore::Combat::Member::GetDamageFrom	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e27e0	GameCore::Combat::Member::Write	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.cpp:42 (DWARF 0x06c60dcc). Signed integer variants and owned buffers. Reporting::AddString uses supplied composed UTF-8 or base text. Host localization and presentation remain external.
 0x28e2eb0	GameCore::Combat::Results::Results	tests/GameCore/Combat/Results.cpp outcome, slots	implemented	Four primary and 50 additional members. Excludes presentation and special payload fields.
 0x28e31b0	GameCore::Combat::Results::ClearSupportMembers	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Shared unit operation results. The separate city view also clears its two unit pointers.
 0x28e31d0	GameCore::Combat::Results::SetUnit	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed actor with ID from its StartingUnit and location from its operation state.
 0x28e3280	GameCore::Combat::Results::GetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	-
 0x28e3290	GameCore::Combat::Results::SetDamageMemberCount	tests/GameCore/Combat/Results.cpp slots	implemented	Signed count with an upper bound only.
+0x28e3350	GameCore::Combat::Results::Write	tests/GameCore/Combat/Results.cpp archive	implemented	Combat_Results.cpp:307 (DWARF 0x06c616a1). Four owned maps including empty slots. Last field is literal zero even with active damage members.
 0x28e3910	GameCore::Combat::Results::SetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed district with resolved site owner, TurnDistrict ID and plot.
 0x28e3a70	GameCore::Combat::Results::GetLocation(Slot)	tests/GameCore/Combat/Results.cpp slots	implemented	-
 0x28e3c70	GameCore::Combat::Member::GetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
@@ -74,7 +82,7 @@ rva	implementation	test	status	limits
 0x28e3cd0	GameCore::Combat::Member::GetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
 0x28e3ce0	GameCore::Combat::Member::GetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
 0x28e3d50	GameCore::Combat::Member::SetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3d60	GameCore::Combat::Member::Member	tests/GameCore/Combat/Results.cpp identity, statistics	implemented	Omit preview text. Initialize untouched strength words to zero for deterministic reads.
+0x28e3d60	GameCore::Combat::Member::Member	tests/GameCore/Combat/Results.cpp identity, statistics	implemented	Initialize untouched strength words to zero for deterministic reads.
 0x28e3e10	GameCore::Combat::Results::SetDefenderCaptured	tests/GameCore/Combat/Results.cpp outcome	implemented	-
 0x28e3e60	GameCore::Combat::Member::SetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
 0x28e3e70	GameCore::Combat::Member::SetLocation	tests/GameCore/Combat/Results.cpp identity	implemented	-

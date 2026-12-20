@@ -3143,9 +3143,22 @@ void all_members() {
     check(w.GenerateCombatResults(r, &f.gameplay, false) && r.type == Type::icbm &&
           r.wmd_status == WMDStatus::incapable && f.gameplay.calls == 602, "ICBM generator dispatch");
     order.clear();
+    auto sent = std::make_shared<std::vector<unsigned>>();
+    GameCore::Cache::Dispatcher::Register(0xc1300ee7, [sent](unsigned, const auto* data, auto*) {
+        sent->push_back(data->kUnit1.GetID());
+    }, {});
+    GameCore::Cache::Dispatcher::Register(0x8256dbe1, [sent](unsigned event, auto*, const auto* report) {
+        if (sent->size() == 3) {
+            check(report->at(0x19cc5583) && report->at(0xffa71056) &&
+                  report->at(0x82a7e998).AsInt() == int(Type::icbm) && report->at(0x1d6a8599).AsMap(),
+                  "combat event includes visibility flags and anti-air member");
+        }
+        sent->push_back(event);
+    }, {});
     w.report_visibility = [&](const GameCore::Combat::Results&, Id member) { order.push_back(member); };
     w.report_combat = [&](const GameCore::Combat::Results& out) {
-        check(out.individual_placement && order == std::vector<Hash>{0, 1, 2}, "visibility before report");
+        check(out.individual_placement && *sent == std::vector<unsigned>{archer, warrior, 10, 0x8256dbe1} &&
+              order == std::vector<Hash>{0, 1, 2}, "visibility before report");
         order.push_back(3);
     };
     w.ResolveCombat(r);
@@ -4463,12 +4476,18 @@ void icbm() {
     stock.weapon->SetIsAffectUnits(true);
     f.d.unit.health.ChangeWMDBlastResistance(50);
     std::vector<int> events;
+    auto stockOrder = std::make_shared<std::vector<int>>();
+    GameCore::Cache::Dispatcher::Register(0x23f12549, [stockOrder](unsigned, const auto* data, auto*) {
+        stockOrder->push_back(data->iData2);
+    }, {});
     auto inventory = f.game.GetSignals().wmd_count_changed.Subscribe([&](const auto*, int type, int delta) {
         check(type == 0 && delta == -1 && count() == 0, "spent stock before blast");
+        stockOrder->push_back(-1);
         events.push_back(1);
     });
     stock.fallout.signal = [&](PlotCoord, int turns, bool) {
-        check(turns == 4 && f.hits.empty(), "fallout precedes unit damage");
+        check(turns == 4 && f.hits.empty() && *stockOrder == std::vector<int>{-1, 0},
+              "stock signal and report precede fallout and unit damage");
         events.push_back(2);
     };
     auto used = f.game.GetSignals().nuke_used.Subscribe([&](int id, PlotCoord p, int type) {

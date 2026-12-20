@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
@@ -375,13 +377,18 @@ void test_project_counters() {
     check(first.GetWMDListSize() == 2 && first.GetAllWMDCounts() == 0, "definition-sized counter table");
     auto copy = first.GetWMDs();
     copy[0] = 3;
+    using Reports = std::vector<std::pair<int, int>>;
+    auto reports = std::make_shared<Reports>();
+    GameCore::Cache::Dispatcher::Register(0x23f12549, [reports](unsigned, const auto* data, auto*) {
+        reports->emplace_back(data->iData1, data->iData2);
+    }, {});
     first.SetWeaponCount(Type{-1}, 7);
     first.ChangeWeaponCount(Type{-1}, 7);
     check(first.GetWeaponCount(a) == 0 && copy[0] == 3, "snapshot is independent and missing index ignored");
 
     first.SetWeaponCount(a, INT32_MAX);
     first.ChangeWeaponCount(Type(MakeHash("WMD_NUCLEAR_DEVICE")), 1);
-    check(first.GetWeaponCount(a) == INT32_MIN, "hashed type resolves before wrapping addition");
+    check(first.GetWeaponCount(a) == INT32_MIN && *reports == Reports{{0, 0}, {0, 0}}, "hashed type resolves before wrapping addition");
     first.SetWeaponCount(a, 0);
 
     GameEffects::Factories::EffectFactory<AdjustPlayerWMDCount> project;
@@ -456,7 +463,33 @@ void test_project_counters() {
     vote.target->SetFinalTarget(1);
     second.SetWeaponCount(a, 4);
     excluded.SetWeaponCount(b, 9);
+    struct Notices final : Simulation::NotificationEffects {
+        using Notice = GameCore::Reporting::Notification::Instance;
+        std::vector<unsigned> types;
+        void Added(int player, const Notice& n) override {
+            check(player == 1, "resolution target receives all stock notices");
+            types.push_back(n.type);
+        }
+        void Activated(int, const Notice&, bool) override {}
+        void Dismissed(int, const Notice&) override {}
+        void LocalBlockingChanged(int, int) override {}
+    } notices;
+    using Simulation::DecisionType;
+    Simulation::AutoDecision noticeDefinitions[]{
+        {DecisionType(0xacf669bf), 1, false},
+        {DecisionType(0x2e06a051), 1, false},
+        {DecisionType(0xcbdbd67b), 1, false}};
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
+    Simulation::TurnNotifications binding{manager, notices};
+    binding.update.automatic = noticeDefinitions;
+    binding.update.configured_human = true;
+    f.catalog.notifications[1] = &binding;
+    reports->clear();
     f.session.ApplyResolution(vote);
+    check(*reports == Reports{{1, 0}, {1, 1}, {0, 0}, {0, 1}} &&
+          notices.types == std::vector<unsigned>{0x2e06a051, 0xacf669bf},
+          "report equal slots too but notify only increases and decreases");
     check(first.GetWeaponCount(a) == 4 && first.GetWeaponCount(b) == 0 &&
           second.GetWeaponCount(a) == 4 && excluded.GetWeaponCount(b) == 9,
           "option one copies each target slot to alive majors only");
@@ -465,6 +498,9 @@ void test_project_counters() {
     second.SetWeaponCount(b, 3);
     f.session.ApplyResolution(vote);
     f.session.RemoveEffects();
+    check(notices.types.size() >= 3 && notices.types.at(2) == 0xcbdbd67b,
+          "target-only stock notice");
+    f.catalog.notifications[1] = nullptr;
     check(second.GetAllWMDCounts() == 0 && first.GetWeaponCount(a) == 4 &&
           excluded.GetWeaponCount(b) == 9 && order.size() == 5 && !f.gameplay.GetCallCount(),
           "option two clears only the target and neither option emits project signals or consumes RNG");

@@ -1262,16 +1262,24 @@ void Manager::ResolveCombat(Results& r) const {
     const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
     auto* a = r.attacker;
     auto* d = r.defender;
-    if (report_visibility) {
-        if (a) report_visibility(r, 0);
-        if (d) report_visibility(r, 1);
-        if (r.interceptor.actor) report_visibility(r, 2);
+    for (auto slot : {Simulation::RangedOperations::Slot::attacker, Simulation::RangedOperations::Slot::defender,
+                      Simulation::RangedOperations::Slot::interceptor}) {
+        if (auto* actor = r.GetUnit(slot)) {
+            const auto id = Simulation::UnitLifetime::GetComponentID(actor->xp.state.unit);
+            Reporting::Event::Send(0xc1300ee7, id, int(local.GetRevealedState(&actor->maintenance.unit)));
+            if (report_visibility) report_visibility(r, int(slot));
+        }
     }
     // Visibility selects the placement path before deaths can change sight.
     r.individual_placement = local.IsVisible(r.location) ||
         (a && local.IsVisible(a->orders.operations.location)) ||
         (d && local.IsVisible(d->orders.operations.location)) ||
         (!a && r.type == Simulation::RangedOperations::Type::icbm && r.attacking_district && local.IsVisible(r.attacking_district->location));
+    r.SetVisualizeCombat(r.individual_placement);
+    r.SetAttackerAdvancedVisualization(r.individual_placement);
+    Data::TypedVariantMap report;
+    r.Write(report);
+    Reporting::Event::Send(0x8256dbe1, report);
     if (report_combat) report_combat(r);
     switch (r.type) {
     case Simulation::RangedOperations::Type::melee: ResolveMeleeCombat(r); break;
@@ -2688,7 +2696,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
             auto& live = *const_cast<City::Instance*>(city);
             Simulation::PopulationEffects effects{live.EditCitizens(), map.build.game.Workers(live),
                 &live.EditReligion(), &map.build.game.religions};
-            live.city.ChangePopulation(-entry.workers, &effects);
+            live.city.ChangePopulation(int(0u - unsigned(entry.workers)), &effects);
         }
     }
     for (const auto& key : victims) {
@@ -2697,7 +2705,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         int damage = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
         const int resistance = unit->health.GetWMDBlastResistance();
         if (resistance > 0)
-            damage -= (FixedPointT<8>(float(resistance) * 0.01f) * FixedPointT<8>(damage)).AsInt();
+            damage = int(unsigned(damage) - unsigned((FixedPointT<8>(float(resistance) * 0.01f) * FixedPointT<8>(damage)).AsInt()));
         Simulation::Combat::ChangeDamage(unit->health, damage, owner, health);
         if (unit->health.IsDead())
             Reporting::Event::Send(0x754cbd1b, Simulation::UnitLifetime::GetComponentID(*unit));
@@ -2727,7 +2735,7 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
     game.GetSignals().nuke_used.Emit(owner, kLocation, int(eWMD));
     Reporting::Event::Send(0x9cc603a8, kLocation, owner, int(eWMD));
     for (const int other : affected) {
-        if (other == owner) continue;
+        if (other == -1 || other == player.GetID()) continue;
         const auto* diplomacy = player.GetDiplomacy();
         if (!diplomacy) continue;
         auto* state = diplomacy->state ? diplomacy->state : game.player_lifecycle.diplomacy;

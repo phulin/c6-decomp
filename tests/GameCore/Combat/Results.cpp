@@ -1,3 +1,4 @@
+#include "Data/TypedVariant.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Combat/Results.hpp"
 
@@ -329,6 +330,99 @@ void outcome() {
           r.damage_members[0].GetDamageTo() == 99, "clear disables retaliation and preserves inactive damage slots");
 }
 
+void archive() {
+    using GameCore::Combat::Member;
+    using Data::VariantValueType;
+    GameCore::Combat::Results r;
+    auto& m = r.attack;
+    m.SetID(ComponentID{PlayerTypes(3), 0x12345678, ComponentID::UNIT});
+    m.SetLocation(PlotCoord{70000, -5});
+    m.SetDamageTo(65535);
+    m.SetDamageFrom(2);
+    m.SetFinalDamageTo(3);
+    m.SetDefenseDamageTo(4);
+    m.SetFinalDefenseDamageTo(5);
+    m.SetCombatStrength(6);
+    m.SetStrengthModifier(-7);
+    m.SetMaxHitPoints(8);
+    m.SetMaxDefenseHitPoints(9);
+    m.SetExperience(10);
+    m.SetCombatSubType(0xffffffff);
+    m.SetEra(12);
+    m.SetFlag(0, true);
+    m.AddPreviewText(Member::MODIFIER, {});
+    check(!m.FindPreviewText(Member::MODIFIER), "empty preview rejected");
+    m.AddPreviewText(Member::MODIFIER, Localization::Lookup("first"));
+    m.AddPreviewText(Member::TERRAIN, Localization::Lookup("hill"));
+    r.AddPreviewText(GameCore::Combat::CombatMemberTypes(0), Member::MODIFIER, Localization::Lookup("second"));
+    check(m.preview_text.size() == 2 && m.FindPreviewText(Member::MODIFIER) == &m.preview_text.front(),
+          "group by first occurrence");
+    Data::TypedVariantMap member;
+    member.SetVariant(0x240b41bc, 1);
+    m.Write(member);
+    const auto& id = member.at(0x57c6ed30);
+    const auto& location = member.at(0x95f2cf6e);
+    check(member.size() == 16 && id.GetType() == VariantValueType::dvt_UserType &&
+          id.bytes == std::string("\x03\0\x01\0\x78\x56\x34\x12", 8) &&
+          location.GetType() == VariantValueType::dvt_Coord2DInt32 &&
+          location.bytes == std::string("\x70\x11\x01\0\xfb\xff\xff\xff", 8),
+          "member has owned little-endian identity and 32-bit coordinates");
+    const std::pair<unsigned, int> stats[]{
+        {0x730c22a7, -1}, {0xa544d916, 2}, {0xc6d9cb06, 3}, {0x6d8dcc3e, 4},
+        {0x0786c210, 5}, {0xb223c62d, 6}, {0x4292e3cf, -7}, {0xd385cd83, 8},
+        {0xb4b611cf, 9}, {0xaf6eeeff, 10}, {0x0e13c019, -1}, {0x32d7cbf4, 12}};
+    for (auto [key, value] : stats)
+        check(member.at(key).GetType() == VariantValueType::dvt_Int32 && member.at(key).AsInt() == value,
+              "signed member report values");
+    const auto& strings = member.at(0x3c8e1717);
+    check(member.at(0x240b41bc).AsInt() == 1 && strings.GetType() == VariantValueType::dvt_TypedVariantVector &&
+          strings.entries->size() == 2 && std::string_view(strings.entries->at(0).AsString()) == "first" &&
+          std::string_view(strings.entries->at(1).AsString()) == "second", "append strings and preserve wrong type");
+
+    r.SetLocation(PlotCoord{3, 4});
+    r.SetAltSourceLocation(PlotCoord{7, 8});
+    r.SetType(Type::ranged);
+    r.SetDefenderCaptured(true);
+    r.SetVisualizeCombat(true);
+    r.SetAttackerAdvancedVisualization(false);
+    check(!r.GetAttackerAdvancedVisualization() && r.visualize, "independent visualization flags");
+    r.SetAttackerAdvancedVisualization(true);
+    r.SetVisualizeCombat(false);
+    r.SetDamageMemberCount(2);
+    r.SetDefenseType(57);
+    r.SetWMDType(GameCore::WMDTypes(3));
+    r.SetWMDStrikeRange(7);
+    r.SetWMDStatus(GameCore::WMDStatus(WMDStatus::deployed));
+    r.defense.SetDamageTo(31);
+    r.interceptor.hit.SetDamageTo(32);
+    r.anti_air.hit.SetDamageTo(33);
+    struct Report : Data::TypedVariantMap {
+        std::vector<unsigned> keys;
+        void SignalKeyValueChanged(Data::VariantKey key, const Data::TypedVariant*) override {
+            keys.push_back(key);
+        }
+    } out;
+    r.Write(out);
+    check(out.keys == std::vector<unsigned>{
+              0x95f2cf6e, 0xfb690aab, 0x82a7e998, 0x3399a202, 0x23adddf8, 0x38e3f060,
+              0xef680bed, 0x19cc5583, 0xffa71056, 0xf142173d, 0xa7c79e07, 0x1bf8bff0,
+              0x2a10b898, 0x55592f25, 0x9eb82c8b, 0x2eea931f, 0x1d6a8599, 0x19d2b3f6},
+          "native result insertion order");
+    r.Clear();
+    check(out.size() == 18 && out.at(0x95f2cf6e).bytes == std::string("\3\0\0\0\4\0\0\0", 8) &&
+          out.at(0xfb690aab).bytes == std::string("\7\0\0\0\10\0\0\0", 8) &&
+          out.at(0x82a7e998).AsInt() == int(Type::ranged) && out.at(0x38e3f060) &&
+          !out.at(0x19cc5583) && out.at(0xffa71056) && out.at(0x19d2b3f6).AsInt() == 0 &&
+          out.at(0xf142173d).AsInt() == 57 && out.at(0xa7c79e07).AsInt() == 3 &&
+          out.at(0x1bf8bff0).AsInt() == 7 && out.at(0x2a10b898).AsInt() == int(WMDStatus::deployed),
+          "result report snapshots both coordinates and booleans and forces zero damage count");
+    for (auto [key, damage] : std::array<std::pair<unsigned,int>,4>{{
+             {0x55592f25, -1}, {0x9eb82c8b, 31}, {0x2eea931f, 32}, {0x1d6a8599, 33}}}) {
+        const auto* slot = out.at(key).AsMap();
+        check(slot && slot->at(0x730c22a7).AsInt() == damage, "independent nested member snapshots");
+    }
+}
+
 void lifetimes() {
     GameCore::Combat::Member member;
     const ComponentID unit_id{PlayerTypes(1), 42, ComponentID::UNIT};
@@ -416,6 +510,7 @@ int main() {
         outcome();
         weapons();
         member_names();
+        archive();
         lifetimes();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
@@ -423,14 +518,6 @@ int main() {
     }
 }
 
-// XP2 test 0x26acd50 Member::AddPreviewText
-// XP2 test 0x26acdf0 Member::FindPreviewText
-// XP2 test 0x28e27e0 Member::Write
 // XP2 test 0x28e2cd0 Member::Read
 
-// XP2 test 0x26acd10 Results::AddPreviewText
-// XP2 test 0x28e07e0 Results::SetVisualizeCombat
-// XP2 test 0x28e07f0 Results::SetAttackerAdvancedVisualization
-// XP2 test 0x28e09c0 Results::GetAttackerAdvancedVisualization
-// XP2 test 0x28e3350 Results::Write
 // XP2 test 0x28e3660 Results::Read
