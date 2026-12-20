@@ -2597,45 +2597,10 @@ FixedPoint CityBuild::OddsOfBuilding(UnitTypes unit, int) const {
     return FixedPoint{float(priority) * 0.2f + 0.5f};
 }
 
-// XP2 pending 0x1fded00
+// Linux XP2 RVA 0x1fded00
 GameCore::FixedPoint CityBuild::CachedPresentValueOf(GameCore::UnitTypes unit) const {
-    /* XP2 assembly
-    0x1fded00: push   rbp
-    0x1fded01: push   r14
-    0x1fded03: push   rbx
-    0x1fded04: sub    rsp,0x10
-    0x1fded08: mov    ebp,edx
-    0x1fded0a: mov    rbx,rsi
-    0x1fded0d: mov    r14,rdi
-    0x1fded10: lea    rdi,[rbx+0x4d0]
-    0x1fded17: call   1e23c20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fded1c: test   eax,eax
-    0x1fded1e: je     1fded57
-    0x1fded20: lea    rdi,[rsp+0x8]
-    0x1fded25: xor    esi,esi
-    0x1fded27: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fded2c: cmp    ebp,0xffffffff
-    0x1fded2f: je     1fded50
-    0x1fded31: add    rbx,0x5c0
-    0x1fded38: movsxd rsi,ebp
-    0x1fded3b: mov    rdi,rbx
-    0x1fded3e: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x1fded43: lea    rdi,[rsp+0x8]
-    0x1fded48: mov    rsi,rax
-    0x1fded4b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fded50: lea    rsi,[rsp+0x8]
-    0x1fded55: jmp    1fded5e
-    0x1fded57: mov    rsi,QWORD PTR [rip+0x1b2d62a]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x1fded5e: mov    rdi,r14
-    0x1fded61: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fded66: mov    rax,r14
-    0x1fded69: add    rsp,0x10
-    0x1fded6d: pop    rbx
-    0x1fded6e: pop    r14
-    0x1fded70: pop    rbp
-    0x1fded71: ret
-    */
-    ::xp2::unimplemented(0x1fded00);
+    if (evaluators.empty()) return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    return int(unit) == -1 ? FixedPoint{0} : m_cachedUnitEvaluations.m_value.at(unsigned(unit));
 }
 
 // Linux XP2 RVA 0x1fded80

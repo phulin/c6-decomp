@@ -8,21 +8,16 @@ namespace GameCore::AI {
 class AdjustUnitSpyOperationTimeEffect : public GameCore::AI::GameEffectAnalysis {
 public:
     class OperationData;
-    // XP2 declaration 0x20db050
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20db180
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
 class AdjustUnitSpyOperationTimeEffect::OperationData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20e0aa0
     OperationData();
-    // XP2 declaration 0x20e2a70
-    virtual ~OperationData();
+    ~OperationData() override;
 private:
+    friend class AdjustUnitSpyOperationTimeEffect;
     GameCore::UnitOperationTypes opType;  // 0x8
     int m_Amount;  // 0xc
 };

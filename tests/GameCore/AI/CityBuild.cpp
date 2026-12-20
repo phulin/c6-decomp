@@ -15713,7 +15713,6 @@ int main(int argc, char** argv) {
 }
 
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
-// XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild

@@ -8,21 +8,16 @@ namespace GameCore::AI {
 class AdjustUnitAttackWallEffect : public GameCore::AI::GameEffectAnalysis {
 public:
     class AttackData;
-    // XP2 declaration 0x20cdaa0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cdb60
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
 class AdjustUnitAttackWallEffect::AttackData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20defb0
     AttackData();
-    // XP2 declaration 0x20e1a00
-    virtual ~AttackData();
+    ~AttackData() override;
 private:
+    friend class AdjustUnitAttackWallEffect;
     bool m_enable;  // 0x8
 };
 

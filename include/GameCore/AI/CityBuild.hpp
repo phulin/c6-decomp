@@ -420,7 +420,6 @@ public:
     const GameCore::Map::IInstance::Plot* GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const;
     GameCore::FixedPoint OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const;
     GameCore::FixedPoint OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const;
-    // XP2 declaration 0x1fded00
     GameCore::FixedPoint CachedPresentValueOf(GameCore::UnitTypes unit) const;
     bool HasResourceCounts(unsigned index) const;
     int NumUnimprovedResources(GameCore::ResourceTypes resource) const;
