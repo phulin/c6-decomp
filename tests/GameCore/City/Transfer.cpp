@@ -1,3 +1,13 @@
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/City/BuildQueue/Wonders.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -4474,6 +4484,390 @@ void dark_age() {
           f.world.pressure.cities.size() == 3 && f.gameplay.calls == 0, "era-driven transfers");
 }
 
+void disposeCapturedCity() {
+    using GameCore::AI::CityDisposition;
+    using GameCore::AI::DiplomaticActions;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+
+    Fixture f;
+    f.defs.terrains = {{100, false}, {101, true}};
+    f.defs.features = {{200, false}};
+    f.plots.plots.resize(f.map.GetPlotCount());
+    for (auto& tile : f.plots.plots) tile.terrain = 0;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.plots};
+    Wonders::World wonders{builder};
+    GameCore::Map::Instance mapInstance{f.map, wonders};
+    f.game.map_instance = &mapInstance;
+
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto liberateRow = std::make_unique<def::DiplomaticAction>();
+    liberateRow->SetCollectionIndex(0);
+    liberateRow->SetDiplomaticActionType("DIPLOACTION_LIBERATE_CITY");
+    const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions()).push_back(std::move(liberateRow));
+
+    GameCore::Game::Instance active;
+    active.global_ai = &context.global_ai;
+    auto* savedGame = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+    context.global_ai.Initialize();
+    context.global_ai.indices.DIPLOACTION_LIBERATE_CITY = DiplomaticActions{0};
+
+    // Player 0 (major conqueror), player 1 (major enemy), player 2 (major ally/third), player 3 (minor city-state).
+    f.config.slots[0].level = init::major;
+    f.config.slots[1].level = init::major;
+    f.config.slots[2].level = init::major;
+    f.config.slots[3].level = Religion::minor_level;
+    f.turns.players[3].major = false;
+    for (Int id : {0, 1, 2, 3}) {
+        f.turns.players[id].valid = true;
+        f.game.player_to_index[id] = f.game.player_to_id[id] = id;
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+        f.game.players[id].ever_alive = true;
+    }
+
+    Roster roster0{f.source};
+    auto& owner = f.game.players[0];
+    owner.roster = &roster0;
+    auto& ai = f.world.diplomacy.at(0);
+    owner.m_pkDiplomaticAi = &ai;
+    ai.Initialize(&owner);
+
+    GameCore::Game::DiplomaticRelations relations(64);
+    GameCore::Player::Diplomacy dip0, dip1, dip2, dip3;
+    dip0.player = 0; dip1.player = 1; dip2.player = 2; dip3.player = 3;
+    relations.players[0] = &dip0;
+    relations.players[1] = &dip1;
+    relations.players[2] = &dip2;
+    relations.players[3] = &dip3;
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Contact::Manager contacts{f.game, relations, sessions, 0};
+    Simulation::Deals::Context dealContext;
+    Simulation::Diplomacy::WarContext warContext{dealContext};
+    Simulation::Diplomacy::ProposalEffects proposals{warContext};
+    Simulation::Diplomacy::DiplomacyState dipState{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &dipState;
+
+    // Captured city owned by player 0 at (12, 8), originally founded by 1, conquered from 1.
+    auto& captured = f.create(0, {12, 8}, false);
+    captured.identity.original_owner = 1;
+    captured.identity.owner_before_occupation = 1;
+    f.world.state(captured).activation.SetJustConqueredFrom(1);
+    f.world.RefreshViews();
+    const auto plotIndex = f.map.GetPlotIndex({12, 8});
+
+    // Helper: set liberate preference (-1 = DISFAVORED, 0 = NEUTRAL, 1 = FAVORED).
+    auto setLiberate = [&](int pref) {
+        ai.EditDiplomaticPreferences().assign(1, pref);
+    };
+
+    // 1. Fewer than 3 cities -> KEEP (0) even though CanRaze is true and plot is inland.
+    setLiberate(-1);
+    check(f.world.CanRaze(captured, 0) &&
+          ai.DisposeOfCapturedCity(&captured) == CityDisposition{0},
+          "fewer than 3 cities keeps captured city");
+
+    // Add 2 more cities for player 0 so GetCount() == 3.
+    f.create(0, {2, 2}, true);
+    f.create(0, {6, 2}, false);
+    f.world.RefreshViews();
+
+    // 2. CanRaze == false (original major capital) -> KEEP (0).
+    captured.original_capital = true;
+    check(!f.world.CanRaze(captured, 0) &&
+          ai.DisposeOfCapturedCity(&captured) == CityDisposition{0},
+          "unrazeable original major capital is kept");
+    captured.original_capital = false;
+
+    // 3. >= 3 cities, neutral loyalty (>= -10), inland & no fresh water -> RAZE (3).
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{3},
+          "inland dry city with >= 3 cities is razed");
+
+    // 4. Coastal land (neighbor ocean tile with landmass size >= 10) with >= -10 loyalty -> KEEP (0).
+    const auto* neighbor = f.map.GetPlotFromDeltaWithRangeCheck({12, 8}, 1, 0, 1);
+    check(neighbor != nullptr, "coastal test neighbor");
+    f.cities.plots.at(neighbor->index).water = true;
+    f.cities.plots.at(neighbor->index).landmass = 7;
+    f.cities.landmass_sizes[7] = 12;
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{0},
+          "coastal captured city with adequate loyalty is kept");
+
+    // 5. Severe negative loyalty (< -10) -> RAZE (3) even if coastal!
+    auto& enemyCity = f.create(1, {16, 8}, true);
+    enemyCity.city.population = 30;
+    f.world.RefreshViews();
+    auto enemyIdentity = std::ranges::find_if(f.world.loyalty, [](const auto& p) { return p.id == 1; });
+    check(enemyIdentity != f.world.loyalty.end(), "enemy player loyalty entry");
+    enemyIdentity->governors.push_back({&enemyCity.identity, false, 0, GameCore::FixedPoint{15}.raw, 0, 0});
+    check(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+              f.world.pressure, 0, captured.GetLocation(), true) < GameCore::FixedPoint{-10}.raw &&
+          ai.DisposeOfCapturedCity(&captured) == CityDisposition{3},
+          "severe negative loyalty (< -10) razes even coastal city");
+
+    // Reset foreign pressure; test fresh water (river) keeping an inland city.
+    enemyIdentity->governors.clear();
+    enemyCity.city.population = 1;
+    f.cities.plots.at(neighbor->index).water = false;
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{3},
+          "back to inland dry -> raze");
+    mapInstance.GetTerrainBuilder().edges[plotIndex].river_count = 1;
+    check(mapInstance.View(plotIndex).IsFreshWater() &&
+          ai.DisposeOfCapturedCity(&captured) == CityDisposition{0},
+          "fresh water plot keeps captured city");
+    mapInstance.GetTerrainBuilder().edges[plotIndex].river_count = 0;
+
+    // 6. Liberation rules.
+    // Original owner 3 (minor), conquered from 1, owner before occupation 2.
+    captured.identity.original_owner = 3;
+    captured.identity.owner_before_occupation = 2;
+    f.world.state(captured).activation.SetJustConqueredFrom(1);
+
+    // DISFAVORED (-1) skips all liberation and keeps/razes (inland dry -> 3).
+    setLiberate(-1);
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{3},
+          "DISFAVORED LIBERATE_CITY never liberates");
+
+    // NEUTRAL (0) liberates to minor original owner -> 2 (LIBERATE_FOUNDER).
+    setLiberate(0);
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{2},
+          "NEUTRAL LIBERATE_CITY liberates to minor founder");
+
+    // Original owner 2 (major, NOT allied) + ownerBeforeOccupation 2 (NOT allied) -> falls through to raze (3).
+    captured.identity.original_owner = 2;
+    captured.identity.owner_before_occupation = 2;
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{3},
+          "NEUTRAL LIBERATE_CITY does not liberate to unallied major");
+
+    // FAVORED (+1) liberates to unallied major founder -> 2 (LIBERATE_FOUNDER).
+    setLiberate(1);
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{2},
+          "FAVORED LIBERATE_CITY liberates to unallied major founder");
+
+    // FAVORED (+1) when originalOwner == justConqueredFrom, ownerBeforeOccupation != justConqueredFrom -> 1 (LIBERATE_PREVIOUS).
+    captured.identity.original_owner = 1;
+    captured.identity.owner_before_occupation = 2;
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{1},
+          "FAVORED LIBERATE_CITY liberates to previous owner before occupation");
+
+    // NEUTRAL (0) + allied with previous owner 2 -> 1 (LIBERATE_PREVIOUS).
+    setLiberate(0);
+    relations.SetIsAllied(0, 2, 0, 1);
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{1},
+          "NEUTRAL LIBERATE_CITY liberates to allied previous owner");
+
+    // NEUTRAL (0) + original owner 2 (allied major) -> 2 (LIBERATE_FOUNDER).
+    captured.identity.original_owner = 2;
+    captured.identity.owner_before_occupation = 1;
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{2},
+          "NEUTRAL LIBERATE_CITY liberates to allied major founder");
+
+    // NEUTRAL (0) + original owner 1 (not allied major, != justConqueredFrom=3) falls through to allied previous owner 2 -> 1!
+    captured.identity.original_owner = 1;
+    captured.identity.owner_before_occupation = 2;
+    f.world.state(captured).activation.SetJustConqueredFrom(3);
+    check(ai.DisposeOfCapturedCity(&captured) == CityDisposition{1},
+          "unallied major founder falls through to allied previous owner");
+
+    f.game.player_lifecycle.diplomacy = nullptr;
+    f.game.map_instance = nullptr;
+    owner.roster = nullptr;
+    ai.Uninitialize();
+    context.global_ai.Uninitialize();
+    GameCore::Context::Globals::ms_pkCurrentGame = savedGame;
+}
+
+void makePromise() {
+    using GameCore::PromiseTypes;
+    using GameCore::AI::Control::ControlPriority;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+
+    Fixture f;
+    f.defs.terrains = {{100, false}};
+    f.plots.plots.resize(f.map.GetPlotCount());
+    for (auto& tile : f.plots.plots) tile.terrain = 0;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.plots};
+    Wonders::World wonders{builder};
+    GameCore::Map::Instance mapInstance{f.map, wonders};
+    f.game.map_instance = &mapInstance;
+
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto addUnitDef = [](unsigned index, const char* name, bool settler, bool archaeologist) {
+        auto row = std::make_unique<def::Unit>();
+        row->SetCollectionIndex(index);
+        row->SetUnitType(name);
+        row->SetIsFoundCity(settler);
+        row->SetIsExtractsArtifacts(archaeologist);
+        const_cast<def::UnitCollection&>(rows::GetUnitDefinitions()).push_back(std::move(row));
+    };
+    addUnitDef(0, "UNIT_SETTLER", true, false);
+    addUnitDef(1, "UNIT_ARCHAEOLOGIST", false, true);
+    addUnitDef(2, "UNIT_SPY", false, false);
+
+    GameCore::Game::GlobalParameters params{};
+    params.Initialize(nullptr); // CITY_MIN_DISTANCE_FOR_INCURSION defaults to 8.
+    auto* savedParams = std::exchange(GameCore::Context::Globals::ms_pkParameters, &params);
+    GameCore::Game::Instance active;
+    active.global_ai = &context.global_ai;
+    auto* savedGame = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+    context.global_ai.Initialize();
+
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    owner.ever_alive = true;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    f.game.player_to_index[1] = f.game.player_to_id[1] = 1;
+    f.game.player_to_index[2] = f.game.player_to_id[2] = 2;
+
+    Roster roster0{f.source};
+    owner.roster = &roster0;
+    auto& ai = f.world.diplomacy.at(0);
+    owner.m_pkDiplomaticAi = &ai;
+    ai.Initialize(&owner);
+
+    // Wire BehaviorTree::Manager, Military (operations), and Targets (known cities).
+    GameCore::AI::Control::Manager control;
+    control.initialized = true;
+    owner.ai_control = &control;
+    GameCore::AI::BehaviorTree::Manager btManager;
+    btManager.grants = &f.grants;
+    owner.behavior_trees = &btManager;
+    btManager.Initialize(&owner);
+
+    GameCore::AI::Military military;
+    owner.military_ai = &military;
+
+    GameCore::AI::Targets targets;
+    owner.external_targets = &targets;
+    for (int id : {1, 2}) {
+        auto& known = targets.EditKnowledgeBase().m_knownCities.emplace_back();
+        known.m_id = GameCore::Player::CityID{PlayerTypes{id}, 1};
+        known.m_location = {10 * id, 8};
+    }
+
+    // Give the settler and archaeologist units distinct tree targets.
+    //  - settlerNear: target {18, 8} (distance 8 <= 8 from player 1's city at {10, 8}) -> destroyed
+    //  - settlerFar:  target {21, 8} (distance 11 > 8 from player 1, distance 1 from player 2) -> untouched
+    //  - archMatch:   trigger Plot owned by player 1 -> destroyed
+    //  - archOther:   trigger Plot owned by player 2 -> untouched
+    auto& grantPlayer = f.grants.State(0);
+    auto makeUnit = [&](Hash id, Int unitType, unsigned btId, PlotCoord loc) -> GameCore::Unit::Instance& {
+        auto* u = grantPlayer.CreateAt(id);
+        u->owner = 0;
+        u->type = unitType;
+        u->SetAiController(btId);
+        u->operations.SetLocation(loc);
+        return *u;
+    };
+
+    auto& treeNear = btManager.install(10, "SettleNear", 0, ControlPriority{1});
+    auto& treeFar = btManager.install(11, "SettleFar", 0, ControlPriority{1});
+    auto& treeNoOp = btManager.install(12, "SettleNoOp", 0, ControlPriority{1});
+    auto& treeArchMatch = btManager.install(20, "ArchMatch", 0, ControlPriority{1});
+    auto& treeArchOther = btManager.install(21, "ArchOther", 0, ControlPriority{1});
+    auto& treeArchNull = btManager.install(22, "ArchNull", 0, ControlPriority{1});
+
+    auto& opNear = military.install(100, owner);
+    opNear.SetTargetAndRallyPoints({18, 8}, {18, 8});
+    treeNear.editOperationId() = 100;
+
+    auto& opFar = military.install(101, owner);
+    opFar.SetTargetAndRallyPoints({21, 8}, {21, 8});
+    treeFar.editOperationId() = 101;
+
+    makeUnit(1, 0, 10, {5, 5});
+    makeUnit(2, 0, 11, {5, 5});
+    makeUnit(3, 0, 12, {5, 5});
+    makeUnit(4, 1, 20, {5, 5});
+    makeUnit(5, 1, 21, {5, 5});
+    makeUnit(6, 1, 22, {5, 5});
+
+    // Set plot owners for spy & archaeologist trigger plots.
+    const auto plotP1Idx = f.map.GetPlotIndex({10, 8});
+    const auto plotP2Idx = f.map.GetPlotIndex({20, 8});
+    f.plots.plots.at(plotP1Idx).owner = 1;
+    f.plots.plots.at(plotP2Idx).owner = 2;
+    auto viewP1 = mapInstance.View(plotP1Idx);
+    auto viewP2 = mapInstance.View(plotP2Idx);
+    treeArchMatch.editTrigger().Plot = &viewP1;
+    treeArchOther.editTrigger().Plot = &viewP2;
+    treeArchNull.editTrigger().Plot = nullptr;
+
+    // Spy units + operation queues.
+    struct NullOpEffects final : Simulation::SkipTurn::Effects {
+        std::optional<bool> CanStartOperation(std::int32_t, std::int32_t, std::int32_t) override { return std::nullopt; }
+        void Send(std::int32_t, Simulation::Movement::Id, Simulation::SkipTurn::Event) override {}
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(std::int32_t) override {}
+    } opEffects;
+    Simulation::SkipTurn::Context opContext{};
+    opContext.map = &f.map;
+    opContext.skip_id = 5;
+    Simulation::Movement::Unit moverActive{}, moverIdle{}, moverOther{};
+
+    auto& spyActive = makeUnit(7, 2, 0xffffffffu, {10, 8});
+    spyActive.operations.espionage_operation = 5;
+    spyActive.operations.queue.emplace_back(5, 1, 0, -1);
+
+    auto& spyIdle = makeUnit(8, 2, 0xffffffffu, {10, 8});
+    spyIdle.operations.espionage_operation = -1;
+    spyIdle.operations.queue.emplace_back(5, 1, 0, -1);
+
+    auto& spyOther = makeUnit(9, 2, 0xffffffffu, {20, 8});
+    spyOther.operations.espionage_operation = 5;
+    spyOther.operations.queue.emplace_back(5, 1, 0, -1);
+
+    GameCore::Unit::Operations::Manager mgrActive{moverActive, spyActive.operations, nullptr, opContext, opEffects};
+    GameCore::Unit::Operations::Manager mgrIdle{moverIdle, spyIdle.operations, nullptr, opContext, opEffects};
+    GameCore::Unit::Operations::Manager mgrOther{moverOther, spyOther.operations, nullptr, opContext, opEffects};
+    GameCore::Unit::Manager unitLifetime{f.cities};
+    Simulation::FormationCommands::State formations{unitLifetime, {}, [&](GameCore::Unit::Instance& u) -> GameCore::Unit::Operations::Manager& {
+        if (&u == &spyActive) return mgrActive;
+        if (&u == &spyIdle) return mgrIdle;
+        return mgrOther;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager unitCommands;
+    unitCommands.worlds.formation = &formations;
+    f.game.commands = &unitCommands;
+
+    // 0. Unknown promise -> nothing touched.
+    ai.MakePromise(PlayerTypes{1}, PromiseTypes{0x12345678});
+    check(!treeNear.markedForDestroy() && !treeArchMatch.markedForDestroy() && !spyActive.operations.queue.empty(),
+          "unknown promise leaves units and trees untouched");
+
+    // 1. PROMISE_DONT_SETTLE_TOO_NEAR (0xfadf5055)
+    ai.MakePromise(PlayerTypes{1}, PromiseTypes{int(0xfadf5055u)});
+    check(treeNear.markedForDestroy() && !treeFar.markedForDestroy() && !treeNoOp.markedForDestroy() &&
+          !treeArchMatch.markedForDestroy() && !spyActive.operations.queue.empty(),
+          "settle promise destroys only settler tree within incursion distance of toPlayer");
+
+    // 2. PROMISE_DONT_SPY (0xc298a89c)
+    ai.MakePromise(PlayerTypes{1}, PromiseTypes{int(0xc298a89cu)});
+    check(spyActive.operations.queue.empty() && !spyIdle.operations.queue.empty() && !spyOther.operations.queue.empty(),
+          "spy promise clears only active spy operations on toPlayer's plots");
+
+    // 3. PROMISE_DONT_DIG_ARTIFACTS (0x1347b09f)
+    ai.MakePromise(PlayerTypes{1}, PromiseTypes{int(0x1347b09fu)});
+    check(treeArchMatch.markedForDestroy() && !treeArchOther.markedForDestroy() && !treeArchNull.markedForDestroy(),
+          "artifact promise destroys only archaeologist trees targeting toPlayer's plots");
+
+    f.game.commands = nullptr;
+    f.game.map_instance = nullptr;
+    owner.external_targets = nullptr;
+    owner.military_ai = nullptr;
+    owner.behavior_trees = nullptr;
+    owner.roster = nullptr;
+    ai.Uninitialize();
+    btManager.Uninitialize();
+    owner.ai_control = nullptr;
+    context.global_ai.Uninitialize();
+    GameCore::Context::Globals::ms_pkCurrentGame = savedGame;
+    GameCore::Context::Globals::ms_pkParameters = savedParams;
+}
+
 } // namespace
 
 int main() {
@@ -4487,6 +4881,8 @@ int main() {
         checkProposePeaceEvaluator();
         diplomaticDefense();
         diplomaticValues();
+        disposeCapturedCity();
+        makePromise();
         stockContact();
         warEvaluators();
         influenceModifiers();

@@ -192,12 +192,9 @@ public:
     GameCore::PlayerTypes GetPlayerId() const;
     // XP2 declaration 0x2062cb0
     bool WillUseNukesAgainst(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x2062d80
     void MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise);
     GameCore::FixedPoint PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x2063190
     GameCore::FixedPoint DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x2063230
     void ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent, GameCore::FixedPoint value);
     GameCore::FixedPoint GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
     bool GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
@@ -215,13 +212,11 @@ public:
     void ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype);
     const ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>& excludedItems() const;
     void SetExcludedItem(std::int32_t other, std::uint32_t type, std::uint32_t subtype);
-    // XP2 declaration 0x2063960
     GameCore::AI::CityDisposition DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const;
     // XP2 declaration 0x2063bc0
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
     void InitializePostLoad();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x2063d50
     static GameCore::AI::DiplomaticActions ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action);
     // XP2 declaration 0x2063e00
     // DWARF: GameCore::AI::DiplomaticActions GetBestAction(const Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> > & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const;
@@ -241,9 +236,7 @@ public:
     bool TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly);
     // XP2 declaration 0x2067fd0
     GameCore::Diplomacy::Deal::ProposalAction ProcessDeal(GameCore::Diplomacy::Deal::ProposalAction eAction, const GameCore::Diplomacy::Deal::Instance & kDeal, bool bIsEvaluation);
-    // XP2 declaration 0x20692e0
     GameCore::Diplomacy::Deal::ProposalAction ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer);
-    // XP2 declaration 0x2069740
     void ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult);
     GameCore::AI::DiplomaticPreference GetActionDesirability(GameCore::AI::DiplomaticActions action) const;
     void AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value);

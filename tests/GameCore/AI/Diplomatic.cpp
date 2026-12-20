@@ -1,17 +1,28 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/DiplomaticStartState.hpp"
+#include "GameCore/Definition/DiplomaticState.hpp"
+#include "GameCore/Definition/DiplomaticStateAction.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "Serialization/DiplomaticStream.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -143,6 +154,362 @@ void synthetic(Simulation::Test::DefinitionContext& fixture) {
     control.Uninitialize();
 }
 
+void convertDealAction() {
+    using ActionTypes = GameCore::Diplomacy::Deal::Item::ActionTypes;
+    auto* savedGame = Context::Globals::ms_pkCurrentGame;
+    Context::Globals::ms_pkCurrentGame = nullptr;
+    check(Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xf18dfd9au)}) == DiplomaticActions{-1},
+          "convert returns -1 without global AI");
+    Context::Globals::ms_pkCurrentGame = savedGame;
+
+    auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices;
+    indices.DIPLOACTION_THIRD_PARTY_WAR = DiplomaticActions{10};
+    indices.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{11};
+    indices.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{12};
+    indices.DIPLOACTION_MAKE_PEACE = DiplomaticActions{13};
+    indices.DIPLOACTION_JOINT_WAR = DiplomaticActions{14};
+    indices.DIPLOACTION_DEFENSIVE_PACT = DiplomaticActions{15};
+    indices.DIPLOACTION_RESEARCH_AGREEMENT = DiplomaticActions{16};
+    indices.DIPLOACTION_ALLIANCE = DiplomaticActions{17};
+
+    check(Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xb4f62da2u)}) == DiplomaticActions{10} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xd836ccfcu)}) == DiplomaticActions{11} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0xf18dfd9au)}) == DiplomaticActions{12} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0x209afa81u)}) == DiplomaticActions{13} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0x236dda8au)}) == DiplomaticActions{14} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0x580f9d64u)}) == DiplomaticActions{15} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0x607fb415u)}) == DiplomaticActions{16} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{int(0x6932036bu)}) == DiplomaticActions{17} &&
+          Diplomatic::ConvertDealActionToDiplomaticAction(ActionTypes{0x12345678}) == DiplomaticActions{-1},
+          "convert maps all 8 deal action hashes and rejects unknown");
+}
+
+void dealValuesAndActions(Simulation::Test::DefinitionContext& fixture) {
+    using ProposalAction = GameCore::Diplomacy::Deal::ProposalAction;
+    using ActionValue = Simulation::Diplomacy::ActionValue;
+    fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+
+    auto addAction = [](unsigned index, const char* name, int cost = 0) {
+        auto row = std::make_unique<Definition::DiplomaticAction>();
+        row->SetCollectionIndex(index);
+        row->SetDiplomaticActionType(name);
+        row->SetCost(cost);
+        auto* ptr = row.get();
+        const_cast<Definition::DiplomaticActionCollection&>(Definitions::GetDiplomaticActionDefinitions()).push_back(std::move(row));
+        return ptr;
+    };
+    auto* actOpenBorders = addAction(0, "DIPLOACTION_OPEN_BORDERS", 0);
+    auto* actDelegation = addAction(1, "DIPLOACTION_DIPLOMATIC_DELEGATION", 25);
+    addAction(2, "DIPLOACTION_DECLARE_FRIENDSHIP", 0);
+    addAction(3, "DIPLOACTION_RESIDENT_EMBASSY", 50);
+    auto* actAllianceResearch = addAction(4, "DIPLOACTION_ALLIANCE_RESEARCH", 0);
+    addAction(5, "DIPLOACTION_KEEP_PROMISE_DONT_SPY", 0);
+    addAction(6, "DIPLOACTION_KEEP_PROMISE_DONT_CONVERT", 0);
+    addAction(7, "DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR", 0);
+    addAction(8, "DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS", 0);
+    addAction(9, "DIPLOACTION_DECLARE_SURPRISE_WAR", 0);
+    addAction(10, "DIPLOACTION_DECLARE_FORMAL_WAR", 0);
+
+    auto alliance = std::make_unique<Definition::Alliance>();
+    alliance->SetCollectionIndex(0);
+    alliance->SetAllianceType("ALLIANCE_RESEARCH");
+    {
+        Definition::DiplomaticActionReferenceCollection refs;
+        refs.push_back(nullptr);
+        refs.push_back(actAllianceResearch);
+        alliance->SetActionCollection(std::move(refs));
+    }
+    const_cast<Definition::AllianceCollection&>(Definitions::GetAllianceDefinitions()).push_back(std::move(alliance));
+
+    auto emptyAlliance = std::make_unique<Definition::Alliance>();
+    emptyAlliance->SetCollectionIndex(1);
+    emptyAlliance->SetAllianceType("ALLIANCE_EMPTY");
+    const_cast<Definition::AllianceCollection&>(Definitions::GetAllianceDefinitions()).push_back(std::move(emptyAlliance));
+
+    auto& levels = const_cast<Definition::CivilizationLevelCollection&>(Definitions::GetCivilizationLevelDefinitions());
+    auto& states = const_cast<Definition::DiplomaticStateCollection&>(Definitions::GetDiplomaticStateDefinitions());
+    auto majorLevel = std::make_unique<Definition::CivilizationLevel>();
+    majorLevel->m_CivilizationLevelTypeHash = init::major;
+    Definition::DiplomaticStartState startRow;
+    startRow.SetOpponentCivLevelReference(majorLevel.get());
+    auto stateRow = std::make_unique<Definition::DiplomaticState>();
+    stateRow->SetStateType("DIPLO_STATE_NEUTRAL");
+    stateRow->SetCollectionIndex(0);
+    Definition::DiplomaticStateAction allowedOpen, responseDelegation;
+    allowedOpen.SetDiplomaticActionReference(actOpenBorders);
+    allowedOpen.SetIsAiAllowed(true);
+    allowedOpen.SetWorth(0);
+    responseDelegation.SetDiplomaticActionReference(actDelegation);
+    responseDelegation.SetIsAiAllowed(false);
+    responseDelegation.SetWorth(0);
+    Definition::DiplomaticStateActionReferenceCollection validRefs;
+    validRefs.push_back(&allowedOpen);
+    validRefs.push_back(&responseDelegation);
+    stateRow->SetValidActions(std::move(validRefs));
+    startRow.SetDiplomaticStateReference(stateRow.get());
+    Definition::DiplomaticStartStateReferenceCollection startRefs;
+    startRefs.push_back(&startRow);
+    majorLevel->SetDiplomaticStartCollection(std::move(startRefs));
+    levels.push_back(std::move(majorLevel));
+    states.push_back(std::move(stateRow));
+
+    auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    global.Initialize();
+    auto& indices = global.indices;
+    indices.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{0};
+    indices.DIPLOACTION_DIPLOMATIC_DELEGATION = DiplomaticActions{1};
+    indices.DIPLOACTION_DECLARE_FRIENDSHIP = DiplomaticActions{2};
+    indices.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{3};
+    indices.DIPLOACTION_KEEP_PROMISE_DONT_SPY = DiplomaticActions{5};
+    indices.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT = DiplomaticActions{6};
+    indices.DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR = DiplomaticActions{7};
+    indices.DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS = DiplomaticActions{8};
+    indices.DIPLOACTION_DECLARE_SURPRISE_WAR = DiplomaticActions{9};
+    indices.DIPLOACTION_DECLARE_FORMAL_WAR = DiplomaticActions{10};
+
+    auto& game = fixture.game;
+    Diplomatic ai;
+    auto& p0 = bind(game, ai, 0, init::major);
+    Diplomatic otherAi;
+    bind(game, otherAi, 1, init::major);
+    Diplomatic thirdAi;
+    bind(game, thirdAi, 2, init::major);
+    game.config.slots[0].SetAsAI();
+    game.config.slots[1].SetAsAI();
+    game.config.slots[2].SetAsAI();
+    ai.Initialize(&p0);
+
+    // Economic AI for ProcessActionResult refund verification.
+    CityManager cityManager{&p0};
+    p0.m_pkCityAIManager = &cityManager;
+    auto& economic = cityManager.economy;
+    economic.savings().resize(unsigned(Economic::SAVINGS_TYPE::NUM_SAVINGS_ACCOUNTS));
+    for (auto& s : economic.savings()) s = FixedPoint{100};
+
+    // Deal values use the opponent's handler.
+    ai.EditDiploActionEvaluators()[1].Initialize(PlayerTypes{0}, PlayerTypes{1});
+    ai.ChangeDealValue(DiplomaticActions{-1}, PlayerTypes{1}, FixedPoint{99});
+    ai.ChangeDealValue(DiplomaticActions{0}, PlayerTypes{1}, FixedPoint{17});
+    ai.ChangeDealValue(DiplomaticActions{9}, PlayerTypes{1}, FixedPoint{5});
+    check(ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{0}, nullptr, nullptr, DealDirection{0}) == FixedPoint{17} &&
+          ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{9}, nullptr, nullptr, DealDirection{0}) == FixedPoint{5} &&
+          ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{10}, nullptr, nullptr, DealDirection{0}) == FixedPoint{5},
+          "ChangeDealValue skips -1, adjusts action desirability, and cascades surprise war");
+
+    // Unbound diplomacy returns 0.
+    check(ai.DealValue(DiplomaticActions{0}, PlayerTypes{1}) == FixedPoint{0},
+          "DealValue returns 0 without bound diplomacy");
+
+    // Bind DiplomacyState with action_valid callback and DiplomaticRelations.
+    GameCore::Game::DiplomaticRelations relations(64);
+    GameCore::Player::Diplomacy dip0, dip1, dip2;
+    dip0.player = 0; dip1.player = 1; dip2.player = 2;
+    relations.players[0] = &dip0;
+    relations.players[1] = &dip1;
+    relations.players[2] = &dip2;
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Contact::Manager contacts{game, relations, sessions, 0};
+    Simulation::Deals::Context dealContext;
+    Simulation::Diplomacy::WarContext warContext{dealContext};
+    Simulation::Diplomacy::ProposalEffects proposals{warContext};
+    Simulation::Diplomacy::DiplomacyState dipState{contacts, proposals};
+    game.player_lifecycle.diplomacy = &dipState;
+
+    bool allowAction = false;
+    int seenActor = -1, seenAction = -1, seenTarget = -1;
+    bool seenFirst = true, seenSkipDenounce = false, seenSkipState = false, seenNotify = false;
+    bool seenReasonsNull = false;
+    warContext.action_valid = [&](int actor, int action, int target, bool first, bool skipDenounce,
+                                  bool skipState, Simulation::Diplomacy::Fields* reasons, bool notify) {
+        seenActor = actor; seenAction = action; seenTarget = target;
+        seenFirst = first; seenSkipDenounce = skipDenounce; seenSkipState = skipState;
+        seenReasonsNull = reasons == nullptr; seenNotify = notify;
+        return allowAction;
+    };
+    check(ai.DealValue(DiplomaticActions{0}, PlayerTypes{1}) == FixedPoint{0} &&
+          seenActor == 0 && seenAction == 0 && seenTarget == 1 &&
+          !seenFirst && seenSkipDenounce && seenSkipState && seenReasonsNull && seenNotify,
+          "DealValue forwards exact validity flags and returns 0 when invalid");
+    allowAction = true;
+    check(ai.DealValue(DiplomaticActions{0}, PlayerTypes{1}) == FixedPoint{17},
+          "DealValue returns desirability when IsDiplomaticActionValid succeeds");
+
+    // 2. ProcessAction: uninitialized handler paths.
+    // Slot 2 already has stateIndex == 0 (initialized by ai.Initialize, inactive) -> activates without re-initializing, returns 2.
+    check(!ai.GetDiploActionEvaluators()[2].IsInitialized() && ai.GetDiplomaticStateIndex(PlayerTypes{2}) == 0,
+          "slot 2 starts with uninitialized handler and inactive state 0");
+    ActionValue openBordersFrom2(2, 0, 0xb4f9542du);
+    check(ai.ProcessAction(openBordersFrom2, PlayerTypes{2}) == ProposalAction{2} &&
+          ai.GetDiploActionEvaluators()[2].IsInitialized() &&
+          ai.GetDiplomaticStateIndex(PlayerTypes{2}) == 0,
+          "uninitialized ProcessAction initializes handler, activates existing state, and rejects");
+
+    // Slot 3 was unbound at ai.Initialize -> stateIndex == -1 -> ProcessAction initializes both handler and state and activates, returns 2.
+    Diplomatic fourthAi;
+    bind(game, fourthAi, 3, init::major);
+    game.config.slots[3].SetAsAI();
+    check(!ai.GetDiploActionEvaluators()[3].IsInitialized() && ai.GetDiplomaticStateIndex(PlayerTypes{3}) == -1,
+          "slot 3 starts with uninitialized handler and stateIndex == -1");
+    ActionValue openBordersFrom3(3, 0, 0xb4f9542du);
+    check(ai.ProcessAction(openBordersFrom3, PlayerTypes{3}) == ProposalAction{2} &&
+          ai.GetDiploActionEvaluators()[3].IsInitialized() &&
+          ai.GetDiplomaticStateIndex(PlayerTypes{3}) == 0,
+          "uninitialized ProcessAction with stateIndex == -1 initializes handler + state and rejects");
+
+    // Initialized handler with allowed action (open borders = 0): default cost is 1000 > 0 -> rejected (2), closes=false.
+    ai.ChangePartnerActionClosed(PlayerTypes{1}, DiplomaticActions{0}, true);
+    ActionValue openBordersFrom2AsP1(2, 0, 0xb4f9542du);
+    check(ai.ProcessAction(openBordersFrom2AsP1, PlayerTypes{1}) == ProposalAction{2} &&
+          !ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{0}),
+          "cost > 0 rejects and clears closed flag on eFromPlayer");
+
+    // Lower cost to 0 -> allowed action accepted (1).
+    ai.EditDiploActionEvaluators()[2].ChangeCost(DiplomaticActions{0}, FixedPoint{-1000});
+    ai.ChangePartnerActionClosed(PlayerTypes{1}, DiplomaticActions{0}, true);
+    check(ai.ProcessAction(openBordersFrom2AsP1, PlayerTypes{1}) == ProposalAction{1} &&
+          !ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{0}),
+          "allowed action with cost <= 0 accepts and clears closed flag");
+
+    // Response action (delegation = 1): accepted when cost <= 0.
+    ai.EditDiploActionEvaluators()[2].ChangeCost(DiplomaticActions{1}, FixedPoint{-1000});
+    ActionValue delegationFrom2(2, 0, 0xc08d3473u);
+    check(ai.ProcessAction(delegationFrom2, PlayerTypes{2}) == ProposalAction{1},
+          "response action with cost <= 0 accepts");
+
+    // Disallowed action (friendship = 2): rejected even with cost <= 0, still opens partner action.
+    ai.EditDiploActionEvaluators()[2].ChangeCost(DiplomaticActions{2}, FixedPoint{-1000});
+    ai.ChangePartnerActionClosed(PlayerTypes{2}, DiplomaticActions{2}, true);
+    ActionValue friendFrom2(2, 0, 0xc0b4a8bfu);
+    check(ai.ProcessAction(friendFrom2, PlayerTypes{2}) == ProposalAction{2} &&
+          !ai.GetPartnerActionClosed(PlayerTypes{2}, DiplomaticActions{2}),
+          "disallowed action rejects even with non-positive cost");
+
+    // Embassy (3) rejected when disallowed.
+    ActionValue embassyFrom2(2, 0, 0xe7bac8f1u);
+    check(ai.ProcessAction(embassyFrom2, PlayerTypes{2}) == ProposalAction{2},
+          "embassy maps to DIPLOACTION_RESIDENT_EMBASSY");
+
+    // Alliance renewal (0x0f46727f): no active alliance -> diploAction == -1 -> accepts (1).
+    ActionValue allianceFrom2(2, 0, 0x0f46727fu);
+    check(ai.ProcessAction(allianceFrom2, PlayerTypes{2}) == ProposalAction{1},
+          "alliance renewal without active alliance accepts without state lookup");
+
+    // Active alliance 0 (has nullptr then actAllianceResearch=4): bypasses state list, checks Cost!
+    relations.SetIsAllied(0, 2, 0, 1);
+    check(ai.ProcessAction(allianceFrom2, PlayerTypes{2}) == ProposalAction{2},
+          "active alliance renewal rejects when cost > 0");
+    ai.EditDiploActionEvaluators()[2].ChangeCost(DiplomaticActions{4}, FixedPoint{-1000});
+    ai.ChangePartnerActionClosed(PlayerTypes{2}, DiplomaticActions{4}, true);
+    check(ai.ProcessAction(allianceFrom2, PlayerTypes{2}) == ProposalAction{1} &&
+          !ai.GetPartnerActionClosed(PlayerTypes{2}, DiplomaticActions{4}),
+          "active alliance renewal accepts bypassing state lists when cost <= 0");
+
+    // Active alliance 1 (empty action collection) -> diploAction == -1 -> accepts (1).
+    relations.SetIsAllied(0, 2, 1, 1);
+    check(ai.ProcessAction(allianceFrom2, PlayerTypes{2}) == ProposalAction{1},
+          "active alliance with empty action list accepts");
+
+    // Promises (0x7a5c1020): 0x9c55a0d8 rejects directly without closing action; other 4 map and check state.
+    ActionValue pledgeFrom2(2, 0, 0x7a5c1020u, 0x9c55a0d8u);
+    check(ai.ProcessAction(pledgeFrom2, PlayerTypes{2}) == ProposalAction{2},
+          "troop-border promise subtype 0x9c55a0d8 rejects directly");
+    int promiseIndex = 5;
+    for (std::uint32_t sub : {0xc298a89cu, 0xef5ea8c1u, 0xfadf5055u, 0x1347b09fu}) {
+        const DiplomaticActions action{promiseIndex++};
+        ai.ChangePartnerActionClosed(PlayerTypes{2}, action, true);
+        ActionValue promiseFrom2(2, 0, 0x7a5c1020u, sub);
+        check(ai.ProcessAction(promiseFrom2, PlayerTypes{2}) == ProposalAction{2} &&
+              !ai.GetPartnerActionClosed(PlayerTypes{2}, action),
+              "mapped promise subtype rejects when not in state lists");
+    }
+    ActionValue unknownPromise(2, 0, 0x7a5c1020u, 0xdeadbeefu);
+    check(ai.ProcessAction(unknownPromise, PlayerTypes{2}) == ProposalAction{1},
+          "unknown promise subtype leaves diploAction=-1 and accepts");
+
+    // 3. ProcessActionResult
+    ai.EditDiploActionEvaluators()[1].ChangeDesirability(DiplomaticActions{1}, FixedPoint{42});
+    ai.EditDiploActionEvaluators()[1].ChangeCost(DiplomaticActions{1}, FixedPoint{-900});
+    const auto beforeSavings = economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)];
+    ActionValue delegationTo1(0, 1, 0xc08d3473u);
+    ai.ProcessActionResult(delegationTo1, PlayerTypes{1}, ProposalAction{1});
+    check(ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{1}, nullptr, nullptr, DealDirection{0}) == FixedPoint{0} &&
+          ai.GetDiploActionEvaluators()[1].Cost(DiplomaticActions{1}, nullptr, nullptr, DealDirection{0}) == FixedPoint{0} &&
+          economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)] == beforeSavings &&
+          !ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{1}),
+          "accepted ProcessActionResult clears action without refund or closing");
+
+    // Rejected with result=2: refunds cost 25 into EXPANSION_SAVING, does not close, clears action.
+    ai.EditDiploActionEvaluators()[1].ChangeDesirability(DiplomaticActions{1}, FixedPoint{19});
+    ai.ProcessActionResult(delegationTo1, PlayerTypes{1}, ProposalAction{2});
+    check(economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)] == beforeSavings + FixedPoint{25} &&
+          !ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{1}) &&
+          ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{1}, nullptr, nullptr, DealDirection{0}) == FixedPoint{0},
+          "rejected ProcessActionResult refunds positive cost and clears action without closing");
+
+    // Rejected with result=12 (embassy cost 50): refunds 50, marks partner action closed, clears action.
+    ai.EditDiploActionEvaluators()[1].ChangeDesirability(DiplomaticActions{3}, FixedPoint{33});
+    ActionValue embassyTo1(0, 1, 0xe7bac8f1u);
+    ai.ProcessActionResult(embassyTo1, PlayerTypes{1}, ProposalAction{12});
+    check(economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)] == beforeSavings + FixedPoint{75} &&
+          ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{3}) &&
+          ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{3}, nullptr, nullptr, DealDirection{0}) == FixedPoint{0},
+          "result=12 refunds cost, closes partner action, and clears action");
+
+    // Zero-cost action (open borders): result=12 does not touch savings, still closes & clears.
+    ai.EditDiploActionEvaluators()[1].ChangeDesirability(DiplomaticActions{0}, FixedPoint{11});
+    ActionValue openBordersTo1(0, 1, 0xb4f9542du);
+    ai.ProcessActionResult(openBordersTo1, PlayerTypes{1}, ProposalAction{12});
+    check(economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)] == beforeSavings + FixedPoint{75} &&
+          ai.GetPartnerActionClosed(PlayerTypes{1}, DiplomaticActions{0}) &&
+          ai.GetDiploActionEvaluators()[1].Desirability(DiplomaticActions{0}, nullptr, nullptr, DealDirection{0}) == FixedPoint{0},
+          "zero-cost rejected action skips refund while closing and clearing");
+
+    // Unmapped action type: no refund, no close, no crash.
+    ActionValue unknownTo1(0, 1, 0x11223344u);
+    ai.ProcessActionResult(unknownTo1, PlayerTypes{1}, ProposalAction{12});
+    check(economic.savings()[unsigned(Economic::SAVINGS_TYPE::EXPANSION_SAVING)] == beforeSavings + FixedPoint{75},
+          "unmapped action result is a safe no-op");
+
+    // 4. OnChangedDiplomaticState reporting (0x20623f0)
+    struct RecordedEvent {
+        unsigned type = 0, subtype = 0;
+        int owner = -1, opponent = -1;
+        bool changed = false;
+    };
+    static std::vector<RecordedEvent> events;
+    events.clear();
+    Cache::Dispatcher::Register(0xeaa9d373u,
+        [](unsigned hEvent, const Events::EventData1* data, const Data::TypedVariantMap* map) {
+            RecordedEvent rec;
+            rec.type = hEvent;
+            rec.subtype = data->hSubType;
+            rec.owner = data->iData1;
+            rec.opponent = data->iData2;
+            if (map) {
+                if (auto it = map->find(0x15808e44u); it != map->end()) rec.changed = static_cast<bool>(it->second);
+            }
+            events.push_back(rec);
+        }, nullptr);
+    // Keep opponent 1 uninitialized so Execute(0) is a fast no-op while still testing reporting.
+    ai.EditDiploActionEvaluators()[1].Uninitialize();
+    ai.OnChangedDiplomaticState(PlayerTypes{1}, 2, 2);
+    ai.OnChangedDiplomaticState(PlayerTypes{1}, 2, 5);
+    ai.OnChangedDiplomaticState(PlayerTypes{-1}, 0, 1);
+    ai.OnChangedDiplomaticState(PlayerTypes{1}, 1, -1);
+    check(events.size() == 4 &&
+          events[0].type == 0xeaa9d373u && events[0].subtype == 0x8654469fu &&
+          events[0].owner == 0 && events[0].opponent == 1 && !events[0].changed &&
+          events[1].owner == 0 && events[1].opponent == 1 && events[1].changed &&
+          events[2].owner == 0 && events[2].opponent == -1 && events[2].changed &&
+          events[3].owner == 0 && events[3].opponent == 1 && events[3].changed,
+          "OnChangedDiplomaticState always emits event 0xeaa9d373/0x8654469f with oldState != newState");
+
+    game.player_lifecycle.diplomacy = nullptr;
+    p0.m_pkCityAIManager = nullptr;
+    ai.Uninitialize();
+    global.Uninitialize();
+}
+
 void captured(Simulation::Test::DefinitionContext& fixture, sqlite3* db) {
     fixture.context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(db));
     fixture.context.LoadCatalogs();
@@ -203,7 +570,11 @@ int main(int argc, char** argv) {
     active.global_ai = &fixture->global_ai;
     Context::Globals::ms_pkCurrentGame = &active;
     if (db) captured(*fixture, raw);
-    else synthetic(*fixture);
+    else {
+        synthetic(*fixture);
+        convertDealAction();
+        dealValuesAndActions(*fixture);
+    }
     check(!fixture->gameplay.calls && !fixture->map.calls, "diplomatic load and trigger consume no RNG");
     Context::Globals::ms_pkCurrentGame = nullptr;
     Context::Globals::ms_pkCurrentContext = nullptr;
@@ -227,16 +598,11 @@ int main(int argc, char** argv) {
 // XP2 test 0x2062670 Diplomatic::OnEmergencyAllianceStarted
 // XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
 // XP2 test 0x2062cb0 Diplomatic::WillUseNukesAgainst
-// XP2 test 0x2062d80 Diplomatic::MakePromise
-// XP2 test 0x2063190 Diplomatic::DealValue
-// XP2 test 0x2063230 Diplomatic::ChangeDealValue
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
 // XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
-// XP2 test 0x2063960 Diplomatic::DisposeOfCapturedCity
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
-// XP2 test 0x2063d50 Diplomatic::ConvertDealActionToDiplomaticAction
 // XP2 test 0x2063e00 Diplomatic::GetBestAction
 // XP2 test 0x2063f10 Diplomatic::EvaluateDeal
 // XP2 test 0x2064fb0 Diplomatic::EvaluateDealItemDesirability
@@ -244,5 +610,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2065eb0 Diplomatic::CanBuildDeal
 // XP2 test 0x2067ec0 Diplomatic::TryBuildDeal
 // XP2 test 0x2067fd0 Diplomatic::ProcessDeal
-// XP2 test 0x20692e0 Diplomatic::ProcessAction
-// XP2 test 0x2069740 Diplomatic::ProcessActionResult
