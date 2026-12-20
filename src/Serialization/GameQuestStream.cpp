@@ -160,9 +160,9 @@ IStream& operator>>(IStream& in, GameCore::Emergency::Instance& e) {
 // Linux XP2 RVA 0x292a200
 OStream& operator<<(OStream& out, const GameCore::Emergency::EmergencySignal& signal) {
     Write(out.bytes, 1);
-    WritePlayerID(out.bytes, signal.player);
-    out << GameCore::EmergencyTypes(signal.type);
-    WritePlayerID(out.bytes, signal.target);
+    WritePlayerID(out.bytes, int(signal.player));
+    out << signal.type;
+    WritePlayerID(out.bytes, int(signal.target));
     Write(out.bytes, signal.start);
     Write(out.bytes, int(signal.event));
     return out;
@@ -171,11 +171,12 @@ OStream& operator<<(OStream& out, const GameCore::Emergency::EmergencySignal& si
 // Linux XP2 RVA 0x292a270
 IStream& operator>>(IStream& in, GameCore::Emergency::EmergencySignal& signal) {
     require_version(in.bytes, 1);
-    ReadPlayerID(in.bytes, signal.player);
-    GameCore::EmergencyTypes type;
-    in >> type;
-    signal.type = int(type);
-    ReadPlayerID(in.bytes, signal.target);
+    int id;
+    ReadPlayerID(in.bytes, id);
+    signal.player = GameCore::PlayerTypes(id);
+    in >> signal.type;
+    ReadPlayerID(in.bytes, id);
+    signal.target = GameCore::PlayerTypes(id);
     Read(in.bytes, signal.start);
     Read(in.bytes, signal.event);
     return in;
@@ -199,7 +200,9 @@ IStream& operator>>(IStream& in, GameCore::Emergency::Manager& manager) {
         manager.ConfigureInstance(e);
     });
     read_sequence(in.bytes, manager.signals, [&] {
-        in >> manager.signals.emplace_back(-1, GameCore::Emergency::Instance{}, 0);
+        GameCore::Emergency::EmergencySignal signal;
+        in >> signal;
+        manager.signals.push_back(signal);
     });
     return in;
 }

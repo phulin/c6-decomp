@@ -2357,8 +2357,8 @@ void quest_records() {
     const auto& signal = emergencies.signals.front();
     check(bytes.peek() == EOF && restored.scores[63] == -8 && restored.failed &&
           restored.strings == std::vector<std::string>{"", "name"} && emergencies.signals.size() == 2 &&
-          signal.player == 3 && signal.type == 0 && signal.target == 7 && signal.start == 34 &&
-          signal.event == Emergency::target_end && emergencies.signals.back().player == 4,
+          int(signal.player) == 3 && int(signal.type) == 0 && int(signal.target) == 7 && signal.start == 34 &&
+          std::uint32_t(signal.event) == Emergency::target_end && int(emergencies.signals.back().player) == 4,
           "ordered pending emergency notifications, flags, strings and scores");
     std::istringstream short_bytes(bytes.str().substr(0, bytes.str().size() - 1));
     Serialization::IStream truncated{short_bytes, f.defs, {}};
@@ -2367,6 +2367,8 @@ void quest_records() {
         truncated >> emergencies;
         throw std::logic_error("accepted short emergency signal");
     } catch (const std::runtime_error&) {}
+    check(emergencies.signals.size() == 1 && std::uint32_t(emergencies.signals.front().event) == Emergency::target_end,
+          "truncated queue retains only fully populated signals");
 }
 
 void archived_quests(std::istream& in, Fixture& f) {

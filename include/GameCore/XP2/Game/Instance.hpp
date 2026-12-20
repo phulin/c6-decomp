@@ -13,7 +13,7 @@ struct Instance final : Simulation::Components::Game {
 
 public:
     // XP2 declaration 0x2d787c0
-    void Destruct();
+    ~Instance() override;
 };
 
 } // namespace GameCore::XP2::Game

@@ -232,6 +232,7 @@ const GameCore::Game::GlobalParameters& Instance::GetParameters() {
     return parameters;
 }
 
+// Linux XP2 RVA 0x2660bf0 (deleting destructor)
 Instance::~Instance() {
     while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
 }
@@ -324,19 +325,6 @@ GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
 // Linux XP2 RVA 0x21043f0
 bool Instance::HasGlobalAi() const {
     return global_ai != nullptr;
-}
-
-// XP2 pending 0x2660bf0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2660bf0: push   rbx
-    0x2660bf1: mov    rbx,rdi
-    0x2660bf4: call   1e31f30 <GameCore::Game::Instance::~Instance()@plt>
-    0x2660bf9: mov    rdi,rbx
-    0x2660bfc: pop    rbx
-    0x2660bfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2660bf0);
 }
 
 // XP2 pending 0x2661690

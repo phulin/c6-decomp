@@ -61,6 +61,7 @@ public:
 
     Instance() = default;
     Instance(const Instance& other);
+    // XP2 declaration 0x2660bf0
     ~Instance() override;
     Instance& operator=(const Instance&) = delete;
 
@@ -76,8 +77,6 @@ public:
     const GameCore::AI::GlobalAi & GetGlobalAi() const;
     GameCore::AI::GlobalAi & EditGlobalAi();
     bool HasGlobalAi() const;
-    // XP2 declaration 0x2660bf0
-    void Destruct();
     // XP2 declaration 0x2661690
     bool RestoreVisualState();
     // XP2 declaration 0x26617c0

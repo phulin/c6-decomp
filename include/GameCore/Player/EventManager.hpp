@@ -377,7 +377,7 @@ struct Signals {
 
 public:
     // XP2 declaration 0x2695140
-    void Destruct();
+    ~Signals();
 };
 
 } // namespace GameCore::Game

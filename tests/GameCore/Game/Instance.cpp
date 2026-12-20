@@ -1272,6 +1272,33 @@ void test_one_line() {
     check(output.str() == "ok\n0\n" && game.map.calls == 1, "next command could not resume");
 }
 
+void test_deleting_destructors() {
+    Simulation::Components::Context context;
+    for (bool expansion : {false, true}) {
+        using Game = GameCore::Game::Instance;
+        std::unique_ptr<Game> game;
+        if (expansion)
+            game = std::make_unique<GameCore::XP2::Game::Instance>(context, Simulation::Components::Resolve{});
+        else
+            game = std::make_unique<Game>();
+
+        std::vector<int> order;
+        struct Registration {
+            std::vector<int>& order;
+            int id;
+            ~Registration() { order.push_back(id); }
+        };
+        for (const auto* name : {"first", "second"}) {
+            auto token = std::make_shared<Registration>(order, int(game->m_kComponentRegistry.size()));
+            game->RegisterComponent(name, [token]() -> GameCore::Game::Component::IInstance* { return nullptr; });
+        }
+        check(order.empty(), "registry retains both creators");
+        std::unique_ptr<GameCore::Game::IInstance> owner = std::move(game);
+        owner.reset();
+        check(order == std::vector<int>{1, 0}, "virtual delete releases game creators in reverse order");
+    }
+}
+
 void test_phase_time_limits() {
     GameCore::Game::Instance unbound;
     check(unbound.GetBasePhaseTimeLimit() == 0 &&
@@ -1342,6 +1369,7 @@ int main() {
         if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();
         test_one_line();
+        test_deleting_destructors();
         test_phase_time_limits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
@@ -1350,6 +1378,5 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x2660bf0 Instance::~Instance
 // XP2 test 0x2661690 Instance::RestoreVisualState
 // XP2 test 0x26617c0 Instance::InitializeVisualState
