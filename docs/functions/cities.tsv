@@ -276,6 +276,8 @@ rva	implementation	test	status	limits
 0x286fbb0	Simulation::SimpleScoring::operator>	tests/GameCore/City/Growth.cpp CheckWorkerScores	implemented	-
 0x286fbd0	Simulation::SimpleScoring::Initialize	tests/GameCore/City/Growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
 0x286fd10	GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack	tests/GameCore/City/Growth.cpp CheckWorkerScores	implemented	Tail call from the city assignment specialization to 0x286ff40.
+0x286fcc0	Simulation::OtherOwningCity::OtherOwningCity(copy)	tests/GameCore/City/Growth.cpp CheckWorkerAssignment	implemented	City_Citizens.cpp:495. Copy the owning CityID into the appeal filter.
+0x286fee0	Simulation::OtherOwningCity::OtherOwningCity(move)	tests/GameCore/City/Growth.cpp CheckWorkerAssignment	implemented	Move the non-const CityID into the callback. Source retains its component bits.
 0x286ff00	Simulation::OtherOwningCity::operator()	tests/GameCore/City/Growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
 0x286ff40	GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack	tests/GameCore/City/Growth.cpp CheckWorkerScores	implemented	Shared weighted solver instantiated for city worker scores with unit weight and deficit-aware comparison.
 0x2870430	Simulation::SimpleScoring::Beats	tests/GameCore/City/Growth.cpp CheckWorkerScores	implemented	-

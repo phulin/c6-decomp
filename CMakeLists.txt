@@ -100,6 +100,9 @@ if(C6_CHECKS)
     c6_check(city_stream Serialization/CityStream)
     c6_check(city_transfer GameCore/City/Transfer)
     target_sources(check_city_transfer PRIVATE
+        tests/GameCore/City/IInitializationParameters.cpp
+        tests/GameCore/City/InitializationParameters.cpp
+        tests/GameCore/City/Manager.cpp
         tests/GameCore/AI/Control/DiplomaticActionContract.cpp
         tests/GameCore/AI/DiplomaticActionEvaluators.cpp
         tests/GameCore/AI/DiplomaticActionHandler.cpp

@@ -538,11 +538,22 @@ void DistrictYields::AddAppealYieldChange(Index yield, Index minimum, Index amou
     appeal.push_back({yield, minimum, amount});
 }
 
+namespace {
+struct MatchesAppealChange {
+    GameCore::YieldTypes yield;
+    int minimum;
+    int amount;
+
+    // Linux XP2 RVA 0x2920be0
+    bool operator()(const DistrictAppeal& row) const noexcept {
+        return row.yield == int(yield) && row.minimum == minimum && row.amount == amount;
+    }
+};
+} // namespace
+
 // Linux XP2 RVA 0x291f1d0
 void DistrictYields::RemoveAppealYieldChange(Index yield, Index minimum, Index amount) {
-    const auto it = std::ranges::find_if(appeal, [=](const auto& row) {
-        return row.yield == yield && row.minimum == minimum && row.amount == amount;
-    });
+    const auto it = std::ranges::find_if(appeal, MatchesAppealChange{GameCore::YieldTypes(yield), minimum, amount});
     if (it != appeal.end()) appeal.erase(it);
 }
 

@@ -110,7 +110,9 @@ rva	implementation	test	status	limits
 0x286fb10	Simulation::CityCommandContext::IsYieldDisfavored	tests/GameCore/City/Commands/Manager.cpp focus	implemented	-
 0x2881a50	Simulation::CityCommandContext::CanSwapPlotFromCity	tests/GameCore/City/Commands/Manager.cpp swap_rules	implemented	Bound improvement definitions and optional economic manager. Missing transfer state means no conquest.
 0x2881d60	Simulation::CityCommandContext::SwapPlotFromCity	tests/GameCore/City/Commands/Manager.cpp swaps	implemented	Uses existing partial AnnexPlot.
-0x2882890	Simulation::CityCommandContext::CheckSwapNeighbor	tests/GameCore/City/Commands/Manager.cpp swap_rules	implemented	-
+0x2882840	Simulation::SwapNeighbor::SwapNeighbor(move)	tests/GameCore/City/Commands/Manager.cpp swap_rules, swaps	implemented	City_Culture.cpp:682. Moving copies the const CityID and shares both ring flags.
+0x2882860	Simulation::SwapNeighbor::SwapNeighbor(copy)	tests/GameCore/City/Commands/Manager.cpp swap_rules, swaps	implemented	CityID by value, adjacency and veto by reference.
+0x2882890	Simulation::SwapNeighbor::operator()	tests/GameCore/City/Commands/Manager.cpp swap_rules	implemented	-
 0x2899050	Simulation::CityCommandContext::GetManagedPlots	tests/GameCore/City/Commands/Manager.cpp recorded_citizen, wrapped_preview	implemented	Bound worker inputs and four typed result arrays. Repeated plots read the same city index.
 0x28c9030	Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot	tests/GameCore/City/Commands/Manager.cpp indexing	implemented	City and coordinate overload uses the live map dimensions and wrapping.
 0x28c90d0	Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot	tests/GameCore/City/Commands/Manager.cpp indexing	implemented	Radius-four axial index computed from ring sides.

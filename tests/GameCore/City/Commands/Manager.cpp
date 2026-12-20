@@ -565,6 +565,7 @@ void swap_rules() {
     neighbor.city = true;
     check(!ctx.CanSwapPlotFromCity(target), "adjacent to different city");
     neighbor.city = false;
+    check(ctx.CanSwapPlotFromCity(target), "previous ring veto does not persist into the next query");
     f.assign({18, 14}, donor);
     check(!ctx.CanSwapPlotFromCity({18, 14}), "missing common border");
     f.assign({18, 15}, donor);

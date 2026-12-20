@@ -529,6 +529,9 @@ void CheckWorkerAssignment() {
     inputs.yield_rules = &world.rules;
     GameCore::City::Citizens citizens{{{1}, {}, {}, {}}, 1};
     const Simulation::OtherOwningCity other{inputs.city};
+    auto copy = other;
+    Simulation::OtherOwningCity moved(std::move(copy));
+    Check(!moved({3, 4}) && moved({2, 4}) && !copy({3, 4}), "moved filter retains typed city ID");
     Check(!other({3, 4}) && other({3, 5}) && other({2, 4}), "appeal predicate compares both fields");
 
     std::vector<int> calls;

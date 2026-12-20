@@ -7,6 +7,7 @@
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -1090,8 +1091,13 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
     }
 
     remove_governors(*this, old);
-    FoundCity::Parameters params{original_owner, game.players.at(target).city_order.empty(),
-                                  original_capital, type, GetTurnCityFounded(old), old.name};
+    GameCore::City::InitializationParameters params;
+    params.m_eOriginalOwner = GameCore::PlayerTypes(original_owner);
+    params.m_bCapital = game.players.at(target).city_order.empty();
+    params.m_bOriginalCapital = original_capital;
+    params.m_eTransferType = GameCore::CityTransferTypes(type);
+    params.m_iTurnCityFounded = GetTurnCityFounded(old);
+    params.m_szName = old.name.c_str();
     cities.SetAsCapital(old, false);
     Destroy(&old);
     if (effects.displace) {
@@ -1109,7 +1115,9 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
         RefreshViews();
     }
     CheckIfOccupyingCities(from, target);
-    auto* city = cities.Create(target, params, location, true);
+    auto* city = cities.Create(target, {Int(params.m_eOriginalOwner), params.m_bCapital,
+        params.m_bOriginalCapital, Hash(params.m_eTransferType), params.m_iTurnCityFounded,
+        params.m_szName.c_str()}, location, true);
     if (!city) return nullptr;
     // Initialize copies the new owner to the pre-occupation field (0x28947b6).
     SetOwnerBeforeOccupation(*city, target);

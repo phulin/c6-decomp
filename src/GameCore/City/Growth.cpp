@@ -262,9 +262,17 @@ void City::ChangePopulation(std::int32_t delta, const PopulationEffects* effects
     }
 }
 
+OtherOwningCity::OtherOwningCity(WorkerCityID id) : city(GameCore::PlayerTypes(id.owner), id.id) {}
+
+// Linux XP2 RVA 0x286fcc0
+OtherOwningCity::OtherOwningCity(const OtherOwningCity&) = default;
+
+// Linux XP2 RVA 0x286fee0
+OtherOwningCity::OtherOwningCity(OtherOwningCity&&) = default;
+
 // Linux XP2 RVA 0x286ff00
 bool OtherOwningCity::operator()(WorkerCityID owning_city) const noexcept {
-    return owning_city != city;
+    return GameCore::Player::CityID(GameCore::PlayerTypes(owning_city.owner), owning_city.id) != city;
 }
 
 // Linux XP2 RVA 0x286fbd0
@@ -595,7 +603,7 @@ bool Citizens::TryAssignAllWorkers(bool notify, const Simulation::WorkerInputs& 
     for (std::int32_t i = 0; i < static_cast<std::int32_t>(plots.size()); ++i) {
         if (inputs.appeal && static_cast<std::size_t>(i) < inputs.plots.size() && inputs.plots[i].present) {
             const auto* plot = inputs.appeal->EditPlot(inputs.plots[i].location);
-            inputs.appeal->UpdateAndTestAdjacent(plot, [&](const Simulation::Appeal::Plot& adjacent) {
+            inputs.appeal->UpdateAndTestAdjacent(plot, [other, &inputs](const Simulation::Appeal::Plot& adjacent) {
                 const auto& tile = inputs.appeal->Yields().plots.at(adjacent.index);
                 return other({tile.owner, tile.city_id});
             });

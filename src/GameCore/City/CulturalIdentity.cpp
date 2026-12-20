@@ -634,17 +634,47 @@ void PressureQuery::VisitPlot(const GameCore::Map::IInstance::Plot* plot, Int& d
     if (details) details->push_back(record);
 }
 
+namespace {
+
+struct PressureVisitor {
+    GameCore::PlayerTypes owner;
+    PlotCoord location;
+    GameCore::PlayerTypes liberator;
+    GameCore::FixedPoint& domestic;
+    GameCore::FixedPoint& foreign;
+    std::vector<GameCore::City::CityIdentityPressure>* details;
+    bool assume_owner;
+    const Context& world;
+
+    PressureVisitor(const PressureQuery& query, GameCore::FixedPoint& home, GameCore::FixedPoint& away,
+                    std::vector<GameCore::City::CityIdentityPressure>* rows)
+        : owner(GameCore::PlayerTypes(query.owner)), location(query.location), liberator(GameCore::PlayerTypes(query.liberator)),
+          domestic(home), foreign(away), details(rows), assume_owner(query.assume_owner), world(query.world) {}
+
+    // Linux XP2 RVA 0x2878100
+    PressureVisitor(PressureVisitor&&) = default;
+    // Linux XP2 RVA 0x2878140
+    PressureVisitor(const PressureVisitor&) = default;
+
+    void operator()(const GameCore::Map::IInstance::Plot* plot) const {
+        PressureQuery{world, Int(owner), location, Int(liberator), assume_owner}
+            .VisitPlot(plot, domestic.raw, foreign.raw, details);
+    }
+};
+
+} // namespace
+
 // Linux XP2 RVA 0x2873e20
 Int PressureQuery::GetLoyaltyPerTurnFromIdentityPressureRatio(
     std::vector<GameCore::City::CityIdentityPressure>* details, bool raw) const {
     if (owner == -1) return 0;
-    Int domestic = 0, foreign = 0;
+    GameCore::FixedPoint home{}, away{};
     const auto& r = world.rules;
     if (world.map && location.IsValid()) {
-        world.map->IterateNeighbors(location.x, location.y, r.radius, [&](const GameCore::Map::IInstance::Plot* plot) {
-            VisitPlot(plot, domestic, foreign, details);
-        });
+        const GameCore::Map::IInstance::Visitor visit = PressureVisitor(*this, home, away, details);
+        world.map->IterateNeighbors(location, r.radius, visit);
     }
+    const Int domestic = home.raw, foreign = away.raw;
     if (raw) return domestic - foreign;
     if (!domestic && !foreign) return 0;
     const Int maximum = q8(r.max_loyalty), neutral = q8(r.neutral_loyalty);
@@ -696,25 +726,49 @@ Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromStarvation(con
     return turns_left == -1 ? 0 : Simulation::Identity::q8(w.rules.starvation);
 }
 
-// Linux XP2 RVA 0x2878760
+namespace {
+
+struct DomesticRouteVisitor {
+    PlayerTypes owner;
+    const FixedPoint rate;
+    FixedPoint& total;
+
+    DomesticRouteVisitor(PlayerTypes player, FixedPoint amount, FixedPoint& sum)
+        : owner(player), rate(amount), total(sum) {}
+
+    // Linux XP2 RVA 0x28786f0
+    DomesticRouteVisitor(DomesticRouteVisitor&&) = default;
+    // Linux XP2 RVA 0x2878720
+    DomesticRouteVisitor(const DomesticRouteVisitor&) = default;
+
+    // Linux XP2 RVA 0x2878760
+    void operator()(const GameCore::Trade::Route& route) const {
+        if (route.GetDestinationCity().owner == int(owner))
+            total.raw = Simulation::Identity::add(total.raw, rate.raw);
+    }
+};
+
+} // namespace
+
 void CulturalIdentity::VisitOutgoingRoute(const GameCore::Trade::Route& route, Simulation::Identity::Int rate_q8, Simulation::Identity::Int& total_q8) const {
-    if (route.GetDestinationCity().owner == owner) total_q8 = Simulation::Identity::add(total_q8, rate_q8);
+    auto total = FixedPoint::FromRaw(total_q8);
+    DomesticRouteVisitor(PlayerTypes(owner), FixedPoint::FromRaw(rate_q8), total)(route);
+    total_q8 = total.raw;
 }
 
 // Linux XP2 RVA 0x2875b90
 Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromTradeRoutes(const Simulation::Identity::Context& w) const {
-    const Simulation::Identity::Int per_route = w.player(owner).GetIdentityPerTurnForDomesticTradeRouteOrigin().raw;
-    if (!per_route) return 0;
-    Simulation::Identity::Int result = 0;
+    const auto per_route = w.player(owner).GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    if (!per_route.raw) return 0;
+    FixedPoint result{};
     if (w.routes && trade_city) {
-        trade_city->IterateOutgoingRoutes(w.routes, [&](const GameCore::Trade::Route& route) {
-            VisitOutgoingRoute(route, per_route, result);
-        });
+        const DomesticRouteVisitor visit(PlayerTypes(owner), per_route, result);
+        trade_city->IterateOutgoingRoutes(w.routes, DomesticRouteVisitor(visit));
     } else {
         for (Simulation::Identity::Int destination : outgoing_destinations)
-            if (destination == owner) result = Simulation::Identity::add(result, per_route);
+            if (destination == owner) result.raw = Simulation::Identity::add(result.raw, per_route.raw);
     }
-    return result;
+    return result.raw;
 }
 
 // Linux XP2 RVA 0x2875c80

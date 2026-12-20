@@ -138,7 +138,8 @@ struct Instance;
 
 struct EventManager {
     Instance* parent = nullptr;
-    EventManager() = default;
+    // XP2 declaration 0x28870a0
+    EventManager();
     EventManager(const EventManager&) = delete;
     EventManager& operator=(const EventManager&) = delete;
     ~EventManager();
@@ -148,10 +149,6 @@ struct EventManager {
 
 private:
     std::function<void()> disconnect{};
-
-public:
-    // XP2 declaration 0x28870a0
-    static void Construct();
 };
 
 } // namespace GameCore::City

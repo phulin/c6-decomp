@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/City/WorkerCityID.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
 #include <cstddef>
@@ -57,7 +58,10 @@ struct WorkerYield {
 };
 
 struct OtherOwningCity {
-    WorkerCityID city;
+    GameCore::Player::CityID city;
+    explicit OtherOwningCity(WorkerCityID);
+    OtherOwningCity(const OtherOwningCity&);
+    OtherOwningCity(OtherOwningCity&&);
     [[nodiscard]] bool operator()(WorkerCityID owning_city) const noexcept;
 };
 

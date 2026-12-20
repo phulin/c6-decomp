@@ -439,12 +439,34 @@ bool ManageCitizen::UpdatesEndTurnBlockingState() {
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2882890
+namespace {
+
+struct SwapNeighbor {
+    const GameCore::Player::CityID city;
+    bool& adjacent;
+    bool& other_center;
+
+    SwapNeighbor(WorkerCityID id, bool& owned, bool& other)
+        : city(GameCore::PlayerTypes(id.owner), id.id), adjacent(owned), other_center(other) {}
+
+    // Linux XP2 RVA 0x2882840
+    SwapNeighbor(SwapNeighbor&&) = default;
+    // Linux XP2 RVA 0x2882860
+    SwapNeighbor(const SwapNeighbor&) = default;
+
+    // Linux XP2 RVA 0x2882890
+    void operator()(const GameCore::Map::IInstance::Plot* neighbor, const GameCore::City::Placement& cities) const {
+        if (!neighbor) return;
+        const auto& tile = cities.plots.at(neighbor->index);
+        if (tile.purchased == WorkerCityID{int(city.GetOwner()), city.GetID()}) adjacent = true;
+        else if (tile.city) other_center = true;
+    }
+};
+
+} // namespace
+
 void CityCommandContext::CheckSwapNeighbor(const GameCore::Map::IInstance::Plot* neighbor, bool& adjacent, bool& other_center) const {
-    if (!neighbor) return;
-    const auto& tile = world.cities.plots.at(neighbor->index);
-    if (tile.purchased == city.key) adjacent = true;
-    else if (tile.city) other_center = true;
+    SwapNeighbor(city.key, adjacent, other_center)(neighbor, world.cities);
 }
 
 // Linux XP2 RVA 0x2881a50
@@ -468,9 +490,11 @@ bool CityCommandContext::CanSwapPlotFromCity(PlotCoord location) const {
     }
     if (map->GetPlotDistance(plot->index, map->GetPlotIndex(city.identity.location)) > 3) return false;
     bool adjacent = false, other_center = false;
-    map->IterateRing(location.x, location.y, 1, [&](const auto* neighbor) {
-        CheckSwapNeighbor(neighbor, adjacent, other_center);
-    });
+    const GameCore::Map::IInstance::Visitor visit =
+        [check = SwapNeighbor(city.key, adjacent, other_center), &cities = world.cities](const auto* neighbor) {
+            check(neighbor, cities);
+        };
+    map->IterateRing(plot, 1, visit);
     if (!adjacent || other_center) return false;
     if (economic && economic->IsAllowedToUse(city.key.owner) && improvement &&
         (improvement->mode == Builder::Mode::industry || improvement->mode == Builder::Mode::corporation))
