@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustPlayerBuffUnitProductionYieldEffect : public GameCore::AI::GameEffectAnalysis {
+    struct ProductionYieldData;
 public:
-    class ProductionYieldData;
     // XP2 declaration 0x20d38f0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustPlayerBuffUnitProductionYieldEffect::ProductionYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustPlayerBuffUnitProductionYieldEffect::ProductionYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20dfda0
     ProductionYieldData();
     // XP2 declaration 0x20e1fc0
     virtual ~ProductionYieldData();
-private:
     GameCore::YieldTypes yieldType;  // 0x8
     int m_amount;  // 0xc
 };

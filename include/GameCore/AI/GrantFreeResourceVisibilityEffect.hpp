@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class GrantFreeResourceVisibilityEffect : public GameCore::AI::GameEffectAnalysis {
+    struct FreeResourceVisbilityData;
 public:
-    class FreeResourceVisbilityData;
     // XP2 declaration 0x20d53d0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class GrantFreeResourceVisibilityEffect::FreeResourceVisbilityData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct GrantFreeResourceVisibilityEffect::FreeResourceVisbilityData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e0070
     FreeResourceVisbilityData();
     // XP2 declaration 0x20e2140
     virtual ~FreeResourceVisbilityData();
-private:
     GameCore::ResourceTypes m_resource;  // 0x8
 };
 
