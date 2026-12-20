@@ -196,3 +196,4 @@ rva	implementation	test	status	limits
 0x2d072d0	GameCore::Map::IInstance::GetGridDimensions	tests/GameCore/Map/IInstance.cpp edges	implemented	-
 0x2d13520	GameCore::Map::Landmass::Container::GetLandmasses	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
 0x2d19d20	GameCore::Map::Landmass::Instance::GetCentroid	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2cef3e0	GameCore::Map::Landmass::Container::GetSizeNthSmallest comparator	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Strict signed greater-than.

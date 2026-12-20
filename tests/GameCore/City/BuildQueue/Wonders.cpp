@@ -1117,6 +1117,7 @@ void coastal_completion() {
               "coastal start and progress differ");
         log.push_back(percent);
     };
+    climate.ClearCoastalFlooding(nullptr);
     climate.ClearFlood(f.city.key, foreign);
     climate.ClearFlood(f.city.key, -1);
     coast.Complete(submerged);

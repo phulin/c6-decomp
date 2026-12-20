@@ -1,11 +1,18 @@
 #pragma once
 
+#include <EASTL/algorithm.h>
 #include <algorithm>
 #include <bit>
 #include <span>
 #include <vector>
 
 namespace Simulation::MapGeneration {
+
+template<class T, class Compare>
+// Linux XP2 RVA 0x2d11070 0x2d1bbc0
+const T& median_row(const T& a, const T& b, const T& c, Compare before) {
+    return eastl::median(a, b, c, before);
+}
 
 // XP2 partitions ranges larger than 28 before the final insertion pass.
 // Swaps across equal keys affect both starting regions and water territory IDs.
@@ -19,8 +26,7 @@ void partition_rows(std::span<T> rows, int depth, Compare before) {
     const auto& a = rows.front();
     const auto& b = rows[rows.size() / 2];
     const auto& c = rows.back();
-    const T pivot = before(a, b) ? (before(b, c) ? b : before(a, c) ? c : a)
-                                 : (before(a, c) ? a : before(b, c) ? c : b);
+    const T pivot = median_row(a, b, c, before);
     auto left = rows.begin(), right = rows.end();
     for (;;) {
         while (before(*left, pivot)) ++left;

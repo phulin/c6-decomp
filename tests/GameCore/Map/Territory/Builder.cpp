@@ -38,6 +38,10 @@ void container() {
     check(sites.GetSizeNthSmallest(1, false) == 10 && sites.GetSizeNthSmallest(2, false) == 5 &&
           sites.GetSizeNthSmallest(2, true) == 1 && sites.GetSizeNthSmallest(3, true) == -1 &&
           sites.GetSizeNthSmallest(5, false) == -1, "descending and water-only rank");
+    lake->ChangePlotCount(-4);
+    check(sites.GetSizeNthSmallest(2, true) == -3 && sites.GetSizeNthSmallest(1, true) == 10,
+          "negative plot count sorts below positive counts");
+    lake->ChangePlotCount(4);
     sites.SetAtPlot(1, *sea);
     check(read.GetAtPlot({1, 0}) == sea && read.GetAtPlot(1) == sea &&
           !read.GetAtPlot(-1) && !read.GetAtPlot(512) && !read.GetAtPlot(0) &&

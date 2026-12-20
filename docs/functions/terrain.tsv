@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2cce080	Simulation::Terrain::RiverEdits::SetNWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
 0x2cce650	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Single argument.
 0x2cce680	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Explicit direction.
-0x2cce690	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Default.
+0x2cce690	GameCore::Map::Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Default.
 0x2ccf6f0	Simulation::Terrain::Territory::GetID	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2ccf700	Simulation::Terrain::Territory::GetPrimaryTerrainClass	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2ccf710	Simulation::Terrain::Territory::GetPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
@@ -95,7 +95,7 @@ rva	implementation	test	status	limits
 0x2d19770	GameCore::Map::Terrain::Builder::VisitContinent	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2d19880	GameCore::Map::Terrain::Builder::VisitWater	tests/GameCore/Map/Terrain/Builder.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
 0x2d19af0	Simulation::Terrain::ShuffleContinents	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	-
-0x2d19ba0	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Both flags.
+0x2d19ba0	GameCore::Map::Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Both flags.
 0x2d1e1d0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Read the current map component via the explicit game context.
 0x2d1ead0	GameCore::Map::Territory::Container::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
 0x2d1eb20	GameCore::Map::Territory::Container::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
@@ -105,7 +105,7 @@ rva	implementation	test	status	limits
 0x2d1fee0	GameCore::Map::Territory::Container::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
 0x2d57890	Simulation::Terrain::MakeShuffledArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
 0x2d57e00	Simulation::Terrain::ShuffleArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d73af0	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One flag.
+0x2d73af0	GameCore::Map::Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One flag.
 0x2dd3dd0	GameCore::Map::Terrain::Builder::AddVolcano	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Supply StoreVolcanoData.
 0x2dd3eb0	Simulation::Terrain::Discovery::DiscoverVolcano	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Bound normal volcano list.
 0x2dd3f30	Simulation::Terrain::Discovery::ChooseVolcanoName	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Resolved links and major roster. Gameplay RNG.
@@ -140,3 +140,9 @@ rva	implementation	test	status	limits
 0x2df1450	GameCore::Map::Terrain::Manager::FillCache(int, GameCore::Map::Reflection::CoastalLowLand1*) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven fields of the reflected base. River direction bytes and flags are grouped in arrays.
 0x2df2770	GameCore::Map::Terrain::Manager::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
 0x2dedae0	GameCore::Map::Terrain::Manager::RegisterComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Records the index returned by registration on the current map. Explicit registry replaces global map lookup.
+0x2cce670	GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator=	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.
+0x2cce6d0	GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.
+0x2d19c90	GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator bool	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.
+0x2cce660	GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.
+0x2cce6e0	GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.
+0x2d19bb0	GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One-byte flag. Assignment returns the wrapper itself.

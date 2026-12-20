@@ -410,14 +410,7 @@ Simulation::Initialization::StartPosInfo StartPosInfo::None() {
     return Info(Simulation::Initialization::StartType::empty);
 }
 
-// XP2 pending 0x2d14250
-void StartPosInfo::Construct() {
-    /* XP2 assembly
-    0x2d14250: movabs rax,0xffffffff00000000
-    0x2d1425a: mov    QWORD PTR [rdi],rax
-    0x2d1425d: ret
-    */
-    ::xp2::unimplemented(0x2d14250);
-}
+// Linux XP2 RVA 0x2d14250
+StartPosInfo::StartPosInfo() : type(StartPosType::empty), m_ePlayer(PlayerTypes(-1)) {}
 
 } // namespace GameCore::Map

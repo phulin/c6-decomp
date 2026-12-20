@@ -65,3 +65,5 @@ rva	implementation	test	status	limits
 0x2d1e300	GameCore::Map::Territory::Container::CreateComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics. An installed registry can also take ownership of a preexisting standalone container.
 0x2d1e3e0	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Automatic release of plot IDs and recycled territory storage.
 0x2d1e410	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Virtual deletion through the owning map entry.
+0x2d1bbc0	Simulation::MapGeneration::median_row	tests/GameCore/Map/Territory/Builder.cpp water_order	implemented	Pinned EASTL median for water regions by signed plot count. Equal keys select the middle argument.
+0x2d1f0a0	GameCore::Map::Territory::Container::GetSizeNthSmallest comparator	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Strict signed greater-than.

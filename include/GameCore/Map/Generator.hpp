@@ -15,16 +15,12 @@ namespace Simulation::Initialization { struct Initializer; struct MapParameters;
 namespace GameCore::Map {
 
 // Map script and initializer entry points share the explicit start tree.
-struct StartPosInfo {
+struct StartPositions {
     struct Leader { Simulation::Initialization::Hash type; };
     struct Civilization { Simulation::Initialization::Hash type; };
     Simulation::Initialization::Initializer& game;
 
     [[nodiscard]] const std::map<Simulation::Initialization::Id, Simulation::Initialization::StartPosInfo>& GetStartPositions() const;
-    [[nodiscard]] static Simulation::Initialization::StartPosInfo Info(Simulation::Initialization::StartType type);
-    [[nodiscard]] static Simulation::Initialization::StartPosInfo RandomMajor();
-    [[nodiscard]] static Simulation::Initialization::StartPosInfo RandomMinor();
-    [[nodiscard]] static Simulation::Initialization::StartPosInfo PlayerInfo(Simulation::Initialization::Id player);
     [[nodiscard]] Simulation::Initialization::StartPosInfo Info(Leader) const;
     [[nodiscard]] Simulation::Initialization::StartPosInfo Info(Civilization) const;
     [[nodiscard]] Simulation::Initialization::Id GetStartPositionCount(Leader) const;
@@ -35,10 +31,7 @@ struct StartPosInfo {
     void SetStartPosition(Simulation::Initialization::Id plot, Leader);
     void SetStartPosition(Simulation::Initialization::Id plot, Civilization);
 
-public:
-    static Simulation::Initialization::StartPosInfo None();
     // XP2 declaration 0x2d14250
-    static void Construct();
 };
 
 } // namespace GameCore::Map

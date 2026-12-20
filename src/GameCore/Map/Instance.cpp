@@ -1217,8 +1217,8 @@ int Container::GetSizeNthSmallest(int rank, bool land_only) const {
     for (const auto& entry : slots.entries)
         if (entry && (!land_only || !entry->IsWater())) sizes.push_back(entry->GetPlotCount());
     if (rank > int(sizes.size())) return -1;
-    // XP2's predicate at 0x2cef3e0 uses signed greater-than.
-    std::sort(sizes.begin(), sizes.end(), std::greater<int>{});
+    // Linux XP2 RVA 0x2cef3e0
+    std::sort(sizes.begin(), sizes.end(), [](int a, int b) { return a > b; });
     return sizes[rank - 1];
 }
 

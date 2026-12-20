@@ -1855,9 +1855,9 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     if (jobs.empty()) {
         const auto& regions = map->GetRegions();
         jobs.reserve(regions.GetCount());
-        for (const auto& entry : regions.instances.entries) {
-            if (!entry || !map->GetAreas().Get(entry->GetArea()) || entry->GetPlotCount() <= 0) continue;
-            jobs.emplace_back().Initialize(PlayerTypes{owner}, entry->GetID(),
+        for (const auto& entry : regions) {
+            if (!map->GetAreas().Get(entry.GetArea()) || entry.GetPlotCount() <= 0) continue;
+            jobs.emplace_back().Initialize(PlayerTypes{owner}, entry.GetID(),
                 // Linux XP2 RVA 0x21253d0
                 [this](const Map::Plot::Instance* plot, CitySettleSiteEvaluation& site, PlotEvaluation& scratch) {
                     return m_cityPlanner.m_value.EvaluateSettleLocation(plot, site, scratch);

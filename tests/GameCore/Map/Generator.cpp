@@ -125,21 +125,24 @@ struct Host : MapScripts, MapLua, Effects {
 };
 
 void test_typed_starts() {
+    GameCore::Map::StartPosInfo empty;
+    expect(empty.type == StartType::empty && empty.Index() == -1 && empty != StartPosInfo::PlayerInfo(0),
+           "default start is unassigned");
     Host h;
-    GameCore::Map::StartPosInfo positions{h.game};
+    GameCore::Map::StartPositions positions{h.game};
     h.config.leaders = {{3000, 1}, {3010, 0}, {300, 2}};
     h.config.civilizations = {{3000, 0}, {3010, 1}};
-    const GameCore::Map::StartPosInfo::Leader leader{3000};
-    const GameCore::Map::StartPosInfo::Civilization civ{3000};
+    const GameCore::Map::StartPositions::Leader leader{3000};
+    const GameCore::Map::StartPositions::Civilization civ{3000};
     expect(positions.Info(leader) == StartPosInfo{StartType::leader, 1} &&
            positions.Info(civ) == StartPosInfo{StartType::civilization, 0} &&
-           positions.Info(GameCore::Map::StartPosInfo::Leader{none}) == StartPosInfo{StartType::leader, -1} &&
-           positions.Info(GameCore::Map::StartPosInfo::Leader{300}).index == -1 &&
-           positions.Info(GameCore::Map::StartPosInfo::Civilization{1}).index == 1, "resolve typed hashes or indices");
-    expect(positions.RandomMajor() == StartPosInfo{StartType::random_major, -1} &&
-           positions.RandomMinor() == StartPosInfo{StartType::random_minor, -1} &&
-           positions.Info(StartType::empty) == StartPosInfo{StartType::empty, -1} &&
-           positions.PlayerInfo(5) == StartPosInfo{StartType::player, 5}, "start tags");
+           positions.Info(GameCore::Map::StartPositions::Leader{none}) == StartPosInfo{StartType::leader, -1} &&
+           positions.Info(GameCore::Map::StartPositions::Leader{300}).Index() == -1 &&
+           positions.Info(GameCore::Map::StartPositions::Civilization{1}).Index() == 1, "resolve typed hashes or indices");
+    expect(StartPosInfo::RandomMajor() == StartPosInfo{StartType::random_major, -1} &&
+           StartPosInfo::RandomMinor() == StartPosInfo{StartType::random_minor, -1} &&
+           StartPosInfo::Info(StartType::empty) == StartPosInfo{StartType::empty, -1} &&
+           StartPosInfo::PlayerInfo(5) == StartPosInfo{StartType::player, 5}, "start tags");
     const auto& tree = positions.GetStartPositions();
     positions.SetStartPosition(5, leader);
     positions.SetStartPosition(8, civ);
@@ -377,5 +380,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d14250 StartPosInfo::StartPosInfo

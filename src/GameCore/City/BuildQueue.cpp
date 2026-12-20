@@ -17,6 +17,7 @@
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -5256,9 +5257,14 @@ void Manager::ClearCoastalFlooding(const GameCore::City::Instance* record) {
     if (!record || !map) return;
     const auto city = record->key;
     const Simulation::BuildingTerrain terrain{*map, GetTerrain()};
-    terrain.EnumerateCityCoastalLowlands(city, [&](Simulation::PlotCoord location) {
-        ClearFlood(city, terrain.world.map.GetPlotIndex(location));
-    });
+    auto& lowlands = GetTerrain().EditCoastalLowlands();
+    const Player::CityID id{PlayerTypes(city.owner), unsigned(city.id)};
+    // The simulator supplies the climate manager in place of global lookup.
+    // Linux XP2 RVA 0x2defe20 0x2df1cc0
+    auto visit = [&lowlands, id = Player::CityID(id)](Manager& climate, PlotCoord location) {
+        climate.ClearFlood({int(id.GetOwner()), int(id.GetID())}, lowlands.GetParent().GetPlotIndex(location));
+    };
+    terrain.EnumerateCityCoastalLowlands(city, std::bind_front(decltype(visit){visit}, std::ref(*this)));
 }
 
 } // namespace GameCore::Game::Climate

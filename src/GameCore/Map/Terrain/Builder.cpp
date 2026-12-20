@@ -537,7 +537,8 @@ Simulation::Terrain::Id Container::GetSizeNthSmallest(Simulation::Terrain::Id n,
         if (!must_be_land || t.GetPrimaryTerrainClass() == Simulation::Terrain::TerrainClass::water)
             sizes.push_back(t.GetPlotCount());
     if (n > Simulation::Terrain::Id(sizes.size())) return -1;
-    std::ranges::sort(sizes, std::greater{});
+    // Linux XP2 RVA 0x2d1f0a0
+    std::ranges::sort(sizes, [](int a, int b) { return a > b; });
     return sizes[n - 1];
 }
 
@@ -1032,15 +1033,23 @@ FeatureParam::FeatureParam(Id type) : type(type), direction(-1) {}
 // Linux XP2 RVA 0x2cce680
 FeatureParam::FeatureParam(Id type, Id direction) : type(type), direction(direction) {}
 
+} // namespace Simulation::Terrain
+
+namespace GameCore::Map::Terrain {
+
 // Linux XP2 RVA 0x2cce690
-FeatureCheckOptions::FeatureCheckOptions() : check_multi_tiled(true), ignore_existing(false) {}
+Builder::FeatureCheckOptions::FeatureCheckOptions() : check_multi_tiled(CheckMultiTiled::Value::True), ignore_existing(IgnoreExistingFeature::Value::False) {}
 
 // Linux XP2 RVA 0x2d73af0
-FeatureCheckOptions::FeatureCheckOptions(bool check) : check_multi_tiled(check), ignore_existing(false) {}
+Builder::FeatureCheckOptions::FeatureCheckOptions(bool check) : check_multi_tiled(CheckMultiTiled::Value(check)), ignore_existing(IgnoreExistingFeature::Value::False) {}
 
 // Linux XP2 RVA 0x2d19ba0
-FeatureCheckOptions::FeatureCheckOptions(bool check, bool ignore)
-    : check_multi_tiled(check), ignore_existing(ignore) {}
+Builder::FeatureCheckOptions::FeatureCheckOptions(bool check, bool ignore)
+    : check_multi_tiled(CheckMultiTiled::Value(check)), ignore_existing(IgnoreExistingFeature::Value(ignore)) {}
+
+} // namespace GameCore::Map::Terrain
+
+namespace Simulation::Terrain {
 
 // Linux XP2 RVA 0x26b0f80
 bool Edges::IsRiverCrossing(Id direction) const {
@@ -1908,65 +1917,33 @@ void FeatureParam::Construct() {
     ::xp2::unimplemented(0x2d45630);
 }
 
-// XP2 pending 0x2cce670
-FeatureCheckOptions::CheckMultiTiled & FeatureCheckOptions::CheckMultiTiled::Assign(bool bState) {
-    /* XP2 assembly
-    0x2cce670: mov    BYTE PTR [rdi],sil
-    0x2cce673: mov    rax,rdi
-    0x2cce676: ret
-    */
-    ::xp2::unimplemented(0x2cce670);
-}
-
-// XP2 pending 0x2cce6d0
-FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(Value eValue) {
-    /* XP2 assembly
-    0x2cce6d0: mov    BYTE PTR [rdi],sil
-    0x2cce6d3: ret
-    */
-    ::xp2::unimplemented(0x2cce6d0);
-}
-
-// XP2 pending 0x2d19c90
-FeatureCheckOptions::CheckMultiTiled::operator bool() const {
-    /* XP2 assembly
-    0x2d19c90: mov    al,BYTE PTR [rdi]
-    0x2d19c92: ret
-    */
-    ::xp2::unimplemented(0x2d19c90);
-}
-
-// XP2 pending 0x2cce660
-FeatureCheckOptions::IgnoreExistingFeature & FeatureCheckOptions::IgnoreExistingFeature::Assign(bool bState) {
-    /* XP2 assembly
-    0x2cce660: mov    BYTE PTR [rdi],sil
-    0x2cce663: mov    rax,rdi
-    0x2cce666: ret
-    */
-    ::xp2::unimplemented(0x2cce660);
-}
-
-// XP2 pending 0x2cce6e0
-FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(Value eValue) {
-    /* XP2 assembly
-    0x2cce6e0: mov    BYTE PTR [rdi],sil
-    0x2cce6e3: ret
-    */
-    ::xp2::unimplemented(0x2cce6e0);
-}
-
-// XP2 pending 0x2d19bb0
-FeatureCheckOptions::IgnoreExistingFeature::operator bool() const {
-    /* XP2 assembly
-    0x2d19bb0: mov    al,BYTE PTR [rdi]
-    0x2d19bb2: ret
-    */
-    ::xp2::unimplemented(0x2d19bb0);
-}
-
 } // namespace Simulation::Terrain
 
 namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2cce670
+Builder::FeatureCheckOptions::CheckMultiTiled& Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cce6d0
+Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(Value value) : bValue(value) {}
+
+// Linux XP2 RVA 0x2d19c90
+Builder::FeatureCheckOptions::CheckMultiTiled::operator bool() const { return bool(bValue); }
+
+// Linux XP2 RVA 0x2cce660
+Builder::FeatureCheckOptions::IgnoreExistingFeature& Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cce6e0
+Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(Value value) : bValue(value) {}
+
+// Linux XP2 RVA 0x2d19bb0
+Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool() const { return bool(bValue); }
 
 // Linux XP2 RVA 0x2ccea80
 void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {

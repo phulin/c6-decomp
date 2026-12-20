@@ -27,3 +27,5 @@ rva	implementation	test	status	limits
 0x2bd7770	Simulation::BuildingProduction::OnBuildingRemoved callback move	tests/GameCore/City/BuildQueue/Wonders.cpp building_removal	implemented	Transfer the city and retain the captured plot coordinate and event fields in the lowland visitor.
 0x2defd80	GameCore::Game::Climate::Manager::ClearCoastalFlooding	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
 0x2df1d10	GameCore::Game::Climate::Manager::ClearFlood	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot.
+0x2defe20	GameCore::Game::Climate::Manager::ClearCoastalFlooding callback Copy	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Borrow the active lowland handler and own the CityID. The simulator binds its climate manager for dispatch.
+0x2df1cc0	GameCore::Game::Climate::Manager::ClearCoastalFlooding callback Move	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Borrow the active lowland handler and own the CityID. The simulator binds its climate manager for dispatch.

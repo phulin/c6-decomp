@@ -270,37 +270,6 @@ struct FeatureParam {
         static void Construct();
     };
 
-struct FeatureCheckOptions {
-    bool check_multi_tiled, ignore_existing;
-    FeatureCheckOptions();
-    explicit FeatureCheckOptions(bool check_multi_tiled);
-    FeatureCheckOptions(bool check_multi_tiled, bool ignore_existing);
-
-    struct CheckMultiTiled {
-        enum class Value : bool { False = false, True = true };
-        Value bValue;  // 0x0
-
-        // XP2 declaration 0x2cce670
-        CheckMultiTiled& Assign(bool bState);
-        // XP2 declaration 0x2cce6d0
-        CheckMultiTiled(Value eValue);
-        // XP2 declaration 0x2d19c90
-        operator bool() const;
-    };
-
-    struct IgnoreExistingFeature {
-        enum class Value : bool { False = false, True = true };
-        Value bValue;  // 0x0
-
-        // XP2 declaration 0x2cce660
-        IgnoreExistingFeature& Assign(bool bState);
-        // XP2 declaration 0x2cce6e0
-        IgnoreExistingFeature(Value eValue);
-        // XP2 declaration 0x2d19bb0
-        operator bool() const;
-    };
-};
-
 // Parallel to plot_yield::Definitions::features. Reference lists use collection
 // indices, with -1 for an unresolved row.
 struct Feature {
@@ -380,6 +349,38 @@ void ShuffleContinents(std::span<Id> values, GameCore::Random&);
 namespace GameCore::Map::Terrain {
 
 struct Builder {
+    struct FeatureCheckOptions {
+        FeatureCheckOptions();
+        explicit FeatureCheckOptions(bool check_multi_tiled);
+        FeatureCheckOptions(bool check_multi_tiled, bool ignore_existing);
+
+        struct CheckMultiTiled {
+            enum class Value : bool { False = false, True = true };
+            Value bValue;  // 0x0
+
+            // XP2 declaration 0x2cce670
+            CheckMultiTiled& operator=(bool bState);
+            // XP2 declaration 0x2cce6d0
+            CheckMultiTiled(Value eValue);
+            // XP2 declaration 0x2d19c90
+            operator bool() const;
+        };
+
+        struct IgnoreExistingFeature {
+            enum class Value : bool { False = false, True = true };
+            Value bValue;  // 0x0
+
+            // XP2 declaration 0x2cce660
+            IgnoreExistingFeature& operator=(bool bState);
+            // XP2 declaration 0x2cce6e0
+            IgnoreExistingFeature(Value eValue);
+            // XP2 declaration 0x2d19bb0
+            operator bool() const;
+        };
+        CheckMultiTiled check_multi_tiled;
+        IgnoreExistingFeature ignore_existing;
+    };
+
     Simulation::Harvest::World& world;
     const Simulation::Wonders::World& land;
     std::vector<Simulation::Terrain::Feature> features{};
@@ -424,27 +425,27 @@ struct Builder {
     [[nodiscard]] bool NaturalWonderDistanceCheck(const Simulation::Terrain::Plot&, Simulation::Terrain::Id feature) const;
     [[nodiscard]] bool IsNearFeature(const Simulation::Terrain::Plot&, Simulation::Terrain::Id feature) const;
     [[nodiscard]] bool CanHaveFeature(const Simulation::Terrain::Plot&, Simulation::Terrain::Id feature) const;
-    [[nodiscard]] bool CanHaveFeature(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions) const;
-    [[nodiscard]] bool CanHaveMultiTiled(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions) const;
-    [[nodiscard]] bool GetFeaturePlacementPlotList(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions,
+    [[nodiscard]] bool CanHaveFeature(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, FeatureCheckOptions) const;
+    [[nodiscard]] bool CanHaveMultiTiled(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, FeatureCheckOptions) const;
+    [[nodiscard]] bool GetFeaturePlacementPlotList(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::FeatureParam, FeatureCheckOptions,
                                                    std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool GetFeaturePlacementPlotList(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions,
+    [[nodiscard]] bool GetFeaturePlacementPlotList(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, FeatureCheckOptions,
                                                    std::vector<Simulation::Terrain::Id>&) const;
     [[nodiscard]] bool GetFeaturePlotList(Simulation::Terrain::Id x, Simulation::Terrain::Id y, std::vector<Simulation::Terrain::Id>&) const;
     [[nodiscard]] bool GetFeaturePlotList(const Simulation::Terrain::Plot&, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool GetMultiTileFeaturePlotList(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions,
+    [[nodiscard]] bool GetMultiTileFeaturePlotList(const Simulation::Terrain::Plot&, Simulation::Terrain::FeatureParam, FeatureCheckOptions,
                                                   std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool TwoAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool ThreeAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool ThreeTriangle(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool FourL(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool FourParallelogram(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TwoAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool ThreeAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool ThreeTriangle(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool FourL(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool FourParallelogram(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
     // One concrete direction, as tried by each of the shape searches.
-    [[nodiscard]] bool TryTwoAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool TryThreeAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool TryThreeTriangle(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool TryFourL(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
-    [[nodiscard]] bool TryFourParallelogram(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, Simulation::Terrain::FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TryTwoAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TryThreeAdjacent(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TryThreeTriangle(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TryFourL(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
+    [[nodiscard]] bool TryFourParallelogram(Simulation::PlotCoord, Simulation::Terrain::FeatureParam, FeatureCheckOptions, std::vector<Simulation::Terrain::Id>&) const;
     [[nodiscard]] bool HasAdjacentLake(const std::vector<Simulation::Terrain::Id>&) const;
 
     void SendRiverChangedEvent(const Simulation::Terrain::Plot&, Simulation::Terrain::Id direction, bool added) const;
@@ -496,6 +497,8 @@ public:
 } // namespace GameCore::Map::Terrain
 
 namespace Simulation::Terrain {
+
+using FeatureCheckOptions = GameCore::Map::Terrain::Builder::FeatureCheckOptions;
 
 struct Discovery {
     GameCore::Map::Terrain::Builder& builder;

@@ -344,8 +344,8 @@ IStream& operator>>(IStream& stream, camps::Manager& manager) {
                     manager.plots[i].area_size = area ? area->GetPlotCount() : -1;
                 }
             }
-            for (const auto& region : map->GetRegions().instances.entries)
-                if (region) order.push_back(region->GetID());
+            for (const auto& region : map->GetRegions())
+                order.push_back(region.GetID());
         }
         manager.InitializeCampEvaluators(order);
     }
