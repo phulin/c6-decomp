@@ -1,4 +1,8 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include <algorithm>
+#include "Serialization/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "AutoVariableString.hpp"
 #include "FAutoVariableBase.hpp"
@@ -16,8 +20,8 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/RockBand.hpp"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
 
 namespace GameCore::Map::Player::Visibility {
 
@@ -167,3 +171,404 @@ uint Player::Visibility::Instance::GetLayerCount() const {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x1fe2370
+bool Instance::IsRevealed(const PlotCoord & kCoord) const {
+    return GetGroupRevealedStateArray(COMBINED)[kCoord.x + kCoord.y * m_uiGridWidth.get()];
+}
+
+// Linux XP2 RVA 0x2849c10
+bool Instance::IsRevealed(int iX, int iY) const {
+    return GetGroupRevealedStateArray(COMBINED)[iX + iY * m_uiGridWidth.get()];
+}
+
+// Linux XP2 RVA 0x2036a70
+bool Instance::IsRevealed(uint uiPlotIndex) const {
+    return GetGroupRevealedStateArray(COMBINED)[uiPlotIndex];
+}
+
+// Linux XP2 RVA 0x2bc5510
+bool Instance::IsRevealedToGroup(VisibilityGroup eGroup, uint uiPlotIndex) const {
+    return GetGroupRevealedStateArray(eGroup)[uiPlotIndex];
+}
+
+// Linux XP2 RVA 0x2004030
+bool Instance::IsVisible(const PlotCoord & kCoord) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get()) > 0;
+}
+
+// Linux XP2 RVA 0x294ac50
+bool Instance::IsVisible(int iX, int iY) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(iX + iY * m_uiGridWidth.get()) > 0;
+}
+
+// Linux XP2 RVA 0x2d61ee0
+Instance::Layer::EntryType Instance::GetVisibilityCount(const PlotCoord & kCoord) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get());
+}
+
+// Linux XP2 RVA 0x2c91870
+bool Instance::IsValid(const PlotCoord & kCoord) const {
+    return kCoord.x + kCoord.y * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
+}
+
+// Linux XP2 RVA 0x2c918b0
+bool Instance::IsValid(int iX, int iY) const {
+    return iX + iY * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
+}
+
+// Linux XP2 RVA 0x26b1230
+RevealedState Instance::GetRevealedState(uint uiPlotIndex) const {
+    if (IsVisible(uiPlotIndex)) return RevealedState::VISIBLE;
+    return IsRevealed(uiPlotIndex) ? RevealedState::REVEALED : RevealedState::HIDDEN;
+}
+
+// Linux XP2 RVA 0x27bd880
+Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
+    auto* layer = FindLayer(COMBINED, uiLayerID);
+    if (!layer || !layer->IsInitialized()) layer = FindLayer(EXPLICIT, uiLayerID);
+    return layer ? layer->GetCount(uiPlotIndex) : 0;
+}
+
+// Linux XP2 RVA 0x28e1500
+bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
+    return IsGroupLayerVisible(COMBINED, uiPlotIndex, uiLayerID);
+}
+
+// Linux XP2 RVA 0x2a4fea0
+void Instance::SetGroupRevealed(VisibilityGroup eGroup, uint uiPlotIndex, bool bState) {
+    m_pbPlayerRevealed.edit()[uiPlotIndex] = bState;
+    m_bCachedNumRevealedHexesOld = true;
+}
+
+// Linux XP2 RVA 0x2bba5a0
+void Instance::InitializeVisibilityLayer() {
+    m_aPlotVisibilityLayers[EXPLICIT] = &EditLayer(EXPLICIT, 0x11351026);
+    m_aPlotVisibilityLayers[COMBINED] = &EditLayer(COMBINED, 0x11351026);
+}
+
+// Linux XP2 RVA 0x2bba5f0
+bool Instance::Layer::ReadCountData(::Serialization::IStream & loadFrom) {
+    Serialization::ReadArray(loadFrom, m_pCount, m_uiCount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbab20
+bool Instance::Layer::WriteCountData(::Serialization::OStream & writeTo) const {
+    Serialization::WriteArray(writeTo, m_pCount, m_uiCount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbaa50
+void Instance::Layer::Destroy() {
+    if (!m_pCount) return;
+    delete[] m_pCount;
+    m_pCount = nullptr;
+    m_uiCount = m_uiGridWidth = 0;
+}
+
+// Linux XP2 RVA 0x2bbaa80
+void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
+    if (m_uiCount && m_uiCount != uiPlotCount) Destroy();
+    m_uiCount = uiPlotCount;
+    m_uiGridWidth = uiGridWidth;
+    if (uiPlotCount && !m_pCount) m_pCount = new EntryType[uiPlotCount]();
+}
+
+// Linux XP2 RVA 0x2bbab00
+void Instance::Layer::Clear(Instance::Layer::EntryType iValue) {
+    if (m_pCount) std::fill_n(m_pCount, m_uiCount, iValue);
+}
+
+// Linux XP2 RVA 0x2bbab40
+void Instance::Layer::MoveCopy(Instance::Layer && rhs) {
+    m_id = rhs.m_id;
+    m_uiIndex = rhs.m_uiIndex;
+    m_uiCount = rhs.m_uiCount;
+    m_uiGridWidth = rhs.m_uiGridWidth;
+    m_pCount = rhs.m_pCount;
+    rhs.m_pCount = nullptr;
+    rhs.m_uiCount = rhs.m_uiGridWidth = 0;
+}
+
+// Linux XP2 RVA 0x2bbb130
+Instance::~Instance() {
+    Destroy();
+}
+
+// Linux XP2 RVA 0x2bbb280
+void Instance::Destroy() {
+    m_syncArchive.SetID(~0u);
+    m_aExplicitLayers.edit().clear();
+    m_aCombinedLayers.edit().clear();
+    m_pbPlayerRevealed.edit().deallocate();
+    m_uiPlotCount = 0u;
+}
+
+// Linux XP2 RVA 0x2bbb6d0
+void Instance::Uninitialize() {
+    m_syncArchive.SetID(~0u);
+    m_bIsInitialized = false;
+    m_pkParent = nullptr;
+    m_ePlayer = PlayerTypes::NO_PLAYER;
+    m_uiCachedNumRevealedHexes = 0u;
+    m_bCachedNumRevealedHexesOld = false;
+}
+
+// Linux XP2 RVA 0x2bbb740
+Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
+    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
+}
+
+// Linux XP2 RVA 0x2bbb510
+Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
+    auto& layers = EditGroupLayerArray(eGroup);
+    for (auto& layer : layers) {
+        if (layer.m_id != uiLayerID) continue;
+        if (!layer.IsInitialized()) layer.Initialize(m_uiPlotCount.get(), m_uiGridWidth.get());
+        return layer;
+    }
+    for (auto group : {EXPLICIT, COMBINED}) {
+        auto& array = EditGroupLayerArray(group);
+        array.push_back(Layer(uiLayerID, array.size()));
+        if (group == eGroup) array.back().Initialize(m_uiPlotCount.get(), m_uiGridWidth.get());
+    }
+    InitializeVisibilityLayer();
+    return layers.back();
+}
+
+// Linux XP2 RVA 0x2bbb630
+Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) {
+    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
+    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
+    for (auto it = layers.edit().begin(); it != layers.edit().end(); ++it)
+        if (it->m_id == uiLayerID) return it;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2bbb800
+const Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) const {
+    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
+    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
+    for (auto it = layers.get().begin(); it != layers.get().end(); ++it)
+        if (it->m_id == uiLayerID) return it;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2bc5980
+Instance::Layer * Instance::EditLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) {
+    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
+    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
+    return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x27f50c0
+const Instance::Layer * Instance::GetLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) const {
+    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
+    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
+    return uiLayerIndex < layers.get().size() ? &layers.get()[uiLayerIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x2bbb7d0
+bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) const {
+    const auto* layer = FindLayer(eGroup, uiLayerID);
+    return layer && layer->GetCount(uiPlotIndex) > 0;
+}
+
+// Linux XP2 RVA 0x2bbb890
+bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
+    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
+    return layer && layer->GetCount(uiPlotIndex) > 0;
+}
+
+// Linux XP2 RVA 0x2bc54c0
+uint Instance::GetLayerIDIndex(uint uiLayerID) const {
+    const auto* layer = FindLayer(EXPLICIT, uiLayerID);
+    return layer ? layer->GetIndex() : ~0u;
+}
+
+// Linux XP2 RVA 0x2bc5930
+uint Instance::GetLayerIndexID(uint uiIndex) const {
+    const auto& layers = m_aExplicitLayers.get();
+    return uiIndex < layers.size() ? layers[uiIndex].m_id : ~0u;
+}
+
+// Linux XP2 RVA 0x2bbb8c0
+uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
+    uint count = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, DirectionTypes{i}, m_uiGridWidth.get(),
+                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
+        if (coord.IsValid() && IsRevealed(coord)) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2bbb950
+uint Instance::GetAdjacentNonRevealedCount(int iX, int iY) const {
+    uint count = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, DirectionTypes{i}, m_uiGridWidth.get(),
+                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
+        if (coord.IsValid() && !IsRevealed(coord)) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2bbb9e0
+bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
+    if (!pkUnit) return false;
+    const auto location = pkUnit->GetLocation();
+    if (!location.IsValid() || !IsVisible(location)) return false;
+    if (pkUnit->GetOwner() != m_ePlayer && pkUnit->HasHiddenVisibility() &&
+        !IsLayerVisible(location, m_pkParent->GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) return false;
+    return pkUnit->GetDefinition() &&
+           (!pkUnit->GetDefinition()->IsTeamVisibility() || pkUnit->GetOwner() == m_ePlayer);
+}
+
+// Linux XP2 RVA 0x2bbbac0
+RevealedState Instance::GetRevealedState(const Unit::Instance * pkUnit) const {
+    if (!pkUnit) return RevealedState::HIDDEN;
+    const auto location = pkUnit->GetLocation();
+    if (!location.IsValid() || !IsRevealed(location)) return RevealedState::HIDDEN;
+    return IsVisible(pkUnit) ? RevealedState::VISIBLE : RevealedState::REVEALED;
+}
+
+// Linux XP2 RVA 0x2bbbb30
+uint Instance::GetNumRevealedHexes() {
+    if (m_bCachedNumRevealedHexesOld.get()) {
+        uint count = 0;
+        for (bool revealed : GetGroupRevealedStateArray(COMBINED))
+            if (revealed) ++count;
+        m_uiCachedNumRevealedHexes = count;
+        m_bCachedNumRevealedHexesOld = false;
+    }
+    return m_uiCachedNumRevealedHexes.get();
+}
+
+// Linux XP2 RVA 0x2bbbbd0
+bool Instance::AddOutgoingVisibility(PlayerTypes ePlayer) {
+    if (!m_pkParent->IsValid(ePlayer)) return false;
+    for (auto& entry : m_aOutgoingVisibility.edit()) {
+        if (entry.ePlayer == ePlayer) {
+            ++entry.uCount;
+            return false;
+        }
+    }
+    m_aOutgoingVisibility.edit().push_back(PlayerTypeCount{ePlayer, 1});
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbbc60
+bool Instance::RemoveOutgoingVisibility(PlayerTypes ePlayer) {
+    auto& entries = m_aOutgoingVisibility.edit();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (it->ePlayer != ePlayer) continue;
+        if (it->uCount == 1) {
+            entries.erase(it);
+            return true;
+        }
+        --it->uCount;
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bbbcd0
+bool Instance::HasOutgoingVisibilityTo(PlayerTypes ePlayer) const {
+    if (!m_pkParent->IsValid(ePlayer)) return false;
+    if (GetPlayerID() == ePlayer) return true;
+    for (const auto& entry : m_aOutgoingVisibility.get())
+        if (entry.ePlayer == ePlayer) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bbbd40
+bool Instance::AddOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
+    if (!m_pkParent->IsValid(ePlayer)) return false;
+    for (auto& entry : m_aOutgoingVisibilityBlockers.edit()) {
+        if (entry.ePlayer == ePlayer) {
+            ++entry.uCount;
+            return false;
+        }
+    }
+    m_aOutgoingVisibilityBlockers.edit().push_back(PlayerTypeCount{ePlayer, 1});
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbbdd0
+bool Instance::RemoveOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
+    auto& entries = m_aOutgoingVisibilityBlockers.edit();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (it->ePlayer != ePlayer) continue;
+        if (it->uCount == 1) {
+            entries.erase(it);
+            return true;
+        }
+        --it->uCount;
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bbbe40
+bool Instance::HasOutgoingVisibilityBlocker(PlayerTypes ePlayer) const {
+    if (!m_pkParent->IsValid(ePlayer)) return false;
+    if (GetPlayerID() == ePlayer) return false;
+    for (const auto& entry : m_aOutgoingVisibilityBlockers.get())
+        if (entry.ePlayer == ePlayer) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bba970
+bool Instance::Layer::Write(::Serialization::OStream & writeTo) const {
+    writeTo.operator<<(m_id);
+    writeTo.operator<<(m_uiIndex);
+    writeTo.operator<<(m_uiCount);
+    writeTo.operator<<(m_uiGridWidth);
+    WriteCountData(writeTo);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba9e0
+bool Instance::Layer::Read(::Serialization::IStream & loadFrom) {
+    loadFrom.operator>>(m_id);
+    loadFrom.operator>>(m_uiIndex);
+    loadFrom.operator>>(m_uiCount);
+    loadFrom.operator>>(m_uiGridWidth);
+    Initialize(m_uiCount, m_uiGridWidth);
+    ReadCountData(loadFrom);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbb780
+Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta) {
+    return m_aPlotVisibilityLayers[eGroup]->ChangeCount(uiPlotIndex, iDelta);
+}
+
+// Linux XP2 RVA 0x2bbb7a0
+Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
+    auto* layer = FindLayer(eGroup, uiLayerID);
+    return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
+}
+
+// Linux XP2 RVA 0x2bc54a0
+void Instance::SetGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iCount) {
+    if (eGroup == EXPLICIT || eGroup == COMBINED) m_aPlotVisibilityLayers[eGroup]->SetCount(uiPlotIndex, iCount);
+}
+
+// Linux XP2 RVA 0x2bc54f0
+Instance::Layer::EntryType * Instance::EditLayerIndexEntry(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) {
+    auto* layer = EditLayerIndex(eGroup, uiLayerIndex);
+    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
+}
+
+// Linux XP2 RVA 0x2bc5530
+Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) {
+    auto* layer = FindLayer(eGroup, uiLayerID);
+    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
+}
+
+} // namespace GameCore::Map::Player::Visibility

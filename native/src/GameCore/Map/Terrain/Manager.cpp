@@ -107,3 +107,67 @@ void Terrain::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2df2770
+const XP2::Map::Instance & Manager::GetParent() const {
+    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x2974540
+void Manager::FloodCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
+    EditCoastalLowlands().FloodCoast(eLowlandType, eEvent);
+}
+
+// Linux XP2 RVA 0x2974560
+void Manager::SubmergeCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
+    EditCoastalLowlands().SubmergeCoast(eLowlandType, eEvent);
+}
+
+// Linux XP2 RVA 0x2bd7ac0
+void Manager::ClearCoastalFlooding(const City::Instance * pkCity) {
+    EditCoastalLowlands().ClearCoastalFlooding(pkCity);
+}
+
+// Linux XP2 RVA 0x2ccea80
+void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
+    EditCoastalLowlands().ClearCoastalFlooding(kCityID);
+}
+
+// Linux XP2 RVA 0x2df1220
+bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {
+    for (const auto& item : m_aDeserts.get())
+        if (item.m_eDesert == eDesert) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2df1380
+bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
+    for (const auto& item : m_aMountainRanges.get())
+        if (item.m_eMountainRange == eMountain) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2df13e0
+bool Manager::IsLakeInGame(NamedLakeTypes eLake) const {
+    for (const auto& item : m_aNamedLakes.get())
+        if (item.m_eNamedTerritory == static_cast<int>(eLake)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2df13f0
+bool Manager::IsOceanInGame(NamedOceanTypes eOcean) const {
+    for (const auto& item : m_aNamedOceans.get())
+        if (item.m_eNamedTerritory == static_cast<int>(eOcean)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2df1400
+bool Manager::IsSeaInGame(NamedSeaTypes eSea) const {
+    for (const auto& item : m_aNamedSeas.get())
+        if (item.m_eNamedTerritory == static_cast<int>(eSea)) return true;
+    return false;
+}
+
+} // namespace GameCore::Map::Terrain

@@ -1,4 +1,7 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -104,3 +107,138 @@ bool Player::Visibility::Manager::DisableVisibilityUpdateMessages(bool bState) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2bc1510
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2bc1800
+void Manager::Destroy() {
+    m_aAllocatedPlayerVisibility.clear();
+    m_uiPlayerCount = 0;
+    m_iRevealedImprovementTypeLayerIndex = ~0u;
+    m_iRevealedResourceTypeLayerIndex = ~0u;
+    m_iRevealedRouteTypeLayerIndex = ~0u;
+    m_bIsInitialized = false;
+}
+
+// Linux XP2 RVA 0x2bc18c0
+const Instance & Manager::GetVisibility(PlayerTypes ePlayer) const {
+    if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+    if (ePlayer == PlayerTypes::NO_PLAYER || ePlayer >= PlayerTypes::MAX_PLAYERS) return *m_pkNoVisibility;
+    const int index = m_pPlayerToIndex[static_cast<int>(ePlayer)];
+    return index == -1 ? *m_pkNoVisibility : *m_aAllocatedPlayerVisibility[index];
+}
+
+// Linux XP2 RVA 0x2bc1960
+Instance & Manager::EditVisibility(PlayerTypes ePlayer) {
+    if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+    return *m_aAllocatedPlayerVisibility[m_pPlayerToIndex[static_cast<int>(ePlayer)]];
+}
+
+// Linux XP2 RVA 0x2bc5070
+uint Manager::GetLayerCount() const {
+    return GetVisibility(PlayerTypes::OBSERVER_ID).GetLayerCount();
+}
+
+// Linux XP2 RVA 0x2bc5090
+uint Manager::GetLayerIndexID(uint uiIndex) const {
+    return GetVisibility(PlayerTypes::OBSERVER_ID).GetLayerIndexID(uiIndex);
+}
+
+// Linux XP2 RVA 0x2bc36f0
+const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibility(PlayerTypes ePlayer) {
+    static const SharedVisibilityPlayerCount empty;
+    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibility() : empty;
+}
+
+// Linux XP2 RVA 0x2bc48b0
+const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibilityBlockers(PlayerTypes ePlayer) {
+    static const SharedVisibilityPlayerCount empty;
+    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibilityBlockers() : empty;
+}
+
+// Linux XP2 RVA 0x2bc4ea0
+bool Manager::IsVisibleToAnyPlayer(int iPlotIndex) const {
+    for (auto player : GameCore::Player::Manager::GetInstance().GetAliveIDs())
+        if (GetVisibility(player).GetVisibilityCount(iPlotIndex) > 0) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bc4ff0
+bool Manager::IsVisibleToNonOwner(const Unit::Instance * pkUnit) const {
+    for (auto player : GameCore::Player::Manager::GetInstance().GetAliveIDs())
+        if (player != pkUnit->GetOwner() && GetVisibility(player).IsVisible(pkUnit)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bc4e10
+bool Manager::IsVisibleToAnyHuman(int iPlotIndex) const {
+    for (auto* player : GameCore::Player::Manager::GetInstance().GetAlive())
+        if (player->IsHuman() && GetVisibility(player->GetID()).GetVisibilityCount(iPlotIndex) > 0) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bc1880
+ImprovementTypes Manager::GetRevealedImprovementType(PlayerTypes ePlayer, int iPlotIndex) const {
+    const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedImprovementTypeLayerIndex);
+    return ImprovementTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+}
+
+// Linux XP2 RVA 0x2bc1910
+bool Manager::SetRevealedImprovementType(PlayerTypes ePlayer, int iPlotIndex, ImprovementTypes eNewValue) {
+    auto* entry = EditVisibility(ePlayer).EditLayerIndexEntry(EXPLICIT, iPlotIndex, m_iRevealedImprovementTypeLayerIndex);
+    if (!entry || *entry == static_cast<int>(eNewValue)) return false;
+    *entry = static_cast<int16>(eNewValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bc1990
+ResourceTypes Manager::GetRevealedResourceType(PlayerTypes ePlayer, int iPlotIndex) const {
+    const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedResourceTypeLayerIndex);
+    return ResourceTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+}
+
+// Linux XP2 RVA 0x2bc19d0
+bool Manager::SetRevealedResourceType(PlayerTypes ePlayer, int iPlotIndex, ResourceTypes eNewValue) {
+    auto* entry = EditVisibility(ePlayer).EditLayerIndexEntry(EXPLICIT, iPlotIndex, m_iRevealedResourceTypeLayerIndex);
+    if (!entry || *entry == static_cast<int>(eNewValue)) return false;
+    *entry = static_cast<int16>(eNewValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bc1a20
+RouteTypes Manager::GetRevealedRouteType(PlayerTypes ePlayer, int iPlotIndex) const {
+    const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedRouteTypeLayerIndex);
+    return RouteTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+}
+
+// Linux XP2 RVA 0x2bc1a60
+bool Manager::SetRevealedRouteType(PlayerTypes ePlayer, int iPlotIndex, RouteTypes eNewType) {
+    auto* entry = EditVisibility(ePlayer).EditLayerIndexEntry(EXPLICIT, iPlotIndex, m_iRevealedRouteTypeLayerIndex);
+    if (!entry || *entry == static_cast<int>(eNewType)) return false;
+    *entry = static_cast<int16>(eNewType);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bc3030
+bool Manager::SetGroupRevealed(VisibilityGroup eGroup, PlayerTypes ePlayer, int iPlotIndex, bool bNewValue) {
+    auto& visibility = EditVisibility(ePlayer);
+    if (visibility.IsRevealedToGroup(eGroup, iPlotIndex) == bNewValue) return false;
+    visibility.SetGroupRevealed(eGroup, iPlotIndex, bNewValue);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bc3080
+bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTypes ePlayer, int iPlotIndex, HiddenVisibilityTypes eHiddenType, int iChange) {
+    if (!iChange) return false;
+    auto* entry = EditVisibility(ePlayer).EditLayerEntry(eGroup, iPlotIndex, m_aHiddenTypeToLayerID[static_cast<int>(eHiddenType)]);
+    if (!entry) return false;
+    const bool visible = *entry > 0;
+    const int count = *entry + static_cast<int16>(iChange);
+    *entry = count > 0 ? static_cast<int16>(count) : 0;
+    return visible != (count > 0);
+}
+
+} // namespace GameCore::Map::Player::Visibility
