@@ -253,6 +253,11 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/EnableUnitFaithPurchaseEffect.hpp"
+#include "GameCore/AI/AddReligiousUnitEffect.hpp"
+#include "GameCore/AI/AddReligiousBuildingEffect.hpp"
+#include "GameCore/Game/GreatPeople/Grants.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "DefinitionContext.hpp"
@@ -1697,6 +1702,196 @@ struct UnitDefinitions {
         return append(rows, [](T&) {});
     }
 };
+
+void faithModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    MinorCityCenter center(f);
+    UnitDefinitions defs(f.game);
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.roster = &f.roster;
+    player.location = {12, 8};
+    f.game.turn_state(0).valid = true;
+    Targets targets;
+    player.external_targets = &targets;
+    defs.append(GetYieldDefinitions(), [](auto& row) {
+        row.SetYieldType("YIELD_FAITH");
+        row.SetDefaultValue(2);
+    });
+    defs.addWeight("PSEUDOYIELD_TOURISM", 2);
+    defs.addWeight("PSEUDOYIELD_UNIT_RELIGIOUS", 4);
+    auto& scientist = defs.addWeight("PSEUDOYIELD_GPP_SCIENTIST", 3);
+    defs.append(GetGreatPersonClassDefinitions(), [&](auto& row) {
+        row.SetGreatPersonClassType("GREAT_PERSON_CLASS_SCIENTIST");
+        row.SetPseudoYieldReference(&scientist);
+    });
+    defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_APOSTLE"); });
+    defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_MOSQUE"); });
+
+    struct Row { const char* effect; GameEffects::ArgumentList args; };
+    const Row rows[]{
+        {"EFFECT_ADD_RELIGIOUS_BUILDING", {{"BuildingType", "BUILDING_MOSQUE"}}},
+        {"EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER", {{"YieldType", "YIELD_FAITH"}}},
+        {"EFFECT_ADD_RELIGIOUS_UNIT", {{"UnitType", "UNIT_APOSTLE"}}},
+        {"EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL", {{"Amount", "4"}}},
+        {"EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT", {{"Amount", "20"}}},
+        {"EFFECT_ADJUST_GREAT_PERSON_POINTS", {{"Amount", "2"}, {"GreatPersonClassType", "GREAT_PERSON_CLASS_SCIENTIST"}}},
+        {"EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT", {{"Amount", "50"}}},
+        {"EFFECT_ADJUST_NO_GREAT_PERSON_POINTS", {}},
+        {"EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM", {{"Enable", "1"}}},
+        {"EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD", {{"NoSpread", "1"}}},
+        {"EFFECT_ENABLE_UNIT_FAITH_PURCHASE", {{"Tag", "CLASS_RELIGIOUS_LONG_TAG"}}},
+        {"EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE", {{"Amount", "-3"}}},
+        {"EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST", {{"Amount", "8.5"}}},
+        {"EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY", {{"GreatPersonClassType", "GREAT_PERSON_CLASS_SCIENTIST"}}}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto& row : rows) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), effect->type, effect->type});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& registry = defs.catalog.global_ai.GetEffectAnalyzer();
+    ModifierAnalyzer mods[std::size(rows)];
+    GameModifierAnalysis a;
+    AiMapChanges changes;
+    for (unsigned i = 0; i < std::size(rows); ++i) {
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = rows[i].effect;
+        def->type = MakeHash(rows[i].effect);
+        def->arguments = rows[i].args;
+        auto& mod = mods[i];
+        const bool hasData = i != 7; // No Great Person points is stateless.
+        check(!registry.HasPendingRegistration(*def) &&
+              registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(def), mod) == hasData &&
+              mod.EffectAnalyzer && mod.CollectionAnalyzer && bool(mod.EffectAnalyzerData) == hasData, rows[i].effect);
+        check(!mod.EffectAnalyzer->InitializeData({}) && !mod.EffectAnalyzer->Analyze(a, nullptr, changes),
+              "empty faith and Great Person arguments with no player");
+    }
+    auto& [building, multiplier, unit, dispersal, patronage, flat, percent, blocked, tourism,
+           spread, purchase, feature, harvest, grant] = mods;
+    const auto* tag = dynamic_cast<const EnableUnitFaithPurchaseEffect::UnitTagData*>(purchase.EffectAnalyzerData);
+    check(tag && std::string_view(tag->m_tag.c_str()) == "CLASS_RELIGIOUS_LONG_TAG" &&
+          !purchase.EffectAnalyzer->InitializeData({{"Tag", ""}}) &&
+          !flat.EffectAnalyzer->InitializeData({{"Amount", "2"}, {"GreatPersonClassType", "UNKNOWN"}}) &&
+          !harvest.EffectAnalyzer->InitializeData({{"Amount", "0.5"}}), "owned tag, missing class and fractional amount");
+    const auto direct = [&](const ModifierAnalyzer& mod) {
+        return mod.EffectAnalyzer->Analyze(a, mod.EffectAnalyzerData, changes);
+    };
+    check(!direct(building) && !direct(multiplier) && !direct(unit) && !direct(purchase) &&
+          direct(tourism) && direct(spread) && direct(dispersal), "player gates vary by effect");
+    a.Player = &player;
+    a.ExpectedBonusValue = 7;
+    check(direct(purchase) && a.ExpectedBonusValue == 8 && !direct(patronage), "purchase accumulates, patronage needs a yield");
+    const auto score = [&](const ModifierAnalyzer& mod) {
+        check(GameEffectAnalyzer::AnalyzeModifier(a, mod, changes) && !a.AnalysisDepth, mod.ModifierId.c_str());
+        return a.ExpectedBonusValue;
+    };
+    check(score(building) == 0 && score(unit) == 0 && score(multiplier) == 0 && score(purchase) == 1,
+          "invalid city bids leave the zero floor, multiplier accepts data without scoring");
+    check(score(feature) == -6 && score(harvest) == 16 && score(dispersal) == 0, "weighted one-time faith grants");
+    auto& camps = targets.EditKnowledgeBase().m_barbarians;
+    camps.emplace_back();
+    check(score(dispersal) == 8, "one known camp");
+    while (camps.size() < 6) camps.emplace_back();
+    check(score(dispersal) == 40, "only five known camps count");
+    a.StartTurn = 1;
+    a.TimeHorizon = 3;
+    a.DiscountRate = 10;
+    check(score(harvest) == 14, "fixed amount discounted at start");
+    a.DiscountRate = 0;
+    auto& units = f.roster.grants;
+    auto& apostle = units.units.try_emplace(1, 0, 0, 1u).first->second;
+    check(score(spread) == 0, "unrestricted unit");
+    apostle.EditReligion().SetNoForeignSpread(true);
+    check(score(spread) == -24, "two turns of religious unit penalty per city");
+    f.record.EditCulture().Initialize(f.record);
+    Relics::Rules works;
+    works.definitions = {{0}};
+    Relics::Culture culture{f.gameplay, works};
+    culture.works.emplace_back(0, 0, "", 1);
+    Relics::Buildings slots{f.record.identity, f.record.buildings, {{0, {{0, 0}}}}};
+    Tourism::Rules inputs{f.cities};
+    inputs.works = {{7, true}};
+    inputs.great_works = &culture;
+    inputs.buildings.resize(1);
+    Tourism::City source{f.record, inputs, &slots};
+    f.record.yields.emplace(f.rates).great_work_source = &source;
+    check(score(tourism) == 14, "half of odd religious tourism before normalization");
+
+    Components::Context context;
+    Components::Game components{context, {}};
+    components.great_people_index = components.GetComponentCount();
+    components.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
+    f.game.components = &components;
+    auto& people = *GameCore::Game::GreatPeople::Edit(components);
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
+    f.grants.types.resize(1);
+    f.grants.types[0].domain = 2;
+    people.grants = &grants;
+    people.classes = {{.unit = 0, .district = 0}};
+    people.individuals.push_back({0, 0});
+    GreatPeople::Player owner{0, true, true};
+    GameCore::Player::GreatPeoplePoints points{people, &owner};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+    upkeep.great_people.emplace(points, f.defs.types);
+    f.roster.manager.upkeep = &upkeep;
+    points.SetBonusPointsPerTurn(0, 32 * 256);
+    points.DoTurn();
+    a.GreatPersonClass = GameCore::GreatPersonClassTypes{0};
+    a.Yield = GameCore::YieldTypes{2};
+    f.game.lists.majors = {0};
+    check(score(flat) == 18 && score(percent) == 0 && score(blocked) == 0 && score(grant) == 0,
+          "flat points ignore start, percent and denial need self opponent, empty timeline");
+    a.Opponent = GameCore::PlayerTypes{0};
+    check(score(percent) == 12 && score(blocked) == -64, "Q8 hundredth applied first and double own penalty");
+    GreatPeople::Player rival{1, true, true};
+    GameCore::Player::GreatPeoplePoints rivalPoints{people, &rival};
+    rivalPoints.SetBonusPointsPerTurn(0, 11 * 256);
+    rivalPoints.DoTurn();
+    CityTransfer::Player opponent{f.world, 1};
+    CityTransfer::Roster rivalRoster{opponent};
+    auto& rivalUnits = rivalRoster.grants;
+    PlayerUpkeep rivalUpkeep{f.techs, rivalUnits.techs, rivalUnits.treasury, f.culture, rivalUnits.culture, influence, resources};
+    rivalUpkeep.great_people.emplace(rivalPoints, f.defs.types);
+    rivalRoster.manager.upkeep = &rivalUpkeep;
+    f.game.players[1].id = 1;
+    f.game.players[1].roster = &rivalRoster;
+    f.game.lists.majors = {1, 0};
+    GameCore::Player::Diplomacy participants[2];
+    components.relations_index = components.GetComponentCount();
+    components.AddComponent(std::make_unique<GameCore::Game::DiplomaticRelations>(2), "DiplomaticRelations");
+    auto& relations = *GameCore::Game::DiplomaticRelations::Edit(components);
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    upkeep.diplomacy = &participants[0];
+    check(score(blocked) == -53, "rival points offset own penalty");
+    relations.SetIsAllied(0, 1, 0, 1);
+    check(score(blocked) == -64, "allied points excluded");
+    people.present.push_back({0, -1, 0, 0, 52});
+    check(score(grant) == 104 && score(patronage) == 50, "class index for recruit, fallback gold for patronage");
+    people.present.front().player = 1;
+    check(score(grant) == 0 && points.GetPointsTotal(0) == 32 * 256 && !f.gameplay.calls && !f.map_random.calls,
+          "claimed candidate excluded, analysis leaves points and random streams untouched");
+    rivalRoster.manager.upkeep = nullptr;
+    f.roster.manager.upkeep = nullptr;
+    f.game.components = nullptr;
+    player.external_targets = nullptr;
+    defs.active.effects = nullptr;
+}
 
 void researchModifiers() {
     using namespace GameCore::AI;
@@ -4127,6 +4322,18 @@ void traderValues() {
     constexpr int expected = 8064 * 15;
     ai.evaluators.front().Execute(0);
     check(value() == expected && ai.UnitValue(0) == expected, "trader reaches the center through both weights");
+    {
+        AddReligiousUnitEffect effect;
+        AddReligiousUnitEffect::UnitData data;
+        data.m_religiousUnit = GameCore::UnitTypes{0};
+        GameModifierAnalysis analysis;
+        analysis.Player = &owner;
+        analysis.StartTurn = 6;
+        analysis.TimeHorizon = 21;
+        AiMapChanges changes;
+        check(effect.Analyze(analysis, &data, changes) && analysis.ExpectedBonusValue == 47,
+              "religious unit unlock divides city value by ten");
+    }
     units.units.try_emplace(2, 0, 0, 2u).first->second.operations.delayed_death = true;
     check(!value() && ValueManager::TradeRouteValue(&owner, {}, 1, 1, 1).raw == 3584,
           "all trader definitions count even without routes, extra capacity reopens the gate");
@@ -5029,6 +5236,14 @@ void plotYieldModifiers() {
         return ValueManager::Value(GameCore::BuildingTypes{0}, {}, 2, 9, owner, f.record, PlotCoord::Default(), changes).raw;
     };
     check(buildingValue() == 6 * 256, "two passable city plots round 3.5 normalized gold down separately");
+    AddReligiousBuildingEffect unlock;
+    AddReligiousBuildingEffect::BuildingData data;
+    data.m_religiousBuilding = GameCore::BuildingTypes{0};
+    analysis.Player = &owner;
+    analysis.TimeHorizon = 9;
+    analysis.ExpectedBonusValue = 1;
+    check(unlock.Analyze(analysis, &data, changes) && analysis.ExpectedBonusValue == 7,
+          "religious building unlock adds the city valuation");
     north.city_id = first + 1;
     check(buildingValue() == 3 * 256, "loss of one city plot affects the next building bid");
     north.city_id = first;
@@ -12697,6 +12912,24 @@ void stockModifierCatalog(const char* path) {
             unsigned collection{}, effect{};
             check(row && system.GetDynamicModifierDetails(row->GetTypeId(), collection, effect), id);
         }
+        for (const char* id : {
+            "ALLOW_CATHEDRAL", "TRAIT_RELIGIOUS_BUILDING_MULTIPLIER_FAITH", "ALLOW_WARRIOR_MONKS",
+            "INITIATION_RITES_FAITH_DISPERSAL_MODIFIER", "ORACLE_PATRONAGE_FAITH_DISCOUNT",
+            "DIVINE_SPARK_SCIENTIST_MODIFIER", "TRAIT_DOUBLE_ARTIST_POINTS", "CRISTOREDENTOR_FULLRELIGIOUSTOURISM",
+            "NO_FOREIGN_SPREAD", "GOV_FAITH_PURCHASE_ANTI_CAVALRY", "GODDESS_OF_THE_HARVEST_REMOVE_FEATURE_MODIFIER",
+            "GODDESS_OF_THE_HARVEST_HARVEST_MODIFIER"}) {
+            const auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) &&
+                  row.EffectAnalyzer && row.CollectionAnalyzer && row.EffectAnalyzerData, id);
+        }
+        const auto denial = system.GetModifierDefinition("NO_GREAT_PERSON_POINTS");
+        ModifierAnalyzer noPoints;
+        check(denial && !global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(denial), noPoints) &&
+              noPoints.EffectAnalyzer && noPoints.CollectionAnalyzer && !noPoints.EffectAnalyzerData,
+              "stateless major player denial binds without allocating data");
         TreeModifierLists grants;
         grants.reserve(4);
         for (const auto* civic : {"CIVIC_MILITARY_TRADITION", "CIVIC_DIPLOMATIC_SERVICE", "CIVIC_ENVIRONMENTALISM"})
@@ -17370,6 +17603,7 @@ int main(int argc, char** argv) {
     unitValues();
     minorCombatValues();
     treeJobs();
+    faithModifiers();
     researchModifiers();
     collectionAnalyzers();
     militaryPolicies();

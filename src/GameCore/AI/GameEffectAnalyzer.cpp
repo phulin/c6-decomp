@@ -1,3 +1,17 @@
+#include "GameCore/AI/AddReligiousBuildingEffect.hpp"
+#include "GameCore/AI/AddReligiousBuildingMultEffect.hpp"
+#include "GameCore/AI/AddReligiousUnitEffect.hpp"
+#include "GameCore/AI/AdjustFaithDispersalEffect.hpp"
+#include "GameCore/AI/AdjustGreatPersonPatronageEffect.hpp"
+#include "GameCore/AI/AdjustGreatPersonPtsEffect.hpp"
+#include "GameCore/AI/AdjustGreatPersonPtsPercentEffect.hpp"
+#include "GameCore/AI/AdjustNoGreatPersonPtsEffect.hpp"
+#include "GameCore/AI/AdjustPlayerReligiousTourismEffect.hpp"
+#include "GameCore/AI/AdjustUnitNoForeignSpreadEffect.hpp"
+#include "GameCore/AI/EnableUnitFaithPurchaseEffect.hpp"
+#include "GameCore/AI/GrantFaithFromFeature.hpp"
+#include "GameCore/AI/GrantFaithFromHarvest.hpp"
+#include "GameCore/AI/GrantGreatPersonEffect.hpp"
 #include "GameCore/AI/TerrainAdjacencyEffect.hpp"
 #include "GameCore/AI/GrantInfluenceWonderEffect.hpp"
 #include "GameCore/AI/GrantBuildingEffect.hpp"
@@ -3186,9 +3200,12 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AttachModifierEffect attach;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER"), &attach);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_UNIT"), nullptr);
+    static AddReligiousBuildingEffect addReligiousBuilding;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING"), &addReligiousBuilding);
+    static AddReligiousBuildingMultEffect addReligiousBuildingMult;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER"), &addReligiousBuildingMult);
+    static AddReligiousUnitEffect addReligiousUnit;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_UNIT"), &addReligiousUnit);
     static AdjustBuildingHousingEffect buildingHousing;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_HOUSING"), &buildingHousing);
     static AdjustBuildingProductionEffect buildingProduction;
@@ -3314,7 +3331,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"), &duplicateFirstToken);
     static AdjustDuplicateInfluenceTokenRivalEffect duplicateRivalToken;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"), &duplicateRivalToken);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"), nullptr);
+    static AdjustGreatPersonPatronageEffect adjustGreatPersonPatronage;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"), &adjustGreatPersonPatronage);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"), &adjustEraScoreCivicBoostEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"), &adjustEraScoreTechBoostEffect);
@@ -3327,8 +3345,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FLAT_BONUS"), &flatBonus);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FULL_ACCESS_ONE_STRATEGIC"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GAME_PROPERTY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT"), nullptr);
+    static AdjustGreatPersonPtsEffect adjustGreatPersonPts;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS"), &adjustGreatPersonPts);
+    static AdjustGreatPersonPtsPercentEffect adjustGreatPersonPtsPercent;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT"), &adjustGreatPersonPtsPercent);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GOVERNMENT_SLOTS"), &adjustGovernmentSlotsAllPlayersEffect);
     static AdjustImprovementAmenityEffect amenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY"), &amenity);
@@ -3337,8 +3357,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_HOUSING"), &improvementHousing);
     static AdjustInfluencePointsPerTurnEffect influencePoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"), &influencePoints);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"), nullptr);
+    static AdjustNoGreatPersonPtsEffect adjustNoGreatPersonPts;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"), &adjustNoGreatPersonPts);
+    static AdjustPlayerReligiousTourismEffect adjustPlayerReligiousTourism;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"), &adjustPlayerReligiousTourism);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_TO_FAVOR"), nullptr);
     static AdjustPlayerTradeRouteFavorEffect routeFavor;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR"), &routeFavor);
@@ -3356,7 +3378,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_PLAYER_FAVOR"), &favorGrant);
     static AdjustDiplomaticFavorPerTurnEffect favorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), &favorPerTurn);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), nullptr);
+    static AdjustFaithDispersalEffect adjustFaithDispersal;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), &adjustFaithDispersal);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), &adjustGovernmentSlotsEffect);
     static AdjustGovernorPointsEffect governorPoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), &governorPoints);
@@ -3405,7 +3428,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"), nullptr);
     static AdjustPlayerDistrictPilliageModEffect playerDistrictPilliageModEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), &playerDistrictPilliageModEffect);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"), nullptr);
+    static AdjustUnitNoForeignSpreadEffect adjustUnitNoForeignSpread;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"), &adjustUnitNoForeignSpread);
     static AdjustPolicyAmenityEffect policyAmenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_AMENITY"), &policyAmenity);
     static AdjustPolicyHousingEffect policyHousing;
@@ -3509,7 +3533,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_CITY_RECOMMISSION_REACTOR"), nullptr);
     static DisableGrievanceDecayEffect disableGrievanceDecay;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY"), &disableGrievanceDecay);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ENABLE_UNIT_FAITH_PURCHASE"), nullptr);
+    static EnableUnitFaithPurchaseEffect enableUnitFaithPurchase;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ENABLE_UNIT_FAITH_PURCHASE"), &enableUnitFaithPurchase);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_EXPLORE_ENTIRE_MAP"), nullptr);
     static FeatureAdjacencyEffect featureAdjacencyEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_FEATURE_ADJACENCY"), &featureAdjacencyEffect);
@@ -3527,13 +3552,16 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST"), nullptr);
     static GrantCombatAdjacencyEffect combatAdjacency;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_COMBAT_ADJACENCY"), &combatAdjacency);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"), nullptr);
+    static GrantGreatPersonEffect grantGreatPerson;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"), &grantGreatPerson);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_EXTRACTED"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"), nullptr);
     static GrantInfluenceTokenEffect grantInfluenceToken;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_INFLUENCE_TOKEN"), &grantInfluenceToken);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"), nullptr);
+    static GrantFaithFromHarvest grantFaithFromHarvest;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"), &grantFaithFromHarvest);
+    static GrantFaithFromFeature grantFaithFromFeature;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"), &grantFaithFromFeature);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"), &grantRandomTechBoostEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"), &grantRandomCivicBoostEffect);
     static GrantSpyEffect grantSpy;

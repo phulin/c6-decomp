@@ -7,22 +7,20 @@ namespace GameCore::AI {
 
 class AdjustUnitNoForeignSpreadEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class ForeignSpreadData;
+    struct ForeignSpreadData;
     // XP2 declaration 0x20da5d0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // XP2 declaration 0x20da6a0
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitNoForeignSpreadEffect::ForeignSpreadData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustUnitNoForeignSpreadEffect::ForeignSpreadData : GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e08e0
     ForeignSpreadData();
     // XP2 declaration 0x20e29f0
-    virtual ~ForeignSpreadData();
-private:
+    ~ForeignSpreadData() override;
     bool m_noSpread;  // 0x8
 };
 
