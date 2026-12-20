@@ -15,6 +15,10 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Reporting/Notification.hpp"
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -398,6 +402,85 @@ void requirements() {
           !f.gameplay.calls, "leaf destruction disconnects all channels and checks use no gameplay draws");
 }
 
+void delivery() {
+    namespace N = GameCore::Reporting::Notification;
+    Fixture f;
+    Test::DefinitionContext live{f.game};
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
+    struct Effects : NotificationEffects {
+        std::vector<unsigned> added;
+        void Added(int player, const N::Instance& record) override {
+            check(player == 0 && record.owner == 0 && record.id == added.size() &&
+                  record.added_turn == 23 && !record.automatic, "attached society notice");
+            added.push_back(record.type);
+        }
+        void Activated(int, const N::Instance&, bool) override {}
+        void Dismissed(int, const N::Instance&) override {}
+        void LocalBlockingChanged(int, int) override {}
+    } effects;
+    const AutoDecision definitions[]{
+        {DecisionType(0xc9d2ed78), 0, false}, {DecisionType(0x5edb214e), 0, false},
+        {DecisionType(0x918e668a), 0, false}, {DecisionType(0x04000066), 0, false}};
+    TurnNotifications slot{manager, effects};
+    slot.update.automatic = definitions;
+    slot.update.configured_human = true;
+    live.notifications[0] = &slot;
+    TurnNotifications ai{manager, effects};
+    ai.update.automatic = definitions;
+    live.notifications[1] = &ai;
+    f.m.report = {};
+    f.m.notify = {};
+    auto reports = std::make_shared<std::vector<unsigned>>();
+    for (unsigned hash : {0xeace7288u, 0x83d6ba74u}) {
+        GameCore::Cache::Dispatcher::Register(hash,
+            [reports](unsigned event, const GameCore::Events::EventData1* data, const Data::TypedVariantMap*) {
+                if (data->iData1 == 0 && data->iData2 == 0) reports->push_back(event);
+            }, {});
+    }
+    f.m.definitions[0]->name = "LOC_SOCIETY";
+    f.game.GetSignals().society_discovered.Subscribe([&](Id player, Id type) {
+        if (player == 0 && type == 0)
+            check(effects.added == std::vector<unsigned>{0xc9d2ed78} &&
+                  *reports == std::vector<unsigned>{0xeace7288}, "discovery event and notice precede signal");
+    });
+    f.m.DiscoverSociety(0, 0, origin);
+    f.m.DiscoverSociety(0, 0, elsewhere);
+    const auto& discovery = manager.players[0].records.front();
+    check(discovery.parameters.GetSize() == 3 && discovery.parameters.GetVariant(0xd6fcf3e4).AsInt() == 0 &&
+          discovery.parameters.GetVariant(0xa1fbc372).AsInt() == 0 &&
+          discovery.parameters.GetVariant(0x38f292c8).GetType() == Data::VariantValueType::dvt_Bool &&
+          discovery.Integer(0x38f292c8) == 1, "first discovery typed payload");
+    f.m.JoinSociety(0, 0);
+    f.m.JoinSociety(0, 0);
+    check(manager.players[0].records.back().parameters.GetSize() == 2 &&
+          *reports == std::vector<unsigned>{0xeace7288, 0x83d6ba74},
+          "membership reports once, omitting first-discovery flag");
+    f.m.DiscoverSociety(1, 0, origin);
+    f.relations.SetHasMet(0, 1, 2);
+    f.m.JoinSociety(1, 0);
+    const auto& observer = manager.players[0].records.back();
+    check(effects.added == std::vector<unsigned>{0xc9d2ed78, 0x5edb214e, 0x918e668a} &&
+          manager.players[1].records.empty() && observer.message_arguments.size() == 2 &&
+          observer.summary_arguments == observer.message_arguments &&
+          std::get<SavedText>(observer.summary_arguments[1].value).key == "LOC_SOCIETY",
+          "AI suppressed, met member receives leader and society text");
+    f.rules.promotions[1].earliest_eras = {7};
+    f.m.OnGameEraChanged(6, 7);
+    check(effects.added.size() == 4 && effects.added.back() == 0x04000066 &&
+          manager.players[0].records.back().summary_arguments.size() == 1, "era notice to bound member");
+    const N::Type type(0xc9d2ed78);
+    check(type.m_hType == 0xc9d2ed78 && !type.m_hSubType, "native type initializes subtype");
+    using GameCore::Reporting::Value;
+    const Value a(10, 5), b(10, 6);
+    check(N::Send(PlayerTypes(-1), type, a, b).IsInvalid() && N::Send(PlayerTypes(1), type, a, b).IsInvalid() &&
+          N::Send(PlayerTypes(2), type, a, b).IsInvalid() &&
+          N::Send(PlayerTypes(0), {77}, a, b).IsInvalid(), "invalid, nonhuman, unbound and unknown suppression");
+    slot.update.game_uninitializing = true;
+    check(N::Send(PlayerTypes(0), type, a, b, b).IsInvalid() && effects.added.size() == 4,
+          "teardown suppresses typed delivery");
+}
+
 void membership() {
     Fixture f;
     auto& m = f.m;
@@ -630,6 +713,7 @@ int main() {
         discovery();
         chance();
         membership();
+        delivery();
         requirements();
         eras_and_choices();
         envoys();

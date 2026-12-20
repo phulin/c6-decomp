@@ -1,15 +1,13 @@
-#include "GameCore/Reporting/Notification/BoostCivic.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/TurnEffects.hpp"
+#include "Simulation/NotificationFactory.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
-#include "GameCore/Reporting/Notification/BoostTech.hpp"
-#include "GameCore/Reporting/Notification/CivicDiscovered.hpp"
-#include "GameCore/Reporting/Notification/DedicationQuest.hpp"
-#include "GameCore/Reporting/Notification/EmergencyHappenings.hpp"
-#include "GameCore/Reporting/Notification/PrideMomentRecorded.hpp"
-#include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
-#include "GameCore/Reporting/Notification/TechDiscovered.hpp"
 #include "GameCore/Reporting/Notification.hpp"
 
 #include <algorithm>
@@ -55,28 +53,17 @@ namespace Simulation {
 
 namespace Reporting {
 
-void RegisterDuplicateChecks(GameCore::Reporting::Notification::Manager& manager) {
-    const auto register_types = [&](GameCore::Reporting::Notification::Instance::DuplicateCheck check, std::initializer_list<std::uint32_t> types) {
-        auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
-        for (auto type : types) {
-            manager.pools.try_emplace(static_cast<DecisionType>(type), pool);
-            manager.Register(static_cast<DecisionType>(type),
-                [pool, check](const AutoDecision& definition, const PlayerDecisions& player,
-                              const NotificationRequest& request) {
-                    auto record = GameCore::Reporting::Notification::Instance::Create(pool, definition, player, true, request);
-                    record.duplicate_check = check;
-                    return record;
-                });
-        }
-    };
-    register_types(&GameCore::Reporting::Notification::BoostCivic::IsDuplicate, {0xf94c970d});
-    register_types(&GameCore::Reporting::Notification::BoostTech::IsDuplicate, {0x223fbe46});
-    register_types(&GameCore::Reporting::Notification::CivicDiscovered::IsDuplicate, {0xb73826b0});
-    register_types(&GameCore::Reporting::Notification::DedicationQuest::IsDuplicate, {0xb620cc6a});
-    register_types(&GameCore::Reporting::Notification::EmergencyHappenings::IsDuplicate, {0xb5dc4ce3, 0x2ddcd4d1, 0x72845674, 0x8c168dfc});
-    register_types(&GameCore::Reporting::Notification::PrideMomentRecorded::IsDuplicate, {0x0c19b649});
-    register_types(&GameCore::Reporting::Notification::ReciprocalPlayer::IsDuplicate, {0x492b0432, 0x2e66c50c, 0xab7dbb2e, 0xb3eff359});
-    register_types(&GameCore::Reporting::Notification::TechDiscovered::IsDuplicate, {0x715a6581});
+void RegisterFactory(GameCore::Reporting::Notification::Manager& manager,
+                     NotificationFactory* create, std::initializer_list<unsigned> types) {
+    auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
+    for (const auto type : types) {
+        const auto kind = DecisionType(type);
+        manager.pools.try_emplace(kind, pool);
+        manager.Register(kind, [pool, create](const AutoDecision& definition, const PlayerDecisions& player,
+                                             const NotificationRequest& request) {
+            return create(pool, definition, player, request);
+        });
+    }
 }
 
 namespace {
@@ -86,17 +73,20 @@ struct Overrides {
     const PlotCoord* location = nullptr;
     const std::string* message = nullptr;
     const std::string* summary = nullptr;
+    const SavedText* message_text = nullptr;
+    const SavedText* summary_text = nullptr;
 };
 
 GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides fields,
                            const NotificationParameters* parameters = nullptr,
-                           std::initializer_list<GameCore::Reporting::Value> values = {}) {
+                           std::initializer_list<const GameCore::Reporting::Value*> values = {}) {
     if (!to.manager.AcceptsNotifications(to.update)) return {};
     NotificationRequest request{.automatic = false, .map = to.map};
     if (parameters) request.parameters = *parameters;
-    for (const auto& item : values) {
-        const auto key = item.GetKey();
-        const auto& value = item.GetValue();
+    Data::TypedVariantVectorMap typed;
+    for (const auto* item : values) typed.CreateVariant(item->GetKey()) = item->GetValue();
+    if (typed.GetSize()) request.values = &typed;
+    for (const auto& [key, value] : typed) {
         if (value.GetType() == Data::VariantValueType::dvt_UserType &&
             value.bytes.size() == sizeof(GameCore::Player::ComponentID)) {
             std::uint64_t bits;
@@ -122,11 +112,6 @@ GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides 
     auto record = to.update.create ? to.update.create(definition, to.player)
                                    : to.manager.Create(definition, to.player, to.update, request);
     if (!record) return {};
-    for (const auto& item : values) {
-        const auto key = item.GetKey();
-        if (request.parameters.integers.contains(key))
-            record->parameters.CreateVariant(key) = item.GetValue();
-    }
     if (fields.target) {
         record->target = *fields.target;
         if (record->promotion) record->promotion->SetTarget(*fields.target);
@@ -134,6 +119,14 @@ GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides 
     if (fields.location) record->SetLocation(*fields.location);
     if (fields.message) record->SetMessage(*fields.message);
     if (fields.summary) record->SetSummary(*fields.summary);
+    if (fields.message_text) {
+        record->SetMessage(fields.message_text->key);
+        record->message_arguments = fields.message_text->arguments;
+    }
+    if (fields.summary_text) {
+        record->SetSummary(fields.summary_text->key);
+        record->summary_arguments = fields.summary_text->arguments;
+    }
     const bool known = std::ranges::find(to.definitions, static_cast<DecisionType>(record->type),
                                          &AutoDecision::kind) != to.definitions.end();
     return to.manager.Send(std::move(record), known, to.player, to.update, to.effects);
@@ -177,19 +170,19 @@ GameCore::Player::ComponentID Send(const Recipient& to, Type type, PlotCoord loc
 // Linux XP2 RVA 0x2d4bc60
 GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message,
                         const std::string& summary, GameCore::Reporting::Value first) {
-    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first});
+    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {&first});
 }
 
 // Linux XP2 RVA 0x2d4bd80
 GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message,
                         const std::string& summary, GameCore::Reporting::Value first, GameCore::Reporting::Value second) {
-    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first, second});
+    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {&first, &second});
 }
 
 // Linux XP2 RVA 0x2d4c040
 GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message, const std::string& summary,
                         GameCore::Reporting::Value first, GameCore::Reporting::Value second, GameCore::Reporting::Value third, GameCore::Reporting::Value fourth) {
-    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first, second, third, fourth});
+    return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {&first, &second, &third, &fourth});
 }
 
 // Linux XP2 RVA 0x2d4c1e0
@@ -333,3 +326,39 @@ Value::Value(unsigned int key, Data::TypedVariant* input) : key(key) {
 const Data::TypedVariant& Value::GetValue() const { return value; }
 
 } // namespace GameCore::Reporting
+
+namespace GameCore::Reporting::Notification {
+
+static Player::ComponentID send_to_player(PlayerTypes player, Type type, Simulation::Reporting::Overrides fields,
+                                           std::initializer_list<const Value*> values) {
+    auto* context = Context::Globals::GetContext();
+    if (!context) return {};
+    auto& stream = context->GetStream();
+    const int id = int(player);
+    auto& slots = stream.turns.notifications;
+    if (unsigned(id) >= slots.size() || !slots[id]) return {};
+    const auto& slot = *slots[id];
+    auto decisions = slot.decisions;
+    decisions.player = id;
+    decisions.turn = stream.game.GetCurrentGameTurn();
+    return Simulation::Reporting::deliver(
+        {slot.manager, decisions, slot.update, slot.effects, slot.update.automatic, stream.game.GetMap()},
+        {Simulation::DecisionType(type.m_hType), type.m_hSubType}, fields, nullptr, values);
+}
+
+Player::ComponentID Send(PlayerTypes player, Type type, const Simulation::PlotCoord& location,
+                         const Simulation::SavedText& message, const Simulation::SavedText& summary) {
+    return send_to_player(player, type, {.location = &location, .message_text = &message, .summary_text = &summary}, {});
+}
+
+// Linux XP2 RVA 0x2d4b8a0
+Player::ComponentID Send(PlayerTypes player, Type type, const Value& first, const Value& second) {
+    return send_to_player(player, type, {}, {&first, &second});
+}
+
+// Linux XP2 RVA 0x2d4b9b0
+Player::ComponentID Send(PlayerTypes player, Type type, const Value& first, const Value& second, const Value& third) {
+    return send_to_player(player, type, {}, {&first, &second, &third});
+}
+
+} // namespace GameCore::Reporting::Notification

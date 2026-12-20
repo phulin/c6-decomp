@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "XP2/Types.hpp"
 
@@ -72,35 +74,16 @@ GameCore::Diplomacy::SessionID DiplomacySession::GetSessionID() const {
     ::xp2::unimplemented(0x2d2c160);
 }
 
-// XP2 pending 0x2d2c430
-GameCore::Reporting::Notification::Instance * DiplomacySession::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2c430: mov    r9,rcx
-    0x2d2c433: mov    eax,edx
-    0x2d2c435: mov    ecx,esi
-    0x2d2c437: mov    edx,edi
-    0x2d2c439: lea    rdi,[rip+0x50]        # 2d2c490 <GameCore::Reporting::Notification::DiplomacySession::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2c440: lea    rsi,[rip+0xedb239]        # 3c07680 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2c447: mov    r8d,eax
-    0x2d2c44a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2c430);
+// Linux XP2 RVA 0x2d2c430
+Instance DiplomacySession::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, request);
 }
 
-// XP2 pending 0x2d2c450
-void DiplomacySession::Register() {
-    /* XP2 assembly
-    0x2d2c450: push   rax
-    0x2d2c451: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2c456: mov    rcx,QWORD PTR [rax]
-    0x2d2c459: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2c460: mov    rdx,QWORD PTR [rip+0xde7b61]        # 3b13fc8 <GameCore::Reporting::Notification::DiplomacySession::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xde7b98>
-    0x2d2c467: mov    esi,0xe661da67
-    0x2d2c46c: mov    rdi,rax
-    0x2d2c46f: pop    rax
-    0x2d2c470: jmp    rcx
-    */
-    ::xp2::unimplemented(0x2d2c450);
+// Linux XP2 RVA 0x2d2c450
+void DiplomacySession::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xe661da67});
 }
 
 // XP2 pending 0x2d2c5a0

@@ -18,6 +18,8 @@ class IEngineUtility1 {
 public:
     // Civ6 EngineUtility address point 0x53a6c90, slot +0xa8 points to 0x32b4260.
     virtual int SendEvent(unsigned int, const ::Data::TypedVariantMap&);
+    // Civ6 EngineUtility slot +0x130.
+    virtual int SendConfigurationEvent(unsigned int, const ::Data::TypedVariantVectorMap&, ::Data::TypedVariantMap*);
     virtual bool HasGameCoreLock() = 0;
     virtual void ReleaseGameCoreLock() = 0;
     virtual void GetGameCoreLock() = 0;

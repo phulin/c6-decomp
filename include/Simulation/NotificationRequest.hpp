@@ -9,6 +9,8 @@
 #include <string>
 #include <variant>
 
+namespace GameCore::Reporting::Notification { struct DiplomacySession; }
+namespace Data { class TypedVariantVectorMap; }
 namespace GameCore::Map { struct IInstance; }
 
 namespace Simulation {
@@ -39,6 +41,8 @@ struct NotificationRequest {
     bool automatic = true;
     NotificationParameters parameters{};
     const GameCore::Map::IInstance* map = nullptr;
+    const Data::TypedVariantVectorMap* values = nullptr;
+    const GameCore::Reporting::Notification::DiplomacySession* diplomacy = nullptr;
 };
 
 } // namespace Simulation

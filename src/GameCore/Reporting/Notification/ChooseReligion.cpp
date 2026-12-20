@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseReligion.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ ChooseReligion::ChooseReligion() {
     xp2::unimplemented(0x2d2a0d0);
 }
 
-// XP2 pending 0x2d2a1d0
-GameCore::Reporting::Notification::Instance * ChooseReligion::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2a1d0: mov    eax,edx
-    0x2d2a1d2: mov    ecx,esi
-    0x2d2a1d4: mov    edx,edi
-    0x2d2a1d6: lea    rdi,[rip+0x53]        # 2d2a230 <GameCore::Reporting::Notification::ChooseReligion::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2a1dd: lea    rsi,[rip+0xedd2dc]        # 3c074c0 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2a1e4: xor    r9d,r9d
-    0x2d2a1e7: mov    r8d,eax
-    0x2d2a1ea: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d2a1d0);
+// Linux XP2 RVA 0x2d2a1d0
+Instance ChooseReligion::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d2a1f0
-void ChooseReligion::Register() {
-    /* XP2 assembly
-    0x2d2a1f0: push   rax
-    0x2d2a1f1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2a1f6: mov    rcx,QWORD PTR [rax]
-    0x2d2a1f9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2a200: mov    rdx,QWORD PTR [rip+0xde7c49]        # 3b11e50 <GameCore::Reporting::Notification::ChooseReligion::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xde7c80>
-    0x2d2a207: mov    esi,0xa6fdd52e
-    0x2d2a20c: mov    rdi,rax
-    0x2d2a20f: pop    rax
-    0x2d2a210: jmp    rcx
-    */
-    xp2::unimplemented(0x2d2a1f0);
+// Linux XP2 RVA 0x2d2a1f0
+void ChooseReligion::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xa6fdd52e});
 }
 
 // XP2 pending 0x2d2a2b0

@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/DedicationQuest.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,18 @@ DedicationQuest::DedicationQuest() {
     xp2::unimplemented(0x2d2b930);
 }
 
-// XP2 pending 0x2d2ba10
-GameCore::Reporting::Notification::Instance * DedicationQuest::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2ba10: mov    r9,rcx
-    0x2d2ba13: mov    eax,edx
-    0x2d2ba15: mov    ecx,esi
-    0x2d2ba17: mov    edx,edi
-    0x2d2ba19: lea    rdi,[rip+0x50]        # 2d2ba70 <GameCore::Reporting::Notification::DedicationQuest::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2ba20: lea    rsi,[rip+0xedbc39]        # 3c07660 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2ba27: mov    r8d,eax
-    0x2d2ba2a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d2ba10);
+// Linux XP2 RVA 0x2d2ba10
+Instance DedicationQuest::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    auto record = Instance::Create(pool, definition, player, true, request);
+    record.duplicate_check = &IsDuplicate;
+    return record;
 }
 
-// XP2 pending 0x2d2ba30
-void DedicationQuest::Register() {
-    /* XP2 assembly
-    0x2d2ba30: push   rax
-    0x2d2ba31: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2ba36: mov    rcx,QWORD PTR [rax]
-    0x2d2ba39: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2ba40: mov    rdx,QWORD PTR [rip+0xdec639]        # 3b18080 <GameCore::Reporting::Notification::DedicationQuest::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xdec670>
-    0x2d2ba47: mov    esi,0xb620cc6a
-    0x2d2ba4c: mov    rdi,rax
-    0x2d2ba4f: pop    rax
-    0x2d2ba50: jmp    rcx
-    */
-    xp2::unimplemented(0x2d2ba30);
+// Linux XP2 RVA 0x2d2ba30
+void DedicationQuest::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xb620cc6a});
 }
 
 // XP2 pending 0x2d2baf0

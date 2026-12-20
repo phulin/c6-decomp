@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ClaimGreatPerson.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ ClaimGreatPerson::ClaimGreatPerson() {
     xp2::unimplemented(0x2d2a810);
 }
 
-// XP2 pending 0x2d2a8c0
-GameCore::Reporting::Notification::Instance * ClaimGreatPerson::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2a8c0: mov    eax,edx
-    0x2d2a8c2: mov    ecx,esi
-    0x2d2a8c4: mov    edx,edi
-    0x2d2a8c6: lea    rdi,[rip+0x53]        # 2d2a920 <GameCore::Reporting::Notification::ClaimGreatPerson::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2a8cd: lea    rsi,[rip+0xedcc6c]        # 3c07540 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2a8d4: xor    r9d,r9d
-    0x2d2a8d7: mov    r8d,eax
-    0x2d2a8da: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d2a8c0);
+// Linux XP2 RVA 0x2d2a8c0
+Instance ClaimGreatPerson::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d2a8e0
-void ClaimGreatPerson::Register() {
-    /* XP2 assembly
-    0x2d2a8e0: push   rax
-    0x2d2a8e1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d2a8e6: mov    rcx,QWORD PTR [rax]
-    0x2d2a8e9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d2a8f0: mov    rdx,QWORD PTR [rip+0xdef7b1]        # 3b1a0a8 <GameCore::Reporting::Notification::ClaimGreatPerson::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xdef7e8>
-    0x2d2a8f7: mov    esi,0xeb9cfe56
-    0x2d2a8fc: mov    rdi,rax
-    0x2d2a8ff: pop    rax
-    0x2d2a900: jmp    rcx
-    */
-    xp2::unimplemented(0x2d2a8e0);
+// Linux XP2 RVA 0x2d2a8e0
+void ClaimGreatPerson::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xeb9cfe56});
 }
 
 // XP2 pending 0x2d2a9a0

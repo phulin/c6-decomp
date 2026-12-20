@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/PrideMomentRecorded.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,18 @@ PrideMomentRecorded::PrideMomentRecorded() {
     xp2::unimplemented(0x2d31620);
 }
 
-// XP2 pending 0x2d316b0
-void PrideMomentRecorded::Register() {
-    /* XP2 assembly
-    0x2d316b0: push   rax
-    0x2d316b1: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d316b6: mov    rcx,QWORD PTR [rax]
-    0x2d316b9: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d316c0: mov    rdx,QWORD PTR [rip+0xde49b1]        # 3b16078 <GameCore::Reporting::Notification::PrideMomentRecorded::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xde4998>
-    0x2d316c7: mov    esi,0xc19b649
-    0x2d316cc: mov    rdi,rax
-    0x2d316cf: pop    rax
-    0x2d316d0: jmp    rcx
-    */
-    xp2::unimplemented(0x2d316b0);
+// Linux XP2 RVA 0x2d316b0
+void PrideMomentRecorded::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0xc19b649});
 }
 
-// XP2 pending 0x2d316e0
-GameCore::Reporting::Notification::Instance * PrideMomentRecorded::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d316e0: mov    r9,rcx
-    0x2d316e3: mov    eax,edx
-    0x2d316e5: mov    ecx,esi
-    0x2d316e7: mov    edx,edi
-    0x2d316e9: lea    rdi,[rip+0x20]        # 2d31710 <GameCore::Reporting::Notification::PrideMomentRecorded::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d316f0: lea    rsi,[rip+0xed6179]        # 3c07870 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d316f7: mov    r8d,eax
-    0x2d316fa: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d316e0);
+// Linux XP2 RVA 0x2d316e0
+Instance PrideMomentRecorded::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    auto record = Instance::Create(pool, definition, player, true, request);
+    record.duplicate_check = &IsDuplicate;
+    return record;
 }
 
 // XP2 pending 0x2d31790

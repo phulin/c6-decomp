@@ -757,8 +757,9 @@ void test_manager() {
     const NotificationRequest request{.automatic = false, .parameters = {
         .target = ComponentID{PlayerTypes(5), 6, ComponentID::CITY}, .auto_activate = false, .expire_delta = 7}};
     const auto manual = manager.Create(def, player, update, request);
-    expect(!manual->automatic && !manual->auto_activate && manual->target.GetID() == 6 &&
-           !manual->expire_delta, "manual subclass overrides after parameters");
+    expect(!manual->automatic && manual->auto_activate && manual->target.IsInvalid() &&
+           !manual->expire_delta && manual->blocking == std::bit_cast<int>(0xeef11bf9u),
+           "ChooseTech passes null parameters and retains definition activation and class blocker");
     manager.creators[def.kind] = [](const auto&, const auto&, const auto&) -> std::optional<GameCore::Reporting::Notification::Instance> { return {}; };
     auto generic = GameCore::Reporting::Notification::Instance::Create(manager.base_pool, def, player, true, request);
     expect(generic.expire_delta == 7 && !generic.automatic && !generic.auto_activate,
@@ -860,8 +861,12 @@ void test_supersession() {
     D next{game, second, incoming, queue, deals, changed};
     expect(next.GetStatementType() == UINT32_MAX, "missing statement type");
     incoming = fields;
-    GameCore::Reporting::Notification::Instance a{.added_turn = 8, .owner = 0};
-    old.Initialize(a);
+    auto created = manager.Create({DecisionType::DiplomacySession, 0, false}, player, {},
+                                  {.automatic = false, .diplomacy = &old});
+    expect(created && created->diplomacy == &old && !created->base_only &&
+           created->pool == manager.pools.at(DecisionType::DiplomacySession), "registered statement creator");
+    auto a = std::move(*created);
+    a.added_turn = 8;
     GameCore::Reporting::Notification::Instance b{.added_turn = 8, .owner = 0};
     next.Initialize(b);
     expect(a.target == ComponentID{PlayerTypes(1), 0, ComponentID::PLAYER} && !a.IsDuplicate(b) && !a.can_user_dismiss &&

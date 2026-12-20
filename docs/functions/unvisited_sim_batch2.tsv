@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x28215f0	GameCore::City::Operations::BaseHandler::Start	tests/GameCore/City/Operations/Manager.cpp city_operation_base_handler_tests	implemented	Uses Game::Instance::GetLocalPlayer when Globals::GetGame is bound because Globals::GetLocalPlayer at 0x290ba20 is unimplemented.
 0x2894c30	GameCore::City::Instance::SetLocalizedName	tests/GameCore/City/Founding.cpp test_localized_name	implemented	Preserves localization string value and checks city placement before reporting cache event 0xd4820ab3.
 0x2911220	GameCore::Diplomacy::Manager::GetSafeKeyName	tests/GameCore/Diplomacy/Manager.cpp TestSafeKeyName	implemented	-
-0x2b52b80	GameCore::Player::Manager::SetAsObserver	tests/GameCore/Player/Manager.cpp player_manager_observer_tests	implemented	Models slot status, human flag clearing, turn completion, observer id 1000 and AutoplayEffects callbacks without full UI observer message object.
+0x2b52b80	GameCore::Player::Manager::SetAsObserver	tests/GameCore/Player/Manager.cpp player_manager_observer_tests	implemented	Slot status, human flag clearing, turn completion and observer id 1000. Sends SLOT_STATUS and the current root property map when configuration is bound. Simulator slot fields remain separate from raw properties.
 0x2b56970	GameCore::Player::Operations::Manager::GetSafeKeyName	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	-
 0x2c1c760	GameCore::Unit::Instance::IsAI	tests/GameCore/Unit/IInstance.cpp unit_iinstance_tests	implemented	Placed on Unit::Instance next to IsHuman (0x2c1c740) while Unit::IInstance::~IInstance (0x2c1c590) remains unimplemented.
 0x2c48b70	GameCore::Unit::Upgrade::Manager::EditParent	tests/GameCore/Unit/Upgrade/Manager.cpp main	implemented	-

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
 #include "Simulation/DecisionType.hpp"
@@ -10,6 +11,7 @@
 #include <string>
 
 namespace Simulation {
+struct SavedText;
 struct AutoDecision;
 struct NotificationParameters;
 struct NotificationUpdate;
@@ -55,6 +57,13 @@ struct Value {
     Value(unsigned int key, ::Data::TypedVariant * pkVariant);
 };
 
+namespace Notification {
+Player::ComponentID Send(PlayerTypes, Type, const Value&, const Value&);
+Player::ComponentID Send(PlayerTypes, Type, const Value&, const Value&, const Value&);
+Player::ComponentID Send(PlayerTypes, Type, const Simulation::PlotCoord&, const Simulation::SavedText& message,
+                         const Simulation::SavedText& summary);
+} // namespace Notification
+
 } // namespace GameCore::Reporting
 
 namespace Simulation::Reporting {
@@ -68,7 +77,6 @@ struct Recipient {
     const GameCore::Map::IInstance* map = nullptr;
 };
 
-void RegisterDuplicateChecks(GameCore::Reporting::Notification::Manager&);
 GameCore::Player::ComponentID Send(const Recipient&, Type);
 GameCore::Player::ComponentID Send(const Recipient&, Type, GameCore::Player::ComponentID);
 GameCore::Player::ComponentID Send(const Recipient&, Type, GameCore::Player::ComponentID, const std::string&, const std::string&);

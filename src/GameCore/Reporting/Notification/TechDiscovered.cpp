@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/TechDiscovered.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,18 @@ TechDiscovered::TechDiscovered() {
     xp2::unimplemented(0x2d32070);
 }
 
-// XP2 pending 0x2d32100
-GameCore::Reporting::Notification::Instance * TechDiscovered::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d32100: mov    r9,rcx
-    0x2d32103: mov    eax,edx
-    0x2d32105: mov    ecx,esi
-    0x2d32107: mov    edx,edi
-    0x2d32109: lea    rdi,[rip+0x50]        # 2d32160 <GameCore::Reporting::Notification::TechDiscovered::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d32110: lea    rsi,[rip+0xed57b9]        # 3c078d0 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d32117: mov    r8d,eax
-    0x2d3211a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d32100);
+// Linux XP2 RVA 0x2d32100
+Instance TechDiscovered::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    auto record = Instance::Create(pool, definition, player, true, request);
+    record.duplicate_check = &IsDuplicate;
+    return record;
 }
 
-// XP2 pending 0x2d32120
-void TechDiscovered::Register() {
-    /* XP2 assembly
-    0x2d32120: push   rax
-    0x2d32121: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d32126: mov    rcx,QWORD PTR [rax]
-    0x2d32129: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d32130: mov    rdx,QWORD PTR [rip+0xdea061]        # 3b1c198 <GameCore::Reporting::Notification::TechDiscovered::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xdea098>
-    0x2d32137: mov    esi,0x715a6581
-    0x2d3213c: mov    rdi,rax
-    0x2d3213f: pop    rax
-    0x2d32140: jmp    rcx
-    */
-    xp2::unimplemented(0x2d32120);
+// Linux XP2 RVA 0x2d32120
+void TechDiscovered::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x715a6581});
 }
 
 // XP2 pending 0x2d321e0

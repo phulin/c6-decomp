@@ -8,7 +8,6 @@ class Type {
 public:
     // XP2 declaration 0x263d870
     Type(unsigned int hType, unsigned int hSubType);
-private:
     unsigned int m_hType;  // 0x0
     unsigned int m_hSubType;  // 0x4
 };

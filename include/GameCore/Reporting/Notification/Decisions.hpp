@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/NotificationFactory.hpp"
+
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "XP2/Types.hpp"
 
@@ -20,9 +22,9 @@ struct CityRangeAttack : Instance {
 public:
     // XP2 declaration 0x2d2a580
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
     // XP2 declaration 0x2d2a5a0
-    static void Register();
+    static void Register(Manager&);
 };
 
 struct ConsiderGovernmentChange : Instance {
@@ -36,9 +38,9 @@ struct ConsiderGovernmentChange : Instance {
 public:
     // XP2 declaration 0x2d2b610
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
     // XP2 declaration 0x2d2b630
-    static void Register();
+    static void Register(Manager&);
 };
 
 struct FillCivicSlot : Instance {
@@ -52,9 +54,9 @@ struct FillCivicSlot : Instance {
 public:
     // XP2 declaration 0x2d2ca00
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
     // XP2 declaration 0x2d2ca20
-    static void Register();
+    static void Register(Manager&);
 };
 
 struct ForeignCityBecameFreeCity : Instance {
@@ -65,10 +67,10 @@ struct ForeignCityBecameFreeCity : Instance {
 
 public:
     // XP2 declaration 0x2d2cbd0
-    static void Register();
+    static void Register(Manager&);
     // XP2 declaration 0x2d2cc00
     // DWARF: static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const Data::TypedVariantKeyedContainer * pkParameters);
-    static GameCore::Reporting::Notification::Instance * Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters);
+    static Simulation::Reporting::NotificationFactory Create;
 };
 
 } // namespace GameCore::Reporting::Notification

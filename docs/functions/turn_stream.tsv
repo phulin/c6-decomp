@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x28e4940	GameCore::Configuration::Game::Instance::SetLastTurnPhaseType	tests/GameCore/Player/Processor.cpp test_initialize_post_load	implemented	Stores the phase type in configuration.
 0x2a0b120	GameCore::Phase::Processor::Read	tests/GameCore/Player/Processor.cpp test_processor_stream, test_restored_handoff	implemented	Older records clear new game. Supply the player instances and configuration independently.
 0x2a0b1c0	GameCore::Phase::Processor::Write	tests/GameCore/Player/Processor.cpp test_processor_stream	implemented	Game v2 including the player and phase records.
-0x2a0b390	GameCore::Phase::Processor::InitializePostLoad	tests/GameCore/Player/Processor.cpp test_initialize_post_load, test_restored_handoff	implemented	The host receives the last phase configuration event. Diagnostic logging excluded.
+0x2a0b390	GameCore::Phase::Processor::InitializePostLoad	tests/GameCore/Player/Processor.cpp test_initialize_post_load, test_restored_handoff	implemented	Sends LAST_TURN_PHASE_TYPE and the current root property map after updating the phase. Simulator configuration fields remain separate from raw properties. Diagnostic logging excluded.
 0x2a54690	GameCore::Phase::Processor::ReadPhaseProcessor	tests/GameCore/Player/Processor.cpp test_phase_processor_stream	implemented	Rebuilds definitions when supplied. Older versions leave omitted fields unchanged.
 0x2a547c0	GameCore::Phase::Processor::WritePhaseProcessor	tests/GameCore/Player/Processor.cpp test_phase_processor_stream	implemented	Phase v3. Supply the complete catalog and any live Congress overrides.
 0x2a55a90	Simulation::World::TurnSegments::Read	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Resets to catalog size with false default.

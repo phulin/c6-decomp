@@ -24,3 +24,6 @@ rva	implementation	test	status	limits
 0x2d4c040	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp gameplay	implemented	Four converted values in argument order then supplied base strings. Supports defeat plot, player and flags.
 0x2d4c1e0	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters.
 0x2d4c260	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters then explicit base strings.
+0x242b880	GameCore::Reporting::Notification::Type::Type	tests/GameCore/Game/SecretSocietyManager.cpp delivery	implemented	Hash and zero subtype. [DWARF, GNU objdump]
+0x2d4b8a0	GameCore::Reporting::Notification::Send	tests/GameCore/Game/SecretSocietyManager.cpp delivery	implemented	Two keyed values, active stream and player slot. Unknown definitions release the record. [DWARF, GNU objdump]
+0x2d4b9b0	GameCore::Reporting::Notification::Send	tests/GameCore/Game/SecretSocietyManager.cpp delivery	implemented	Three keyed values, active stream and player slot. Unknown definitions release the record. [DWARF, GNU objdump]

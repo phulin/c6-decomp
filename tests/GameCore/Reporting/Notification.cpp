@@ -69,6 +69,88 @@ void fields() {
     check(n.message.empty() && n.summary.empty(), "automatic initialization clears and skips text");
 }
 
+void registration() {
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
+    struct Entry { unsigned hash; bool forwards; unsigned pool; };
+    constexpr Entry entries[]{
+        {0x7dc3b971, false, 0x7dc3b971},
+        {0xf94c970d, true, 0xf94c970d},
+        {0x223fbe46, true, 0x223fbe46},
+        {0x6819cf98, false, 0x6819cf98},
+        {0x276cf66c, false, 0x276cf66c},
+        {0x40fb81ed, false, 0x40fb81ed},
+        {0xe1d3d3ac, false, 0xe1d3d3ac},
+        {0x652183a2, false, 0x652183a2},
+        {0x23d49db5, false, 0x23d49db5},
+        {0x9456ed4a, false, 0x9456ed4a},
+        {0xa6fdd52e, false, 0xa6fdd52e},
+        {0x592df4c8, false, 0x592df4c8},
+        {0xb9985c59, false, 0xb9985c59},
+        {0xb73826b0, true, 0xb73826b0},
+        {0xeb9cfe56, false, 0xeb9cfe56},
+        {0xfe4d413d, false, 0xfe4d413d},
+        {0x403ba153, false, 0x403ba153},
+        {0x3b627e38, true, 0x3b627e38},
+        {0x5c859e1, true, 0x5c859e1},
+        {0x35600c64, false, 0x35600c64},
+        {0x291bf084, false, 0x291bf084},
+        {0xb6bfb191, false, 0xb6bfb191},
+        {0xdac0133b, false, 0xdac0133b},
+        {0xb620cc6a, true, 0xb620cc6a},
+        {0xe661da67, true, 0xe661da67},
+        {0xb5dc4ce3, true, 0xb5dc4ce3},
+        {0x2ddcd4d1, true, 0xb5dc4ce3},
+        {0x72845674, true, 0xb5dc4ce3},
+        {0x8c168dfc, true, 0xb5dc4ce3},
+        {0x6331a2b6, false, 0x6331a2b6},
+        {0x1084acd, true, 0x1084acd},
+        {0x579b28d1, false, 0x579b28d1},
+        {0x77af5297, false, 0x77af5297},
+        {0x22508f03, false, 0x22508f03},
+        {0x66b458a0, false, 0x66b458a0},
+        {0xe713cfb6, false, 0xe713cfb6},
+        {0x85ace716, true, 0x85ace716},
+        {0xc19b649, true, 0xc19b649},
+        {0x492b0432, true, 0x492b0432},
+        {0x2e66c50c, true, 0x492b0432},
+        {0xab7dbb2e, true, 0x492b0432},
+        {0xb3eff359, true, 0x492b0432},
+        {0x715a6581, true, 0x715a6581},
+        {0x2ba6e111, false, 0x2ba6e111},
+    };
+    check(manager.creators.size() == std::size(entries) && manager.pools.size() == std::size(entries),
+          "all notification hashes registered");
+    PlayerDecisions player{.player = 2};
+    NotificationRequest request{.automatic = false};
+    request.parameters.SetInteger(0x772a31a3, 42);
+    Data::TypedVariantVectorMap values;
+    values.SetVariant(0x772a31a3, 42);
+    request.values = &values;
+    for (const auto& [hash, forwards, pool] : entries) {
+        const auto kind = DecisionType(hash);
+        auto n = manager.Create({kind, 0, false}, player, {}, request);
+        check(n && n->type == hash && n->owner == 2 && !n->automatic &&
+              n->pool == manager.pools.at(DecisionType(pool)) && n->pool != manager.base_pool,
+              "per-class registration, owner and shared multi-hash pool");
+        check(n->Integer(0x772a31a3) == (forwards ? 42 : 0) && n->parameters.GetSize() == unsigned(forwards),
+              "creator forwards or discards the parameter container");
+        n->Release();
+    }
+    NotificationRequest session{.automatic = false};
+    session.parameters.SetInteger(0x9c594aff, 5);
+    session.parameters.SetInteger(0x18383f56, 2);
+    auto notice = manager.Create({DecisionType::DiplomacySession, 0, false}, player, {}, session);
+    check(notice && !notice->base_only && !notice->can_user_dismiss && !notice->IsDuplicate(*notice) &&
+          !notice->IsValidForPhase(player) && notice->target == ComponentID{PlayerTypes(5), 0, ComponentID::PLAYER},
+          "statement fields determine the other player even without live session services");
+    const auto first = manager.pools.at(DecisionType(0x223fbe46));
+    GameCore::Reporting::Notification::BoostTech::Register(manager);
+    auto n = manager.Create({DecisionType(0x223fbe46), 0, false}, player, {});
+    check(n && n->pool == first && n->automatic && n->duplicate_check ==
+          &GameCore::Reporting::Notification::BoostTech::IsDuplicate, "first registration survives duplicate insertion");
+}
+
 void sends() {
     GameCore::XP2::Reporting::Notification::Manager manager;
     manager.Initialize(nullptr);
@@ -260,6 +342,7 @@ int main() {
           owned == ComponentID{PlayerTypes(1), 42, ComponentID::GAME_GREATPEOPLE}, "owned component");
     check(plot.key == 10 && plot.value.type == 13 && point == PlotCoord{8, 9}, "owned plot");
     try {
+        registration();
         fields();
         sends();
         duplicates();

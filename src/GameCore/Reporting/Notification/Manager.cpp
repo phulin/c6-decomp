@@ -135,8 +135,12 @@ Instance Instance::Create(const std::shared_ptr<PoolType>& pool,
     auto record = pool->available.empty() ? Construct(hash) : std::move(pool->available.back());
     if (!pool->available.empty()) pool->available.pop_back();
     record.Initialize(hash, player, request.automatic, &definition, request.parameters, request.map);
+    if (request.values) record.parameters = *request.values;
     record.base_only = base;
-    if (!base) record.InitializeDecision(definition.kind, player);
+    if (!base && definition.kind == Simulation::DecisionType::DiplomacySession && request.diplomacy)
+        request.diplomacy->Initialize(record);
+    else if (!base)
+        record.InitializeDecision(definition.kind, player);
     record.pool = pool;
     return record;
 }
@@ -260,13 +264,17 @@ std::uint32_t DiplomacySession::GetStatementType() const {
     return UINT32_MAX;
 }
 
-// Linux XP2 RVA 0x2d2bb30
-void DiplomacySession::Initialize(Instance& record) const {
+static void initialize_session(Instance& record, const Simulation::Diplomacy::Fields& fields) {
     record.type = 0xe661da67;
     record.can_user_dismiss = record.check_expiry_on_add = false;
     record.expire_delta = record.blocking = 0;
     const auto other = Simulation::Diplomacy::NoticeOtherPlayer(fields, record.owner);
     record.target = {GameCore::PlayerTypes(other), 0, GameCore::Player::ComponentID::PLAYER};
+}
+
+// Linux XP2 RVA 0x2d2bb30
+void DiplomacySession::Initialize(Instance& record) const {
+    initialize_session(record, fields);
     record.diplomacy = this;
     notice.expired = false;
 }
@@ -515,6 +523,11 @@ bool FillCivicSlot::IsValidForPhase(const Simulation::PlayerDecisions& player) {
 // Linux XP2 RVA 0x2d31800
 void Instance::InitializeDecision(Simulation::DecisionType kind, const Simulation::PlayerDecisions& player) {
     switch (kind) {
+    case Simulation::DecisionType::DiplomacySession: {
+        Simulation::Diplomacy::Fields fields;
+        for (const auto& [key, value] : integers) fields.emplace_back(key, value);
+        return initialize_session(*this, fields);
+    }
     case Simulation::DecisionType::ForeignCityBecameFreeCity:
         // This class inherits the base initializer unchanged.
         type = static_cast<std::uint32_t>(kind);
@@ -749,7 +762,7 @@ bool Instance::BaseExpired(const Simulation::PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d31430
 // Linux XP2 RVA 0x2d318b0
 bool Instance::IsValidForPhase(const Simulation::PlayerDecisions& player) const {
-    if (diplomacy) return player.strategic_commands;
+    if (diplomacy || (!base_only && type == 0xe661da67)) return player.strategic_commands;
     switch (static_cast<Simulation::DecisionType>(base_only ? 0 : type)) {
     case Simulation::DecisionType::CityRangeAttack:
         return CityRangeAttack::IsValidForPhase(player);
@@ -806,7 +819,7 @@ bool Instance::IsNeeded(const Simulation::PlayerDecisions& player) const {
 // Linux XP2 RVA 0x2d31440
 // Linux XP2 RVA 0x2d31850
 bool Instance::IsDuplicate(const Instance& existing) const {
-    if (diplomacy) return false;
+    if (diplomacy || (!base_only && type == 0xe661da67)) return false;
     if (duplicate_check) return duplicate_check(*this, existing);
     if (!base_only && type == static_cast<std::uint32_t>(Simulation::DecisionType::PlayerDefeated) &&
         defeated_player != existing.defeated_player) return false;

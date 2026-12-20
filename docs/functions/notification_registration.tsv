@@ -1,0 +1,75 @@
+rva	implementation	test	status	limits	assembly
+0x2d28eb0	GameCore::Reporting::Notification::AcknowledgeEmergency::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d28ed0	GameCore::Reporting::Notification::AcknowledgeEmergency::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29100	GameCore::Reporting::Notification::BoostCivic::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d29120	GameCore::Reporting::Notification::BoostCivic::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d292a0	GameCore::Reporting::Notification::BoostTech::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d292c0	GameCore::Reporting::Notification::BoostTech::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d294e0	GameCore::Reporting::Notification::ChooseArtifactPlayer::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d29500	GameCore::Reporting::Notification::ChooseArtifactPlayer::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d296a0	GameCore::Reporting::Notification::ChooseBelief::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d296c0	GameCore::Reporting::Notification::ChooseBelief::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29880	GameCore::Reporting::Notification::ChooseCityProduction::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d298a0	GameCore::Reporting::Notification::ChooseCityProduction::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29a50	GameCore::Reporting::Notification::ChooseCivic::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d29a70	GameCore::Reporting::Notification::ChooseCivic::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29c80	GameCore::Reporting::Notification::ChooseDragnetPriority::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d29ca0	GameCore::Reporting::Notification::ChooseDragnetPriority::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29e20	GameCore::Reporting::Notification::ChooseEscapeRoute::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d29e40	GameCore::Reporting::Notification::ChooseEscapeRoute::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d29fd0	GameCore::Reporting::Notification::ChoosePantheon::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d29ff0	GameCore::Reporting::Notification::ChoosePantheon::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2a1d0	GameCore::Reporting::Notification::ChooseReligion::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2a1f0	GameCore::Reporting::Notification::ChooseReligion::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2a3b0	GameCore::Reporting::Notification::ChooseTech::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2a3d0	GameCore::Reporting::Notification::ChooseTech::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2a580	GameCore::Reporting::Notification::CityRangeAttack::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2a5a0	GameCore::Reporting::Notification::CityRangeAttack::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2a710	GameCore::Reporting::Notification::CivicDiscovered::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2a730	GameCore::Reporting::Notification::CivicDiscovered::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2a8c0	GameCore::Reporting::Notification::ClaimGreatPerson::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2a8e0	GameCore::Reporting::Notification::ClaimGreatPerson::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2aaf0	GameCore::Reporting::Notification::CommandUnits::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2ab10	GameCore::Reporting::Notification::CommandUnits::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2aca0	GameCore::Reporting::Notification::CommemorationAvailable::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2acc0	GameCore::Reporting::Notification::CommemorationAvailable::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2adc0	GameCore::Reporting::Notification::CongressInSession::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2ade0	GameCore::Reporting::Notification::CongressInSession::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2af70	GameCore::Reporting::Notification::CongressResults::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2af90	GameCore::Reporting::Notification::CongressResults::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2b1f0	GameCore::Reporting::Notification::ConsiderCongress::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2b210	GameCore::Reporting::Notification::ConsiderCongress::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2b420	GameCore::Reporting::Notification::ConsiderDisloyalCity::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2b440	GameCore::Reporting::Notification::ConsiderDisloyalCity::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2b610	GameCore::Reporting::Notification::ConsiderGovernmentChange::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2b630	GameCore::Reporting::Notification::ConsiderGovernmentChange::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2b830	GameCore::Reporting::Notification::ConsiderRazeCity::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2b850	GameCore::Reporting::Notification::ConsiderRazeCity::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2ba10	GameCore::Reporting::Notification::DedicationQuest::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2ba30	GameCore::Reporting::Notification::DedicationQuest::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2c430	GameCore::Reporting::Notification::DiplomacySession::Create	tests/GameCore/Reporting/Notification.cpp registration, tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Forwards parameters and the borrowed live statement binding to the per-game pool. Detached parameters determine target and phase. Expiry, supersession and activation require live session services.	-
+0x2d2c450	GameCore::Reporting::Notification::DiplomacySession::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2c7b0	GameCore::Reporting::Notification::EmergencyHappenings::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2c7d0	GameCore::Reporting::Notification::EmergencyHappenings::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2ca00	GameCore::Reporting::Notification::FillCivicSlot::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2ca20	GameCore::Reporting::Notification::FillCivicSlot::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2cc00	GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d2cbd0	GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2cd90	GameCore::Reporting::Notification::GiveInfluenceToken::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2cdb0	GameCore::Reporting::Notification::GiveInfluenceToken::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2cf50	GameCore::Reporting::Notification::GovernorAppointment::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2cf70	GameCore::Reporting::Notification::GovernorAppointment::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2d100	GameCore::Reporting::Notification::GovernorIdleNotification::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2d120	GameCore::Reporting::Notification::GovernorIdleNotification::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2d2c0	GameCore::Reporting::Notification::GovernorOpportunity::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2d2e0	GameCore::Reporting::Notification::GovernorOpportunity::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d2d480	GameCore::Reporting::Notification::GovernorPromotionNotification::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Passes null parameters.	-
+0x2d2d4a0	GameCore::Reporting::Notification::GovernorPromotionNotification::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d31520	GameCore::Reporting::Notification::PlayerDefeated::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d31540	GameCore::Reporting::Notification::PlayerDefeated::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d316e0	GameCore::Reporting::Notification::PrideMomentRecorded::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d316b0	GameCore::Reporting::Notification::PrideMomentRecorded::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d31f30	GameCore::Reporting::Notification::ReciprocalPlayer::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d31f50	GameCore::Reporting::Notification::ReciprocalPlayer::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-
+0x2d32100	GameCore::Reporting::Notification::TechDiscovered::Create	tests/GameCore/Reporting/Notification.cpp registration	implemented	Per-manager pool. Forwards parameters.	-
+0x2d32120	GameCore::Reporting::Notification::TechDiscovered::Register	tests/GameCore/Reporting/Notification.cpp registration	implemented	Explicit manager in place of global lookup.	-

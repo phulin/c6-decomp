@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseEscapeRoute.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ ChooseEscapeRoute::ChooseEscapeRoute() {
     xp2::unimplemented(0x2d29d80);
 }
 
-// XP2 pending 0x2d29e20
-GameCore::Reporting::Notification::Instance * ChooseEscapeRoute::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d29e20: mov    eax,edx
-    0x2d29e22: mov    ecx,esi
-    0x2d29e24: mov    edx,edi
-    0x2d29e26: lea    rdi,[rip+0x53]        # 2d29e80 <GameCore::Reporting::Notification::ChooseEscapeRoute::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d29e2d: lea    rsi,[rip+0xedd64c]        # 3c07480 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d29e34: xor    r9d,r9d
-    0x2d29e37: mov    r8d,eax
-    0x2d29e3a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d29e20);
+// Linux XP2 RVA 0x2d29e20
+Instance ChooseEscapeRoute::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d29e40
-void ChooseEscapeRoute::Register() {
-    /* XP2 assembly
-    0x2d29e40: push   rax
-    0x2d29e41: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d29e46: mov    rcx,QWORD PTR [rax]
-    0x2d29e49: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d29e50: mov    rdx,QWORD PTR [rip+0xdece69]        # 3b16cc0 <GameCore::Reporting::Notification::ChooseEscapeRoute::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xdecea0>
-    0x2d29e57: mov    esi,0x23d49db5
-    0x2d29e5c: mov    rdi,rax
-    0x2d29e5f: pop    rax
-    0x2d29e60: jmp    rcx
-    */
-    xp2::unimplemented(0x2d29e40);
+// Linux XP2 RVA 0x2d29e40
+void ChooseEscapeRoute::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x23d49db5});
 }
 
 // XP2 pending 0x2d29f00

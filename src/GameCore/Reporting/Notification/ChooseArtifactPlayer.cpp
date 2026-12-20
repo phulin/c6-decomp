@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseArtifactPlayer.hpp"
 
 namespace GameCore::Reporting::Notification {
@@ -18,35 +20,16 @@ ChooseArtifactPlayer::ChooseArtifactPlayer() {
     xp2::unimplemented(0x2d293a0);
 }
 
-// XP2 pending 0x2d294e0
-GameCore::Reporting::Notification::Instance * ChooseArtifactPlayer::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d294e0: mov    eax,edx
-    0x2d294e2: mov    ecx,esi
-    0x2d294e4: mov    edx,edi
-    0x2d294e6: lea    rdi,[rip+0x53]        # 2d29540 <GameCore::Reporting::Notification::ChooseArtifactPlayer::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d294ed: lea    rsi,[rip+0xeddeec]        # 3c073e0 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d294f4: xor    r9d,r9d
-    0x2d294f7: mov    r8d,eax
-    0x2d294fa: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    xp2::unimplemented(0x2d294e0);
+// Linux XP2 RVA 0x2d294e0
+Instance ChooseArtifactPlayer::Create(const std::shared_ptr<PoolType>& pool,
+    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+    const Simulation::NotificationRequest& request) {
+    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
 }
 
-// XP2 pending 0x2d29500
-void ChooseArtifactPlayer::Register() {
-    /* XP2 assembly
-    0x2d29500: push   rax
-    0x2d29501: call   1f359d0 <GameCore::Reporting::Notification::Manager::Edit()@plt>
-    0x2d29506: mov    rcx,QWORD PTR [rax]
-    0x2d29509: mov    rcx,QWORD PTR [rcx+0xd8]
-    0x2d29510: mov    rdx,QWORD PTR [rip+0xded201]        # 3b16718 <GameCore::Reporting::Notification::ChooseArtifactPlayer::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)+0xded238>
-    0x2d29517: mov    esi,0x6819cf98
-    0x2d2951c: mov    rdi,rax
-    0x2d2951f: pop    rax
-    0x2d29520: jmp    rcx
-    */
-    xp2::unimplemented(0x2d29500);
+// Linux XP2 RVA 0x2d29500
+void ChooseArtifactPlayer::Register(Manager& manager) {
+    Simulation::Reporting::RegisterFactory(manager, &Create, {0x6819cf98});
 }
 
 // XP2 pending 0x2d295c0

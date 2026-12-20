@@ -1,5 +1,9 @@
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Serialization/SavedText.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -56,6 +60,11 @@ void attempt(GameCore::Game::SecretSocietyManager& manager, Id Definition::* cha
 }
 
 namespace GameCore::Game {
+
+static bool active_society_game(const Simulation::Initialization::Initializer* session) {
+    const auto* context = Context::Globals::GetContext();
+    return context && &context->GetStream().game == session;
+}
 
 // Linux XP2 RVA 0x2dcbe30
 SecretSociety::SecretSociety() = default;
@@ -294,7 +303,11 @@ void SecretSocietyManager::DiscoverSociety(Simulation::SecretSocieties::Id playe
         if (!titles) throw std::logic_error("society discovery requires player governors");
         titles->ChangeGovernorPoints(1);
     }
+    Reporting::Event::Send({0xeace7288}, player, type);
     if (report) report(0xeace7288, player, type);
+    if (active_society_game(session))
+        Reporting::Notification::Send(PlayerTypes(player), {0xc9d2ed78}, {0xd6fcf3e4, player}, {0xa1fbc372, type},
+                                     {0x38f292c8, first});
     if (notify) notify({0xc9d2ed78, player, type, -1, first});
     EditParent()->GetSignals().society_discovered.Emit(player, type);
 }
@@ -306,7 +319,10 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
     if (!row || !Simulation::SecretSocieties::find(*this, type) || !IsAware(player, type) ||
         IsMember(player, type) || IsMemberOfAnySociety(player)) return;
     row->members.push_back(PlayerTypes(player));
+    Reporting::Event::Send({0x83d6ba74}, player, type);
     if (report) report(0x83d6ba74, player, type);
+    if (active_society_game(session))
+        Reporting::Notification::Send(PlayerTypes(player), {0x5edb214e}, {0xd6fcf3e4, player}, {0xa1fbc372, type});
     if (notify) notify({0x5edb214e, player, type});
     EditParent()->GetSignals().society_joined.Emit(player, type);
 
@@ -319,9 +335,17 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
         if (other == player || !session->turn_state(player).IsAlive() ||
             !session->turn_state(other).IsAlive()) continue;
         if (!relations) throw std::logic_error("society membership requires player diplomacy");
-        if (relations->player(player).HasMet(other, *relations) &&
-            relations->player(other).HasMet(player, *relations) && notify)
-            notify({0x918e668a, other, type, player});
+        if (!relations->player(player).HasMet(other, *relations) ||
+            !relations->player(other).HasMet(player, *relations)) continue;
+        if (active_society_game(session)) {
+            const auto name = session->config.GetPlayerConfiguration(player).GetPlayerName(session->config);
+            const std::vector<Simulation::SavedText::Argument> args{
+                {Simulation::SavedText{std::string(name), {}}}, {Simulation::SavedText{definitions.at(type)->name, {}}}};
+            Reporting::Notification::Send(member, {0x918e668a}, PlotCoord::Default(),
+                {"LOC_NOTIFICATION_SECRETSOCIETY_LEADER_JOINED_MESSAGE", args},
+                {"LOC_NOTIFICATION_SECRETSOCIETY_LEADER_JOINED_SUMMARY", args});
+        }
+        if (notify) notify({0x918e668a, other, type, player});
     }
     for (Simulation::SecretSocieties::Id viewer : session->GetWasEverAliveMajors()) {
         if (viewer == -1 || viewer == player || !session->GetPlayer(viewer)) continue;
@@ -341,6 +365,7 @@ void SecretSocietyManager::LeaveSociety(Simulation::SecretSocieties::Id player, 
     auto out = row->members.begin();
     for (PlayerTypes id : row->members)
         if (id != PlayerTypes(player)) *out++ = id;
+    Reporting::Event::Send({0x6de27f3d}, player, type);
     if (report) report(0x6de27f3d, player, type);
     EditParent()->GetSignals().society_left.Emit(player, type);
 }
@@ -367,8 +392,13 @@ void SecretSocietyManager::OnGameEraChanged(Simulation::SecretSocieties::Id, Sim
             const auto& conditions = rules->promotions.at(promotion).earliest_eras;
             // The promotion hash resolves to one condition via Find.
             if (conditions.empty() || conditions.front() == -1 || conditions.front() != next) continue;
-            for (PlayerTypes player : society.members)
+            for (PlayerTypes player : society.members) {
+                if (active_society_game(session))
+                    Reporting::Notification::Send(player, {0x04000066}, PlotCoord::Default(),
+                        {"LOC_NOTIFICATION_SECRETSOCIETY_LEVEL_UP_MESSAGE", {}},
+                        {"LOC_NOTIFICATION_SECRETSOCIETY_LEVEL_UP_SUMMARY", {{Simulation::SavedText{row->name, {}}}}});
                 if (notify) notify({0x04000066, int(player), int(society.type)});
+            }
         }
     }
 }
