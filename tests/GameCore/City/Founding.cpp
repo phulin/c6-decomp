@@ -307,7 +307,8 @@ void test_component_construction() {
     CInstance concrete;
     check(!concrete.queue.effects.delayed_death && concrete.key == base.key, "city starts alive");
     std::optional<CityYields> rates;
-    GameCore::City::Resources resources{base.key, rates};
+    int amenity = 0;
+    GameCore::City::Resources resources{base.key, rates, amenity};
     check(!resources.parent && &resources.city == &base.key && &resources.rates == &rates &&
           resources.terrain_modifiers.empty() && resources.specific_modifiers.empty() &&
           resources.by_type.values.empty() && resources.by_count.values.empty() &&
@@ -2501,13 +2502,10 @@ int main() {
     }
 }
 
-// XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894b40 Instance::GetLocalizedName
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
 
-// XP2 test 0x28b2d10 Resources::operator=
-// XP2 test 0x28c6740 Resources::~Resources
 // XP2 test 0x28c6d10 Resources::toString
 
 // XP2 test 0x2426880 CityAttributes::CityAttributes

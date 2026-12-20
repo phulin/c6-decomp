@@ -77,9 +77,15 @@ void ReleaseCity(GameCore::City::Instance& city) {
     // The queue destructor can notify live gameplay observers at that point.
     city.archive.ReleasePowerAndIdentity();
     while (!city.archive.variables.empty()) {
-        const bool queue = city.archive.variables.back().value == &city.queue;
+        const auto* value = city.archive.variables.back().value;
         city.archive.ReleaseLast();
-        if (queue) ReleaseBuildQueue(city.queue);
+        if (value == &city.queue) ReleaseBuildQueue(city.queue);
+        auto* world = city.districts.world;
+        if (!world || !world->transfers) continue;
+        if (value == &city.buildings && city.buildings.parent && world->grants.game.IsInitialized())
+            world->transfers->RemoveAllBuildings(city);
+        if (value == &city.districts && city.districts.parent && !city.districts.ids.empty())
+            world->transfers->DestroyAll(city);
     }
     city.archive.Close();
 }

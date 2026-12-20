@@ -156,6 +156,9 @@ private:
 namespace Simulation::FoundCity {
 
 struct CityDistricts {
+    CityDistricts(GameCore::City::Districts* const&, const std::vector<const PlotYield::DistrictState*>&);
+    CityDistricts& operator=(CityDistricts&&);
+    ~CityDistricts();
     GameCore::City::Districts* const& production;
     const std::vector<const PlotYield::DistrictState*>& states;
     GameCore::City::Instance* parent = nullptr;
@@ -190,11 +193,12 @@ struct CityDistricts {
 namespace GameCore::City {
 
 struct Resources {
-    Resources(const Simulation::WorkerCityID&, const std::optional<Simulation::CityYields>&);
+    Resources(const Simulation::WorkerCityID&, const std::optional<Simulation::CityYields>&, int& amenity);
     const Simulation::WorkerCityID& city;
     const std::optional<Simulation::CityYields>& rates;
     Instance* parent = nullptr;
     Simulation::FoundCity::Id harvest_bonus = 0, extra = 0, diversity_bonus = 0;
+    int& extra_amenity; // Shared with the growth inputs of this component.
     std::vector<Simulation::FoundCity::Id> terrain_modifiers{}, specific_modifiers{};
     Simulation::YieldIndexList by_count{}, by_type{};
     std::optional<Simulation::GrowthPlots> area{};
@@ -216,9 +220,9 @@ struct Resources {
 
 public:
     // XP2 declaration 0x28b2d10
-    GameCore::City::Resources & Assign(const GameCore::City::Resources &);
+    Resources& operator=(const Resources&);
     // XP2 declaration 0x28c6740
-    void Destruct();
+    ~Resources();
     // DWARF: void GetLocalResourceTypes(Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & resourceCounts, bool improved) const;
     void GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const;
     // XP2 declaration 0x28c6d10
@@ -312,7 +316,7 @@ struct Instance : Simulation::FoundCity::CInstance {
     std::array<Simulation::FoundCity::Id, 64> last_warmonger_penalty{};
 
     Simulation::FoundCity::CityDistricts districts{queue.effects.districts, plot_state.districts};
-    Resources resources{key, yields};
+    Resources resources{key, yields, growth.amenities.extra_per_local_luxury};
     Gold gold = Gold::Construct();
     Simulation::FoundCity::Hash controller_id = Simulation::Initialization::none;
     mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
@@ -336,7 +340,7 @@ public:
 
     Instance(Simulation::WorkerCityID, const GameCore::Player::Religion&, GameCore::Game::Signals* = nullptr);
     Instance(Simulation::WorkerCityID, const GameCore::Player::Religion&, const Simulation::FoundCity::CityConstruction&);
-    ~Instance();
+    virtual ~Instance();
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize(const Simulation::FoundCity::Parameters&);
@@ -469,7 +473,6 @@ public:
     void ChangeMaxUnitLevel(int iDelta);
     bool HasCityBuildAI() const;
     // XP2 declaration 0x2894350
-    void Destruct();
     bool IsKindOf(unsigned int uiType) const;
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2894b30

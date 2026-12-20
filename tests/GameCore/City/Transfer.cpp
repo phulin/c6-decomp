@@ -1,3 +1,4 @@
+#include "GameEffects/Validation.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -3628,6 +3629,16 @@ void building_and_district_cleanup() {
     check(districts.districts.empty() && first_work.marked_for_delete && second_work.marked_for_delete &&
           removed == std::vector<Int>{site + 1, site} && !(f.cities.plots[site + 1].valid_domains & 1),
           "district destruction walks backwards, dropping unresolved IDs");
+
+    removed.clear();
+    f.game.initialized = true;
+    city.buildings.entries[0] = {static_cast<std::int16_t>(site), 3, false};
+    DistrictWork live{a, site};
+    districts.districts = {&live};
+    city.districts.ids = {0x10000};
+    FoundCity::ReleaseCity(city);
+    check(removed == std::vector<Int>{0, site} && live.marked_for_delete &&
+          city.archive.variables.empty(), "archive releases buildings before remaining districts");
 }
 
 void coastal_cleanup() {

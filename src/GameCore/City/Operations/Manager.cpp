@@ -34,12 +34,5 @@ void StartBaseHandler(const BaseHandler& handler, GameCore::City::Instance* pkCi
 
 } // namespace detail
 
-// XP2 pending 0x28216a0
-void BaseHandler::DeleteAbstract() {
-    /* XP2 assembly
-    0x28216a0: ud2
-    */
-    ::xp2::unimplemented(0x28216a0);
-}
 
 } // namespace GameCore::City::Operations

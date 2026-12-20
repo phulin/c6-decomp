@@ -1,35 +1,17 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-namespace GameCore::City {
+namespace Simulation::FoundCity {
 
-// XP2 pending 0x2884c70
-void Districts::Construct() {
-    /* XP2 assembly
-    0x2884c70: push   r14
-    0x2884c72: push   rbx
-    0x2884c73: push   rax
-    0x2884c74: mov    rbx,rdi
-    0x2884c77: xor    esi,esi
-    0x2884c79: call   1ed0e80 <GameCore::ParentPtr<GameCore::City::Instance>::ParentPtr(GameCore::City::Instance*)@plt>
-    0x2884c7e: lea    rdi,[rbx+0x8]
-    0x2884c82: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2884c87: add    rsp,0x8
-    0x2884c8b: pop    rbx
-    0x2884c8c: pop    r14
-    0x2884c8e: ret
-    0x2884c8f: mov    r14,rax
-    0x2884c92: mov    rdi,rbx
-    0x2884c95: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    0x2884c9a: mov    rdi,r14
-    0x2884c9d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2884c70);
-}
+// Linux XP2 RVA 0x2884c70
+CityDistricts::CityDistricts(GameCore::City::Districts* const& roster,
+                             const std::vector<const PlotYield::DistrictState*>& views)
+    : production(roster), states(views) {}
 
-// XP2 pending 0x2884cb0
-void Districts::Destruct() {
+// Linux XP2 RVA 0x2884cb0
+CityDistricts::~CityDistricts() = default;
     /* XP2 assembly
     0x2884cb0: push   r14
     0x2884cb2: push   rbx
@@ -51,8 +33,38 @@ void Districts::Destruct() {
     0x2884ce8: mov    rdi,r14
     0x2884ceb: call   1fcd1f0 <__clang_call_terminate>
     */
-    ::xp2::unimplemented(0x2884cb0);
+
+// Linux XP2 RVA 0x28b0180
+CityDistricts& CityDistricts::operator=(CityDistricts&& other) {
+    /* XP2 assembly
+    0x28b0180: push   r14
+    0x28b0182: push   rbx
+    0x28b0183: push   rax
+    0x28b0184: mov    r14,rsi
+    0x28b0187: mov    rbx,rdi
+    0x28b018a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x28b018f: lea    rdi,[rbx+0x8]
+    0x28b0193: lea    rsi,[r14+0x8]
+    0x28b0197: call   1e97d60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
+    0x28b019c: mov    eax,DWORD PTR [r14+0x20]
+    0x28b01a0: mov    DWORD PTR [rbx+0x20],eax
+    0x28b01a3: mov    rax,rbx
+    0x28b01a6: add    rsp,0x8
+    0x28b01aa: pop    rbx
+    0x28b01ab: pop    r14
+    0x28b01ad: ret
+    */
+    if (this == &other) return *this;
+    parent = other.parent;
+    world = other.world;
+    ids = std::move(other.ids);
+    if (production) production->extra_districts = other.production ? other.production->extra_districts : 0;
+    return *this;
 }
+
+} // namespace Simulation::FoundCity
+
+namespace GameCore::City {
 
 // XP2 pending 0x2885490
 AutoVariableString Districts::toString() const {
@@ -82,27 +94,5 @@ AutoVariableString Districts::toString() const {
     ::xp2::unimplemented(0x2885490);
 }
 
-// XP2 pending 0x28b0180
-GameCore::City::Districts & Districts::Assign(GameCore::City::Districts && other) {
-    /* XP2 assembly
-    0x28b0180: push   r14
-    0x28b0182: push   rbx
-    0x28b0183: push   rax
-    0x28b0184: mov    r14,rsi
-    0x28b0187: mov    rbx,rdi
-    0x28b018a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28b018f: lea    rdi,[rbx+0x8]
-    0x28b0193: lea    rsi,[r14+0x8]
-    0x28b0197: call   1e97d60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x28b019c: mov    eax,DWORD PTR [r14+0x20]
-    0x28b01a0: mov    DWORD PTR [rbx+0x20],eax
-    0x28b01a3: mov    rax,rbx
-    0x28b01a6: add    rsp,0x8
-    0x28b01aa: pop    rbx
-    0x28b01ab: pop    r14
-    0x28b01ad: ret
-    */
-    ::xp2::unimplemented(0x28b0180);
-}
 
 } // namespace GameCore::City
