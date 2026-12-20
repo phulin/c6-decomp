@@ -25,10 +25,34 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238d280
 void PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x238d4e0
+// Linux XP2 RVA 0x238d5b0
+PlotHasAnyImprovement::~PlotHasAnyImprovement() {
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238d270
+const char* PlotHasAnyImprovement::GetTypeName() {
+    return "REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT";
+}
+
+// Linux XP2 RVA 0x238d600
+void PlotHasAnyImprovement::OnImprovementConstructedOrDestroyed(
+    const GameCore::Map::Plot::Instance * plot,
+    GameCore::ImprovementTypes) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
 
 } // namespace GameEffects::Requirements

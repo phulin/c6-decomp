@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c7b60
 void PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c7b50
+const char* PlotIsImpassable::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_IMPASSABLE";
+}
+
 } // namespace GameEffects::Requirements

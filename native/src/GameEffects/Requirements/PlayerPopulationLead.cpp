@@ -29,4 +29,11 @@ void PlayerPopulationLead::OnPopulationChanged() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x23c2d60
+// Linux XP2 RVA 0x23c2de0
+PlayerPopulationLead::~PlayerPopulationLead() {
+    m_OnCityConstructedHandle.Unsubscribe();
+    m_OnCityPopulationChangedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

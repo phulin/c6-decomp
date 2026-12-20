@@ -27,4 +27,10 @@ const char * PlayerHasDistrict::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_D
 // Linux XP2 RVA 0x23bcd60
 void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bce80
+// Linux XP2 RVA 0x23bcee0
+PlayerHasDistrict::~PlayerHasDistrict() {
+    m_OnDistrictConstructedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

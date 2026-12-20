@@ -24,4 +24,14 @@ const char * CityHasFeature::GetTypeName() { return "REQUIREMENT_CITY_HAS_FEATUR
 // Linux XP2 RVA 0x2375e30
 void CityHasFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2376190
+// Linux XP2 RVA 0x2376280
+CityHasFeature::~CityHasFeature() {
+    m_OnFeaturePlacedHandle.Unsubscribe();
+    m_OnFeatureRemovedHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

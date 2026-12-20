@@ -19,4 +19,12 @@ const char * PlayerIsAtPeaceWithAllMajors::GetTypeName() { return "REQUIREMENT_P
 // Linux XP2 RVA 0x23bec50
 void PlayerIsAtPeaceWithAllMajors::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bee00
+// Linux XP2 RVA 0x23beeb0
+PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerMetHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

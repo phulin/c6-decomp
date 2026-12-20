@@ -39,4 +39,9 @@ void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
         .IsRequired();
 }
 
+// Linux XP2 RVA 0x238fe10
+const char* PlotTerrainClassMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_TERRAIN_CLASS_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

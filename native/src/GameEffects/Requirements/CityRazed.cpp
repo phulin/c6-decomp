@@ -16,4 +16,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b42d0
 void CityRazed::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b43e0
+// Linux XP2 RVA 0x23b4440
+CityRazed::~CityRazed() {
+    m_OnCityRazedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b42c0
+const char* CityRazed::GetTypeName() {
+    return "REQUIREMENT_CITY_RAZED";
+}
+
 } // namespace GameEffects::Requirements

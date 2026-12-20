@@ -24,4 +24,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2390080
 void PlotUnitFlanked::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2390140
+// Linux XP2 RVA 0x23901a0
+PlotUnitFlanked::~PlotUnitFlanked() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2390070
+const char* PlotUnitFlanked::GetTypeName() {
+    return "REQUIREMENT_PLOT_UNIT_FLANKED";
+}
+
 } // namespace GameEffects::Requirements

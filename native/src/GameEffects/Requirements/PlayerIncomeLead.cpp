@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,5 +25,17 @@ const char * PlayerIncomeLead::GetTypeName() { return "REQUIREMENT_PLAYER_INCOME
 
 // Linux XP2 RVA 0x2385980
 void PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385b20
+// Linux XP2 RVA 0x2385b80
+PlayerIncomeLead::~PlayerIncomeLead() {
+    m_OnTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2385da0
+void PlayerIncomeLead::OnTurnStarted(const GameCore::Player::Instance * player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

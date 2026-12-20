@@ -17,4 +17,10 @@ void AlwaysMet::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("This requirement is always going to be marked as 'always met'.  It's useful for debugging.");
 }
 
+// Linux XP2 RVA 0x2338cc0
+bool AlwaysMet::OnInitialize(const GameEffects::RequirementParameters &) {
+    SetState(RequirementState::AlwaysMet);
+    return true;
+}
+
 } // namespace GameEffects::Requirements

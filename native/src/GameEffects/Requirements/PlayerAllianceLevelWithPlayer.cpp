@@ -19,4 +19,10 @@ const char * PlayerAllianceLevelWithPlayer::GetTypeName() { return "REQUIREMENT_
 // Linux XP2 RVA 0x23b6ef0
 void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b6e60
+// Linux XP2 RVA 0x23b6ec0
+PlayerAllianceLevelWithPlayer::~PlayerAllianceLevelWithPlayer() {
+    m_OnAllianceLevelIncreasedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

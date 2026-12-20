@@ -27,4 +27,11 @@ void PlayerHasMostWMDCityHits::OnWMDDirectCityHitsChanged(const GameCore::Player
     Invalidate();
 }
 
+// Linux XP2 RVA 0x23849e0
+// Linux XP2 RVA 0x2384a60
+PlayerHasMostWMDCityHits::~PlayerHasMostWMDCityHits() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+    m_OnWMDDirectCityHitsChangedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

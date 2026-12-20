@@ -19,4 +19,13 @@ const char * PlayerIsSuzerain::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZ
 // Linux XP2 RVA 0x23c0620
 void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c0870
+// Linux XP2 RVA 0x23c0940
+PlayerIsSuzerain::~PlayerIsSuzerain() {
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+    m_OnAllianceEndedHandle.Unsubscribe();
+    m_OnAllianceStartedHandle.Unsubscribe();
+    m_OnAllianceLeveledHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -9,6 +9,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -17,5 +19,41 @@ const char * PlayerMountainCities::GetTypeName() { return "REQUIREMENT_PLAYER_MO
 
 // Linux XP2 RVA 0x23c0e70
 void PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c1220
+// Linux XP2 RVA 0x23c12f0
+PlayerMountainCities::~PlayerMountainCities() {
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnLastCityConqueredHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c1520
+void PlayerMountainCities::OnCityBuilt(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1660
+void PlayerMountainCities::OnCityDestroyed(const GameEffects::CityReference & city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x23c15c0
+void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == city->GetOwner()) ||
+        (subject && subject->GetID() == city->GetOwner()))
+        Invalidate();
+}
 
 } // namespace GameEffects::Requirements

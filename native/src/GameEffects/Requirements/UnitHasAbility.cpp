@@ -12,4 +12,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2396cb0
 void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2396e30
+// Linux XP2 RVA 0x2396eb0
+UnitHasAbility::~UnitHasAbility() {
+    m_OnUnitAbilityEarnedHandle.Unsubscribe();
+    m_OnUnitAbilityRevokedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2396ca0
+const char* UnitHasAbility::GetTypeName() {
+    return "REQUIREMENT_UNIT_HAS_ABILITY";
+}
+
 } // namespace GameEffects::Requirements

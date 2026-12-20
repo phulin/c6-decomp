@@ -26,4 +26,10 @@ void GameTurnMaxReached::OnGameTurnIncremented() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x237a950
+// Linux XP2 RVA 0x237a9b0
+GameTurnMaxReached::~GameTurnMaxReached() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

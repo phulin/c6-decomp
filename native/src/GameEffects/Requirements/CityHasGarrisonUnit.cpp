@@ -25,4 +25,10 @@ const char * CityHasGarrisonUnit::GetTypeName() { return "REQUIREMENT_CITY_HAS_G
 // Linux XP2 RVA 0x23b0ce0
 void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b0e50
+// Linux XP2 RVA 0x23b0eb0
+CityHasGarrisonUnit::~CityHasGarrisonUnit() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

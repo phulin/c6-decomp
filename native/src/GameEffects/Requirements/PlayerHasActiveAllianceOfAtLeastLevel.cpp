@@ -19,4 +19,12 @@ const char * PlayerHasActiveAllianceOfAtLeastLevel::GetTypeName() { return "REQU
 // Linux XP2 RVA 0x23bbc90
 void PlayerHasActiveAllianceOfAtLeastLevel::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bbbb0
+// Linux XP2 RVA 0x23bbc60
+PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel() {
+    m_OnAllianceEndedHandle.Unsubscribe();
+    m_OnAllianceDeclaredHandle.Unsubscribe();
+    m_OnAllianceLeveledHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

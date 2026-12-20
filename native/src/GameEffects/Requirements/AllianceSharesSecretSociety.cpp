@@ -22,4 +22,11 @@ void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes p
     if (player == first || player == second) Invalidate();
 }
 
+// Linux XP2 RVA 0x23aff70
+// Linux XP2 RVA 0x23afff0
+AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
+    m_OnSecretSocietyLeftHandle.Unsubscribe();
+    m_OnSecretSocietyJoinedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

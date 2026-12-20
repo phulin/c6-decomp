@@ -13,4 +13,15 @@ void TeamHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2394b90
 void TeamHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
 
+// Linux XP2 RVA 0x2394880
+// Linux XP2 RVA 0x23948f0
+TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2394660
+const char* TeamHasMostReligionFollowers::GetTypeName() {
+    return "REQUIREMENT_TEAM_HAS_MOST_RELIGION_FOLLOWERS";
+}
+
 } // namespace GameEffects::Requirements

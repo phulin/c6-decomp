@@ -18,10 +18,31 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2397390
 void UnitInFormation::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2397460
+// Linux XP2 RVA 0x23974c0
+UnitInFormation::~UnitInFormation() {
+    m_OnUnitFormationChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2397380
+const char* UnitInFormation::GetTypeName() {
+    return "REQUIREMENT_UNIT_IN_FORMATION";
+}
+
+// Linux XP2 RVA 0x2397530
+void UnitInFormation::OnUnitFormationChanged(const GameCore::Unit::Instance * pUnit) {
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

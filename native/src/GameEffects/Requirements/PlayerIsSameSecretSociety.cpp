@@ -11,4 +11,11 @@ const char * PlayerIsSameSecretSociety::GetTypeName() { return "REQUIREMENT_PLAY
 // Linux XP2 RVA 0x23bfa40
 void PlayerIsSameSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bfb60
+// Linux XP2 RVA 0x23bfbe0
+PlayerIsSameSecretSociety::~PlayerIsSameSecretSociety() {
+    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

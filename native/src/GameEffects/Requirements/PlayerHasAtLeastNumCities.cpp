@@ -26,4 +26,13 @@ const char * PlayerHasAtLeastNumCities::GetTypeName() { return "REQUIREMENT_PLAY
 // Linux XP2 RVA 0x23bc010
 void PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bc2e0
+// Linux XP2 RVA 0x23bc3b0
+PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
+    m_OnCityOccupiedHandle.Unsubscribe();
+    m_OnLastCityOccupiedHandle.Unsubscribe();
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

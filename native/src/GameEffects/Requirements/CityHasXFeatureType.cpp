@@ -23,4 +23,11 @@ const char * CityHasXFeatureType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X
 // Linux XP2 RVA 0x23b23f0
 void CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b2600
+// Linux XP2 RVA 0x23b2680
+CityHasXFeatureType::~CityHasXFeatureType() {
+    m_OnCityConqueredHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

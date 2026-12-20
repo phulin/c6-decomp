@@ -15,4 +15,17 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2381a40
 void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2381cd0
+// Linux XP2 RVA 0x2381d80
+PlayerHasFeature::~PlayerHasFeature() {
+    m_OnFeaturePlacedHandle.Unsubscribe();
+    m_OnFeatureRemovedHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2381a30
+const char* PlayerHasFeature::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_FEATURE";
+}
+
 } // namespace GameEffects::Requirements

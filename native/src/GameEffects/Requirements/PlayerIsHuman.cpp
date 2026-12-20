@@ -31,4 +31,11 @@ const char * PlayerIsHuman::GetTypeName() { return "REQUIREMENT_PLAYER_IS_HUMAN"
 // Linux XP2 RVA 0x2386130
 void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2386280
+// Linux XP2 RVA 0x2386300
+PlayerIsHuman::~PlayerIsHuman() {
+    m_OnPlayerConnectedHandle.Unsubscribe();
+    m_OnPlayerDisconnectedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

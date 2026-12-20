@@ -21,4 +21,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23bb0b0
 void PlayerGotGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bb240
+// Linux XP2 RVA 0x23bb2a0
+PlayerGotGreatPerson::~PlayerGotGreatPerson() {
+    m_OnGreatPersonGainedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bb0a0
+const char* PlayerGotGreatPerson::GetTypeName() {
+    return "REQUIREMENT_PLAYER_GOT_GREAT_PERSON";
+}
+
 } // namespace GameEffects::Requirements

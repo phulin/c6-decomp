@@ -30,4 +30,14 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238e6c0
 void PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e6b0
+const char* PlotIsCoast::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_COAST";
+}
+
+// Linux XP2 RVA 0x238e6d0
+RequirementState PlotIsCoast::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->IsShallowWater() ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

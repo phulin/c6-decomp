@@ -18,4 +18,10 @@ const char * PlayerFoundedOurReligion::GetTypeName() { return "REQUIREMENT_PLAYE
 // Linux XP2 RVA 0x237ef20
 void PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237efe0
+// Linux XP2 RVA 0x237f040
+PlayerFoundedOurReligion::~PlayerFoundedOurReligion() {
+    m_OnCityChangesReligionHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -6,10 +6,30 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2379340
 void DenouncedFriend::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2379400
+// Linux XP2 RVA 0x2379460
+DenouncedFriend::~DenouncedFriend() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2379330
+const char* DenouncedFriend::GetTypeName() {
+    return "REQUIREMENT_DENOUNCED_FRIEND";
+}
+
+// Linux XP2 RVA 0x23795a0
+void DenouncedFriend::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

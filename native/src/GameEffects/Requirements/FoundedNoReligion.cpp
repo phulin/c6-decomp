@@ -18,4 +18,15 @@ const char * FoundedNoReligion::GetTypeName() { return "REQUIREMENT_FOUNDED_NO_R
 // Linux XP2 RVA 0x2379c20
 void FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2379ce0
+// Linux XP2 RVA 0x2379d40
+FoundedNoReligion::~FoundedNoReligion() {
+    m_OnReligionFoundedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2379db0
+void FoundedNoReligion::OnReligionFounded(GameCore::PlayerTypes, GameCore::ReligionTypes) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

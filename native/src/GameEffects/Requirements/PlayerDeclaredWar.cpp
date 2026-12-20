@@ -19,4 +19,11 @@ const char * PlayerDeclaredWar::GetTypeName() { return "REQUIREMENT_PLAYER_DECLA
 // Linux XP2 RVA 0x23b9430
 void PlayerDeclaredWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b9730
+// Linux XP2 RVA 0x23b97b0
+PlayerDeclaredWar::~PlayerDeclaredWar() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

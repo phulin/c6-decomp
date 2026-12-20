@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +28,30 @@ const char * PlayerHasBuilding::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_B
 
 // Linux XP2 RVA 0x23bc5a0
 void PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bc6c0
+// Linux XP2 RVA 0x23bc720
+PlayerHasBuilding::~PlayerHasBuilding() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bc7a0
+void PlayerHasBuilding::OnBuildingCompleted(
+    const GameCore::City::Instance * city,
+    GameCore::BuildingTypes,
+    bool) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject->GetID() == city->GetOwner()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bc740
+RequirementState PlayerHasBuilding::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* player = view->GetPlayer();
+    return m_eBuilding != GameCore::BuildingTypes::NO_BUILDING &&
+           player->GetCities().GetNumBuildings(m_eBuilding) > 0
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
 
 } // namespace GameEffects::Requirements

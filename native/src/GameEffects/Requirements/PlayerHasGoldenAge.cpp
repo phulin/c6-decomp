@@ -26,4 +26,10 @@ const char * PlayerHasGoldenAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_
 // Linux XP2 RVA 0x23bd550
 void PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bd610
+// Linux XP2 RVA 0x23bd670
+PlayerHasGoldenAge::~PlayerHasGoldenAge() {
+    m_OnPlayerGoldenAgeChanged.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

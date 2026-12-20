@@ -15,4 +15,18 @@ const char * TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOM
 // Linux XP2 RVA 0x23c9050
 void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c9500
+// Linux XP2 RVA 0x23c95d0
+TeamDominationVictory::~TeamDominationVictory() {
+    m_OnCityBuiltEventHandle.Unsubscribe();
+    m_OnCityDestroyedEventHandle.Unsubscribe();
+    m_OnCityRazedEventHandle.Unsubscribe();
+    m_OnPlayerRemovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c9820
+void TeamDominationVictory::OnCityBuiltOrDestroyed(GameCore::City::Instance *) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

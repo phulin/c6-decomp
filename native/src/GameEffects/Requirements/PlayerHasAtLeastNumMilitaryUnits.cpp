@@ -26,4 +26,11 @@ const char * PlayerHasAtLeastNumMilitaryUnits::GetTypeName() {
 // Linux XP2 RVA 0x237f970
 void PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237fb40
+// Linux XP2 RVA 0x237fbc0
+PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits() {
+    m_OnUnitCreated.Unsubscribe();
+    m_OnUnitDestroyed.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

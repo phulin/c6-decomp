@@ -37,4 +37,10 @@ const char * PlayerAlwaysAllowedCommemorationQuest::GetTypeName() { return "REQU
 // Linux XP2 RVA 0x23b7180
 void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b7240
+// Linux XP2 RVA 0x23b72a0
+PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() {
+    m_OnCommemorationBegun.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -22,4 +22,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b52e0
 void GameEraIs::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b5430
+// Linux XP2 RVA 0x23b5490
+GameEraIs::~GameEraIs() {
+    m_OnGameEraChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b52d0
+const char* GameEraIs::GetTypeName() {
+    return "REQUIREMENT_GAME_ERA_IS";
+}
+
 } // namespace GameEffects::Requirements

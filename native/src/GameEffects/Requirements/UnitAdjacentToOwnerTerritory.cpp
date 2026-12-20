@@ -19,10 +19,36 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2395ef0
 void UnitAdjacentToOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2395fd0
+// Linux XP2 RVA 0x2396030
+UnitAdjacentToOwnerTerritory::~UnitAdjacentToOwnerTerritory() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2395ee0
+const char* UnitAdjacentToOwnerTerritory::GetTypeName() {
+    return "REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY";
+}
+
+// Linux XP2 RVA 0x2396100
+void UnitAdjacentToOwnerTerritory::OnUnitMoved(
+    GameCore::Unit::Instance * pUnit,
+    const GameCore::PlotCoord &,
+    const GameCore::PlotCoord &) {
+    const auto* context = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

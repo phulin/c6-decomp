@@ -11,6 +11,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -19,5 +21,17 @@ const char * PlayerHasManyAlliances::GetTypeName() { return "REQUIREMENT_PLAYER_
 
 // Linux XP2 RVA 0x23be110
 void PlayerHasManyAlliances::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23be290
+// Linux XP2 RVA 0x23be2f0
+PlayerHasManyAlliances::~PlayerHasManyAlliances() {
+    m_OnTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23be3b0
+void PlayerHasManyAlliances::OnTurnStarted(const GameCore::Player::Instance * player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

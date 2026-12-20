@@ -31,4 +31,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238a280
 void PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238a440
+// Linux XP2 RVA 0x238a4c0
+PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
+    m_FeaturePlacedEventHandle.Unsubscribe();
+    m_FeatureRemovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238a270
+const char* PlotAdjacentFeatureTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

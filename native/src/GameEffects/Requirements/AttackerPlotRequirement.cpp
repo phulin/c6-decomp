@@ -30,4 +30,10 @@ GameEffects::RequirementState AttackerPlotRequirement::Test() {
     return plot ? TestPlot(plot) : GameEffects::RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23744f0
+// Linux XP2 RVA 0x2374920
+AttackerPlotRequirement::~AttackerPlotRequirement() {
+    m_UnitMovedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

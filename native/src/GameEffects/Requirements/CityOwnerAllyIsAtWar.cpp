@@ -16,4 +16,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b3f80
 void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b41a0
+// Linux XP2 RVA 0x23b4220
+CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b3f70
+const char* CityOwnerAllyIsAtWar::GetTypeName() {
+    return "REQUIREMENT_CITY_OWNER_ALLY_AT_WAR";
+}
+
 } // namespace GameEffects::Requirements

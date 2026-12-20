@@ -7,6 +7,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -15,5 +18,17 @@ const char * PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() { return "REQUIREM
 
 // Linux XP2 RVA 0x23bd050
 void PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bcfc0
+// Linux XP2 RVA 0x23bd020
+PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bd220
+void PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

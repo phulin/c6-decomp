@@ -18,4 +18,10 @@ const char * PlayerReligionNotReceived::GetTypeName() { return "REQUIREMENT_PLAY
 // Linux XP2 RVA 0x23887f0
 void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2388930
+// Linux XP2 RVA 0x2388990
+PlayerReligionNotReceived::~PlayerReligionNotReceived() {
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

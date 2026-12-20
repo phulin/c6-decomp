@@ -23,4 +23,10 @@ const char * PlotIsAppealBetween::GetTypeName() { return "REQUIREMENT_PLOT_IS_AP
 // Linux XP2 RVA 0x238e490
 void PlotIsAppealBetween::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e400
+// Linux XP2 RVA 0x238e460
+PlotIsAppealBetween::~PlotIsAppealBetween() {
+    m_plotAppealEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

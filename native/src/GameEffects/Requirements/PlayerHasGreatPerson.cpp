@@ -13,4 +13,18 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23bd7b0
 void PlayerHasGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bda60
+// Linux XP2 RVA 0x23bdb30
+PlayerHasGreatPerson::~PlayerHasGreatPerson() {
+    m_OnGreatPersonCreated.Unsubscribe();
+    m_OnGreatPersonActivated.Unsubscribe();
+    m_OnUnitRetreated.Unsubscribe();
+    m_OnUnitDestroyed.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bd7a0
+const char* PlayerHasGreatPerson::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_GREAT_PERSON";
+}
+
 } // namespace GameEffects::Requirements

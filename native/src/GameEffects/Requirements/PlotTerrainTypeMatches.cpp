@@ -31,4 +31,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238ffc0
 void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238ffb0
+const char* PlotTerrainTypeMatches::GetTypeName() {
+    return "REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES";
+}
+
 } // namespace GameEffects::Requirements

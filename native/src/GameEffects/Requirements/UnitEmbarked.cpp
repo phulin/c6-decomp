@@ -25,4 +25,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c9c90
 void UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c9d60
+// Linux XP2 RVA 0x23c9dc0
+UnitEmbarked::~UnitEmbarked() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c9c80
+const char* UnitEmbarked::GetTypeName() {
+    return "REQUIREMENT_UNIT_EMBARKED";
+}
+
 } // namespace GameEffects::Requirements

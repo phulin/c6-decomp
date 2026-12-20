@@ -25,10 +25,61 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238c360
 void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x238c540
+// Linux XP2 RVA 0x238c5f0
+PlotAdjacentToWonder::~PlotAdjacentToWonder() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+    m_OnBuildingDestroyedHandle.Unsubscribe();
+    m_OnBuildingPillagedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238c350
+const char* PlotAdjacentToWonder::GetTypeName() {
+    return "REQUIREMENT_PLOT_ADJACENT_TO_WONDER";
+}
+
+// Linux XP2 RVA 0x238c680
+void PlotAdjacentToWonder::OnBuildingConstructed(
+    const GameCore::City::Instance * city,
+    const GameCore::BuildingTypes eBuilding) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
+}
+
+// Linux XP2 RVA 0x238c700
+void PlotAdjacentToWonder::OnBuildingDestroyed(
+    const GameCore::City::Instance * city,
+    const GameCore::BuildingTypes eBuilding) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
+}
+
+// Linux XP2 RVA 0x238c780
+void PlotAdjacentToWonder::OnBuildingPillageChanged(
+    const GameCore::City::Instance * city,
+    const GameCore::BuildingTypes eBuilding) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

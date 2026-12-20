@@ -21,4 +21,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b8230
 void PlayerCanEverEarnGreatPersonClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b8350
+// Linux XP2 RVA 0x23b83b0
+PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass() {
+    m_OnGreatPersonCreated.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b8220
+const char* PlayerCanEverEarnGreatPersonClass::GetTypeName() {
+    return "REQUIREMENT_PLAYER_CAN_EVER_EARN_GREAT_PERSON_CLASS";
+}
+
 } // namespace GameEffects::Requirements

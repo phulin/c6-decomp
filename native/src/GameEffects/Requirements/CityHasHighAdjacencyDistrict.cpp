@@ -24,4 +24,11 @@ const char * CityHasHighAdjacencyDistrict::GetTypeName() { return "REQUIREMENT_C
 // Linux XP2 RVA 0x23b1b70
 void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b1db0
+// Linux XP2 RVA 0x23b1e30
+CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
+    m_OnDistrictConstructedHandle.Unsubscribe();
+    m_OnDistrictDestroyedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

@@ -14,6 +14,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,5 +26,18 @@ const char * CityHasFullLoyalty::GetTypeName() { return "REQUIREMENT_CITY_HAS_FU
 
 // Linux XP2 RVA 0x23b0960
 void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b0b40
+// Linux XP2 RVA 0x23b0ba0
+CityHasFullLoyalty::~CityHasFullLoyalty() {
+    m_OnCityLoyaltyScoreChangedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b0c50
+void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const GameCore::City::Instance * city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

@@ -24,4 +24,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23c8db0
 void PlotUnitEmbarked::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c8e70
+// Linux XP2 RVA 0x23c8ed0
+PlotUnitEmbarked::~PlotUnitEmbarked() {
+    m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c8da0
+const char* PlotUnitEmbarked::GetTypeName() {
+    return "REQUIREMENT_PLOT_UNIT_EMBARKED";
+}
+
 } // namespace GameEffects::Requirements

@@ -19,4 +19,11 @@ const char * PlayerIsNeighbor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_NEI
 // Linux XP2 RVA 0x23865d0
 void PlayerIsNeighbor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2386530
+// Linux XP2 RVA 0x23865b0
+PlayerIsNeighbor::~PlayerIsNeighbor() {
+    m_OnCityBuiltHandle.Unsubscribe();
+    m_OnCityDestroyedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

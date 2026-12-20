@@ -30,4 +30,9 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238e780
 void PlotIsHills::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238e770
+const char* PlotIsHills::GetTypeName() {
+    return "REQUIREMENT_PLOT_IS_HILLS";
+}
+
 } // namespace GameEffects::Requirements

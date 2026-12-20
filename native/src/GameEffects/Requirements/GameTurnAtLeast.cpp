@@ -32,4 +32,15 @@ void GameTurnAtLeast::OnGameTurnIncremented() {
     Invalidate();
 }
 
+// Linux XP2 RVA 0x237a680
+// Linux XP2 RVA 0x237a6e0
+GameTurnAtLeast::~GameTurnAtLeast() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237a3c0
+const char* GameTurnAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_TURN_ATLEAST";
+}
+
 } // namespace GameEffects::Requirements

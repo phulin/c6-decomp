@@ -24,4 +24,20 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23f4380
 void UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23f4450
+// Linux XP2 RVA 0x23f44b0
+UnitIsLevied::~UnitIsLevied() {
+    m_OnUnitLeviedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f4370
+const char* UnitIsLevied::GetTypeName() {
+    return "REQUIREMENT_UNIT_IS_LEVIED";
+}
+
+// Linux XP2 RVA 0x23f4510
+void UnitIsLevied::OnUnitChanged(GameCore::Unit::Instance *) {
+    Invalidate();
+}
+
 } // namespace GameEffects::Requirements

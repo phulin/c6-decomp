@@ -9,6 +9,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -17,5 +20,21 @@ const char * CityFollowsPantheon::GetTypeName() { return "REQUIREMENT_CITY_FOLLO
 
 // Linux XP2 RVA 0x2374b50
 void CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2374c10
+// Linux XP2 RVA 0x2374c70
+CityFollowsPantheon::~CityFollowsPantheon() {
+    m_OnCityChangesPantheonEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2374d10
+void CityFollowsPantheon::OnCityChangedPantheon(
+    const GameEffects::CityReference & city,
+    const GameCore::BeliefTypes &,
+    const GameCore::BeliefTypes &) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* subject = view ? view->GetCity() : nullptr;
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

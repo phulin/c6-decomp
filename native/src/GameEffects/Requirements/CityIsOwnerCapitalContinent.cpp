@@ -23,4 +23,10 @@ const char * CityIsOwnerCapitalContinent::GetTypeName() { return "REQUIREMENT_CI
 // Linux XP2 RVA 0x2377280
 void CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2377360
+// Linux XP2 RVA 0x23773c0
+CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
+    m_OnCapitalChangedHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

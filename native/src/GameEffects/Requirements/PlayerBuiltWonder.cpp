@@ -21,4 +21,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237c060
 void PlayerBuiltWonder::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237c1a0
+// Linux XP2 RVA 0x237c200
+PlayerBuiltWonder::~PlayerBuiltWonder() {
+    m_OnBuildingConstructedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237c050
+const char* PlayerBuiltWonder::GetTypeName() {
+    return "REQUIREMENT_PLAYER_BUILT_WONDER";
+}
+
 } // namespace GameEffects::Requirements

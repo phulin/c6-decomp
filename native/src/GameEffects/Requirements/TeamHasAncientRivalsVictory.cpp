@@ -15,4 +15,15 @@ void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23932a0
 void TeamHasAncientRivalsVictory::OnGameTurnStarted() { Invalidate(); }
 
+// Linux XP2 RVA 0x2392d40
+// Linux XP2 RVA 0x2392da0
+TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23922a0
+const char* TeamHasAncientRivalsVictory::GetTypeName() {
+    return "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY";
+}
+
 } // namespace GameEffects::Requirements

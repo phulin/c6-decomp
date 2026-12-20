@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,5 +25,17 @@ const char * PlayerDiploVPLead::GetTypeName() { return "REQUIREMENT_PLAYER_DIPLO
 
 // Linux XP2 RVA 0x23f2770
 void PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f2910
+// Linux XP2 RVA 0x23f2970
+PlayerDiploVPLead::~PlayerDiploVPLead() {
+    m_OnPlayerTurnStartHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f2aa0
+void PlayerDiploVPLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID()) Invalidate();
+}
 
 } // namespace GameEffects::Requirements

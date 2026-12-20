@@ -24,4 +24,11 @@ const char * PlotAdjacentToOwner::GetTypeName() { return "REQUIREMENT_PLOT_ADJAC
 // Linux XP2 RVA 0x238bde0
 void PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x238c130
+// Linux XP2 RVA 0x238c1b0
+PlotAdjacentToOwner::~PlotAdjacentToOwner() {
+    m_OnContextMovedEventHandle.Unsubscribe();
+    m_OnSubjectMovedEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements

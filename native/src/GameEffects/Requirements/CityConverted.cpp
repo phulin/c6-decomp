@@ -16,4 +16,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b0020
 void CityConverted::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b00e0
+// Linux XP2 RVA 0x23b0140
+CityConverted::~CityConverted() {
+    m_OnCityConvertedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b0010
+const char* CityConverted::GetTypeName() {
+    return "REQUIREMENT_CITY_CONVERTED";
+}
+
 } // namespace GameEffects::Requirements

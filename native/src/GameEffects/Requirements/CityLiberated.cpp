@@ -16,4 +16,15 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b3510
 void CityLiberated::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23b3620
+// Linux XP2 RVA 0x23b3680
+CityLiberated::~CityLiberated() {
+    m_OnCityLiberatedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b3500
+const char* CityLiberated::GetTypeName() {
+    return "REQUIREMENT_CITY_LIBERATED";
+}
+
 } // namespace GameEffects::Requirements

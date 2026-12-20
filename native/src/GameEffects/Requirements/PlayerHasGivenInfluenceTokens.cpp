@@ -19,4 +19,10 @@ const char * PlayerHasGivenInfluenceTokens::GetTypeName() { return "REQUIREMENT_
 // Linux XP2 RVA 0x23bd280
 void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bd3c0
+// Linux XP2 RVA 0x23bd420
+PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens() {
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+}
+
 } // namespace GameEffects::Requirements
