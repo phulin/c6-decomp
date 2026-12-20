@@ -2507,7 +2507,3 @@ int main() {
 // XP2 test 0x2898630 Instance::RestoreVisibility
 
 // XP2 test 0x28c6d10 Resources::toString
-
-// XP2 test 0x2426880 CityAttributes::CityAttributes
-// XP2 test 0x27bbae0 CityAttributes::CityAttributes
-// XP2 test 0x27bbbf0 CityAttributes::CityAttributes

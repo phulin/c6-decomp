@@ -70,3 +70,4 @@ rva	implementation	test	status	limits
 0x2167980	HEXVec::HEXVec(const HEXVec&)	tests/Hex/Functions.cpp check_grid_helpers	implemented	Copy x, y and z and reset the fourth float to 1.
 0x21679a0	HEXVec::HEXVec()	tests/Hex/Functions.cpp check_grid_helpers	implemented	Constant at 0x2e2c290 is (0,0,0,1).
 0x2166be0	Hex::RoundToInt	tests/Hex/Functions.cpp check_grid_helpers	implemented	Finite map coordinates. RoundArray 0x21679b0 corrects the first tied minimum, then 0x2167b40 truncates x and y. Civ6 Math::round at 0x3c09358 uses floor(x+0.5) for nonnegative values and ceil(x-0.5) for negative values.
+0x2d08df0	TFGXInt2<int>::operator+=	tests/Hex/GridPolicy_Base.cpp check_grid_bounds	implemented	Two wrapping 32-bit additions in continent centroid accumulation. Returns the left operand.

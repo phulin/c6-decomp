@@ -13,6 +13,9 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -29,20 +32,24 @@ GameCore::Player::ComponentID Simulation::CapturePlot::GetImprovementID(std::int
 namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x27bbc20
-void CityAttributes::Initialize(Simulation::PlotYield::Plot& live) {
+void CityAttributes::Initialize() {
     SetPlayer(-1);
-    live.owner = -1;
-    live.wonder = -1;
     SetDistrict(UINT32_MAX);
     district = -1;
     city = false;
-    live.district = nullptr;
     working.reset();
     purchased.reset();
-    live.city_id = UINT32_MAX;
     yield_effect = 0;
-    live.effects = nullptr;
     valid_domains = 0;
+}
+
+void CityAttributes::Initialize(Simulation::PlotYield::Plot& live) {
+    Initialize();
+    live.owner = -1;
+    live.wonder = -1;
+    live.district = nullptr;
+    live.city_id = UINT32_MAX;
+    live.effects = nullptr;
 }
 
 // Linux XP2 RVA 0x2bc80f0
@@ -288,15 +295,25 @@ const CaptureDistrict* FindDistrict(const TeleportOperations::World& manager, Ga
     return manager.districts.GetDistrict(int(key.GetOwner()), key.GetID());
 }
 
+} // namespace Simulation::PlotViews
+
+namespace GameCore::Map::Plot {
+
 // Linux XP2 RVA 0x2bc8310
-const GameCore::City::Instance* GetCity(const TeleportOperations::World& manager, GameCore::Player::ComponentID key) {
-    return FindCity(manager, key);
+const GameCore::City::Instance* CityAttributes::GetCity(
+    const Simulation::TeleportOperations::World& manager, GameCore::Player::CityID key) const {
+    return Simulation::PlotViews::FindCity(manager, key);
 }
 
 // Linux XP2 RVA 0x2bc8320
-const CaptureDistrict* GetDistrict(const TeleportOperations::World& manager, GameCore::Player::ComponentID key) {
-    return FindDistrict(manager, key);
+const Simulation::CaptureDistrict* CityAttributes::GetDistrict(
+    const Simulation::TeleportOperations::World& manager, GameCore::Player::DistrictID key) const {
+    return Simulation::PlotViews::FindDistrict(manager, key);
 }
+
+} // namespace GameCore::Map::Plot
+
+namespace Simulation::PlotViews {
 
 // Linux XP2 RVA 0x2a4f620
 Id GetTerrainClassType(std::span<const Id> by_terrain, Id terrain) {
@@ -460,7 +477,7 @@ GameCore::Map::IInstance::Plot Instance::Initialize(GameCore::Map::Terrain::Buil
 
 // Linux XP2 RVA 0x2a49ca0
 Instance::Instance(const Instance& other)
-    : terrain(other.terrain), plot(other.plot), regions(other.regions) {
+    : IInstance(other), terrain(other.terrain), plot(other.plot), regions(other.regions) {
     if (other.copy) {
         copy = std::make_shared<Simulation::PlotViews::PlotCopy>(*other.copy);
         return;
@@ -748,32 +765,17 @@ void Instance::GetRiverInfo(Simulation::PlotViews::RiverInfo* out) const {
     out->edges = {IsWOfRiver(), IsNWOfRiver(), IsNEOfRiver(), false, false, false};
 }
 
-// XP2 pending 0x2a4a020
-GameCore::Map::Plot::Instance & Instance::Assign(const GameCore::Map::Plot::Instance &) {
-    /* XP2 assembly
-    0x2a4a020: push   r14
-    0x2a4a022: push   rbx
-    0x2a4a023: push   rax
-    0x2a4a024: mov    r14,rsi
-    0x2a4a027: mov    rbx,rdi
-    0x2a4a02a: call   1e24e00 <GameCore::Map::Plot::IInstance::operator=(GameCore::Map::Plot::IInstance const&)@plt>
-    0x2a4a02f: movups xmm0,XMMWORD PTR [r14+0x8]
-    0x2a4a034: movups xmm1,XMMWORD PTR [r14+0x18]
-    0x2a4a039: movups xmm2,XMMWORD PTR [r14+0x28]
-    0x2a4a03e: movups xmm3,XMMWORD PTR [r14+0x38]
-    0x2a4a043: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x2a4a047: movups XMMWORD PTR [rbx+0x18],xmm1
-    0x2a4a04b: movups XMMWORD PTR [rbx+0x28],xmm2
-    0x2a4a04f: movups XMMWORD PTR [rbx+0x38],xmm3
-    0x2a4a053: mov    rax,QWORD PTR [r14+0x48]
-    0x2a4a057: mov    QWORD PTR [rbx+0x48],rax
-    0x2a4a05b: mov    rax,rbx
-    0x2a4a05e: add    rsp,0x8
-    0x2a4a062: pop    rbx
-    0x2a4a063: pop    r14
-    0x2a4a065: ret
-    */
-    ::xp2::unimplemented(0x2a4a020);
+// Linux XP2 RVA 0x2a4a020
+Instance& Instance::operator=(const Instance& other) {
+    IInstance::operator=(other);
+    if (this == &other) return *this;
+    // Snapshot before releasing this view. Rebind the immutable geometry and
+    // terrain references when transferring the independent field values.
+    Instance snapshot(other);
+    std::destroy_at(this);
+    auto* result = std::construct_at(this, snapshot.terrain, snapshot.plot, snapshot.regions);
+    result->copy = std::move(snapshot.copy);
+    return *result;
 }
 
 // XP2 pending 0x2bc84a0
@@ -789,34 +791,9 @@ AutoVariableString Instance::toString() const {
     ::xp2::unimplemented(0x2bc84a0);
 }
 
-// XP2 pending 0x2bc8d20
-// XP2 pending 0x2bc8d50
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bc8d20: push   rbx
-    0x2bc8d21: mov    rbx,rdi
-    0x2bc8d24: mov    rax,QWORD PTR [rip+0xf4978d]        # 3b124b8 <vtable for GameCore::Map::Plot::Instance+0x30128>
-    0x2bc8d2b: add    rax,0x10
-    0x2bc8d2f: mov    QWORD PTR [rbx],rax
-    0x2bc8d32: mov    rdi,QWORD PTR [rbx+0x20]
-    0x2bc8d36: test   rdi,rdi
-    0x2bc8d39: je     2bc8d41
-    0x2bc8d3b: mov    rax,QWORD PTR [rdi]
-    0x2bc8d3e: call   QWORD PTR [rax+0x8]
-    0x2bc8d41: mov    rdi,rbx
-    0x2bc8d44: pop    rbx
-    0x2bc8d45: jmp    1e1b6f0 <GameCore::Map::Plot::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2bc8d50: push   rbx
-    0x2bc8d51: mov    rbx,rdi
-    0x2bc8d54: call   1fa4b60 <GameCore::Map::Plot::Instance::~Instance()@plt>
-    0x2bc8d59: mov    rdi,rbx
-    0x2bc8d5c: pop    rbx
-    0x2bc8d5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bc8d20);
-}
+// Linux XP2 RVA 0x2bc8d20
+// Linux XP2 RVA 0x2bc8d50
+Instance::~Instance() = default;
 
 const Data::TypedVariantKeyedContainer& Instance::GetDynamicProperties(Properties::Types type) const {
     return tile().GetDynamicProperties(static_cast<Data::VariantKey>(type));
@@ -892,6 +869,9 @@ GameCore::EraTypes Instance::GetRouteEra() const {
     }
     return static_cast<EraTypes>(-1);
 }
+
+bool Instance::IsKindOf(unsigned int type) const { return tile().IsKindOf(type); }
+bool Instance::IsFinalKindOf(unsigned int type) const { return Simulation::PlotYield::Plot::IsFinalKindOf(type); }
 
 Instance::Instance(GameCore::Map::Terrain::Builder& builder, const GameCore::Map::IInstance::Plot& tile,
          std::span<GameCore::Map::Region::Instance* const> owners)

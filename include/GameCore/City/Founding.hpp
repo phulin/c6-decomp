@@ -17,6 +17,7 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Plot/ICityAttributes.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "Simulation/PlayerRoster.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
@@ -47,7 +48,10 @@ using CityAttributes1 = GameCore::Map::Plot::Reflection::CityAttributes1;
 
 namespace GameCore::Map::Plot {
 
-struct CityAttributes {
+struct CityAttributes : ICityAttributes {
+    const GameCore::City::Instance* GetCity(const Simulation::TeleportOperations::World&, GameCore::Player::CityID) const override;
+    const Simulation::CaptureDistrict* GetDistrict(const Simulation::TeleportOperations::World&, GameCore::Player::DistrictID) const override;
+    void Initialize();
     Simulation::FoundCity::Id owner = -1, landmass = -1, continent = -1;
     bool water = false, impassable = false, city = false;
     Simulation::FoundCity::Id feature = -1, district = -1, improvement = -1, improvement_owner = -1;
@@ -80,11 +84,13 @@ struct CityAttributes {
 
 public:
     // XP2 declaration 0x2426880
-    static void Construct(const GameCore::Map::Plot::CityAttributes &);
+    CityAttributes(const CityAttributes&);
     // XP2 declaration 0x27bbae0
-    static void Construct(GameCore::Map::Plot::CityAttributes &&);
+    CityAttributes(CityAttributes&&) noexcept;
     // XP2 declaration 0x27bbbf0
-    static void Construct();
+    CityAttributes();
+    CityAttributes& operator=(const CityAttributes&) = default;
+    CityAttributes& operator=(CityAttributes&&) = default;
 };
 
 } // namespace GameCore::Map::Plot

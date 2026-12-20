@@ -15,3 +15,6 @@ rva	implementation	test	status	limits
 0x2d4d8b0	GameCore::Context::Instance::GetScripting	tests/GameCore/Scripting/Manager.cpp restore	implemented	Context-owned manager. Standalone streams that skip Context::Initialize allocate on first access.
 0x2d4e160	GameCore::Scripting::Manager::StateEntry::StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Move copies the inline title and borrowed state pointer.
 0x2d4e190	GameCore::Scripting::Manager::StateEntry::StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Copies rebind title storage during list growth.
+0x28e8b00	Path::FixedBuffer::FixedBuffer	tests/GameCore/Scripting/Manager.cpp main	implemented	Default constructs the inline wide path.
+0x2907af0	Path::FixedBuffer::FixedBuffer	tests/GameCore/Scripting/Manager.cpp main	implemented	Copy construction delegates to BufferIOPath and binds independent storage.
+0x2d4d820	Path::FixedBuffer::operator=	tests/GameCore/Scripting/Manager.cpp main	implemented	Delegates to BufferIOPath and returns the destination. Used by script state loading.

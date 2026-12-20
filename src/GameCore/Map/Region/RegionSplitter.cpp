@@ -615,17 +615,18 @@ void RegionSplitter::FloodfillFromSingularPoints(Grid& grid, std::span<Continent
 void RegionSplitter::BuildContinentFromMark(Markings& result, Types types,
                                             const Grid& grid, Mark mark) {
     Simulation::Regions::Int type = Simulation::Regions::type_at(types, result.size());
-    Simulation::PlotCoord sum{};
+    FGXInt2 sum;
     Simulation::Regions::Int count = 0;
     for (Simulation::Regions::Int i = 0; i < Simulation::Regions::Int(map.GetPlotCount()); ++i) {
         if (grid[i].mMark != mark) continue;
-        sum += map.GetPlotXY(i);
+        const auto position = map.GetPlotXY(i);
+        sum += FGXInt2{position.x, position.y};
         ++count;
         builder.set_continent_type(*map.GetPlot(i), type);
     }
     if (count) {
         auto& row = result.emplace_back();
-        row.Centroid.set(sum.x / count, sum.y / count);
+        row.Centroid.set(sum.i / count, sum.j / count);
         row.NumPlots = count;
         row.ContinentType = ContinentTypes(type);
     }
