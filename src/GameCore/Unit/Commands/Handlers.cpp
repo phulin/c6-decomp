@@ -60,7 +60,7 @@ Request::Request() : from_user(false) {}
 namespace Simulation::UnitCommands {
 
 // Linux XP2 RVA 0x2d51cb0
-Parameters::Parameters() : modifiers(0) {}
+Parameters::Parameters() = default;
 
 }
 
@@ -1073,7 +1073,9 @@ void Upgrade::Location::WritePayload(std::ostream& out, const Simulation::UnitCo
 }
 
 void Upgrade::Location::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
-    codec.ReadLocation(in, target, modifiers);
+    std::int32_t flags{};
+    codec.ReadLocation(in, target, flags);
+    modifiers = static_cast<std::uint32_t>(flags);
 }
 
 } // namespace GameCore::Unit::Commands

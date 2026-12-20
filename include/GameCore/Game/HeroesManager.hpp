@@ -3,6 +3,8 @@
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Player/HeroDiscoverySourceData.hpp"
+#include "GameCore/Player/HeroDiscoveryWeightData.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -87,10 +89,7 @@ namespace Simulation {
 
 namespace Heroes {
 
-struct Source {
-    Int type = 0, value = -1;
-    bool operator==(const Source&) const = default;
-};
+using Source = GameCore::Player::HeroDiscoverySourceData;
 
 }
 }
@@ -304,7 +303,6 @@ struct Hero {
     Hero(const Hero&);
     ~Hero();
     [[nodiscard]] const Simulation::Heroes::Unit* GetUnit() const;
-    Hero& operator=(const Hero&) = delete;
     Simulation::Heroes::Int GetClass() const;
     void Initialize(Simulation::Heroes::Unit&);
     void Reset();
@@ -317,13 +315,15 @@ struct Hero {
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x2c2d5d0
-    GameCore::Unit::Hero & Assign(const GameCore::Unit::Hero &);
+    Hero& operator=(const GameCore::Unit::Hero &);
     // XP2 declaration 0x2c40820
-    GameCore::Unit::Hero & Assign(GameCore::Unit::Hero &&);
+    Hero& operator=(GameCore::Unit::Hero &&);
 private:
     // A view borrows the roster. Default construction and native copies own a value.
     struct Value { Simulation::Heroes::Int hero; GameCore::Player::ComponentID origin; };
+    Simulation::Heroes::Unit* storage = nullptr;
     std::optional<Value> value{};
+    void AssignValue(const Hero&);
 };
 
 } // namespace GameCore::Unit

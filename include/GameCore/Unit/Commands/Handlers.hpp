@@ -6,6 +6,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameCore/SharedParameters.hpp"
 
 #include "GameCore/Unit/Commands/Manager.hpp"
 
@@ -64,8 +65,7 @@ struct Values {
 };
 
 struct Codec;
-struct Parameters {
-    Int modifiers;
+struct Parameters : GameCore::SharedParameters::Instance {
     Parameters();
     virtual ~Parameters() = default;
     virtual bool Read(const Values&) = 0;
@@ -213,7 +213,7 @@ private:
 namespace GameCore::Unit::Commands {
 
 struct Upgrade : BaseHandler {
-    struct Location final : Simulation::UnitCommands::Parameters {
+    struct Location : Simulation::UnitCommands::Parameters {
         Simulation::PlotCoord target{-9999, -9999};
         void SetAsLocation(Simulation::PlotCoord);
         bool Read(const Simulation::UnitCommands::Values&) override;

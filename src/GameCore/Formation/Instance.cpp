@@ -683,7 +683,7 @@ GameCore::SharedParameters::SingleUnit* EnterFormation::EditParameters(const std
 namespace GameCore::SharedParameters {
 
 // XP2 pending 0x2d51f40
-AutoVariableString SingleUnit::toString() const {
+std::string SingleUnit::toString() const {
     /* XP2 assembly
     0x2d51f40: push   rbp
     0x2d51f41: push   r15
@@ -758,7 +758,9 @@ void SingleUnit::WritePayload(std::ostream& out, const Simulation::UnitCommands:
 }
 
 void SingleUnit::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
-    codec.ReadUnit(in, target, modifiers);
+    std::int32_t flags{};
+    codec.ReadUnit(in, target, flags);
+    modifiers = static_cast<std::uint32_t>(flags);
 }
 
 } // namespace GameCore::SharedParameters

@@ -9,7 +9,7 @@ namespace GameCore::Unit::Commands {
 
 class HeroNavalGoldRaid : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    class ClassParameters;
+    class ClassParameters final : public Upgrade::Location {};
     static void Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state);
     static std::unique_ptr<HeroNavalGoldRaid> Create(HeroCommands& state);
     explicit HeroNavalGoldRaid(HeroCommands& state);

@@ -37,7 +37,11 @@ HeroTransformUnit::HeroTransformUnit(HeroCommands& state)
 bool HeroTransformUnit::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
     if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
     if (!units().FindUnitDefinition(m_uiTargetUnitTypeHash)) return false;
-    return targets(*this, actor, command, preview, results, 1);
+    // Linux XP2 RVA 0x2d8a880
+    auto collect = [this, &actor](const HeroPlot* plot, std::vector<int>& plots) {
+        if (plot && PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
+    };
+    return targets(*this, actor, command, preview, results, 1, collect);
 }
 
 // Linux XP2 RVA 0x2d8a220
@@ -57,14 +61,16 @@ bool HeroTransformUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
         const auto* formation = movement(*unit).GetFormation(id.GetID());
         if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) > 1) continue;
         // The first qualifying formation decides the result, even on rejection.
-        return !GameCore::Unit::Hero{unit}.IsHero() && GameCore::Utilities::MakeHash(type->promotion_class.c_str()) != 0x0d3ca786;
+        return !unit->GetHero().IsHero() && GameCore::Utilities::MakeHash(type->promotion_class.c_str()) != 0x0d3ca786;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d8a3e0
 void HeroTransformUnit::Start(Actor& actor, const Command& command) {
-    const auto at = target(command);
+    const auto* parameters = GetParameters(command.parameters);
+    if (!parameters) return;
+    const auto at = parameters->target;
     if (!at.IsValid() || !units().game.map) return;
     auto& hero = actor.unit;
     auto& grid = units().occupants;
@@ -114,7 +120,7 @@ Localization::String HeroTransformUnit::GetCommandHelpText(GameCore::PlayerTypes
 
 // Linux XP2 RVA 0x2d8a690
 std::shared_ptr<Simulation::UnitCommands::Parameters> HeroTransformUnit::MakeParameters() const {
-    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
+    return std::make_shared<ClassParameters>();
 }
 
 // XP2 pending 0x2d8a720
@@ -160,22 +166,14 @@ bool HeroTransformUnit::MakeRequests(const GameCore::PlotCoord & kLocation, Game
     xp2::unimplemented(0x2d8a720);
 }
 
-// XP2 pending 0x2d8a8d0
-const HeroTransformUnit::ClassParameters * HeroTransformUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d8a8d0: mov    rax,QWORD PTR [rdi]
-    0x2d8a8d3: ret
-    */
-    xp2::unimplemented(0x2d8a8d0);
+// Linux XP2 RVA 0x2d8a8d0
+const HeroTransformUnit::ClassParameters* HeroTransformUnit::GetParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<const ClassParameters*>(parameters.get());
 }
 
-// XP2 pending 0x2d8a8e0
-HeroTransformUnit::ClassParameters * HeroTransformUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    /* XP2 assembly
-    0x2d8a8e0: mov    rax,QWORD PTR [rdi]
-    0x2d8a8e3: ret
-    */
-    xp2::unimplemented(0x2d8a8e0);
+// Linux XP2 RVA 0x2d8a8e0
+HeroTransformUnit::ClassParameters* HeroTransformUnit::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
 }
 
 // Linux XP2 RVA 0x2d8a8f0

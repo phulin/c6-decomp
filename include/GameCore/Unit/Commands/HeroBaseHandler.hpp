@@ -70,8 +70,8 @@ protected:
     bool visible(const Actor&, const HeroPlot&) const;
     static bool failure(Values*, std::string_view);
     static Simulation::PlotCoord target(const Command&);
-    template<class Handler>
-    bool targets(const Handler&, const Actor&, const Command&, bool, Values*, int range) const;
+    template<class Handler, class Visitor>
+    bool targets(const Handler&, const Actor&, const Command&, bool, Values*, int range, Visitor) const;
     void restore(HeroUnit&) const;
     static void report(const Actor&, std::uint32_t, const HeroUnit&, Simulation::PlotCoord);
     void finish(Actor&, const Command&, std::uint32_t event = 0x81748a58);

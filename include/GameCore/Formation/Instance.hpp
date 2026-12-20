@@ -44,7 +44,7 @@ struct SingleUnit final : Simulation::UnitCommands::Parameters, Simulation::Form
 public:
     // XP2 declaration 0x2d51f40
     // DWARF: virtual AutoVariableString toString() const;
-    AutoVariableString toString() const;
+    std::string toString() const override;
     // XP2 declaration 0x2d52040
     void Destruct();
 };
