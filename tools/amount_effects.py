@@ -370,8 +370,16 @@ def check(discover):
             name = layout["short_name"]
             header = headers.get(name)
             pair = edit_change(native, methods)
-            if header and pair and "// XP2 declaration " + methods[name] in (ROOT / "include" / header).read_text():
-                print(header, name, methods[name], *pair)
+            address = methods[name]
+            declaration = (header and re.search(
+                r"(?m)^[ \t]*// XP2 declaration " + re.escape(address) + r"[ \t]*$",
+                (ROOT / "include" / header).read_text()))
+            source = (ROOT / "src" / header).with_suffix(".cpp") if header else None
+            pending = (source and source.is_file() and
+                       re.search(r"^[ \t]*// XP2 pending " + re.escape(address) + r"[ \t]*$",
+                                 source.read_text(), re.M))
+            if header and pair and declaration and pending:
+                print(header, name, address, *pair)
         return
 
     records = {r["rva"]: r for r in read_tsv(docs / "amount_effects.tsv")}

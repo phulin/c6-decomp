@@ -39,6 +39,16 @@ If a tracked source or header changes during a build, inspect
 objects after the build. Rebuild affected targets and rerun focused checks
 before relying on results when it reports a match.
 
+## Scaffold declaration provenance
+
+Keep each `// XP2 declaration 0x...` marker in its original scaffold header
+when completing a method. Pending scaffolds still require one declaration
+marker, one source pending marker and one test marker. Implemented and partial
+records may retain the declaration marker. It does not establish or count as
+an implementation. Do not remove it while moving a method from a pending
+source body to an implementation, since changing the shared header can rebuild
+unrelated targets.
+
 # Worker handoff
 
 Each worker must briefly state what they knew at the start, what they wish

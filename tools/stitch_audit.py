@@ -61,6 +61,10 @@ def collect(root, problems):
                 if not match or (match[2] and not match[3].startswith("0x")):
                     continue
                 role = match[2] or "implementation"
+                if role == "declaration" and not re.fullmatch(
+                        r"0x[0-9a-fA-F]+(?:\s+\([^()\n]*\))?", match[3].strip()):
+                    problems.append(f"{rel}:{line}: invalid declaration marker")
+                    continue
                 addresses = re.findall(r"0x[0-9a-fA-F]+", match[3])
                 if role not in roles or not addresses:
                     problems.append(f"{rel}:{line}: invalid {role} marker")
@@ -187,7 +191,7 @@ def audit(root, evidence, output=None):
     for address in sorted(expected, key=lambda a: int(a, 16)):
         entries = found[address]
         pending = address not in documented
-        roles = ("pending", "test", "declaration") if pending else ("implementation",)
+        roles = ("pending", "test") if pending else ("implementation",)
         for role in roles:
             if not entries[role]:
                 problems.append(f"{address}: missing {role}")
@@ -195,11 +199,24 @@ def audit(root, evidence, output=None):
                 problems.append(f"{address}: duplicate {role}")
             if pending and any(e[0] != scaffold[address] for e in entries[role]):
                 problems.append(f"{address}: {role} outside expected module {scaffold[address]}")
-        if any(entries[role] for role in entries.keys() - set(roles)):
+
+        declarations = entries["declaration"]
+        if pending and not declarations:
+            problems.append(f"{address}: missing declaration")
+        if len(declarations) > 1:
+            problems.append(f"{address}: duplicate declaration")
+        if declarations:
+            if address not in scaffold:
+                problems.append(f"{address}: declaration without original scaffold")
+            elif any(e[0] != scaffold[address] for e in declarations):
+                problems.append(f"{address}: declaration outside expected module {scaffold[address]}")
+
+        mixed_roles = ("implementation",) if pending else ("pending", "test")
+        if any(entries[role] for role in mixed_roles):
             problems.append(f"{address}: mixed pending/implemented evidence")
         if pending and any(library_owner(name) for _, name in symbols.get(address, ())):
             problems.append(f"{address}: library function in pending scaffold")
-        home = entries[roles[0]]
+        home = entries["pending"] if pending else entries["implementation"]
         if address in decisions["tags"]:
             primary(address, home, decisions["tags"][address], problems)
         homes[address] = (links(home), links(entries["test"]), links(entries["declaration"]),
