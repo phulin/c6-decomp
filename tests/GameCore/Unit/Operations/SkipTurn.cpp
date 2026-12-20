@@ -38,7 +38,7 @@ struct Fixture : Effects {
     GameCore::Pathfinder::ResultNodeArray cache;
     Context ctx{3, UINT32_MAX - 1, 3, -1, 20, 17, 8, true, true, true, false,
                 false, true, true, 1, 1};
-    GameCore::Map::IInstance map{10, 10, false, false};
+    Simulation::Map::LiveCityMap map{10, 10, false, false};
     GameCore::Formation::Instance& formation = player.formations[7];
     FormationState group{formation, {4, 5}, [this](auto id) {
         return id == ctx.unit_id ? &manager : nullptr;

@@ -472,7 +472,7 @@ void feature_lists() {
 }
 
 void territory_stream() {
-    GameCore::Map::IInstance map(4, 4, false, false);
+    Simulation::Map::LiveCityMap map(4, 4, false, false);
     const CityStream text{{map}, {}, {}, {}};
     GameCore::AI::ValueManager defs{};
     defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
@@ -690,20 +690,20 @@ void territory_latitudes() {
     box.north = 1;
     check(edges.north == 5 && edges.south == 0 && edges.east == 9 && edges.west == 3,
           "boundaries are copied and returned by reference");
-    GameCore::Map::IInstance horizontal(12, 6, true, false);
+    Simulation::Map::LiveCityMap horizontal(12, 6, true, false);
     Id top, bottom;
     t.GetTopAndBottomLatitudes(horizontal, &top, &bottom);
     check(top == 59 && bottom == 90 && t.GetMaxLatitude(horizontal) == 90 &&
           t.GetMinLatitude(horizontal) == 59, "truncate percentage before converting to absolute latitude");
-    GameCore::Map::IInstance vertical(12, 6, false, true);
+    Simulation::Map::LiveCityMap vertical(12, 6, false, true);
     t.GetTopAndBottomLatitudes(vertical, &top, nullptr);
     t.GetTopAndBottomLatitudes(vertical, nullptr, &bottom);
     check(top == 180 && !bottom && t.GetMaxLatitude(vertical) == 180 && !t.GetMinLatitude(vertical),
           "vertical wrapping uses east and west divided by height, with optional outputs");
-    GameCore::Map::IInstance both(12, 6, true, true);
+    Simulation::Map::LiveCityMap both(12, 6, true, true);
     t.GetTopAndBottomLatitudes(both, &top, &top);
     check(top == 90, "horizontal wrapping takes precedence and bottom output is written last");
-    GameCore::Map::IInstance flat(12, 6, false, false);
+    Simulation::Map::LiveCityMap flat(12, 6, false, false);
     t.GetTopAndBottomLatitudes(flat, nullptr, nullptr);
     check(t.GetMinLatitude(flat) == 59, "unwrapped map uses north and south");
 }

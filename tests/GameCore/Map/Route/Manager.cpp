@@ -40,7 +40,7 @@ void connections() {
 }
 
 void portal() {
-    GameCore::Map::IInstance map{10, 6, true, false};
+    Simulation::Map::LiveCityMap map{10, 6, true, false};
     Portal::Instance p(map);
     check(p.GetEntrancePlotIndex() == 0 && p.GetSourcePlots().empty() && !p.GetExitCount(),
           "empty portal");
@@ -74,7 +74,7 @@ void portal() {
 }
 
 struct World {
-    GameCore::Map::IInstance map{10, 6, true, false};
+    Simulation::Map::LiveCityMap map{10, 6, true, false};
     Area first, second, plain;
     World() { first.mountains = second.mountains = true; }
     Layers layers{

@@ -670,7 +670,7 @@ void capture_mayhem() {
 // Reproduce only the common capture call with externally supplied positions.
 void archived_capture() {
     owner_tests::Fixture f;
-    f.map = GameCore::Map::IInstance{44, 26, true, false};
+    f.map = Simulation::Map::LiveCityMap{44, 26, true, false};
     f.cities.plots.resize(f.map.GetPlotCount());
     auto& grants = f.grants;
     grants.types.resize(22);

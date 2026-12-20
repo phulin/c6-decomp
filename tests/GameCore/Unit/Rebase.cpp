@@ -40,7 +40,7 @@ struct Other {
 struct Fixture : Simulation::Movement::Reporter, Effects {
     static constexpr int start = 34;
     inline static const Key aircraft{PlayerTypes(2), 17, Key::UNIT}, base{PlayerTypes(2), start, Key::IMPROVEMENT};
-    GameCore::Map::IInstance map{16, 8, false, false};
+    Simulation::Map::LiveCityMap map{16, 8, false, false};
     GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{2, true, map, pairs};
     Simulation::Movement::Player player;

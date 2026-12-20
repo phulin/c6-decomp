@@ -28,7 +28,7 @@ void check(bool ok, const char* why) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{8, 6, true, false};
+    Simulation::Map::LiveCityMap map{8, 6, true, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields rules{map, defs};
     GameCore::Map::River::Manager manager{rules};
@@ -62,7 +62,7 @@ void river_slot() {
         check(owner == &map, "river factory receives live owner");
         return std::unique_ptr<GameCore::Map::River::Manager>(GameCore::Map::River::Manager::CreateComponent(owner));
     });
-    check(map.river_index == 2 && map.entries.size() == 6, "registration keeps the existing slot");
+    check(map.river_index == 2 && map.m_kComponentRegistry.size() == 6, "registration keeps the existing slot");
     map.CreateComponents();
     auto& live = dynamic_cast<GameCore::Map::River::Manager&>(*map.EditComponentByIndex(2));
     const auto& fields = live.m_syncArchive.variables;
@@ -107,7 +107,7 @@ void model() {
     check(initial.GetParent() == &f.map && !initial.GetNumRivers() && initial.plot_river_ids.empty(),
           "river manager starts with an empty model and the supplied parent");
     check(initial.AppendRiver()->id == 0, "before reset the archived ID starts at zero");
-    GameCore::Map::IInstance other{4, 3, false, false};
+    Simulation::Map::LiveCityMap other{4, 3, false, false};
     m.Initialize(&other);
     m.Uninitialize();
     auto& model = m.EditRiverModel();

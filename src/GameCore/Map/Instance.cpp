@@ -53,8 +53,8 @@ GameCore::Player::ComponentID GameCore::Map::CityContainer::GetCity(const Simula
         return plot ? GetCity(unsigned(plot->index)) : GameCore::ObjectPairing::Manager::invalid;
     }
     const auto* live = dynamic_cast<const Simulation::Map::LiveCityMap*>(m_pkParent);
-    if (!live) return GameCore::ObjectPairing::Manager::invalid;
-    const auto& rules = live->yields;
+    if (!live || !live->yields) return GameCore::ObjectPairing::Manager::invalid;
+    const auto& rules = *live->yields;
     const auto* plot = rules.map.GetPlot(location);
     if (!plot) return GameCore::ObjectPairing::Manager::invalid;
     const auto& tile = rules.plots.at(plot->index);
@@ -1651,8 +1651,8 @@ GameCore::Player::ComponentID CityContainer::GetCity(unsigned int index) const {
     }
     const auto* world = dynamic_cast<const Instance*>(m_pkParent);
     const auto* adapter = dynamic_cast<const Simulation::Map::LiveCityMap*>(m_pkParent);
-    if (!world && !adapter) return {};
-    const auto& rules = world ? world->build.yields : adapter->yields;
+    if (!world && (!adapter || !adapter->yields)) return {};
+    const auto& rules = world ? world->build.yields : *adapter->yields;
     const auto* plot = rules.map.GetPlot(int(index));
     if (!plot) return {};
     const auto& tile = rules.plots.at(plot->index);

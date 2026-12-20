@@ -98,7 +98,7 @@ void TestGovernorDefinitions() {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     Simulation::City capital{1, 0}, town{1, 0}, rival{1, 0}, state{1, 0};
     GameCore::City::CulturalIdentity a{capital, 0, {20, 12}}, b{town, 0, {21, 12}},
         c{rival, 1, {22, 12}}, d{state, 2, {23, 12}};

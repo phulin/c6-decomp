@@ -92,7 +92,7 @@ struct Fixture : Effects {
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor turn;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance map{10, 6, true, false};
+    Simulation::Map::LiveCityMap map{10, 6, true, false};
     Initializer game{config, turn, gameplay, map_random, *this, &map};
     Calls calls;
     std::vector<Error> errors;

@@ -770,7 +770,7 @@ void real_changes() {
     p.modifier[sender] = 150;
     p.levy.counter = 1;
     p.levy.suzerain = rival;
-    GameCore::Map::IInstance map{6, 6, true, false};
+    Simulation::Map::LiveCityMap map{6, 6, true, false};
     GameCore::Player::Religion founder{sender}, minor{city};
     Simulation::City population{2, 0};
     Simulation::Religion::CityView view{population, minor, {2, 2}};
@@ -976,7 +976,7 @@ void operation() {
     check(reports.events == "report block " && !p.received[sender] && from.influence.tokens_to_give == 1,
           "blocked recipient");
     o.UnblockInfluenceFrom(city, sender);
-    GameCore::Map::IInstance map{6, 6, true, false};
+    Simulation::Map::LiveCityMap map{6, 6, true, false};
     GameCore::Trade::Manager trade{map};
     o.trade = &trade;
     trade.players[city].suzerain = rival;

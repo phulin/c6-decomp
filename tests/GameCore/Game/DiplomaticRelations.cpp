@@ -823,7 +823,7 @@ void TestPoints() {
     f.p[1].alliance_modifier = 3;
     g.effects.same_society = [](Int a, Int b) { return a == 0 && b == 1 ? 0 : -1; };
     for (Int enemy : {2, 3}) for (Int owner : {0, 1}) g.war_types[g.index(enemy, owner)] = 0;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Trade::Manager trade{map};
     const Simulation::WorkerCityID one{0, 1}, two{0, 2}, three{1, 3};
     trade.cities = {{one}, {two}, {three}};

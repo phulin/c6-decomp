@@ -17,7 +17,7 @@ void check(bool value, const char* reason) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{12, 8, true, false};
+    Simulation::Map::LiveCityMap map{12, 8, true, false};
     GameCore::Random rng;
     Relics::Rules rules{4, {-1, 2, 1}, {{5}, {4}, {4, 7, "name7"}, {4}}, {{8, 4}, {9, 5}}};
     Culture game{rng, rules, 23};

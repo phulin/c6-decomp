@@ -78,7 +78,7 @@ struct MapFixture : init::Effects, Faith, Simulation::Religion::Effects, Combat:
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay{true}, map_rng;
-    GameCore::Map::IInstance map;
+    Simulation::Map::LiveCityMap map;
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;

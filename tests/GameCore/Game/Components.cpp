@@ -959,6 +959,9 @@ void player_lifetime() {
 void map_storage() {
     using Base = GameCore::Map::Component::IInstance;
     using Container = CoreComponentContainer<Base>;
+    using Interface = GameCore::Map::IInstance;
+    static_assert(std::is_abstract_v<Interface> && std::has_virtual_destructor_v<Interface>);
+    static_assert(std::is_base_of_v<Container, Interface>);
     static_assert(std::is_abstract_v<Base>);
     static_assert(!std::is_copy_constructible_v<Container::ComponentEntry>);
     static_assert(std::is_copy_constructible_v<Map::ComponentEntry>);
@@ -1005,14 +1008,33 @@ void map_storage() {
             return std::make_unique<MapRecorder>(parent, f.log, "last");
         });
         map.CreateComponents();
-        check(map.GetComponentCount() == 6 && map.entries.size() == 3 && map.GetComponentByIndex(1) == first &&
+        check(map.GetComponentCount() == 6 && map.m_kComponentRegistry.size() == 3 && map.GetComponentByIndex(1) == first &&
               map.GetComponentByIndex(3) && !map.GetComponentByIndex(4) && map.GetComponentByIndex(5),
               "a second creation pass appends to existing live entries");
+        for (auto name : {"alpha", "beta"}) {
+            auto capture = std::make_shared<Recorder>(f.log, name);
+            map.RegisterComponent(name, [capture](auto*) -> std::unique_ptr<Base> { return {}; });
+        }
         f.log.clear();
         std::unique_ptr<GameCore::Map::IInstance> base = std::move(owner);
         base.reset();
     }
-    check(f.log == Log{"-last", "-replacement", "-first", "-direct"}, "XP2 reverse live destruction");
+    check(f.log == Log{"-beta", "-alpha", "-last", "-replacement", "-first", "-direct"},
+          "reverse factories before reverse live destruction");
+
+    Simulation::Map::LiveCityMap grid(3, 2, true, false);
+    grid.RegisterComponent("owned", [&](auto* parent) {
+        return std::make_unique<MapRecorder>(parent, f.log, "owned");
+    });
+    grid.CreateComponents();
+    auto snapshot = grid;
+    check(snapshot.GetPlot(5) && snapshot.GetPlot(5) != grid.GetPlot(5) &&
+          &snapshot.GetCities() != &grid.GetCities() && !snapshot.GetComponentCount() &&
+          snapshot.m_kComponentRegistry.empty(), "independent geometry copy without factories or components");
+    auto* owned = grid.GetComponentByIndex(0);
+    grid = Simulation::Map::LiveCityMap(2, 1, false, false);
+    check(grid.GetComponentByIndex(0) == owned && grid.m_kComponentRegistry.size() == 1 &&
+          !grid.GetPlot(5) && snapshot.GetPlot(5), "geometry replacement preserves destination ownership");
 }
 
 void base() {
@@ -1045,8 +1067,8 @@ void base() {
               !grid.IsWrapX() && !grid.IsWrapY() && grid.GetTopLatitude() == 90 &&
               grid.GetBottomLatitude() == -90 && grid.GetMapSize() == UINT32_MAX &&
               !grid.IsPlot(0u), "interface defaults before a grid exists");
-        registry.RegisterBaseComponents();
-        check(&registry.parent == &game && registry.entries.empty(), "interface has no stock bindings");
+        registry.GameCore::Map::IInstance::RegisterComponents();
+        check(&registry.parent == &game && registry.m_kComponentRegistry.empty(), "interface has no stock bindings");
         registry.RegisterComponent("test", [&](auto* map) { return std::make_unique<MapRecorder>(map, f.log, "test"); });
         registry.CreateComponents();
         std::stringstream buffer;
@@ -1082,7 +1104,7 @@ void base() {
     auto map = game.CreateMap();
     map->RegisterComponents();
     check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&
-          map->entries.size() == 1 && map->entries[0].name == "Route", "base map registration");
+          map->m_kComponentRegistry.size() == 1 && map->m_kComponentRegistry[0].name == "Route", "base map registration");
     check(map->RegisterComponent("Route",[&](auto* receiver) {
               check(receiver == map.get(), "map factory receiver");
               return std::make_unique<MapRecorder>(receiver, f.log, "new route");
@@ -1139,7 +1161,7 @@ void expansion() {
     check(dynamic_cast<GameCore::XP2::Map::Instance*>(map.get()) && &map->parent == &game, "XP2 map constructor");
     map->RegisterComponents();
     map->RegisterComponents();
-    check(map->entries.size() == 6 && map->route_index == 0 && map->feature_index == 1 &&
+    check(map->m_kComponentRegistry.size() == 6 && map->route_index == 0 && map->feature_index == 1 &&
           map->river_index == 2 && map->terrain_index == 3 && map->territories_index == 4 &&
           map->territory_builder_index == 5 && !map->GetComponentCount(),
           "all six map registrations retain their slots before creation");

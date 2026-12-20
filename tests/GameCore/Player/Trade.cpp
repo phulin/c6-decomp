@@ -44,7 +44,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::Trade::Manager game{map};
     GameCore::Player::Trade& p = game.players[0];
     GameCore::Player::Trade& q = game.players[1];
@@ -1066,7 +1066,7 @@ void graph_removals() {
 void lifecycle() {
     Signals events;
     {
-        GameCore::Map::IInstance map{8, 6, false, false};
+        Simulation::Map::LiveCityMap map{8, 6, false, false};
         auto manager = GameCore::Trade::Manager::CreateComponent(map);
         check(!manager->parent && &manager->map == &map, "factory creates a detached trade graph");
         manager->Initialize(&events);

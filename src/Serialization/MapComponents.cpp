@@ -78,11 +78,11 @@ class CoreComponentContainerWriter;
 
 template<>
 class CoreComponentContainerWriter<GameCore::Map::IInstance, 1, 256> {
-    const Simulation::Components::Map* registry;
+    const GameCore::Map::IInstance* registry;
 public:
     // Linux XP2 RVA 0x2a45ee0
     explicit CoreComponentContainerWriter(const GameCore::Map::IInstance* owner)
-        : registry(static_cast<const Simulation::Components::Map*>(owner)) {}
+        : registry(owner) {}
     bool WriteComponents(Serialization::OStream&) const;
 };
 
@@ -91,11 +91,11 @@ class CoreComponentContainerReader;
 
 template<>
 class CoreComponentContainerReader<GameCore::Map::IInstance, 1, 256> {
-    Simulation::Components::Map* registry;
+    GameCore::Map::IInstance* registry;
 public:
     // Linux XP2 RVA 0x2a45d20
     explicit CoreComponentContainerReader(GameCore::Map::IInstance* owner)
-        : registry(static_cast<Simulation::Components::Map*>(owner)) {}
+        : registry(owner) {}
     bool ReadComponents(Serialization::IStream&);
 };
 
@@ -103,12 +103,12 @@ using MapWriter = CoreComponentContainerWriter<GameCore::Map::IInstance, 1, 256>
 using MapReader = CoreComponentContainerReader<GameCore::Map::IInstance, 1, 256>;
 
 // Linux XP2 RVA 0x2a44660
-bool Simulation::Components::Map::WriteComponents(Serialization::OStream& out) const {
+bool GameCore::Map::IInstance::WriteComponents(Serialization::OStream& out) const {
     return MapWriter(this).WriteComponents(out);
 }
 
 // Linux XP2 RVA 0x2a44630
-bool Simulation::Components::Map::ReadComponents(Serialization::IStream& in) {
+bool GameCore::Map::IInstance::ReadComponents(Serialization::IStream& in) {
     return MapReader(this).ReadComponents(in);
 }
 

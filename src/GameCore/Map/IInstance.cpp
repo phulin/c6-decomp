@@ -1,4 +1,5 @@
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Component/IInstance.hpp"
 
 #include <algorithm>
 #include <array>
@@ -763,12 +764,41 @@ void geometry_command(std::istream& input, std::ostream& output) {
 
 namespace GameCore::Map {
 
-// XP2 pending 0x2a443f0
-void IInstance::Destruct() {
-    /* XP2 assembly
-    0x2a443f0: ud2
-    */
-    ::xp2::unimplemented(0x2a443f0);
+// Linux XP2 RVA 0x2a443c0
+// Linux XP2 RVA 0x2a443f0
+IInstance::~IInstance() {
+    // XP2 libc++ destroys the factories in reverse before the live container.
+    while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
+}
+
+// Linux XP2 RVA 0x2a44510
+void IInstance::RegisterComponents() {}
+
+// Linux XP2 RVA 0x2a44400
+int IInstance::RegisterComponent(const char* name, Factory create) {
+    if (!name) return -1;
+    const auto hash = GameCore::Utilities::MakeHash(name);
+    for (std::size_t i = 0; i < m_kComponentRegistry.size(); ++i) {
+        auto& entry = m_kComponentRegistry[i];
+        if (entry.hash != hash) continue;
+        entry.name = name;
+        entry.create = create;
+        return static_cast<int>(i);
+    }
+    ComponentEntry entry;
+    entry.hash = hash;
+    entry.name = name;
+    entry.create = create;
+    m_kComponentRegistry.push_back(std::move(entry));
+    return static_cast<int>(m_kComponentRegistry.size() - 1);
+}
+
+// Linux XP2 RVA 0x2a44520
+void IInstance::CreateComponents() {
+    for (const auto& entry : m_kComponentRegistry) {
+        auto instance = entry.create(this);
+        AddComponent(std::move(instance), entry.name.c_str());
+    }
 }
 
 IInstance::IInstance() = default;
@@ -782,11 +812,20 @@ IInstance& IInstance::operator=(const IInstance& source) {
 IInstance::Storage& IInstance::storage() { return borrowed_ ? *borrowed_ : owned_; }
 const IInstance::Storage& IInstance::storage() const { return borrowed_ ? *borrowed_ : owned_; }
 
-const CityContainer& IInstance::GetCities() const {
-    throw std::logic_error("geometry has no city container");
+} // namespace GameCore::Map
+
+namespace Simulation::Map {
+
+LiveCityMap::LiveCityMap() = default;
+LiveCityMap::LiveCityMap(const LiveCityMap& source) : IInstance(source) {}
+LiveCityMap& LiveCityMap::operator=(const LiveCityMap& source) {
+    IInstance::operator=(source);
+    return *this;
 }
 
-bool IInstance::IsKindOf(unsigned int type) const { return type == 0; }
-bool IInstance::IsFinalKindOf(unsigned int type) const { return type == 0; }
+const GameCore::Map::CityContainer& LiveCityMap::GetCities() const { return cities; }
+GameCore::Map::CityContainer& LiveCityMap::EditCities() { return cities; }
+bool LiveCityMap::IsKindOf(unsigned int type) const { return type == 0; }
+bool LiveCityMap::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
-} // namespace GameCore::Map
+} // namespace Simulation::Map

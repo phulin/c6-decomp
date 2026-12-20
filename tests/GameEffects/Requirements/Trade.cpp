@@ -27,7 +27,7 @@ void check(bool value, const char* msg) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{5, 1, false, false};
+    Simulation::Map::LiveCityMap map{5, 1, false, false};
     GameCore::Trade::Manager game{map};
     RouteSignals signals;
     GameCore::Trade::Route route{};

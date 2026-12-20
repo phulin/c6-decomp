@@ -118,7 +118,7 @@ struct Recorder : Effects {
 };
 
 struct Fixture {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     Recorder record;
     GameCore::Player::Religion owner{5};
     Simulation::City city{3, 0};

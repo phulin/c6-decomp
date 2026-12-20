@@ -35,7 +35,7 @@ GameCore::City::Power demand(Int amount) {
 }
 
 struct Grid {
-    GameCore::Map::IInstance map{12, 4, true, false};
+    Simulation::Map::LiveCityMap map{12, 4, true, false};
     ResourceClimate climate;
     RegionalDistrict district{1};
     GameCore::Player::Resources stock{Economic{100}, {fuel, fuel, std::nullopt, fuel, fuel}};

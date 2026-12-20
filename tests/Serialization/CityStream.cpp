@@ -43,7 +43,7 @@ constexpr Hash districts[]{0x71d9cd60}, projects[]{0x81654321}, features[]{0xb12
 constexpr Hash yields[]{0x24f057ec, 0xbb19ce0a, 0xb761634a, 0x3a81f8ab, 0xeb3f55e8, 0x7f0f8e76};
 constexpr Hash terrain[]{0x81234567}, resources[]{0x83456789}, improvements[]{0x84567890};
 constexpr Hash religions[]{0x85678901}, eras[]{0x86789012}, persons[]{0x87890123}, happy[]{0x88901234};
-const GameCore::Map::IInstance map(44, 26, true, false);
+const Simulation::Map::LiveCityMap map(44, 26, true, false);
 constexpr Hash levels[]{0xaabbccdd, 0xaabbccde, 0xaabbccdf, 0x97585242};
 const CityStream codec{{map, {buildings}, {units}, {districts}, {projects}, features},
                        yields, terrain, resources, improvements, religions, eras, persons, happy, levels};

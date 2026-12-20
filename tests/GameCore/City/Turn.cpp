@@ -49,7 +49,7 @@ void check(bool condition, const char* message) {
 }
 
 void test_buyable_plots() {
-    const GameCore::Map::IInstance map(12, 9, false, false);
+    const Simulation::Map::LiveCityMap map(12, 9, false, false);
     const auto center = map.GetPlotIndex(5, 4);
     std::vector<CulturePlot> plots(map.GetPlotCount());
     PlotInfluence rules{plots, center, 2, 7, {1, 10, 12, 6, -3, -5, -7, -1}, 45};
@@ -101,7 +101,7 @@ void test_buyable_plots() {
     plots[center + 4].yields = yields;
     check(choices() == std::vector<int>{center + 4}, "distant resource carries no resource bonus");
 
-    const GameCore::Map::IInstance cylinder(2, 3, true, false);
+    const Simulation::Map::LiveCityMap cylinder(2, 3, true, false);
     plots.assign(cylinder.GetPlotCount(), CulturePlot{.owner = 3});
     plots[2] = {2, 7};
     plots[3] = {};
@@ -114,7 +114,7 @@ void test_buyable_plots() {
 }
 
 void test_border_queries() {
-    GameCore::Map::IInstance map(8, 6, true, false);
+    Simulation::Map::LiveCityMap map(8, 6, true, false);
     GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng};
@@ -166,7 +166,7 @@ void test_border_queries() {
 }
 
 void test_borders() {
-    GameCore::Map::IInstance map(8, 6, true, false);
+    Simulation::Map::LiveCityMap map(8, 6, true, false);
     GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng};
@@ -550,7 +550,7 @@ struct CityGame final : TurnEffects {
 
 void test_granary() {
     constexpr int monument = 0, palace = 1, granary = 3, center = 502;
-    GameCore::Map::IInstance map(44, 26, true, false);
+    Simulation::Map::LiveCityMap map(44, 26, true, false);
     GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng, true, true, true, 10, 3, 1.5f};
@@ -910,7 +910,7 @@ void test_granary() {
 }
 
 void test_growth_activation() {
-    GameCore::Map::IInstance map(8, 6, false, false);
+    Simulation::Map::LiveCityMap map(8, 6, false, false);
     GameCore::Random rng;
     BorderExpansion border{map, rng};
     const GameCore::Player::Religion city_owner{0};
@@ -953,7 +953,7 @@ void test_growth_activation() {
 }
 
 void test_activation_guards() {
-    GameCore::Map::IInstance map(8, 6, false, false);
+    Simulation::Map::LiveCityMap map(8, 6, false, false);
     GameCore::Random rng;
     BorderExpansion border{map, rng};
     const GameCore::Player::Religion city_owner{0};

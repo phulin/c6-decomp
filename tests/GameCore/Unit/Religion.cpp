@@ -40,7 +40,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_rng;
-    GameCore::Map::IInstance map{12, 9, true, false};
+    Simulation::Map::LiveCityMap map{12, 9, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;

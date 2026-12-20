@@ -32,7 +32,7 @@ void Check(bool value, const char* reason) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::AI::ValueManager defs{types};
     GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player player;

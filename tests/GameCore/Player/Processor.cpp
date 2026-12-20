@@ -482,7 +482,7 @@ void test_world_great_people() {
 void test_live_map_turn() {
     using namespace Simulation;
     World w;
-    GameCore::Map::IInstance map{5, 4, true, false};
+    Simulation::Map::LiveCityMap map{5, 4, true, false};
     GameCore::AI::ValueManager definitions;
     GameCore::Map::Improvement::Yields rules{map, definitions};
     GameCore::Map::Feature::Manager features{rules};
@@ -537,7 +537,7 @@ void test_world_dispatch() {
     World w;
     auto& m = w.manager;
     auto& trace = w.f.trace;
-    GameCore::Map::IInstance map{8, 6, false, false};
+    Simulation::Map::LiveCityMap map{8, 6, false, false};
     GameCore::Game::Signals signals;
     GameCore::Trade::Manager routes{map};
     routes.game_signals = &signals;
@@ -751,7 +751,7 @@ void test_volcanoes() {
 void test_reactor_timing() {
     using namespace Simulation;
     World w;
-    GameCore::Map::IInstance map{5, 5, false, false};
+    Simulation::Map::LiveCityMap map{5, 5, false, false};
     GameCore::Game::Fallout::Manager fallout{map};
     fallout.OnMapInitialized();
     fallout.buildings = {{true, 0}};
@@ -792,7 +792,7 @@ void test_bound_sea_level() {
     state.enabled = true;
     state.configured_realism = 3;
     state.game_end = 101;
-    GameCore::Map::IInstance grid{5, 4, true, false};
+    Simulation::Map::LiveCityMap grid{5, 4, true, false};
     GameCore::AI::ValueManager definitions;
     GameCore::Map::Improvement::Yields tiles{grid, definitions};
     auto& coast = tiles.plots[3];
@@ -833,7 +833,7 @@ void test_weather_turn() {
     auto& state = w.manager.random_events;
     auto& rng = w.manager.gameplay;
     rng.Initialize(0);
-    GameCore::Map::IInstance grid{5, 5, false, false};
+    Simulation::Map::LiveCityMap grid{5, 5, false, false};
     GameCore::AI::ValueManager defs;
     GameCore::Map::Improvement::Yields tiles{grid, defs};
     for (auto& tile : tiles.plots) tile.terrain = 0;
@@ -1811,7 +1811,7 @@ void test_unit_environment() {
 void test_bound_fallout() {
     using namespace Simulation;
     World w;
-    GameCore::Map::IInstance map{8, 6, false, false};
+    Simulation::Map::LiveCityMap map{8, 6, false, false};
     GameCore::Game::Fallout::Manager fallout{map};
     w.manager.fallout = &fallout;
     fallout.OnMapInitialized();
@@ -1988,7 +1988,7 @@ void test_unit_automation() {
     s.SetPlayerRevived(0, f);
     check(!p.needs_activation && p.automation_processed && p.turn_complete && f.trace.size() == 4,
           "revival completes and skips this round");
-    GameCore::Map::IInstance map{6,4,false,false};
+    Simulation::Map::LiveCityMap map{6,4,false,false};
     Simulation::Movement::Unit unit;
     unit.base_moves = 2;
     unit.remaining_q8 = 512;
@@ -2237,7 +2237,7 @@ void test_unit_and_trade_upkeep() {
         void ProcessPending() override {}
         void UpdateEndTurnBlockingState(Id) override {}
     } signals;
-    const GameCore::Map::IInstance map{6, 4, false, false};
+    const Simulation::Map::LiveCityMap map{6, 4, false, false};
     GameCore::Game::Signals game_signals;
     GameCore::Trade::Manager trade{map};
     trade.game_signals = &game_signals;
@@ -2433,7 +2433,7 @@ void test_era_quest_trade() {
           culture.current_era == 1 && science.current_era == 1 && m.gameplay.calls == 1 &&
           missions.current.size() == 1 && missions.current[0].m_iTurnStarted == 3,
           "single era change shares gameplay stream and opens Congress");
-    GameCore::Map::IInstance map{8, 6, false, false};
+    Simulation::Map::LiveCityMap map{8, 6, false, false};
     GameCore::Trade::Manager routes{map};
     m.trade = &routes;
     routes.turn = 3;
@@ -2478,7 +2478,7 @@ void test_power_upkeep() {
     PowerRules rules;
     PowerCity cities[]{{{0, 7}, 0, city, {buildings, queue, rules}}};
     PowerPlant plants[]{{0, 0, 0}};
-    GameCore::Map::IInstance map{6, 4, false, false};
+    Simulation::Map::LiveCityMap map{6, 4, false, false};
     PowerNetwork power{0, climate, cities, plants, &map};
     RegionalDistrict district;
     power.district = [&](int) { return &district; };

@@ -24,7 +24,7 @@ void check(bool condition, const char* reason) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{10, 8, true, false};
+    Simulation::Map::LiveCityMap map{10, 8, true, false};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields rules{map, defs};
     PlotYield::Player owner;

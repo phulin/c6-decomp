@@ -220,7 +220,7 @@ struct Participant {
 
 struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects, CityEndEffects {
     using Id = RangedOperations::Id;
-    GameCore::Map::IInstance grid{44, 26, true, false};
+    Simulation::Map::LiveCityMap grid{44, 26, true, false};
     GameCore::Map::Improvement::Yields tiles{grid, defs};
     GameCore::Map::Improvement::Builder arenaBuilder{cities, tiles};
     Wonders::World arenaLand{arenaBuilder};

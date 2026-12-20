@@ -142,7 +142,7 @@ void records() {
 void city_stack() {
     namespace py = Simulation::PlotYield;
     namespace gov = Simulation::Governors;
-    GameCore::Map::IInstance map{44,26,true,false};
+    Simulation::Map::LiveCityMap map{44,26,true,false};
     Simulation::City city{1,0};
     GameCore::City::CulturalIdentity identity{city,0,{20,12}};
     GameCore::Player::CulturalIdentity player{0};

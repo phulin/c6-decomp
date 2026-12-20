@@ -335,7 +335,7 @@ void alert_sight() {
     dead.health.delayed_death = true;
     dead.health.owner = hidden.health.owner = foreign.health.owner = 8;
     neutral.health.owner = 7;
-    GameCore::Map::IInstance map{4, 4, false, false};
+    Simulation::Map::LiveCityMap map{4, 4, false, false};
     std::vector<TurnUnit*> first{nullptr, &dead.unit, &hidden.unit, &f.actor.unit, &neutral.unit};
     std::vector<TurnUnit*> second{&foreign.unit};
     std::vector<int> rivals;

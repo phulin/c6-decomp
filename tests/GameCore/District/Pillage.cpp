@@ -26,7 +26,7 @@ void Check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{4, 3, true, false};
+    Simulation::Map::LiveCityMap map{4, 3, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields world{map, defs};
     std::array<GameCore::Map::Plot::CityAttributes, 12> plots{};

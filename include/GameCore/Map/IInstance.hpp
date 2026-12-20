@@ -1,6 +1,7 @@
 #pragma once
 
-#include "GameCore/PlotCoord.hpp"
+#include "CoreComponentContainer.hpp"
+#include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
 #include "XP2/Types.hpp"
 
@@ -49,7 +50,7 @@ struct Hexspace {
 
 namespace GameCore::Map {
 
-struct IInstance : Interfaces::ICore {
+struct IInstance : Interfaces::ICore, CoreComponentContainer<Component::IInstance> {
     // Only plot identity and location are needed for geometry.
     struct Plot {
         std::int32_t index;
@@ -64,16 +65,20 @@ struct IInstance : Interfaces::ICore {
 
     IInstance(std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
 
-    // XP2 has a polymorphic map interface. The factory teardown remains in
-    // Simulation::Components::Map, separate from this host geometry.
-    ~IInstance() override = default;
-    bool IsKindOf(unsigned int) const override;
-    bool IsFinalKindOf(unsigned int) const override;
-    [[nodiscard]] virtual const CityContainer& GetCities() const;
+    // XP2 declaration 0x2a443f0
+    ~IInstance() override;
+    using Factory = std::function<std::unique_ptr<Component::IInstance>(IInstance*)>;
+    int RegisterComponent(const char*, Factory);
+    virtual void RegisterComponents();
+    virtual void CreateComponents();
+    virtual bool ReadComponents(Serialization::IStream&);
+    virtual bool WriteComponents(Serialization::OStream&) const;
+    [[nodiscard]] virtual const CityContainer& GetCities() const = 0;
+    [[nodiscard]] virtual CityContainer& EditCities() = 0;
+
+    // Geometry snapshots never transfer factories, components or storage bindings.
     IInstance(const IInstance&);
-    IInstance(IInstance&&) = default;
     IInstance& operator=(const IInstance&);
-    IInstance& operator=(IInstance&&) = default;
 
     [[nodiscard]] Data::TypedVariantManager* GetPropertyValueManager() const;
     [[nodiscard]] bool IsWrapX() const;
@@ -202,8 +207,7 @@ private:
 
 public:
     class ComponentEntry;
-    // XP2 declaration 0x2a443f0
-    void Destruct();
+    std::vector<ComponentEntry> m_kComponentRegistry;
 };
 
 } // namespace GameCore::Map
@@ -218,7 +222,7 @@ namespace GameCore::Map {
 
 class IInstance::ComponentEntry {
 public:
-    using Factory = std::function<std::unique_ptr<Component::IInstance>(IInstance*)>;
+    using Factory = IInstance::Factory;
     unsigned int hash;
     std::string name;
     Factory create;
@@ -234,3 +238,24 @@ public:
 };
 
 } // namespace GameCore::Map
+
+namespace Simulation::Map {
+
+// Standalone grids own their geometry. City queries can also borrow the
+// gameplay rules for the duration of a lookup.
+struct LiveCityMap final : GameCore::Map::IInstance {
+    using IInstance::IInstance;
+    LiveCityMap();
+    explicit LiveCityMap(const GameCore::Map::Improvement::Yields&);
+    LiveCityMap(const LiveCityMap&);
+    LiveCityMap& operator=(const LiveCityMap&);
+    bool IsKindOf(unsigned int) const override;
+    bool IsFinalKindOf(unsigned int) const override;
+    const GameCore::Map::CityContainer& GetCities() const override;
+    GameCore::Map::CityContainer& EditCities() override;
+    const GameCore::Map::Improvement::Yields* yields = nullptr;
+private:
+    GameCore::Map::CityContainer cities{this};
+};
+
+} // namespace Simulation::Map

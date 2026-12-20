@@ -36,7 +36,7 @@ struct Fixture : init::Effects, SkipTurn::Effects {
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
     GameCore::Map::Player::Visibility::Manager visibility{game};
     GameCore::Diplomacy::Manager sessions;

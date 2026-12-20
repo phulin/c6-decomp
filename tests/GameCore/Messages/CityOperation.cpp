@@ -59,7 +59,7 @@ void streams() {
     using Kind = ProductionKind;
     GameCore::Phase::Processor turns;
     GameCore::City::Operations::Manager manager{turns, 0};
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     constexpr Hash b = 0xd26a83b4, u = 0xe9b57b30, d = 0x82000052, p = 0x10008425;
     const Hash buildings[]{b, b + 1}, units[]{u, u + 1}, districts[]{d, d + 1}, projects[]{p, p + 1};
     const Hash rb[]{b + 1, b}, ru[]{u + 1, u}, rd[]{d + 1, d}, rp[]{p + 1, p};
@@ -168,7 +168,7 @@ void dispatch() {
     auto& player = turns.players[0];
     player.human = true;
     GameCore::City::Operations::Manager manager{turns, 0};
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     GameCore::City::BuildQueue queue;
     queue.entries.push_back({{ProductionKind::building, 0}});
     queue.buildings_q8.resize(1);

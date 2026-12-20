@@ -622,7 +622,7 @@ void archived(const std::string& directory) {
                           word(318), word(322), word(330), word(334), word(342)};
     };
     const auto [count, total, x, y, alive, target, boldness, scouts, timer, military] = read("before");
-    GameCore::Map::IInstance grid{44, 26, true, false};
+    Simulation::Map::LiveCityMap grid{44, 26, true, false};
     Fixture f;
     auto& m = f.manager;
     m.clans = nullptr;

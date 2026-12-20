@@ -37,7 +37,7 @@ std::string words(std::initializer_list<Hash> values) {
 
 constexpr Hash buildings[]{0x874bf3a0, 0xd26a83b4}, units[]{0x11aabbcc, 0x55ddeeff};
 constexpr Hash districts[]{0x71d9cd60}, projects[]{0x8899aabb}, features[]{0x98765432, 0x76543210};
-const GameCore::Map::IInstance map(44, 26, true, false);
+const Simulation::Map::LiveCityMap map(44, 26, true, false);
 const ProductionStream types{map, {buildings}, {units}, {districts}, {projects}, features};
 
 void nodes() {

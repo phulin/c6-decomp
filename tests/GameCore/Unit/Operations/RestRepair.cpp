@@ -192,7 +192,7 @@ void repair_eligibility() {
 
 void religious_rate() {
     Fixture f;
-    GameCore::Map::IInstance map{8, 6, true, false};
+    Simulation::Map::LiveCityMap map{8, 6, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.districts.resize(1);
     const auto faith = defs.types.faith;
@@ -403,7 +403,7 @@ void sleep_order() {
 
 void alert() {
     Fixture f;
-    GameCore::Map::IInstance map{8, 6, true, false};
+    Simulation::Map::LiveCityMap map{8, 6, true, false};
     f.unit.combat = 20;
     f.activation.actors.at(7).sight_plots = {1};
     f.record.vision.plots.emplace_back(1, 0);

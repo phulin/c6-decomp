@@ -31,7 +31,7 @@ void check(bool value, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{10, 8, true, false};
+    Simulation::Map::LiveCityMap map{10, 8, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     GameCore::Player::Religion owner{3};

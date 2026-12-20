@@ -925,7 +925,7 @@ void TestCityLoss() {
     w.HandleDarkAgeCityLoss(0);
     check(transfers.events.empty(), "no free city owner");
     f.game.lists.free = {62, 63};
-    GameCore::Map::IInstance map{60, 26, true, false};
+    Simulation::Map::LiveCityMap map{60, 26, true, false};
     City capital{1, 0}, weak{2, 0}, strong{8, 0}, middle{4, 0};
     GameCore::City::CulturalIdentity a{capital, 0, {1, 10}}, b{weak, 0, {14, 10}},
                                c{strong, 0, {27, 10}}, d{middle, 0, {40, 10}};

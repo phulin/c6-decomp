@@ -703,7 +703,7 @@ void TestQuestListeners() {
     m.AllocateAndRegisterQuest<TriggerTechBoost>(GameCore::QuestTypes(5));
     m.AllocateAndRegisterQuest<TriggerCivicBoost>(GameCore::QuestTypes(6));
     m.AllocateAndRegisterQuest<RecruitGreatPersonClass>(GameCore::QuestTypes(7));
-    GameCore::Map::IInstance map{16, 12, true, false};
+    Simulation::Map::LiveCityMap map{16, 12, true, false};
     m.map = &map;
     g.client.capital = Capital{{2,2}, 1};
     m.camp = 4;
@@ -1124,7 +1124,7 @@ void TestConversionAndCamp() {
     Check(list.front().m_eState == COMPLETED && g.envoys.received == 1, "capital conversion");
 
     m.Initialize({Kind::clear_camp});
-    const GameCore::Map::IInstance map{20, 16, true, false};
+    const Simulation::Map::LiveCityMap map{20, 16, true, false};
     m.map = &map;
     std::vector<Id> plots(map.GetPlotCount(), none);
     m.improvements = plots;

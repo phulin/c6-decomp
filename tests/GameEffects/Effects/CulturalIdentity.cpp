@@ -19,7 +19,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::Map::LiveCityMap map{44, 26, true, false};
     Simulation::City home{3, 0}, away{4, 0};
     GameCore::City::CulturalIdentity a{home, 0, {20, 12}, 0}, b{away, 1, {25, 12}, 1};
     GameCore::Player::CulturalIdentity players[3]{{0}, {1}, {62}};

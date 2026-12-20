@@ -41,7 +41,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map_random;
-    GameCore::Map::IInstance map;
+    Simulation::Map::LiveCityMap map;
     init::Initializer setup{config, processor, gameplay, map_random, *this, &map};
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;

@@ -24,6 +24,7 @@ BASES = {
         "0x2d51cd0", "SharedParameters", "GameCore::Unit::Commands::NameUnit::ClassParameters"),
     "GameCore::AI::IDiplomatic": ("0x206faa0", "AI/IDiplomatic", "GameCore::AI::Diplomatic"),
     "GameCore::AI::PlayerComponent": ("0x2824760", "AI/PlayerComponent", "GameCore::AI::Governors"),
+    "GameCore::Map::IInstance": ("0x2a443f0", "Map/IInstance", "GameCore::Map::Instance"),
     "GameCore::City::IInstance": ("0x288ce30", "City/IInstance", "GameCore::City::Instance"),
     "GameCore::City::CInstance": ("0x286d170", "City/CInstance", "GameCore::City::Instance"),
     "GameCore::Unit::IInstance": ("0x2c1c630", "Unit/IInstance", "GameCore::Unit::Instance"),
@@ -43,12 +44,6 @@ BASES = {
     "Database::IDatabaseLogger": ("0x2d32a50", "DatabaseLogger", "GameCore::DatabaseLogger"),
 }
 
-
-# These native entries are equally unreachable, but the simulator still
-# permits concrete base objects or uses different component hierarchies.
-NATIVE_ONLY = {
-    "GameCore::Map::IInstance": "0x2a443f0",
-}
 
 # The global templates are outside the GameCore catalog. DWARF DIEs
 # 0x783ece3, 0x836d318 and 0x851fdd6 declare the same pure slots 2..4.
@@ -75,7 +70,7 @@ def check_source(owner, complete, deleting, module):
         "Diplomacy/Statement/ProposeAction": "Diplomacy/Statement/DeclareWar",
     }.get(module, module)
     source = (ROOT / "src/GameCore" / (implementation + ".cpp")).read_text()
-    body = " {" if name in ("IHistoricMomentDispatcher", "ProposeAction") else " = default;"
+    body = " {" if module == "Map/IInstance" or name in ("IHistoricMomentDispatcher", "ProposeAction") else " = default;"
     require(f"// Linux XP2 RVA {complete}\n// Linux XP2 RVA {deleting}\n{name}::~{name}(){body}" in source,
             f"{owner}: missing paired destructor implementation")
     if owner != "Database::IDatabaseLogger":
@@ -83,7 +78,7 @@ def check_source(owner, complete, deleting, module):
         marker = f"// XP2 declaration {deleting}"
         if owner == "GameCore::SharedParameters::Instance":
             marker += f"\n    // XP2 declaration {complete}"
-        signature = f"~{name}() override;" if name == "ProposeAction" or owner == "GameCore::Player::Component::IInstance" else f"virtual ~{name}();"
+        signature = f"~{name}() override;" if name == "ProposeAction" or module in ("Map/IInstance", "Player/Component/IInstance") else f"virtual ~{name}();"
         require(f"{marker}\n    {signature}" in header, owner)
 
 
@@ -126,6 +121,37 @@ def check_core(types, tables, owner, derived):
             require(f"Initialize({parent} *" in entry["decl"], derived)
 
 
+def check_map(native, types, tables, edges, owner):
+    record = types[owner]
+    require([(b["decl"], b["offset"]) for b in record["bases"]] == [
+        ("public GameCore::Interfaces::ICore", 0),
+        ("public CoreComponentContainer<GameCore::Map::Component::IInstance>", 8)], owner)
+    require(record["size"] == 96 and any(m["name"] == "m_kComponentRegistry" and m["offset"] == 72
+                                         for m in record["members"]), owner)
+    methods = {m["slot"]: m["name"] for m in record["members"] if m.get("virtual")}
+    require(methods[26] == "GetCities" and methods[27] == "EditCities" and len(tables[owner]) == 44, owner)
+    require([r["target"] for r in tables[owner][4:8]] ==
+            ["0x2a44510", "0x2a44520", "0x2a44630", "0x2a44660"], owner)
+    complete = tables[owner][0]["target"]
+    body = native.body(complete)
+    require(complete == "0x2a443c0" and sorted(native.raw[complete]) ==
+            [(symbol(owner, v), 45) for v in ("D1", "D2")], owner)
+    require("vtable for GameCore::Map::IInstance" in body[2]
+            and body[3:6] == ("add rax,0x10", "mov QWORD PTR [rbx],rax", "lea rdi,[rbx+0x48]")
+            and "__vector_base<GameCore::Map::IInstance::ComponentEntry," in body[6]
+            and body[7] == "lea rdi,[rbx+0x8]"
+            and "CoreComponentContainer<GameCore::Map::Component::IInstance>::~CoreComponentContainer()" in body[8]
+            and body[9:] == ("mov rdi,rbx", "pop rbx", "jmp 1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>"),
+            owner)
+    for derived, deleting in (("GameCore::Map::Instance", "0x2a47b20"),
+                              ("GameCore::Cache::Map::Instance", "0x27c3100")):
+        rows = tables[derived]
+        require(rows[1]["target"] == deleting and
+                "jmp 1f57190 <GameCore::Map::IInstance::~IInstance()@plt>" in native.body(rows[0]["target"]),
+                derived)
+    check_derived(native, types, tables, edges, owner, "GameCore::Cache::Map::Instance")
+
+
 def check_logger(native, types, tables):
     # Database_Interfaces.h DIE 0xb357c83 is outside the GameCore type
     # catalog. Its public 8-byte base contributes only a vptr and Log.
@@ -160,7 +186,8 @@ def verify():
     cores = {f"CoreComponent<GameCore::{scope}::IInstance>": pair for scope, pair in CORES.items()}
     descendants.update(derived for _, derived in cores.values())
     descendants.add("GameCore::Player::Instance")
-    addresses = NATIVE_ONLY | {owner: entry[0] for owner, entry in BASES.items()}
+    descendants.add("GameCore::Cache::Map::Instance")
+    addresses = {owner: entry[0] for owner, entry in BASES.items()}
     addresses.update({owner: pair[0] for owner, pair in cores.items()})
     owners = addresses.keys() | descendants | {f"GameCore::{scope}::Component::IInstance" for scope in CORES}
     with catalog.open() as stream:
@@ -192,8 +219,6 @@ def verify():
             require(any(r["external"] == "__cxa_pure_virtual" for r in rows[2:])
                     and native.raw[address] == [(deleting_symbol(owner), 2)]
                     and image.read(2) == b"\x0f\x0b" and native.body(address) == ("ud2",), owner)
-            if owner in NATIVE_ONLY:
-                continue
             if owner in cores:
                 _, derived = cores[owner]
                 check_core(types, tables, owner, derived)
@@ -201,7 +226,10 @@ def verify():
                 continue
             _, module, derived = BASES[owner]
             pure = {int(r["slot"], 16) // 8 for r in rows if r["external"] == "__cxa_pure_virtual"}
-            if owner == "GameCore::City::Operations::BaseHandler":
+            if owner == "GameCore::Map::IInstance":
+                require(pure == {2, 3, *range(8, 42)}, owner)
+                check_map(native, types, tables, edges, owner)
+            elif owner == "GameCore::City::Operations::BaseHandler":
                 require(pure == {4, 5, 7, 8, 11}, owner)
             elif owner in ("GameCore::SharedParameters::Instance", "GameCore::Player::Component::IInstance"):
                 require(pure == {2, 3, 4}, owner)

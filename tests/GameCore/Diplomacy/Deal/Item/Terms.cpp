@@ -202,7 +202,7 @@ void TestCaptive() {
 void TestWorks() {
     Game game;
     auto& c = game.c;
-    GameCore::Map::IInstance map{12, 8, true, false};
+    Simulation::Map::LiveCityMap map{12, 8, true, false};
     GameCore::Random rng;
     Simulation::Relics::Rules rules;
     rules.definitions = {{5}, {4}};

@@ -16,7 +16,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    GameCore::Map::IInstance map{12,9,true,false};
+    Simulation::Map::LiveCityMap map{12,9,true,false};
     Simulation::City base{1,0};
     GameCore::City::CulturalIdentity city{base,0,{4,5}};
     GameCore::Player::CulturalIdentity player{0};

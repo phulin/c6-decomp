@@ -139,7 +139,7 @@ void handlers() {
     auto subject = live.objects.MakeObject(&p);
     FoundCity::Player cities;
     cities.home_continent = 2;
-    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Map::LiveCityMap map{8, 1, false, false};
     GameCore::Trade::Manager routes{map};
     auto& trade = routes.players[p.id];
     trade.Initialize(p.id, true, {});

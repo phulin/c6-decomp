@@ -1505,7 +1505,7 @@ void archived_plot_records(std::istream& in, Fixture& f) {
     // Observed hashes with synthetic indices. The checkpoint map is 106 by 66.
     for (Hash key : {0x53804a82u, 0xe7d909feu, 0x91a5c357u, 0x3293c0c9u, 0xa503a0d0u})
         add_definition(repo.eras, &GameCore::Definition::Era::m_EraTypeHash, key);
-    GameCore::Map::IInstance grid{106, 66, true, false};
+    Simulation::Map::LiveCityMap grid{106, 66, true, false};
     GameCore::Map::Improvement::Yields yields{grid, f.defs};
     GameCore::Map::Improvement::Builder builder{f.cities, yields};
     GameCore::Map::Player::Visibility::Manager sight{f.game};
@@ -3235,7 +3235,7 @@ void instance_lifetime() {
         check(state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} &&
               rng(f.map_rng) == map_state, "constructor marks synchronous RNG without a draw");
         auto registry = owner.CreateMap();
-        GameCore::Map::IInstance grid(4, 3, true, false);
+        Simulation::Map::LiveCityMap grid(4, 3, true, false);
         check(!registry->Geometry().GetPlotCount(), "map interface before binding");
         game.map = &grid;
         check(&registry->Geometry() == &grid && registry->Geometry().GetPlotCount() == 12,

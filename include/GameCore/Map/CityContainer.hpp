@@ -1,11 +1,13 @@
 #pragma once
 
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Map::Improvement { struct Yields; }
 
 namespace GameCore::Map {
+
+struct IInstance;
 
 class CityContainer {
 public:
@@ -26,14 +28,3 @@ protected:
 };
 
 } // namespace GameCore::Map
-
-namespace Simulation::Map {
-
-// Live rules and geometry are stored separately in the simulator. Borrow
-// both for the duration of a CityContainer query without copying the grid.
-struct LiveCityMap final : GameCore::Map::IInstance {
-    explicit LiveCityMap(const GameCore::Map::Improvement::Yields& rules);
-    const GameCore::Map::Improvement::Yields& yields;
-};
-
-} // namespace Simulation::Map
