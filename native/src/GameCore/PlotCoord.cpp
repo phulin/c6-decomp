@@ -15,4 +15,7 @@ PlotCoord::PlotCoord(const PlotCoord& rhs) : TPlotCoord2(rhs.x, rhs.y) {}
 // Linux XP2 RVA 0x1fe2340
 bool PlotCoord::IsValid() const { return x > INVALID_COORD && y > INVALID_COORD; }
 
+// Linux XP2 RVA 0x1fe5510
+void PlotCoord::SetInvalid() { x = y = INVALID_COORD; }
+
 } // namespace GameCore
