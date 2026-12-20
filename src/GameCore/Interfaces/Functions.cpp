@@ -25,6 +25,8 @@ const LocalOptions::MapType& IEngineUtility1::GetLocalOptions(unsigned int) {
 
 int IEngineUtility1::SendEvent(unsigned int, const ::Data::TypedVariantMap&) { return -1; }
 
+int IEngineUtility1::SendStatus(unsigned int, PlayerTypes, const ::Data::TypedVariantMap&) { return -1; }
+
 int IEngineUtility1::SendConfigurationEvent(unsigned int, const ::Data::TypedVariantVectorMap&,
                                             ::Data::TypedVariantMap*) { return -1; }
 

@@ -2,9 +2,22 @@
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Reporting/Message.hpp"
+#include "Data/TypedVariant.hpp"
 #include "Localization/String.hpp"
 #include <EASTL/algorithm.h>
 #include <EASTL/vector.h>
+
+namespace GameCore::Reporting {
+
+// The host composes uncached strings in Localization::String::toUTF8.
+// Only the already composed buffer is available to the simulator.
+void AddMessage(Data::TypedVariantMap& map, const Localization::String& message) {
+    const auto& text = message.composed;
+    map.SetVariant(0xc4d568d1, text.buffer ? text.buffer.get() + text.offset : "");
+}
+
+} // namespace GameCore::Reporting
 
 namespace GameCore::Reporting::Event {
 
@@ -353,8 +366,7 @@ int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& 
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
-        const auto& text = message.composed;
-        map.SetVariant(0xc4d568d1, text.buffer ? text.buffer.get() + text.offset : "");
+        AddMessage(map, message);
     });
 }
 
@@ -444,8 +456,7 @@ int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& 
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
-        const auto& text = message.composed;
-        map.SetVariant(0xc4d568d1, text.buffer ? text.buffer.get() + text.offset : "");
+        AddMessage(map, message);
         map.SetVariant(0xd6fcf3e4, data1);
         map.SetVariant(0xa1fbc372, data2);
     });
@@ -536,8 +547,7 @@ int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& 
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
-        const auto& text = message.composed;
-        map.SetVariant(0xc4d568d1, text.buffer ? text.buffer.get() + text.offset : "");
+        AddMessage(map, message);
         map.SetVariant(0xd6fcf3e4, data1);
         map.SetVariant(0xa1fbc372, data2);
     });

@@ -2,6 +2,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "Platform/Math.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -944,9 +945,10 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
                 {key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
         }
         if (moved.parent && !moved.parent->IsValid()) moved.parent.reset();
-        moved.moved.emplace(GameCore::Player::ComponentID{key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT},
+        moved.moved.emplace(GameCore::Player::UnitID{key.GetOwner(), key.GetID()},
                             moved.location, was_visible, visible, transition_type,
                             moved.parent.value_or(GameCore::Player::ComponentID{}));
+        GameCore::Reporting::Event::Send(moved.event, moved.moved->Get());
         Report(moved);
     } else {
         complete();

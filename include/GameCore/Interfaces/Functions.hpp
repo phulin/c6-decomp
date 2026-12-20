@@ -31,6 +31,8 @@ public:
     virtual FGameSyncInterface* GetGameSyncManager();
     virtual const LocalOptions::MapType& GetLocalOptions();
     virtual const LocalOptions::MapType& GetLocalOptions(unsigned int);
+    // Civ6 EngineUtility slot +0xc0 points to 0x32b4dc0.
+    virtual int SendStatus(unsigned int, PlayerTypes, const ::Data::TypedVariantMap&);
     // XP2 declaration 0x290bbc0
     static ::Types::GUID GetInterfaceId();
 };

@@ -111,7 +111,7 @@ rva	implementation	test	status	limits	assembly
 0x2d4a3a0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
 0x2d4a4b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
 0x2d4a500	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a590	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
+0x2d4a590	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	ClearCamp 0x2639719 supplies yield subtype, unit ID, location and message. Enabled outside load, copy composed UTF-8 before cache listeners then Civ6 0x32b4260 (+0xa8) reads the same map for event and dirty component handling. Return host result or -1 if unbound. Uncached host composition at 0x3be0a00 remains external.	inline
 0x2d4a680	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
 0x2d4a7b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
 0x2d4a8e0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
@@ -127,3 +127,7 @@ rva	implementation	test	status	limits	assembly
 0x2d48f90	GameCore::Reporting::ConfigurationEvent::IsSuspended	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Constant false.	-
 0x2d49030	GameCore::Reporting::ConfigurationEvent::Send	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Subtype map and mutable configuration root to engine slot +0x130. Unbound host returns -1.	-
 0x2d490c0	GameCore::Reporting::ConfigurationEvent::Send	tests/GameCore/Reporting/Event/Functions.cpp configuration	implemented	Subtype then signed player and mutable configuration root to engine slot +0x130. Unbound host returns -1.	-
+0x2d4c300	GameCore::Reporting::Status::Enable	tests/GameCore/Reporting/Event/Functions.cpp sends, main	implemented	Exchange the independent enabled byte at 0x3c0064a, initially true.	-
+0x2d4c310	GameCore::Reporting::Status::IsEnabled	tests/GameCore/Reporting/Event/Functions.cpp sends, main	implemented	Read the status flag.	-
+0x2d4c320	GameCore::Reporting::Status::IsSuspended	tests/GameCore/Reporting/Event/Functions.cpp sends, main	implemented	Forward to Globals::IsUnserializing.	-
+0x2d4c330	GameCore::Reporting::Status::Send	tests/GameCore/Reporting/Event/Functions.cpp sends, main	partial	AttackInto 0x28c9a0b supplies parent event, owner and message. Enabled outside load, send unsigned player, composed UTF-8 and constant directly via +0xc0. Civ6 0x32b4dc0 forwards to 0x325f7c0 which filters local recipient and publishes event 247. Host filtering, publication and uncached text composition remain external. Unbound host skips delivery.	inline
