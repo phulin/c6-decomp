@@ -33,6 +33,12 @@ optimized builds or one-off compilations for tests. Keep code generation
 tools that require optimization separate from routine verification. These
 testing rules leave production build options unchanged.
 
+For native work, use the [Clang 6 setup](tools/reconstruction/README.md)
+and run `python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`
+with your focused test path. This uses the same persistent build directory
+with a separate Ninja log. Report its costs with
+`python3 -B tools/rebuild_cost.py --native`.
+
 Before a build, coordinate shared header edits and let them settle so all
 workers compile against a stable interface. When adding an independent
 library source, check whether it will shift later 60-file unity batches.

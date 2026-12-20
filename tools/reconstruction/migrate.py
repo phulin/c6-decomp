@@ -13,6 +13,7 @@ import sys
 from check import ROOT, update
 from generate import IDENT, Spellings
 from port import rows
+from progress import original_symbols
 
 BASE = ROOT / "target/reconstruction"
 TAG = re.compile(r"// Linux XP2 RVA (0x[0-9a-f]+)")
@@ -124,8 +125,26 @@ def definition(row, spell, header):
     return sig + ("" if body.startswith("\n") else " ") + body
 
 
-def collect(audit, tree, ports):
+def unique_by_address(entries):
+    """Discard every candidate for an address with multiple observations."""
+    unique = {}
+    for addr, entry in entries:
+        unique[addr] = entry if addr not in unique else None
+    return {addr: entry for addr, entry in unique.items() if entry is not None}
+
+
+def linkage_at(method, names):
+    """The DWARF primary linkage may describe a different destructor entry."""
+    choices = set(method.get("linkages", ())) | {method.get("linkage")}
+    found = names & choices
+    if len(found) == 1:
+        return next(iter(found))
+    return method.get("linkage") if method.get("linkage") in found else None
+
+
+def collect(audit, tree, ports, source_ast):
     manual = reserved(ROOT / "native/src")
+    original = original_symbols()
     headers = {r["header"] for r in rows(tree / "declarations.jsonl")}
     homes = {r["name"]: r["header"] for r in rows(tree / "coverage.jsonl") if r["header"]}
     spell = Spellings(list(rows(BASE / "aliases.jsonl")))
@@ -150,29 +169,33 @@ def collect(audit, tree, ports):
         header = homes.get(row["owner"])
         if header not in headers or f"// XP2 declaration {rva}\n" not in contents(tree / "include" / header).decode():
             continue
+        linkage = linkage_at(row["native"], original[rva])
+        if not linkage:
+            continue
         body = definition(row, spell, header)
         if body:
             path = "src/" + header[:-4] + ".cpp"
             candidates[rva] = dict(rva=rva, owner=row["owner"], method=row["method"], header=header,
-                                   linkage=row["native"]["linkage"], evidence="source",
+                                   linkage=linkage, evidence="source",
                                    source=row["ast"][0]["file"], output=path, body=body, status="staged")
     # Namespace functions are separate DWARF subprograms. Require one
     # implemented record and an unambiguous source definition at the same RVA.
-    free = {hex(addr):m for m in rows(tree / "free-functions.jsonl") if m["header"]
-            for addr in m["rvas"]}
-    implemented = set()
+    free = unique_by_address((hex(addr), m) for m in rows(tree / "free-functions.jsonl")
+                             if m["header"] for addr in m["rvas"])
+    implemented = Counter()
     for path in (ROOT / "docs/functions").glob("*.tsv"):
         with path.open() as stream:
             implemented.update(r["rva"] for r in csv.DictReader(stream, delimiter="\t")
                                if r["status"] == "implemented")
-    for a in rows(BASE / "source-ast/functions.jsonl"):
-        if not a["rva"] or a["kind"] != "function":
-            continue
-        rva = hex(a["rva"])
-        if rva in manual or rva in candidates or rva not in implemented:
+    definitions = unique_by_address((hex(a["rva"]), a) for a in rows(source_ast / "functions.jsonl")
+                                    if a["rva"] and a["kind"] == "function")
+    for rva, a in definitions.items():
+        if rva in manual or rva in candidates or implemented[rva] != 1:
             continue
         f = free.get(rva)
         if not f or a["owner"] != f["namespace"] or a["name"] != f["short_name"]:
+            continue
+        if f["linkage"] not in original[rva]:
             continue
         if len(a["params"]) != len(f["params"]):
             continue
@@ -328,14 +351,16 @@ def publish(out, dest):
         writer.writeheader()
         writer.writerows(sorted(previous, key=lambda r: int(r["rva"], 16)))
 
-def migrate(jobs, reuse=False, install=False, owners=None):
+def migrate(jobs, reuse=False, install=False, owners=None, source_ast=BASE / "source-ast"):
     tree = BASE / "generated"
     out = BASE / ("migration" if owners is None else "filtered")
     out.mkdir(exist_ok=True)
-    candidates, headers = collect(BASE / "audit", tree, BASE / "ports")
+    candidates, headers = collect(BASE / "audit", tree, BASE / "ports", source_ast)
     if owners is not None:
         candidates = {k:r for k,r in candidates.items() if re.match(owners, r["owner"])}
     if reuse:
+        if not (out / "ports.jsonl").is_file():
+            raise SystemExit(f"Missing previous decisions in {out}, run without --reuse-rejections first")
         for old in rows(out / "ports.jsonl"):
             r = candidates.get(old["rva"])
             if r and old["status"] == "rejected" and r["evidence"] == "source":
@@ -375,5 +400,6 @@ if __name__ == "__main__":
                         help="do not retry previously rejected addresses")
     parser.add_argument("--install", action="store_true", help="write accepted definitions to native/src")
     parser.add_argument("--owners", help="restrict to a native owner regex and stage under filtered/")
+    parser.add_argument("--source-ast", type=Path, default=BASE / "source-ast")
     args = parser.parse_args()
-    migrate(args.j, args.reuse_rejections, args.install, args.owners)
+    migrate(args.j, args.reuse_rejections, args.install, args.owners, args.source_ast)

@@ -46,7 +46,7 @@ def sites(root):
     return direct, shared, len(operations)
 
 
-def symbols(archive):
+def original_symbols():
     if digest(IMAGE) != MODULE:
         raise ValueError("wrong XP2 image")
     original = defaultdict(set)
@@ -54,6 +54,11 @@ def symbols(archive):
         fields = line.split()
         if len(fields) == 6 and fields[2:4] == ["F", ".text"]:
             original[hex(int(fields[0], 16))].add(fields[5])
+    return original
+
+
+def symbols(archive):
+    original = original_symbols()
     strong = Counter()
     weak = set()
     for line in subprocess.check_output(["nm", "-g", "--defined-only", archive], text=True).splitlines():

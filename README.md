@@ -1,9 +1,19 @@
 # c6-decomp
 
-A standalone C++20 reconstruction of simulation-relevant functions from the
-pinned Linux Gathering Storm XP2 build. Production builds a C++ library and
-CLI. It does not use a Rust simulator or support older builds and save formats.
+This project reconstructs the simulation code from the pinned Linux
+Gathering Storm XP2 build. The native library uses C++17, Clang 6 and libc++ 6.
+Its class declarations and namespace functions come from the original DWARF.
+Implementations live in `native/src` and focused checks in `native/tests`.
 
+Follow [native build and migration](tools/reconstruction/README.md) to generate
+the headers. With the prerequisites installed and headers generated, build
+`target/cpp/reconstruction/libxp2.a` with
+`cmake --build target/cpp --target xp2`. Use the `check_xp2` target to run
+the native checks. The archive still has unresolved dependencies.
+
+## Existing simulator
+
+The separate simulator and CLI still use C++20 during migration.
 Headers, implementations and tests use matching paths under `include`, `src`
 and `tests`. Modules follow native ownership under `GameCore`, `GameEffects`,
 `Hex` and related directories. The hotseat driver lives under `Simulation`.

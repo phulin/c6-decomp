@@ -65,7 +65,7 @@ def main():
         stage = Path(work) / "ports"
         run("port.py", "--audit", OUT / "audit", "--include", include, "--out", stage)
         publish(stage, OUT / "ports")
-    run("migrate.py", *jobs)
+    run("migrate.py", "--source-ast", ast, *jobs)
 
 
 if __name__ == "__main__":
