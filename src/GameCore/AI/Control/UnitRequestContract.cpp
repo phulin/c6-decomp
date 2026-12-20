@@ -570,6 +570,15 @@ void UnitRequestContract::Read(Serialization::IStream & stream) {
     unsigned version;
     Simulation::MessageStream::Read(in, version);
     if (version != 1) throw std::invalid_argument("unsupported XP2 unit request version");
+    readPayload(in);
+}
+
+void UnitRequestContract::loadArchiveFields(Serialization::IStream& stream) {
+    Contract::loadArchiveFields(stream);
+    readPayload(stream.bytes);
+}
+
+void UnitRequestContract::readPayload(std::istream& in) {
     m_desiredUnit.edit() = UnitTypes(Serialization::ReadHashToIndex(in, Definitions::GetUnitDefinitions()));
     m_desiredBuilding.edit() = BuildingTypes(Serialization::ReadHashToIndex(in, Definitions::GetBuildingDefinitions()));
     m_desiredDistrict.edit() = DistrictTypes(Serialization::ReadHashToIndex(in, Definitions::GetDistrictDefinitions()));

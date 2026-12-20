@@ -5,6 +5,12 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Serialization/GameStream.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI::Control {
 
@@ -72,100 +78,48 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
     return contract;
 }
 
-// XP2 pending 0x201cc00
-::FAutoArchive * Factory::CreateContract(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x201cc00: push   r15
-    0x201cc02: push   r14
-    0x201cc04: push   rbx
-    0x201cc05: sub    rsp,0x10
-    0x201cc09: mov    r14,rsi
-    0x201cc0c: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x201cc11: lea    rbx,[rsp+0x8]
-    0x201cc16: mov    rdi,rbx
-    0x201cc19: mov    rsi,rax
-    0x201cc1c: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x201cc21: mov    rdi,rbx
-    0x201cc24: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x201cc29: mov    edi,eax
-    0x201cc2b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x201cc30: mov    r15,rax
-    0x201cc33: mov    rdi,rbx
-    0x201cc36: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x201cc3b: mov    ebx,eax
-    0x201cc3d: shr    ebx,0x10
-    0x201cc40: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x201cc45: mov    rdi,rax
-    0x201cc48: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x201cc4d: mov    rdi,rax
-    0x201cc50: call   1ea3c40 <GameCore::AI::GlobalAi::GetControlFactory()@plt>
-    0x201cc55: mov    rdi,rax
-    0x201cc58: mov    esi,ebx
-    0x201cc5a: call   1f88480 <GameCore::AI::Control::Factory::CreateRawContract(GameCore::AI::Control::ContractType)@plt>
-    0x201cc5f: mov    rbx,rax
-    0x201cc62: test   rbx,rbx
-    0x201cc65: je     201cc97
-    0x201cc67: mov    rdi,rbx
-    0x201cc6a: call   1e2eae0 <GameCore::AI::Control::Contract::GetAutoArchive()@plt>
-    0x201cc6f: mov    rdi,rax
-    0x201cc72: mov    rsi,r14
-    0x201cc75: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x201cc7a: mov    rdi,r15
-    0x201cc7d: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x201cc82: mov    rdi,rax
-    0x201cc85: mov    rsi,rbx
-    0x201cc88: call   1fa8680 <GameCore::AI::Control::Manager::DirectlyAddContract(GameCore::AI::Control::Contract*)@plt>
-    0x201cc8d: mov    rdi,rbx
-    0x201cc90: call   1e2eae0 <GameCore::AI::Control::Contract::GetAutoArchive()@plt>
-    0x201cc95: jmp    201cc99
-    0x201cc97: xor    eax,eax
-    0x201cc99: add    rsp,0x10
-    0x201cc9d: pop    rbx
-    0x201cc9e: pop    r14
-    0x201cca0: pop    r15
-    0x201cca2: ret
-    */
-    xp2::unimplemented(0x201cc00);
+static Player::Instance* archivePlayer(Player::ComponentID key) {
+    auto* context = Context::Globals::GetContext();
+    if (!context || !context->GetGame() || !key.IsValid() || key.GetType() != Player::ComponentID::AI_CONTRACT ||
+        unsigned(key.GetPlayer()) >= 64) return nullptr;
+    auto* player = context->GetStream().game.GameGetPlayer(int(key.GetPlayer()));
+    return player && player->ai_control ? player : nullptr;
 }
 
-// XP2 pending 0x201ccb0
+// Linux XP2 RVA 0x201cc00
+::FAutoArchive * Factory::CreateContract(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    const Player::ComponentID key{archiveHeader.GetID()};
+    auto* player = archivePlayer(key);
+    auto* game = Context::Globals::GetGame();
+    if (!player || !game || !game->HasGlobalAi()) return nullptr;
+    auto& factory = game->GetGlobalAi().GetControlFactory();
+    std::unique_ptr<Contract> contract(factory.CreateRawContract(ContractType(key.GetID() >> 16)));
+    if (!contract) return nullptr;
+    auto& archive = contract->GetAutoArchive();
+    archive.loadFields = [](void* owner, Serialization::IStream& input) {
+        static_cast<Contract*>(owner)->loadArchiveFields(input);
+    };
+    archive.load(archiveData);
+    if (contract->GetPlayer() != key.GetPlayer() || contract->GetId() == UINT32_MAX ||
+        (contract->GetId() & 0xffffu) != (key.GetID() & 0xffffu))
+        throw std::invalid_argument("inconsistent control contract archive identity");
+    contract->instance = player;
+    contract->InitArchive();
+    player->GetAiControlManager().DirectlyAddContract(contract.release());
+    return &archive;
+}
+
+// Linux XP2 RVA 0x201ccb0
 bool Factory::DestroyContract(::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x201ccb0: push   rbp
-    0x201ccb1: push   r14
-    0x201ccb3: push   rbx
-    0x201ccb4: sub    rsp,0x10
-    0x201ccb8: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x201ccbd: lea    r14,[rsp+0x8]
-    0x201ccc2: mov    rdi,r14
-    0x201ccc5: mov    rsi,rax
-    0x201ccc8: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x201cccd: mov    rdi,r14
-    0x201ccd0: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x201ccd5: mov    edi,eax
-    0x201ccd7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x201ccdc: mov    rbx,rax
-    0x201ccdf: mov    rdi,r14
-    0x201cce2: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x201cce7: movzx  ebp,ax
-    0x201ccea: mov    rdi,rbx
-    0x201cced: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x201ccf2: mov    rdi,rax
-    0x201ccf5: mov    esi,ebp
-    0x201ccf7: call   1ed1d60 <GameCore::AI::Control::Manager::FindContract(unsigned int)@plt>
-    0x201ccfc: test   rax,rax
-    0x201ccff: je     201cd0a
-    0x201cd01: mov    rcx,QWORD PTR [rax]
-    0x201cd04: mov    rdi,rax
-    0x201cd07: call   QWORD PTR [rcx+0x8]
-    0x201cd0a: mov    al,0x1
-    0x201cd0c: add    rsp,0x10
-    0x201cd10: pop    rbx
-    0x201cd11: pop    r14
-    0x201cd13: pop    rbp
-    0x201cd14: ret
-    */
-    xp2::unimplemented(0x201ccb0);
+    const Player::ComponentID key{destroyArchive.GetID()};
+    auto* player = archivePlayer(key);
+    if (!player) return false;
+    if (auto* contract = player->GetAiControlManager().FindContract(key.GetID() & 0xffffu)) {
+        // Keep the allocation alive while the deleting destructor unregisters it.
+        auto owner = contract->shareOwnership();
+        owner->value.reset();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI::Control

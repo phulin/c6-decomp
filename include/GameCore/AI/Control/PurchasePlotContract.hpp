@@ -14,6 +14,8 @@ public:
     bool Update(const GameCore::AI::Economic & controller) override;
     bool Validate(const GameCore::AI::Economic & controller) const override;
 protected:
+    void loadArchiveFields(Serialization::IStream&) override;
+    void readPayload(std::istream&);
     void Read(Serialization::IStream & stream) override;
     void Write(Serialization::OStream & stream) const override;
 public:

@@ -6,6 +6,7 @@
 
 #include "GameCore/Player/Operations/Manager.hpp"
 
+#include <array>
 #include <iosfwd>
 #include <string_view>
 
@@ -70,7 +71,7 @@ public:
     // XP2 declaration 0x27228e0
     GameCore::Cache::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2763c20
-    void Destruct();
+    ~Manager();
     // XP2 declaration 0x278a3d0
     const GameCore::Cache::Player::List & GetWasEverAlive() const;
     // XP2 declaration 0x278a430
@@ -108,7 +109,11 @@ public:
     // XP2 declaration 0x27d3390
     bool IsInitialized() const;
     // XP2 declaration 0x27e36e0
-    static void Construct();
+    Manager(std::span<const Instance* const> slots = {},
+            std::function<void(const GameCore::Messages::PlayerOperation&)> send = {},
+            std::span<const int> playerToIndex = {});
+    Manager(const Manager&) = delete;
+    Manager& operator=(const Manager&) = delete;
     // XP2 declaration 0x27e3910
     void ClearLists();
     // XP2 declaration 0x27e39b0
@@ -143,6 +148,10 @@ public:
     GameCore::Cache::Player::Instance * EditValidPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x27f5e50
     const int * GetPlayerToIndex() const;
+private:
+    std::array<int, 65> to_index;
+    bool initialized = false;
+    Manager* previous = nullptr;
 };
 
 } // namespace GameCore::Cache::Player

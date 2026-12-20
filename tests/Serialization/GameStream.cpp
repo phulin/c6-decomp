@@ -1,4 +1,7 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
 #include "GameCore/Tutorial/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
@@ -3027,6 +3030,12 @@ void context_lifetime() {
         Serialization::IStream input{packet, {}, yields};
         check(!district.create(invalid, input) && !district.destroy(invalid) && packet.good(),
               "invalid district archive rejected before payload access");
+        check(context.archiveFactories.size() == 10, "complete XP2 archive registry");
+        for (auto name : {"Unit", "Formation", "City::Instance", "Control::Contract"}) {
+            auto callbacks = context.archiveFactories.at(name);
+            check(!callbacks.create(invalid, input) && !callbacks.destroy(invalid) && packet.good(),
+                  "reject invalid archive identity without touching payload");
+        }
         const auto edge = context.archiveFactories.at("Trade::Edge");
         FAutoArchiveHeader missing{0x1d000dffffULL, "Trade::Edge"};
         check(!edge.create(missing, input) && !edge.destroy(missing) && packet.good(),
@@ -3091,8 +3100,14 @@ void context_lifetime() {
     previous = game.signals;
     bool observed = false;
     auto& stream = context.GetStream();
+    GameCore::Cache::Player::Instance cached{state.processor, 0, false};
+    const GameCore::Cache::Player::Instance* slots[]{&cached};
+    GameCore::Cache::Player::Manager cache{slots};
+    stream.cached_players = &cache;
     const auto callback = stream.run;
     stream.run = [&](S step) {
+        if (step == S::unsubscribe_lua)
+            check(!cache.IsInitialized() && !cache.GetPlayer(0), "cache detached before game shutdown");
         if (step == S::unsubscribe_lua)
             observed = builder->GetID() == Types::GUID{} && builder->IsMod() && builder->IsAdvancedMode() &&
                        context.GetTutorial() == tutorial && GameCore::WorldBuilder::Manager::ms_pkInstance == builder &&
@@ -3341,7 +3356,8 @@ struct MapHost : InstanceHost {
                                            "HeroesManager", "GameEconomic"})
                         if (name == component) return {};
                 }
-                if (bind_religion && name == "UnitManager")
+                if (name == "ObjectPairing") return {};
+                if (name == "UnitManager")
                     return [&f] { return GameCore::Unit::Manager::CreateComponent(f.services->placement).release(); };
                 if (bind_religion && name == "GameReligion")
                     return [&f] { return f.services->pending_religion.release(); };
@@ -3610,6 +3626,98 @@ void district_domains(bool bridge_complete) {
     check(!f.state->yield_monitor, "monitor released on teardown");
 }
 
+void archive_factories(MapHost& f) {
+    using Key = GameCore::Player::ComponentID;
+    using GameCore::PlayerTypes;
+    using namespace GameCore::AI::Control;
+    auto& game = f.live;
+    auto& registry = f.session.archiveFactories;
+    const auto before = rng(game.gameplay);
+    const auto unit = registry.at("Unit"), formation = registry.at("Formation");
+    const Hash uid = 0x10002, fid = 0x20001;
+    FAutoArchiveHeader u{Key{PlayerTypes{1}, uid, Key::UNIT}.GetBits(), "Unit"};
+    FAutoArchiveHeader g{Key{PlayerTypes{1}, fid, Key::FORMATION}.GetBits(), "Formation"};
+    auto& roster = f.services->starting.State(1);
+    std::stringstream packet;
+    Serialization::IStream input{packet, {}, {}};
+    check(!unit.create(u, input) && !unit.destroy(g), "unit requires a bound archive loader and matching type");
+    f.body.load_unit = [](auto& stream, auto& record, auto& moving) {
+        MessageStream::Read(stream.bytes, record.ai_type);
+        MessageStream::Read(stream.bytes, moving.remaining_q8);
+    };
+    auto truncated = [&](const auto& callback, FAutoArchiveHeader& header) {
+        std::istringstream bytes("x");
+        Serialization::IStream shortInput{bytes, input.definitions, {}};
+        try {
+            (void)callback.create(header, shortInput);
+        } catch (const std::runtime_error&) {
+            return;
+        }
+        throw std::runtime_error("truncated archive should fail");
+    };
+    truncated(unit, u);
+    truncated(formation, g);
+    check(!roster.FindByID(uid) && !roster.movement.units.contains(uid) && !roster.movement.formations.Find(fid),
+          "failed loads roll back new unit and formation slots");
+    MessageStream::Write(packet, 17);
+    MessageStream::Write(packet, 378);
+    auto* loaded = unit.create(u, input);
+    auto* record = roster.FindByID(uid);
+    check(loaded && record && loaded->owner == record && loaded->GetID() == u.GetID() &&
+          record->ai_type == 17 && roster.movement.units.at(uid).remaining_q8 == 378,
+          "registered unit callback publishes the live slot");
+    f.body.load_unit = {};
+    GameCore::Formation::Instance group;
+    group.id = fid;
+    group.owner = 1;
+    group.members = {uid};
+    group.remaining_q8 = 251;
+    std::ostringstream save;
+    PlayerStream::WriteFormation(save, group);
+    auto fields = save.str().substr(4);
+    fields.insert(4 + sizeof(PlotCoord) + 4 + 4 + 4 + 8, 1, char(1));
+    packet << fields << '!';
+    auto* restored = formation.create(g, input);
+    check(restored && restored->GetID() == g.GetID() && packet.get() == '!' &&
+          roster.movement.formations.at(fid).evaluating && roster.movement.units.at(uid).formation == fid,
+          "registered formation consumes evaluation state and repairs unit membership");
+    check(formation.destroy(g) && !formation.destroy(g), "registered formation removed once");
+    record->PostAutoArchiveCreate(f.services->starting);
+    check(unit.destroy(u) && !unit.destroy(u), "registered unit removed through immediate kill");
+    auto* player = game.GetPlayer(1);
+    const auto city = registry.at("City::Instance");
+    FAutoArchiveHeader cityHeader{Key{PlayerTypes{1}, 0x70003, Key::CITY}.GetBits(), "City::Instance"};
+    auto& cities = f.services->placement.players.at(1);
+    check(!city.create(cityHeader, input), "unbound player city codec leaves the payload untouched");
+    auto* existing = cities.CreateAt(0x80003, roster.religion);
+    check(existing && city.destroy(cityHeader) && !city.destroy(cityHeader) && !cities.Size(),
+          "registered city destruction resolves the occupied slot in the current transfer world");
+    GameCore::AI::Control::Manager control;
+    auto* previous = player->ai_control;
+    player->ai_control = &control;
+    const auto contract = registry.at("Control::Contract");
+    FAutoArchiveHeader c{Key{PlayerTypes{1}, 0x30029, Key::AI_CONTRACT}.GetBits(), "Control::Contract"};
+    FAutoArchiveHeader unknown{Key{PlayerTypes{1}, 0x50029, Key::AI_CONTRACT}.GetBits(), "Control::Contract"};
+    for (int value : {2, 70, 9, 4, 41, 12, 1, 256}) MessageStream::Write(packet, value);
+    MessageStream::Write(packet, PlotCoord{2, 3});
+    packet << '!';
+    check(!contract.create(unknown, input) && !contract.destroy(u), "contract type and component dispatch");
+    truncated(contract, c);
+    check(control.contracts.empty(), "failed contract load never publishes ownership");
+    auto* archive = contract.create(c, input);
+    auto* request = control.FindContract(41);
+    check(archive && archive->GetID() == c.GetID() && request && archive == &request->GetAutoArchive() &&
+          dynamic_cast<PurchasePlotContract*>(request) && request->GetPriority() == 70 &&
+          request->GetTimeLimit() == 9 && request->GetPlayer() == PlayerTypes{1} && packet.get() == '!',
+          "contract type in upper half selects derived payload, lower half selects registration");
+    GameCore::AI::Control::Handle handle;
+    handle.Subscribe(request);
+    check(handle.get() == request && contract.destroy(c) && !handle.get() && !control.FindContract(41) && contract.destroy(c),
+          "deleting destructor removes contract and missing ID still succeeds");
+    player->ai_control = previous;
+    check(before == rng(game.gameplay), "archive callbacks leave gameplay RNG unchanged");
+}
+
 void map_reload() {
     MapHost f;
     auto& game = f.live;
@@ -3637,6 +3745,7 @@ void map_reload() {
     check(&Globals::GetLocalObserverVisibility() == &map.GetPlayerVisibility(-1),
           "invalid observer uses no visibility");
     game.local_observer = observer;
+    archive_factories(f);
     {
         std::stringstream packet;
         const std::array<Hash, 6> yields{101, 102, 103, 104, 105, 106};
@@ -3735,7 +3844,15 @@ void map_reload() {
         map.EditUnits().RemoveUnit(unit, 1, 0, 0u);
         water.AddRiver(32);
     }
+    const auto oldRun = f.body.run;
+    bool releasedYields = false;
+    f.body.run = [&](S step) {
+        if (step == S::unsubscribe_lua)
+            releasedYields = f.state->yield_monitor && f.state->yield_monitor->monitor.plot_yields.empty();
+        oldRun(step);
+    };
     f.session.ShutdownGame();
+    check(releasedYields, "cached plot yields released at game shutdown");
     check(f.global_ai.GetEspionageManager().empty() && !f.session.GetGame() && !GameCore::Context::Globals::GetMap() &&
           !f.session.GetStream().map_stream, "map binding released with game");
 }

@@ -13,7 +13,6 @@
 // XP2 test 0x27630b0 Instance::Initialize
 // XP2 test 0x2763380 Instance::Fill
 // XP2 test 0x27633c0 Instance::Fill
-// XP2 test 0x27633d0 Instance::Uninitialize
 // XP2 test 0x2763530 Instance::Update
 // XP2 test 0x2763820 Instance::Update
 // XP2 test 0x2763840 Instance::Update

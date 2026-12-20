@@ -1,4 +1,9 @@
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Tutorial/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
@@ -1611,206 +1616,11 @@ void Instance::Uninitialize() {
 
 // Linux XP2 RVA 0x290c5d0
 void Instance::UnRegisterAutoArchiveTypes() {
-    /* XP2 assembly
-    0x290c5d0: push   r15
-    0x290c5d2: push   r14
-    0x290c5d4: push   r12
-    0x290c5d6: push   rbx
-    0x290c5d7: sub    rsp,0x148
-    0x290c5de: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x290c5e3: mov    r14,rax
-    0x290c5e6: test   r14,r14
-    0x290c5e9: je     290c875
-    0x290c5ef: mov    rax,QWORD PTR [r14]
-    0x290c5f2: mov    rdi,r14
-    0x290c5f5: call   QWORD PTR [rax+0x110]
-    0x290c5fb: mov    rbx,rax
-    0x290c5fe: mov    rax,QWORD PTR [rbx]
-    0x290c601: mov    r12,QWORD PTR [rax+0x8]
-    0x290c605: lea    rsi,[rip+0x66476b]        # 2f70d77 <typeinfo name for FAutoVariable<bool, GameCore::Unit::CInstance>+0x47>
-    0x290c60c: lea    r15,[rsp+0x128]
-    0x290c614: mov    rdi,r15
-    0x290c617: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c61c: mov    rdi,rbx
-    0x290c61f: mov    rsi,r15
-    0x290c622: call   r12
-    0x290c625: lea    rdi,[rsp+0x128]
-    0x290c62d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c632: mov    rax,QWORD PTR [r14]
-    0x290c635: mov    rdi,r14
-    0x290c638: call   QWORD PTR [rax+0x110]
-    0x290c63e: mov    rbx,rax
-    0x290c641: mov    rax,QWORD PTR [rbx]
-    0x290c644: mov    r12,QWORD PTR [rax+0x8]
-    0x290c648: lea    rsi,[rip+0x5f81e1]        # 2f04830 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x2f0>
-    0x290c64f: lea    r15,[rsp+0x108]
-    0x290c657: mov    rdi,r15
-    0x290c65a: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c65f: mov    rdi,rbx
-    0x290c662: mov    rsi,r15
-    0x290c665: call   r12
-    0x290c668: lea    rdi,[rsp+0x108]
-    0x290c670: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c675: mov    rax,QWORD PTR [r14]
-    0x290c678: mov    rdi,r14
-    0x290c67b: call   QWORD PTR [rax+0x110]
-    0x290c681: mov    rbx,rax
-    0x290c684: mov    rax,QWORD PTR [rbx]
-    0x290c687: mov    r12,QWORD PTR [rax+0x8]
-    0x290c68b: lea    rsi,[rip+0x622af6]        # 2f2f188 <typeinfo name for GameCore::Context::Instance+0xc8>
-    0x290c692: lea    r15,[rsp+0xe8]
-    0x290c69a: mov    rdi,r15
-    0x290c69d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c6a2: mov    rdi,rbx
-    0x290c6a5: mov    rsi,r15
-    0x290c6a8: call   r12
-    0x290c6ab: lea    rdi,[rsp+0xe8]
-    0x290c6b3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c6b8: mov    rax,QWORD PTR [r14]
-    0x290c6bb: mov    rdi,r14
-    0x290c6be: call   QWORD PTR [rax+0x110]
-    0x290c6c4: mov    rbx,rax
-    0x290c6c7: mov    rax,QWORD PTR [rbx]
-    0x290c6ca: mov    r12,QWORD PTR [rax+0x8]
-    0x290c6ce: lea    rsi,[rip+0x622ac2]        # 2f2f197 <typeinfo name for GameCore::Context::Instance+0xd7>
-    0x290c6d5: lea    r15,[rsp+0xc8]
-    0x290c6dd: mov    rdi,r15
-    0x290c6e0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c6e5: mov    rdi,rbx
-    0x290c6e8: mov    rsi,r15
-    0x290c6eb: call   r12
-    0x290c6ee: lea    rdi,[rsp+0xc8]
-    0x290c6f6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c6fb: mov    rax,QWORD PTR [r14]
-    0x290c6fe: mov    rdi,r14
-    0x290c701: call   QWORD PTR [rax+0x110]
-    0x290c707: mov    rbx,rax
-    0x290c70a: mov    rax,QWORD PTR [rbx]
-    0x290c70d: mov    r12,QWORD PTR [rax+0x8]
-    0x290c711: lea    rsi,[rip+0x4f2593]        # 2dfecab <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x6b>
-    0x290c718: lea    r15,[rsp+0xa8]
-    0x290c720: mov    rdi,r15
-    0x290c723: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c728: mov    rdi,rbx
-    0x290c72b: mov    rsi,r15
-    0x290c72e: call   r12
-    0x290c731: lea    rdi,[rsp+0xa8]
-    0x290c739: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c73e: mov    rax,QWORD PTR [r14]
-    0x290c741: mov    rdi,r14
-    0x290c744: call   QWORD PTR [rax+0x110]
-    0x290c74a: mov    rbx,rax
-    0x290c74d: mov    rax,QWORD PTR [rbx]
-    0x290c750: mov    r12,QWORD PTR [rax+0x8]
-    0x290c754: lea    rsi,[rip+0x622a48]        # 2f2f1a3 <typeinfo name for GameCore::Context::Instance+0xe3>
-    0x290c75b: lea    r15,[rsp+0x88]
-    0x290c763: mov    rdi,r15
-    0x290c766: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c76b: mov    rdi,rbx
-    0x290c76e: mov    rsi,r15
-    0x290c771: call   r12
-    0x290c774: lea    rdi,[rsp+0x88]
-    0x290c77c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c781: mov    rax,QWORD PTR [r14]
-    0x290c784: mov    rdi,r14
-    0x290c787: call   QWORD PTR [rax+0x110]
-    0x290c78d: mov    rbx,rax
-    0x290c790: mov    rax,QWORD PTR [rbx]
-    0x290c793: mov    r12,QWORD PTR [rax+0x8]
-    0x290c797: lea    rsi,[rip+0x4f0082]        # 2dfc820 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x50>
-    0x290c79e: lea    r15,[rsp+0x68]
-    0x290c7a3: mov    rdi,r15
-    0x290c7a6: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c7ab: mov    rdi,rbx
-    0x290c7ae: mov    rsi,r15
-    0x290c7b1: call   r12
-    0x290c7b4: lea    rdi,[rsp+0x68]
-    0x290c7b9: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c7be: mov    rax,QWORD PTR [r14]
-    0x290c7c1: mov    rdi,r14
-    0x290c7c4: call   QWORD PTR [rax+0x110]
-    0x290c7ca: mov    rbx,rax
-    0x290c7cd: mov    rax,QWORD PTR [rbx]
-    0x290c7d0: mov    r12,QWORD PTR [rax+0x8]
-    0x290c7d4: lea    rsi,[rip+0x5f75b0]        # 2f03d8b <typeinfo name for GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks+0x3b>
-    0x290c7db: lea    r15,[rsp+0x48]
-    0x290c7e0: mov    rdi,r15
-    0x290c7e3: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c7e8: mov    rdi,rbx
-    0x290c7eb: mov    rsi,r15
-    0x290c7ee: call   r12
-    0x290c7f1: lea    rdi,[rsp+0x48]
-    0x290c7f6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c7fb: mov    rax,QWORD PTR [r14]
-    0x290c7fe: mov    rdi,r14
-    0x290c801: call   QWORD PTR [rax+0x110]
-    0x290c807: mov    rbx,rax
-    0x290c80a: mov    rax,QWORD PTR [rbx]
-    0x290c80d: mov    r12,QWORD PTR [rax+0x8]
-    0x290c811: lea    rsi,[rip+0x51fff9]        # 2e2c811 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x3b1>
-    0x290c818: lea    r15,[rsp+0x28]
-    0x290c81d: mov    rdi,r15
-    0x290c820: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c825: mov    rdi,rbx
-    0x290c828: mov    rsi,r15
-    0x290c82b: call   r12
-    0x290c82e: lea    rdi,[rsp+0x28]
-    0x290c833: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c838: mov    rax,QWORD PTR [r14]
-    0x290c83b: mov    rdi,r14
-    0x290c83e: call   QWORD PTR [rax+0x110]
-    0x290c844: mov    rbx,rax
-    0x290c847: mov    rax,QWORD PTR [rbx]
-    0x290c84a: mov    r15,QWORD PTR [rax+0x8]
-    0x290c84e: lea    rsi,[rip+0x5899da]        # 2e9622f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaff>
-    0x290c855: lea    r14,[rsp+0x8]
-    0x290c85a: mov    rdi,r14
-    0x290c85d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290c862: mov    rdi,rbx
-    0x290c865: mov    rsi,r14
-    0x290c868: call   r15
-    0x290c86b: lea    rdi,[rsp+0x8]
-    0x290c870: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c875: add    rsp,0x148
-    0x290c87c: pop    rbx
-    0x290c87d: pop    r12
-    0x290c87f: pop    r14
-    0x290c881: pop    r15
-    0x290c883: ret
-    0x290c884: mov    rbx,rax
-    0x290c887: lea    rdi,[rsp+0x8]
-    0x290c88c: jmp    290c8f8
-    0x290c88e: mov    rbx,rax
-    0x290c891: lea    rdi,[rsp+0x28]
-    0x290c896: jmp    290c8f8
-    0x290c898: mov    rbx,rax
-    0x290c89b: lea    rdi,[rsp+0x48]
-    0x290c8a0: jmp    290c8f8
-    0x290c8a2: mov    rbx,rax
-    0x290c8a5: lea    rdi,[rsp+0x68]
-    0x290c8aa: jmp    290c8f8
-    0x290c8ac: mov    rbx,rax
-    0x290c8af: lea    rdi,[rsp+0x88]
-    0x290c8b7: jmp    290c8f8
-    0x290c8b9: mov    rbx,rax
-    0x290c8bc: lea    rdi,[rsp+0xa8]
-    0x290c8c4: jmp    290c8f8
-    0x290c8c6: mov    rbx,rax
-    0x290c8c9: lea    rdi,[rsp+0xc8]
-    0x290c8d1: jmp    290c8f8
-    0x290c8d3: mov    rbx,rax
-    0x290c8d6: lea    rdi,[rsp+0xe8]
-    0x290c8de: jmp    290c8f8
-    0x290c8e0: mov    rbx,rax
-    0x290c8e3: lea    rdi,[rsp+0x108]
-    0x290c8eb: jmp    290c8f8
-    0x290c8ed: mov    rbx,rax
-    0x290c8f0: lea    rdi,[rsp+0x128]
-    0x290c8f8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290c8fd: mov    rdi,rbx
-    0x290c900: call   1f76d40 <_Unwind_Resume@plt>
-    */
+    archiveFactories.erase("Unit");
+    archiveFactories.erase("Formation");
+    archiveFactories.erase("City::Instance");
     archiveFactories.erase("Trade::Edge");
+    archiveFactories.erase("Control::Contract");
     archiveFactories.erase("District::Instance");
     archiveFactories.erase("AI::CityBuild");
     archiveFactories.erase("BehaviorTree");
@@ -2228,228 +2038,101 @@ static Trade::Manager* ArchiveTradeManager() {
     return game && game->components ? Trade::Manager::Edit(*game->components) : nullptr;
 }
 
+static Unit::Manager* ArchiveUnits(Player::ComponentID key, Player::ComponentID::Type type) {
+    auto* game = Globals::GetGame();
+    if (!game || !game->components || !key.IsValid() || key.GetType() != type) return nullptr;
+    auto* manager = Unit::Manager::Edit(*game->components);
+    return manager && manager->world.grants.players.contains(int(key.GetPlayer())) ? manager : nullptr;
+}
+
+static FAutoArchive* CreateArchiveUnit(FAutoArchiveHeader& header, Serialization::IStream& input) {
+    const Player::ComponentID key{header.GetID()};
+    auto* units = ArchiveUnits(key, Player::ComponentID::UNIT);
+    auto* context = Globals::GetContext();
+    if (!units || !context || !context->GetStream().load_unit) return nullptr;
+    auto& roster = units->world.grants.players.at(int(key.GetPlayer()));
+    const bool fresh = !roster.FindUnitSlot(key.GetID() & 0xffffu);
+    try {
+        auto* unit = units->CreateUnit(key, [&](Unit::Instance& record, auto&) {
+            auto& archive = record.BindArchiveFields();
+            archive.getHeader().SetPriority(record.archive.priority);
+            archive.debug_full_payload_delta_union = record.archive.full_payload_delta_union;
+            archive.loadFields = [](void* owner, Serialization::IStream& stream) {
+                auto& unit = *static_cast<Unit::Instance*>(owner);
+                auto* current = Globals::GetContext();
+                if (!current || !unit.roster || &unit.roster->game != &current->GetStream().game ||
+                    !current->GetStream().load_unit)
+                    throw std::logic_error("unit archive has no active roster reader");
+                auto& movement = unit.roster->players.at(unit.owner).movement.units.at(unit.id);
+                current->GetStream().load_unit(stream, unit, movement);
+            };
+            archive.load(input);
+            if (record.id != key.GetID() || record.owner != int(key.GetPlayer()))
+                throw std::invalid_argument("inconsistent unit archive identity");
+        });
+        if (!unit) return nullptr;
+        auto& archive = unit->BindArchiveFields();
+        archive.SetID(*unit->GetAutoArchive());
+        return &archive;
+    } catch (...) {
+        if (fresh) roster.RemoveUnitSlot(key.GetID());
+        throw;
+    }
+}
+
+static FAutoArchive* CreateArchiveFormation(FAutoArchiveHeader& header, Serialization::IStream& input) {
+    const Player::ComponentID key{header.GetID()};
+    auto* units = ArchiveUnits(key, Player::ComponentID::FORMATION);
+    if (!units) return nullptr;
+    auto& groups = units->world.grants.players.at(int(key.GetPlayer())).movement.formations;
+    const bool fresh = !groups.Find(key.GetID());
+    try {
+        auto* group = units->CreateFormation(key, [&](Formation::Instance& record) {
+            auto& archive = record.GetAutoArchive();
+            archive.loadFields = [](void* owner, Serialization::IStream& stream) {
+                Simulation::Initialization::PlayerStream::LoadFormationArchive(
+                    stream, *static_cast<Formation::Instance*>(owner));
+            };
+            archive.load(input);
+            if (record.owner != int(key.GetPlayer()) || (record.id & 0xffffu) != (key.GetID() & 0xffffu) ||
+                record.id == UINT32_MAX)
+                throw std::invalid_argument("inconsistent formation archive identity");
+        });
+        return group ? &group->GetAutoArchive() : nullptr;
+    } catch (...) {
+        if (fresh) groups.EditList().Remove(key.GetID());
+        throw;
+    }
+}
+
 // Linux XP2 RVA 0x290cfc0
 void Instance::RegisterAutoArchiveTypes() {
-    /* XP2 assembly
-    0x290cfc0: push   r15
-    0x290cfc2: push   r14
-    0x290cfc4: push   r12
-    0x290cfc6: push   rbx
-    0x290cfc7: sub    rsp,0x148
-    0x290cfce: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x290cfd3: mov    r14,rax
-    0x290cfd6: test   r14,r14
-    0x290cfd9: je     290d2e7
-    0x290cfdf: mov    rax,QWORD PTR [r14]
-    0x290cfe2: mov    rdi,r14
-    0x290cfe5: call   QWORD PTR [rax+0x110]
-    0x290cfeb: mov    rbx,rax
-    0x290cfee: mov    rax,QWORD PTR [rbx]
-    0x290cff1: mov    r12,QWORD PTR [rax]
-    0x290cff4: lea    rsi,[rip+0x663d7c]        # 2f70d77 <typeinfo name for FAutoVariable<bool, GameCore::Unit::CInstance>+0x47>
-    0x290cffb: lea    r15,[rsp+0x128]
-    0x290d003: mov    rdi,r15
-    0x290d006: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d00b: mov    rdx,QWORD PTR [rip+0x120794e]        # 3b14960 <GameCore::Unit::Manager::CreateUnit(FAutoArchiveHeader&, Serialization::IStream&)+0x1464bd0>
-    0x290d012: mov    rcx,QWORD PTR [rip+0x11fe527]        # 3b0b540 <GameCore::Unit::Manager::DestroyUnit(FAutoArchiveHeader&)+0x145b720>
-    0x290d019: mov    rdi,rbx
-    0x290d01c: mov    rsi,r15
-    0x290d01f: call   r12
-    0x290d022: lea    rdi,[rsp+0x128]
-    0x290d02a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d02f: mov    rax,QWORD PTR [r14]
-    0x290d032: mov    rdi,r14
-    0x290d035: call   QWORD PTR [rax+0x110]
-    0x290d03b: mov    rbx,rax
-    0x290d03e: mov    rax,QWORD PTR [rbx]
-    0x290d041: mov    r12,QWORD PTR [rax]
-    0x290d044: lea    rsi,[rip+0x5f77e5]        # 2f04830 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x2f0>
-    0x290d04b: lea    r15,[rsp+0x108]
-    0x290d053: mov    rdi,r15
-    0x290d056: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d05b: mov    rdx,QWORD PTR [rip+0x120334e]        # 3b103b0 <GameCore::Unit::Manager::CreateFormation(FAutoArchiveHeader&, Serialization::IStream&)+0x1460530>
-    0x290d062: mov    rcx,QWORD PTR [rip+0x1207027]        # 3b14090 <GameCore::Unit::Manager::DestroyFormation(FAutoArchiveHeader&)+0x1464180>
-    0x290d069: mov    rdi,rbx
-    0x290d06c: mov    rsi,r15
-    0x290d06f: call   r12
-    0x290d072: lea    rdi,[rsp+0x108]
-    0x290d07a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d07f: mov    rax,QWORD PTR [r14]
-    0x290d082: mov    rdi,r14
-    0x290d085: call   QWORD PTR [rax+0x110]
-    0x290d08b: mov    rbx,rax
-    0x290d08e: mov    rax,QWORD PTR [rbx]
-    0x290d091: mov    r12,QWORD PTR [rax]
-    0x290d094: lea    rsi,[rip+0x6220ed]        # 2f2f188 <typeinfo name for GameCore::Context::Instance+0xc8>
-    0x290d09b: lea    r15,[rsp+0xe8]
-    0x290d0a3: mov    rdi,r15
-    0x290d0a6: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d0ab: mov    rdx,QWORD PTR [rip+0x120d026]        # 3b1a0d8 <GameCore::City::Manager::CreateCity(FAutoArchiveHeader&, Serialization::IStream&)+0x125dc68>
-    0x290d0b2: mov    rcx,QWORD PTR [rip+0x120020f]        # 3b0d2c8 <GameCore::City::Manager::DestroyCity(FAutoArchiveHeader&)+0x1250dc8>
-    0x290d0b9: mov    rdi,rbx
-    0x290d0bc: mov    rsi,r15
-    0x290d0bf: call   r12
-    0x290d0c2: lea    rdi,[rsp+0xe8]
-    0x290d0ca: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d0cf: mov    rax,QWORD PTR [r14]
-    0x290d0d2: mov    rdi,r14
-    0x290d0d5: call   QWORD PTR [rax+0x110]
-    0x290d0db: mov    rbx,rax
-    0x290d0de: mov    rax,QWORD PTR [rbx]
-    0x290d0e1: mov    r12,QWORD PTR [rax]
-    0x290d0e4: lea    rsi,[rip+0x6220ac]        # 2f2f197 <typeinfo name for GameCore::Context::Instance+0xd7>
-    0x290d0eb: lea    r15,[rsp+0xc8]
-    0x290d0f3: mov    rdi,r15
-    0x290d0f6: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d0fb: mov    rdx,QWORD PTR [rip+0x11fbd96]        # 3b08e98 <GameCore::Trade::Manager::CreateEdge(FAutoArchiveHeader&, Serialization::IStream&)+0xefcf78>
-    0x290d102: mov    rcx,QWORD PTR [rip+0x12028af]        # 3b0f9b8 <GameCore::Trade::Manager::DestroyEdge(FAutoArchiveHeader&)+0xf03a68>
-    0x290d109: mov    rdi,rbx
-    0x290d10c: mov    rsi,r15
-    0x290d10f: call   r12
-    0x290d112: lea    rdi,[rsp+0xc8]
-    0x290d11a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d11f: mov    rax,QWORD PTR [r14]
-    0x290d122: mov    rdi,r14
-    0x290d125: call   QWORD PTR [rax+0x110]
-    0x290d12b: mov    rbx,rax
-    0x290d12e: mov    rax,QWORD PTR [rbx]
-    0x290d131: mov    r12,QWORD PTR [rax]
-    0x290d134: lea    rsi,[rip+0x4f1b70]        # 2dfecab <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x6b>
-    0x290d13b: lea    r15,[rsp+0xa8]
-    0x290d143: mov    rdi,r15
-    0x290d146: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d14b: mov    rdx,QWORD PTR [rip+0x11fc176]        # 3b092c8 <GameCore::AI::Control::Factory::CreateContract(FAutoArchiveHeader&, Serialization::IStream&)+0x1aec6c8>
-    0x290d152: mov    rcx,QWORD PTR [rip+0x12017df]        # 3b0e938 <GameCore::AI::Control::Factory::DestroyContract(FAutoArchiveHeader&)+0x1af1c88>
-    0x290d159: mov    rdi,rbx
-    0x290d15c: mov    rsi,r15
-    0x290d15f: call   r12
-    0x290d162: lea    rdi,[rsp+0xa8]
-    0x290d16a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d16f: mov    rax,QWORD PTR [r14]
-    0x290d172: mov    rdi,r14
-    0x290d175: call   QWORD PTR [rax+0x110]
-    0x290d17b: mov    rbx,rax
-    0x290d17e: mov    rax,QWORD PTR [rbx]
-    0x290d181: mov    r12,QWORD PTR [rax]
-    0x290d184: lea    rsi,[rip+0x622018]        # 2f2f1a3 <typeinfo name for GameCore::Context::Instance+0xe3>
-    0x290d18b: lea    r15,[rsp+0x88]
-    0x290d193: mov    rdi,r15
-    0x290d196: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d19b: mov    rdx,QWORD PTR [rip+0x1213ea6]        # 3b21048 <GameCore::City::Manager::CreateDistrict(FAutoArchiveHeader&, Serialization::IStream&)+0x1264a48>
-    0x290d1a2: mov    rcx,QWORD PTR [rip+0x121052f]        # 3b1d6d8 <GameCore::City::Manager::DestroyDistrict(FAutoArchiveHeader&)+0x1261048>
-    0x290d1a9: mov    rdi,rbx
-    0x290d1ac: mov    rsi,r15
-    0x290d1af: call   r12
-    0x290d1b2: lea    rdi,[rsp+0x88]
-    0x290d1ba: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d1bf: mov    rax,QWORD PTR [r14]
-    0x290d1c2: mov    rdi,r14
-    0x290d1c5: call   QWORD PTR [rax+0x110]
-    0x290d1cb: mov    rbx,rax
-    0x290d1ce: mov    rax,QWORD PTR [rbx]
-    0x290d1d1: mov    r12,QWORD PTR [rax]
-    0x290d1d4: lea    rsi,[rip+0x4ef645]        # 2dfc820 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x50>
-    0x290d1db: lea    r15,[rsp+0x68]
-    0x290d1e0: mov    rdi,r15
-    0x290d1e3: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d1e8: mov    rdx,QWORD PTR [rip+0x12046e9]        # 3b118d8 <GameCore::AI::CityManager::CreateCityBuildAi(FAutoArchiveHeader&, Serialization::IStream&)+0x1b418a8>
-    0x290d1ef: mov    rcx,QWORD PTR [rip+0x11ffce2]        # 3b0ced8 <GameCore::AI::CityManager::DestroyCityBuildAi(FAutoArchiveHeader&)+0x1b3ce18>
-    0x290d1f6: mov    rdi,rbx
-    0x290d1f9: mov    rsi,r15
-    0x290d1fc: call   r12
-    0x290d1ff: lea    rdi,[rsp+0x68]
-    0x290d204: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d209: mov    rax,QWORD PTR [r14]
-    0x290d20c: mov    rdi,r14
-    0x290d20f: call   QWORD PTR [rax+0x110]
-    0x290d215: mov    rbx,rax
-    0x290d218: mov    rax,QWORD PTR [rbx]
-    0x290d21b: mov    r12,QWORD PTR [rax]
-    0x290d21e: lea    rsi,[rip+0x5f6b66]        # 2f03d8b <typeinfo name for GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks+0x3b>
-    0x290d225: lea    r15,[rsp+0x48]
-    0x290d22a: mov    rdi,r15
-    0x290d22d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d232: mov    rdx,QWORD PTR [rip+0x11fae07]        # 3b08040 <GameCore::AI::BehaviorTree::Manager::CreateBehaviorTree(FAutoArchiveHeader&, Serialization::IStream&)+0x1423350>
-    0x290d239: mov    rcx,QWORD PTR [rip+0x120a128]        # 3b17368 <GameCore::AI::BehaviorTree::Manager::DestroyBehaviorTree(FAutoArchiveHeader&)+0x14325d8>
-    0x290d240: mov    rdi,rbx
-    0x290d243: mov    rsi,r15
-    0x290d246: call   r12
-    0x290d249: lea    rdi,[rsp+0x48]
-    0x290d24e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d253: mov    rax,QWORD PTR [r14]
-    0x290d256: mov    rdi,r14
-    0x290d259: call   QWORD PTR [rax+0x110]
-    0x290d25f: mov    rbx,rax
-    0x290d262: mov    rax,QWORD PTR [rbx]
-    0x290d265: mov    r12,QWORD PTR [rax]
-    0x290d268: lea    rsi,[rip+0x51f5a2]        # 2e2c811 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x3b1>
-    0x290d26f: lea    r15,[rsp+0x28]
-    0x290d274: mov    rdi,r15
-    0x290d277: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d27c: mov    rdx,QWORD PTR [rip+0x11f906d]        # 3b062f0 <GameCore::AI::Military::CreateOperation(FAutoArchiveHeader&, Serialization::IStream&)+0x19b9180>
-    0x290d283: mov    rcx,QWORD PTR [rip+0x11fb2d6]        # 3b08560 <GameCore::AI::Military::DestroyOperation(FAutoArchiveHeader&)+0x19bb360>
-    0x290d28a: mov    rdi,rbx
-    0x290d28d: mov    rsi,r15
-    0x290d290: call   r12
-    0x290d293: lea    rdi,[rsp+0x28]
-    0x290d298: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d29d: mov    rax,QWORD PTR [r14]
-    0x290d2a0: mov    rdi,r14
-    0x290d2a3: call   QWORD PTR [rax+0x110]
-    0x290d2a9: mov    rbx,rax
-    0x290d2ac: mov    rax,QWORD PTR [rbx]
-    0x290d2af: mov    r15,QWORD PTR [rax]
-    0x290d2b2: lea    rsi,[rip+0x588f76]        # 2e9622f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xaff>
-    0x290d2b9: lea    r14,[rsp+0x8]
-    0x290d2be: mov    rdi,r14
-    0x290d2c1: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x290d2c6: mov    rdx,QWORD PTR [rip+0x120f873]        # 3b1cb40 <GameEffects::ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader&, Serialization::IStream&)+0x17ecb70>
-    0x290d2cd: mov    rcx,QWORD PTR [rip+0x11fc95c]        # 3b09c30 <GameEffects::ModifierSystem::DestroyDynamicModifier(FAutoArchiveHeader&)+0x17d9590>
-    0x290d2d4: mov    rdi,rbx
-    0x290d2d7: mov    rsi,r14
-    0x290d2da: call   r15
-    0x290d2dd: lea    rdi,[rsp+0x8]
-    0x290d2e2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d2e7: add    rsp,0x148
-    0x290d2ee: pop    rbx
-    0x290d2ef: pop    r12
-    0x290d2f1: pop    r14
-    0x290d2f3: pop    r15
-    0x290d2f5: ret
-    0x290d2f6: mov    rbx,rax
-    0x290d2f9: lea    rdi,[rsp+0x8]
-    0x290d2fe: jmp    290d36a
-    0x290d300: mov    rbx,rax
-    0x290d303: lea    rdi,[rsp+0x28]
-    0x290d308: jmp    290d36a
-    0x290d30a: mov    rbx,rax
-    0x290d30d: lea    rdi,[rsp+0x48]
-    0x290d312: jmp    290d36a
-    0x290d314: mov    rbx,rax
-    0x290d317: lea    rdi,[rsp+0x68]
-    0x290d31c: jmp    290d36a
-    0x290d31e: mov    rbx,rax
-    0x290d321: lea    rdi,[rsp+0x88]
-    0x290d329: jmp    290d36a
-    0x290d32b: mov    rbx,rax
-    0x290d32e: lea    rdi,[rsp+0xa8]
-    0x290d336: jmp    290d36a
-    0x290d338: mov    rbx,rax
-    0x290d33b: lea    rdi,[rsp+0xc8]
-    0x290d343: jmp    290d36a
-    0x290d345: mov    rbx,rax
-    0x290d348: lea    rdi,[rsp+0xe8]
-    0x290d350: jmp    290d36a
-    0x290d352: mov    rbx,rax
-    0x290d355: lea    rdi,[rsp+0x108]
-    0x290d35d: jmp    290d36a
-    0x290d35f: mov    rbx,rax
-    0x290d362: lea    rdi,[rsp+0x128]
-    0x290d36a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x290d36f: mov    rdi,rbx
-    0x290d372: call   1f76d40 <_Unwind_Resume@plt>
-    */
     using Trees = AI::BehaviorTree::Manager;
+    archiveFactories["Unit"] = {CreateArchiveUnit, [](FAutoArchiveHeader& header) {
+        const Player::ComponentID key{header.GetID()};
+        auto* units = ArchiveUnits(key, Player::ComponentID::UNIT);
+        return units && units->DestroyUnit(key);
+    }};
+    archiveFactories["Formation"] = {CreateArchiveFormation, [](FAutoArchiveHeader& header) {
+        const Player::ComponentID key{header.GetID()};
+        auto* units = ArchiveUnits(key, Player::ComponentID::FORMATION);
+        return units && units->DestroyFormation(key);
+    }};
+    archiveFactories["City::Instance"] = {
+        [](FAutoArchiveHeader& header, Serialization::IStream& data) -> FAutoArchive* {
+            auto* context = Globals::GetContext();
+            if (!context || !context->GetGame()) return nullptr;
+            auto& stream = context->GetStream();
+            return stream.players ? stream.players->CreateCity(stream.game, header, data) : nullptr;
+        },
+        [](FAutoArchiveHeader& header) {
+            const Player::ComponentID key{header.GetID()};
+            auto* context = Globals::GetContext();
+            if (!context || !context->GetGame() || !key.IsValid() || key.GetType() != Player::ComponentID::CITY ||
+                unsigned(key.GetPlayer()) >= 64) return false;
+            auto* player = context->GetStream().game.GameGetPlayer(int(key.GetPlayer()));
+            return player && player->roster && City::Manager::DestroyCity(player->roster->player.world, header);
+        }};
     archiveFactories["Trade::Edge"] = {
         [](FAutoArchiveHeader& header, Serialization::IStream& data) {
             auto* trade = ArchiveTradeManager();
@@ -2459,6 +2142,7 @@ void Instance::RegisterAutoArchiveTypes() {
             auto* trade = ArchiveTradeManager();
             return trade && trade->DestroyEdge(header);
         }};
+    archiveFactories["Control::Contract"] = {AI::Control::Factory::CreateContract, AI::Control::Factory::DestroyContract};
     archiveFactories["District::Instance"] = {City::Manager::CreateDistrict, City::Manager::DestroyDistrict};
     archiveFactories["AI::CityBuild"] = {AI::CityManager::CreateCityBuildAi, AI::CityManager::DestroyCityBuildAi};
     archiveFactories["BehaviorTree"] = {Trees::CreateBehaviorTree, Trees::DestroyBehaviorTree};
@@ -2588,7 +2272,10 @@ void Instance::ShutdownGame() {
     GetTuner().Uninitialize();
     if (m_pkWorldBuilder) m_pkWorldBuilder->ShutdownGame();
     if (m_pkScriptingManager) m_pkScriptingManager->ShutdownGame();
-    if (!m_pkGame) ReleaseManagers();
+    if (m_pkGame) {
+        auto& state = *m_pkGame->components->state;
+        Cache::Game::Instance::Uninitialize(state.yield_monitor.get(), GetStream().cached_players);
+    } else ReleaseManagers();
     ReleaseGame(false);
     m_pkDefinitions.reset();
     DetachCapabilities();

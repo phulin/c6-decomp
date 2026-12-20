@@ -14,6 +14,8 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Diplomacy::Deal { class Manager; }
+namespace Simulation::Movement { struct Unit; }
+namespace GameCore::Cache::Player { struct Manager; }
 namespace Simulation::Elimination { struct World; }
 namespace Simulation::Map { struct Stream; }
 namespace Simulation::Modifiers::Events { struct ObjectStream; }
@@ -74,6 +76,11 @@ struct GameStream {
     // A live map borrows its ordered type catalogs for both directions.
     const Map::Stream* map_stream = nullptr;
     const Modifiers::Events::ObjectStream* object_stream = nullptr;
+
+    // Supplied by the host after binding the live roster. Unit sync fields
+    // differ from the versioned player save record.
+    std::function<void(Serialization::IStream&, GameCore::Unit::Instance&, Movement::Unit&)> load_unit{};
+    GameCore::Cache::Player::Manager* cached_players = nullptr;
 
     void Uninitialize();
     void Reset();

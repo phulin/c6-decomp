@@ -96,6 +96,15 @@ void DiplomaticActionContract::Read(Serialization::IStream & stream) {
     unsigned version;
     Simulation::MessageStream::Read(in, version);
     if (version != 2) throw std::invalid_argument("unsupported XP2 DiplomaticActionContract version");
+    readPayload(in);
+}
+
+void DiplomaticActionContract::loadArchiveFields(Serialization::IStream& stream) {
+    Contract::loadArchiveFields(stream);
+    readPayload(stream.bytes);
+}
+
+void DiplomaticActionContract::readPayload(std::istream& in) {
     Simulation::MessageStream::Read(in, m_enemy.m_value);
     m_action.edit() = DiplomaticActions(Serialization::ReadHashToIndex(in, Definitions::GetDiplomaticActionDefinitions()));
 }

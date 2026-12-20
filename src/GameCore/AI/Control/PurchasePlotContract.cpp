@@ -41,6 +41,15 @@ void PurchasePlotContract::Read(Serialization::IStream & stream) {
     unsigned version;
     Simulation::MessageStream::Read(in, version);
     if (version != 1) throw std::invalid_argument("unsupported XP2 PurchasePlotContract version");
+    readPayload(in);
+}
+
+void PurchasePlotContract::loadArchiveFields(Serialization::IStream& stream) {
+    Contract::loadArchiveFields(stream);
+    readPayload(stream.bytes);
+}
+
+void PurchasePlotContract::readPayload(std::istream& in) {
     Simulation::MessageStream::Read(in, m_purchasePlot.m_value);
 }
 

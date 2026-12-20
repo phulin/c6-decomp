@@ -115,6 +115,7 @@ struct PlayerStream {
     static std::ostream& WritePath(std::ostream&, const std::vector<GameCore::Pathfinder::ResultNode>&);
     static std::istream& ReadPath(std::istream&, std::vector<GameCore::Pathfinder::ResultNode>&);
     static std::ostream& WriteFormation(std::ostream&, const GameCore::Formation::Instance&);
+    static void LoadFormationArchive(Serialization::IStream&, GameCore::Formation::Instance&);
     static std::istream& ReadFormation(std::istream&, GameCore::Formation::Instance&);
     static std::ostream& WriteContainer(std::ostream&, const GameCore::Player::Instance::Formations&);
     static std::istream& ReadContainer(std::istream&, GameCore::Player::Instance::Formations&);
