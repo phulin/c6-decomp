@@ -11,6 +11,11 @@
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/City/Districts.hpp"
 
@@ -452,6 +457,14 @@ bool aqueduct(const World& world, const Plot& p, Id player) {
         }
     }
     if (!adjacent) return false;
+    // XP2 tests crossings from the proposed site, excluding the edge to its city.
+    const auto* map = builder.game.grants.game.map_instance;
+    const auto* terrain = map ? &map->GetTerrainBuilder() : builder.game.terrain_builder;
+    const Terrain::Edges* edges = nullptr;
+    if (terrain && &terrain->world.build == &builder) {
+        const auto it = terrain->edges.find(p.index);
+        if (it != terrain->edges.end()) edges = &it->second;
+    }
     const auto& features = rules.defs.features;
     const auto oasis = std::ranges::find(features, 0x621f53a3u, &GameCore::Definition::Feature::hash);
     for (Id d = 0; d < 6; ++d) {
@@ -459,7 +472,7 @@ bool aqueduct(const World& world, const Plot& p, Id player) {
         if (!q || q == center) continue;
         if (world.terrain.IsLake(*q) || builder.tiles.at(q->index).mountain ||
             (oasis != features.end() && rules.plots.at(q->index).feature == oasis - features.begin()) ||
-            (world.river_crossing && world.river_crossing(p.index, d))) return true;
+            (edges && edges->IsRiverCrossing(d))) return true;
     }
     return false;
 }
@@ -623,7 +636,9 @@ bool World::CanHaveDistrict(const Plot* p, Id district, Id player, Permissions f
     if (CanBeBuiltAdjacentToCity(district, player) &&
         adjacent([&](const auto& q) { return q.IsCity(rules.defs); })) return false;
     if (!def.valid_terrains.empty() && !contains(def.valid_terrains, plot.terrain)) return false;
-    if (def.aqueduct) return aqueduct(*this, *p, player);
+    const auto* row = GameCore::Context::Globals::GetContext() && GameCore::Context::Globals::GetDefinitions()
+        ? GameCore::Definitions::GetDistrictDefinitions().At(district) : nullptr;
+    if (row ? row->IsAqueduct() : def.aqueduct) return aqueduct(*this, *p, player);
     if (def.canal && !CanHaveCanal(p, nullptr, true)) return false;
     if (!city || !def.one_per_river) return true;
     if (!rivers) return false;

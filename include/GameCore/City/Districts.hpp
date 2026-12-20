@@ -50,7 +50,6 @@ struct World {
     std::set<Id> valid_district_placement{}, hill_terrains{};
     std::span<const Id> expansion_order{}; // XP2 rows resolved to district indices, -1 for missing.
     const GameCore::Map::River::Manager* rivers = nullptr;
-    std::function<bool(Id plot, Id direction)> river_crossing{};
     Id population_per = 3;
     std::map<Id, Placed> placed{};
     std::function<void(Id player, Id district, Id improvement, Id plot)> award_create_yield{};
