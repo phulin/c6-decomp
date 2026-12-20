@@ -468,7 +468,13 @@ void live_operations() {
     handler.Initialize(0, q);
     handler.Start();
     f.registry.Initialize({.observer = [&] {
-        return std::make_unique<GameCore::Player::Operations::StartObserverMode>(f.map, sight, observer);
+        using GameCore::Player::Operations::StartObserverMode;
+        po::Handler owner(StartObserverMode::Create());
+        auto& operation = dynamic_cast<StartObserverMode&>(*owner);
+        operation.map = &f.map;
+        operation.sight = &sight;
+        operation.set_observer = observer;
+        return owner;
     }});
     commands.turn_active = false;
     check(commands.CanStart(handler.type, input, false), "registered observer check");

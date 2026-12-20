@@ -8,4 +8,3 @@
 // XP2 test 0x28e5210 Instance::IsValidTeam
 // XP2 test 0x28e5270 Instance::GetTeamPlayerCount
 // XP2 test 0x28e5650 Instance::GetRequiredMods
-// XP2 test 0x28e57e0 Instance::GetEnabledMods

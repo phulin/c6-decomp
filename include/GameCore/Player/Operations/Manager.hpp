@@ -368,12 +368,13 @@ struct Manager {
 namespace GameCore::Player::Operations {
 
 struct StartObserverMode : BaseHandler {
-    const GameCore::Map::IInstance& map;
-    GameCore::Map::Player::Visibility::Manager& sight;
+    const GameCore::Map::IInstance* map = nullptr;
+    GameCore::Map::Player::Visibility::Manager* sight = nullptr;
     std::function<void(Simulation::PlayerOperations::Id)> set_observer;
 
     using BaseHandler::Read;
     using BaseHandler::Write;
+    StartObserverMode();
     StartObserverMode(const GameCore::Map::IInstance&, GameCore::Map::Player::Visibility::Manager&, std::function<void(Simulation::PlayerOperations::Id)>);
     bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const override;
     bool CanStart(bool, Simulation::PlayerOperations::Parameters*) const override;
@@ -387,7 +388,7 @@ public:
     // XP2 declaration 0x2b5a590
     static GameCore::Player::Operations::BaseHandler * Create();
     // XP2 declaration 0x2b5a600
-    void Destruct();
+    ~StartObserverMode() override;
 };
 
 } // namespace GameCore::Player::Operations

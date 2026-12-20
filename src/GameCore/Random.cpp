@@ -330,33 +330,12 @@ AutoVariableString Random::toString() const {
     ::xp2::unimplemented(0x2d48bb0);
 }
 
-// XP2 pending 0x2d48cb0
-// XP2 pending 0x2d48cd0
-void Random::Destruct() {
-    /* XP2 assembly
-    0x2d48cb0: mov    rax,QWORD PTR [rip+0xdd1519]        # 3b1a1d0 <vtable for GameCore::Random+0x23058>
-    0x2d48cb7: add    rax,0x10
-    0x2d48cbb: mov    QWORD PTR [rdi],rax
-    0x2d48cbe: ret
-    */
-    /* XP2 assembly
-    0x2d48cd0: push   rbx
-    0x2d48cd1: mov    rbx,rdi
-    0x2d48cd4: call   1f412c0 <GameCore::Random::~Random()@plt>
-    0x2d48cd9: mov    rdi,rbx
-    0x2d48cdc: pop    rbx
-    0x2d48cdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d48cb0);
-}
+// Linux XP2 RVA 0x2d48cb0
+// Linux XP2 RVA 0x2d48cd0
+Random::~Random() = default;
 
-// XP2 pending 0x2d48cc0
-void Random::Uninitialize() {
-    /* XP2 assembly
-    0x2d48cc0: ret
-    */
-    ::xp2::unimplemented(0x2d48cc0);
-}
+// Linux XP2 RVA 0x2d48cc0
+void Random::Uninitialize() {}
 
 // Linux XP2 RVA 0x2d48d50
 void Random::RecordCallStack() {}

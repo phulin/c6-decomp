@@ -2,15 +2,10 @@
 
 namespace GameCore::Game {
 
-// XP2 pending 0x2974690
-PossibleEvent::PossibleEvent() {
-    /* XP2 assembly
-    0x2974690: pcmpeqd xmm0,xmm0
-    0x2974694: movdqu XMMWORD PTR [rdi],xmm0
-    0x2974698: mov    QWORD PTR [rdi+0x10],0xffffffffffffffff
-    0x29746a0: ret
-    */
-    xp2::unimplemented(0x2974690);
-}
+// Linux XP2 RVA 0x2974690
+PossibleEvent::PossibleEvent()
+    : m_eRandomEvent(RandomEventTypes(-1)), m_eSeverity(RandomEventSeverityTypes(-1)),
+      m_eRiver(NamedRiverTypes(-1)), m_eVolcano(NamedVolcanoTypes(-1)),
+      m_eNaturalWonderVolcano(FeatureTypes(-1)), m_iLocationPlotIndex(-1) {}
 
 } // namespace GameCore::Game

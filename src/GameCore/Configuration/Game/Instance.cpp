@@ -1,5 +1,6 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Configuration::Game {
 
@@ -465,120 +466,29 @@ std::vector<std::pair<const char *, const char *>> Instance::GetRequiredMods() c
     ::xp2::unimplemented(0x28e5650);
 }
 
-// XP2 pending 0x28e57e0
-std::vector<std::pair<const char *, const char *>> Instance::GetEnabledMods() const {
-    /* XP2 assembly
-    0x28e57e0: push   rbp
-    0x28e57e1: push   r15
-    0x28e57e3: push   r14
-    0x28e57e5: push   r13
-    0x28e57e7: push   r12
-    0x28e57e9: push   rbx
-    0x28e57ea: sub    rsp,0x18
-    0x28e57ee: mov    r14,rdi
-    0x28e57f1: xorps  xmm0,xmm0
-    0x28e57f4: movups XMMWORD PTR [r14],xmm0
-    0x28e57f8: mov    QWORD PTR [r14+0x10],0x0
-    0x28e5800: mov    rdi,QWORD PTR [rsi+0x88]
-    0x28e5807: mov    rax,QWORD PTR [rdi]
-    0x28e580a: mov    rcx,QWORD PTR [rip+0x122e9a7]        # 3b141b8 <GameCore::Configuration::Game::Key_EnabledMods-0xefa64>
-    0x28e5811: mov    esi,DWORD PTR [rcx]
-    0x28e5813: call   QWORD PTR [rax+0x68]
-    0x28e5816: test   rax,rax
-    0x28e5819: je     28e593c
-    0x28e581f: mov    rdi,rax
-    0x28e5822: call   1e2e080 <Data::TypedVariant::operator Data::TypedVariantVector const*() const@plt>
-    0x28e5827: mov    r13,rax
-    0x28e582a: test   r13,r13
-    0x28e582d: je     28e593c
-    0x28e5833: mov    rdi,r13
-    0x28e5836: call   1e2aee0 <Data::TypedVariantVector::GetSize() const@plt>
-    0x28e583b: mov    r15d,eax
-    0x28e583e: mov    esi,r15d
-    0x28e5841: mov    rdi,r14
-    0x28e5844: call   1efc610 <std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::reserve(unsigned long)@plt>
-    0x28e5849: test   r15d,r15d
-    0x28e584c: je     28e593c
-    0x28e5852: xor    ebp,ebp
-    0x28e5854: mov    rbx,QWORD PTR [rip+0x1237f1d]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
-    0x28e585b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28e5860: mov    rdi,r13
-    0x28e5863: mov    esi,ebp
-    0x28e5865: call   1e3b460 <Data::TypedVariantVector::GetVariant(unsigned int) const@plt>
-    0x28e586a: test   rax,rax
-    0x28e586d: je     28e5930
-    0x28e5873: mov    rdi,rax
-    0x28e5876: call   1f49100 <Data::TypedVariant::operator Data::TypedVariantMap const*() const@plt>
-    0x28e587b: mov    r12,rax
-    0x28e587e: test   r12,r12
-    0x28e5881: je     28e5930
-    0x28e5887: mov    rax,QWORD PTR [r12]
-    0x28e588b: mov    esi,DWORD PTR [rbx]
-    0x28e588d: mov    rdi,r12
-    0x28e5890: call   QWORD PTR [rax+0x60]
-    0x28e5893: test   rax,rax
-    0x28e5896: je     28e5930
-    0x28e589c: mov    rdi,rax
-    0x28e589f: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    0x28e58a4: mov    QWORD PTR [rsp+0x10],rax
-    0x28e58a9: test   rax,rax
-    0x28e58ac: je     28e5930
-    0x28e58b2: lea    rax,[rip+0x517499]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x28e58b9: mov    QWORD PTR [rsp+0x8],rax
-    0x28e58be: mov    rax,QWORD PTR [r12]
-    0x28e58c2: mov    rcx,QWORD PTR [rip+0x1231927]        # 3b171f0 <GameCore::Configuration::Game::Key_ModTitle_Loc-0xeca28>
-    0x28e58c9: mov    esi,DWORD PTR [rcx]
-    0x28e58cb: mov    rdi,r12
-    0x28e58ce: call   QWORD PTR [rax+0x60]
-    0x28e58d1: mov    rbx,rax
-    0x28e58d4: test   rbx,rbx
-    0x28e58d7: je     28e58f3
-    0x28e58d9: mov    rdi,rbx
-    0x28e58dc: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    0x28e58e1: test   rax,rax
-    0x28e58e4: je     28e58f3
-    0x28e58e6: mov    rdi,rbx
-    0x28e58e9: call   1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    0x28e58ee: mov    QWORD PTR [rsp+0x8],rax
-    0x28e58f3: mov    rax,QWORD PTR [r14+0x8]
-    0x28e58f7: cmp    rax,QWORD PTR [r14+0x10]
-    0x28e58fb: jae    28e5915
-    0x28e58fd: mov    rcx,QWORD PTR [rsp+0x10]
-    0x28e5902: mov    QWORD PTR [rax],rcx
-    0x28e5905: mov    rcx,QWORD PTR [rsp+0x8]
-    0x28e590a: mov    QWORD PTR [rax+0x8],rcx
-    0x28e590e: add    QWORD PTR [r14+0x8],0x10
-    0x28e5913: jmp    28e5927
-    0x28e5915: mov    rdi,r14
-    0x28e5918: lea    rsi,[rsp+0x10]
-    0x28e591d: lea    rdx,[rsp+0x8]
-    0x28e5922: call   1ef80c0 <void std::__1::vector<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::__emplace_back_slow_path<char const*&, char const*&>(char const*&, char const*&)@plt>
-    0x28e5927: mov    rbx,QWORD PTR [rip+0x1237e4a]        # 3b1d778 <GameCore::Configuration::Game::Key_ModID-0xe649c>
-    0x28e592e: xchg   ax,ax
-    0x28e5930: add    ebp,0x1
-    0x28e5933: cmp    ebp,r15d
-    0x28e5936: jb     28e5860
-    0x28e593c: mov    rax,r14
-    0x28e593f: add    rsp,0x18
-    0x28e5943: pop    rbx
-    0x28e5944: pop    r12
-    0x28e5946: pop    r13
-    0x28e5948: pop    r14
-    0x28e594a: pop    r15
-    0x28e594c: pop    rbp
-    0x28e594d: ret
-    0x28e594e: jmp    28e5958
-    0x28e5950: jmp    28e5958
-    0x28e5952: jmp    28e5958
-    0x28e5954: jmp    28e5958
-    0x28e5956: jmp    28e5958
-    0x28e5958: mov    rbx,rax
-    0x28e595b: mov    rdi,r14
-    0x28e595e: call   1ec4d90 <std::__1::__vector_base<std::__1::pair<char const*, char const*>, std::__1::allocator<std::__1::pair<char const*, char const*> > >::~__vector_base()@plt>
-    0x28e5963: mov    rdi,rbx
-    0x28e5966: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28e57e0);
+// Linux XP2 RVA 0x28e57e0
+std::vector<std::pair<const char*, const char*>> Instance::GetEnabledMods() const {
+    using GameCore::Utilities::MakeHash;
+    std::vector<std::pair<const char*, const char*>> mods;
+    const auto* game = GameVariants();
+    const auto* value = game ? game->FindVariant(MakeHash("ENABLED_MODS")) : nullptr;
+    if (!value || value->GetType() != Data::VariantValueType::dvt_TypedVariantVector) return mods;
+
+    // Typed vectors can be borrowed directly or decoded into dense index keys.
+    const auto* rows = static_cast<const Data::TypedVariantVector*>(*value);
+    if (!rows && !value->entries) return mods;
+    const auto size = rows ? rows->GetSize() : value->entries->GetSize();
+    mods.reserve(size);
+    for (unsigned i = 0; i < size; ++i) {
+        const auto* row = rows ? &rows->entries[i] : value->entries->FindVariant(i);
+        const auto* fields = row ? row->AsMap() : nullptr;
+        if (!fields) continue;
+        const auto* id = fields->GetVariant(MakeHash("MOD_ID")).AsString();
+        if (!id) continue;
+        const auto* title = fields->GetVariant(MakeHash("MOD_TITLE_KEY")).AsString();
+        mods.emplace_back(id, title ? title : "");
+    }
+    return mods;
 }
 
 } // namespace GameCore::Configuration::Game

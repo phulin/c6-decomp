@@ -379,6 +379,16 @@ void LeaderSetup::select(GameCore::Configuration::Player::Instance& slot, const 
     SetCivilizationDefaults(slot);
 }
 
+// Linux XP2 RVA 0x29fa9a0
+std::string LeaderSetup::FormatCustomLeader(const LeaderPair& row) {
+    return std::get<1>(row) + "::" + std::get<0>(row);
+}
+
+// Linux XP2 RVA 0x29fab90
+std::string LeaderSetup::FormatLeader(const LeaderPair& row) {
+    return std::get<1>(row) + "::" + std::get<0>(row);
+}
+
 // Linux XP2 RVA 0x29f8e70
 bool LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool(Id id, const Pool& all, Hash pool_id) const {
     GameCore::Configuration::Player::Instance& slot = game.config.EditPlayerConfiguration(id);
