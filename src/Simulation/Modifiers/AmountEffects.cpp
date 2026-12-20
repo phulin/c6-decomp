@@ -26,6 +26,16 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameEffects/Effects/Culture.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaCanadianExpeditionary.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHorseLord.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLastVikingKing.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaPerpetuallyOnGuard.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaRavenBanner.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaTurtler.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaExploitative.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
@@ -389,6 +399,16 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::CityGrantRandomResourceProduct>(registry, game);
     RegisterEffect<GameEffects::Effects::CityLevyUnitsInTerritory>(registry, game);
     if (game.diplomacy()) {
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaAmbiorixArmy>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaCanadianExpeditionary>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaHorseLord>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaLastVikingKing>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaOpportunist>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaPerpetuallyOnGuard>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaRavenBanner>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaShortLifeGlory>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaTrieuDefender>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaTurtler>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaBushido>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaExploitative>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>(registry, game);

@@ -1,4 +1,12 @@
 #include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Requirements/Relation.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Effects {
 
@@ -8,213 +16,53 @@ const char* DiplomacyAgendaShortLifeGlory::GetTypeName() { return "EFFECT_DIPLOM
 // Linux XP2 RVA 0x23ac350
 void DiplomacyAgendaShortLifeGlory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23ac360
+// Linux XP2 RVA 0x23ac360
 const char * DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    /* XP2 assembly
-    0x23ac360: push   rax
-    0x23ac361: cmp    esi,0xffffffff
-    0x23ac364: je     23ac381
-    0x23ac366: call   1f46140 <GameEffects::Effects::DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes) const@plt>
-    0x23ac36b: test   eax,eax
-    0x23ac36d: lea    rcx,[rip+0xaf2f0c]        # 2e9f280 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9b50>
-    0x23ac374: lea    rax,[rip+0xaf2f30]        # 2e9f2ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9b7b>
-    0x23ac37b: cmovg  rax,rcx
-    0x23ac37f: pop    rcx
-    0x23ac380: ret
-    0x23ac381: lea    rax,[rip+0xaf2f23]        # 2e9f2ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9b7b>
-    0x23ac388: pop    rcx
-    0x23ac389: ret
-    */
-    xp2::unimplemented(0x23ac360);
+    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
+    return value > 0 ? "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_AT_WAR"
+                      : "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_NOT_AT_WAR";
 }
 
-// XP2 pending 0x23ac390
+// Linux XP2 RVA 0x23ac390
 bool DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23ac390: push   rbx
-    0x23ac391: sub    rsp,0x80
-    0x23ac398: mov    rbx,rdi
-    0x23ac39b: lea    rdi,[rsp+0x10]
-    0x23ac3a0: call   1eb32b0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::EffectParameters const&)@plt>
-    0x23ac3a5: lea    rsi,[rip+0xaf2f2e]        # 2e9f2da <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9baa>
-    0x23ac3ac: lea    rdi,[rsp+0x70]
-    0x23ac3b1: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23ac3b6: mov    rdi,rsp
-    0x23ac3b9: mov    esi,0x5
-    0x23ac3be: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23ac3c3: mov    rdx,QWORD PTR [rsp+0x70]
-    0x23ac3c8: mov    rcx,QWORD PTR [rsp+0x78]
-    0x23ac3cd: lea    rdi,[rsp+0x8]
-    0x23ac3d2: lea    rsi,[rsp+0x10]
-    0x23ac3d7: mov    r8,rsp
-    0x23ac3da: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23ac3df: lea    rdi,[rsp+0x8]
-    0x23ac3e4: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23ac3e9: mov    DWORD PTR [rbx+0x78],eax
-    0x23ac3ec: lea    rsi,[rip+0xaf2ef5]        # 2e9f2e8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9bb8>
-    0x23ac3f3: lea    rdi,[rsp+0x60]
-    0x23ac3f8: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23ac3fd: mov    rdi,rsp
-    0x23ac400: mov    esi,0x1
-    0x23ac405: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23ac40a: mov    rdx,QWORD PTR [rsp+0x60]
-    0x23ac40f: mov    rcx,QWORD PTR [rsp+0x68]
-    0x23ac414: lea    rdi,[rsp+0x8]
-    0x23ac419: lea    rsi,[rsp+0x10]
-    0x23ac41e: mov    r8,rsp
-    0x23ac421: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23ac426: lea    rdi,[rsp+0x8]
-    0x23ac42b: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23ac430: mov    DWORD PTR [rbx+0x7c],eax
-    0x23ac433: lea    rsi,[rip+0xaf2ec3]        # 2e9f2fd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9bcd>
-    0x23ac43a: lea    rdi,[rsp+0x50]
-    0x23ac43f: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23ac444: mov    rdi,rsp
-    0x23ac447: mov    esi,0x5
-    0x23ac44c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23ac451: mov    rdx,QWORD PTR [rsp+0x50]
-    0x23ac456: mov    rcx,QWORD PTR [rsp+0x58]
-    0x23ac45b: lea    rdi,[rsp+0x8]
-    0x23ac460: lea    rsi,[rsp+0x10]
-    0x23ac465: mov    r8,rsp
-    0x23ac468: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23ac46d: lea    rdi,[rsp+0x8]
-    0x23ac472: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23ac477: mov    DWORD PTR [rbx+0x80],eax
-    0x23ac47d: lea    rsi,[rip+0xaf2e8d]        # 2e9f311 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9be1>
-    0x23ac484: lea    rdi,[rsp+0x40]
-    0x23ac489: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23ac48e: mov    rdi,rsp
-    0x23ac491: mov    esi,0xfffffffd
-    0x23ac496: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23ac49b: mov    rdx,QWORD PTR [rsp+0x40]
-    0x23ac4a0: mov    rcx,QWORD PTR [rsp+0x48]
-    0x23ac4a5: lea    rdi,[rsp+0x8]
-    0x23ac4aa: lea    rsi,[rsp+0x10]
-    0x23ac4af: mov    r8,rsp
-    0x23ac4b2: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23ac4b7: lea    rdi,[rsp+0x8]
-    0x23ac4bc: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23ac4c1: mov    DWORD PTR [rbx+0x84],eax
-    0x23ac4c7: lea    rsi,[rip+0xaf2e53]        # 2e9f321 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9bf1>
-    0x23ac4ce: lea    rdi,[rsp+0x30]
-    0x23ac4d3: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23ac4d8: mov    rdi,rsp
-    0x23ac4db: mov    esi,0x14
-    0x23ac4e0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23ac4e5: mov    rdx,QWORD PTR [rsp+0x30]
-    0x23ac4ea: mov    rcx,QWORD PTR [rsp+0x38]
-    0x23ac4ef: lea    rdi,[rsp+0x8]
-    0x23ac4f4: lea    rsi,[rsp+0x10]
-    0x23ac4f9: mov    r8,rsp
-    0x23ac4fc: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23ac501: lea    rdi,[rsp+0x8]
-    0x23ac506: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23ac50b: mov    DWORD PTR [rbx+0x88],eax
-    0x23ac511: lea    rdi,[rsp+0x10]
-    0x23ac516: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23ac51b: mov    al,0x1
-    0x23ac51d: add    rsp,0x80
-    0x23ac524: pop    rbx
-    0x23ac525: ret
-    0x23ac526: jmp    23ac538
-    0x23ac528: jmp    23ac538
-    0x23ac52a: jmp    23ac538
-    0x23ac52c: jmp    23ac538
-    0x23ac52e: jmp    23ac538
-    0x23ac530: jmp    23ac538
-    0x23ac532: jmp    23ac538
-    0x23ac534: jmp    23ac538
-    0x23ac536: jmp    23ac538
-    0x23ac538: mov    rbx,rax
-    0x23ac53b: lea    rdi,[rsp+0x10]
-    0x23ac540: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23ac545: mov    rdi,rbx
-    0x23ac548: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x23ac390);
+    const ArgumentProcessor args(parameters);
+    m_iMajorWarBonus = GameCore::FixedPoint::AsInt(args.GetNumericValue("MajorWarBonus", 5 * 256));
+    m_iEachWarDeclaredBonus = GameCore::FixedPoint::AsInt(args.GetNumericValue("EachWarDeclaredBonus", 1 * 256));
+    m_iMaxWarDeclaredBonus = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxWarDeclaredBonus", 5 * 256));
+    m_iNotAtWarPenalty = GameCore::FixedPoint::AsInt(args.GetNumericValue("NotAtWarPenalty", -3 * 256));
+    m_iSinceWarPenaltyTurns = GameCore::FixedPoint::AsInt(args.GetNumericValue("SinceWarPenaltyTurns", 20 * 256));
+    return true;
 }
 
-// XP2 pending 0x23ac550
+// Linux XP2 RVA 0x23ac550
 bool DiplomacyAgendaShortLifeGlory::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23ac550: push   rbp
-    0x23ac551: push   r15
-    0x23ac553: push   r14
-    0x23ac555: push   r13
-    0x23ac557: push   r12
-    0x23ac559: push   rbx
-    0x23ac55a: push   rax
-    0x23ac55b: mov    r14d,edx
-    0x23ac55e: mov    r15,rsi
-    0x23ac561: mov    r13,rdi
-    0x23ac564: mov    rdi,QWORD PTR [r15]
-    0x23ac567: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x23ac56c: xor    ebx,ebx
-    0x23ac56e: test   al,al
-    0x23ac570: je     23ac5eb
-    0x23ac572: mov    rdi,QWORD PTR [r15]
-    0x23ac575: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x23ac57a: mov    rbp,rax
-    0x23ac57d: mov    rdi,rbp
-    0x23ac580: call   1e7c360 <GameCore::Player::Diplomacy::IsAtWarWithAnyMajorCiv() const@plt>
-    0x23ac585: test   al,al
-    0x23ac587: je     23ac5a8
-    0x23ac589: mov    r12d,DWORD PTR [r13+0x78]
-    0x23ac58d: mov    rdi,rbp
-    0x23ac590: call   1eceef0 <GameCore::Player::Diplomacy::GetNumWarsDeclared() const@plt>
-    0x23ac595: mov    ebx,eax
-    0x23ac597: mov    eax,DWORD PTR [r13+0x80]
-    0x23ac59e: cmp    eax,ebx
-    0x23ac5a0: cmovle ebx,eax
-    0x23ac5a3: add    ebx,r12d
-    0x23ac5a6: jmp    23ac5eb
-    0x23ac5a8: mov    ebx,DWORD PTR [r13+0x84]
-    0x23ac5af: mov    rdi,rbp
-    0x23ac5b2: call   1f689a0 <GameCore::Player::Diplomacy::GetTurnLastWarInitiated() const@plt>
-    0x23ac5b7: mov    r12d,eax
-    0x23ac5ba: mov    rdi,rbp
-    0x23ac5bd: call   1e123f0 <GameCore::Player::Diplomacy::GetTurnLastWarReceived() const@plt>
-    0x23ac5c2: mov    ebp,eax
-    0x23ac5c4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x23ac5c9: mov    rdi,rax
-    0x23ac5cc: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x23ac5d1: mov    ecx,DWORD PTR [r13+0x88]
-    0x23ac5d8: test   ecx,ecx
-    0x23ac5da: jle    23ac5eb
-    0x23ac5dc: cmp    r12d,ebp
-    0x23ac5df: cmovl  r12d,ebp
-    0x23ac5e3: sub    eax,r12d
-    0x23ac5e6: cdq
-    0x23ac5e7: idiv   ecx
-    0x23ac5e9: sub    ebx,eax
-    0x23ac5eb: mov    rdi,r13
-    0x23ac5ee: mov    esi,ebx
-    0x23ac5f0: call   1e8af70 <GameEffects::Effects::DiplomacyBaseEffect::SetModifierValue(int)@plt>
-    0x23ac5f5: mov    rdi,r13
-    0x23ac5f8: mov    rsi,r15
-    0x23ac5fb: mov    edx,r14d
-    0x23ac5fe: call   1f1e1b0 <GameEffects::Effects::DiplomacySimpleEffect::Apply(GameCore::Player::Instance* const&, int)@plt>
-    0x23ac603: mov    al,0x1
-    0x23ac605: add    rsp,0x8
-    0x23ac609: pop    rbx
-    0x23ac60a: pop    r12
-    0x23ac60c: pop    r13
-    0x23ac60e: pop    r14
-    0x23ac610: pop    r15
-    0x23ac612: pop    rbp
-    0x23ac613: ret
-    */
-    xp2::unimplemented(0x23ac550);
+    int value = 0;
+    const auto& manager = object->game->GetPlayerManager();
+    if (manager.IsMajor(object->GetID())) {
+        const auto* diplomacy = object->GetDiplomacy();
+        const Simulation::Requirements::RelationQueries queries{
+            Context().relations, Context().turn, manager.GetAliveMajors(),
+            [&](int id) { return object->game->turn_state(id).IsAlive(); }};
+        if (queries.IsAtWarWithAnyMajorCiv(object->GetID())) {
+            // XP2 adds the capped count directly, irrespective of EachWarDeclaredBonus.
+            value = static_cast<int>(unsigned(m_iMajorWarBonus) +
+                std::min(diplomacy->GetNumWarsDeclared(), m_iMaxWarDeclaredBonus));
+        } else {
+            value = m_iNotAtWarPenalty;
+            const int last = std::max(diplomacy->GetTurnLastWarInitiated(), diplomacy->GetTurnLastWarReceived());
+            const int elapsed = static_cast<int>(unsigned(Context().turn) - last);
+            if (m_iSinceWarPenaltyTurns > 0)
+                value = static_cast<int>(unsigned(value) - elapsed / m_iSinceWarPenaltyTurns);
+        }
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
-// XP2 pending 0x23ac620
-bool DiplomacyAgendaShortLifeGlory::Remove(const GameEffects::PlayerReference & object, int modifierId) {
-    /* XP2 assembly
-    0x23ac620: mov    al,0x1
-    0x23ac622: ret
-    */
-    xp2::unimplemented(0x23ac620);
+// Linux XP2 RVA 0x23ac620
+bool DiplomacyAgendaShortLifeGlory::Remove(const GameEffects::PlayerReference &, int) {
+    return true;
 }
 
 // Linux XP2 RVA 0x23ac630

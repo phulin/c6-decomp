@@ -11,17 +11,14 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x2362df0
     virtual bool DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters);
 public:
-    // XP2 declaration 0x2362f80
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     bool SupportsRemove() const override;
     // XP2 declaration 0x23631d0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
-    // XP2 declaration 0x2433e30
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 private:
     float m_TopMilitaryPercentage;  // 0x78

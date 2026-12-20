@@ -1,5 +1,3 @@
 #include "GameEffects/Effects/DiplomacyAgendaRavenBanner.hpp"
 
-// XP2 test 0x23dbc90 DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize
-// XP2 test 0x23dbe20 DiplomacyAgendaRavenBanner::Apply
-// XP2 test 0x2438a10 DiplomacyAgendaRavenBanner::GetEffectNameTextKey
+// Linked checks live in Diplomacy.cpp, MilitaryAgendas.
