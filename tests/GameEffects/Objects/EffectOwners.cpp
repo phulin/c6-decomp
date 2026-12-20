@@ -1,4 +1,11 @@
 #include "ModifierObjectViews.hpp"
+#include "GameEffects/DefaultMakeObject.hpp"
+#include "GameEffects/Objects/Alliance.hpp"
+#include "GameEffects/Objects/PotentialTradeRoute.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
@@ -269,6 +276,145 @@ void player_improvement() {
           "all listeners disconnected without RNG");
 }
 
+void object_names_and_order() {
+    OwnerFixture f;
+    auto& o = f.objects;
+    Test::DefinitionContext catalog(f.game);
+    namespace def = GameCore::Definition;
+    auto& rows = *(catalog.context.m_pkDefinitions = std::make_unique<def::Repository>());
+    auto& p = f.game.players[0];
+    for (int i : {0, 1}) {
+        f.processor.players[i].valid = true;
+        f.game.players[i].id = i;
+        f.game.players[i].game = &f.game;
+        f.game.player_to_index[i] = i;
+        f.config.slots[i].status = 1;
+        f.config.slots[i].display_name = i ? "Second" : "First";
+    }
+    f.city.name = "Origin";
+    const auto player = o.MakeObject(&p);
+    const auto city = o.MakeObject(&f.city);
+    const auto district = o.MakeObject(f.district.native);
+    const auto unit = o.MakeObject(&f.unit);
+    const auto belief = o.MakeObject(0, 2, 3);
+    GameEffects::ImprovementReference key(f.cities, &f.p, 0);
+    const auto improvement = ev::MakeObject(o, key);
+    const auto team = ev::MakeObject(o, 7);
+    const auto game = ev::MakeGameObject(o, 3, -42);
+    const auto congress = ev::MakeCongressObject(o);
+    using Alliance = Modifiers::Collections::AllianceReference;
+    const auto alliance = ev::MakeObject(o, Alliance{1, 0, 4});
+    Congress::EmergencyStore store;
+    const auto emergency = ev::MakeObject(o, store, {f.mapInstance}, {0, 1, 2});
+    GameCore::Trade::Manager manager(f.map);
+    const GameCore::Player::CityID from(GameCore::PlayerTypes(0), f.key.id);
+    const GameCore::Player::CityID to(GameCore::PlayerTypes(1), 7);
+    ev::ObjectScope scope(o, manager);
+    const auto route = scope.Make<GameEffects::Objects::TradeRoute>(from, to);
+    const auto preview = scope.Make<GameEffects::Objects::PotentialTradeRoute>(from, to);
+
+    struct Configuration : GameCore::Context::Globals {
+        using Globals::ms_pkConfiguration;
+    };
+    auto* previous = std::exchange(Configuration::ms_pkConfiguration, &f.config);
+    const auto label = f.config.GetTeamName(GameCore::TeamTypes(7));
+    check(label.arguments.size() == 1 && label.arguments[0].integer == 7 &&
+          team->GetName() == "LOC_TEAM_GENERIC_NAME" &&
+          ev::MakeObject(o, -1)->GetName() == "LOC_TEAM_UNKNOWN_NAME" &&
+          f.config.GetTeamName(GameCore::TeamTypes(-1)).arguments.empty(), "team label keys and signed argument");
+    Configuration::ms_pkConfiguration = previous;
+
+    check(player->GetName() == "First" && city->GetName() == "Origin" &&
+          unit->GetName() == "Unknown Unit" && district->GetName() == "Unknown Unit" &&
+          belief->GetName() == "Unknown Belief" && improvement->GetName() == "Unknown Improvement",
+          "missing rows use distinct native labels, including the district instance fallback");
+    check(alliance->GetName() == "First, Second" && emergency->GetName() == "Emergency Targeting First" &&
+          game->GetName() == "Game" && congress->GetName() == "World Congress", "player names and literal names");
+    check(route->GetName() == "Unknown Trade Route" && preview->GetName() == "Unknown Potential Trade Route",
+          "missing destination");
+    const WorkerCityID target{1, 7};
+    auto& destination = f.cities.players[1].cities.try_emplace(target.id, target, f.religion).first->second;
+    destination.name = "Port";
+    const auto saved = route->GetName();
+    destination.name = "Harbor";
+    check(saved == "Origin, Port TradeRoute" && preview->GetName() == "Origin, Harbor Potential TradeRoute" &&
+          route->GetName() == "Origin, Harbor TradeRoute", "names are owned copies of live endpoints");
+
+    py::Player mapped;
+    f.game.map_instance = &f.mapInstance;
+    f.yields.players.slots[0] = {0, &mapped};
+    f.yields.players.slots[1] = {1, &mapped};
+    check(route->GetName() == "Origin, Harbor TradeRoute", "map manager resolves both cities");
+    f.yields.players.slots[1].mapping = -1;
+    check(route->GetName() == "Unknown Trade Route" && preview->GetName() == "Unknown Potential Trade Route",
+          "live map rejects an unmapped endpoint even if a city is cached");
+
+    auto add = []<class Row>(const auto& collection, unsigned index, const char* name) {
+        auto& list = const_cast<std::remove_cvref_t<decltype(collection)>&>(collection);
+        while (list.size() <= index) {
+            auto row = std::make_unique<Row>();
+            row->SetName(name);
+            list.push_back(std::move(row));
+        }
+    };
+    add.operator()<def::Belief>(rows.GetBeliefDefinitions(), 0, "LOC_BELIEF");
+    add.operator()<def::Improvement>(rows.GetImprovementDefinitions(), 0, "LOC_IMPROVEMENT");
+    add.operator()<def::District>(rows.GetDistrictDefinitions(), 5, "LOC_DISTRICT");
+    add.operator()<def::Unit>(rows.GetUnitDefinitions(), 3, "LOC_UNIT");
+    check(district->GetName() == "LOC_DISTRICT" && belief->GetName() == "LOC_BELIEF" &&
+          improvement->GetName() == "LOC_IMPROVEMENT" && unit->GetName() == "LOC_UNIT", "read current definition rows");
+    const auto* view = dynamic_cast<const GameEffects::IImprovementInterface*>(improvement.get());
+    check(view && view->GetImprovement() == GameCore::ImprovementTypes(0), "native improvement interface");
+
+    using Object = Modifiers::Object;
+    const std::pair<Object, const char*> owners[] = {
+        {player, "PLAYER"}, {city, "CITY"}, {unit, "UNIT"}, {district, "DISTRICT"},
+        {belief, "BELIEF"}, {improvement, "IMPROVEMENT"}, {team, "TEAM"}, {game, "GAME"},
+        {congress, "CONGRESS"}, {alliance, "ALLIANCE"}, {emergency, "EMERGENCY"},
+        {route, "TRADEROUTE"}, {preview, "POTENTIAL_TRADEROUTE"}
+    };
+    GameEffects::Modifiers::DynamicModifierComparator less;
+    for (const auto& [lhs, name] : owners) {
+        check(lhs->GetTypeName() == std::string("LOC_MODIFIER_OBJECT_") + name, "type key through pooled owner");
+        check(less(Object{}, lhs) && !less(lhs, Object{}) && !less(lhs, lhs), "null and self order");
+        for (const auto& [rhs, unused] : owners)
+            check(less(lhs, rhs) == (rhs->GetTypeId() < lhs->GetTypeId()), "right-hand GUID first");
+    }
+    auto signed_subvalue = [&](auto* instance) {
+        auto zero = o.MakeObject(instance, 0, 0);
+        auto negative = o.MakeObject(instance, 0, 0x80000000u);
+        auto earlier = o.MakeObject(instance, -1, 1);
+        check(less(negative, zero) && !less(zero, negative) && less(earlier, negative),
+              "signed subtype then signed hash, independent of pool IDs");
+    };
+    signed_subvalue(&p);
+    signed_subvalue(&f.city);
+    signed_subvalue(f.district.native);
+    signed_subvalue(&f.unit);
+    check(less(team, ev::MakeObject(o, 8)) && less(game, ev::MakeGameObject(o, 3, 0)) &&
+          less(belief, o.MakeObject(0, 2, 4)) && less(o.MakeObject(0, 1, 5), belief) &&
+          less(alliance, ev::MakeObject(o, Alliance{0, 1, 5})) &&
+          less(emergency, ev::MakeObject(o, store, {f.mapInstance}, {0, 1, 3})), "ordered identity fields");
+    const GameCore::Player::CityID later(GameCore::PlayerTypes(1), 8);
+    check(less(route, scope.Make<GameEffects::Objects::TradeRoute>(from, later)) &&
+          less(preview, scope.Make<GameEffects::Objects::PotentialTradeRoute>(from, later)) &&
+          less(scope.Make<GameEffects::Objects::TradeRoute>(to, from), route), "packed city ID precedes owner");
+    GameEffects::ImprovementReference copy(key);
+    ++copy.owner;
+    check(key < copy && !(copy < key) && less(improvement, ev::MakeObject(o, copy)), "copied owner breaks tie");
+    copy.city.SetID(key.city.GetID() + 1);
+    copy.owner = -1;
+    check(key < copy, "city precedes owner");
+    copy.type = -1;
+    check(copy < key, "type precedes city");
+    ++copy.plot;
+    check(key < copy, "plot precedes type");
+    f.game.player_to_index[0] = -1;
+    check(city->GetName() == "Unknown City" && unit->GetName() == "Unknown Unit" &&
+          district->GetName() == "Unknown District" && alliance->GetName() == "Unknown Alliance" &&
+          emergency->GetName() == "Unknown Emergency", "removed owner stops live lookups");
+}
+
 void other_owners() {
     OwnerFixture f;
     auto& o = f.objects;
@@ -505,7 +651,7 @@ void interface_queries() {
           static_cast<GameEffects::IGameInterface*>(&improvement), "Improvement Game");
     check(!improvement.QueryInterface(improvement.GetTypeId(), false), "Improvement unsupported");
     check(improvement.IsTemporary() == false, "Improvement IsTemporary");
-    check(improvement.GetImprovement() == 4, "Improvement GetImprovement");
+    check(improvement.GetImprovement() == GameCore::ImprovementTypes(4), "Improvement GetImprovement");
     check(improvement.IsFixedLocation() == true, "Improvement IsFixedLocation");
     check(player.IsTemporary() == false, "Player IsTemporary");
     check(player.GetPlayerSubType() == 3, "Player GetPlayerSubType");
@@ -554,44 +700,23 @@ int main() {
     object_lifetimes();
     component_owners();
     player_improvement();
+    object_names_and_order();
     other_owners();
     live_owners();
     interface_queries();
 }
 
-// XP2 test 0x23de0a0 ImprovementReference::operator
-// XP2 test 0x242fe30 ImprovementReference::ImprovementReference
 
-// XP2 test 0x23e86f0 Belief::GetTypeName
-// XP2 test 0x23e8730 Belief::GetName
 // XP2 test 0x23e88a0 Belief::ToString
-// XP2 test 0x23e8a40 Belief::operator
 
-// XP2 test 0x23e8f50 City::GetTypeName
-// XP2 test 0x23e8f90 City::GetName
 // XP2 test 0x23e9140 City::ToString
-// XP2 test 0x23e9310 City::operator
 
-// XP2 test 0x23ea030 District::GetTypeName
-// XP2 test 0x23ea070 District::GetName
 // XP2 test 0x23ea250 District::ToString
-// XP2 test 0x23ea460 District::operator
 
-// XP2 test 0x23ec9c0 Improvement::GetTypeName
-// XP2 test 0x23eca00 Improvement::GetName
 // XP2 test 0x23ecc60 Improvement::ToString
-// XP2 test 0x23ece00 Improvement::operator
 
-// XP2 test 0x23ed5f0 Player::GetTypeName
-// XP2 test 0x23ed780 Player::operator
 // XP2 test 0x23ed8c0 Player::ToString
 
-// XP2 test 0x23ef840 Team::GetTypeName
-// XP2 test 0x23ef880 Team::GetName
-// XP2 test 0x23efa00 Team::operator
 // XP2 test 0x23efaf0 Team::ToString
 
-// XP2 test 0x23f0d30 Unit::GetTypeName
-// XP2 test 0x23f0d70 Unit::GetName
 // XP2 test 0x23f0f20 Unit::ToString
-// XP2 test 0x23f1160 Unit::operator

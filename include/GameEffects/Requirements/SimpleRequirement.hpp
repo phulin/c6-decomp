@@ -36,6 +36,9 @@ struct ModifierObject : GameEffects::IModifierObject {
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) override;
     int GetInstanceId() const override;
+    std::string GetName() const override;
+    std::string GetTypeName() const override;
+    bool operator<(const GameEffects::IModifierObject& rhs) const override;
     std::int32_t instance_id;
 };
 using Object = GameEffects::IRequirement::Object;

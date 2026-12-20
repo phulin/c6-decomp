@@ -1,3 +1,5 @@
+#include "GameEffects/Objects/RouteNames.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -75,138 +77,15 @@ Simulation::Modifiers::Events::ObjectInterface* PotentialTradeRoute::QueryInterf
     return nullptr;
 }
 
-// XP2 pending 0x23ee760
+// Linux XP2 RVA 0x23ee760
 std::string PotentialTradeRoute::GetTypeName() const {
-    /* XP2 assembly
-    0x23ee760: push   r14
-    0x23ee762: push   rbx
-    0x23ee763: push   rax
-    0x23ee764: mov    rbx,rdi
-    0x23ee767: xorps  xmm0,xmm0
-    0x23ee76a: movups XMMWORD PTR [rbx],xmm0
-    0x23ee76d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ee775: lea    r14,[rip+0xab6a57]        # 2ea51d3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfaa3>
-    0x23ee77c: mov    rdi,r14
-    0x23ee77f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ee784: mov    rdi,rbx
-    0x23ee787: mov    rsi,r14
-    0x23ee78a: mov    rdx,rax
-    0x23ee78d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ee792: mov    rax,rbx
-    0x23ee795: add    rsp,0x8
-    0x23ee799: pop    rbx
-    0x23ee79a: pop    r14
-    0x23ee79c: ret
-    */
-    ::xp2::unimplemented(0x23ee760);
+    return "LOC_MODIFIER_OBJECT_POTENTIAL_TRADEROUTE";
 }
 
-// XP2 pending 0x23ee7a0
+// Linux XP2 RVA 0x23ee7a0
 std::string PotentialTradeRoute::GetName() const {
-    /* XP2 assembly
-    0x23ee7a0: push   r15
-    0x23ee7a2: push   r14
-    0x23ee7a4: push   r12
-    0x23ee7a6: push   rbx
-    0x23ee7a7: sub    rsp,0x58
-    0x23ee7ab: mov    rbx,rsi
-    0x23ee7ae: mov    r14,rdi
-    0x23ee7b1: lea    rdi,[rbx+0x110]
-    0x23ee7b8: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x23ee7bd: mov    r12,rax
-    0x23ee7c0: lea    rdi,[rbx+0x118]
-    0x23ee7c7: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x23ee7cc: mov    r15,rax
-    0x23ee7cf: test   r12,r12
-    0x23ee7d2: je     23ee8c6
-    0x23ee7d8: test   r15,r15
-    0x23ee7db: je     23ee8c6
-    0x23ee7e1: mov    rax,QWORD PTR [r12]
-    0x23ee7e5: mov    rdi,r12
-    0x23ee7e8: call   QWORD PTR [rax+0x30]
-    0x23ee7eb: mov    rbx,rax
-    0x23ee7ee: xorps  xmm0,xmm0
-    0x23ee7f1: movaps XMMWORD PTR [rsp],xmm0
-    0x23ee7f5: mov    QWORD PTR [rsp+0x10],0x0
-    0x23ee7fe: mov    rdi,rbx
-    0x23ee801: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ee806: mov    r12,rsp
-    0x23ee809: mov    rdi,r12
-    0x23ee80c: mov    rsi,rbx
-    0x23ee80f: mov    rdx,rax
-    0x23ee812: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ee817: lea    rsi,[rip+0xa3df46]        # 2e2c764 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x304>
-    0x23ee81e: mov    rdi,r12
-    0x23ee821: call   1ef07a0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(char const*)@plt>
-    0x23ee826: mov    rcx,QWORD PTR [rax+0x10]
-    0x23ee82a: mov    QWORD PTR [rsp+0x30],rcx
-    0x23ee82f: movups xmm0,XMMWORD PTR [rax]
-    0x23ee832: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23ee837: xorps  xmm0,xmm0
-    0x23ee83a: movups XMMWORD PTR [rax],xmm0
-    0x23ee83d: mov    QWORD PTR [rax+0x10],0x0
-    0x23ee845: mov    rax,QWORD PTR [r15]
-    0x23ee848: mov    rdi,r15
-    0x23ee84b: call   QWORD PTR [rax+0x30]
-    0x23ee84e: lea    rdi,[rsp+0x20]
-    0x23ee853: mov    rsi,rax
-    0x23ee856: call   1ef07a0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(char const*)@plt>
-    0x23ee85b: mov    rcx,QWORD PTR [rax+0x10]
-    0x23ee85f: mov    QWORD PTR [rsp+0x50],rcx
-    0x23ee864: movups xmm0,XMMWORD PTR [rax]
-    0x23ee867: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x23ee86c: xorps  xmm0,xmm0
-    0x23ee86f: movups XMMWORD PTR [rax],xmm0
-    0x23ee872: mov    QWORD PTR [rax+0x10],0x0
-    0x23ee87a: lea    rsi,[rip+0xab697b]        # 2ea51fc <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfacc>
-    0x23ee881: lea    rdi,[rsp+0x40]
-    0x23ee886: call   1ef07a0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(char const*)@plt>
-    0x23ee88b: mov    rcx,QWORD PTR [rax+0x10]
-    0x23ee88f: mov    QWORD PTR [r14+0x10],rcx
-    0x23ee893: movups xmm0,XMMWORD PTR [rax]
-    0x23ee896: movups XMMWORD PTR [r14],xmm0
-    0x23ee89a: xorps  xmm0,xmm0
-    0x23ee89d: movups XMMWORD PTR [rax],xmm0
-    0x23ee8a0: mov    QWORD PTR [rax+0x10],0x0
-    0x23ee8a8: lea    rdi,[rsp+0x40]
-    0x23ee8ad: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee8b2: lea    rdi,[rsp+0x20]
-    0x23ee8b7: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee8bc: mov    rdi,rsp
-    0x23ee8bf: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee8c4: jmp    23ee8f2
-    0x23ee8c6: xorps  xmm0,xmm0
-    0x23ee8c9: movups XMMWORD PTR [r14],xmm0
-    0x23ee8cd: mov    QWORD PTR [r14+0x10],0x0
-    0x23ee8d5: lea    rbx,[rip+0xab6936]        # 2ea5212 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfae2>
-    0x23ee8dc: mov    rdi,rbx
-    0x23ee8df: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ee8e4: mov    rdi,r14
-    0x23ee8e7: mov    rsi,rbx
-    0x23ee8ea: mov    rdx,rax
-    0x23ee8ed: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ee8f2: mov    rax,r14
-    0x23ee8f5: add    rsp,0x58
-    0x23ee8f9: pop    rbx
-    0x23ee8fa: pop    r12
-    0x23ee8fc: pop    r14
-    0x23ee8fe: pop    r15
-    0x23ee900: ret
-    0x23ee901: mov    rbx,rax
-    0x23ee904: lea    rdi,[rsp+0x40]
-    0x23ee909: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee90e: jmp    23ee918
-    0x23ee910: mov    rbx,rax
-    0x23ee913: jmp    23ee922
-    0x23ee915: mov    rbx,rax
-    0x23ee918: lea    rdi,[rsp+0x20]
-    0x23ee91d: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee922: mov    rdi,rsp
-    0x23ee925: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23ee92a: mov    rdi,rbx
-    0x23ee92d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x23ee7a0);
+    return Simulation::Modifiers::Events::RouteName(objects, GetOriginCity(), GetDestinationCity(),
+                                                     " Potential TradeRoute", "Unknown Potential Trade Route");
 }
 
 // XP2 pending 0x23eea30
@@ -326,74 +205,13 @@ std::string PotentialTradeRoute::ToString() const {
     ::xp2::unimplemented(0x23eea30);
 }
 
-// XP2 pending 0x23eec20
-bool PotentialTradeRoute::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23eec20: push   r15
-    0x23eec22: push   r14
-    0x23eec24: push   r12
-    0x23eec26: push   rbx
-    0x23eec27: push   rax
-    0x23eec28: mov    rbx,rsi
-    0x23eec2b: mov    r14,rdi
-    0x23eec2e: movabs r15,0xbc83b3e4ffd129b9
-    0x23eec38: movabs r12,0x4c46d4cc46211e2a
-    0x23eec42: mov    rax,QWORD PTR [rbx]
-    0x23eec45: mov    rdi,rbx
-    0x23eec48: call   QWORD PTR [rax+0x10]
-    0x23eec4b: mov    rdi,rax
-    0x23eec4e: mov    rsi,rdx
-    0x23eec51: mov    rdx,r12
-    0x23eec54: mov    rcx,r15
-    0x23eec57: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23eec5c: test   al,al
-    0x23eec5e: je     23eecb4
-    0x23eec60: lea    r15,[r14+0x110]
-    0x23eec67: lea    r12,[rbx+0x110]
-    0x23eec6e: mov    rdi,r15
-    0x23eec71: mov    rsi,r12
-    0x23eec74: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23eec79: mov    ecx,eax
-    0x23eec7b: mov    al,0x1
-    0x23eec7d: test   cl,cl
-    0x23eec7f: jne    23eecdb
-    0x23eec81: mov    rdi,r15
-    0x23eec84: mov    rsi,r12
-    0x23eec87: call   1f814a0 <GameCore::Player::ComponentID::operator==(GameCore::Player::ComponentID const&) const@plt>
-    0x23eec8c: test   al,al
-    0x23eec8e: je     23eecd9
-    0x23eec90: add    r14,0x118
-    0x23eec97: add    rbx,0x118
-    0x23eec9e: mov    rdi,r14
-    0x23eeca1: mov    rsi,rbx
-    0x23eeca4: add    rsp,0x8
-    0x23eeca8: pop    rbx
-    0x23eeca9: pop    r12
-    0x23eecab: pop    r14
-    0x23eecad: pop    r15
-    0x23eecaf: jmp    1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23eecb4: mov    rax,QWORD PTR [rbx]
-    0x23eecb7: mov    rdi,rbx
-    0x23eecba: call   QWORD PTR [rax+0x10]
-    0x23eecbd: mov    rdi,rax
-    0x23eecc0: mov    rsi,rdx
-    0x23eecc3: mov    rdx,r12
-    0x23eecc6: mov    rcx,r15
-    0x23eecc9: add    rsp,0x8
-    0x23eeccd: pop    rbx
-    0x23eecce: pop    r12
-    0x23eecd0: pop    r14
-    0x23eecd2: pop    r15
-    0x23eecd4: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23eecd9: xor    eax,eax
-    0x23eecdb: add    rsp,0x8
-    0x23eecdf: pop    rbx
-    0x23eece0: pop    r12
-    0x23eece2: pop    r14
-    0x23eece4: pop    r15
-    0x23eece6: ret
-    */
-    ::xp2::unimplemented(0x23eec20);
+// Linux XP2 RVA 0x23eec20
+bool PotentialTradeRoute::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const PotentialTradeRoute&>(rhs);
+    const auto from = GetOriginCity();
+    const auto otherFrom = other.GetOriginCity();
+    return from < otherFrom || (from == otherFrom && GetDestinationCity() < other.GetDestinationCity());
 }
 
 } // namespace GameEffects::Objects

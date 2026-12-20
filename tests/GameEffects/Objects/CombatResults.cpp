@@ -23,6 +23,8 @@ int main() {
     GameEffects::Objects::CombatResults empty(f.objects, nullptr);
     check(!empty.GetCombatResults() && f.gameplay.calls == 6 && empty.Equal(object), "unassigned instance IDs");
     auto first = ev::MakeObject(f.objects, &results);
+    check(first->GetTypeName() == "LOC_MODIFIER_OBJECT_COMBAT_RESULTS" && first->GetName() == "CombatResults",
+          "factory object labels");
     auto second = ev::MakeObject(f.objects, &results);
     check(first != second && second->GetInstanceId() < first->GetInstanceId() && first->GetInstanceId() < 0 &&
           second->Less(*first) && !first->Equal(*second) && f.gameplay.calls == 12, "distinct temporary IDs");
@@ -65,6 +67,4 @@ int main() {
     check(!object.Equal(team) && object.Less(team) == (team.GetTypeId() < object.GetTypeId()), "other type");
 }
 
-// XP2 test 0x2372c80 CombatResults::GetTypeName
-// XP2 test 0x2372cc0 CombatResults::GetName
 // XP2 test 0x2372df0 CombatResults::ToString

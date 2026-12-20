@@ -1719,6 +1719,8 @@ void test_yield_interfaces() {
     auto& object = *subject;
     static_assert(sizeof(Modifiers::ObjectTypeId) == sizeof(GameEffects::ModifierObjectTypeId));
     const GameEffects::Objects::ModifierObject& modifier = object;
+    check(modifier.GetTypeName() == "LOC_MODIFIER_OBJECT_PLOT_YIELDS" && modifier.GetName() == "PlotYields",
+          "plot yield owner labels");
     check(modifier.GetTypeId().bytes == std::array<std::uint8_t, 16>{
               0xa4, 0xe7, 0x0c, 0xd3, 0x94, 0xd0, 0x03, 0x40,
               0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7},
@@ -2498,7 +2500,6 @@ int main() {
 // XP2 test 0x28870a0 EventManager::EventManager
 
 // XP2 test 0x2894350 Instance::~Instance
-// XP2 test 0x2894b30 Instance::GetName
 // XP2 test 0x2894b40 Instance::GetLocalizedName
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility

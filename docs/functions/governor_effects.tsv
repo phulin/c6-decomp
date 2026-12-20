@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x23ebc20	GameEffects::Objects::Governor::GetTypeId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ebce0	GameEffects::Objects::Governor::GetCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	Requires both live player and governor. The manager resolves the assigned site and the simulator supplies its City::Instance.
 0x23ebd30	GameEffects::Objects::Governor::QueryInterface	tests/GameEffects/Objects/Governor.cpp identity	implemented	Assigned city uses the live Site view. Unsupported interface diagnostics use the supplied hook.
-0x23ec0b0	GameEffects::Objects::Governor::Less	tests/GameEffects/Objects/Governor.cpp identity	implemented	Other concrete objects supply their type GUID.
+0x23ec0b0	GameEffects::Objects::Governor::operator<	tests/GameEffects/Objects/Governor.cpp identity	implemented	Other concrete objects supply their type GUID.
 0x23ec180	GameEffects::Objects::Governor::Equal	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec200	GameEffects::Objects::Governor::GetGovernor	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec250	GameEffects::Objects::Governor::IsTemporary	tests/GameEffects/Objects/Governor.cpp identity	implemented	-

@@ -74,7 +74,7 @@ Simulation::Modifiers::Events::ObjectInterface* Governor::QueryInterface(const S
 }
 
 // Linux XP2 RVA 0x23ec0b0
-bool Governor::Less(const ModifierObject& other) const {
+bool Governor::operator<(const GameEffects::IModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     const auto& rhs = dynamic_cast<const Governor&>(other);
     if (Simulation::Governors::CityOrder{}(component_, rhs.component_)) return true;
@@ -307,65 +307,15 @@ void GovernorEffects::Clear() {
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23ebc40
+// Linux XP2 RVA 0x23ebc40
 std::string Governor::GetTypeName() const {
-    /* XP2 assembly
-    0x23ebc40: push   r14
-    0x23ebc42: push   rbx
-    0x23ebc43: push   rax
-    0x23ebc44: mov    rbx,rdi
-    0x23ebc47: xorps  xmm0,xmm0
-    0x23ebc4a: movups XMMWORD PTR [rbx],xmm0
-    0x23ebc4d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ebc55: lea    r14,[rip+0xab94b2]        # 2ea510e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf9de>
-    0x23ebc5c: mov    rdi,r14
-    0x23ebc5f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ebc64: mov    rdi,rbx
-    0x23ebc67: mov    rsi,r14
-    0x23ebc6a: mov    rdx,rax
-    0x23ebc6d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ebc72: mov    rax,rbx
-    0x23ebc75: add    rsp,0x8
-    0x23ebc79: pop    rbx
-    0x23ebc7a: pop    r14
-    0x23ebc7c: ret
-    */
-    ::xp2::unimplemented(0x23ebc40);
+    return "LOC_MODIFIER_OBJECT_GOVERNOR";
 }
 
-// XP2 pending 0x23ebc80
+// Linux XP2 RVA 0x23ebc80
 std::string Governor::GetName() const {
-    /* XP2 assembly
-    0x23ebc80: push   r14
-    0x23ebc82: push   rbx
-    0x23ebc83: push   rax
-    0x23ebc84: mov    rbx,rdi
-    0x23ebc87: mov    rdi,rsi
-    0x23ebc8a: call   1e47150 <GameEffects::Objects::Governor::GetCity() const@plt>
-    0x23ebc8f: test   rax,rax
-    0x23ebc92: je     23ebca2
-    0x23ebc94: mov    rcx,QWORD PTR [rax]
-    0x23ebc97: mov    rdi,rax
-    0x23ebc9a: call   QWORD PTR [rcx+0x30]
-    0x23ebc9d: mov    r14,rax
-    0x23ebca0: jmp    23ebca9
-    0x23ebca2: lea    r14,[rip+0xab9482]        # 2ea512b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf9fb>
-    0x23ebca9: xorps  xmm0,xmm0
-    0x23ebcac: movups XMMWORD PTR [rbx],xmm0
-    0x23ebcaf: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ebcb7: mov    rdi,r14
-    0x23ebcba: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ebcbf: mov    rdi,rbx
-    0x23ebcc2: mov    rsi,r14
-    0x23ebcc5: mov    rdx,rax
-    0x23ebcc8: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ebccd: mov    rax,rbx
-    0x23ebcd0: add    rsp,0x8
-    0x23ebcd4: pop    rbx
-    0x23ebcd5: pop    r14
-    0x23ebcd7: ret
-    */
-    ::xp2::unimplemented(0x23ebc80);
+    const auto* instance = GetCity();
+    return instance ? instance->GetName() : "Unknown Governor";
 }
 
 // XP2 pending 0x23ebeb0

@@ -70,7 +70,7 @@ Simulation::Modifiers::Events::ObjectInterface* UnitDeath::QueryInterface(const 
 bool UnitDeath::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x2373790
-bool UnitDeath::Less(const ModifierObject& other) const {
+bool UnitDeath::operator<(const GameEffects::IModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     const auto& rhs = static_cast<const UnitDeath&>(other);
     return unique_id < rhs.unique_id;
@@ -147,56 +147,14 @@ Object MakeObject(Objects& objects, const GameCore::Combat::Results* results, Id
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23734b0
+// Linux XP2 RVA 0x23734b0
 std::string UnitDeath::GetTypeName() const {
-    /* XP2 assembly
-    0x23734b0: push   r14
-    0x23734b2: push   rbx
-    0x23734b3: push   rax
-    0x23734b4: mov    rbx,rdi
-    0x23734b7: xorps  xmm0,xmm0
-    0x23734ba: movups XMMWORD PTR [rbx],xmm0
-    0x23734bd: mov    QWORD PTR [rbx+0x10],0x0
-    0x23734c5: lea    r14,[rip+0xb28574]        # 2e9ba40 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6310>
-    0x23734cc: mov    rdi,r14
-    0x23734cf: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23734d4: mov    rdi,rbx
-    0x23734d7: mov    rsi,r14
-    0x23734da: mov    rdx,rax
-    0x23734dd: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23734e2: mov    rax,rbx
-    0x23734e5: add    rsp,0x8
-    0x23734e9: pop    rbx
-    0x23734ea: pop    r14
-    0x23734ec: ret
-    */
-    ::xp2::unimplemented(0x23734b0);
+    return "LOC_MODIFIER_OBJECT_UNIT_DEATH";
 }
 
-// XP2 pending 0x23734f0
+// Linux XP2 RVA 0x23734f0
 std::string UnitDeath::GetName() const {
-    /* XP2 assembly
-    0x23734f0: push   r14
-    0x23734f2: push   rbx
-    0x23734f3: push   rax
-    0x23734f4: mov    rbx,rdi
-    0x23734f7: xorps  xmm0,xmm0
-    0x23734fa: movups XMMWORD PTR [rbx],xmm0
-    0x23734fd: mov    QWORD PTR [rbx+0x10],0x0
-    0x2373505: lea    r14,[rip+0xb28553]        # 2e9ba5f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x632f>
-    0x237350c: mov    rdi,r14
-    0x237350f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2373514: mov    rdi,rbx
-    0x2373517: mov    rsi,r14
-    0x237351a: mov    rdx,rax
-    0x237351d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2373522: mov    rax,rbx
-    0x2373525: add    rsp,0x8
-    0x2373529: pop    rbx
-    0x237352a: pop    r14
-    0x237352c: ret
-    */
-    ::xp2::unimplemented(0x23734f0);
+    return "UnitDeath";
 }
 
 // XP2 pending 0x2373650

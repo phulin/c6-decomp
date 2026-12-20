@@ -1,3 +1,7 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -32,6 +36,16 @@ const Player* valid_player(const Game& game, Id id) {
 }
 
 namespace GameEffects::Objects {
+
+namespace {
+bool OwnerKeyLess(const GameCore::Player::ComponentID& key, int subtype, std::uint32_t hash,
+                  const GameCore::Player::ComponentID& other, int otherSubtype, std::uint32_t otherHash) {
+    if (key < other) return true;
+    if (other < key) return false;
+    if (subtype != otherSubtype) return subtype < otherSubtype;
+    return std::bit_cast<std::int32_t>(hash) < std::bit_cast<std::int32_t>(otherHash);
+}
+}
 
 // Linux XP2 RVA 0x23e87b0
 Simulation::Modifiers::Events::ObjectInterface* Belief::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
@@ -99,7 +113,7 @@ Simulation::Modifiers::Events::ObjectInterface* Improvement::QueryInterface(cons
 bool Improvement::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23ecf00
-Simulation::Modifiers::Id Improvement::GetImprovement() const { return reference.type; }
+GameCore::ImprovementTypes Improvement::GetImprovement() const { return GameCore::ImprovementTypes(reference.type); }
 
 // Linux XP2 RVA 0x23ed0b0
 bool Improvement::IsFixedLocation() const { return true; }
@@ -936,162 +950,27 @@ void PlayerHasImprovement::OnImprovementConstructedOrDestroyed(const GameEffects
 
 namespace GameEffects {
 
-// XP2 pending 0x23de0a0
-bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {
-    /* XP2 assembly
-    0x23de0a0: push   r15
-    0x23de0a2: push   r14
-    0x23de0a4: push   rbx
-    0x23de0a5: sub    rsp,0x30
-    0x23de0a9: mov    r14,rsi
-    0x23de0ac: mov    rbx,rdi
-    0x23de0af: mov    eax,DWORD PTR [rbx+0x8]
-    0x23de0b2: mov    DWORD PTR [rsp+0x18],eax
-    0x23de0b6: mov    eax,DWORD PTR [rbx+0xc]
-    0x23de0b9: mov    DWORD PTR [rsp+0x1c],eax
-    0x23de0bd: lea    rdi,[rsp+0x20]
-    0x23de0c2: mov    rsi,rbx
-    0x23de0c5: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x23de0ca: mov    eax,DWORD PTR [rbx+0x10]
-    0x23de0cd: mov    DWORD PTR [rsp+0x28],eax
-    0x23de0d1: mov    eax,DWORD PTR [r14+0x8]
-    0x23de0d5: mov    DWORD PTR [rsp],eax
-    0x23de0d8: mov    eax,DWORD PTR [r14+0xc]
-    0x23de0dc: mov    DWORD PTR [rsp+0x4],eax
-    0x23de0e0: lea    rdi,[rsp+0x8]
-    0x23de0e5: mov    rsi,r14
-    0x23de0e8: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x23de0ed: mov    eax,DWORD PTR [r14+0x10]
-    0x23de0f1: mov    DWORD PTR [rsp+0x10],eax
-    0x23de0f5: mov    eax,DWORD PTR [rsp+0x18]
-    0x23de0f9: mov    ecx,DWORD PTR [rsp]
-    0x23de0fc: mov    bl,0x1
-    0x23de0fe: cmp    eax,ecx
-    0x23de100: jl     23de140
-    0x23de102: cmp    ecx,eax
-    0x23de104: jl     23de13e
-    0x23de106: mov    eax,DWORD PTR [rsp+0x1c]
-    0x23de10a: mov    ecx,DWORD PTR [rsp+0x4]
-    0x23de10e: cmp    eax,ecx
-    0x23de110: jl     23de140
-    0x23de112: cmp    ecx,eax
-    0x23de114: jl     23de13e
-    0x23de116: lea    r14,[rsp+0x20]
-    0x23de11b: lea    r15,[rsp+0x8]
-    0x23de120: mov    rdi,r14
-    0x23de123: mov    rsi,r15
-    0x23de126: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23de12b: test   al,al
-    0x23de12d: jne    23de140
-    0x23de12f: mov    rdi,r15
-    0x23de132: mov    rsi,r14
-    0x23de135: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23de13a: test   al,al
-    0x23de13c: je     23de14c
-    0x23de13e: xor    ebx,ebx
-    0x23de140: mov    eax,ebx
-    0x23de142: add    rsp,0x30
-    0x23de146: pop    rbx
-    0x23de147: pop    r14
-    0x23de149: pop    r15
-    0x23de14b: ret
-    0x23de14c: mov    eax,DWORD PTR [rsp+0x28]
-    0x23de150: cmp    eax,DWORD PTR [rsp+0x10]
-    0x23de154: setl   bl
-    0x23de157: jmp    23de140
-    */
-    ::xp2::unimplemented(0x23de0a0);
+// Linux XP2 RVA 0x23de0a0
+bool ImprovementReference::operator<(const GameEffects::ImprovementReference& other) const {
+    return std::tuple{plot, type, city, owner} < std::tuple{other.plot, other.type, other.city, other.owner};
 }
 
-// XP2 pending 0x242fe30
-void ImprovementReference::Construct(const GameEffects::ImprovementReference &) {
-    /* XP2 assembly
-    0x242fe30: push   r14
-    0x242fe32: push   rbx
-    0x242fe33: push   rax
-    0x242fe34: mov    rbx,rsi
-    0x242fe37: mov    r14,rdi
-    0x242fe3a: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x242fe3f: mov    eax,DWORD PTR [rbx+0x10]
-    0x242fe42: mov    DWORD PTR [r14+0x10],eax
-    0x242fe46: mov    rax,QWORD PTR [rbx+0x8]
-    0x242fe4a: mov    QWORD PTR [r14+0x8],rax
-    0x242fe4e: add    rsp,0x8
-    0x242fe52: pop    rbx
-    0x242fe53: pop    r14
-    0x242fe55: ret
-    */
-    ::xp2::unimplemented(0x242fe30);
-}
+// Linux XP2 RVA 0x242fe30
+ImprovementReference::ImprovementReference(const ImprovementReference&) = default;
 
 } // namespace GameEffects
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23e86f0
+// Linux XP2 RVA 0x23e86f0
 std::string Belief::GetTypeName() const {
-    /* XP2 assembly
-    0x23e86f0: push   r14
-    0x23e86f2: push   rbx
-    0x23e86f3: push   rax
-    0x23e86f4: mov    rbx,rdi
-    0x23e86f7: xorps  xmm0,xmm0
-    0x23e86fa: movups XMMWORD PTR [rbx],xmm0
-    0x23e86fd: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e8705: lea    r14,[rip+0xabc89e]        # 2ea4faa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf87a>
-    0x23e870c: mov    rdi,r14
-    0x23e870f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e8714: mov    rdi,rbx
-    0x23e8717: mov    rsi,r14
-    0x23e871a: mov    rdx,rax
-    0x23e871d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e8722: mov    rax,rbx
-    0x23e8725: add    rsp,0x8
-    0x23e8729: pop    rbx
-    0x23e872a: pop    r14
-    0x23e872c: ret
-    */
-    ::xp2::unimplemented(0x23e86f0);
+    return "LOC_MODIFIER_OBJECT_BELIEF";
 }
 
-// XP2 pending 0x23e8730
+// Linux XP2 RVA 0x23e8730
 std::string Belief::GetName() const {
-    /* XP2 assembly
-    0x23e8730: push   r14
-    0x23e8732: push   rbx
-    0x23e8733: push   rax
-    0x23e8734: mov    r14,rsi
-    0x23e8737: mov    rbx,rdi
-    0x23e873a: call   1ea46f0 <GameCore::Definitions::GetBeliefDefinitions()@plt>
-    0x23e873f: mov    esi,DWORD PTR [r14+0x110]
-    0x23e8746: mov    rdi,rax
-    0x23e8749: call   1e1f5e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::At(unsigned int) const@plt>
-    0x23e874e: test   rax,rax
-    0x23e8751: je     23e876e
-    0x23e8753: mov    rdi,rax
-    0x23e8756: call   1fb4ba0 <GameCore::Definition::Belief::GetName() const@plt>
-    0x23e875b: mov    r14,rax
-    0x23e875e: xorps  xmm0,xmm0
-    0x23e8761: movups XMMWORD PTR [rbx],xmm0
-    0x23e8764: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e876c: jmp    23e8783
-    0x23e876e: xorps  xmm0,xmm0
-    0x23e8771: movups XMMWORD PTR [rbx],xmm0
-    0x23e8774: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e877c: lea    r14,[rip+0xabc842]        # 2ea4fc5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf895>
-    0x23e8783: mov    rdi,r14
-    0x23e8786: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e878b: mov    rdi,rbx
-    0x23e878e: mov    rsi,r14
-    0x23e8791: mov    rdx,rax
-    0x23e8794: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e8799: mov    rax,rbx
-    0x23e879c: add    rsp,0x8
-    0x23e87a0: pop    rbx
-    0x23e87a1: pop    r14
-    0x23e87a3: ret
-    */
-    ::xp2::unimplemented(0x23e8730);
+    const auto* row = GameCore::Definitions::GetBeliefDefinitions().At(belief);
+    return row ? row->GetName() : "Unknown Belief";
 }
 
 // XP2 pending 0x23e88a0
@@ -1190,128 +1069,23 @@ std::string Belief::ToString() const {
     ::xp2::unimplemented(0x23e88a0);
 }
 
-// XP2 pending 0x23e8a40
-bool Belief::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23e8a40: push   r15
-    0x23e8a42: push   r14
-    0x23e8a44: push   r12
-    0x23e8a46: push   rbx
-    0x23e8a47: push   rax
-    0x23e8a48: mov    rbx,rsi
-    0x23e8a4b: mov    r14,rdi
-    0x23e8a4e: movabs r15,0x97665b84749f5abf
-    0x23e8a58: movabs r12,0x4345c3b50983574e
-    0x23e8a62: mov    rax,QWORD PTR [rbx]
-    0x23e8a65: mov    rdi,rbx
-    0x23e8a68: call   QWORD PTR [rax+0x10]
-    0x23e8a6b: mov    rdi,rax
-    0x23e8a6e: mov    rsi,rdx
-    0x23e8a71: mov    rdx,r12
-    0x23e8a74: mov    rcx,r15
-    0x23e8a77: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23e8a7c: test   al,al
-    0x23e8a7e: je     23e8a9b
-    0x23e8a80: mov    ecx,DWORD PTR [r14+0x110]
-    0x23e8a87: mov    edx,DWORD PTR [rbx+0x110]
-    0x23e8a8d: mov    al,0x1
-    0x23e8a8f: cmp    ecx,edx
-    0x23e8a91: jl     23e8ae5
-    0x23e8a93: cmp    edx,ecx
-    0x23e8a95: jge    23e8ac0
-    0x23e8a97: xor    eax,eax
-    0x23e8a99: jmp    23e8ae5
-    0x23e8a9b: mov    rax,QWORD PTR [rbx]
-    0x23e8a9e: mov    rdi,rbx
-    0x23e8aa1: call   QWORD PTR [rax+0x10]
-    0x23e8aa4: mov    rdi,rax
-    0x23e8aa7: mov    rsi,rdx
-    0x23e8aaa: mov    rdx,r12
-    0x23e8aad: mov    rcx,r15
-    0x23e8ab0: add    rsp,0x8
-    0x23e8ab4: pop    rbx
-    0x23e8ab5: pop    r12
-    0x23e8ab7: pop    r14
-    0x23e8ab9: pop    r15
-    0x23e8abb: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23e8ac0: mov    ecx,DWORD PTR [r14+0x114]
-    0x23e8ac7: mov    edx,DWORD PTR [rbx+0x114]
-    0x23e8acd: cmp    ecx,edx
-    0x23e8acf: jl     23e8ae5
-    0x23e8ad1: cmp    edx,ecx
-    0x23e8ad3: jl     23e8a97
-    0x23e8ad5: mov    eax,DWORD PTR [r14+0x118]
-    0x23e8adc: cmp    eax,DWORD PTR [rbx+0x118]
-    0x23e8ae2: setl   al
-    0x23e8ae5: add    rsp,0x8
-    0x23e8ae9: pop    rbx
-    0x23e8aea: pop    r12
-    0x23e8aec: pop    r14
-    0x23e8aee: pop    r15
-    0x23e8af0: ret
-    */
-    ::xp2::unimplemented(0x23e8a40);
+// Linux XP2 RVA 0x23e8a40
+bool Belief::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Belief&>(rhs);
+    return std::tie(belief, player, religion) <
+           std::tie(other.belief, other.player, other.religion);
 }
 
-// XP2 pending 0x23e8f50
+// Linux XP2 RVA 0x23e8f50
 std::string City::GetTypeName() const {
-    /* XP2 assembly
-    0x23e8f50: push   r14
-    0x23e8f52: push   rbx
-    0x23e8f53: push   rax
-    0x23e8f54: mov    rbx,rdi
-    0x23e8f57: xorps  xmm0,xmm0
-    0x23e8f5a: movups XMMWORD PTR [rbx],xmm0
-    0x23e8f5d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e8f65: lea    r14,[rip+0xabc07e]        # 2ea4fea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf8ba>
-    0x23e8f6c: mov    rdi,r14
-    0x23e8f6f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e8f74: mov    rdi,rbx
-    0x23e8f77: mov    rsi,r14
-    0x23e8f7a: mov    rdx,rax
-    0x23e8f7d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e8f82: mov    rax,rbx
-    0x23e8f85: add    rsp,0x8
-    0x23e8f89: pop    rbx
-    0x23e8f8a: pop    r14
-    0x23e8f8c: ret
-    */
-    ::xp2::unimplemented(0x23e8f50);
+    return "LOC_MODIFIER_OBJECT_CITY";
 }
 
-// XP2 pending 0x23e8f90
+// Linux XP2 RVA 0x23e8f90
 std::string City::GetName() const {
-    /* XP2 assembly
-    0x23e8f90: push   r14
-    0x23e8f92: push   rbx
-    0x23e8f93: push   rax
-    0x23e8f94: mov    rbx,rdi
-    0x23e8f97: mov    rdi,rsi
-    0x23e8f9a: call   1e16bf0 <GameEffects::Objects::City::GetCity() const@plt>
-    0x23e8f9f: test   rax,rax
-    0x23e8fa2: je     23e8fb2
-    0x23e8fa4: mov    rcx,QWORD PTR [rax]
-    0x23e8fa7: mov    rdi,rax
-    0x23e8faa: call   QWORD PTR [rcx+0x30]
-    0x23e8fad: mov    r14,rax
-    0x23e8fb0: jmp    23e8fb9
-    0x23e8fb2: lea    r14,[rip+0xabc04a]        # 2ea5003 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf8d3>
-    0x23e8fb9: xorps  xmm0,xmm0
-    0x23e8fbc: movups XMMWORD PTR [rbx],xmm0
-    0x23e8fbf: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e8fc7: mov    rdi,r14
-    0x23e8fca: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e8fcf: mov    rdi,rbx
-    0x23e8fd2: mov    rsi,r14
-    0x23e8fd5: mov    rdx,rax
-    0x23e8fd8: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e8fdd: mov    rax,rbx
-    0x23e8fe0: add    rsp,0x8
-    0x23e8fe4: pop    rbx
-    0x23e8fe5: pop    r14
-    0x23e8fe7: ret
-    */
-    ::xp2::unimplemented(0x23e8f90);
+    const auto* instance = GetCity();
+    return instance ? instance->GetName() : "Unknown City";
 }
 
 // XP2 pending 0x23e9140
@@ -1430,137 +1204,25 @@ std::string City::ToString() const {
     ::xp2::unimplemented(0x23e9140);
 }
 
-// XP2 pending 0x23e9310
-bool City::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23e9310: push   rbp
-    0x23e9311: push   r15
-    0x23e9313: push   r14
-    0x23e9315: push   r12
-    0x23e9317: push   rbx
-    0x23e9318: mov    rbx,rsi
-    0x23e931b: mov    r14,rdi
-    0x23e931e: movabs r15,0x601797ef21c756a5
-    0x23e9328: movabs rbp,0x4d5f3ad18f769784
-    0x23e9332: mov    rax,QWORD PTR [rbx]
-    0x23e9335: mov    rdi,rbx
-    0x23e9338: call   QWORD PTR [rax+0x10]
-    0x23e933b: mov    rdi,rax
-    0x23e933e: mov    rsi,rdx
-    0x23e9341: mov    rdx,rbp
-    0x23e9344: mov    rcx,r15
-    0x23e9347: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23e934c: test   al,al
-    0x23e934e: je     23e9384
-    0x23e9350: lea    r12,[r14+0x120]
-    0x23e9357: lea    rbp,[rbx+0x120]
-    0x23e935e: mov    rdi,r12
-    0x23e9361: mov    rsi,rbp
-    0x23e9364: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23e9369: mov    r15b,0x1
-    0x23e936c: test   al,al
-    0x23e936e: jne    23e93cc
-    0x23e9370: mov    rdi,rbp
-    0x23e9373: mov    rsi,r12
-    0x23e9376: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23e937b: test   al,al
-    0x23e937d: je     23e93a6
-    0x23e937f: xor    r15d,r15d
-    0x23e9382: jmp    23e93cc
-    0x23e9384: mov    rax,QWORD PTR [rbx]
-    0x23e9387: mov    rdi,rbx
-    0x23e938a: call   QWORD PTR [rax+0x10]
-    0x23e938d: mov    rdi,rax
-    0x23e9390: mov    rsi,rdx
-    0x23e9393: mov    rdx,rbp
-    0x23e9396: mov    rcx,r15
-    0x23e9399: pop    rbx
-    0x23e939a: pop    r12
-    0x23e939c: pop    r14
-    0x23e939e: pop    r15
-    0x23e93a0: pop    rbp
-    0x23e93a1: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23e93a6: mov    eax,DWORD PTR [r14+0x128]
-    0x23e93ad: mov    ecx,DWORD PTR [rbx+0x128]
-    0x23e93b3: cmp    eax,ecx
-    0x23e93b5: jl     23e93cc
-    0x23e93b7: cmp    ecx,eax
-    0x23e93b9: jl     23e937f
-    0x23e93bb: mov    eax,DWORD PTR [r14+0x12c]
-    0x23e93c2: cmp    eax,DWORD PTR [rbx+0x12c]
-    0x23e93c8: setl   r15b
-    0x23e93cc: mov    eax,r15d
-    0x23e93cf: pop    rbx
-    0x23e93d0: pop    r12
-    0x23e93d2: pop    r14
-    0x23e93d4: pop    r15
-    0x23e93d6: pop    rbp
-    0x23e93d7: ret
-    */
-    ::xp2::unimplemented(0x23e9310);
+// Linux XP2 RVA 0x23e9310
+bool City::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const City&>(rhs);
+    return OwnerKeyLess(key, subtype, hash, other.key, other.subtype, other.hash);
 }
 
 // Linux XP2 RVA 0x23e9f80
 District::~District() = default;
 
-// XP2 pending 0x23ea030
+// Linux XP2 RVA 0x23ea030
 std::string District::GetTypeName() const {
-    /* XP2 assembly
-    0x23ea030: push   r14
-    0x23ea032: push   rbx
-    0x23ea033: push   rax
-    0x23ea034: mov    rbx,rdi
-    0x23ea037: xorps  xmm0,xmm0
-    0x23ea03a: movups XMMWORD PTR [rbx],xmm0
-    0x23ea03d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ea045: lea    r14,[rip+0xabb00a]        # 2ea5056 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf926>
-    0x23ea04c: mov    rdi,r14
-    0x23ea04f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ea054: mov    rdi,rbx
-    0x23ea057: mov    rsi,r14
-    0x23ea05a: mov    rdx,rax
-    0x23ea05d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ea062: mov    rax,rbx
-    0x23ea065: add    rsp,0x8
-    0x23ea069: pop    rbx
-    0x23ea06a: pop    r14
-    0x23ea06c: ret
-    */
-    ::xp2::unimplemented(0x23ea030);
+    return "LOC_MODIFIER_OBJECT_DISTRICT";
 }
 
-// XP2 pending 0x23ea070
+// Linux XP2 RVA 0x23ea070
 std::string District::GetName() const {
-    /* XP2 assembly
-    0x23ea070: push   r14
-    0x23ea072: push   rbx
-    0x23ea073: push   rax
-    0x23ea074: mov    rbx,rdi
-    0x23ea077: mov    rdi,rsi
-    0x23ea07a: call   1f81420 <GameEffects::Objects::District::GetDistrict() const@plt>
-    0x23ea07f: test   rax,rax
-    0x23ea082: je     23ea091
-    0x23ea084: mov    rdi,rax
-    0x23ea087: call   1f72f70 <GameCore::District::Instance::GetName() const@plt>
-    0x23ea08c: mov    r14,rax
-    0x23ea08f: jmp    23ea098
-    0x23ea091: lea    r14,[rip+0xabafdb]        # 2ea5073 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf943>
-    0x23ea098: xorps  xmm0,xmm0
-    0x23ea09b: movups XMMWORD PTR [rbx],xmm0
-    0x23ea09e: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ea0a6: mov    rdi,r14
-    0x23ea0a9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ea0ae: mov    rdi,rbx
-    0x23ea0b1: mov    rsi,r14
-    0x23ea0b4: mov    rdx,rax
-    0x23ea0b7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ea0bc: mov    rax,rbx
-    0x23ea0bf: add    rsp,0x8
-    0x23ea0c3: pop    rbx
-    0x23ea0c4: pop    r14
-    0x23ea0c6: ret
-    */
-    ::xp2::unimplemented(0x23ea070);
+    const auto* instance = GetDistrict();
+    return instance ? instance->GetName() : "Unknown District";
 }
 
 // XP2 pending 0x23ea250
@@ -1695,140 +1357,22 @@ std::string District::ToString() const {
     ::xp2::unimplemented(0x23ea250);
 }
 
-// XP2 pending 0x23ea460
-bool District::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23ea460: push   rbp
-    0x23ea461: push   r15
-    0x23ea463: push   r14
-    0x23ea465: push   r12
-    0x23ea467: push   rbx
-    0x23ea468: mov    rbx,rsi
-    0x23ea46b: mov    r14,rdi
-    0x23ea46e: movabs r15,0xc2d31d316f46c2ab
-    0x23ea478: movabs rbp,0x44146d4f8e47cb11
-    0x23ea482: mov    rax,QWORD PTR [rbx]
-    0x23ea485: mov    rdi,rbx
-    0x23ea488: call   QWORD PTR [rax+0x10]
-    0x23ea48b: mov    rdi,rax
-    0x23ea48e: mov    rsi,rdx
-    0x23ea491: mov    rdx,rbp
-    0x23ea494: mov    rcx,r15
-    0x23ea497: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23ea49c: test   al,al
-    0x23ea49e: je     23ea4d4
-    0x23ea4a0: lea    r12,[r14+0x128]
-    0x23ea4a7: lea    rbp,[rbx+0x128]
-    0x23ea4ae: mov    rdi,r12
-    0x23ea4b1: mov    rsi,rbp
-    0x23ea4b4: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23ea4b9: mov    r15b,0x1
-    0x23ea4bc: test   al,al
-    0x23ea4be: jne    23ea51c
-    0x23ea4c0: mov    rdi,rbp
-    0x23ea4c3: mov    rsi,r12
-    0x23ea4c6: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23ea4cb: test   al,al
-    0x23ea4cd: je     23ea4f6
-    0x23ea4cf: xor    r15d,r15d
-    0x23ea4d2: jmp    23ea51c
-    0x23ea4d4: mov    rax,QWORD PTR [rbx]
-    0x23ea4d7: mov    rdi,rbx
-    0x23ea4da: call   QWORD PTR [rax+0x10]
-    0x23ea4dd: mov    rdi,rax
-    0x23ea4e0: mov    rsi,rdx
-    0x23ea4e3: mov    rdx,rbp
-    0x23ea4e6: mov    rcx,r15
-    0x23ea4e9: pop    rbx
-    0x23ea4ea: pop    r12
-    0x23ea4ec: pop    r14
-    0x23ea4ee: pop    r15
-    0x23ea4f0: pop    rbp
-    0x23ea4f1: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23ea4f6: mov    eax,DWORD PTR [r14+0x130]
-    0x23ea4fd: mov    ecx,DWORD PTR [rbx+0x130]
-    0x23ea503: cmp    eax,ecx
-    0x23ea505: jl     23ea51c
-    0x23ea507: cmp    ecx,eax
-    0x23ea509: jl     23ea4cf
-    0x23ea50b: mov    eax,DWORD PTR [r14+0x134]
-    0x23ea512: cmp    eax,DWORD PTR [rbx+0x134]
-    0x23ea518: setl   r15b
-    0x23ea51c: mov    eax,r15d
-    0x23ea51f: pop    rbx
-    0x23ea520: pop    r12
-    0x23ea522: pop    r14
-    0x23ea524: pop    r15
-    0x23ea526: pop    rbp
-    0x23ea527: ret
-    */
-    ::xp2::unimplemented(0x23ea460);
+// Linux XP2 RVA 0x23ea460
+bool District::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const District&>(rhs);
+    return OwnerKeyLess(key, subtype, hash, other.key, other.subtype, other.hash);
 }
 
-// XP2 pending 0x23ec9c0
+// Linux XP2 RVA 0x23ec9c0
 std::string Improvement::GetTypeName() const {
-    /* XP2 assembly
-    0x23ec9c0: push   r14
-    0x23ec9c2: push   rbx
-    0x23ec9c3: push   rax
-    0x23ec9c4: mov    rbx,rdi
-    0x23ec9c7: xorps  xmm0,xmm0
-    0x23ec9ca: movups XMMWORD PTR [rbx],xmm0
-    0x23ec9cd: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ec9d5: lea    r14,[rip+0xab876b]        # 2ea5147 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfa17>
-    0x23ec9dc: mov    rdi,r14
-    0x23ec9df: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ec9e4: mov    rdi,rbx
-    0x23ec9e7: mov    rsi,r14
-    0x23ec9ea: mov    rdx,rax
-    0x23ec9ed: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ec9f2: mov    rax,rbx
-    0x23ec9f5: add    rsp,0x8
-    0x23ec9f9: pop    rbx
-    0x23ec9fa: pop    r14
-    0x23ec9fc: ret
-    */
-    ::xp2::unimplemented(0x23ec9c0);
+    return "LOC_MODIFIER_OBJECT_IMPROVEMENT";
 }
 
-// XP2 pending 0x23eca00
+// Linux XP2 RVA 0x23eca00
 std::string Improvement::GetName() const {
-    /* XP2 assembly
-    0x23eca00: push   r14
-    0x23eca02: push   rbx
-    0x23eca03: push   rax
-    0x23eca04: mov    r14,rsi
-    0x23eca07: mov    rbx,rdi
-    0x23eca0a: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x23eca0f: mov    esi,DWORD PTR [r14+0x134]
-    0x23eca16: mov    rdi,rax
-    0x23eca19: call   1ea5480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::At(unsigned int) const@plt>
-    0x23eca1e: test   rax,rax
-    0x23eca21: je     23eca3e
-    0x23eca23: mov    rdi,rax
-    0x23eca26: call   1e28a90 <GameCore::Definition::Improvement::GetName() const@plt>
-    0x23eca2b: mov    r14,rax
-    0x23eca2e: xorps  xmm0,xmm0
-    0x23eca31: movups XMMWORD PTR [rbx],xmm0
-    0x23eca34: mov    QWORD PTR [rbx+0x10],0x0
-    0x23eca3c: jmp    23eca53
-    0x23eca3e: xorps  xmm0,xmm0
-    0x23eca41: movups XMMWORD PTR [rbx],xmm0
-    0x23eca44: mov    QWORD PTR [rbx+0x10],0x0
-    0x23eca4c: lea    r14,[rip+0xab8714]        # 2ea5167 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfa37>
-    0x23eca53: mov    rdi,r14
-    0x23eca56: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23eca5b: mov    rdi,rbx
-    0x23eca5e: mov    rsi,r14
-    0x23eca61: mov    rdx,rax
-    0x23eca64: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23eca69: mov    rax,rbx
-    0x23eca6c: add    rsp,0x8
-    0x23eca70: pop    rbx
-    0x23eca71: pop    r14
-    0x23eca73: ret
-    */
-    ::xp2::unimplemented(0x23eca00);
+    const auto* row = GameCore::Definitions::GetImprovementDefinitions().At(reference.type);
+    return row ? row->GetName() : "Unknown Improvement";
 }
 
 // XP2 pending 0x23ecc60
@@ -1926,79 +1470,16 @@ std::string Improvement::ToString() const {
     ::xp2::unimplemented(0x23ecc60);
 }
 
-// XP2 pending 0x23ece00
-bool Improvement::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23ece00: push   r15
-    0x23ece02: push   r14
-    0x23ece04: push   r12
-    0x23ece06: push   rbx
-    0x23ece07: push   rax
-    0x23ece08: mov    rbx,rsi
-    0x23ece0b: mov    r12,rdi
-    0x23ece0e: movabs r14,0x451ad7781fac5e3a
-    0x23ece18: movabs r15,0x190e6e0cea11a2a7
-    0x23ece22: mov    rax,QWORD PTR [rbx]
-    0x23ece25: mov    rdi,rbx
-    0x23ece28: call   QWORD PTR [rax+0x10]
-    0x23ece2b: mov    rdi,rax
-    0x23ece2e: mov    rsi,rdx
-    0x23ece31: mov    rdx,r14
-    0x23ece34: mov    rcx,r15
-    0x23ece37: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23ece3c: test   al,al
-    0x23ece3e: je     23ece64
-    0x23ece40: add    r12,0x128
-    0x23ece47: add    rbx,0x128
-    0x23ece4e: mov    rdi,r12
-    0x23ece51: mov    rsi,rbx
-    0x23ece54: add    rsp,0x8
-    0x23ece58: pop    rbx
-    0x23ece59: pop    r12
-    0x23ece5b: pop    r14
-    0x23ece5d: pop    r15
-    0x23ece5f: jmp    1f3c530 <GameEffects::ImprovementReference::operator<(GameEffects::ImprovementReference const&) const@plt>
-    0x23ece64: mov    rax,QWORD PTR [rbx]
-    0x23ece67: mov    rdi,rbx
-    0x23ece6a: call   QWORD PTR [rax+0x10]
-    0x23ece6d: mov    rdi,rax
-    0x23ece70: mov    rsi,rdx
-    0x23ece73: mov    rdx,r14
-    0x23ece76: mov    rcx,r15
-    0x23ece79: add    rsp,0x8
-    0x23ece7d: pop    rbx
-    0x23ece7e: pop    r12
-    0x23ece80: pop    r14
-    0x23ece82: pop    r15
-    0x23ece84: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    */
-    ::xp2::unimplemented(0x23ece00);
+// Linux XP2 RVA 0x23ece00
+bool Improvement::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Improvement&>(rhs);
+    return reference < other.reference;
 }
 
-// XP2 pending 0x23ed5f0
+// Linux XP2 RVA 0x23ed5f0
 std::string Player::GetTypeName() const {
-    /* XP2 assembly
-    0x23ed5f0: push   r14
-    0x23ed5f2: push   rbx
-    0x23ed5f3: push   rax
-    0x23ed5f4: mov    rbx,rdi
-    0x23ed5f7: xorps  xmm0,xmm0
-    0x23ed5fa: movups XMMWORD PTR [rbx],xmm0
-    0x23ed5fd: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ed605: lea    r14,[rip+0xab7b7d]        # 2ea5189 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfa59>
-    0x23ed60c: mov    rdi,r14
-    0x23ed60f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ed614: mov    rdi,rbx
-    0x23ed617: mov    rsi,r14
-    0x23ed61a: mov    rdx,rax
-    0x23ed61d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ed622: mov    rax,rbx
-    0x23ed625: add    rsp,0x8
-    0x23ed629: pop    rbx
-    0x23ed62a: pop    r14
-    0x23ed62c: ret
-    */
-    ::xp2::unimplemented(0x23ed5f0);
+    return "LOC_MODIFIER_OBJECT_PLAYER";
 }
 
 // Linux XP2 RVA 0x23ed630
@@ -2007,75 +1488,13 @@ std::string Player::GetName() const {
     return instance ? instance->GetName() : "Unknown Player";
 }
 
-// XP2 pending 0x23ed780
-bool Player::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23ed780: push   r15
-    0x23ed782: push   r14
-    0x23ed784: push   r12
-    0x23ed786: push   rbx
-    0x23ed787: push   rax
-    0x23ed788: mov    rbx,rsi
-    0x23ed78b: mov    r14,rdi
-    0x23ed78e: mov    rax,QWORD PTR [rbx]
-    0x23ed791: mov    rdi,rbx
-    0x23ed794: call   QWORD PTR [rax+0x10]
-    0x23ed797: mov    r15,rax
-    0x23ed79a: mov    r12,rdx
-    0x23ed79d: mov    rax,QWORD PTR [r14]
-    0x23ed7a0: mov    rdi,r14
-    0x23ed7a3: call   QWORD PTR [rax+0x10]
-    0x23ed7a6: mov    rcx,rdx
-    0x23ed7a9: mov    rdi,r15
-    0x23ed7ac: mov    rsi,r12
-    0x23ed7af: mov    rdx,rax
-    0x23ed7b2: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23ed7b7: test   al,al
-    0x23ed7b9: je     23ed7d6
-    0x23ed7bb: mov    ecx,DWORD PTR [r14+0x110]
-    0x23ed7c2: mov    edx,DWORD PTR [rbx+0x110]
-    0x23ed7c8: mov    al,0x1
-    0x23ed7ca: cmp    ecx,edx
-    0x23ed7cc: jl     23ed82f
-    0x23ed7ce: cmp    edx,ecx
-    0x23ed7d0: jge    23ed80a
-    0x23ed7d2: xor    eax,eax
-    0x23ed7d4: jmp    23ed82f
-    0x23ed7d6: mov    rax,QWORD PTR [rbx]
-    0x23ed7d9: mov    rdi,rbx
-    0x23ed7dc: call   QWORD PTR [rax+0x10]
-    0x23ed7df: mov    rbx,rax
-    0x23ed7e2: mov    r15,rdx
-    0x23ed7e5: mov    rax,QWORD PTR [r14]
-    0x23ed7e8: mov    rdi,r14
-    0x23ed7eb: call   QWORD PTR [rax+0x10]
-    0x23ed7ee: mov    rcx,rdx
-    0x23ed7f1: mov    rdi,rbx
-    0x23ed7f4: mov    rsi,r15
-    0x23ed7f7: mov    rdx,rax
-    0x23ed7fa: add    rsp,0x8
-    0x23ed7fe: pop    rbx
-    0x23ed7ff: pop    r12
-    0x23ed801: pop    r14
-    0x23ed803: pop    r15
-    0x23ed805: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23ed80a: mov    ecx,DWORD PTR [r14+0x114]
-    0x23ed811: mov    edx,DWORD PTR [rbx+0x114]
-    0x23ed817: cmp    ecx,edx
-    0x23ed819: jl     23ed82f
-    0x23ed81b: cmp    edx,ecx
-    0x23ed81d: jl     23ed7d2
-    0x23ed81f: mov    eax,DWORD PTR [r14+0x118]
-    0x23ed826: cmp    eax,DWORD PTR [rbx+0x118]
-    0x23ed82c: setl   al
-    0x23ed82f: add    rsp,0x8
-    0x23ed833: pop    rbx
-    0x23ed834: pop    r12
-    0x23ed836: pop    r14
-    0x23ed838: pop    r15
-    0x23ed83a: ret
-    */
-    ::xp2::unimplemented(0x23ed780);
+// Linux XP2 RVA 0x23ed780
+bool Player::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Player&>(rhs);
+    if (player != other.player) return player < other.player;
+    if (subtype != other.subtype) return subtype < other.subtype;
+    return std::bit_cast<std::int32_t>(hash) < std::bit_cast<std::int32_t>(other.hash);
 }
 
 // XP2 pending 0x23ed8c0
@@ -2161,33 +1580,12 @@ std::string Player::ToString() const {
     ::xp2::unimplemented(0x23ed8c0);
 }
 
-// XP2 pending 0x23ef840
+// Linux XP2 RVA 0x23ef840
 std::string Team::GetTypeName() const {
-    /* XP2 assembly
-    0x23ef840: push   r14
-    0x23ef842: push   rbx
-    0x23ef843: push   rax
-    0x23ef844: mov    rbx,rdi
-    0x23ef847: xorps  xmm0,xmm0
-    0x23ef84a: movups XMMWORD PTR [rbx],xmm0
-    0x23ef84d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ef855: lea    r14,[rip+0xab5a27]        # 2ea5283 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfb53>
-    0x23ef85c: mov    rdi,r14
-    0x23ef85f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ef864: mov    rdi,rbx
-    0x23ef867: mov    rsi,r14
-    0x23ef86a: mov    rdx,rax
-    0x23ef86d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ef872: mov    rax,rbx
-    0x23ef875: add    rsp,0x8
-    0x23ef879: pop    rbx
-    0x23ef87a: pop    r14
-    0x23ef87c: ret
-    */
-    ::xp2::unimplemented(0x23ef840);
+    return "LOC_MODIFIER_OBJECT_TEAM";
 }
 
-// XP2 pending 0x23ef880
+// Linux XP2 RVA 0x23ef880
 std::string Team::GetName() const {
     /* XP2 assembly
     0x23ef880: push   r14
@@ -2226,63 +1624,16 @@ std::string Team::GetName() const {
     0x23ef900: mov    rdi,rbx
     0x23ef903: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x23ef880);
+    // Host localization composition is unavailable. Preserve the source key.
+    const auto label = GameCore::Context::Globals::GetConfiguration()->GetTeamName(GameCore::TeamTypes(team));
+    return {label.base.buffer.get() + label.base.offset, label.base.length};
 }
 
-// XP2 pending 0x23efa00
-bool Team::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23efa00: push   r15
-    0x23efa02: push   r14
-    0x23efa04: push   r12
-    0x23efa06: push   rbx
-    0x23efa07: push   rax
-    0x23efa08: mov    rbx,rsi
-    0x23efa0b: mov    r14,rdi
-    0x23efa0e: mov    rax,QWORD PTR [rbx]
-    0x23efa11: mov    rdi,rbx
-    0x23efa14: call   QWORD PTR [rax+0x10]
-    0x23efa17: mov    r15,rax
-    0x23efa1a: mov    r12,rdx
-    0x23efa1d: mov    rax,QWORD PTR [r14]
-    0x23efa20: mov    rdi,r14
-    0x23efa23: call   QWORD PTR [rax+0x10]
-    0x23efa26: mov    rcx,rdx
-    0x23efa29: mov    rdi,r15
-    0x23efa2c: mov    rsi,r12
-    0x23efa2f: mov    rdx,rax
-    0x23efa32: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23efa37: test   al,al
-    0x23efa39: je     23efa57
-    0x23efa3b: mov    eax,DWORD PTR [r14+0x110]
-    0x23efa42: cmp    eax,DWORD PTR [rbx+0x110]
-    0x23efa48: setl   al
-    0x23efa4b: add    rsp,0x8
-    0x23efa4f: pop    rbx
-    0x23efa50: pop    r12
-    0x23efa52: pop    r14
-    0x23efa54: pop    r15
-    0x23efa56: ret
-    0x23efa57: mov    rax,QWORD PTR [rbx]
-    0x23efa5a: mov    rdi,rbx
-    0x23efa5d: call   QWORD PTR [rax+0x10]
-    0x23efa60: mov    rbx,rax
-    0x23efa63: mov    r15,rdx
-    0x23efa66: mov    rax,QWORD PTR [r14]
-    0x23efa69: mov    rdi,r14
-    0x23efa6c: call   QWORD PTR [rax+0x10]
-    0x23efa6f: mov    rcx,rdx
-    0x23efa72: mov    rdi,rbx
-    0x23efa75: mov    rsi,r15
-    0x23efa78: mov    rdx,rax
-    0x23efa7b: add    rsp,0x8
-    0x23efa7f: pop    rbx
-    0x23efa80: pop    r12
-    0x23efa82: pop    r14
-    0x23efa84: pop    r15
-    0x23efa86: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    */
-    ::xp2::unimplemented(0x23efa00);
+// Linux XP2 RVA 0x23efa00
+bool Team::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Team&>(rhs);
+    return team < other.team;
 }
 
 // XP2 pending 0x23efaf0
@@ -2368,65 +1719,15 @@ std::string Team::ToString() const {
     ::xp2::unimplemented(0x23efaf0);
 }
 
-// XP2 pending 0x23f0d30
+// Linux XP2 RVA 0x23f0d30
 std::string Unit::GetTypeName() const {
-    /* XP2 assembly
-    0x23f0d30: push   r14
-    0x23f0d32: push   rbx
-    0x23f0d33: push   rax
-    0x23f0d34: mov    rbx,rdi
-    0x23f0d37: xorps  xmm0,xmm0
-    0x23f0d3a: movups XMMWORD PTR [rbx],xmm0
-    0x23f0d3d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23f0d45: lea    r14,[rip+0xab458a]        # 2ea52d6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfba6>
-    0x23f0d4c: mov    rdi,r14
-    0x23f0d4f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23f0d54: mov    rdi,rbx
-    0x23f0d57: mov    rsi,r14
-    0x23f0d5a: mov    rdx,rax
-    0x23f0d5d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23f0d62: mov    rax,rbx
-    0x23f0d65: add    rsp,0x8
-    0x23f0d69: pop    rbx
-    0x23f0d6a: pop    r14
-    0x23f0d6c: ret
-    */
-    ::xp2::unimplemented(0x23f0d30);
+    return "LOC_MODIFIER_OBJECT_UNIT";
 }
 
-// XP2 pending 0x23f0d70
+// Linux XP2 RVA 0x23f0d70
 std::string Unit::GetName() const {
-    /* XP2 assembly
-    0x23f0d70: push   r14
-    0x23f0d72: push   rbx
-    0x23f0d73: push   rax
-    0x23f0d74: mov    rbx,rdi
-    0x23f0d77: mov    rdi,rsi
-    0x23f0d7a: call   1f083c0 <GameEffects::Objects::Unit::GetUnit() const@plt>
-    0x23f0d7f: test   rax,rax
-    0x23f0d82: je     23f0d92
-    0x23f0d84: mov    rcx,QWORD PTR [rax]
-    0x23f0d87: mov    rdi,rax
-    0x23f0d8a: call   QWORD PTR [rcx+0x30]
-    0x23f0d8d: mov    r14,rax
-    0x23f0d90: jmp    23f0d99
-    0x23f0d92: lea    r14,[rip+0xab4556]        # 2ea52ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfbbf>
-    0x23f0d99: xorps  xmm0,xmm0
-    0x23f0d9c: movups XMMWORD PTR [rbx],xmm0
-    0x23f0d9f: mov    QWORD PTR [rbx+0x10],0x0
-    0x23f0da7: mov    rdi,r14
-    0x23f0daa: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23f0daf: mov    rdi,rbx
-    0x23f0db2: mov    rsi,r14
-    0x23f0db5: mov    rdx,rax
-    0x23f0db8: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23f0dbd: mov    rax,rbx
-    0x23f0dc0: add    rsp,0x8
-    0x23f0dc4: pop    rbx
-    0x23f0dc5: pop    r14
-    0x23f0dc7: ret
-    */
-    ::xp2::unimplemented(0x23f0d70);
+    const auto* instance = GetUnit();
+    return instance ? instance->GetName() : "Unknown Unit";
 }
 
 // XP2 pending 0x23f0f20
@@ -2571,74 +1872,11 @@ std::string Unit::ToString() const {
     ::xp2::unimplemented(0x23f0f20);
 }
 
-// XP2 pending 0x23f1160
-bool Unit::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23f1160: push   rbp
-    0x23f1161: push   r15
-    0x23f1163: push   r14
-    0x23f1165: push   r12
-    0x23f1167: push   rbx
-    0x23f1168: mov    rbx,rsi
-    0x23f116b: mov    r14,rdi
-    0x23f116e: movabs r15,0x67ad3324b6431193
-    0x23f1178: movabs rbp,0x4735e437a06020a3
-    0x23f1182: mov    rax,QWORD PTR [rbx]
-    0x23f1185: mov    rdi,rbx
-    0x23f1188: call   QWORD PTR [rax+0x10]
-    0x23f118b: mov    rdi,rax
-    0x23f118e: mov    rsi,rdx
-    0x23f1191: mov    rdx,rbp
-    0x23f1194: mov    rcx,r15
-    0x23f1197: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f119c: test   al,al
-    0x23f119e: je     23f11d4
-    0x23f11a0: lea    r12,[r14+0x120]
-    0x23f11a7: lea    rbp,[rbx+0x120]
-    0x23f11ae: mov    rdi,r12
-    0x23f11b1: mov    rsi,rbp
-    0x23f11b4: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23f11b9: mov    r15b,0x1
-    0x23f11bc: test   al,al
-    0x23f11be: jne    23f121c
-    0x23f11c0: mov    rdi,rbp
-    0x23f11c3: mov    rsi,r12
-    0x23f11c6: call   1face20 <GameCore::Player::ComponentID::operator<(GameCore::Player::ComponentID const&) const@plt>
-    0x23f11cb: test   al,al
-    0x23f11cd: je     23f11f6
-    0x23f11cf: xor    r15d,r15d
-    0x23f11d2: jmp    23f121c
-    0x23f11d4: mov    rax,QWORD PTR [rbx]
-    0x23f11d7: mov    rdi,rbx
-    0x23f11da: call   QWORD PTR [rax+0x10]
-    0x23f11dd: mov    rdi,rax
-    0x23f11e0: mov    rsi,rdx
-    0x23f11e3: mov    rdx,rbp
-    0x23f11e6: mov    rcx,r15
-    0x23f11e9: pop    rbx
-    0x23f11ea: pop    r12
-    0x23f11ec: pop    r14
-    0x23f11ee: pop    r15
-    0x23f11f0: pop    rbp
-    0x23f11f1: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23f11f6: mov    eax,DWORD PTR [r14+0x128]
-    0x23f11fd: mov    ecx,DWORD PTR [rbx+0x128]
-    0x23f1203: cmp    eax,ecx
-    0x23f1205: jl     23f121c
-    0x23f1207: cmp    ecx,eax
-    0x23f1209: jl     23f11cf
-    0x23f120b: mov    eax,DWORD PTR [r14+0x12c]
-    0x23f1212: cmp    eax,DWORD PTR [rbx+0x12c]
-    0x23f1218: setl   r15b
-    0x23f121c: mov    eax,r15d
-    0x23f121f: pop    rbx
-    0x23f1220: pop    r12
-    0x23f1222: pop    r14
-    0x23f1224: pop    r15
-    0x23f1226: pop    rbp
-    0x23f1227: ret
-    */
-    ::xp2::unimplemented(0x23f1160);
+// Linux XP2 RVA 0x23f1160
+bool Unit::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Unit&>(rhs);
+    return OwnerKeyLess(key, subtype, hash, other.key, other.subtype, other.hash);
 }
 
 } // namespace GameEffects::Objects

@@ -94,7 +94,7 @@ struct ModifierObject : Simulation::Requirements::ModifierObject {
     // Linux XP2 RVA 0x2335910
     virtual ~ModifierObject() = default;
     virtual bool Equal(const ModifierObject& other) const;
-    virtual bool Less(const ModifierObject& other) const;
+    bool Less(const ModifierObject& other) const;
     virtual Simulation::Modifiers::Object GetPrimaryObject();
     Simulation::Modifiers::Id GetInstanceId() const override;
     void SetInstanceId(Simulation::Modifiers::Id id);

@@ -34,7 +34,7 @@ Simulation::Modifiers::Events::ObjectInterface* CombatResults::QueryInterface(co
 bool CombatResults::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x2372f30
-bool CombatResults::Less(const ModifierObject& other) const {
+bool CombatResults::operator<(const GameEffects::IModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     return GetInstanceId() < other.GetInstanceId();
 }
@@ -95,56 +95,14 @@ void BindCombatResults(Objects& objects, Requirements::CombatConditions& conditi
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x2372c80
+// Linux XP2 RVA 0x2372c80
 std::string CombatResults::GetTypeName() const {
-    /* XP2 assembly
-    0x2372c80: push   r14
-    0x2372c82: push   rbx
-    0x2372c83: push   rax
-    0x2372c84: mov    rbx,rdi
-    0x2372c87: xorps  xmm0,xmm0
-    0x2372c8a: movups XMMWORD PTR [rbx],xmm0
-    0x2372c8d: mov    QWORD PTR [rbx+0x10],0x0
-    0x2372c95: lea    r14,[rip+0xb28d81]        # 2e9ba1d <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x62ed>
-    0x2372c9c: mov    rdi,r14
-    0x2372c9f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2372ca4: mov    rdi,rbx
-    0x2372ca7: mov    rsi,r14
-    0x2372caa: mov    rdx,rax
-    0x2372cad: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2372cb2: mov    rax,rbx
-    0x2372cb5: add    rsp,0x8
-    0x2372cb9: pop    rbx
-    0x2372cba: pop    r14
-    0x2372cbc: ret
-    */
-    ::xp2::unimplemented(0x2372c80);
+    return "LOC_MODIFIER_OBJECT_COMBAT_RESULTS";
 }
 
-// XP2 pending 0x2372cc0
+// Linux XP2 RVA 0x2372cc0
 std::string CombatResults::GetName() const {
-    /* XP2 assembly
-    0x2372cc0: push   r14
-    0x2372cc2: push   rbx
-    0x2372cc3: push   rax
-    0x2372cc4: mov    rbx,rdi
-    0x2372cc7: xorps  xmm0,xmm0
-    0x2372cca: movups XMMWORD PTR [rbx],xmm0
-    0x2372ccd: mov    QWORD PTR [rbx+0x10],0x0
-    0x2372cd5: lea    r14,[rip+0xc08a92]        # 2f7b76e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x10e>
-    0x2372cdc: mov    rdi,r14
-    0x2372cdf: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2372ce4: mov    rdi,rbx
-    0x2372ce7: mov    rsi,r14
-    0x2372cea: mov    rdx,rax
-    0x2372ced: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2372cf2: mov    rax,rbx
-    0x2372cf5: add    rsp,0x8
-    0x2372cf9: pop    rbx
-    0x2372cfa: pop    r14
-    0x2372cfc: ret
-    */
-    ::xp2::unimplemented(0x2372cc0);
+    return "CombatResults";
 }
 
 // XP2 pending 0x2372df0

@@ -126,10 +126,14 @@ void live_owner() {
     f.site.id = live.city.GetComponentID().GetID();
     f.g->assigned = f.site.key();
     GameEffects::IModifierObject& source = owner;
+    live.city.name = "Assigned City";
+    check(source.GetTypeName() == "LOC_MODIFIER_OBJECT_GOVERNOR" && source.GetName() == "Assigned City",
+          "governor name follows assigned city");
     auto* city = source.QueryInterface<GameEffects::ICityInterface>();
     check(city && city->GetCity() == &live.city && city->EditCity() == &live.city &&
           city->GetCityComponentId() == live.city.GetComponentID(), "live governor city dispatch");
     f.site.city = nullptr;
+    check(source.GetName() == "Unknown Governor", "governor loses assigned city");
     check(!city->GetCity() && !city->EditCity(), "assignment no longer resolves a live city");
     f.city.owner = 1;
     f.g->assigned = f.site.key();
@@ -364,6 +368,4 @@ int main() {
     }
 }
 
-// XP2 test 0x23ebc40 Governor::GetTypeName
-// XP2 test 0x23ebc80 Governor::GetName
 // XP2 test 0x23ebeb0 Governor::ToString

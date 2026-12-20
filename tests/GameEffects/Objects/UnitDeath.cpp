@@ -38,6 +38,8 @@ int main() {
     check(!object.IsTemporary() && !object.temporary && object.GetTypeId().bytes.front() == 0x40 &&
           empty.Less(surviving) && !object.Less(empty) && !empty.Equal(object), "signed death ID");
     auto first = ev::MakeObject(f.objects, &results, 7);
+    check(first->GetTypeName() == "LOC_MODIFIER_OBJECT_UNIT_DEATH" && first->GetName() == "UnitDeath",
+          "factory object labels");
     auto* both = dynamic_cast<GameEffects::Objects::UnitDeath*>(first.get());
     check(both && both->GetVictimUnitType() == GameCore::UnitTypes(3) && both->GetKillerUnitType() == GameCore::UnitTypes(17) &&
           both->GetTurnOfDeath() == 69 && both->Equal(object), "attacker death takes precedence");
@@ -108,6 +110,4 @@ int main() {
     check(!object.Equal(team) && object.Less(team) == (team.GetTypeId() < object.GetTypeId()), "other type");
 }
 
-// XP2 test 0x23734b0 UnitDeath::GetTypeName
-// XP2 test 0x23734f0 UnitDeath::GetName
 // XP2 test 0x2373650 UnitDeath::ToString

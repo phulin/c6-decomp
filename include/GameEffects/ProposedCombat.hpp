@@ -195,9 +195,9 @@ struct ProposedCombat final : ModifierObject, IGameInterface, IProposedCombatInt
     Simulation::Initialization::Initializer* GetInitializer() const override;
     bool IsFixedLocation() const override;
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
-    std::string GetName() const;
-    std::string GetTypeName() const;
-    bool Less(const ModifierObject&) const override;
+    std::string GetName() const override;
+    std::string GetTypeName() const override;
+    bool operator<(const GameEffects::IModifierObject& other) const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
     [[nodiscard]] const Simulation::Modifiers::Events::Objects* Objects() const;

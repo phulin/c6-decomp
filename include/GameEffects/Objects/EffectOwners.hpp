@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/IImprovementInterface.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -63,7 +64,8 @@ public:
     // XP2 declaration 0x23de0a0
     bool operator<(const GameEffects::ImprovementReference & other) const;
     // XP2 declaration 0x242fe30
-    static void Construct(const GameEffects::ImprovementReference &);
+    ImprovementReference(const ImprovementReference&);
+    ImprovementReference& operator=(const ImprovementReference&) = default;
 };
 
 } // namespace GameEffects
@@ -77,9 +79,7 @@ using PlayerInterface = GameEffects::IPlayerInterface;
 
 using UnitInterface = GameEffects::IUnitInterface;
 
-struct ImprovementInterface : ObjectInterface {
-    virtual Id GetImprovement() const = 0;
-};
+using ImprovementInterface = GameEffects::IImprovementInterface;
 
 
 }
@@ -113,12 +113,12 @@ struct Player final : ModifierObject, IPlayerInterface, ITeamInterface, IGameInt
 public:
     // XP2 declaration 0x23ed5f0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ed630
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23ed780
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
     // XP2 declaration 0x23ed8c0
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
@@ -160,15 +160,15 @@ struct Unit final : ModifierObject, IUnitInterface, IPlayerInterface, IPlotInter
 public:
     // XP2 declaration 0x23f0d30
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23f0d70
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23f0f20
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23f1160
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 } // namespace GameEffects::Objects
@@ -217,15 +217,15 @@ struct City final : ModifierObject, ICityInterface, IPlayerInterface, IPlotInter
 public:
     // XP2 declaration 0x23e8f50
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23e8f90
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23e9140
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23e9310
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 struct District final : ModifierObject, IDistrictInterface, ICityInterface, IPlayerInterface,
@@ -267,15 +267,15 @@ public:
     ~District() override;
     // XP2 declaration 0x23ea030
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ea070
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23ea250
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23ea460
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 // Linux XP2 RVA 0x23e86b0
@@ -298,15 +298,15 @@ struct Belief final : ModifierObject, IBeliefInterface, IReligionInterface, IGam
 public:
     // XP2 declaration 0x23e86f0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23e8730
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23e88a0
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23e8a40
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 // Linux XP2 RVA 0x23ec980
@@ -315,7 +315,7 @@ struct Improvement final : ModifierObject, ICityInterface,
         ITeamInterface, IGameInterface, Simulation::Modifiers::Events::GameContext {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Id GetImprovement() const override;
+    GameCore::ImprovementTypes GetImprovement() const override;
     bool IsFixedLocation() const override;
     Improvement(Simulation::Modifiers::Events::Objects& objects, const GameEffects::ImprovementReference& reference);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -342,15 +342,15 @@ struct Improvement final : ModifierObject, ICityInterface,
 public:
     // XP2 declaration 0x23ec9c0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23eca00
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23ecc60
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23ece00
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 // Linux XP2 RVA 0x23ef800
@@ -376,12 +376,12 @@ struct Team final : ModifierObject, IPlayerInterface, ITeamInterface, IGameInter
 public:
     // XP2 declaration 0x23ef840
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ef880
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23efa00
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
     // XP2 declaration 0x23efaf0
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;

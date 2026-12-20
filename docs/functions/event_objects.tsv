@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x23723d0	GameEffects::Objects::ArtifactExtraction::ArtifactExtraction	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the bound gameplay RNG.
 0x23724c0	GameEffects::Objects::ArtifactExtraction::GetTypeId	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x2372560	GameEffects::Objects::ArtifactExtraction::QueryInterface	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x23727b0	GameEffects::Objects::ArtifactExtraction::Less	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Equal-turn coordinate pointer ordering depends on allocation addresses.
+0x23727b0	GameEffects::Objects::ArtifactExtraction::operator<	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Equal-turn coordinate pointer ordering depends on allocation addresses.
 0x2372860	GameEffects::Objects::ArtifactExtraction::Equal	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x23728e0	GameEffects::Objects::ArtifactExtraction::IsTemporary	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x23728f0	GameEffects::Objects::ArtifactExtraction::EditGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2372b80	GameEffects::Objects::CombatResults::CombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Uses the bound gameplay RNG.
 0x2372c60	GameEffects::Objects::CombatResults::GetTypeId	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2372d00	GameEffects::Objects::CombatResults::QueryInterface	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x2372f30	GameEffects::Objects::CombatResults::Less	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2372f30	GameEffects::Objects::CombatResults::operator<	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2372fc0	GameEffects::Objects::CombatResults::Equal	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2373020	GameEffects::Objects::CombatResults::IsTemporary	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2373030	GameEffects::Objects::CombatResults::GetCombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
@@ -30,7 +30,7 @@ rva	implementation	test	status	limits
 0x2373460	GameEffects::Objects::UnitDeath::GetGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x2373490	GameEffects::Objects::UnitDeath::GetTypeId	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373530	GameEffects::Objects::UnitDeath::QueryInterface	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x2373790	GameEffects::Objects::UnitDeath::Less	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373790	GameEffects::Objects::UnitDeath::operator<	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373820	GameEffects::Objects::UnitDeath::Equal	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373880	GameEffects::Objects::UnitDeath::IsTemporary	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373890	GameEffects::Objects::UnitDeath::EditGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.

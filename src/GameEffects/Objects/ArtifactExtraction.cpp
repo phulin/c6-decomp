@@ -32,7 +32,7 @@ Simulation::Modifiers::Events::ObjectInterface* ArtifactExtraction::QueryInterfa
 bool ArtifactExtraction::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23727b0
-bool ArtifactExtraction::Less(const ModifierObject& other) const {
+bool ArtifactExtraction::operator<(const GameEffects::IModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     const auto& rhs = static_cast<const ArtifactExtraction&>(other);
     if (turn != rhs.turn) return turn < rhs.turn;
@@ -93,56 +93,14 @@ Object MakeObject(Objects& objects, PlotCoord location, Id turn) {
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23724e0
+// Linux XP2 RVA 0x23724e0
 std::string ArtifactExtraction::GetTypeName() const {
-    /* XP2 assembly
-    0x23724e0: push   r14
-    0x23724e2: push   rbx
-    0x23724e3: push   rax
-    0x23724e4: mov    rbx,rdi
-    0x23724e7: xorps  xmm0,xmm0
-    0x23724ea: movups XMMWORD PTR [rbx],xmm0
-    0x23724ed: mov    QWORD PTR [rbx+0x10],0x0
-    0x23724f5: lea    r14,[rip+0xb294bf]        # 2e9b9bb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x628b>
-    0x23724fc: mov    rdi,r14
-    0x23724ff: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2372504: mov    rdi,rbx
-    0x2372507: mov    rsi,r14
-    0x237250a: mov    rdx,rax
-    0x237250d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2372512: mov    rax,rbx
-    0x2372515: add    rsp,0x8
-    0x2372519: pop    rbx
-    0x237251a: pop    r14
-    0x237251c: ret
-    */
-    ::xp2::unimplemented(0x23724e0);
+    return "LOC_MODIFIER_OBJECT_ARTIFACT_EXTRACTION";
 }
 
-// XP2 pending 0x2372520
+// Linux XP2 RVA 0x2372520
 std::string ArtifactExtraction::GetName() const {
-    /* XP2 assembly
-    0x2372520: push   r14
-    0x2372522: push   rbx
-    0x2372523: push   rax
-    0x2372524: mov    rbx,rdi
-    0x2372527: xorps  xmm0,xmm0
-    0x237252a: movups XMMWORD PTR [rbx],xmm0
-    0x237252d: mov    QWORD PTR [rbx+0x10],0x0
-    0x2372535: lea    r14,[rip+0xb294a7]        # 2e9b9e3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x62b3>
-    0x237253c: mov    rdi,r14
-    0x237253f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2372544: mov    rdi,rbx
-    0x2372547: mov    rsi,r14
-    0x237254a: mov    rdx,rax
-    0x237254d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2372552: mov    rax,rbx
-    0x2372555: add    rsp,0x8
-    0x2372559: pop    rbx
-    0x237255a: pop    r14
-    0x237255c: ret
-    */
-    ::xp2::unimplemented(0x2372520);
+    return "Artifact Extraction";
 }
 
 // XP2 pending 0x2372650

@@ -17,7 +17,7 @@ struct CombatResults final : ModifierObject, ICombatResultsInterface, IPlotInter
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
-    bool Less(const ModifierObject& other) const override;
+    bool operator<(const GameEffects::IModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
     const GameCore::Combat::Results* GetCombatResults() const override;
     GameEffects::PlotReference GetPlot() const override;
@@ -34,10 +34,10 @@ private:
 public:
     // XP2 declaration 0x2372c80
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x2372cc0
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x2372df0
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;

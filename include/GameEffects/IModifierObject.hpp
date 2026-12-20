@@ -25,6 +25,9 @@ public:
     virtual Simulation::Modifiers::ObjectTypeId GetTypeId() const = 0;
     virtual IModifierObjectInterface* QueryInterface(const ModifierObjectInterfaceTypeId&, bool) = 0;
     virtual int GetInstanceId() const = 0;
+    virtual std::string GetName() const = 0;
+    virtual std::string GetTypeName() const = 0;
+    virtual bool operator<(const IModifierObject& rhs) const = 0;
 
     template<class Interface>
     Interface* TryQueryInterface();

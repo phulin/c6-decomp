@@ -365,7 +365,7 @@ std::string ProposedCombat::GetTypeName() const { return "LOC_MODIFIER_OBJECT_PR
 std::string ProposedCombat::GetName() const { return "ProposedCombat"; }
 
 // Linux XP2 RVA 0x23ef540
-bool ProposedCombat::Less(const ModifierObject& other) const {
+bool ProposedCombat::operator<(const GameEffects::IModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     return GetInstanceId() < other.GetInstanceId();
 }

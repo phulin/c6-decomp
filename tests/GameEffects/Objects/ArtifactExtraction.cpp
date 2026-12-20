@@ -20,6 +20,8 @@ int main() {
     check(object.Less(missing) == std::less<>{}(&object, &missing) && !object.Less(object),
           "same turn compares coordinate addresses");
     auto first = ev::MakeObject(f.objects, raw, -2);
+    check(first->GetTypeName() == "LOC_MODIFIER_OBJECT_ARTIFACT_EXTRACTION" && first->GetName() == "Artifact Extraction",
+          "factory object labels");
     auto same = ev::MakeObject(f.objects, raw, -2);
     check(first == same && first->Equal(object) && first->GetInstanceId() > 0 && f.gameplay.calls == 5,
           "duplicate extraction rolls before sharing");
@@ -40,6 +42,4 @@ int main() {
     check(!object.Equal(team) && object.Less(team) == (team.GetTypeId() < object.GetTypeId()), "other type");
 }
 
-// XP2 test 0x23724e0 ArtifactExtraction::GetTypeName
-// XP2 test 0x2372520 ArtifactExtraction::GetName
 // XP2 test 0x2372650 ArtifactExtraction::ToString
