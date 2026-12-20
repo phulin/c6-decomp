@@ -87,12 +87,17 @@ void roundtrip(Fixture& f) {
     std::istringstream input(tables.str());
     f.install(input);
     AI::CivKnowledge source;
+    check(source.m_owner == PlayerTypes{-1} && !source.NumKnownCities() && !source.NumKnownCamps() &&
+          source.m_playerKnowledge.empty() && source.m_warKnowledge.empty() &&
+          source.m_totalHostileArmiesOfType.get().empty() &&
+          source.m_yieldAverage.empty() && source.m_yieldError.empty(), "empty until initialized despite catalog rows");
+    for (const auto& army : source.m_playerArmies) check(!army.size(), "army allocated before initialization");
     source.m_owner = PlayerTypes{3};
     source.m_tradeKnowledge.Initialize(source.m_owner);
     source.m_playerKnowledge.resize(64);
     source.m_warKnowledge.resize(64);
-    source.m_yieldAverage = {FixedPointT<8>::FromRaw(777)};
-    source.m_yieldError = {FixedPointT<8>::FromRaw(-321)};
+    source.m_yieldAverage.push_back(FixedPointT<8>::FromRaw(777));
+    source.m_yieldError.push_back(FixedPointT<8>::FromRaw(-321));
     source.m_totalHostileArmiesOfType.Reset(17);
     auto& city = source.m_knownCities.emplace_back();
     city.m_id = Player::CityID(PlayerTypes{4}, 0x12345);
@@ -121,6 +126,7 @@ void roundtrip(Fixture& f) {
         f.load(bytes, knowledge);
         const auto& observed = f.player.GetTargets().GetKnowledgeBase();
         check(observed.game == &f.game && f.save(observed) == bytes, "borrowed host and complete record");
+        check(!observed.GetKnownCity(Player::CityID(PlayerTypes{3}, 0x12345)), "same ID under another owner");
         check(observed.GetKnownCity(city.GetId()) && observed.IsAnyoneBuilding(BuildingTypes{0}, true) &&
               observed.GetAverageYield(YieldTypes{0}).raw == 777 && observed.GetYieldError(YieldTypes{0}).raw == -321 &&
               observed.GetTotalHostileArmiesOfType(UnitTypes{0}) == 17, "restored NPC observation");

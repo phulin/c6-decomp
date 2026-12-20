@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <vector>
 
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/Stream.hpp"
@@ -41,7 +42,6 @@ bool InfluenceMap::boundTo(const Player::Instance& player) const {
 
 void InfluenceMap::writeLayers(std::ostream& out) const {
     for (const auto* cells : {&m_influence.m_value, &m_religiousInfluence.m_value}) {
-        if (cells->size() > UINT32_MAX) throw std::length_error("oversized influence layer");
         Simulation::MessageStream::Write(out, static_cast<unsigned>(cells->size()));
         for (short cell : *cells) Simulation::MessageStream::Write(out, cell);
     }
@@ -57,7 +57,7 @@ void InfluenceMap::readLayers(std::istream& in) {
         for (unsigned i = 0; i < count; ++i) {
             short cell;
             Simulation::MessageStream::Read(in, cell);
-            cells.push_back(cell);
+            cells.emplace_back(cell);
         }
     }
 }
@@ -75,7 +75,7 @@ InfluenceMap::~InfluenceMap() {
 // Linux XP2 RVA 0x2141060
 void InfluenceMap::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
-    m_influence.m_value.clear();
+    m_influence.edit().clear();
     if (m_player) m_unitDiedHandle.Unsubscribe();
     deathEndpoint_.reset();
     if (auto storage = players_.lock(); storage && m_player && m_player->influence_map == this)
@@ -97,13 +97,14 @@ void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
     players_ = player->game->player_view.storage;
     if (player->game->map) map_ = player->game->map;
     player->influence_map = this;
-    // Linux XP2 callback 0x21425b0. The destroyed unit need not belong to this player.
-    m_unitDiedHandle = player->game->GetSignals().unit_destroyed.SubscribeHandle([this](const Unit::Instance*) {
+    // Linux XP2 RVA 0x21425b0
+    const auto destroyed = [this](const Unit::Instance*) {
         const int owner = m_player->GetID();
         const auto& game = *m_player->game;
         if (game.GetConfiguration(owner).IsHuman() && game.turn_state(owner).IsTurnActive())
             UpdateInfluenceMap();
-    }, &deathEndpoint_);
+    };
+    m_unitDiedHandle = player->game->GetSignals().unit_destroyed.SubscribeHandle(destroyed, &deathEndpoint_);
 }
 
 void InfluenceMap::bindGeneration(Simulation::DistrictConstruction::World& sites,
@@ -130,24 +131,20 @@ void InfluenceMap::Allocate() {
     if (!map_) return;
     const int count = static_cast<int>(map_->GetPlotCount());
     if (count <= 0) return;
-    m_syncArchive.variables.at(0).dirty = true;
-    m_influence.m_value.assign(count, 0);
-    m_syncArchive.variables.at(1).dirty = true;
-    m_religiousInfluence.m_value.assign(count, 0);
+    m_influence.edit().assign(count, 0);
+    m_religiousInfluence.edit().assign(count, 0);
 }
 
 // Linux XP2 RVA 0x2141230
 void InfluenceMap::UpdateInfluenceMap() {
     if (!sites_ || !m_player || !map_) throw std::logic_error("missing influence generation bindings");
-    auto& cells = m_influence.m_value;
-    auto& religious = m_religiousInfluence.m_value;
-    if (cells.empty() || religious.empty()) Allocate();
+    if (m_influence.m_value.empty() || m_religiousInfluence.m_value.empty()) Allocate();
     const auto count = map_->GetPlotCount();
-    if (cells.size() != count || religious.size() != count)
+    if (m_influence.m_value.size() != count || m_religiousInfluence.m_value.size() != count)
         throw std::logic_error("influence cells belong to a different map");
-    m_syncArchive.variables.at(0).dirty = true;
+    auto& cells = m_influence.edit();
     std::ranges::fill(cells, 0);
-    m_syncArchive.variables.at(1).dirty = true;
+    auto& religious = m_religiousInfluence.edit();
     std::ranges::fill(religious, 0);
 
     auto& builder = sites_->terrain.builder;
@@ -182,17 +179,30 @@ void InfluenceMap::UpdateInfluenceMap() {
                 cell = ours ? 0 : static_cast<short>(cell + defense.AsInt());
             }
             if (!combat->CanAttack(district.OuterHP(), values.max_ranged_strength_trained, city->turn.combat)) {
-                if (!ours) map_->IterateRing(plot, 1, [&](const auto* p) { ++cells.at(p->index); });
+                if (!ours) {
+                    // Linux XP2 RVA 0x21426b0
+                    const auto addDanger = [this](const Map::IInstance::Plot* p) {
+                        ++m_influence.edit()[p->GetIndex(*map_)];
+                    };
+                    map_->IterateRing(plot, 1, addDanger);
+                }
                 continue;
             }
             const auto attack = static_cast<short>(FixedPointT<8>::AsInt(district.Strength()));
             const int radius = district.GetAttackRange();
             if (ours) {
-                map_->IterateNeighbors(plot, radius, [&](const auto* p) {
-                    auto& value = cells.at(p->index);
-                    if (p->location != plot->location && value > 0)
-                        value = static_cast<short>(std::max(1, value - attack));
-                });
+                // Linux XP2 RVA 0x21427f0
+                const auto cover = [this, attack, center = work->GetLocation(*map_)](const Map::IInstance::Plot* p) {
+                    if (p->GetLocation() == center) return;
+                    const auto index = p->GetIndex(*map_);
+                    const short value = m_influence.m_value.at(index);
+                    if (value > 0) m_influence.edit()[index] = static_cast<short>(std::max(1, value - attack));
+                };
+                // Linux XP2 RVA 0x2141cf0
+                auto copy = cover;
+                // Linux XP2 RVA 0x21427c0
+                Map::IInstance::Visitor visit(std::move(copy));
+                map_->IterateNeighbors(plot, radius, std::move(visit));
             } else {
                 for (int dx = -radius; dx <= radius; ++dx)
                     for (int dy = -radius; dy <= radius; ++dy) {
@@ -431,12 +441,12 @@ const short * InfluenceMap::front() const {
     return m_influence.m_value.data();
 }
 
-std::vector<short>& InfluenceMap::bindMap(const Map::IInstance& map) {
+InfluenceMap::InfluenceVector& InfluenceMap::bindMap(const Map::IInstance& map) {
     map_ = &map;
     return m_influence.m_value;
 }
 
-std::vector<short>& InfluenceMap::religiousCells() { return m_religiousInfluence.m_value; }
+InfluenceMap::InfluenceVector& InfluenceMap::religiousCells() { return m_religiousInfluence.m_value; }
 
 bool InfluenceMap::generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
 

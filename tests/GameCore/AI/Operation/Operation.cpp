@@ -800,7 +800,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     world.builder.definitions[0].camp = true;
     game.turn_state(0).alive = false;
     knowledge.Initialize(&player);
-    check(knowledge.m_owner == Enemy{0} && !knowledge.m_playerKnowledge.size() && !army.size());
+    check(knowledge.m_owner == Enemy{0} && !knowledge.m_playerKnowledge.size() && !army.size() &&
+          !knowledge.m_knownCities.capacity() && !knowledge.m_yieldAverage.capacity() && !knowledge.m_yieldError.capacity());
     game.turn_state(0).alive = true;
     Simulation::DistrictConstruction::World sites{world.world, {}};
     GameCore::Formation::Instance formation;
@@ -815,6 +816,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     static_assert(sizeof(GameCore::AI::WarKnowledge) == 16 && sizeof(GameCore::AI::PlayerKnowledge) == 8);
     check(knowledge.m_playerKnowledge.size() == 64 && knowledge.m_warKnowledge.size() == 64 &&
           army.size() == 2 && !knowledge.m_playerArmies[0].size());
+    check(knowledge.m_knownCities.capacity() >= 20 && knowledge.m_totalHostileArmiesOfType.get().size() == 2 &&
+          knowledge.m_yieldAverage.size() >= 3 && knowledge.m_yieldAverage.size() == knowledge.m_yieldError.size());
+    for (const auto& value : knowledge.m_yieldAverage) check(!value.raw);
+    for (const auto& value : knowledge.m_yieldError) check(!value.raw);
     // Both opponents contributed to UpdateEnemyInfo. Make peace with player 2
     // before testing score decay. The packed pairs are (0,2), (1,2), (0,1).
     relations.war_types[0] = -1;

@@ -5,7 +5,6 @@
 #include "Simulation/Movement/Plot.hpp"
 #include "Types/Vector.hpp"
 #include <span>
-#include <vector>
 
 namespace Simulation::DistrictConstruction { struct World; }
 namespace Simulation::CoastalRaid { struct Capture; }
@@ -27,8 +26,7 @@ class UnitInfluenceJob : public Platform::Job {
 public:
     using UnitVector = ::Types::Vector<const Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     using AvailableUnitsVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0>>;
-    // The simulator's archived influence cells use std::vector for both layers.
-    using InfluenceVector = std::vector<short>;
+    using InfluenceVector = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;
     void bindWorld(Simulation::DistrictConstruction::World& sites, const Simulation::CoastalRaid::Capture* raids,
                    const Simulation::InfluenceSearch* search = nullptr,
                    std::span<const Simulation::Movement::Plot> plots = {});
