@@ -19,11 +19,16 @@
 
 namespace GameCore::AI {
 struct TargetsTest {
-    static bool pending(const Targets& t) { return t.m_newWarStarted; }
+    static bool pending(const Targets& t) { return t.newWarStarted(); }
     static bool camps(const Targets& t) { return t.m_prioritizeUnits == &Targets::PrioritizeUnitsNearCamps; }
     static bool registered(const Targets& t, int owner) {
         const Player::ComponentID key(PlayerTypes(owner), 0, Player::ComponentID::AI_TARGETS);
-        return t.m_syncArchive.GetID() == key.GetBits() && t.m_syncArchive.variables.at(4).dirty;
+        const auto& fields = t.m_syncArchive.variables;
+        return t.m_syncArchive.GetID() == key.GetBits() && fields.at(3).dirty && fields.at(4).dirty;
+    }
+    static bool cleanLoad(const Targets& t) {
+        const auto& fields = t.m_syncArchive.variables;
+        return !fields.at(0).dirty && !fields.at(1).dirty && !fields.at(5).dirty;
     }
 };
 } // namespace GameCore::AI
@@ -242,8 +247,9 @@ void roundtrip(Fixture& f) {
     reject([&] { f.load(bytes.substr(0, bytes.size() - 1), t); });
     check(!t.IsInitialized() && player.GetSignals().turn_activate.Empty(), "premature signal installation");
     f.load(bytes, t);
+    check(TargetsTest::registered(t, 0) && TargetsTest::cleanLoad(t), "target archive edits during load");
     check(f.save(t) == bytes && t.GetReleaseTurn() == -6 && TargetsTest::pending(t) &&
-          t.GetOperationStartPoints() == std::vector<PlotCoord>{{2, 3}} && t.GetTargetList()[0].TargetPriority == -31,
+          std::ranges::equal(t.GetOperationStartPoints(), std::vector<PlotCoord>{{2, 3}}) && t.GetTargetList()[0].TargetPriority == -31,
           "restored Targets fields");
     check(t.GetAreaPercentRevealed(123) == 0.75f && t.GetRegionPercentRevealed(456) == 0.2f &&
           t.NumNotVisibleTiles() == 12 && t.NumUnrevealedTiles() == 4, "live exploration queries");

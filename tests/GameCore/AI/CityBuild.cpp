@@ -324,7 +324,7 @@ struct TargetsTest {
     }
 
     static void SetOrigin(Targets& targets, PlotCoord location) {
-        targets.m_operationStartPoints = {location};
+        targets.editOperationStartPoints().assign(1, location);
     }
 };
 
@@ -14230,7 +14230,7 @@ void freeCityTargets() {
     f.control.DoTurnActivate(true, f.gameplay);
     check(!f.gameplay.calls && !rebel.turns_since_unit && army[0] == 1 && army.GetUnit(0, 0) == id &&
           knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).GetId() == f.record.GetComponentID() &&
-          targets.GetOperationStartPoints() == std::vector{center} && build.GetCityThreat() == 2 &&
+          std::ranges::equal(targets.GetOperationStartPoints(), std::vector{center}) && build.GetCityThreat() == 2 &&
           !build.underAttack() && f.queue.Front()->item == project && f.steps.empty(),
           "repair sees the old list, priority four observes a Warrior and priority two stores city threat only");
     // The camp scenario supplies its relation table to both the city and target scan.
@@ -14425,7 +14425,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
               "return from fog refreshes district knowledge immediately without the map scan");
         vision.DoUpdateMap(scout, location, disk, false);
         player.GetSignals().turn_deactivate.Emit(-1);
-        check(observed.NumKnownCities() == 1 && live.GetOperationStartPoints() == std::vector{center},
+        check(observed.NumKnownCities() == 1 && std::ranges::equal(live.GetOperationStartPoints(), std::vector{center}),
               "deactivation observes the revealed district without duplicating it");
         auto& captures = player.GetSignals().unit_event;
         check(!captures.Empty() && player.GetUnits() && player.GetCities() && city.m_pCityBuildAI,
@@ -14493,7 +14493,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     knowledge.m_owner = GameCore::PlayerTypes{0};
     scan();
     knowledge.UpdateCity({GameCore::PlayerTypes(0), 0x10008, GameCore::Player::ComponentID::DISTRICT}, sites, strength);
-    check(!knowledge.NumKnownCities() && targets.GetOperationStartPoints() == std::vector{center},
+    check(!knowledge.NumKnownCities() && std::ranges::equal(targets.GetOperationStartPoints(), std::vector{center}),
           "unrevealed or missing districts create no observation, own city remains an operation origin");
     view.SetGroupRevealed(Simulation::Visibility::combined, improved, true);
     scan();

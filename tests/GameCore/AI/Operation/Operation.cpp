@@ -55,6 +55,12 @@ struct HomelandRegionTest {
 
 struct TargetsTest {
     static std::uint64_t Archive(const Targets& targets) { return targets.m_syncArchive.GetID(); }
+    static auto& Fields(Targets& targets) { return targets.m_syncArchive.variables; }
+    static void Desired(Targets& targets, int index, bool enabled) {
+        if (!targets.m_desiredTargets.IsValidIndex(index))
+            targets.m_desiredTargets.edit().assign(targets.targetTypes->GetCount(), true);
+        targets.m_desiredTargets[index] = enabled;
+    }
     static void Escorts(Targets& targets) { targets.PrioritizeCivilianEscorts(); }
     static void Camps(Targets& targets) { targets.PrioritizeUnitsNearCamps(); }
     static void Cities(Targets& targets) { targets.PrioritizeUnitsNearMyCities(); }
@@ -178,6 +184,23 @@ void ArchiveLifetime() {
         check(op.teams().empty() && fields[2].dirty && !observer.released);
     }
     check(observer.ordered && observer.released == 16 && observer.detached == 1);
+    observer = {};
+    {
+        GameCore::AI::Targets targets;
+        const auto& fields = GameCore::AI::TargetsTest::Fields(targets);
+        check(observer.count == 6 && fields.size() == 6);
+        check(fields[0].name == "m_releaseTurn" && !targets.GetReleaseTurn() &&
+              fields[1].name == "m_newWarStarted" && !*static_cast<const bool*>(fields[1].value) &&
+              fields[2].name == "m_priority" &&
+              int(*static_cast<const GameCore::AI::Control::ControlPriority*>(fields[2].value)) == 4);
+        check(fields[3].name == "m_targets" && fields[3].value == &targets.GetTargetList() &&
+              fields[4].name == "m_knowledgeBase" && fields[4].value == &targets.GetKnowledgeBase() &&
+              fields[5].name == "m_operationStartPoints" && fields[5].value == &targets.GetOperationStartPoints());
+        for (const auto& field : fields) check(!field.dirty);
+        targets.EditKnowledgeBase();
+        for (unsigned i = 0; i < fields.size(); ++i) check(fields[i].dirty == (i == 4));
+    }
+    check(observer.ordered && observer.released == 6 && observer.detached == 1);
 }
 
 void Assignment(GameCore::Player::Instance& player, Unit& unit) {
@@ -962,7 +985,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     const auto& fresh = army.m_armySize[0][0];
     check(!fresh.TurnsSinceObservation && fresh.KnownDamage == 28 && fresh.MilitaryFormation == Rank{2});
     check(camps.size() == 3 && CampTest::Guard(camps[1]) == 0 &&
-          targets.GetOperationStartPoints() == std::vector<Coord>{far, target, west});
+          std::ranges::equal(targets.GetOperationStartPoints(), std::vector<Coord>{far, target, west}));
     check(!knowledge.GetAverageYield(GameCore::YieldTypes{0}).raw &&
           !knowledge.GetYieldError(GameCore::YieldTypes{2}).raw);
     GameCore::AI::CivKnowledgeTest::Recalculate(knowledge);
@@ -994,6 +1017,18 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     list = static_cast<const GameCore::AI::TargetList&>(list);
     list.clear();
     check(!list.size() && collected.size() == 2 && collected[0].TargetPriority == 28);
+
+    // A rejected defender still consumes the plot. The camp in fog bypasses
+    // the desired-type gate, but a visible camp cannot replace this defender.
+    TargetChecks::Desired(targets, 0, false);
+    TargetChecks::Desired(targets, 3, false);
+    auto& fields = TargetChecks::Fields(targets);
+    fields[3].dirty = fields[4].dirty = false;
+    targets.CollectTargets();
+    check(collected.size() == 1 && collected[0].TargetType == Target{3} && collected[0].Location == west &&
+          !collected[0].IsCurrentlyVisible && !collected[0].TargetRange && fields[3].dirty && !fields[4].dirty);
+    TargetChecks::Desired(targets, 0, true);
+    TargetChecks::Desired(targets, 3, true);
 
     // A stale roster and grid entry cannot make an unallocated player a defender.
     game.player_to_index[1] = -1;
@@ -1423,6 +1458,9 @@ void OpeningKnowledge() {
     auto& hidden = add(1, 0x20002, west, 0);
     world.grants.State(1).movement.units.at(hidden.GetID()).hidden_visibility = true;
     check(targets.Initialize(&player, sites, strength));
+    const auto& bindings = GameCore::AI::TargetsTest::Fields(targets);
+    check(bindings[0].dirty && bindings[1].dirty && !bindings[2].dirty &&
+          bindings[3].dirty && bindings[4].dirty && !bindings[5].dirty && !targets.GetReleaseTurn());
     const auto& knowledge = player.GetTargets().GetKnowledgeBase();
     const auto& army = knowledge.GetArmyKnowledge(Enemy{0});
     auto& signals = player.GetSignals();
@@ -1547,13 +1585,17 @@ void OpeningKnowledge() {
     signals.unit_damaged_by.Emit(&hidden);
 
     using Simulation::Test::TradeOwner;
+    auto& knowledgeField = GameCore::AI::TargetsTest::Fields(targets).at(4);
+    knowledgeField.dirty = false;
     events.players_met.Emit(1, 1);
+    check(!knowledgeField.dirty);
     check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{0});
     game.player_to_index[1] = 64;
     events.players_met.Emit(0, 1);
     check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{0});
     game.player_to_index[1] = 3;
     events.players_met.Emit(1, 0);
+    check(knowledgeField.dirty);
     check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{1} &&
           &knowledge.GetPlayerKnowledge(Enemy{1}) == &live.m_playerKnowledge[3]);
     live.InitializePlayer(Enemy{0});
@@ -1596,7 +1638,9 @@ void OpeningKnowledge() {
     events.city_destroyed.Emit(&world.city);
     check(knowledge.NumKnownCities() == 3 && knowledge.GetKnownCity(1u).GetOwner() == Enemy{1} &&
           knowledge.GetKnownCity(1u).GetId().GetID() == world.city.GetID());
+    knowledgeField.dirty = false;
     events.player_destroyed.Emit(1);
+    check(knowledgeField.dirty);
     check(knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).GetId().GetID() == 81 &&
           !opponent[1] && opponent.size() == 2 && army[1] == 2);
     check(snapshot.NumKnownCities() == 4 && snapshot.GetArmyKnowledge(Enemy{1})[1] == 1);
@@ -1609,6 +1653,22 @@ void OpeningKnowledge() {
           events.player_introduced.Empty() && signals.unit_created_in_city.Empty() &&
           signals.unit_damaged_by.Empty() && world.gameplay.GetSeed() == seed && !world.gameplay.GetCallCount());
     player.external_targets = nullptr;
+    player.ever_alive = false;
+    {
+        GameCore::AI::Targets transient;
+        transient.targetTypes = &types;
+        transient.relations = &relations;
+        check(transient.Initialize(&player, sites, strength));
+        check(GameCore::AI::TargetsTest::Archive(transient) == UINT32_MAX &&
+              !signals.unit_damaged_by.Empty() && !events.players_met.Empty());
+        signals.unit_damaged_by.Emit(&hidden);
+        check(transient.GetKnowledgeBase().GetArmyKnowledge(Enemy{1})[1] == 1);
+    }
+    check(signals.turn_activate.Empty() && signals.turn_deactivate.Empty() && signals.unit_event.Empty() &&
+          signals.unit_created_in_city.Empty() && signals.unit_damaged_by.Empty() && events.players_met.Empty() &&
+          events.player_destroyed.Empty() && events.player_introduced.Empty() && events.city_destroyed.Empty() &&
+          events.war_declared.Empty() && events.combat_occurred.Empty() && events.plot_revealed.Empty());
+    check(world.gameplay.GetSeed() == seed && !world.gameplay.GetCallCount());
     contextGame.map_instance = nullptr;
 }
 
@@ -1718,12 +1778,12 @@ int main() {
     trees.Initialize(&player);
     auto& unit = roster.grants.units.try_emplace(0x10003, 0, 1, 0x10003).first->second;
     Teams(player, unit);
-    ArchiveLifetime();
     Assignment(player, unit);
     world.game.grants = &world.grants;
     world.config.slots[0].level = Simulation::Initialization::barbarian;
     Simulation::Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    ArchiveLifetime();
     Simulation::Test::CheckTradeKnowledge(*definitions.context.m_pkDefinitions, world.game);
     GameCore::AI::Targets targets;
     player.external_targets = &targets;

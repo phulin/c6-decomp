@@ -17,7 +17,7 @@ namespace Simulation::Movement { struct Relations; }
 #include <EASTL/map.h>
 #include "GameCore/Map/IInstance.hpp"
 #include <memory>
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace Simulation { struct TargetSignals; }
 namespace GameCore::FreeCities { struct Instance; }
@@ -37,6 +37,7 @@ namespace GameCore::AI {
 class Targets {
     using PrioritizeUnitsFcn = void (Targets::*)();
 public:
+    using OperationStartPoints = ::Types::Vector<Simulation::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     using const_iterator = TargetList::const_iterator;
 
     const Definition::TargetTypeCollection* targetTypes{};
@@ -46,8 +47,7 @@ public:
     const_iterator begin() const;
     const_iterator end() const;
     static const char * TargetName(const GameCore::AI::AiTargetType & type);
-    // DWARF: const Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & GetOperationStartPoints() const;
-    const std::vector<Simulation::PlotCoord> & GetOperationStartPoints() const;
+    const OperationStartPoints& GetOperationStartPoints() const;
 private:
     void PrioritizeUnitsNearCamps();
     void PrioritizeUnitsNearMyCities();
@@ -111,20 +111,26 @@ private:
     friend class Operation::OperationEvaluator;
     AiTargetType resolve(const char* name) const;
     void bindOwner(Player::Instance& player, bool barbarian);
-    int& releaseTurnForLoad();
+    // XP2 stream loads write the value directly without marking a gameplay edit.
+    template<class T>
+    T& forLoad(::FAutoVariable<T, Targets>& field) { return field.m_value; }
+    bool newWarStarted() const;
+    void setNewWarStarted(bool value);
+    OperationStartPoints& editOperationStartPoints();
+    TargetList& editTargets();
     void configureOwner(GameCore::Player::Instance& player, bool barbarian);
     std::unique_ptr<Simulation::TargetSignals> signals_;
     Simulation::DistrictConstruction::World* sites_{};
     const Simulation::CityRangeAttack::DistrictStrength* strength_{};
     static const int ESTIMATE_NUMBER_TARGETS = 25;
-    ::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive{*this, "AI::Targets"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive;  // 0x0
     bool m_Initialized{};  // 0x98
     GameCore::Player::Instance * m_player{};  // 0xa0
     PrioritizeUnitsFcn m_prioritizeUnits{};  // 0xa8
     GameCore::TargetTypeIndexList<bool> m_desiredTargets;  // 0xb8
     ::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
-    bool m_newWarStarted{};  // 0xf0
-    Control::ControlPriority m_priority{4};  // 0x108
+    ::FAutoVariable<bool, Targets> m_newWarStarted;  // 0xf0
+    ::FAutoVariable<Control::ControlPriority, Targets> m_priority;  // 0x108
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x120
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x130
     GameCore::Message::Handle m_plotVisibilitySignal;  // 0x140
@@ -139,9 +145,9 @@ private:
     GameCore::Message::Handle m_playerIntroducedSignal;  // 0x1d0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapVisibility;  // 0x1e0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
-    TargetList m_targets;  // 0x240
-    CivKnowledge m_knowledgeBase;  // 0x270
-    std::vector<Simulation::PlotCoord> m_operationStartPoints;  // 0x9a0
+    ::FAutoVariable<TargetList, Targets> m_targets;  // 0x240
+    ::FAutoVariable<CivKnowledge, Targets> m_knowledgeBase;  // 0x270
+    ::FAutoVariable<OperationStartPoints, Targets> m_operationStartPoints;  // 0x9a0
 };
 
 } // namespace GameCore::AI

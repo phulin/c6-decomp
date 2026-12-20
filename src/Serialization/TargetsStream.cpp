@@ -138,14 +138,14 @@ OStream& operator<<(OStream& stream, const ai::Targets& targets) {
     Write(out, 4);
     Simulation::Initialization::WritePlayerID(out, targets.m_player->GetID());
     WriteIndexHashArray(out, targets.m_desiredTargets.get().data(), types);
-    Write(out, targets.m_newWarStarted);
-    stream << targets.m_knowledgeBase;
-    Write(out, std::uint32_t(targets.m_operationStartPoints.size()));
-    for (const auto& point : targets.m_operationStartPoints) Write(out, point);
+    Write(out, targets.newWarStarted());
+    stream << targets.GetKnowledgeBase();
+    Write(out, std::uint32_t(targets.GetOperationStartPoints().size()));
+    for (const auto& point : targets.GetOperationStartPoints()) Write(out, point);
     Write(out, targets.GetReleaseTurn());
     writeVisibility(stream, targets.m_mapAreaVisibility);
     writeVisibility(stream, targets.m_mapVisibility);
-    return stream << targets.m_targets;
+    return stream << targets.GetTargetList();
 }
 
 // Linux XP2 RVA 0x21a7a80
@@ -164,24 +164,25 @@ IStream& operator>>(IStream& stream, ai::Targets& targets) {
         &targets.strength_->units != &targets.sites_->terrain.builder.game.grants)
         throw std::invalid_argument("missing target services");
     targets.bindOwner(player, player.GetLevel(player.game->config) == Simulation::Initialization::barbarian);
-    targets.m_knowledgeBase.game = player.game;
-    targets.m_knowledgeBase.relations = targets.relations;
+    auto& knowledge = targets.forLoad(targets.m_knowledgeBase);
+    knowledge.game = player.game;
+    knowledge.relations = targets.relations;
     targets.m_desiredTargets.Reset();
     ReadIndexHashArray(in, targets.m_desiredTargets.edit().data(), types);
-    Read(in, targets.m_newWarStarted);
-    stream >> targets.m_knowledgeBase;
-    if (int(targets.m_knowledgeBase.m_owner) != owner)
+    Read(in, targets.forLoad(targets.m_newWarStarted));
+    stream >> knowledge;
+    if (int(knowledge.m_owner) != owner)
         throw std::invalid_argument("target knowledge belongs to another player");
-    targets.m_operationStartPoints.clear();
+    auto& points = targets.forLoad(targets.m_operationStartPoints);
+    points.clear();
     unsigned count;
     Read(in, count);
     for (unsigned i = 0; i < count; ++i)
-        Read(in, targets.m_operationStartPoints.emplace_back());
-    Read(in, targets.releaseTurnForLoad());
+        Read(in, points.emplace_back());
+    Read(in, targets.forLoad(targets.m_releaseTurn));
     readVisibility(stream, targets.m_mapAreaVisibility);
     readVisibility(stream, targets.m_mapVisibility);
-    targets.m_syncArchive.variables.at(4).dirty = true;
-    stream >> targets.m_targets;
+    stream >> targets.editTargets();
     targets.InitializeSignals();
     targets.InitArchive();
     targets.m_Initialized = true;
