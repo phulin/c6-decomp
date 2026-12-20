@@ -1,0 +1,50 @@
+#pragma once
+
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Factories/Factory.inl"
+
+namespace GameEffects::Factories {
+
+// Linux XP2 template EffectFactory.EffectFactory
+template<class EffectType>
+EffectFactory<EffectType>::EffectFactory()
+    : m_TypeId(GameCore::Utilities::MakeHash(EffectType::GetTypeName())) {}
+
+// Linux XP2 template EffectFactory.Destroy
+template<class EffectType>
+EffectFactory<EffectType>::~EffectFactory() = default;
+
+// Linux XP2 template EffectFactory.GetTypeId
+template<class EffectType>
+EffectTypeId EffectFactory<EffectType>::GetTypeId() const { return m_TypeId; }
+
+// Linux XP2 template EffectFactory.GetTypeName
+template<class EffectType>
+const char* EffectFactory<EffectType>::GetTypeName() const {
+    return EffectType::GetTypeName();
+}
+
+// Linux XP2 template EffectFactory.GetTypeInfo
+template<class EffectType>
+void EffectFactory<EffectType>::GetTypeInfo(TypeInfo& info) const {
+    EffectType::GetTypeInfo(info);
+}
+
+// Linux XP2 template EffectFactory.GetSupportsRemove
+template<class EffectType>
+bool EffectFactory<EffectType>::GetSupportsRemove() const { return true; }
+
+// Linux XP2 template EffectFactory.Create
+template<class EffectType>
+ModifierEffectReference EffectFactory<EffectType>::Create(const EffectParameters& parameters) {
+    return CreateInitialized<EffectType>(parameters);
+}
+
+// Linux XP2 template EffectFactory.ValidateDefinition
+template<class EffectType>
+ValidateDefinitionResult EffectFactory<EffectType>::ValidateDefinition(
+    const ModifierDefinitionReference& definition) {
+    return definition ? ValidateDefinitionResult::Valid : ValidateDefinitionResult::MissingDefinition;
+}
+
+} // namespace GameEffects::Factories
