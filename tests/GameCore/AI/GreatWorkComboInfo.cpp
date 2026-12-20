@@ -10,6 +10,49 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
+void combineWorks() {
+    using namespace GameCore;
+    AI::GreatWorkComboInfo a;
+    a.Index = 1;
+    a.GreatWorkListIndices.push_back(GreatWorkListIndex{4});
+    a.ObjectTypes.push_back(GreatWorkObjectTypes{0});
+    a.Creators.push_back(GreatPersonIndividualTypes{2});
+    a.Eras.push_back(EraTypes{-1});
+    a.Civilizations.push_back(PlayerTypes{3});
+    a.ThemedByEra = false;
+    a.Building = 2;
+    a.OriginalSlot = 1;
+    a.BaseYieldScore = 4;
+    a.BaseTourismScore = 2;
+    a.WorkingScore = 8;
+    auto b = a;
+    b.GreatWorkListIndices[0] = GreatWorkListIndex{5};
+    b.Building = 3;
+    b.BaseYieldScore = 10;
+    b.WorkingScore = 3;
+    const auto duplicate = a + b;
+    check(duplicate.DuplicateCreators == 2 && !duplicate.ThemedByCreator && duplicate.Building == -1 &&
+          duplicate.Index == -1 && duplicate.OriginalSlot == -1 && duplicate.WorkingScore == FixedPoint{11} &&
+          duplicate.BaseYieldScore == FixedPoint{4}, "creator duplication counts both works and preserves left base score");
+    b.Creators[0] = GreatPersonIndividualTypes{3};
+    check((a + b).ThemedByCreator, "distinct creators of one object type");
+    b.ObjectTypes[0] = GreatWorkObjectTypes{1};
+    check(a.CanCombine(b) && !(a + b).ThemedByCreator, "different objects can combine with known creators");
+    b.Creators[0] = GreatPersonIndividualTypes{-1};
+    b.Eras[0] = EraTypes{0};
+    const auto invalid = a + b;
+    check(!a.CanCombine(b) && invalid.Index == a.Index && invalid.GreatWorkListIndices.size() == 1 &&
+          invalid.BaseYieldScore == FixedPoint{} && invalid.BaseTourismScore == FixedPoint{} &&
+          invalid.WorkingScore == a.WorkingScore, "incompatible works retain left identity but clear base scores");
+    a.Creators[0] = GreatPersonIndividualTypes{-1};
+    a.Eras[0] = EraTypes{0};
+    a.ThemedByEra = b.ThemedByEra = true;
+    check(a.CanCombine(b) && (a + b).DuplicateEras == 2 && !(a + b).ThemedByEra,
+          "same civilization counts both artifacts");
+    b.Civilizations[0] = PlayerTypes{4};
+    check((a + b).ThemedByEra, "same era with different civilizations");
+}
+
 void combo_lifetimes() {
     GameCore::AI::GreatWorkComboInfo info;
     check(info.Index == -1 && info.GreatWorkListIndices.empty() && info.ObjectTypes.empty() &&
@@ -78,13 +121,10 @@ void combo_lifetimes() {
 
 int main() {
     try {
+        combineWorks();
         combo_lifetimes();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
-
-// XP2 test 0x20543e0 GreatWorkComboInfo::GreatWorkComboInfo
-// XP2 test 0x2054730 GreatWorkComboInfo::CanCombine
-// XP2 test 0x20548a0 GreatWorkComboInfo::operator+
