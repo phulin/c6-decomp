@@ -74,7 +74,9 @@ public:
     void GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, std::vector<unsigned int> & civics, std::vector<int> & scores) const;
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
-    // XP2 declaration 0x20300c0
+    bool mustChangePolicies() const;
+    void setMustChangePolicies(bool value);
+    void clearPolicyAnalyzers();
     void PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic);
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);

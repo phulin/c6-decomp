@@ -604,6 +604,30 @@ struct ImprovementTimingTest {
         science.BindAnalysis(player, std::move(techs), 6);
         culture.BindAnalysis(player, std::move(civics));
     }
+
+    static void PurchasePolicies(CultureAi& culture, CivicTypes civic) {
+        culture.PurchaseAndSlotPolicies(civic);
+    }
+
+    static bool MustChangePolicies(const CultureAi& culture) {
+        return culture.mustChangePolicies();
+    }
+
+    static void SetMustChangePolicies(CultureAi& culture, bool value) {
+        culture.setMustChangePolicies(value);
+    }
+
+    static bool ChangingGovernment(const CultureAi& culture) {
+        return culture.m_changingGovernment;
+    }
+
+    static void ClearPolicyAnalyzers(CultureAi& culture) {
+        culture.clearPolicyAnalyzers();
+    }
+
+    static void RunPolicyAnalyzers(CultureAi& culture) {
+        culture.m_threadedPolicyAnalyzer.Execute(0);
+    }
 };
 
 } // namespace GameCore::AI
@@ -2314,6 +2338,397 @@ void cultureTurns() {
     player.external_targets = nullptr;
     f.roster.manager.ai_control = &f.control;
     f.roster.manager.upkeep = nullptr;
+}
+
+void culturePoliciesAndGreatWorks() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::CivicTypes;
+    using GameCore::FixedPoint;
+    using GameCore::PolicyTypes;
+    namespace ops = Simulation::PlayerOperations;
+
+    Fixture f;
+    UnitDefinitions definitions(f.game);
+    MinorCityCenter city(f);
+    auto& global = definitions.catalog.global_ai;
+    global.m_defaultAiDiscount = 0;
+    global.m_eState = InitializationState::INITIALIZED;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
+    definitions.addWeight("PSEUDOYIELD_DIPLOMATIC_FAVOR", 1);
+    definitions.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 1);
+
+    for (int cost : {4, 6}) {
+        auto& row = definitions.append(GetCivicDefinitions(), [cost](auto& entry) {
+            entry.SetCivicType(("CIVIC_POL_" + std::to_string(cost)).c_str());
+        });
+        row.SetCost(cost);
+        row.SetEraReference(1);
+        f.culture.definitions.push_back(row);
+        f.culture.nodes.emplace_back(CivicTypes{static_cast<int>(row.GetCollectionIndex())}, true, -1);
+    }
+    for (int chronology : {0, 3, 5}) definitions.append(GetEraDefinitions()).SetChronologyIndex(chronology);
+
+    auto& milSlot = definitions.append(GetGovernmentSlotDefinitions(), [](auto& row) {
+        row.SetGovernmentSlotType("SLOT_MILITARY");
+    });
+    auto& wildSlot = definitions.append(GetGovernmentSlotDefinitions(), [](auto& row) {
+        row.SetGovernmentSlotType("SLOT_WILDCARD");
+        row.SetIsAllowsAnyPolicy(true);
+    });
+    definitions.append(GetGovernmentSlotDefinitions(), [](auto& row) {
+        row.SetGovernmentSlotType("SLOT_DIPLOMATIC");
+    });
+    f.policies.allows_any = {false, true, false};
+
+    GameCore::Definition::Government_SlotCount oneMil;
+    oneMil.SetNumSlots(1);
+    oneMil.SetSlotReference(&milSlot);
+    GameCore::Definition::Government_SlotCount twoMil;
+    twoMil.SetNumSlots(2);
+    twoMil.SetSlotReference(&milSlot);
+    GameCore::Definition::Government_SlotCount oneWild;
+    oneWild.SetNumSlots(1);
+    oneWild.SetSlotReference(&wildSlot);
+
+    auto addGov = [&](const char* name, std::initializer_list<GameCore::Definition::Government_SlotCount*> defSlots,
+                      std::vector<Policies::SlotCount> ruleSlots, int civic) {
+        auto& row = definitions.append(GetGovernmentDefinitions(), [name](auto& entry) {
+            entry.SetGovernmentType(name);
+        });
+        for (auto* s : defSlots) row.slots.push_back(s);
+        Policies::Government g;
+        g.slots = std::move(ruleSlots);
+        g.civic = civic;
+        f.policies.governments.push_back(std::move(g));
+    };
+    // Gov 0: 1 military slot; Gov 1 & Gov 2: 2 military + 1 wildcard (tied); Gov 3: requires civic 1 (locked).
+    addGov("GOV_ONE", {&oneMil}, {{0, 1}}, -1);
+    addGov("GOV_TWO_A", {&twoMil, &oneWild}, {{0, 2}, {1, 1}}, -1);
+    addGov("GOV_TWO_B", {&twoMil, &oneWild}, {{0, 2}, {1, 1}}, -1);
+    addGov("GOV_LOCKED", {&twoMil, &oneWild}, {{0, 2}, {1, 1}}, 1);
+
+    auto addPolicy = [&](const char* name, int slot, int civic, bool dark = false, bool golden = false) {
+        auto& card = definitions.append(GetPolicyDefinitions(), [name](auto& row) {
+            row.SetPolicyType(name);
+        });
+        card.SetSlotReference(GetGovernmentSlotDefinitions().At(slot));
+        if (civic >= 0) card.SetPrereqCivicReference(GetCivicDefinitions().At(civic));
+        Policies::Policy p;
+        p.type = slot;
+        p.civic = civic;
+        p.dark = dark;
+        p.golden = golden;
+        f.policies.policies.push_back(std::move(p));
+        if (dark || golden) {
+            auto& xp1 = definitions.append(GetPolicy_XP1Definitions(), [name](auto& row) {
+                row.SetPolicyType(name);
+            });
+            xp1.SetMinimumGameEraReference(GetEraDefinitions().At(0));
+            xp1.SetMaximumGameEraReference(GetEraDefinitions().At(2));
+            xp1.SetIsRequiresDarkAge(dark);
+            xp1.SetIsRequiresGoldenAge(golden);
+        }
+    };
+    // 0: mil, score 0 (unlocked)
+    addPolicy("POL_MIL_ZERO", 0, 0);
+    // 1: mil, dark (+250)
+    addPolicy("POL_MIL_DARK_A", 0, -1, true, false);
+    // 2: mil, dark (+250, tied with 1)
+    addPolicy("POL_MIL_DARK_B", 0, -1, true, false);
+    // 3: dip, golden (+250, only legal in wildcard or dip)
+    addPolicy("POL_DIP_GOLD", 2, 0, false, true);
+    // 4: mil, locked behind civic 1 (score -1)
+    addPolicy("POL_MIL_LOCKED", 0, 1);
+    // Policy 1 is obsoleted once Policy 4 is unlocked (civic 1 acquired).
+    f.policies.obsolete.push_back({1, 4});
+
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.game_era = 1;
+    player.ever_alive = false;
+    f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
+    f.game.SetCurrentGameTurn(5);
+
+    auto& units = f.roster.grants;
+    GameCore::Player::Techs techs{f.techs};
+    GameCore::Player::Culture civics{f.culture};
+    techs.Initialize(f.techs, player);
+    civics.Initialize(player, f.culture, units.policies, f.policies);
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, techs, units.treasury, f.culture, civics, influence, stock};
+    Policies::Context policyContext{f.policies, f.culture, civics, f.techs, techs};
+    policyContext.dark = true;
+    policyContext.golden = true;
+    upkeep.culture_turn.context = &policyContext;
+    upkeep.culture_turn.policies = &units.policies;
+    f.roster.manager.upkeep = &upkeep;
+
+    GameCore::Game::GreatPeople people;
+    Score::Eras eraScores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, eraScores};
+    eras.dark = {true};
+    eras.golden = {true};
+    GameCore::Player::Eras personal{eras, 0};
+    f.roster.manager.player_eras = &personal;
+
+    player.ai_control = &f.control;
+    f.control.timing = &definitions.catalog;
+    f.culture.current_era = 1;
+    policyContext.start_era = 0;
+    // Synthetic combined age flags exercise both bonus paths in a single slot pass.
+    civics.acquired[0] = true;
+    // 1. CultureAi_GreatWorks special members (0x203de40, 0x2046d00, 0x2053f40) & ExecuteRequests (0x2054060).
+    {
+        CultureAi_GreatWorks gw;
+        gw.Initialize(&player);
+        const AutoVariableString text = gw.toString();
+        check(text.empty() && text.capacity() >= 0x40, "CultureAi_GreatWorks::toString reserves 64 bytes");
+
+        gw.workingGreatWorkValues().push_back(FixedPoint{7});
+        gw.DoTurnActivate();
+        GameCore::Player::Operations::Request req0, reqReject, req2;
+        req0.type = ops::Operation::move_great_work;
+        req0.EditParameters().set({ops::Key::great_work, Hash{10}});
+        reqReject.type = ops::Operation::move_great_work;
+        reqReject.EditParameters().set({ops::Key::great_work, Hash{99}});
+        req2.type = ops::Operation::move_great_work;
+        req2.EditParameters().set({ops::Key::great_work, Hash{20}});
+        gw.requests().push_back(req0);
+        gw.requests().push_back(reqReject);
+        gw.requests().push_back(req2);
+
+        CultureAi_GreatWorks copied;
+        copied = gw;
+        check(copied.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}) == FixedPoint{7} &&
+              copied.requests().size() == 3 &&
+              std::get<Hash>(copied.requests()[2].GetParameters().at(ops::Key::great_work)) == 20u,
+              "CultureAi_GreatWorks copy assignment copies values and requests");
+        gw.workingGreatWorkValues()[0] = FixedPoint{42};
+        check(copied.workingGreatWorkValues()[0] == FixedPoint{7},
+              "CultureAi_GreatWorks copy assignment keeps independent storage");
+
+        CultureAi_GreatWorks moved;
+        moved = std::move(copied);
+        check(moved.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}) == FixedPoint{7} &&
+              moved.requests().size() == 3,
+              "CultureAi_GreatWorks move assignment transfers values and requests");
+
+        // Missing messages manager still clears requests safely.
+        f.game.messages = nullptr;
+        gw.ExecuteRequests();
+        check(gw.requests().empty(), "ExecuteRequests clears requests even without bound operations");
+
+        struct MoveHandler final : GameCore::Player::Operations::BaseHandler {
+            std::vector<Hash>& log;
+            explicit MoveHandler(std::vector<Hash>& out)
+                : BaseHandler(ops::Operation::move_great_work), log(out) {}
+            bool CanStart(bool, ops::Parameters*) const override {
+                return parameters.contains(ops::Key::great_work) &&
+                       std::get<Hash>(parameters.at(ops::Key::great_work)) != 99u;
+            }
+            void Start() override {
+                log.push_back(std::get<Hash>(parameters.at(ops::Key::great_work)));
+            }
+        };
+        struct OpEffects final : ops::Effects {
+            int reported = 0;
+            void ReportOperation(int, Hash) override { ++reported; }
+            void UpdateEndTurnBlockingState(int) override {}
+        } opEffects;
+        std::vector<Hash> executed;
+        GameCore::Player::Operations::Manager registry;
+        registry.RegisterHandler(ops::Operation::move_great_work,
+            [&] { return std::make_unique<MoveHandler>(executed); });
+        ops::Manager opManager{registry, opEffects, 0, true, true, false, false};
+        Messages::Manager messages;
+        messages.Initialize();
+        messages.BindPlayerOperations([&](int owner) { return owner == 0 ? &opManager : nullptr; });
+        f.game.messages = &messages;
+
+        opManager.strategic_commands = false;
+        gw.requests().push_back(req0);
+        gw.ExecuteRequests();
+        check(executed.empty() && opEffects.reported == 0 && gw.requests().empty(),
+              "ExecuteRequests checks strategic commands before registered handler dispatch");
+        opManager.strategic_commands = true;
+        moved.ExecuteRequests();
+        check(executed == std::vector<Hash>{10u, 20u} && opEffects.reported == 2 && moved.requests().empty(),
+              "ExecuteRequests runs startable requests in order, skips rejected ones, and clears queue");
+
+        // Wire through DoTurnActivate: human skips ExecuteRequests, non-human executes it.
+        CultureAi gwCulture;
+        player.culture_ai = &gwCulture;
+        f.config.slots[0].level = init::major;
+        f.config.slots[0].status = 3; // human
+        gwCulture.Initialize(&player);
+        gwCulture.greatWorkManager().requests().push_back(req0);
+        gwCulture.DoTurnActivate(Control::ControlPriority{2}, true);
+        check(gwCulture.greatWorkManager().requests().size() == 1 && executed.size() == 2,
+              "human DoTurnActivate does not execute queued Great Work requests");
+        f.config.slots[0].status = 1; // AI major
+        gwCulture.DoTurnActivate(Control::ControlPriority{2}, true);
+        check(gwCulture.greatWorkManager().requests().empty() && executed == std::vector<Hash>{10u, 20u, 10u},
+              "non-human DoTurnActivate executes and clears queued Great Work requests");
+        gwCulture.Uninitialize();
+        player.culture_ai = nullptr;
+        f.game.messages = nullptr;
+    }
+
+    // 2. CultureAi::PurchaseAndSlotPolicies (0x20300c0, lambda 0x2031980) & DoTurnActivate / InitializeLists wiring.
+    CultureAi culture;
+    player.culture_ai = &culture;
+    auto& slotCfg = f.config.slots[0];
+
+    // Verify InitializeLists subscribes government_policy_slots_changed and civic_completed (0x2032e00) for NPCs.
+    slotCfg.level = Religion::minor_level;
+    slotCfg.status = 1;
+    culture.Initialize(&player);
+    check(player.player_signals && !player.GetSignals().government_policy_slots_changed.Empty() &&
+          !player.GetSignals().civic_completed.Empty(),
+          "InitializeLists subscribes government_policy_slots_changed and civic_completed");
+    // Minor player: PurchaseAndSlotPolicies exits early without changing policies or deferring.
+    player.GetSignals().government_policy_slots_changed.Emit(-1);
+    check(!ImprovementTimingTest::MustChangePolicies(culture) && units.policies.current == -1,
+          "non-major skips PurchaseAndSlotPolicies via government_policy_slots_changed");
+    culture.Uninitialize();
+    check(player.GetSignals().government_policy_slots_changed.Empty(),
+          "Uninitialize unsubscribes government_policy_slots_changed");
+
+    // Non-human major tests.
+    slotCfg.level = init::major;
+    slotCfg.status = 1;
+    culture.Initialize(&player);
+
+    // Human major rejected cleanly.
+    slotCfg.status = 3;
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{0});
+    check(!ImprovementTimingTest::MustChangePolicies(culture) && units.policies.current == -1,
+          "human major skips PurchaseAndSlotPolicies");
+    slotCfg.status = 1;
+
+    // Unanalyzed policies (all -1) with completedCivic != -1 defer via m_mustChangePolicies (0x2031980).
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{0});
+    check(ImprovementTimingTest::MustChangePolicies(culture) && units.policies.current == -1,
+          "unanalyzed policy rows defer and set m_mustChangePolicies");
+
+    // Human DoTurnActivate clears m_mustChangePolicies without enacting government/policies.
+    slotCfg.status = 3;
+    culture.DoTurnActivate(Control::ControlPriority{2}, true);
+    check(!ImprovementTimingTest::MustChangePolicies(culture) && units.policies.current == -1,
+          "human DoTurnActivate clears m_mustChangePolicies without purchasing");
+    slotCfg.status = 1;
+
+    // Empty policy analyzer vector also defers when completedCivic != -1.
+    ImprovementTimingTest::ClearPolicyAnalyzers(culture);
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{0});
+    check(ImprovementTimingTest::MustChangePolicies(culture),
+          "empty policy analyzer list defers when completedCivic != -1");
+
+    // Re-initialize and evaluate policy rows, then verify deferred DoTurnActivate enacts best government & policies.
+    culture.Uninitialize();
+    culture.Initialize(&player);
+    ImprovementTimingTest::RunPolicyAnalyzers(culture);
+    check(culture.GetValueOfPolicy(PolicyTypes{0}) == FixedPoint{0} &&
+          culture.GetValueOfPolicy(PolicyTypes{1}) == FixedPoint{250} &&
+          culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{250} &&
+          culture.GetValueOfPolicy(PolicyTypes{3}) == FixedPoint{250} &&
+          culture.GetValueOfPolicy(PolicyTypes{4}) == FixedPoint{-1},
+          "policy analyzer scores prepared for slotting checks");
+
+    // Wire SlotsBuilt re-entrancy observer to ensure m_changingGovernment blocks nested calls.
+    int reentrantTriggers = 0;
+    int govChanges = 0;
+    upkeep.culture_turn.policy_signal = [&](const Policies::PlayerPolicies&, Policies::Signal sig, int) {
+        if (sig == Policies::Signal::SlotsBuilt) {
+            ++reentrantTriggers;
+            check(ImprovementTimingTest::ChangingGovernment(culture),
+                  "m_changingGovernment is true while government slots are built");
+            ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{-1});
+        } else if (sig == Policies::Signal::GovernmentAdded) {
+            ++govChanges;
+        }
+    };
+
+    // Defer then trigger via DoTurnActivate: first activation populates BestPolicyValue and runs PurchaseAndSlotPolicies(-1).
+    ImprovementTimingTest::SetMustChangePolicies(culture, true);
+    culture.DoTurnActivate(Control::ControlPriority{2}, true);
+    check(!ImprovementTimingTest::MustChangePolicies(culture) &&
+          !ImprovementTimingTest::ChangingGovernment(culture) &&
+          reentrantTriggers == 1 && govChanges == 1,
+          "deferred DoTurnActivate enacts government once with re-entrancy guard");
+    // Gov 1 (GOV_TWO_A) beats Gov 0 (1 slot) and ties Gov 2 (GOV_TWO_B), keeping earlier index 1; Gov 3 is locked.
+    check(units.policies.current == 1 && units.policies.GetNumPolicySlots() == 3,
+          "strict tie-breaking selects Gov 1 over tied Gov 2 and locked Gov 3");
+    // Slot 0 (mil): Policy 1 (+250 beats tied Policy 2 by definition order).
+    // Slot 1 (mil): Policy 2 (+250; Policy 1 already active).
+    // Slot 2 (wild): Policy 3 (+250 dip card fits wildcard).
+    check(units.policies.GetSlotPolicy(0) == 1 &&
+          units.policies.GetSlotPolicy(1) == 2 &&
+          units.policies.GetSlotPolicy(2) == 3 &&
+          units.policies.PolicyChangeMade(5),
+          "policies slotted in descending value with earlier-index tie-breaking and wildcard support");
+
+    // Re-running PurchaseAndSlotPolicies with unchanged state performs no redundant government or policy changes.
+    units.policies.SetPolicyChangeMade(false, 5);
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{0});
+    check(govChanges == 1 && !units.policies.PolicyChangeMade(5) &&
+          units.policies.GetSlotPolicy(0) == 1 &&
+          units.policies.GetSlotPolicy(1) == 2 &&
+          units.policies.GetSlotPolicy(2) == 3,
+          "unchanged government and tied current policies do not reissue commands");
+
+    // Obsolete current policy in slot 0 is replaced even by a lower-valued non-obsolete policy (value 0 > -1),
+    // while locked/ineligible policy 4 (-1) is never slotted even into an empty slot.
+    civics.acquired[1] = true; // Unlock Policy 4 without firing completion handlers.
+    // Policy 4 is still scored -1 in m_policyAnalyzers until re-analyzed; Policy 0 has score 0 > -1.
+    units.policies.SetPolicyChangeMade(false, 5);
+    f.game.SetCurrentGameTurn(6);
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{-1});
+    check(units.policies.GetSlotPolicy(0) == 0 &&
+          units.policies.GetSlotPolicy(1) == 2 &&
+          units.policies.GetSlotPolicy(2) == 3 &&
+          units.policies.PolicyChangeMade(6),
+          "obsolete policy in slot 0 replaced by zero-valued legal card (0 > -1), not -1 card");
+
+    // If an empty slot only has -1 candidates available, it stays empty and does not set PolicyChangeMade.
+    units.policies.ClearPolicySlot(0);
+    units.policies.SetPolicyActive(0, true); // block Policy 0 so only Policy 4 (-1) remains for mil slot
+    units.policies.SetPolicyChangeMade(false, 6);
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{-1});
+    check(units.policies.GetSlotPolicy(0) == -1 && !units.policies.PolicyChangeMade(6),
+          "empty slot rejects candidate with value -1 (strict > -1)");
+    units.policies.SetPolicyActive(0, false);
+
+    // Zero-valued max policy does not defer when completedCivic != -1 (0 < 0 is false).
+    eras.dark[0] = false;
+    eras.golden[0] = false;
+    policyContext.dark = false;
+    policyContext.golden = false;
+    ImprovementTimingTest::RunPolicyAnalyzers(culture);
+    check(culture.GetValueOfPolicy(PolicyTypes{0}) == FixedPoint{0} &&
+          culture.GetValueOfPolicy(PolicyTypes{1}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{3}) == FixedPoint{-1} &&
+          culture.GetValueOfPolicy(PolicyTypes{4}) == FixedPoint{0},
+          "non-age policies score 0 while expired dark/golden policies score -1");
+    ImprovementTimingTest::PurchasePolicies(culture, CivicTypes{0});
+    check(!ImprovementTimingTest::MustChangePolicies(culture) &&
+          units.policies.GetSlotPolicy(0) == 0,
+          "max policy score of 0 does not defer on civic completion and fills empty slot");
+
+    culture.Uninitialize();
+    player.culture_ai = nullptr;
+    check(!f.gameplay.calls, "policy and Great Work dispatch consume no gameplay RNG");
+    f.control.timing = nullptr;
+    player.ai_control = nullptr;
+    f.roster.manager.upkeep = nullptr;
+    f.roster.manager.player_eras = nullptr;
 }
 
 void treeJobs() {
@@ -15060,6 +15475,7 @@ int main(int argc, char** argv) {
     strategicUnitPolicies();
     cultureRecords();
     cultureTurns();
+    culturePoliciesAndGreatWorks();
     harvestValues();
     luxuryValues();
     plotYieldModifiers();

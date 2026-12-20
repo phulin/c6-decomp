@@ -1,8 +1,4 @@
 #include "GameCore/AI/CultureAi_GreatWorks.hpp"
 
-// XP2 test 0x203de40 CultureAi_GreatWorks::operator=
-// XP2 test 0x2046d00 CultureAi_GreatWorks::operator=
-// XP2 test 0x2053f40 CultureAi_GreatWorks::toString
-// XP2 test 0x2054060 CultureAi_GreatWorks::ExecuteRequests
 // XP2 test 0x2054d10 CultureAi_GreatWorks::Execute
 // XP2 test 0x2055950 CultureAi_GreatWorks::CalculateGreatWorkValues
