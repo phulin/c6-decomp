@@ -219,6 +219,7 @@ void Religious::InitializeBeliefAnalyzers() {
 
 // Linux XP2 RVA 0x2172470
 Religious::Religious() {
+    m_syncArchive.loadFields = &loadArchiveFields;
     m_syncArchive.debug_full_payload_delta_union = true;
 }
 

@@ -72,7 +72,11 @@ Simulation::Gossip::Int Manager::ChooseNewSource(Simulation::Gossip::Int viewing
     if (!contacts) throw std::logic_error("Missing diplomatic contacts");
     auto* grants = contacts->game.grants;
     if (!grants) throw std::logic_error("Gossip requires the player's citizen name manager");
-    return grants->State(viewing).name_manager->GetNextCitizenNameIndex(origin);
+    auto& state = grants->State(viewing);
+    auto& player = contacts->game.players.at(viewing);
+    auto& names = player.game == &contacts->game && player.GetID() == viewing
+        ? player.EditNameManager() : *state.name_manager;
+    return names.GetNextCitizenNameIndex(origin);
 }
 
 // Linux XP2 RVA 0x29b1bb0

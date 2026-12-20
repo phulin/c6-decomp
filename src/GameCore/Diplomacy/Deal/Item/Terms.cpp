@@ -148,19 +148,6 @@ Simulation::Deals::Int Captive::IsValid(const GameCore::Diplomacy::Deal::Instanc
     return context.Reject(results, Simulation::Deals::Reason::captive);
 }
 
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace Simulation::Deals {
-
-// Linux XP2 RVA 0x2af29b0
-void RemoveOffMapSpy(GameCore::Player::Espionage& player, const GameCore::Player::OffMapSpy& returning) {
-    std::erase_if(player.off_map, [name = returning.m_iNameIndex](const auto& spy) { return name == spy.m_iNameIndex; });
-}
-
-}
-
-namespace GameCore::Diplomacy::Deal::Item {
-
 // Linux XP2 RVA 0x2c6dc90
 void Captive::Enact(Simulation::Deals::Id deal_id) {
     Instance::Enact(deal_id);
@@ -178,7 +165,7 @@ void Captive::Enact(Simulation::Deals::Id deal_id) {
     returning.m_kReturnLocation = *home;
     returning.m_aiController = UINT32_MAX;
     receiver.AddReturningSpy(returning);
-    Simulation::Deals::RemoveOffMapSpy(receiver, returning);
+    receiver.RemoveOffMapSpy(&returning);
     prison.RemoveCapturedSpy(to, returning.m_iNameIndex);
     SetCapturedSpyIndex(-1);
 }

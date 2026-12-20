@@ -173,9 +173,12 @@ void visibility_names() {
                         {.index = 9, .great_person = true}};
     GameCore::Game::Gossip::Manager manager{contacts};
     auto& names = f.grants.State(0);
+    auto& viewer = f.game.players[0];
+    viewer.game = &f.game;
+    viewer.id = 0;
     check(manager.ChooseNewSource(0, 0) == -1 && !f.gameplay.calls, "empty name manager");
     names.names = {{false, false}, {true, false}, {false, true}, {true, true}};
-    names.name_manager->EditUsageCounts().assign(4, 0);
+    viewer.EditNameManager().EditUsageCounts().assign(4, 0);
     check(manager.ChooseNewSource(0, 4) == 0 && f.gameplay.seed == 2931538842u &&
           f.gameplay.calls == 1, "select by diplomatic source on gameplay stream");
     owner.AddDynamicVisibility(1, 7, 5);

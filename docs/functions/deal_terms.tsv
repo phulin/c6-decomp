@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2866b00	Simulation::Deals::IsInCity	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Exact slot value including the vacancy sentinel
 0x2a7c160	Simulation::Deals::HasSlotsForGreatWorks	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Greedy first compatible slot in player city order, valid definition indices
 0x2a7c4f0	Simulation::Deals::ReceiveGreatWork	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Uses supplied live player culture and building views
-0x2af29b0	Simulation::Deals::RemoveOffMapSpy	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Removes all spies with matching veteran name
+0x2af29b0	GameCore::Player::Espionage::RemoveOffMapSpy	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Removes all spies with matching veteran name
 0x2c6dba0	GameCore::Diplomacy::Deal::Item::Captive::Captive	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
 0x2c6dbf0	GameCore::Diplomacy::Deal::Item::Captive::SetCapturedSpyIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
 0x2c6dc80	GameCore::Diplomacy::Deal::Item::Captive::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	No per-turn effects

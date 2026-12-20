@@ -5,6 +5,11 @@
 #include "BehaviorTreeGame.hpp"
 #include "DefinitionContext.hpp"
 
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include <sstream>
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -146,6 +151,49 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
           "reinitialization resets mission history");
     emit(10);
     check(counts[10] == 1, "reinitialization installs one receiver");
+    // The archive callbacks key by saved player even for the barbarian slot.
+    using SpyManager = AI::EspionageManager;
+    using FaithManager = AI::ReligiousManager;
+    using Simulation::MessageStream::Write;
+    auto& faith = global.GetReligiousManager();
+    const PlayerTypes barbarian{63};
+    FAutoArchiveHeader spyHeader{Player::ComponentID{barbarian, 0, Player::ComponentID::AI_ESPIONAGE}.GetBits()};
+    FAutoArchiveHeader faithHeader{Player::ComponentID{barbarian, 0, Player::ComponentID::AI_RELIGION}.GetBits()};
+    check(SpyManager::DestroyMajorCivEspionage(spyHeader) && FaithManager::DestroyMajorCivReligious(faithHeader) &&
+          SpyManager::DestroyMajorCivEspionage(spyHeader) && FaithManager::DestroyMajorCivReligious(faithHeader) &&
+          manager.GetEspionageAi(barbarian).GetOwner() != barbarian &&
+          faith.GetReligiousAi(barbarian).GetOwner() != barbarian && &minor.GetEspionageAI() == &ai,
+          "destroy removes only the selected owner and succeeds again on a miss");
+    std::stringstream wire;
+    AI::ValueManager values{{0, 1, 2, 3, 4, 5}};
+    Serialization::IStream input{wire, values, {}};
+    auto writeSpy = [&](int count) {
+        for (int v : {2, 0, 0, 0, 0, 11}) Write(wire, v);
+        for (int i = 0; i < 11; ++i) Write(wire, i == 10 ? count : 0);
+        Write(wire, true);
+    };
+    writeSpy(7);
+    writeSpy(0);
+    auto* restored = SpyManager::CreateMajorCivEspionage(spyHeader, input);
+    auto& barbarianAI = manager.GetEspionageAi(barbarian);
+    check(restored == &barbarianAI.GetAutoArchive() && restored->GetID() == spyHeader.GetID() &&
+          barbarianAI.GetMostUsedSpyMission() == Op{13} &&
+          SpyManager::CreateMajorCivEspionage(spyHeader, input) == restored &&
+          barbarianAI.GetMostUsedSpyMission() == Op{2}, "restore and reload the same NPC mission history");
+    Write(wire, true);
+    Write(wire, 2);
+    Write(wire, UINT32_MAX);
+    for (bool flag : {true, false, true}) Write(wire, flag);
+    for (int v : {2, 257, -12, 0, 0, 1}) Write(wire, v);
+    Simulation::Initialization::WritePlayerID(wire, -1);
+    Write(wire, UINT32_MAX);
+    Write(wire, 0);
+    auto* religion = FaithManager::CreateMajorCivReligious(faithHeader, input);
+    auto& restoredFaith = faith.GetReligiousAi(barbarian);
+    check(religion == &restoredFaith.GetAutoArchive() && religion->GetID() == faithHeader.GetID() &&
+          restoredFaith.player() == &game.players[63] && restoredFaith.pantheonPending() &&
+          restoredFaith.onlyConvertOwnCities() && restoredFaith.yieldPriorityBoosts().size() == 2 &&
+          wire.peek() == EOF, "restore NPC faith archive flags and counted yield priorities");
     global.Uninitialize();
     check(manager.empty() && std::ranges::all_of(world.mission_success, [](const auto& entry) {
         return entry.second.Empty();

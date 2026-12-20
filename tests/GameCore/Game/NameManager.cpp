@@ -261,6 +261,10 @@ void parts() {
     n.unit_parts.emplace_back(p, "outside");
     check(n.GetUnitNamePart(unit, p, out, roll) && out == "only" && bounds.back() == 1 &&
           f.gameplay.calls == 6 && !f.map_rng.calls, "narrow count before draw");
+    n.unit_parts = {{1, "low"}, {0x80000000u, "Z"}, {0x80000000u, "A"}, {UINT32_MAX, "high"}};
+    check(!n.GetUnitNamePart(unit, 0x7fffffffu, out, roll) && f.gameplay.calls == 6 &&
+          n.GetUnitNamePart(unit, 0x80000000u, out, roll) && bounds.back() == 2 &&
+          f.gameplay.calls == 7, "unsigned key comparison ignores part text across the sign bit");
 }
 
 void veteran() {

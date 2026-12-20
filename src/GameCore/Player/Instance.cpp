@@ -2105,22 +2105,18 @@ const GameCore::AI::Economic & Instance::GetEconomicAI() const {
     ::xp2::unimplemented(0x208ea90);
 }
 
-// XP2 pending 0x27a30a0
-const GameCore::Player::NameManager & Instance::GetNameManager() const {
-    /* XP2 assembly
-    0x27a30a0: mov    rax,QWORD PTR [rdi+0x6e0]
-    0x27a30a7: ret
-    */
-    ::xp2::unimplemented(0x27a30a0);
+// Linux XP2 RVA 0x27a30a0
+const NameManager& Instance::GetNameManager() const {
+    auto* state = Simulation::Initialization::grant_state(*this);
+    if (!state || !state->name_manager) throw std::logic_error("unbound player name manager");
+    return *state->name_manager;
 }
 
-// XP2 pending 0x2974bb0
-GameCore::Player::NameManager & Instance::EditNameManager() {
-    /* XP2 assembly
-    0x2974bb0: mov    rax,QWORD PTR [rdi+0x6e0]
-    0x2974bb7: ret
-    */
-    ::xp2::unimplemented(0x2974bb0);
+// Linux XP2 RVA 0x2974bb0
+NameManager& Instance::EditNameManager() {
+    auto* state = Simulation::Initialization::grant_state(*this);
+    if (!state || !state->name_manager) throw std::logic_error("unbound player name manager");
+    return *state->name_manager;
 }
 
 // XP2 pending 0x2b2f4a0

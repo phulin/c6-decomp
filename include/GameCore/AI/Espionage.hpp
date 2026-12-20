@@ -25,6 +25,7 @@ class Espionage {
     friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Espionage&);
     void writeFields(Serialization::OStream&) const;
     void readFields(Serialization::IStream&);
+    static void loadArchiveFields(void*, Serialization::IStream&);
 
     template<class T> using Vector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     // A host may release its operation world before the native message handles.

@@ -49,16 +49,6 @@ private:
     Simulation::Deals::Int amount = 0;
 };
 
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace Simulation::Deals {
-
-void RemoveOffMapSpy(GameCore::Player::Espionage&, const GameCore::Player::OffMapSpy&);
-
-}
-
-namespace GameCore::Diplomacy::Deal::Item {
-
 struct Captive final : Instance {
     static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;

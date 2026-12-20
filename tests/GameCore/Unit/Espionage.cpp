@@ -1725,17 +1725,23 @@ void player_modifiers() {
     check(award->Apply(live.recipient, 1) && award->Apply(live.recipient, 1) &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 682 && award->Remove(live.recipient, 1) &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 341, "duplicate awards truncate before summation");
-    player.ChangeTargetCitySpyYieldPercent(-1, 10);
-    check(!player.GetTargetCitySpyYieldPercent(-1) && !player.GetTargetCitySpyYieldPercent(3) &&
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{-1}, 10);
+    check(!player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{-1}) && !player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{3}) &&
           player.target_yields.empty(), "invalid and absent target yields");
-    player.ChangeTargetCitySpyYieldPercent(2, 10);
-    player.ChangeTargetCitySpyYieldPercent(2, -10);
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{2}, 10);
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{2}, -10);
     auto yield = Test::SpyEffect<GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent>(
         live, {{"YieldType", "YIELD_GOLD"}, {"Percent", "-1.00390625"}});
     check(player.target_yields.size() == 1 && yield->Apply(live.recipient, 1) &&
-          player.GetTargetCitySpyYieldPercent(2) == -2 && yield->Remove(live.recipient, 1) &&
-          !player.GetTargetCitySpyYieldPercent(2) && player.target_yields.size() == 1,
+          player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{2}) == -2 && yield->Remove(live.recipient, 1) &&
+          !player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{2}) && player.target_yields.size() == 1,
           "inverse percentage leaves a zero row");
+    player.target_yields.push_back({GameCore::YieldTypes{3}, 17});
+    player.target_yields.push_back({GameCore::YieldTypes{3}, -9});
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{3}, -5);
+    check(player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{3}) == 12 &&
+          !player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{4}) &&
+          player.target_yields.back().m_iPercent == -9, "first matching yield wins for edits and queries");
 }
 
 void player_lifecycle() {
@@ -1764,7 +1770,7 @@ void player_lifecycle() {
     copy.global_defense = 3;
     copy.extra_boosts = 6;
     copy.counter_yields.push_back({2, 7, 5});
-    copy.target_yields.push_back({2, 50});
+    copy.target_yields.push_back({GameCore::YieldTypes{2}, 50});
     copy.history.emplace_back();
     copy.sources.push_back(SpyRecords::Source(f.city.key, 3));
     copy.off_map.emplace_back().m_iNameIndex = 93;
@@ -1774,7 +1780,7 @@ void player_lifecycle() {
           !captives.GetNthCapturedSpy(-1) && !captives.GetNthCapturedSpy(2) &&
           &captives.GetCapturedSpies() == &captives.spies && player.owner == 1 && &player.GetPlayer() == &instance &&
           player.capacity == 4 && player.global_offense == 2 && player.global_defense == 3 &&
-          player.extra_boosts == 6 && player.GetTargetCitySpyYieldPercent(2) == 50 &&
+          player.extra_boosts == 6 && player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{2}) == 50 &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 358 && player.history == copy.history &&
           player.sources == copy.sources && player.off_map == copy.off_map,
           "copy gameplay state without copying parent or subscribers");
@@ -1791,7 +1797,7 @@ void player_lifecycle() {
     auto& rates = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
     rates.locked = true;
     rates.cache[2] = 513;
-    player.ChangeTargetCitySpyYieldPercent(2, -33);
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{2}, -33);
     auto balance = [&] { return f.player.treasury.GetGoldBalance(); };
     const auto before = balance();
     player.OnSpySuccessful(w, -1, &f.city, true);
@@ -1800,7 +1806,7 @@ void player_lifecycle() {
     check(balance() == before, "success with invalid player or city ignored");
     player.OnSpySuccessful(w, 1, &f.city, true);
     check(balance() == before - 169, "negative percentage truncates toward zero on detected success");
-    player.ChangeTargetCitySpyYieldPercent(2, 83);
+    player.ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes{2}, 83);
     f.deploy(siphon, 3);
     f.state.ChangeSiphonedGold(-30);
     f.due();
@@ -1812,7 +1818,7 @@ void player_lifecycle() {
           std::ranges::none_of(player.subscriptions, &GameCore::Message::Handle::get) &&
           w.city_captured.Empty() && w.player_destroyed.Empty() &&
           std::ranges::all_of(w.mission_success, [](const auto& row) { return row.second.Empty(); }) &&
-          player.GetTargetCitySpyYieldPercent(2) == 50 && balance() == before - 169 + 256 + 30 * 256,
+          player.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{2}) == 50 && balance() == before - 169 + 256 + 30 * 256,
           "uninitialize disconnects without resetting saved data");
     {
         GameCore::Player::Espionage temporary{1};

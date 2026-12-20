@@ -319,7 +319,10 @@ std::unique_ptr<NameManager> NameManager::CreateComponent(GameCore::City::Placem
 
 // Linux XP2 RVA 0x2a00c30
 bool NameManager::GetUnitNamePart(const Unit&, Simulation::Components::Hash part, std::string& out, Simulation::Weighted::Roll roll) {
-    const auto range = std::ranges::equal_range(unit_parts, part, {}, &decltype(unit_parts)::value_type::first);
+    using Part = decltype(unit_parts)::value_type;
+    // Linux XP2 RVA 0x2a01e30
+    const auto less = [](const Part& lhs, const Part& rhs) { return lhs.first < rhs.first; };
+    const auto range = std::ranges::equal_range(unit_parts, Part{part, {}}, less);
     const auto count = static_cast<std::uint16_t>(range.size());
     if (!count) return false;
     out = range[roll(count, "NameManager::GetUnitNamePart")].second;

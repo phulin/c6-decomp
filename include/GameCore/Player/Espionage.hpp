@@ -8,6 +8,7 @@
 #include "GameCore/Random.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Player/CityWithSources.hpp"
+#include "GameCore/Player/TargetCitySpyYieldPercent.hpp"
 #include "Types/Vector.hpp"
 
 #include <array>
@@ -248,9 +249,8 @@ struct Espionage {
     std::int32_t capacity = 0;
     bool major = true;
     struct CounterYield { std::int32_t yield, amount, divisor; };
-    struct TargetYield { std::int32_t yield, percent; };
     std::vector<CounterYield> counter_yields{};
-    std::vector<TargetYield> target_yields{};
+    std::vector<TargetCitySpyYieldPercent> target_yields{};
     Instance* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
     // A simulation world may go away first. Retain its signal endpoints until
@@ -273,8 +273,8 @@ struct Espionage {
     [[nodiscard]] std::int32_t GetGlobalDefenseBonus() const;
     void ChangeExtraStealTechBoosts(std::int32_t);
     // Yield types are resolved collection indices.
-    void ChangeTargetCitySpyYieldPercent(std::int32_t yield, std::int32_t percent);
-    [[nodiscard]] std::int32_t GetTargetCitySpyYieldPercent(std::int32_t yield) const;
+    void ChangeTargetCitySpyYieldPercent(YieldTypes yield, std::int32_t percent);
+    [[nodiscard]] std::int32_t GetTargetCitySpyYieldPercent(YieldTypes yield) const;
     void AddCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
     void RemoveCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
     [[nodiscard]] std::int32_t GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const;
@@ -285,6 +285,7 @@ struct Espionage {
     void TurnStartReturnSpies(std::int32_t turn);
     void CheckNotifications() const;
     void MoveSpyOffMap(Simulation::SpyUnit&, std::uint32_t type_hash, std::int32_t return_turn, Simulation::PlotCoord);
+    void RemoveOffMapSpy(OffMapSpy* spy);
     Simulation::SpyUnit* AddReturningSpy(const OffMapSpy&);
     [[nodiscard]] std::uint32_t GetNumSpiesOffMap() const;
     [[nodiscard]] const OffMapSpy& GetNthOffMapSpy(std::int32_t index) const;

@@ -183,7 +183,8 @@ void Espionage::OnSpySuccessful(GameCore::Rules::Espionage::Shared::Instance& wo
                                       const GameCore::City::Instance* city, bool) {
     if (player == -1 || !city || player != GetPlayer().GetID()) return;
     auto& grants = world.placement().terrain.builder.game.grants;
-    for (auto [yield, percent] : target_yields) {
+    for (auto [type, percent] : target_yields) {
+        const auto yield = int(type);
         const auto& rates = city->yields.value();
         const auto amount = rates.GetYield(yield);
         const auto percent_q8 = Simulation::Int(Simulation::UInt(percent) << 8);
@@ -233,18 +234,22 @@ void Espionage::RemoveCounterSpyYieldAwardPerLevel(Simulation::Int yield, Simula
 }
 
 // Linux XP2 RVA 0x2af3260
-void Espionage::ChangeTargetCitySpyYieldPercent(Simulation::Int yield, Simulation::Int percent) {
-    if (yield == -1) return;
-    const auto it = std::ranges::find(target_yields, yield, &TargetYield::yield);
+void Espionage::ChangeTargetCitySpyYieldPercent(YieldTypes yield, Simulation::Int percent) {
+    if (yield == YieldTypes{-1}) return;
+    // Linux XP2 RVA 0x2af3ee0
+    const auto matches = [yield](const TargetCitySpyYieldPercent& row) { return row.m_eYieldType == yield; };
+    const auto it = std::ranges::find_if(target_yields, matches);
     if (it == target_yields.end()) target_yields.push_back({yield, percent});
-    else it->percent = Simulation::Int(Simulation::UInt(it->percent) + percent);
+    else it->m_iPercent = Simulation::Int(Simulation::UInt(it->m_iPercent) + percent);
 }
 
 // Linux XP2 RVA 0x2af3360
-Simulation::Int Espionage::GetTargetCitySpyYieldPercent(Simulation::Int yield) const {
-    if (yield == -1) return 0;
-    const auto it = std::ranges::find(target_yields, yield, &TargetYield::yield);
-    return it == target_yields.end() ? 0 : it->percent;
+Simulation::Int Espionage::GetTargetCitySpyYieldPercent(YieldTypes yield) const {
+    if (yield == YieldTypes{-1}) return 0;
+    // Linux XP2 RVA 0x2af3ef0
+    const auto matches = [yield](const TargetCitySpyYieldPercent& row) { return row.m_eYieldType == yield; };
+    const auto it = std::ranges::find_if(target_yields, matches);
+    return it == target_yields.end() ? 0 : it->m_iPercent;
 }
 
 // Linux XP2 RVA 0x2af1ad0
@@ -340,6 +345,13 @@ void SpyUnit::SetAiController(UInt value) {
 }
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2af29b0
+void Espionage::RemoveOffMapSpy(OffMapSpy* spy) {
+    // Linux XP2 RVA 0x2af3ed0
+    const auto matches = [spy](const OffMapSpy& row) { return row.m_iNameIndex == spy->m_iNameIndex; };
+    std::erase_if(off_map, matches);
+}
 
 // Linux XP2 RVA 0x21d63a0
 Simulation::UInt Espionage::GetNumSpiesOffMap() const {

@@ -261,7 +261,7 @@ bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(const EffectParameters& p
 bool AdjustPlayerTargetCitySpyYieldPercent::Apply(PlayerReference player) {
     auto* espionage = player->EditEspionage();
     if (!espionage) return false;
-    espionage->ChangeTargetCitySpyYieldPercent(int(m_Yield), m_Percent);
+    espionage->ChangeTargetCitySpyYieldPercent(m_Yield, m_Percent);
     return true;
 }
 
@@ -269,7 +269,7 @@ bool AdjustPlayerTargetCitySpyYieldPercent::Apply(PlayerReference player) {
 bool AdjustPlayerTargetCitySpyYieldPercent::Remove(PlayerReference player) {
     auto* espionage = player->EditEspionage();
     if (!espionage) return false;
-    espionage->ChangeTargetCitySpyYieldPercent(int(m_Yield), static_cast<int>(0u - m_Percent));
+    espionage->ChangeTargetCitySpyYieldPercent(m_Yield, static_cast<int>(0u - m_Percent));
     return true;
 }
 

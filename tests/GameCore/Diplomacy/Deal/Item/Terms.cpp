@@ -186,7 +186,11 @@ void TestCaptive() {
     Check(calls == 1 && offer->GetCapturedSpyIndex() == -1 && prison.spies.size() == 2 &&
           !prison.GetCapturedSpy(1,3) && prison.GetCapturedSpy(0,3) &&
           spies.off_map.size() == 1 && spies.off_map[0].m_iNameIndex == 9, "failed spawn still releases spy");
-    RemoveOffMapSpy(spies, SpyRecords::Traveler(14, 9));
+    auto missing = SpyRecords::Traveler(4, 11);
+    spies.RemoveOffMapSpy(&missing);
+    Check(spies.off_map.size() == 1, "same unit type with different name survives");
+    auto returned = SpyRecords::Traveler(14, 9);
+    spies.RemoveOffMapSpy(&returned);
     Check(spies.off_map.empty(), "off-map removal uses name alone");
 }
 
