@@ -601,12 +601,7 @@ int main(int argc, char** argv) {
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
-// XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
 // XP2 test 0x2063e00 Diplomatic::GetBestAction
-// XP2 test 0x2063f10 Diplomatic::EvaluateDeal
 // XP2 test 0x2064fb0 Diplomatic::EvaluateDealItemDesirability
-// XP2 test 0x2065630 Diplomatic::GetGoldToBalance
-// XP2 test 0x2065eb0 Diplomatic::CanBuildDeal
-// XP2 test 0x2067ec0 Diplomatic::TryBuildDeal
 // XP2 test 0x2067fd0 Diplomatic::ProcessDeal

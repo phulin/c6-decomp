@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class DealItemEval {
 public:
-    // XP2 declaration 0x2065540
     GameCore::AI::DealItemEval operator+(const GameCore::AI::DealItemEval & rhs) const;
-    // XP2 declaration 0x2065600
     bool operator>(const GameCore::AI::DealItemEval & rhs) const;
     // Linux XP2 RVA 0x206f3b0
     DealItemEval() = default;

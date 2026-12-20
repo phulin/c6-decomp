@@ -11,6 +11,16 @@ void check(bool ok, const char* message) {
 }
 
 void deal_item_eval_lifetimes() {
+    using GameCore::AI::DealItemEval;
+    DealItemEval a(5, 60), b(6, 40);
+    auto pair = a + b;
+    check(pair.DealItemIndex == 0 && pair.DealItemValue == 100 && pair.NumItems == 2,
+          "inclusive 100-point sum");
+    b.DealItemValue = 60;
+    b.NumItems = 3;
+    check((a + b).NumItems == 3 && (a + b).DealItemIndex == 0, "over-cap tie takes right count");
+    b.DealItemValue = 90;
+    check(a > b && !(b > a) && pair > a && !(pair > pair), "prefer fewer than three then compare value");
     GameCore::AI::DealItemEval empty;
     check(empty.DealItemIndex == 0 && empty.DealItemValue == GameCore::FixedPoint{0} &&
           empty.NumItems == 0,
@@ -52,6 +62,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2065540 DealItemEval::operator+
-// XP2 test 0x2065600 DealItemEval::operator>
