@@ -1,0 +1,82 @@
+#pragma once
+
+#include "GameCore/HashID.hpp"
+#include "GameCore/Types/Functions.hpp"
+
+namespace GameCore::Types {
+
+// Linux XP2 template Types.GetTypeHashT
+template<class Collection, class T>
+[[nodiscard]] uint GetTypeHashT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        return row ? row->GetTypeHash() : UINT32_MAX;
+    }
+    const HashID id(key);
+    return id.IsHash() ? id.ID : UINT32_MAX;
+}
+
+// Linux XP2 template Types.GetTypeIndexT
+template<class Collection, class T>
+[[nodiscard]] T GetTypeIndexT(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) return type;
+    const HashID id(key);
+    if (id.IsHash()) {
+        if (const auto* row = definitions.Find(id.ID))
+            return static_cast<T>(row->GetCollectionIndex());
+    }
+    return static_cast<T>(-1);
+}
+
+namespace detail {
+template<class Collection, class T>
+const auto* text_row(const Collection& definitions, T type) {
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) return definitions.At(key);
+    const HashID id(key);
+    return id.IsHash() ? definitions.Find(id.ID) : nullptr;
+}
+} // namespace detail
+
+// Linux XP2 template Types.GetTypeNameT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeNameT(const Collection& definitions, T type) {
+    const auto* row = detail::text_row(definitions, type);
+    return row ? row->GetTypeName() : "";
+}
+
+// Linux XP2 template Types.GetTypeDisplayNameT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeDisplayNameT(const Collection& definitions, T type) {
+    const auto* row = detail::text_row(definitions, type);
+    return row ? row->GetName() : "";
+}
+
+// Linux XP2 template Types.GetTypeDisplayDescriptionT
+template<class Collection, class T>
+[[nodiscard]] const char* GetTypeDisplayDescriptionT(const Collection& definitions, T type) {
+    const auto* row = detail::text_row(definitions, type);
+    return row ? row->GetDescription() : "";
+}
+
+// Linux XP2 template Types.GetHashT
+template<class T>
+[[nodiscard]] uint GetHashT(HashID id) {
+    return GetHash(static_cast<T>(id.ID));
+}
+
+// Linux XP2 template Types.GetIndexT
+template<class T>
+[[nodiscard]] T GetIndexT(HashID id) {
+    return GetIndex(static_cast<T>(id.ID));
+}
+
+// Linux XP2 template Types.GetNameT
+template<class T>
+[[nodiscard]] const char* GetNameT(HashID id) {
+    return GetName(static_cast<T>(id.ID));
+}
+
+} // namespace GameCore::Types
