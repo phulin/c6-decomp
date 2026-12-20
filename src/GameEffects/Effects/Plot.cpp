@@ -89,6 +89,22 @@ bool CityState::HasCityValidTerrainImprovement(Index improvement, Index terrain)
 // Linux XP2 RVA 0x2b12ef0
 void Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
     Index yield, Index person_class, Index resource, Index amount) {
+    if (auto rows = resource_source.lock()) {
+        if (amount < 0) {
+            auto first = std::ranges::find_if(*rows, [&](const auto& row) {
+                return int(row.m_eYield) == yield && int(row.m_eGreatPersonClass) == person_class &&
+                       int(row.m_eResource) == resource && row.m_iAmount == negate_amount(amount);
+            });
+            rows->erase(first, rows->end());
+        } else if (yield != -1 && person_class != -1 && resource != -1) {
+            auto& row = rows->emplace_back();
+            row.m_eYield = GameCore::YieldTypes(yield);
+            row.m_eGreatPersonClass = GameCore::GreatPersonClassTypes(person_class);
+            row.m_eResource = GameCore::ResourceTypes(resource);
+            row.m_iAmount = amount;
+        }
+        return;
+    }
     if (amount < 0) {
         retain_prefix(resource_modifiers, [&](const ResourceModifier& row) {
             return row.yield == yield && row.person_class == person_class && row.resource == resource

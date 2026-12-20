@@ -131,9 +131,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae03e0
 Districts Districts::Construct(Instance* player) {
-    Districts result{};
-    result.owner = player;
-    return result;
+    return Districts({}, {}, player);
 }
 
 } // namespace GameCore::Player
@@ -667,7 +665,7 @@ std::int32_t Districts::RecomputeCost(std::int32_t index) {
     const Simulation::Score::Player stats{.zoning = this};
     if (def.model >= 0 && def.model <= 5) {
         auto inputs = scaling;
-        if (owner && def.model >= 1 && def.model <= 4) {
+        if (!owner.IsNULL() && def.model >= 1 && def.model <= 4) {
             const auto* techs = owner->GetTechs();
             const auto* culture = owner->GetCulture();
             if (const auto* rules = Simulation::DistrictTechRules(*owner); techs && rules)
@@ -693,7 +691,7 @@ std::int32_t Districts::RecomputeCost(std::int32_t index) {
         cost = inputs.ComputeCostEscalation(def.model, cost, def.parameter, count);
     }
     auto rate = era_rate;
-    if (!rate && owner && owner->game && owner->GetEra() != -1)
+    if (!rate && !owner.IsNULL() && owner->game && owner->GetEra() != -1)
         rate = Simulation::Initialization::Initializer::GetDistrictProductionRate(owner->game->config);
     const auto multiplier = rate ? Simulation::PercentRatio(Simulation::Subtract(100, *rate)) : Simulation::one;
     const auto adjusted = Simulation::FromWhole(Simulation::AdjustWholeForGameSpeed(scaling.economic, cost));
@@ -947,6 +945,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae2620
 bool Districts::CanEverZone(std::int32_t index) const {
+    if (!replacements.empty()) return Simulation::Valid(replacements, index) && int(replacements[index]) == index;
     return Simulation::Valid(definitions, index) && (build_districts.empty() ||
         (Simulation::Valid(build_districts, index) && build_districts[index] == index));
 }
@@ -1446,6 +1445,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2ae2660
 std::int32_t Districts::GetBuildDistrict(std::int32_t type) const {
     const auto index = GetDistrictIndex(type);
+    if (!replacements.empty()) return Simulation::Valid(replacements, index) ? int(replacements[index]) : -1;
     if (index < 0 || build_districts.empty()) return index;
     return Simulation::Valid(build_districts, index) ? build_districts[index] : -1;
 }
@@ -1963,7 +1963,7 @@ bool BuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     }
     district->SetCost(GetDistrictProductionCost(index, feature));
     work.player.RecomputeCost(index);
-    if (auto* player = work.player.owner; player && player->player_signals)
+    if (auto* player = work.player.owner.edit(); player && player->player_signals)
         player->GetSignals().start_district_construction.Dispatch(DistrictTypes{index});
     if (work.started) work.started(index);
     if (original == index) {

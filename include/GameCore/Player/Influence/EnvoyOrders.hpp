@@ -40,11 +40,18 @@ struct EnvoyPlayer {
     DismissalCommands::Player& levy; // Shared level, suzerain and levy counter.
     Kind kind;
     Id minor_bonus = none, capital_plot = none;
-    std::array<Id, 64> received{}, virtual_tokens{}, modifier{}, maximum{}, open_borders{};
+    eastl::vector<int>& received = influence.received;
+    eastl::vector<int>& virtual_tokens = influence.virtual_tokens;
+    eastl::vector<int>& modifier = influence.modifier;
+    eastl::vector<int>& maximum = influence.maximum;
+    eastl::vector<int>& open_borders = influence.open_borders;
     std::bitset<64> blocked_from{};
-    std::array<Id, 64> copy_luxuries{}, copy_strategics{};
+    eastl::vector<int>& copy_luxuries = influence.copy_luxuries;
+    eastl::vector<int>& copy_strategics = influence.copy_strategics;
     std::vector<Id> yield_per_given_token{}, yield_per_tributary{}, yield_modifier_per_tributary{}; // Q8
-    Id suzerain_changes = 0, unique_bonus_disabled = 0, levy_discount_percent = 0;
+    int& suzerain_changes = influence.suzerain_changes;
+    int& unique_bonus_disabled = influence.unique_bonus_disabled;
+    int& levy_discount_percent = influence.levy_discount_percent;
 
     const Policies::PlayerPolicies* policies = nullptr;
     GameCore::Player::Congress* congress = nullptr;

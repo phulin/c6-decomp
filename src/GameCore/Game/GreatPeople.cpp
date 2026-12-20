@@ -189,9 +189,15 @@ Q8 CityView::GetCityHappinessGreatPersonModifier(Happiness state, Int type) cons
 
 namespace GameCore::Player {
 
-// The host binds the definition collection. Archive synchronisation is external.
+GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game)
+    : GreatPeoplePoints(nullptr, game) {}
+
+GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulation::ArchiveSync& sync)
+    : GreatPeoplePoints(&sync, game) {}
+
 // Linux XP2 RVA 0x2b11300
-GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game) : game(game), player(nullptr) {}
+GreatPeoplePoints::GreatPeoplePoints(Simulation::ArchiveSync* sync, GameCore::Game::GreatPeople& game)
+    : game(game), player(nullptr), m_syncArchive(*this, "PlayerGreatPeoplePoints", sync) {}
 
 // A null owner supports isolated queries before the component is attached.
 GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulation::GreatPeople::Player* owner) : GreatPeoplePoints(game) {
@@ -202,7 +208,14 @@ GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulati
 // Linux XP2 RVA 0x2b11290
 void GreatPeoplePoints::Initialize(Simulation::GreatPeople::Player& owner) {
     player = &owner;
+    m_pPlayer = owner.instance;
+    modifier_view.reset();
+    if (owner.plot_player) {
+        modifier_view = std::shared_ptr<Simulation::PlotYield::ResourceModifiers>(&resource_modifiers, [](auto*) {});
+        owner.plot_player->resource_source = modifier_view;
+    }
     archive_id = ComponentID{GameCore::PlayerTypes(GetPlayer()->id), 0, ComponentID::PLAYER_GPPOINTS}.GetBits();
+    m_syncArchive.SetID(archive_id);
     Reset();
 }
 
@@ -216,6 +229,7 @@ void GreatPeoplePoints::Reset() {
     bonus_percent.assign(game.classes.size(), 0);
     patronage_discounts.assign(game.yield_count, 0);
     yield_modifiers.assign(game.yield_count, 0);
+    resource_modifiers.clear();
     if (player && player->plot_player) player->plot_player->resource_modifiers.clear();
     earned_boosts.clear();
     blocked_classes.clear();
@@ -229,9 +243,11 @@ void GreatPeoplePoints::Uninitialize() {
     bonus_percent.clear();
     patronage_discounts.clear();
     yield_modifiers.clear();
+    resource_modifiers.clear();
     if (player && player->plot_player) player->plot_player->resource_modifiers.clear();
     // Parent, scalars, earned boosts and exclusions survive until Reset.
     archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x2b145d0
@@ -280,7 +296,7 @@ void GreatPeoplePoints::OnProjectAdvanced(Simulation::GreatPeople::Int project, 
                                                : active->culture.GetPercentCompleteAllCivics(active->civic_rules);
             amount = Simulation::ProductionCosts{}.ComputeCostEscalation(row.model, amount, row.parameter, progress);
         }
-        auto& income = earned.at(type);
+        auto& income = earned.at(type).raw;
         income = Simulation::GreatPeople::add(income, Simulation::GreatPeople::whole(amount));
         ChangePointsTotal(type, Simulation::GreatPeople::whole(amount));
     }
@@ -314,7 +330,7 @@ void GreatPeoplePoints::AddGreatPersonEarnedBoost(Simulation::GreatPeople::Int t
 
 } // namespace GameCore::Player
 
-namespace Simulation::GreatPeople {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b13920
 bool GreatPersonEarnedBoost::operator==(const GreatPersonEarnedBoost& row) const {
@@ -328,7 +344,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b136c0
 void GreatPeoplePoints::RemoveGreatPersonEarnedBoost(Simulation::GreatPeople::Int type, bool tech_boost, bool other_players) {
-    std::erase(earned_boosts, Simulation::GreatPeople::GreatPersonEarnedBoost{type, tech_boost, other_players});
+    eastl::erase(earned_boosts, GreatPersonEarnedBoost{type, tech_boost, other_players});
 }
 
 // Linux XP2 RVA 0x2b13940
@@ -343,14 +359,14 @@ bool GreatPeoplePoints::CanEarnPoints() const {
 
 // Linux XP2 RVA 0x2b12a00
 bool GreatPeoplePoints::IsGreatPersonClassNoPoints(Simulation::GreatPeople::Int type) const {
-    return std::ranges::find(blocked_classes, type) != blocked_classes.end();
+    return std::ranges::find(blocked_classes, GreatPersonClassTypes(type)) != blocked_classes.end();
 }
 
 // Linux XP2 RVA 0x2b137e0
 void GreatPeoplePoints::SetGreatPersonClassNoPoints(Simulation::GreatPeople::Int type, bool blocked) {
     if (type == Simulation::GreatPeople::none) return;
-    if (blocked) blocked_classes.push_back(type);
-    else if (auto it = std::ranges::find(blocked_classes, type); it != blocked_classes.end())
+    if (blocked) blocked_classes.push_back(GreatPersonClassTypes(type));
+    else if (auto it = std::ranges::find(blocked_classes, GreatPersonClassTypes(type)); it != blocked_classes.end())
         blocked_classes.erase(it);
 }
 
@@ -404,16 +420,16 @@ void GreatPeoplePoints::SetNoPatronageWith(Simulation::GreatPeople::Int yield, b
 
 // Linux XP2 RVA 0x2b123f0
 Simulation::GreatPeople::Q8 GreatPeoplePoints::GetPointsTotal(Simulation::GreatPeople::Int type) const {
-    return Simulation::GreatPeople::valid(totals, type) ? Simulation::GreatPeople::add(totals[type], Simulation::GreatPeople::whole(free_points)) : 0;
+    return Simulation::GreatPeople::valid(totals, type) ? Simulation::GreatPeople::add(totals[type].raw, Simulation::GreatPeople::whole(free_points)) : 0;
 }
 
 // Linux XP2 RVA 0x2b12460
 void GreatPeoplePoints::SetPointsTotal(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount) {
     if (!Simulation::GreatPeople::valid(totals, type)) return;
     amount = std::max(0, amount);
-    const auto old = totals[type];
+    const auto old = totals[type].raw;
     if ((!CanEarnPoints() && amount > old) || amount == old) return;
-    totals[type] = amount;
+    totals[type].raw = amount;
     const auto delta = amount - old;
     if (game.points_changed) game.points_changed(player->id, type, amount, delta);
     if (game.session) game.session->GetSignals().great_person_points.Emit(this, type, amount, delta);
@@ -424,27 +440,27 @@ void GreatPeoplePoints::SetPointsTotal(Simulation::GreatPeople::Int type, Simula
 // Linux XP2 RVA 0x2b12350
 void GreatPeoplePoints::ChangePointsTotal(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 delta) {
     if (!Simulation::GreatPeople::valid(totals, type) || (!CanEarnPoints() && delta > 0)) return;
-    SetPointsTotal(type, Simulation::GreatPeople::add(totals[type], delta));
+    SetPointsTotal(type, Simulation::GreatPeople::add(totals[type].raw, delta));
 }
 
 // Linux XP2 RVA 0x20a10a0
 Simulation::GreatPeople::Q8 GreatPeoplePoints::GetPointsEarnedThisTurn(Simulation::GreatPeople::Int type) const {
-    return earned.at(type);
+    return earned.at(type).raw;
 }
 
 // Linux XP2 RVA 0x2b125d0
 Simulation::GreatPeople::Q8 GreatPeoplePoints::GetBonusPointsPerTurn(Simulation::GreatPeople::Int type) const {
-    return Simulation::GreatPeople::valid(bonus, type) ? bonus[type] : 0;
+    return Simulation::GreatPeople::valid(bonus, type) ? bonus[type].raw : 0;
 }
 
 // Linux XP2 RVA 0x2b12620
 void GreatPeoplePoints::SetBonusPointsPerTurn(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount) {
-    if (Simulation::GreatPeople::valid(bonus, type)) bonus[type] = (amount >> 8) < 0 ? 0 : amount;
+    if (Simulation::GreatPeople::valid(bonus, type)) bonus[type].raw = (amount >> 8) < 0 ? 0 : amount;
 }
 
 // Linux XP2 RVA 0x2b12680
 void GreatPeoplePoints::ChangeBonusPointsPerTurn(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 delta) {
-    if (Simulation::GreatPeople::valid(bonus, type)) SetBonusPointsPerTurn(type, Simulation::GreatPeople::add(bonus[type], delta));
+    if (Simulation::GreatPeople::valid(bonus, type)) SetBonusPointsPerTurn(type, Simulation::GreatPeople::add(bonus[type].raw, delta));
 }
 
 // Linux XP2 RVA 0x2b126f0
@@ -495,7 +511,7 @@ void GreatPeoplePoints::DoTurn() {
     if (!CanEarnPoints()) return;
     for (Simulation::GreatPeople::Int type = 0; Simulation::GreatPeople::valid(game.classes, type); ++type) {
         const auto points = CalculatePointsPerTurn(type);
-        earned.at(type) = points;
+        earned.at(type).raw = points;
         if (points != 0) ChangePointsTotal(type, points);
     }
 }
@@ -511,12 +527,12 @@ Simulation::GreatPeople::Q8 GreatPeoplePoints::GetFaithFromUnusedGreatPeoplePoin
 
 // Linux XP2 RVA 0x2b12e50
 Simulation::GreatPeople::Q8 GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson(Simulation::GreatPeople::Int yield) const {
-    return Simulation::GreatPeople::valid(yield_modifiers, yield) ? yield_modifiers[yield] : 0;
+    return Simulation::GreatPeople::valid(yield_modifiers, yield) ? yield_modifiers[yield].raw : 0;
 }
 
 // Linux XP2 RVA 0x2b12ea0
 void GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson(Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Q8 amount) {
-    if (Simulation::GreatPeople::valid(yield_modifiers, yield)) yield_modifiers[yield] = amount;
+    if (Simulation::GreatPeople::valid(yield_modifiers, yield)) yield_modifiers[yield].raw = amount;
 }
 
 // Linux XP2 RVA 0x24220a0
@@ -2969,44 +2985,7 @@ String::Basic GreatPeople::TimelineEntry::toLogString() const {
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b33f70
-void GreatPeoplePoints::Destruct() {
-    /* XP2 assembly
-    0x2b33f70: push   rbx
-    0x2b33f71: mov    rbx,rdi
-    0x2b33f74: lea    rdi,[rbx+0x2a0]
-    0x2b33f7b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b33f80: lea    rdi,[rbx+0x270]
-    0x2b33f87: call   1f58640 <FAutoVariable<eastl::vector<GameCore::GreatPersonClassTypes, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33f8c: lea    rdi,[rbx+0x240]
-    0x2b33f93: call   1ee44b0 <FAutoVariable<eastl::vector<GameCore::Player::GreatPersonEarnedBoost, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33f98: lea    rdi,[rbx+0x228]
-    0x2b33f9f: call   1e81b80 <FAutoVariable<bool, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fa4: lea    rdi,[rbx+0x210]
-    0x2b33fab: call   1e81b80 <FAutoVariable<bool, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fb0: lea    rdi,[rbx+0x1e0]
-    0x2b33fb7: call   1f440f0 <FAutoVariable<eastl::vector<GameCore::Player::YieldChangePerEarnedGreatPersonClassOnResourceType, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fbc: lea    rdi,[rbx+0x1b0]
-    0x2b33fc3: call   1f6a900 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fc8: lea    rdi,[rbx+0x180]
-    0x2b33fcf: call   1fa2e30 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fd4: lea    rdi,[rbx+0x168]
-    0x2b33fdb: call   1e295f0 <FAutoVariable<int, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fe0: lea    rdi,[rbx+0x150]
-    0x2b33fe7: call   1e295f0 <FAutoVariable<int, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33fec: lea    rdi,[rbx+0x120]
-    0x2b33ff3: call   1fa2e30 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b33ff8: lea    rdi,[rbx+0xf0]
-    0x2b33fff: call   1f6a900 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b34004: lea    rdi,[rbx+0xc8]
-    0x2b3400b: call   1f216e0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b34010: lea    rdi,[rbx+0x98]
-    0x2b34017: call   1f6a900 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::GreatPeoplePoints>::~FAutoVariable()@plt>
-    0x2b3401c: mov    rdi,rbx
-    0x2b3401f: pop    rbx
-    0x2b34020: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b33f70);
-}
+// Linux XP2 RVA 0x2b33f70
+GreatPeoplePoints::~GreatPeoplePoints() = default;
 
 } // namespace GameCore::Player

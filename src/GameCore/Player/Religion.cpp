@@ -94,6 +94,14 @@ bool affordable(Id player, std::uint32_t city, FaithItem kind, Id type, Id forma
 
 namespace GameCore::Player {
 
+Religion::Religion(int player, std::uint32_t civilization, bool major, Simulation::ArchiveSync* sync)
+    : id(player), level(civilization), is_major(major), m_syncArchive(*this, "PlayerReligion", sync) {}
+
+Religion::Religion(Instance* owner, int player) : Religion(player) {
+    parent = owner;
+    spread_distance = spread_tech = great_person_founder = start_inquisition_charges = 0;
+}
+
 // Linux XP2 RVA 0x2b5d9b0
 Religion Religion::Construct(Instance* owner) {
     const Simulation::Religion::Id id = owner ? owner->GetID() : Simulation::Religion::none;
@@ -102,8 +110,7 @@ Religion Religion::Construct(Instance* owner) {
         auto& players = owner->game->grants->faith.players;
         if (id >= 0 && static_cast<std::size_t>(id) < players.size()) players[id] = {0, 0};
     }
-    return {.id = id, .spread_distance = 0, .spread_tech = 0, .great_person_founder = 0,
-            .start_inquisition_charges = 0, .parent = owner};
+    return Religion(owner, id);
 }
 
 int& Religion::WallAttackCount() {
@@ -153,14 +160,15 @@ void Religion::Initialize(Instance& owner, const Simulation::ReligiousActions::R
                                 std::size_t promotion_classes) {
     parent = &owner;
     actions = &rules;
+    m_pGameReligion = &rules.lifetime.world.religions;
     id = GetPlayer().GetID();
     archive_id = ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_RELIGION}.GetBits();
+    m_syncArchive.SetID(archive_id);
     strength_by_religion.assign(actions->lifetime.world.religions.religion_hashes.size(), 0);
-    auto disconnect = activated.Subscribe([this](const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) {
+    m_kGreatPersonActivatedHandle.Unsubscribe();
+    m_kGreatPersonActivatedHandle = activated.SubscribeHandle([this](const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) {
         OnGreatPersonActivated(unit, person);
-    });
-    if (unsubscribe) unsubscribe();
-    unsubscribe = std::move(disconnect);
+    }, &activation_endpoint);
     Reset(promotion_classes);
 }
 
@@ -205,11 +213,13 @@ void Religion::Reset(std::size_t promotion_classes) {
 // Linux XP2 RVA 0x2b5edc0
 void Religion::Uninitialize() {
     archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
     parent = nullptr;
     id = Simulation::Religion::none;
     actions = nullptr;
-    if (unsubscribe) unsubscribe();
-    unsubscribe = {};
+    m_pGameReligion = nullptr;
+    m_kGreatPersonActivatedHandle.Unsubscribe();
+    activation_endpoint.reset();
 }
 
 // Linux XP2 RVA 0x2b61050
@@ -234,7 +244,7 @@ Simulation::Religion::Id Religion::GetReligiousPressurePerGreatPersonActivated()
 // Linux XP2 RVA 0x2b5e980
 void Religion::OnGreatPersonActivated(const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) const {
     if (!unit || person == Simulation::Religion::none || unit->GetOwner() != GetPlayer().GetID()) return;
-    const auto& game = actions->lifetime.world.religions;
+    const auto& game = *m_pGameReligion;
     if (!unit->GetPlot(game.map) || GetReligiousPressurePerGreatPersonActivated() <= 0) return;
     Simulation::Religion::Id type = GetReligionTypeCreated(game);
     if (type == Simulation::Religion::none) type = GetReligionInMajorityOfCities(game);
@@ -677,86 +687,7 @@ Simulation::Religion::Q8 Religion::GetAdjacentCityReligiousPressure(Simulation::
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b5e670
-void Religion::Destruct() {
-    /* XP2 assembly
-    0x2b5e670: push   rbx
-    0x2b5e671: mov    rbx,rdi
-    0x2b5e674: lea    rdi,[rbx+0x410]
-    0x2b5e67b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2b5e680: lea    rdi,[rbx+0x3e8]
-    0x2b5e687: call   1e2db90 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e68c: lea    rdi,[rbx+0x3d0]
-    0x2b5e693: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e698: lea    rdi,[rbx+0x3b8]
-    0x2b5e69f: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6a4: lea    rdi,[rbx+0x3a0]
-    0x2b5e6ab: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6b0: lea    rdi,[rbx+0x388]
-    0x2b5e6b7: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6bc: lea    rdi,[rbx+0x370]
-    0x2b5e6c3: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6c8: lea    rdi,[rbx+0x358]
-    0x2b5e6cf: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6d4: lea    rdi,[rbx+0x340]
-    0x2b5e6db: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6e0: lea    rdi,[rbx+0x328]
-    0x2b5e6e7: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6ec: lea    rdi,[rbx+0x310]
-    0x2b5e6f3: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e6f8: lea    rdi,[rbx+0x2e8]
-    0x2b5e6ff: call   1e2db90 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e704: lea    rdi,[rbx+0x2d0]
-    0x2b5e70b: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e710: lea    rdi,[rbx+0x2b8]
-    0x2b5e717: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e71c: lea    rdi,[rbx+0x2a0]
-    0x2b5e723: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e728: lea    rdi,[rbx+0x288]
-    0x2b5e72f: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e734: lea    rdi,[rbx+0x270]
-    0x2b5e73b: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e740: lea    rdi,[rbx+0x258]
-    0x2b5e747: call   1f377d0 <FAutoVariable<GameCore::TechTypes, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e74c: lea    rdi,[rbx+0x240]
-    0x2b5e753: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e758: lea    rdi,[rbx+0x228]
-    0x2b5e75f: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e764: lea    rdi,[rbx+0x210]
-    0x2b5e76b: call   1ec5500 <FAutoVariable<bool, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e770: lea    rdi,[rbx+0x1f8]
-    0x2b5e777: call   1ec5500 <FAutoVariable<bool, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e77c: lea    rdi,[rbx+0x1e0]
-    0x2b5e783: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e788: lea    rdi,[rbx+0x1c8]
-    0x2b5e78f: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e794: lea    rdi,[rbx+0x1b0]
-    0x2b5e79b: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7a0: lea    rdi,[rbx+0x198]
-    0x2b5e7a7: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7ac: lea    rdi,[rbx+0x168]
-    0x2b5e7b3: call   1fb2960 <FAutoVariable<eastl::vector<GameCore::Player::ReligionBuildingYieldModifier, eastl::allocator>, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7b8: lea    rdi,[rbx+0x138]
-    0x2b5e7bf: call   1e0d390 <FAutoVariable<eastl::vector<GameCore::Player::BeliefYield, eastl::allocator>, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7c4: lea    rdi,[rbx+0x120]
-    0x2b5e7cb: call   1f778c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7d0: lea    rdi,[rbx+0x108]
-    0x2b5e7d7: call   1ed8210 <FAutoVariable<GameCore::GreatPersonIndividualTypes, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7dc: lea    rdi,[rbx+0xf0]
-    0x2b5e7e3: call   1ed9830 <FAutoVariable<int, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7e8: lea    rdi,[rbx+0xd8]
-    0x2b5e7ef: call   1e23420 <FAutoVariable<GameCore::BeliefTypes, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e7f4: lea    rdi,[rbx+0xc0]
-    0x2b5e7fb: call   1e23aa0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e800: lea    rdi,[rbx+0xa8]
-    0x2b5e807: call   1e23aa0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Religion>::~FAutoVariable()@plt>
-    0x2b5e80c: lea    rdi,[rbx+0x98]
-    0x2b5e813: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b5e818: mov    rdi,rbx
-    0x2b5e81b: pop    rbx
-    0x2b5e81c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b5e670);
-}
+// Linux XP2 RVA 0x2b5e670
+Religion::~Religion() = default;
 
 } // namespace GameCore::Player

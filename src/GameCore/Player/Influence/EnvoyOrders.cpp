@@ -56,14 +56,14 @@ void EnvoyPlayer::Reset(std::uint32_t yield_count) {
     influence.duplicate_tokens_when_rival_government = 0;
     influence.duplicate_tokens_when_trade_route_to = 0;
     influence.duplicate_tokens_when_same_religion = 0;
-    received.fill(0);
-    virtual_tokens.fill(0);
-    maximum.fill(0);
-    modifier.fill(0);
-    open_borders.fill(0);
+    received.assign(64, 0);
+    virtual_tokens.assign(64, 0);
+    maximum.assign(64, 0);
+    modifier.assign(64, 0);
+    open_borders.assign(64, 0);
     levy.discounts.clear();
-    copy_luxuries.fill(0);
-    copy_strategics.fill(0);
+    copy_luxuries.assign(64, 0);
+    copy_strategics.assign(64, 0);
     blocked_from.reset();
     yield_per_given_token.assign(yield_count, 0);
     yield_per_tributary.assign(yield_count, 0);
@@ -89,10 +89,10 @@ void EnvoyPlayer::Initialize(Id owner, std::uint32_t yield_count,
 // Linux XP2 RVA 0x2b206f0
 void EnvoyPlayer::Uninitialize() {
     if (!influence.initialized) return;
-    received.fill(0);
-    virtual_tokens.fill(0);
-    modifier.fill(0);
-    maximum.fill(0);
+    received.assign(64, 0);
+    virtual_tokens.assign(64, 0);
+    modifier.assign(64, 0);
+    maximum.assign(64, 0);
     blocked_from.reset();
     influence.initialized = false;
 }

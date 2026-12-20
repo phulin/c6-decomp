@@ -1,7 +1,14 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "FixedPointT.hpp"
+
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
+#include "GameCore/Player/GreatPersonEarnedBoost.hpp"
+#include <EASTL/vector.h>
 #include "XP2/Types.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
@@ -132,7 +139,8 @@ struct Player {
     // Missing leader or civilization definitions skip both trait tests.
     std::optional<std::vector<Int>> leader_traits{}, civilization_traits{};
     std::function<bool(Int type)> has_spawn_location{};
-    PlotYield::Player* plot_player = nullptr; // Owns the shared resource yield modifiers.
+    PlotYield::Player* plot_player = nullptr;
+    GameCore::Player::Instance* instance = nullptr;
 };
 
 }
@@ -142,11 +150,7 @@ namespace GameCore::Game { struct GreatPeople; }
 namespace Simulation::GreatPeople {
 struct GreatGrants;
 
-struct GreatPersonEarnedBoost {
-    Int person_class;
-    bool tech_boost, other_players;
-    bool operator==(const GreatPersonEarnedBoost&) const;
-};
+using GreatPersonEarnedBoost = GameCore::Player::GreatPersonEarnedBoost;
 
 }
 
@@ -154,7 +158,8 @@ namespace GameCore::Player {
 
 class GreatPeoplePoints {
 public:
-    explicit GreatPeoplePoints(GameCore::Game::GreatPeople& game); // Unattached, before Initialize.
+    explicit GreatPeoplePoints(GameCore::Game::GreatPeople& game);
+    GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulation::ArchiveSync& sync); // Unattached, before Initialize.
     // Keep definition counts stable between resets.
     GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulation::GreatPeople::Player* owner);
     std::uint64_t archive_id = UINT32_MAX;
@@ -167,7 +172,7 @@ public:
     void OnGreatPersonCreated(const GameCore::Unit::Instance& unit, Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Int percent,
                               Simulation::PlayerUpkeep&, GameCore::Random& gameplay);
     [[nodiscard]] std::vector<Simulation::GreatPeople::GreatPersonEarnedBoost> GetGreatPersonEarnedBoosts(Simulation::GreatPeople::Int type) const;
-    std::vector<Simulation::GreatPeople::GreatPersonEarnedBoost> earned_boosts;
+
     void AddGreatPersonEarnedBoost(Simulation::GreatPeople::Int type, bool tech_boost, bool other_players);
     void RemoveGreatPersonEarnedBoost(Simulation::GreatPeople::Int type, bool tech_boost, bool other_players);
     [[nodiscard]] bool CanEarnPoints() const;
@@ -203,18 +208,44 @@ private:
     friend struct Simulation::Initialization::GreatPeoplePointsStream;
     GameCore::Game::GreatPeople& game;
     Simulation::GreatPeople::Player* player;
-    std::vector<Simulation::GreatPeople::Q8> totals, earned, bonus;
-    std::vector<Simulation::GreatPeople::Int> bonus_percent, blocked_classes;
-    std::vector<Simulation::GreatPeople::Q8> yield_modifiers;
-    std::vector<Simulation::GreatPeople::Int> patronage_discounts;
-    bool no_faith = false, no_gold = false;
-    Simulation::GreatPeople::Int free_points = 0, refund_percent = 0;
+    GreatPeoplePoints(Simulation::ArchiveSync*, GameCore::Game::GreatPeople&);
+    FAutoArchiveClassContainer<GreatPeoplePoints> m_syncArchive;
+    FAutoVariable<eastl::vector<FixedPointT<8>>, GreatPeoplePoints> m_axPointsTotal{"m_axPointsTotal", m_syncArchive};
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, GreatPeoplePoints> m_axPointsEarnedThisTurn{"m_axPointsEarnedThisTurn", m_syncArchive};
+    FAutoVariable<eastl::vector<FixedPointT<8>>, GreatPeoplePoints> m_axBonusPointsPerTurn{"m_axBonusPointsPerTurn", m_syncArchive};
+    FAutoVariable<eastl::vector<int>, GreatPeoplePoints> m_aiBonusPointsPerTurnPercent{"m_aiBonusPointsPerTurnPercent", m_syncArchive};
+    FAutoVariable<int, GreatPeoplePoints> m_iFreeGreatPersonPoints{"m_iFreeGreatPersonPoints", m_syncArchive};
+    FAutoVariable<int, GreatPeoplePoints> m_iPointsRefundPercent{"m_iPointsRefundPercent", m_syncArchive};
+    FAutoVariable<eastl::vector<int>, GreatPeoplePoints> m_aiPatronageDiscountPercent{"m_aiPatronageDiscountPercent", m_syncArchive};
+    FAutoVariable<eastl::vector<FixedPointT<8>>, GreatPeoplePoints> m_axYieldModifierPerEarnedGreatPerson{"m_axYieldModifierPerEarnedGreatPerson", m_syncArchive};
+    FAutoVariable<eastl::vector<YieldChangePerEarnedGreatPersonClassOnResourceType>, GreatPeoplePoints> m_aYieldChangePerEarnedGreatPersonClass{"m_aYieldChangePerEarnedGreatPersonClass", m_syncArchive};
+    FAutoVariable<bool, GreatPeoplePoints> m_bNoPatronageFaith{"m_bNoPatronageFaith", m_syncArchive};
+    FAutoVariable<bool, GreatPeoplePoints> m_bNoPatronageGold{"m_bNoPatronageGold", m_syncArchive};
+    FAutoVariable<eastl::vector<GreatPersonEarnedBoost>, GreatPeoplePoints> m_aGreatPersonBoostList{"m_aGreatPersonBoostList", m_syncArchive};
+    FAutoVariable<eastl::vector<GreatPersonClassTypes>, GreatPeoplePoints> m_aGreatPersonClassNoPoints{"m_aGreatPersonClassNoPoints", m_syncArchive};
+    ParentPtr<Instance> m_pPlayer;
+    std::shared_ptr<Simulation::PlotYield::ResourceModifiers> modifier_view;
+    eastl::vector<FixedPointT<8>>& totals = m_axPointsTotal.m_value;
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& earned = m_axPointsEarnedThisTurn.m_value;
+    eastl::vector<FixedPointT<8>>& bonus = m_axBonusPointsPerTurn.m_value;
+    eastl::vector<int>& bonus_percent = m_aiBonusPointsPerTurnPercent.m_value;
+    int& free_points = m_iFreeGreatPersonPoints.m_value;
+    int& refund_percent = m_iPointsRefundPercent.m_value;
+    eastl::vector<int>& patronage_discounts = m_aiPatronageDiscountPercent.m_value;
+    eastl::vector<FixedPointT<8>>& yield_modifiers = m_axYieldModifierPerEarnedGreatPerson.m_value;
+    eastl::vector<YieldChangePerEarnedGreatPersonClassOnResourceType>& resource_modifiers = m_aYieldChangePerEarnedGreatPersonClass.m_value;
+    bool& no_faith = m_bNoPatronageFaith.m_value;
+    bool& no_gold = m_bNoPatronageGold.m_value;
+public:
+    eastl::vector<GreatPersonEarnedBoost>& earned_boosts = m_aGreatPersonBoostList.m_value;
+private:
+    eastl::vector<GreatPersonClassTypes>& blocked_classes = m_aGreatPersonClassNoPoints.m_value;
 
     [[nodiscard]] Simulation::GreatPeople::Q8 apply_bonuses(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 total) const;
 
 public:
     // XP2 declaration 0x2b33f70
-    void Destruct();
+    ~GreatPeoplePoints();
 };
 
 } // namespace GameCore::Player

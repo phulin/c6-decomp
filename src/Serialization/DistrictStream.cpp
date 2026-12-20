@@ -47,7 +47,7 @@ Hash hash(Hashes keys, Id value) {
     return index(keys, Hash(value)) < 0 ? none : Hash(value);
 }
 
-void write_array(Out& out, Hashes keys, const std::vector<Id>& values) {
+void write_array(Out& out, Hashes keys, const auto& values) {
     if (keys.size() != values.size()) throw std::invalid_argument("district array size mismatch");
     Write(out, Hash(keys.size()));
     for (std::size_t i = 0; i < keys.size(); ++i) {
@@ -56,7 +56,7 @@ void write_array(Out& out, Hashes keys, const std::vector<Id>& values) {
     }
 }
 
-void read_array(In& in, Hashes keys, std::vector<Id>& values) {
+void read_array(In& in, Hashes keys, auto& values) {
     values.resize(keys.size());
     for (auto n = take<Hash>(in); n; --n) {
         const auto i = index(keys, take<Hash>(in));
@@ -712,7 +712,7 @@ void DistrictStream::DestroyArchive(GameCore::Player::Districts& roster, Distric
 
 // Linux XP2 RVA 0x2ae00e0
 In& DistrictStream::ReadDistricts(In& in) const {
-    if (!manager.owner || manager.definitions.size() != districts.rows.size())
+    if (manager.owner.IsNULL() || manager.definitions.size() != districts.rows.size())
         throw std::invalid_argument("district load requires an initialized roster");
     const auto version = take(in);
     Storage storage;

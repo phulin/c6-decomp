@@ -52,7 +52,7 @@ rva	implementation	test	status	limits
 0x2a2e560	GameCore::Definition::Technology::GetTechnologyTypeHash	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
 0x2b13690	GameCore::Player::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
 0x2b136c0	GameCore::Player::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b13920	Simulation::GreatPeople::GreatPersonEarnedBoost::operator==	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b13920	GameCore::Player::GreatPersonEarnedBoost::operator==	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
 0x2b8a400	GameCore::Player::Techs::Techs	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8a8a0	GameCore::Player::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
 0x2b8a940	GameCore::Player::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.

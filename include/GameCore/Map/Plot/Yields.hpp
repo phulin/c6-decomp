@@ -1,5 +1,8 @@
 #pragma once
 
+#include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
+#include <EASTL/vector.h>
+
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "Types/Vector.hpp"
@@ -748,6 +751,8 @@ struct GreatPeople {
     [[nodiscard]] Index CountPeopleReceivedByPlayer(Index person_class, Index player) const;
 };
 
+using ResourceModifiers = eastl::vector<GameCore::Player::YieldChangePerEarnedGreatPersonClassOnResourceType>;
+
 struct ResourceModifier {
     Index yield, person_class, resource, amount;
 };
@@ -783,7 +788,8 @@ struct Player {
     std::optional<std::vector<std::uint16_t>> revealed{};
     // Null means the configured definition did not resolve.
     std::optional<std::vector<Index>> civilization_traits{}, leader_traits{};
-    std::vector<ResourceModifier> resource_modifiers{};
+    std::vector<ResourceModifier> resource_modifiers{}; // Standalone plots.
+    std::weak_ptr<ResourceModifiers> resource_source{};
     // Optional live player vector. The roster owns the storage.
     const std::vector<Index>* terrain_work_source = nullptr;
 

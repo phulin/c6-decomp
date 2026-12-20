@@ -56,11 +56,11 @@ std::int32_t Government::GetInfluenceTokensPerThreshold() const { return tokens_
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1f5f0
-Influence::Influence() = default;
+Influence::Influence(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "PlayerInfluence", sync) {}
 
 // Linux XP2 RVA 0x2b25870
 Instance& Influence::EditPlayer() {
-    if (!parent) throw std::logic_error("unbound influence player");
+    if (parent.IsNULL()) throw std::logic_error("unbound influence player");
     return *parent;
 }
 
@@ -753,81 +753,8 @@ void Influence::LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTyp
     ::xp2::unimplemented(0x2b24dc0);
 }
 
-// XP2 pending 0x2b34030
-void Influence::Destruct() {
-    /* XP2 assembly
-    0x2b34030: push   rbx
-    0x2b34031: mov    rbx,rdi
-    0x2b34034: lea    rdi,[rbx+0x4a0]
-    0x2b3403b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b34040: lea    rdi,[rbx+0x488]
-    0x2b34047: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3404c: lea    rdi,[rbx+0x470]
-    0x2b34053: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34058: lea    rdi,[rbx+0x458]
-    0x2b3405f: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34064: lea    rdi,[rbx+0x440]
-    0x2b3406b: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34070: lea    rdi,[rbx+0x428]
-    0x2b34077: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3407c: lea    rdi,[rbx+0x410]
-    0x2b34083: call   1f4d820 <FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34088: lea    rdi,[rbx+0x3e0]
-    0x2b3408f: call   1e34a50 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34094: lea    rdi,[rbx+0x3b0]
-    0x2b3409b: call   1e34a50 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340a0: lea    rdi,[rbx+0x380]
-    0x2b340a7: call   1e34a50 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340ac: lea    rdi,[rbx+0x350]
-    0x2b340b3: call   1ecf930 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340b8: lea    rdi,[rbx+0x320]
-    0x2b340bf: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340c4: lea    rdi,[rbx+0x2f0]
-    0x2b340cb: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340d0: lea    rdi,[rbx+0x2c0]
-    0x2b340d7: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340dc: lea    rdi,[rbx+0x290]
-    0x2b340e3: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340e8: lea    rdi,[rbx+0x260]
-    0x2b340ef: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b340f4: lea    rdi,[rbx+0x230]
-    0x2b340fb: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34100: lea    rdi,[rbx+0x200]
-    0x2b34107: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3410c: lea    rdi,[rbx+0x1d0]
-    0x2b34113: call   1e4a490 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34118: lea    rdi,[rbx+0x1b8]
-    0x2b3411f: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34124: lea    rdi,[rbx+0x1a0]
-    0x2b3412b: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34130: lea    rdi,[rbx+0x188]
-    0x2b34137: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3413c: lea    rdi,[rbx+0x170]
-    0x2b34143: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34148: lea    rdi,[rbx+0x158]
-    0x2b3414f: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34154: lea    rdi,[rbx+0x140]
-    0x2b3415b: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34160: lea    rdi,[rbx+0x128]
-    0x2b34167: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3416c: lea    rdi,[rbx+0x110]
-    0x2b34173: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34178: lea    rdi,[rbx+0xf8]
-    0x2b3417f: call   1e89d60 <FAutoVariable<int, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34184: lea    rdi,[rbx+0xe0]
-    0x2b3418b: call   1e86bc0 <FAutoVariable<bool, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b34190: lea    rdi,[rbx+0xc8]
-    0x2b34197: call   1e610f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b3419c: lea    rdi,[rbx+0xb0]
-    0x2b341a3: call   1e610f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b341a8: lea    rdi,[rbx+0x98]
-    0x2b341af: call   1e86bc0 <FAutoVariable<bool, GameCore::Player::Influence>::~FAutoVariable()@plt>
-    0x2b341b4: mov    rdi,rbx
-    0x2b341b7: pop    rbx
-    0x2b341b8: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b34030);
-}
+// Linux XP2 RVA 0x2b34030
+Influence::~Influence() = default;
 
 } // namespace GameCore::Player
 

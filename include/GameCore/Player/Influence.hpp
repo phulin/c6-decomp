@@ -1,5 +1,9 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "FixedPointT.hpp"
+
 #include "GameCore/Definition/IProperties.hpp"
 
 #include "XP2/Types.hpp"
@@ -8,6 +12,7 @@
 
 namespace GameCore::Definition { class Government_SlotCount; }
 
+#include <EASTL/vector.h>
 #include <bitset>
 #include <cstdint>
 #include <functional>
@@ -167,24 +172,67 @@ using Observer = std::function<void(const GameCore::Player::Influence&, Signal)>
 namespace GameCore::Player {
 
 struct Influence {
-    Influence();
-    Instance* parent = nullptr;
+    Influence(Simulation::ArchiveSync* sync = nullptr);
     Instance& EditPlayer();
-    bool initialized = false;
     Simulation::Influence::Id owner = Simulation::Influence::none;
-    std::int32_t points_earned_q8 = 0;
-    std::int32_t base_points_per_turn_q8 = 0;
-    bool not_earning_points = false;
-    std::int32_t points_threshold = 0;
-    std::int32_t tokens_per_threshold = 0;
-    std::int32_t tokens_to_give = 0;
+    FAutoArchiveClassContainer<Influence> m_syncArchive;
+    FAutoVariable<bool, Influence> m_isInitialized{"m_isInitialized", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Influence> m_xPointsEarned{"m_xPointsEarned", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Influence> m_xBasePointsPerTurn{"m_xBasePointsPerTurn", m_syncArchive};
+    FAutoVariable<bool, Influence> m_bNotEarningPoints{"m_bNotEarningPoints", m_syncArchive};
+    FAutoVariable<int, Influence> m_iPointsThreshold{"m_iPointsThreshold", m_syncArchive};
+    FAutoVariable<int, Influence> m_iTokensPerThreshold{"m_iTokensPerThreshold", m_syncArchive};
+    FAutoVariable<int, Influence> m_iTokensToGive{"m_iTokensToGive", m_syncArchive};
+    FAutoVariable<int, Influence> m_iDuplicateFirstTokens{"m_iDuplicateFirstTokens", m_syncArchive};
+    FAutoVariable<int, Influence> m_iTokensOnFirstToMeet{"m_iTokensOnFirstToMeet", m_syncArchive};
+    FAutoVariable<int, Influence> m_iTokensOnTradeRouteStarted{"m_iTokensOnTradeRouteStarted", m_syncArchive};
+    FAutoVariable<int, Influence> m_iDuplicateTokensWhenRivalGovernment{"m_iDuplicateTokensWhenRivalGovernment", m_syncArchive};
+    FAutoVariable<int, Influence> m_iDuplicateTokensWhenTradeRouteTo{"m_iDuplicateTokensWhenTradeRouteTo", m_syncArchive};
+    FAutoVariable<int, Influence> m_iDuplicateTokensWhenSameReligion{"m_iDuplicateTokensWhenSameReligion", m_syncArchive};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiTokensReceived{"m_aiTokensReceived", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiVirtualTokensReceived{"m_aiVirtualTokensReceived", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiTokensReceivedModifier{"m_aiTokensReceivedModifier", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiMaxTokensReceived{"m_aiMaxTokensReceived", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiOpenBordersCount{"m_aiOpenBordersCount", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiLevyDiscountPercent{"m_aiLevyDiscountPercent", m_syncArchive};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiCopyLuxuriesCount{"m_aiCopyLuxuriesCount", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<int>, Influence> m_aiCopyStrategicsCount{"m_aiCopyStrategicsCount", m_syncArchive, eastl::vector<int>(64)};
+    FAutoVariable<eastl::vector<bool>, Influence> m_disallowTokensFrom{"m_disallowTokensFrom", m_syncArchive};
+    FAutoVariable<eastl::vector<FixedPointT<8>>, Influence> m_axYieldPerGivenToken{"m_axYieldPerGivenToken", m_syncArchive};
+    FAutoVariable<eastl::vector<FixedPointT<8>>, Influence> m_axYieldPerTributary{"m_axYieldPerTributary", m_syncArchive};
+    FAutoVariable<eastl::vector<FixedPointT<8>>, Influence> m_axYieldModifierPerTributary{"m_axYieldModifierPerTributary", m_syncArchive};
+    FAutoVariable<PlayerTypes, Influence> m_eSuzerain{"m_eSuzerain", m_syncArchive};
+    FAutoVariable<int, Influence> m_iSuzerainChangedCount{"m_iSuzerainChangedCount", m_syncArchive};
+    FAutoVariable<int, Influence> m_iSuzerainUniqueBonusDisabledCount{"m_iSuzerainUniqueBonusDisabledCount", m_syncArchive};
+    FAutoVariable<int, Influence> m_iLevyTurnCounter{"m_iLevyTurnCounter", m_syncArchive};
+    FAutoVariable<int, Influence> m_iSuzerainVisibilityCounter{"m_iSuzerainVisibilityCounter", m_syncArchive};
+    FAutoVariable<int, Influence> m_iLevyDiscountPercent{"m_iLevyDiscountPercent", m_syncArchive};
+    ParentPtr<Instance> parent;
     bool giving_tokens_considered = true;
-    std::int32_t duplicate_first_tokens = 0;
-    std::int32_t tokens_on_first_to_meet = 0;
-    std::int32_t tokens_on_trade_route_started = 0;
-    std::int32_t duplicate_tokens_when_rival_government = 0;
-    std::int32_t duplicate_tokens_when_trade_route_to = 0;
-    std::int32_t duplicate_tokens_when_same_religion = 0;
+
+    bool& initialized = m_isInitialized.m_value;
+    int& points_earned_q8 = m_xPointsEarned.m_value.raw;
+    int& base_points_per_turn_q8 = m_xBasePointsPerTurn.m_value.raw;
+    bool& not_earning_points = m_bNotEarningPoints.m_value;
+    int& points_threshold = m_iPointsThreshold.m_value;
+    int& tokens_per_threshold = m_iTokensPerThreshold.m_value;
+    int& tokens_to_give = m_iTokensToGive.m_value;
+    int& duplicate_first_tokens = m_iDuplicateFirstTokens.m_value;
+    int& tokens_on_first_to_meet = m_iTokensOnFirstToMeet.m_value;
+    int& tokens_on_trade_route_started = m_iTokensOnTradeRouteStarted.m_value;
+    int& duplicate_tokens_when_rival_government = m_iDuplicateTokensWhenRivalGovernment.m_value;
+    int& duplicate_tokens_when_trade_route_to = m_iDuplicateTokensWhenTradeRouteTo.m_value;
+    int& duplicate_tokens_when_same_religion = m_iDuplicateTokensWhenSameReligion.m_value;
+    eastl::vector<int>& received = m_aiTokensReceived.m_value;
+    eastl::vector<int>& virtual_tokens = m_aiVirtualTokensReceived.m_value;
+    eastl::vector<int>& modifier = m_aiTokensReceivedModifier.m_value;
+    eastl::vector<int>& maximum = m_aiMaxTokensReceived.m_value;
+    eastl::vector<int>& open_borders = m_aiOpenBordersCount.m_value;
+    eastl::vector<int>& copy_luxuries = m_aiCopyLuxuriesCount.m_value;
+    eastl::vector<int>& copy_strategics = m_aiCopyStrategicsCount.m_value;
+    int& suzerain_changes = m_iSuzerainChangedCount.m_value;
+    int& unique_bonus_disabled = m_iSuzerainUniqueBonusDisabledCount.m_value;
+    int& levy_discount_percent = m_iLevyDiscountPercent.m_value;
 
     [[nodiscard]] Simulation::Influence::Id GetPlayer() const;
     [[nodiscard]] bool IsGivingTokensConsidered() const;
@@ -263,7 +311,7 @@ public:
     // XP2 declaration 0x2b24dc0
     void LogUnique(GameCore::PlayerTypes tokenSender, GameCore::PlayerTypes tokenReceiver, bool hadUnique) const;
     // XP2 declaration 0x2b34030
-    void Destruct();
+    ~Influence();
 };
 
 } // namespace GameCore::Player

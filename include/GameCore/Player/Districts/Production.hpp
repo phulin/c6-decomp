@@ -1,5 +1,9 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "FixedPointT.hpp"
+
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -8,12 +12,13 @@
 #include "GameCore/Player/DistrictCreateYield.hpp"
 #include "GameCore/Player/DistrictUnlockCivic.hpp"
 #include "GameCore/Player/DistrictUnlockTech.hpp"
-#include "FAutoVariable.hpp"
+
 
 #include <EASTL/vector.h>
 
 #include <cstdint>
 #include <deque>
+#include "Types/Vector.hpp"
 #include <functional>
 #include <map>
 #include <optional>
@@ -69,7 +74,7 @@ namespace GameCore::Player {
 struct Districts {
     [[nodiscard]] static Districts Construct(Instance*);
     std::span<const Simulation::ZoningDefinition> definitions;
-    std::vector<std::int32_t> costs;
+
     Simulation::ProductionCosts scaling{};
     std::int32_t city_count = 0;
     std::optional<std::int32_t> era_rate{};
@@ -78,9 +83,15 @@ struct Districts {
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> banned{};
-    std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
+
     std::vector<std::int32_t> banned_districts{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
+    Districts(std::span<const Simulation::ZoningDefinition> definitions = {}, std::vector<int> costs = {},
+              Instance* player = nullptr, Simulation::ArchiveSync* sync = nullptr);
+    void Uninitialize();
+    std::uint64_t archive_id = UINT32_MAX;
+    FAutoArchiveClassContainer<Districts> m_syncArchive;
+    ParentPtr<Instance> owner;
     // District placement owns the objects. The player indexes occupied slots.
     using List = std::map<std::uint32_t, Simulation::DistrictWork*, Simulation::Initialization::SlotOrder>;
     List districts{};
@@ -97,19 +108,33 @@ struct Districts {
                          std::int32_t type, GameCore::City::Instance&);
     Simulation::DistrictWork* Create(Simulation::DistrictConstruction::World&, Simulation::PlotCoord, std::int32_t type, GameCore::City::Instance&);
     void Destroy(const Simulation::DistrictWork*);
-    Instance* owner = nullptr;
+
     [[nodiscard]] const Instance& GetPlayer() const;
     [[nodiscard]] Instance& EditPlayer();
 
     Simulation::DistrictConstruction::World* sites = nullptr;
-    std::int32_t free_buildings = 0, non_specialty_envoys = 0;
-    std::vector<std::int32_t> free_building_exceptions{}, district_envoys{};
-    // The district manager archive is still unbound. The rows are owned by its native variables.
-    FAutoVariable<eastl::vector<DistrictCreateYield>, Districts> m_aCreationYields{};
-    FAutoVariable<eastl::vector<DistrictCreateUnit>, Districts> m_aCreationUnits{};
-    FAutoVariable<eastl::vector<DistrictAndBuildingsCreateUnitWithAbilityByClass>, Districts> m_aDistrictAndBuildingsCreationUnits{};
-    FAutoVariable<eastl::vector<DistrictUnlockTech>, Districts> m_aUnlockTechs{};
-    FAutoVariable<eastl::vector<DistrictUnlockCivic>, Districts> m_aUnlockCivics{};
+    FAutoVariable<int, Districts> m_iFreeBuildingWhenSpecialtyDistrictConstructed{"m_iFreeBuildingWhenSpecialtyDistrictConstructed", m_syncArchive};
+    FAutoVariable<int, Districts> m_iEnvoysNonSpecialty{"m_iEnvoysNonSpecialty", m_syncArchive};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_aCurrentDistrictCost{"m_aCurrentDistrictCost", m_syncArchive};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept{"m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept", m_syncArchive};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_aSpecificDistrictGrantEnvoys{"m_aSpecificDistrictGrantEnvoys", m_syncArchive};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_aDistrictCannotBeBuiltAdjacentToCity{"m_aDistrictCannotBeBuiltAdjacentToCity", m_syncArchive};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_aFeatureRequiredForSpecialtyDistricts{"m_aFeatureRequiredForSpecialtyDistricts", m_syncArchive};
+    FAutoVariable<::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>>, Districts> m_districtBuildMap{"m_districtBuildMap", m_syncArchive};
+    FAutoVariable<eastl::vector<DistrictCreateYield>, Districts> m_aCreationYields{"m_aCreationYields", m_syncArchive};
+    FAutoVariable<eastl::vector<DistrictCreateUnit>, Districts> m_aCreationUnits{"m_aCreationUnits", m_syncArchive};
+    FAutoVariable<eastl::vector<DistrictAndBuildingsCreateUnitWithAbilityByClass>, Districts> m_aDistrictAndBuildingsCreationUnits{"m_aDistrictAndBuildingsCreationUnits", m_syncArchive};
+    FAutoVariable<eastl::vector<DistrictUnlockTech>, Districts> m_aUnlockTechs{"m_aUnlockTechs", m_syncArchive};
+    FAutoVariable<eastl::vector<DistrictUnlockCivic>, Districts> m_aUnlockCivics{"m_aUnlockCivics", m_syncArchive};
+
+    int& free_buildings = m_iFreeBuildingWhenSpecialtyDistrictConstructed.m_value;
+    int& non_specialty_envoys = m_iEnvoysNonSpecialty.m_value;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& costs = m_aCurrentDistrictCost.m_value;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& free_building_exceptions = m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.m_value;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& district_envoys = m_aSpecificDistrictGrantEnvoys.m_value;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& no_adjacent_city = m_aDistrictCannotBeBuiltAdjacentToCity.m_value;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& required_features = m_aFeatureRequiredForSpecialtyDistricts.m_value;
+    ::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>>& replacements = m_districtBuildMap.m_value;
 
     [[nodiscard]] const eastl::vector<DistrictCreateYield>& CreationYields() const;
     [[nodiscard]] const eastl::vector<DistrictCreateUnit>& CreationUnits() const;
@@ -183,7 +208,7 @@ struct Districts {
 
 public:
     // XP2 declaration 0x2ae08f0
-    void Destruct();
+    ~Districts();
     // XP2 declaration 0x2ae21f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

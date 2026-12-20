@@ -1274,7 +1274,10 @@ void religious_bonuses() {
     };
     check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 12, "best eligible faith, last district type");
     auto& player = f.grants.State(0).religion;
-    player.strength_by_religion = {0, -2, 9};
+    player.strength_by_religion.clear();
+    player.strength_by_religion.push_back(0);
+    player.strength_by_religion.push_back(-2);
+    player.strength_by_religion.push_back(9);
     check(!rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious), "negative ignored");
     rules.religion_index = [](Id type) { return type + 1; };
     check(rules.GetPlayerReligionSpecificReligionCombatBonus(f.a.move, Type::religious) == 9 * 256 &&

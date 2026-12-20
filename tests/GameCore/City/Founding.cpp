@@ -1567,7 +1567,7 @@ void test_placement_effects() {
     GameCore::Player::Districts player{zones, {0, 0}};
     player.build_districts = replacements;
     GameCore::City::Placement::RecomputeAllCosts(player);
-    check(player.costs == std::vector<Id>{20, 40}, "costs in full definition order");
+    check(std::ranges::equal(player.costs, std::vector<Id>{20, 40}), "costs in full definition order");
     zones[1].cost = 60;
     f.worker_defs.districts = {{PlotYield::city_center}};
     auto& rules = f.worker_rules;

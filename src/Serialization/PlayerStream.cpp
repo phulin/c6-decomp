@@ -545,7 +545,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
         records.diplomacy_stream->player.player != player.id))
         throw std::invalid_argument("diplomacy belongs to another player");
     if (records.district_stream && (&records.district_stream->manager != player.districts ||
-        records.district_stream->manager.owner != &player))
+        records.district_stream->manager.owner.get() != &player))
         throw std::invalid_argument("player district manager belongs to another player");
     if (records.resources_stream && (&records.resources_stream->resources != player.GetResources() ||
         &records.resources_stream->resources.GetPlayer() != &player))
@@ -561,7 +561,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
     }
     if (records.religion_stream) {
         const auto& religion = records.religion_stream->player;
-        if (religion.id != player.id || (religion.parent && religion.parent != &player) ||
+        if (religion.id != player.id || (!religion.parent.IsNULL() && religion.parent.get() != &player) ||
             (player.GetReligion() && player.GetReligion() != &religion))
             throw std::invalid_argument("religion belongs to another player");
     }

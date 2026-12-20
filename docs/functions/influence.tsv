@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x243b480	GameCore::Player::Influence::GetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
 0x27de9c0	GameCore::Player::Influence::GetPointsEarned	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
 0x2aab950	Simulation::Influence::GetEnvoyPointsBonusFromAlliances	tests/GameCore/Player/Influence.cpp:Rates	implemented	Resolved ally and points per tributary supplied
-0x2b1f5f0	GameCore::Player::Influence::Influence	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Constructor aliases counted once. Shared fields tested in tests/GameCore/Player/Influence/EnvoyOrders.cpp:lifecycle. Archive bookkeeping excluded.
+0x2b1f5f0	GameCore::Player::Influence::Influence	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Constructor aliases counted once. Shared fields tested in tests/GameCore/Player/Influence/EnvoyOrders.cpp:lifecycle. Registers 31 variables. The envoy and levy views still supply blocked flags, yield rates, levy and suzerain state.
 0x2b20960	Simulation::Influence::CanGiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
 0x2b20a00	GameCore::Player::Influence::GetPointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	Government bonus and alliance inputs supplied
 0x2b20ae0	GameCore::Player::Influence::CheckForTokensEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	Wrapped zero Q8 divisor raises domain_error

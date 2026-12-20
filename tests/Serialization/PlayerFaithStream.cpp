@@ -166,7 +166,7 @@ void religion_versions() {
         Fixture f;
         auto& p = f.player;
         p.worship_modifiers = {{1, 55, false}};
-        p.strength_by_religion = {45};
+        p.strength_by_religion.assign(1, 45);
         p.archive_id = 193;
         p.has_spread_tech = true;
         p.WallAttackCountsByClass().assign(3, 70);
@@ -192,7 +192,7 @@ void religion_versions() {
               std::ranges::equal(p.WallAttackCountsByClass(), v >= 20 ? Ids{30, -31} : Ids{0, 0}) &&
               p.start_inquisition_charges == (v >= 15 ? 32 : -1) && p.trade_destination == (v >= 17 ? 33 : 0) &&
               p.trade_origin == (v >= 17 ? -34 : 0) && p.great_person_founder == (v >= 14 ? 0 : -1) &&
-              p.strength_by_religion == (v >= 16 ? Ids{35, 36, -37} : Ids{45}) &&
+              std::ranges::equal(p.strength_by_religion, (v >= 16 ? Ids{35, 36, -37} : Ids{45})) &&
               p.has_spread_tech && p.archive_id == 193, "wall counters, trade pressure, founder, retained state");
         if (v == 20) {
             std::ostringstream out;
@@ -295,7 +295,7 @@ void points_versions() {
               p.GetPatronageDiscountPercent(1) == (v >= 5 ? -9 : 0) &&
               p.GetBonusPointsPerTurnPercent(1) == (v >= 6 ? -9 : 9) &&
               p.GetYieldModifierPerEarnedGreatPerson(1) == (v >= 7 ? -257 : 0), "patronage and modifiers");
-        check(f.plots.resource_modifiers.size() == (v >= 13 ? 2u : 0u) &&
+        check(f.plots.resource_source.lock()->size() == (v >= 13 ? 2u : 0u) &&
               f.plots.GetYieldChangePerEarnedGreatPersonClassOnResource(0, 1, 0) == (v >= 13 ? 25 : 0) &&
               p.earned_boosts.size() == (v >= 10 ? 1u : 0u) &&
               (v < 10 || p.earned_boosts[0] == GreatPeople::GreatPersonEarnedBoost{1, true, v == 10}) &&

@@ -164,7 +164,13 @@ GrantPlayer& StartingGrants::State(Id owner) {
         Id owner;
         operator GameCore::Player::Treasury() const { return GameCore::Player::Treasury{owner}; }
     };
-    auto& state = players.try_emplace(owner, SlotTreasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
+    struct SlotReligion {
+        Id owner;
+        std::uint32_t level;
+        bool major;
+        operator GameCore::Player::Religion() const { return GameCore::Player::Religion{owner, level, major}; }
+    };
+    auto& state = players.try_emplace(owner, SlotTreasury{owner}, SlotReligion{owner, slot.level, slot.IsMajor()},
         GameCore::Player::Techs{parent}, GameCore::Player::Culture{civics, parent}, Policies::PlayerPolicies{policies},
         Research::ResearchEffects{}).first->second;
     state.research_effects.player = owner;

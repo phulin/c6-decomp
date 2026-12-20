@@ -109,11 +109,22 @@ struct Fixture : Test::ConstructionFixture {
         center->state.complete = true;
         manager.free_buildings = -3;
         manager.non_specialty_envoys = 7;
-        manager.costs = {55, 35};
-        manager.free_building_exceptions = {1, 2};
-        manager.district_envoys = {3, 4};
-        manager.no_adjacent_city = {5, 6};
-        manager.required_features = {-2, 1, 0};
+        manager.costs.clear();
+        manager.costs.push_back(55);
+        manager.costs.push_back(35);
+        manager.free_building_exceptions.clear();
+        manager.free_building_exceptions.push_back(1);
+        manager.free_building_exceptions.push_back(2);
+        manager.district_envoys.clear();
+        manager.district_envoys.push_back(3);
+        manager.district_envoys.push_back(4);
+        manager.no_adjacent_city.clear();
+        manager.no_adjacent_city.push_back(5);
+        manager.no_adjacent_city.push_back(6);
+        manager.required_features.clear();
+        manager.required_features.push_back(-2);
+        manager.required_features.push_back(1);
+        manager.required_features.push_back(0);
         manager.AddDistrictCreateYield(GameCore::YieldTypes(3), GameCore::DistrictTypes(1), 15, true, false,
             GameCore::ImprovementTypes(0));
         auto& unit = manager.StreamValue(manager.m_aCreationUnits).emplace_back();
@@ -196,7 +207,7 @@ void district_archive() {
         ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
     } restore;
     Test::DefinitionContext context(f.game);
-    check(&Globals::EditPlayer(GameCore::PlayerTypes(0)) == f.manager.owner, "live archive player");
+    check(&Globals::EditPlayer(GameCore::PlayerTypes(0)) == f.manager.owner.get(), "live archive player");
     const ComponentID key{PlayerTypes(0), 0x5000a, ComponentID::DISTRICT};
     FAutoArchiveHeader header{key.GetBits(), "District::Instance"};
     f.city.districts.ids = {key.GetID()};
@@ -422,7 +433,7 @@ void manager_versions() {
         wire.put('!');
         f.stream.ReadDistricts(wire);
         const auto& m = f.manager;
-        check(wire.get() == '!' && m.costs == Ids{53, 49} && m.free_buildings == (version >= 6 ? -1 : 0) &&
+        check(wire.get() == '!' && std::ranges::equal(m.costs, Ids{53, 49}) && m.free_buildings == (version >= 6 ? -1 : 0) &&
               m.non_specialty_envoys == (version >= 6 ? 2 : 0) && m.free_building_exceptions[0] == (version >= 6 ? 6 : 0) &&
               m.district_envoys[1] == (version >= 6 ? -6 : 0) && m.no_adjacent_city[1] == (version >= 7 ? 7 : 0) &&
               m.required_features[1] == (version >= 8 ? 8 : 0) && m.CreationUnits().size() == std::size_t(version >= 3) &&
@@ -448,7 +459,7 @@ void districts() {
         std::istringstream bad(data);
         reject([&] { dest.stream.ReadDistricts(bad); });
         check(m.districts.empty() && dest.sites.placed.empty() && !dest.plot.district &&
-              m.costs == Ids{31, 49}, "failed load published a partial district");
+              std::ranges::equal(m.costs, Ids{31, 49}), "failed load published a partial district");
     }
     m.sites = nullptr;
     dest.stream.ReadDistricts(wire);
@@ -462,7 +473,7 @@ void districts() {
           dest.yields.cities.front().districts.at(1) == dest.plot.district &&
           dest.plot.district == &district->state && district->GetCity(dest.sites) == &dest.city,
           "live player slots, map nodes, defenses and city order");
-    check(m.costs == Ids{55, 35} && m.no_adjacent_city == Ids{5, 6} && m.required_features == Ids{-2, 1, 0} &&
+    check(std::ranges::equal(m.costs, Ids{55, 35}) && std::ranges::equal(m.no_adjacent_city, Ids{5, 6}) && std::ranges::equal(m.required_features, Ids{-2, 1, 0}) &&
           m.CreationYields().at(0).m_iAmount == 15 && m.CreationUnits().at(0).m_eUnitTypeHash == 0xf0123456 &&
           int(m.UnlockTechs().at(0).m_eDistrict) == 0 && int(m.UnlockCivics().at(0).m_eDistrict) == 1 &&
           int(m.AbilityGrants().at(0).m_eDistrict) == 1 && m.non_specialty_envoys == 7 && m.free_buildings == -3,
