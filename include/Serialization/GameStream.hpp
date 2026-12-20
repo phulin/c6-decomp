@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "FAutoArchive.hpp"
+#include <map>
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -180,6 +182,11 @@ public:
     virtual void StartupGame();
     // XP2 declaration 0x290cfc0
     void RegisterAutoArchiveTypes();
+    struct ArchiveFactory {
+        FAutoArchive* (*create)(FAutoArchiveHeader&, Serialization::IStream&);
+        bool (*destroy)(FAutoArchiveHeader&);
+    };
+    std::map<std::string, ArchiveFactory> archiveFactories;
     virtual void ShutdownGame();
     virtual GameCore::Game::Instance * CreateGame();
     // XP2 declaration 0x290d590

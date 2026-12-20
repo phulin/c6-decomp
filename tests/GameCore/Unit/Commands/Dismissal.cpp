@@ -1,3 +1,9 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Messages/Manager.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "UnitAmountEffectFixture.hpp"
 #include "EffectDefinition.hpp"
@@ -415,6 +421,68 @@ void military() {
     f.unchanged_rng();
 }
 
+void recruitLevy() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    Game f;
+    auto& grants = f.grants.State(0);
+    grants.treasury.SetGoldBalance(100 * 256);
+    auto* soldier = f.grants.InitUnit(1, warrior, center);
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, resources};
+    upkeep.levies = &f.state;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.upkeep = &upkeep;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::Player::Operations::Manager registry;
+    registry.Initialize();
+    po::Manager orders{registry, f, 0, false, true, false, false};
+    orders.calls.valid_player = [](Id id) { return id == 1; };
+    f.state.Bind(orders);
+    Simulation::Messages::Manager messages;
+    messages.Initialize();
+    messages.BindPlayerOperations([&](Id) { return &orders; });
+    f.game.messages = &messages;
+    GameCore::AI::Control::Manager control;
+    control.initialized = true;
+    player.ai_control = &control;
+    bt::Manager trees;
+    player.behavior_trees = &trees;
+    trees.Initialize(&player);
+    GameCore::AI::Military military;
+    player.military_ai = &military;
+    auto& op = military.install(0x10001, player);
+    op.editTeams().emplace_back();
+    auto& tree = trees.install(0x10002, "Simple City Defense", 1, GameCore::AI::Control::ControlPriority{1});
+    tree.editOperationId() = op.GetControlId();
+    auto& node = tree.editDefinitions().front();
+    node = {bt::NODE_SHAPE::NS_DECISION, bt::NODE_TYPE::NT_RECRUIT_UNITS, {bt::RecruitUnitsData{}}, 1};
+    auto* flags = trees.EditBlackboard().GetList<bool>(bt::DataTypes::BOOL_DATA);
+    auto& data = node.Data.get<bt::RecruitUnitsData>();
+    data.AllowLevying.Initialize(flags, int(bt::DataTypes::BOOL_DATA), flags->emplace(true));
+    using Q8 = FixedPointT<8>;
+    // Supply off-turn military scores independently of the treasury and unit roster.
+    const_cast<std::vector<Q8>&>(military.GetLevyValues()) = {Q8{0}, Q8{4}};
+    const_cast<std::vector<Q8>&>(military.GetLevyCosts()) = {Q8{0}, Q8{6}};
+    auto execute = [&] { bt::RecruitUnitsNode::Execute(node.Data, tree, trees, player); };
+    tree.SetPresentValue(Q8{2});
+    execute();
+    check(grants.units.empty(), "equal levy score does not qualify");
+    tree.SetPresentValue(Q8::FromRaw(513));
+    execute();
+    check(grants.units.empty() && !soldier->operations.IsDelayedDeath(), "inactive turn blocks levy request");
+    orders.turn_active = true;
+    execute();
+    check(grants.units.size() == 1 && grants.units.begin()->second.GetAiController() == tree.GetControlId() &&
+          soldier->operations.IsDelayedDeath() && grants.treasury.GetGoldBalance() == 60 * 256 &&
+          f.stats.GetGoldSpentLevying() == 40, "recruitment assigns the newly transferred levy");
+    execute();
+    check(grants.units.size() == 1 && grants.treasury.GetGoldBalance() == 60 * 256, "cannot repeat an active levy");
+    f.unchanged_rng();
+}
+
 void counters() {
     Game f;
     auto& player = f.state.players[1];
@@ -536,6 +604,7 @@ int main() {
     individual_expiry();
     costs();
     military();
+    recruitLevy();
     counters();
     activation();
     sight();

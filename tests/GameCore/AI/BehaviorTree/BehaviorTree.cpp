@@ -1935,8 +1935,36 @@ void capturedTree(const char* path) {
     auto context = std::make_unique<Simulation::Test::DefinitionContext>(w->game);
     context->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
     context->context.LoadCatalogs();
-    Simulation::Test::BehaviorTreeGame active;
-    InitializeBehaviorTreeNodeIndices();
+    Simulation::Test::BehaviorTreeGame active(&context->global_ai);
+    context->global_ai.Initialize();
+    auto& factory = Factory::Edit();
+    factory.Initialize();
+    // Check catalog construction separately from the archived bytes.
+    // No decisions or orders are run on these copies.
+    {
+        auto recipient = std::make_unique<World>();
+        const auto& registry = GameCore::Definitions::GetNodeDefinitionDefinitions();
+        check(registry.GetCount() == unsigned(NODE_TYPE::Count));
+        for (const auto& type : registry) {
+            const auto index = type->GetCollectionIndex();
+            check(factory.definitionIndex(factory.nodeType(index)) == int(index));
+        }
+        unsigned count = 0, nodes = 0;
+        for (const auto& row : GameCore::Definitions::GetBehaviorTreeDefinitions()) {
+            BehaviorTree copy;
+            factory.CopyBehaviorTree(copy, row->GetTreeName(), "test", recipient->trees);
+            if (!copy.nodeCount()) throw std::runtime_error(row->GetTreeName());
+            ++count;
+            nodes += copy.nodeCount();
+            for (const auto& node : copy.definitions()) {
+                const auto index = factory.definitionIndex(node.NodeType);
+                check(factory.nodeType(index) == node.NodeType);
+                node.validateSharedTypes();
+            }
+        }
+        check(count == 30 && nodes == 594 && !recipient->signals.request_units.count &&
+              !recipient->gameplay.calls && !recipient->map_rng.calls);
+    }
 
     // The archived trigger borrows player 0's city 0x10000, plot 457 and
     // a live barbarian unit at 0x10000. No other map state is compared.
@@ -2038,7 +2066,9 @@ void TreeRestore(World& w) {
     auto& repo = *context->context.m_pkDefinitions;
     BehaviorTreeGame active;
     auto& nodes = const_cast<GameCore::Definition::NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions());
-    for (const auto* name : {"Notify Owner", "Turn Limiter", "SPY: Choose Mission", "SPY: Do Operation", "SPY: Travel"}) {
+    for (const auto* name : {"Notify Owner", "Turn Limiter", "SPY: Choose Mission", "SPY: Do Operation", "SPY: Travel",
+                             "Run Behavior Tree", "Choose Improvement", "Is Near Fallout", "LUA Script Condition",
+                             "Has Inquisition", "Launch Inquisition", "Operation Military Formation", "Use Scripted Command"}) {
         auto row = std::make_unique<GameCore::Definition::NodeDefinition>();
         row->SetNodeType(name);
         row->SetCollectionIndex(nodes.size());
@@ -2077,6 +2107,107 @@ void TreeRestore(World& w) {
         check(*copy.ImprovementPriority.Get() == 13 && *copy.CombatDistrictPriority.Get() == 47 &&
               !copy.PassiveDistrictPriority.Get() && copy.ContractId == 918);
         loaded.UninitializeData(NT_OPERATION_AIR_ATTACK);
+    }
+
+    {
+        using Simulation::MessageStream::Write;
+        using Simulation::MessageStream::WriteString;
+        context->context.RegisterAutoArchiveTypes();
+        const auto factory = context->context.archiveFactories.at("BehaviorTree");
+        FAutoArchiveHeader header;
+        header.m_id = GameCore::Player::ComponentID{GameCore::PlayerTypes{0}, 0x10007,
+                                                   GameCore::Player::ComponentID::AI_BEHAVIORTREE}.GetBits();
+        // AutoArchive fields have registration order, distinct from the v5 tree stream.
+        std::stringstream bytes;
+        Serialization::OStream stream{bytes, w.defs, {}};
+        NodeDefinition notice{NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}, 1};
+        auto& extra = notice.Data.get<NotifyOwnerData>().ExtraData;
+        w.bind(extra, INT_DATA, 83);
+        Write(bytes, 1u);
+        Write(bytes, 1u);
+        stream << notice;
+        Write(bytes, 1u);
+        stream << DecisionState{0, 1};
+        Write(bytes, 1u);
+        stream << BT_RUNNING;
+        for (auto flag : {true, true, false, false, true}) Write(bytes, flag);
+        Write(bytes, UINT32_MAX);
+        Write(bytes, 0x30007u);
+        Write(bytes, normal);
+        Write(bytes, high);
+        Write(bytes, -471);
+        WriteString(bytes, "Camp");
+        WriteString(bytes, "Alert");
+        stream << GameCore::AI::GameModifierAnalysis{};
+        Write(bytes, UINT32_MAX);
+        Write(bytes, 0u);
+        Serialization::IStream in{bytes, w.defs, {}};
+        auto* archive = factory.create(header, in);
+        auto* loaded = w.trees.FindById(0x30007);
+        check(loaded && archive == &loaded->GetAutoArchive() && bytes.peek() == EOF);
+        check(loaded->active() && loaded->temporary() && !loaded->CanRecruit() && loaded->actionsTaken());
+        check(loaded->GetTreeName() == "Alert" && loaded->ownerName() == "Camp" &&
+              loaded->GetPresentValue().raw == -471 && loaded->GetRecruitPriority() == high);
+        check(loaded->actions()[0] == BT_RUNNING && loaded->decisions()[0].Jump == 1 &&
+              loaded->editDefinitions()[0].Get<int>(0).Get() == extra.Get());
+        check(!w.signals.request_units.count && factory.destroy(header) && !factory.destroy(header));
+        std::istringstream truncated(bytes.str().substr(0, 4));
+        Serialization::IStream bad{truncated, w.defs, {}};
+        bool rejected = false;
+        try { factory.create(header, bad); } catch (const std::exception&) { rejected = true; }
+        check(rejected && !w.trees.FindById(0x30007) && !factory.destroy(header));
+        context->context.UnRegisterAutoArchiveTypes();
+        check(!context->context.archiveFactories.contains("BehaviorTree"));
+    }
+    {
+        NodeData concurrent{ConcurrentNodeData{}};
+        check(concurrent.ToStringNodeData(NT_CONCURRENT) ==
+              "MaxFailures=-1, ExitOnSuccess=0, CurrentFailures=0, LastChildIndex=0");
+        NodeData city{CityAttackUnitsData{}};
+        check(city.ToStringNodeData(NT_CITY_ATTACK_UNITS) == "PreferredTag=nullptr, TagHash=0, AttackedUnit=0");
+        check(NodeData{}.ToStringNodeData(NT_OPERATION_CITY_ATTACK) == "No Data");
+
+        std::array<NodeDefinition, 8> source{{
+            {NS_SUBTREE, NT_RUNTREE, {RunBehaviorTreeData{}}, 1},
+            {NS_LEAF, NT_CHOOSE_IMPROVEMENT, {ChooseImprovementData{}}, 1},
+            {NS_DECISION, NT_IS_NEAR_FALLOUT, {IsNearFalloutData{}}, 1},
+            {NS_DECISION, NT_LUA_SCRIPT, {LuaScriptData{}}, 1},
+            {NS_DECISION, NT_HAS_INQUISITION, {HasInquisitionData{}}, 1},
+            {NS_LEAF, NT_LAUNCH_INQUISITION, {LaunchInquisitionData{}}, 1},
+            {NS_LEAF, NT_OPERATION_MILITARY_FORMATION, {}, 0},
+            {NS_LEAF, NT_USE_SCRIPTED_COMMAND, {}, 0}
+        }};
+        auto& run = source[0].Data.get<RunBehaviorTreeData>();
+        run.Initialized = true;
+        run.ChildTree = -13;
+        w.bind(run.BehaviorTreeDataTag, STRING_DATA, "nested");
+        auto& choice = source[1].Data.get<ChooseImprovementData>();
+        choice.BuilderType = GameCore::UnitTypes{-1};
+        w.bind(choice.ImprovementLocation, MAP_POINT_DATA, {17, 42});
+        w.bind(source[2].Data.get<IsNearFalloutData>().Range, INT_DATA, 4);
+        w.bind(source[3].Data.get<LuaScriptData>().FunctionName, STRING_DATA, "CivRoyale_SmallSafeZone");
+        w.bind(source[4].Data.get<HasInquisitionData>().Unused, INT_DATA, 8);
+        w.bind(source[5].Data.get<LaunchInquisitionData>().Units, ID_LIST, {});
+        check(source[0].Data.ToStringNodeData(NT_RUNTREE).find("NodeType=5,Share -1:-1,") == 0);
+        std::stringstream fields;
+        Serialization::OStream out{fields, w.defs, {}};
+        for (auto& node : source) out << node;
+        Serialization::IStream input{fields, w.defs, {}};
+        for (auto& original : source) {
+            NodeDefinition copy;
+            input >> copy;
+            check(copy.NodeType == original.NodeType);
+            copy.Data.SyncNodeData(copy.NodeType, w.trees.EditBlackboard());
+            const auto before = original.sharedSlots(), after = copy.sharedSlots();
+            for (unsigned i = 0; i < before.size(); ++i)
+                check(before[i].type == after[i].type && before[i].index == after[i].index);
+            if (copy.NodeType == NT_RUNTREE) {
+                auto& child = copy.Data.get<RunBehaviorTreeData>();
+                check(child.Initialized && child.ChildTree == -13 && *child.BehaviorTreeDataTag.Get() == "nested");
+            }
+            copy.Data.UninitializeData(copy.NodeType);
+        }
+        check(fields.peek() == EOF);
     }
 
     // The three v33 spy payloads share board handles with runtime fields

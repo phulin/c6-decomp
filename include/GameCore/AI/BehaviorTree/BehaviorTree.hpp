@@ -97,6 +97,7 @@ public:
 
     Manager& manager() const;
 private:
+    friend class Manager;
     FAutoArchiveClassContainer<BehaviorTree> m_syncArchive;
     template<class T> using Vector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     FAutoVariable<unsigned, BehaviorTree> m_numNodes{"m_numNodes", m_syncArchive, 0};
