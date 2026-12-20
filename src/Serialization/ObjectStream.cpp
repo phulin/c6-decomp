@@ -448,7 +448,7 @@ void dispatchObject(const ObjectTypeId& type, Visit visit) {
     if (matches(0x4735e437a06020a3ULL, 0x67ad3324b6431193ULL)) return visit.template operator()<types::Unit>();
     if (matches(0x4dc038f94692ad40ULL, 0x43d82fc6fcbda890ULL)) return visit.template operator()<types::UnitDeath>();
     if (matches(0x41ea25c94cc798deULL, 0xf7dc5fc25faaad8aULL)) return visit.template operator()<types::Congress>();
-    throw std::runtime_error("unknown GameEffects object GUID");
+    visit.template operator()<void>();
 }
 
 template<class T, class Codec, class Call>
@@ -468,19 +468,60 @@ GameEffects::ObjectPool& checkedPool(const Simulation::Modifiers::Events::Object
 }
 }
 
+// Linux XP2 RVA 0x23f85e0
+OStream& operator<<(OStream& out, const Types::guid_t& guid) {
+    out << guid.data1 << guid.data2 << guid.data3;
+    for (auto byte : guid.data4) out << byte;
+    return out;
+}
+
+// Linux XP2 RVA 0x23f8680
+IStream& operator>>(IStream& in, Types::guid_t& guid) {
+    in >> guid.data1 >> guid.data2 >> guid.data3;
+    for (auto& byte : guid.data4) in >> byte;
+    return in;
+}
+
+namespace {
+bool persistentObject(const ModifierObjectReference& object) {
+    if (!object) return false;
+    const auto* owner = dynamic_cast<const types::ModifierObject*>(object.get());
+    if (!owner) throw std::logic_error("invalid GameEffects object");
+    return !owner->temporary;
+}
+}
+
+// Linux XP2 RVA 0x23f84f0
+OStream& operator<<(OStream& out, const ModifierObjectReferenceList& objects) {
+    unsigned count = 0;
+    for (const auto& object : objects)
+        if (persistentObject(object)) ++count;
+    out << count;
+    for (auto object : objects)
+        if (persistentObject(object)) out << object;
+    return out;
+}
+
+// Linux XP2 RVA 0x23f8480
+IStream& operator>>(IStream& in, ModifierObjectReferenceList& objects) {
+    unsigned count = 0;
+    in >> count;
+    objects.resize(count);
+    for (auto& object : objects) in >> object;
+    return in;
+}
+
 // Linux XP2 RVA 0x23f4d70
 OStream& operator<<(OStream& out, const ModifierObjectReference& object) {
-    const auto owner = std::dynamic_pointer_cast<types::ModifierObject>(object);
-    if (object && !owner) throw std::logic_error("invalid GameEffects object");
-    const bool present = owner && !owner->temporary;
-    wire::Write(out.bytes, present);
+    const bool present = persistentObject(object);
+    out << present;
     if (!present) return out;
-    wire::Write(out.bytes, std::uint8_t{1});
     const auto type = object->GetTypeId();
-    for (auto byte : object->GetTypeId().bytes) wire::Write(out.bytes, byte);
+    out << std::uint8_t{1} << std::bit_cast<Types::guid_t>(type);
     const auto& codec = required(out.objects);
     dispatchObject(type, [&]<class T>() {
-        if constexpr (std::is_same_v<T, types::City>) tags::Save(out, object, tags::CityObject_t{});
+        if constexpr (std::is_void_v<T>) throw std::runtime_error("unknown GameEffects object GUID");
+        else if constexpr (std::is_same_v<T, types::City>) tags::Save(out, object, tags::CityObject_t{});
         else if constexpr (std::is_same_v<T, types::Governor>) tags::Save(out, object, tags::GovernorObject_t{});
         else {
             const auto owner = std::static_pointer_cast<T>(object);
@@ -494,832 +535,23 @@ OStream& operator<<(OStream& out, const ModifierObjectReference& object) {
 
 // Linux XP2 RVA 0x23f61d0
 IStream& operator>>(IStream& in, ModifierObjectReference& object) {
-    /* XP2 assembly
-    0x23f61d0: push   r15
-    0x23f61d2: push   r14
-    0x23f61d4: push   rbx
-    0x23f61d5: sub    rsp,0x60
-    0x23f61d9: mov    rbx,rsi
-    0x23f61dc: mov    r14,rdi
-    0x23f61df: mov    BYTE PTR [rsp+0x47],0x0
-    0x23f61e4: lea    rsi,[rsp+0x47]
-    0x23f61e9: call   1f3f970 <Serialization::IStream& Serialization::IStream::operator>><bool>(bool&)@plt>
-    0x23f61ee: cmp    BYTE PTR [rsp+0x47],0x0
-    0x23f61f3: je     23f6daa
-    0x23f61f9: mov    BYTE PTR [rsp+0x5b],0x0
-    0x23f61fe: lea    rsi,[rsp+0x5b]
-    0x23f6203: mov    rdi,r14
-    0x23f6206: call   1f28600 <Serialization::IStream& Serialization::IStream::operator>><unsigned char>(unsigned char&)@plt>
-    0x23f620b: lea    rsi,[rsp+0x48]
-    0x23f6210: mov    rdi,r14
-    0x23f6213: call   1f29f10 <Serialization::operator>>(Serialization::IStream&, Types::guid_t&)@plt>
-    0x23f6218: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f621d: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6222: movabs rdx,0x4bd97c56691227ab
-    0x23f622c: movabs rcx,0x9d66752b9d720ab1
-    0x23f6236: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f623b: test   al,al
-    0x23f623d: je     23f62bd
-    0x23f623f: xorps  xmm0,xmm0
-    0x23f6242: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6246: mov    rsi,rsp
-    0x23f6249: mov    rdi,r14
-    0x23f624c: call   1f53120 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Alliance>&)@plt>
-    0x23f6251: mov    rax,QWORD PTR [rsp]
-    0x23f6255: mov    QWORD PTR [rsp+0x20],rax
-    0x23f625a: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f625f: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6264: test   rax,rax
-    0x23f6267: je     23f6272
-    0x23f6269: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6272: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6277: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f627c: xorps  xmm0,xmm0
-    0x23f627f: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6284: mov    rdx,QWORD PTR [rbx]
-    0x23f6287: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f628c: mov    QWORD PTR [rbx],rax
-    0x23f628f: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6293: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6298: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f629c: lea    rdi,[rsp+0x10]
-    0x23f62a1: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f62a6: lea    rdi,[rsp+0x20]
-    0x23f62ab: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f62b0: mov    rdi,rsp
-    0x23f62b3: call   1e32150 <std::__1::shared_ptr<GameEffects::Objects::Alliance>::~shared_ptr()@plt>
-    0x23f62b8: jmp    23f6dde
-    0x23f62bd: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f62c2: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f62c7: movabs rdx,0x4be91ded3cdd3a5c
-    0x23f62d1: movabs rcx,0xbb221a995c3eb5bf
-    0x23f62db: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f62e0: test   al,al
-    0x23f62e2: je     23f6362
-    0x23f62e4: xorps  xmm0,xmm0
-    0x23f62e7: movaps XMMWORD PTR [rsp],xmm0
-    0x23f62eb: mov    rsi,rsp
-    0x23f62ee: mov    rdi,r14
-    0x23f62f1: call   1e015f0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::ArtifactExtraction>&)@plt>
-    0x23f62f6: mov    rax,QWORD PTR [rsp]
-    0x23f62fa: mov    QWORD PTR [rsp+0x20],rax
-    0x23f62ff: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6304: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6309: test   rax,rax
-    0x23f630c: je     23f6317
-    0x23f630e: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6317: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f631c: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6321: xorps  xmm0,xmm0
-    0x23f6324: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6329: mov    rdx,QWORD PTR [rbx]
-    0x23f632c: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6331: mov    QWORD PTR [rbx],rax
-    0x23f6334: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6338: mov    QWORD PTR [rsp+0x18],rax
-    0x23f633d: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6341: lea    rdi,[rsp+0x10]
-    0x23f6346: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f634b: lea    rdi,[rsp+0x20]
-    0x23f6350: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6355: mov    rdi,rsp
-    0x23f6358: call   1f5baa0 <std::__1::shared_ptr<GameEffects::Objects::ArtifactExtraction>::~shared_ptr()@plt>
-    0x23f635d: jmp    23f6dde
-    0x23f6362: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6367: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f636c: movabs rdx,0x4d5f3ad18f769784
-    0x23f6376: movabs rcx,0x601797ef21c756a5
-    0x23f6380: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6385: test   al,al
-    0x23f6387: je     23f6399
-    0x23f6389: mov    rdi,r14
-    0x23f638c: mov    rsi,rbx
-    0x23f638f: call   1eb3910 <GameEffects::Serialization::Load(Serialization::IStream&, std::__1::shared_ptr<GameEffects::IModifierObject>&, GameEffects::Serialization::CityObject_t)@plt>
-    0x23f6394: jmp    23f6dde
-    0x23f6399: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f639e: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f63a3: movabs rdx,0x4c43871eb814801d
-    0x23f63ad: movabs rcx,0xf0f1f9cec1cf0384
-    0x23f63b7: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f63bc: test   al,al
-    0x23f63be: je     23f646a
-    0x23f63c4: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f63cc: lea    rsi,[rsp+0x20]
-    0x23f63d1: mov    rdi,r14
-    0x23f63d4: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f63d9: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f63e1: mov    DWORD PTR [rsp+0x3c],0xffffffff
-    0x23f63e9: lea    rsi,[rsp+0x40]
-    0x23f63ee: mov    rdi,r14
-    0x23f63f1: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f63f6: lea    rsi,[rsp+0x3c]
-    0x23f63fb: mov    rdi,r14
-    0x23f63fe: call   1f904b0 <Serialization::operator>>(Serialization::IStream&, GameCore::CivicTypes&)@plt>
-    0x23f6403: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f6407: cmp    edi,0xffffffff
-    0x23f640a: je     23f6daa
-    0x23f6410: cmp    edi,0x41
-    0x23f6413: jge    23f6daa
-    0x23f6419: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f641e: mov    edx,DWORD PTR [rsp+0x3c]
-    0x23f6422: mov    r15,rsp
-    0x23f6425: mov    rdi,r15
-    0x23f6428: mov    rsi,rax
-    0x23f642b: call   1e53390 <GameEffects::MakeObject(GameCore::Player::Instance const*, GameCore::CivicTypes)@plt>
-    0x23f6430: mov    rax,QWORD PTR [rsp]
-    0x23f6434: mov    rcx,QWORD PTR [rsp+0x8]
-    0x23f6439: xorps  xmm0,xmm0
-    0x23f643c: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6440: mov    rdx,QWORD PTR [rbx]
-    0x23f6443: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6448: mov    QWORD PTR [rbx],rax
-    0x23f644b: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f644f: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6454: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6458: lea    rdi,[rsp+0x10]
-    0x23f645d: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6462: mov    rdi,r15
-    0x23f6465: jmp    23f6dd9
-    0x23f646a: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f646f: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6474: movabs rdx,0x44146d4f8e47cb11
-    0x23f647e: movabs rcx,0xc2d31d316f46c2ab
-    0x23f6488: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f648d: test   al,al
-    0x23f648f: je     23f650f
-    0x23f6491: xorps  xmm0,xmm0
-    0x23f6494: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6498: mov    rsi,rsp
-    0x23f649b: mov    rdi,r14
-    0x23f649e: call   1e42b30 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::District>&)@plt>
-    0x23f64a3: mov    rax,QWORD PTR [rsp]
-    0x23f64a7: mov    QWORD PTR [rsp+0x20],rax
-    0x23f64ac: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f64b1: mov    QWORD PTR [rsp+0x28],rax
-    0x23f64b6: test   rax,rax
-    0x23f64b9: je     23f64c4
-    0x23f64bb: lock add QWORD PTR [rax+0x8],0x1
-    0x23f64c4: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f64c9: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f64ce: xorps  xmm0,xmm0
-    0x23f64d1: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f64d6: mov    rdx,QWORD PTR [rbx]
-    0x23f64d9: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f64de: mov    QWORD PTR [rbx],rax
-    0x23f64e1: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f64e5: mov    QWORD PTR [rsp+0x18],rax
-    0x23f64ea: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f64ee: lea    rdi,[rsp+0x10]
-    0x23f64f3: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f64f8: lea    rdi,[rsp+0x20]
-    0x23f64fd: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6502: mov    rdi,rsp
-    0x23f6505: call   1eb1850 <std::__1::shared_ptr<GameEffects::Objects::District>::~shared_ptr()@plt>
-    0x23f650a: jmp    23f6dde
-    0x23f650f: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6514: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6519: movabs rdx,0x45187211a832001b
-    0x23f6523: movabs rcx,0x45d5b4a0d8bd9389
-    0x23f652d: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6532: test   al,al
-    0x23f6534: je     23f65b4
-    0x23f6536: xorps  xmm0,xmm0
-    0x23f6539: movaps XMMWORD PTR [rsp],xmm0
-    0x23f653d: mov    rsi,rsp
-    0x23f6540: mov    rdi,r14
-    0x23f6543: call   1fa92a0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Emergency>&)@plt>
-    0x23f6548: mov    rax,QWORD PTR [rsp]
-    0x23f654c: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6551: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6556: mov    QWORD PTR [rsp+0x28],rax
-    0x23f655b: test   rax,rax
-    0x23f655e: je     23f6569
-    0x23f6560: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6569: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f656e: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6573: xorps  xmm0,xmm0
-    0x23f6576: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f657b: mov    rdx,QWORD PTR [rbx]
-    0x23f657e: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6583: mov    QWORD PTR [rbx],rax
-    0x23f6586: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f658a: mov    QWORD PTR [rsp+0x18],rax
-    0x23f658f: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6593: lea    rdi,[rsp+0x10]
-    0x23f6598: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f659d: lea    rdi,[rsp+0x20]
-    0x23f65a2: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f65a7: mov    rdi,rsp
-    0x23f65aa: call   1e37cc0 <std::__1::shared_ptr<GameEffects::Objects::Emergency>::~shared_ptr()@plt>
-    0x23f65af: jmp    23f6dde
-    0x23f65b4: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f65b9: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f65be: movabs rdx,0x443a48e2c7d95be2
-    0x23f65c8: movabs rcx,0xedce29f9916d4987
-    0x23f65d2: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f65d7: test   al,al
-    0x23f65d9: je     23f6659
-    0x23f65db: xorps  xmm0,xmm0
-    0x23f65de: movaps XMMWORD PTR [rsp],xmm0
-    0x23f65e2: mov    rsi,rsp
-    0x23f65e5: mov    rdi,r14
-    0x23f65e8: call   1ef12a0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Game>&)@plt>
-    0x23f65ed: mov    rax,QWORD PTR [rsp]
-    0x23f65f1: mov    QWORD PTR [rsp+0x20],rax
-    0x23f65f6: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f65fb: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6600: test   rax,rax
-    0x23f6603: je     23f660e
-    0x23f6605: lock add QWORD PTR [rax+0x8],0x1
-    0x23f660e: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6613: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6618: xorps  xmm0,xmm0
-    0x23f661b: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6620: mov    rdx,QWORD PTR [rbx]
-    0x23f6623: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6628: mov    QWORD PTR [rbx],rax
-    0x23f662b: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f662f: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6634: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6638: lea    rdi,[rsp+0x10]
-    0x23f663d: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6642: lea    rdi,[rsp+0x20]
-    0x23f6647: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f664c: mov    rdi,rsp
-    0x23f664f: call   1eb27b0 <std::__1::shared_ptr<GameEffects::Objects::Game>::~shared_ptr()@plt>
-    0x23f6654: jmp    23f6dde
-    0x23f6659: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f665e: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6663: movabs rdx,0x48fd2c5c7dbd33e7
-    0x23f666d: movabs rcx,0x4415235462b81eb2
-    0x23f6677: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f667c: test   al,al
-    0x23f667e: je     23f66f1
-    0x23f6680: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f6688: lea    rsi,[rsp+0x20]
-    0x23f668d: mov    rdi,r14
-    0x23f6690: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6695: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f669d: mov    DWORD PTR [rsp+0x3c],0xffffffff
-    0x23f66a5: lea    rsi,[rsp+0x40]
-    0x23f66aa: mov    rdi,r14
-    0x23f66ad: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f66b2: lea    rsi,[rsp+0x3c]
-    0x23f66b7: mov    rdi,r14
-    0x23f66ba: call   1efd830 <Serialization::operator>>(Serialization::IStream&, GameCore::GovernmentTypes&)@plt>
-    0x23f66bf: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f66c3: cmp    edi,0xffffffff
-    0x23f66c6: je     23f6daa
-    0x23f66cc: cmp    edi,0x41
-    0x23f66cf: jge    23f6daa
-    0x23f66d5: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f66da: mov    edx,DWORD PTR [rsp+0x3c]
-    0x23f66de: mov    r15,rsp
-    0x23f66e1: mov    rdi,r15
-    0x23f66e4: mov    rsi,rax
-    0x23f66e7: call   1f59100 <GameEffects::MakeObject(GameCore::Player::Instance const*, GameCore::GovernmentTypes)@plt>
-    0x23f66ec: jmp    23f6430
-    0x23f66f1: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f66f6: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f66fb: movabs rdx,0x489a04f81946c807
-    0x23f6705: movabs rcx,0x23339b1b7e8ae689
-    0x23f670f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6714: test   al,al
-    0x23f6716: je     23f6728
-    0x23f6718: mov    rdi,r14
-    0x23f671b: mov    rsi,rbx
-    0x23f671e: call   1e45510 <GameEffects::Serialization::Load(Serialization::IStream&, std::__1::shared_ptr<GameEffects::IModifierObject>&, GameEffects::Serialization::GovernorObject_t)@plt>
-    0x23f6723: jmp    23f6dde
-    0x23f6728: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f672d: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6732: movabs rdx,0x451ad7781fac5e3a
-    0x23f673c: movabs rcx,0x190e6e0cea11a2a7
-    0x23f6746: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f674b: test   al,al
-    0x23f674d: je     23f67cd
-    0x23f674f: xorps  xmm0,xmm0
-    0x23f6752: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6756: mov    rsi,rsp
-    0x23f6759: mov    rdi,r14
-    0x23f675c: call   1f07ff0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Improvement>&)@plt>
-    0x23f6761: mov    rax,QWORD PTR [rsp]
-    0x23f6765: mov    QWORD PTR [rsp+0x20],rax
-    0x23f676a: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f676f: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6774: test   rax,rax
-    0x23f6777: je     23f6782
-    0x23f6779: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6782: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6787: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f678c: xorps  xmm0,xmm0
-    0x23f678f: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6794: mov    rdx,QWORD PTR [rbx]
-    0x23f6797: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f679c: mov    QWORD PTR [rbx],rax
-    0x23f679f: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f67a3: mov    QWORD PTR [rsp+0x18],rax
-    0x23f67a8: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f67ac: lea    rdi,[rsp+0x10]
-    0x23f67b1: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f67b6: lea    rdi,[rsp+0x20]
-    0x23f67bb: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f67c0: mov    rdi,rsp
-    0x23f67c3: call   1e17b40 <std::__1::shared_ptr<GameEffects::Objects::Improvement>::~shared_ptr()@plt>
-    0x23f67c8: jmp    23f6dde
-    0x23f67cd: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f67d2: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f67d7: movabs rdx,0x423a26ae6b60bc36
-    0x23f67e1: movabs rcx,0x4d0d7b8c8a2240bc
-    0x23f67eb: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f67f0: test   al,al
-    0x23f67f2: je     23f6872
-    0x23f67f4: xorps  xmm0,xmm0
-    0x23f67f7: movaps XMMWORD PTR [rsp],xmm0
-    0x23f67fb: mov    rsi,rsp
-    0x23f67fe: mov    rdi,r14
-    0x23f6801: call   1ee6990 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Player>&)@plt>
-    0x23f6806: mov    rax,QWORD PTR [rsp]
-    0x23f680a: mov    QWORD PTR [rsp+0x20],rax
-    0x23f680f: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6814: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6819: test   rax,rax
-    0x23f681c: je     23f6827
-    0x23f681e: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6827: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f682c: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6831: xorps  xmm0,xmm0
-    0x23f6834: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6839: mov    rdx,QWORD PTR [rbx]
-    0x23f683c: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6841: mov    QWORD PTR [rbx],rax
-    0x23f6844: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6848: mov    QWORD PTR [rsp+0x18],rax
-    0x23f684d: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6851: lea    rdi,[rsp+0x10]
-    0x23f6856: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f685b: lea    rdi,[rsp+0x20]
-    0x23f6860: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6865: mov    rdi,rsp
-    0x23f6868: call   1e337a0 <std::__1::shared_ptr<GameEffects::Objects::Player>::~shared_ptr()@plt>
-    0x23f686d: jmp    23f6dde
-    0x23f6872: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6877: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f687c: movabs rdx,0x46291c1b6442c1d8
-    0x23f6886: movabs rcx,0x4c948b6d5b5fafaf
-    0x23f6890: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6895: test   al,al
-    0x23f6897: je     23f690a
-    0x23f6899: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f68a1: lea    rsi,[rsp+0x20]
-    0x23f68a6: mov    rdi,r14
-    0x23f68a9: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f68ae: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f68b6: mov    DWORD PTR [rsp+0x3c],0xffffffff
-    0x23f68be: lea    rsi,[rsp+0x40]
-    0x23f68c3: mov    rdi,r14
-    0x23f68c6: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f68cb: lea    rsi,[rsp+0x3c]
-    0x23f68d0: mov    rdi,r14
-    0x23f68d3: call   1f58af0 <Serialization::operator>>(Serialization::IStream&, GameCore::PolicyTypes&)@plt>
-    0x23f68d8: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f68dc: cmp    edi,0xffffffff
-    0x23f68df: je     23f6daa
-    0x23f68e5: cmp    edi,0x41
-    0x23f68e8: jge    23f6daa
-    0x23f68ee: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f68f3: mov    edx,DWORD PTR [rsp+0x3c]
-    0x23f68f7: mov    r15,rsp
-    0x23f68fa: mov    rdi,r15
-    0x23f68fd: mov    rsi,rax
-    0x23f6900: call   1e65450 <GameEffects::MakeObject(GameCore::Player::Instance const*, GameCore::PolicyTypes)@plt>
-    0x23f6905: jmp    23f6430
-    0x23f690a: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f690f: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6914: movabs rdx,0x4b724d95b017aa0a
-    0x23f691e: movabs rcx,0x1f2739f7dcfa7387
-    0x23f6928: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f692d: test   al,al
-    0x23f692f: je     23f69a2
-    0x23f6931: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f6939: lea    rsi,[rsp+0x20]
-    0x23f693e: mov    rdi,r14
-    0x23f6941: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6946: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f694e: mov    DWORD PTR [rsp+0x3c],0xffffffff
-    0x23f6956: lea    rsi,[rsp+0x40]
-    0x23f695b: mov    rdi,r14
-    0x23f695e: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f6963: lea    rsi,[rsp+0x3c]
-    0x23f6968: mov    rdi,r14
-    0x23f696b: call   1f29a10 <Serialization::operator>>(Serialization::IStream&, GameCore::TechTypes&)@plt>
-    0x23f6970: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f6974: cmp    edi,0xffffffff
-    0x23f6977: je     23f6daa
-    0x23f697d: cmp    edi,0x41
-    0x23f6980: jge    23f6daa
-    0x23f6986: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f698b: mov    edx,DWORD PTR [rsp+0x3c]
-    0x23f698f: mov    r15,rsp
-    0x23f6992: mov    rdi,r15
-    0x23f6995: mov    rsi,rax
-    0x23f6998: call   1ef73a0 <GameEffects::MakeObject(GameCore::Player::Instance const*, GameCore::TechTypes)@plt>
-    0x23f699d: jmp    23f6430
-    0x23f69a2: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f69a7: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f69ac: movabs rdx,0x41931abcce553169
-    0x23f69b6: movabs rcx,0xea8d5479e1001297
-    0x23f69c0: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f69c5: test   al,al
-    0x23f69c7: je     23f6a47
-    0x23f69c9: xorps  xmm0,xmm0
-    0x23f69cc: movaps XMMWORD PTR [rsp],xmm0
-    0x23f69d0: mov    rsi,rsp
-    0x23f69d3: mov    rdi,r14
-    0x23f69d6: call   1e76be0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Team>&)@plt>
-    0x23f69db: mov    rax,QWORD PTR [rsp]
-    0x23f69df: mov    QWORD PTR [rsp+0x20],rax
-    0x23f69e4: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f69e9: mov    QWORD PTR [rsp+0x28],rax
-    0x23f69ee: test   rax,rax
-    0x23f69f1: je     23f69fc
-    0x23f69f3: lock add QWORD PTR [rax+0x8],0x1
-    0x23f69fc: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6a01: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6a06: xorps  xmm0,xmm0
-    0x23f6a09: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6a0e: mov    rdx,QWORD PTR [rbx]
-    0x23f6a11: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6a16: mov    QWORD PTR [rbx],rax
-    0x23f6a19: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6a1d: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6a22: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6a26: lea    rdi,[rsp+0x10]
-    0x23f6a2b: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6a30: lea    rdi,[rsp+0x20]
-    0x23f6a35: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6a3a: mov    rdi,rsp
-    0x23f6a3d: call   1e8abb0 <std::__1::shared_ptr<GameEffects::Objects::Team>::~shared_ptr()@plt>
-    0x23f6a42: jmp    23f6dde
-    0x23f6a47: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6a4c: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6a51: movabs rdx,0x4d1cf52e47106d84
-    0x23f6a5b: movabs rcx,0xd6f8a74e1fb9e8a8
-    0x23f6a65: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6a6a: test   al,al
-    0x23f6a6c: je     23f6aec
-    0x23f6a6e: xorps  xmm0,xmm0
-    0x23f6a71: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6a75: mov    rsi,rsp
-    0x23f6a78: mov    rdi,r14
-    0x23f6a7b: call   1f550d0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::TradeRoute>&)@plt>
-    0x23f6a80: mov    rax,QWORD PTR [rsp]
-    0x23f6a84: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6a89: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6a8e: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6a93: test   rax,rax
-    0x23f6a96: je     23f6aa1
-    0x23f6a98: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6aa1: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6aa6: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6aab: xorps  xmm0,xmm0
-    0x23f6aae: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6ab3: mov    rdx,QWORD PTR [rbx]
-    0x23f6ab6: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6abb: mov    QWORD PTR [rbx],rax
-    0x23f6abe: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6ac2: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6ac7: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6acb: lea    rdi,[rsp+0x10]
-    0x23f6ad0: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6ad5: lea    rdi,[rsp+0x20]
-    0x23f6ada: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6adf: mov    rdi,rsp
-    0x23f6ae2: call   1e6dd60 <std::__1::shared_ptr<GameEffects::Objects::TradeRoute>::~shared_ptr()@plt>
-    0x23f6ae7: jmp    23f6dde
-    0x23f6aec: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6af1: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6af6: movabs rdx,0x4735e437a06020a3
-    0x23f6b00: movabs rcx,0x67ad3324b6431193
-    0x23f6b0a: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6b0f: test   al,al
-    0x23f6b11: je     23f6b91
-    0x23f6b13: xorps  xmm0,xmm0
-    0x23f6b16: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6b1a: mov    rsi,rsp
-    0x23f6b1d: mov    rdi,r14
-    0x23f6b20: call   1e3e980 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Unit>&)@plt>
-    0x23f6b25: mov    rax,QWORD PTR [rsp]
-    0x23f6b29: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6b2e: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6b33: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6b38: test   rax,rax
-    0x23f6b3b: je     23f6b46
-    0x23f6b3d: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6b46: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6b4b: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6b50: xorps  xmm0,xmm0
-    0x23f6b53: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6b58: mov    rdx,QWORD PTR [rbx]
-    0x23f6b5b: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6b60: mov    QWORD PTR [rbx],rax
-    0x23f6b63: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6b67: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6b6c: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6b70: lea    rdi,[rsp+0x10]
-    0x23f6b75: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6b7a: lea    rdi,[rsp+0x20]
-    0x23f6b7f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6b84: mov    rdi,rsp
-    0x23f6b87: call   1f23bd0 <std::__1::shared_ptr<GameEffects::Objects::Unit>::~shared_ptr()@plt>
-    0x23f6b8c: jmp    23f6dde
-    0x23f6b91: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6b96: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6b9b: movabs rdx,0x4b605a7ec7defcd7
-    0x23f6ba5: movabs rcx,0x23e44c19c0179f9c
-    0x23f6baf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6bb4: test   al,al
-    0x23f6bb6: je     23f6c4d
-    0x23f6bbc: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f6bc4: lea    rsi,[rsp+0x20]
-    0x23f6bc9: mov    rdi,r14
-    0x23f6bcc: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6bd1: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f6bd9: mov    DWORD PTR [rsp+0x3c],0x0
-    0x23f6be1: mov    DWORD PTR [rsp+0x5c],0xffffffff
-    0x23f6be9: lea    rsi,[rsp+0x40]
-    0x23f6bee: mov    rdi,r14
-    0x23f6bf1: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f6bf6: lea    rsi,[rsp+0x3c]
-    0x23f6bfb: mov    rdi,r14
-    0x23f6bfe: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6c03: lea    rsi,[rsp+0x5c]
-    0x23f6c08: mov    rdi,r14
-    0x23f6c0b: call   1e13460 <Serialization::operator>>(Serialization::IStream&, GameCore::UnitAbilityTypes&)@plt>
-    0x23f6c10: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f6c14: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f6c19: mov    rdi,rax
-    0x23f6c1c: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x23f6c21: mov    esi,DWORD PTR [rsp+0x3c]
-    0x23f6c25: mov    rdi,rax
-    0x23f6c28: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x23f6c2d: test   rax,rax
-    0x23f6c30: je     23f6daa
-    0x23f6c36: mov    edx,DWORD PTR [rsp+0x5c]
-    0x23f6c3a: mov    r15,rsp
-    0x23f6c3d: mov    rdi,r15
-    0x23f6c40: mov    rsi,rax
-    0x23f6c43: call   1e89190 <GameEffects::MakeObject(GameCore::Unit::Instance const*, GameCore::UnitAbilityTypes)@plt>
-    0x23f6c48: jmp    23f6430
-    0x23f6c4d: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6c52: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6c57: movabs rdx,0x4dc038f94692ad40
-    0x23f6c61: movabs rcx,0x43d82fc6fcbda890
-    0x23f6c6b: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6c70: test   al,al
-    0x23f6c72: je     23f6cf2
-    0x23f6c74: xorps  xmm0,xmm0
-    0x23f6c77: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6c7b: mov    rsi,rsp
-    0x23f6c7e: mov    rdi,r14
-    0x23f6c81: call   1f625c0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::UnitDeath>&)@plt>
-    0x23f6c86: mov    rax,QWORD PTR [rsp]
-    0x23f6c8a: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6c8f: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6c94: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6c99: test   rax,rax
-    0x23f6c9c: je     23f6ca7
-    0x23f6c9e: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6ca7: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6cac: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6cb1: xorps  xmm0,xmm0
-    0x23f6cb4: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6cb9: mov    rdx,QWORD PTR [rbx]
-    0x23f6cbc: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6cc1: mov    QWORD PTR [rbx],rax
-    0x23f6cc4: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6cc8: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6ccd: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6cd1: lea    rdi,[rsp+0x10]
-    0x23f6cd6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6cdb: lea    rdi,[rsp+0x20]
-    0x23f6ce0: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6ce5: mov    rdi,rsp
-    0x23f6ce8: call   1f2a440 <std::__1::shared_ptr<GameEffects::Objects::UnitDeath>::~shared_ptr()@plt>
-    0x23f6ced: jmp    23f6dde
-    0x23f6cf2: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6cf7: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6cfc: movabs rdx,0x49bd01aaa287748a
-    0x23f6d06: movabs rcx,0x2586154546ae2aa2
-    0x23f6d10: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6d15: test   al,al
-    0x23f6d17: je     23f6deb
-    0x23f6d1d: mov    DWORD PTR [rsp+0x20],0x0
-    0x23f6d25: lea    rsi,[rsp+0x20]
-    0x23f6d2a: mov    rdi,r14
-    0x23f6d2d: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6d32: mov    DWORD PTR [rsp+0x40],0xffffffff
-    0x23f6d3a: mov    DWORD PTR [rsp+0x3c],0x0
-    0x23f6d42: mov    DWORD PTR [rsp+0x5c],0xffffffff
-    0x23f6d4a: lea    rsi,[rsp+0x40]
-    0x23f6d4f: mov    rdi,r14
-    0x23f6d52: call   1faa940 <Serialization::operator>>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x23f6d57: lea    rsi,[rsp+0x3c]
-    0x23f6d5c: mov    rdi,r14
-    0x23f6d5f: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x23f6d64: lea    rsi,[rsp+0x5c]
-    0x23f6d69: mov    rdi,r14
-    0x23f6d6c: call   1f0a1d0 <Serialization::operator>>(Serialization::IStream&, GameCore::UnitPromotionTypes&)@plt>
-    0x23f6d71: mov    edi,DWORD PTR [rsp+0x40]
-    0x23f6d75: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x23f6d7a: mov    rdi,rax
-    0x23f6d7d: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x23f6d82: mov    esi,DWORD PTR [rsp+0x3c]
-    0x23f6d86: mov    rdi,rax
-    0x23f6d89: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x23f6d8e: test   rax,rax
-    0x23f6d91: je     23f6daa
-    0x23f6d93: mov    edx,DWORD PTR [rsp+0x5c]
-    0x23f6d97: mov    r15,rsp
-    0x23f6d9a: mov    rdi,r15
-    0x23f6d9d: mov    rsi,rax
-    0x23f6da0: call   1f29010 <GameEffects::MakeObject(GameCore::Unit::Instance const*, GameCore::UnitPromotionTypes)@plt>
-    0x23f6da5: jmp    23f6430
-    0x23f6daa: xorps  xmm0,xmm0
-    0x23f6dad: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x23f6db2: mov    rax,QWORD PTR [rsp+0x10]
-    0x23f6db7: mov    rcx,QWORD PTR [rbx]
-    0x23f6dba: mov    QWORD PTR [rsp+0x10],rcx
-    0x23f6dbf: mov    QWORD PTR [rbx],rax
-    0x23f6dc2: mov    rax,QWORD PTR [rsp+0x18]
-    0x23f6dc7: mov    rcx,QWORD PTR [rbx+0x8]
-    0x23f6dcb: mov    QWORD PTR [rsp+0x18],rcx
-    0x23f6dd0: mov    QWORD PTR [rbx+0x8],rax
-    0x23f6dd4: lea    rdi,[rsp+0x10]
-    0x23f6dd9: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6dde: mov    rax,r14
-    0x23f6de1: add    rsp,0x60
-    0x23f6de5: pop    rbx
-    0x23f6de6: pop    r14
-    0x23f6de8: pop    r15
-    0x23f6dea: ret
-    0x23f6deb: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6df0: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6df5: movabs rdx,0x4345c3b50983574e
-    0x23f6dff: movabs rcx,0x97665b84749f5abf
-    0x23f6e09: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6e0e: test   al,al
-    0x23f6e10: je     23f6e90
-    0x23f6e12: xorps  xmm0,xmm0
-    0x23f6e15: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6e19: mov    rsi,rsp
-    0x23f6e1c: mov    rdi,r14
-    0x23f6e1f: call   1f8c820 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Belief>&)@plt>
-    0x23f6e24: mov    rax,QWORD PTR [rsp]
-    0x23f6e28: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6e2d: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6e32: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6e37: test   rax,rax
-    0x23f6e3a: je     23f6e45
-    0x23f6e3c: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6e45: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6e4a: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6e4f: xorps  xmm0,xmm0
-    0x23f6e52: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6e57: mov    rdx,QWORD PTR [rbx]
-    0x23f6e5a: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6e5f: mov    QWORD PTR [rbx],rax
-    0x23f6e62: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6e66: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6e6b: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6e6f: lea    rdi,[rsp+0x10]
-    0x23f6e74: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6e79: lea    rdi,[rsp+0x20]
-    0x23f6e7e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6e83: mov    rdi,rsp
-    0x23f6e86: call   1faa070 <std::__1::shared_ptr<GameEffects::Objects::Belief>::~shared_ptr()@plt>
-    0x23f6e8b: jmp    23f6dde
-    0x23f6e90: mov    rdi,QWORD PTR [rsp+0x48]
-    0x23f6e95: mov    rsi,QWORD PTR [rsp+0x50]
-    0x23f6e9a: movabs rdx,0x41ea25c94cc798de
-    0x23f6ea4: movabs rcx,0xf7dc5fc25faaad8a
-    0x23f6eae: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23f6eb3: test   al,al
-    0x23f6eb5: je     23f6dde
-    0x23f6ebb: xorps  xmm0,xmm0
-    0x23f6ebe: movaps XMMWORD PTR [rsp],xmm0
-    0x23f6ec2: mov    rsi,rsp
-    0x23f6ec5: mov    rdi,r14
-    0x23f6ec8: call   1f66bb0 <Serialization::operator>>(Serialization::IStream&, std::__1::shared_ptr<GameEffects::Objects::Congress>&)@plt>
-    0x23f6ecd: mov    rax,QWORD PTR [rsp]
-    0x23f6ed1: mov    QWORD PTR [rsp+0x20],rax
-    0x23f6ed6: mov    rax,QWORD PTR [rsp+0x8]
-    0x23f6edb: mov    QWORD PTR [rsp+0x28],rax
-    0x23f6ee0: test   rax,rax
-    0x23f6ee3: je     23f6eee
-    0x23f6ee5: lock add QWORD PTR [rax+0x8],0x1
-    0x23f6eee: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f6ef3: mov    rcx,QWORD PTR [rsp+0x28]
-    0x23f6ef8: xorps  xmm0,xmm0
-    0x23f6efb: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x23f6f00: mov    rdx,QWORD PTR [rbx]
-    0x23f6f03: mov    QWORD PTR [rsp+0x10],rdx
-    0x23f6f08: mov    QWORD PTR [rbx],rax
-    0x23f6f0b: mov    rax,QWORD PTR [rbx+0x8]
-    0x23f6f0f: mov    QWORD PTR [rsp+0x18],rax
-    0x23f6f14: mov    QWORD PTR [rbx+0x8],rcx
-    0x23f6f18: lea    rdi,[rsp+0x10]
-    0x23f6f1d: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6f22: lea    rdi,[rsp+0x20]
-    0x23f6f27: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23f6f2c: mov    rdi,rsp
-    0x23f6f2f: call   1f17a60 <std::__1::shared_ptr<GameEffects::Objects::Congress>::~shared_ptr()@plt>
-    0x23f6f34: jmp    23f6dde
-    0x23f6f39: mov    rbx,rax
-    0x23f6f3c: mov    rdi,rsp
-    0x23f6f3f: call   1f17a60 <std::__1::shared_ptr<GameEffects::Objects::Congress>::~shared_ptr()@plt>
-    0x23f6f44: mov    rdi,rbx
-    0x23f6f47: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6f4c: mov    rbx,rax
-    0x23f6f4f: mov    rdi,rsp
-    0x23f6f52: call   1faa070 <std::__1::shared_ptr<GameEffects::Objects::Belief>::~shared_ptr()@plt>
-    0x23f6f57: mov    rdi,rbx
-    0x23f6f5a: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6f5f: mov    rbx,rax
-    0x23f6f62: mov    rdi,rsp
-    0x23f6f65: call   1f2a440 <std::__1::shared_ptr<GameEffects::Objects::UnitDeath>::~shared_ptr()@plt>
-    0x23f6f6a: mov    rdi,rbx
-    0x23f6f6d: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6f72: mov    rbx,rax
-    0x23f6f75: mov    rdi,rsp
-    0x23f6f78: call   1f23bd0 <std::__1::shared_ptr<GameEffects::Objects::Unit>::~shared_ptr()@plt>
-    0x23f6f7d: mov    rdi,rbx
-    0x23f6f80: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6f85: mov    rbx,rax
-    0x23f6f88: mov    rdi,rsp
-    0x23f6f8b: call   1e6dd60 <std::__1::shared_ptr<GameEffects::Objects::TradeRoute>::~shared_ptr()@plt>
-    0x23f6f90: mov    rdi,rbx
-    0x23f6f93: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6f98: mov    rbx,rax
-    0x23f6f9b: mov    rdi,rsp
-    0x23f6f9e: call   1e8abb0 <std::__1::shared_ptr<GameEffects::Objects::Team>::~shared_ptr()@plt>
-    0x23f6fa3: mov    rdi,rbx
-    0x23f6fa6: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6fab: mov    rbx,rax
-    0x23f6fae: mov    rdi,rsp
-    0x23f6fb1: call   1e337a0 <std::__1::shared_ptr<GameEffects::Objects::Player>::~shared_ptr()@plt>
-    0x23f6fb6: mov    rdi,rbx
-    0x23f6fb9: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6fbe: mov    rbx,rax
-    0x23f6fc1: mov    rdi,rsp
-    0x23f6fc4: call   1e17b40 <std::__1::shared_ptr<GameEffects::Objects::Improvement>::~shared_ptr()@plt>
-    0x23f6fc9: mov    rdi,rbx
-    0x23f6fcc: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6fd1: mov    rbx,rax
-    0x23f6fd4: mov    rdi,rsp
-    0x23f6fd7: call   1eb27b0 <std::__1::shared_ptr<GameEffects::Objects::Game>::~shared_ptr()@plt>
-    0x23f6fdc: mov    rdi,rbx
-    0x23f6fdf: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6fe4: mov    rbx,rax
-    0x23f6fe7: mov    rdi,rsp
-    0x23f6fea: call   1e37cc0 <std::__1::shared_ptr<GameEffects::Objects::Emergency>::~shared_ptr()@plt>
-    0x23f6fef: mov    rdi,rbx
-    0x23f6ff2: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f6ff7: mov    rbx,rax
-    0x23f6ffa: mov    rdi,rsp
-    0x23f6ffd: call   1eb1850 <std::__1::shared_ptr<GameEffects::Objects::District>::~shared_ptr()@plt>
-    0x23f7002: mov    rdi,rbx
-    0x23f7005: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f700a: mov    rbx,rax
-    0x23f700d: mov    rdi,rsp
-    0x23f7010: call   1f5baa0 <std::__1::shared_ptr<GameEffects::Objects::ArtifactExtraction>::~shared_ptr()@plt>
-    0x23f7015: mov    rdi,rbx
-    0x23f7018: call   1f76d40 <_Unwind_Resume@plt>
-    0x23f701d: mov    rbx,rax
-    0x23f7020: mov    rdi,rsp
-    0x23f7023: call   1e32150 <std::__1::shared_ptr<GameEffects::Objects::Alliance>::~shared_ptr()@plt>
-    0x23f7028: mov    rdi,rbx
-    0x23f702b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    bool present;
-    wire::Read(in.bytes, present);
+    bool present = false;
+    in >> present;
     if (!present) {
         object.reset();
         return in;
     }
-    std::uint8_t version;
-    wire::Read(in.bytes, version);
-    if (version != 1) throw std::runtime_error("unexpected GameEffects object version");
-    ObjectTypeId type;
-    for (auto& byte : type.bytes) wire::Read(in.bytes, byte);
-    const auto& codec = required(in.objects);
-    dispatchObject(type, [&]<class T>() {
-        if constexpr (std::is_same_v<T, types::City>) tags::Load(in, object, tags::CityObject_t{});
+    std::uint8_t version{};
+    Types::guid_t guid{};
+    in >> version >> guid;
+    dispatchObject(std::bit_cast<ObjectTypeId>(guid), [&]<class T>() {
+        // XP2 consumes the version without testing it. The reader has no
+        // PotentialTradeRoute case and falls through without replacing the handle.
+        if constexpr (std::is_void_v<T> || std::is_same_v<T, types::PotentialTradeRoute>) return;
+        else if constexpr (std::is_same_v<T, types::City>) tags::Load(in, object, tags::CityObject_t{});
         else if constexpr (std::is_same_v<T, types::Governor>) tags::Load(in, object, tags::GovernorObject_t{});
-        else if constexpr (std::is_same_v<T, types::PotentialTradeRoute>) {
-            Simulation::Modifiers::Object owner;
-            codec.ReadPotentialTradeRoute(in.bytes, owner, required(codec.routes));
-            object = std::move(owner);
-        } else {
+        else {
+            const auto& codec = required(in.objects);
             std::shared_ptr<T> owner;
             if constexpr (std::is_same_v<T, types::Emergency>)
                 codec.Read(in.bytes, owner, required(codec.emergencies), required(codec.emergency_store), required(codec.cities));

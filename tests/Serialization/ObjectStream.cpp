@@ -60,6 +60,30 @@ struct Streams : OwnerFixture {
     }
 };
 
+void object_vectors() {
+    Streams f;
+    const Types::guid_t guid{0xc7d95be2, 0x48e2, 0x443a, {0x87,0x49,0x6d,0x91,0xf9,0x29,0xce,0xed}};
+    const auto encoded = words({0xc7d95be2,0x443a48e2,0x916d4987,0xedce29f9});
+    const auto game = ev::MakeGameObject(f.objects, 9, -16);
+    GameEffects::ModifierObjectReferenceList objects{game, {}, game};
+    std::ostringstream out;
+    Serialization::OStream writer{.bytes=out, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    const auto record = std::string(2, 1) + encoded + words({2,9,0xfffffff0});
+    check(&(writer << guid << objects) == &writer && out.str() == encoded + words({2}) + record + record,
+          "guid field order and filtered reference count preserve duplicates");
+    std::istringstream bytes(out.str() + words({2}) + char(0) + std::string(2,1) + std::string(16,0) +
+                             words({0}) + "!");
+    Serialization::IStream reader{.bytes=bytes, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    Types::guid_t decoded{};
+    check(&(reader >> decoded >> objects) == &reader && decoded == guid &&
+          objects.size() == 2 && objects[0] == game && objects[1] == game, "pooled vector identity");
+    reader >> objects;
+    check(objects.size() == 2 && !objects[0] && objects[1] == game,
+          "absent clears, unmatched guid leaves prior slot intact");
+    reader >> objects;
+    check(objects.empty() && bytes.get() == '!', "empty vector clears destination");
+}
+
 void object_pool() {
     Streams f;
     f.game.player_to_index[0] = 0;
@@ -144,33 +168,32 @@ void dynamic_archive() {
     Modifiers::BindFactory(registry, effects, std::make_shared<Native>());
     registry.rows.push_back({system.GetLibrary().owner_type, registry.effects.front()->type, 42});
     system.Initialize(registry);
-    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
-    definition->id = "loaded";
-    definition->type = 42;
     GameEffects::ModifierObjectReference owner = f.objects.MakeObject(&f.game.players[0]);
     GameCore::Game::Instance game;
     game.effects = &effects;
     auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
     FAutoArchiveHeader header{999, "DynamicModifier"};
-    auto restore = [&](int id) {
-        std::stringstream bytes;
-        Serialization::OStream out{.bytes=bytes, .definitions=f.defs, .yields={}, .objects=&f.codec};
-        out << id << true << true << false << owner << GameEffects::ModifierDefinitionReference(definition)
-            << 2u << GameEffects::ModifierObjectReference{} << owner;
-        bytes << '!';
+    const auto player = std::string("\1\1\x36\xbc\x60\x6b\xae\x26\x3a\x42\xbc\x40\x22\x8a\x8c\x7b\x0d\x4d", 18) +
+                        words({2,0,0,0});
+    auto restore = [&](unsigned id, unsigned type, bool hasOwner) {
+        const auto embedded = words({0x0045ffff, 900}) + char(7) + words({15}) + "DynamicModifier";
+        const auto definition = char(3) + words({6}) + "loaded" + words({type}) + std::string(20, 0);
+        const auto fields = words({id}) + std::string("\1\1\0", 3) + (hasOwner ? player : std::string(1,0)) +
+                            definition + words({1}) + player;
+        std::istringstream bytes(embedded + fields + "!");
         Serialization::IStream in{.bytes=bytes, .definitions=f.defs, .yields={}, .objects=&f.codec};
         auto* archive = GameEffects::ModifierSystem::CreateDynamicModifier(header, in);
         check(bytes.get() == '!', "archive consumes seven logical fields");
         return archive;
     };
-    auto* archive = restore(71);
+    auto* archive = restore(71, 42, true);
     auto live = system.GetModifier(71);
     check(live && archive == &live->GetAutoArchive() && live->GetOwner() == owner &&
           live->GetDefinition()->GetId() == "loaded" && live->IsActivated() && live->WasActivated() &&
           live->GetSubjects().size() == 1 && live->GetSubjects().front() == owner &&
-          header.GetID() == 999, "reattach through loaded ID and drop null subject");
-    definition->type = 43;
-    check(!restore(72) && !system.GetModifier(72), "unregistered modifier type rejects archive");
+          archive->GetID() == 0x470045ffffULL && header.GetID() == 999, "field ID supersedes both header IDs");
+    check(!restore(72, 43, true) && !system.GetModifier(72), "unregistered modifier type rejects archive");
+    check(!restore(73, 42, false) && !system.GetModifier(73), "absent owner rejects archive");
     GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 
@@ -226,7 +249,10 @@ void effects_envelope() {
         auto modifier = modifiers.GetModifier(309);
         check(modifier && modifier->GetOwnerRequirementSet() &&
               modifier->GetOwnerRequirementSet()->GetRequirements().at(0) == requirements.GetRequirement(1) &&
-              modifier->GetOwner() == effects.pool().FindObject(337), "shared requirement and owner");
+              modifier->GetOwner() == effects.pool().FindObject(337) &&
+              modifier->GetSubjects() == Modifiers::Objects{modifier->GetOwner()} &&
+              modifier->GetTrackedObjects() == Modifiers::Objects{modifier->GetOwner()},
+              "shared requirement, owner and pooled subject lookups");
         std::ostringstream out;
         Serialization::OStream writer{.bytes=out, .definitions=f.defs, .yields={}, .objects=&f.codec};
         check(&(writer << effects) == &writer && out.str() == bytes, "effects round trip");
@@ -481,6 +507,15 @@ void route_streams() {
     const auto bytes = words({1, 0x20001, from.id, 0x20002, to.id});
     auto preview = std::static_pointer_cast<GameEffects::Objects::PotentialTradeRoute>(routes.MakePotentialTradeRouteObject(from, to));
     f.write(preview, bytes);
+    std::ostringstream filtered;
+    Serialization::OStream writer{.bytes=filtered, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    writer << GameEffects::ModifierObjectReferenceList{preview, {}};
+    check(filtered.str() == words({0}), "temporary route and null omitted from list");
+    std::istringstream unmatched(std::string(2, 1) + words({0x46211e2a,0x4c46d4cc,0xffd129b9,0xbc83b3e4}) + bytes);
+    Serialization::IStream reader{.bytes=unmatched, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    GameEffects::ModifierObjectReference prior = preview;
+    reader >> prior;
+    check(prior == preview && unmatched.tellg() == 18, "shared reader has no preview route branch");
     manager.CreateTempRoute(from, to, -1);
     std::shared_ptr<GameEffects::Objects::TradeRoute> active;
     f.read(active, bytes, routes);
@@ -514,6 +549,7 @@ int main(int argc, char** argv) {
     }
     governor_object();
     object_pool();
+    object_vectors();
     dynamic_archive();
     effects_envelope();
     component_streams();

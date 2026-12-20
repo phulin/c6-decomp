@@ -135,7 +135,9 @@ std::vector<int> ReadModifierObjectIds(IStream& in) {
 Simulation::Modifiers::Objects RestoreModifierObjects(GameEffects::ObjectPool& pool, const std::vector<int>& ids) {
     Simulation::Modifiers::Objects objects;
     objects.reserve(ids.size());
-    for (int id : ids) objects.push_back(pool.FindObject(id));
+    // Linux XP2 RVA 0x23f8460
+    const auto resolve = [&pool](int id) { return pool.FindObject(id); };
+    for (int id : ids) objects.push_back(resolve(id));
     return objects;
 }
 
