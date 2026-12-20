@@ -114,8 +114,8 @@ ImprovementTypes Instance::GetModifiedGoody(ImprovementTypes improvement) const 
 
 // Linux XP2 RVA 0x263dad0
 std::int32_t Treasury::GetGoldDispersalForImprovmenet(std::int32_t type) const {
-    auto it = dispersal_gold_q8.find(type);
-    return it == dispersal_gold_q8.end() ? 0 : it->second;
+    const auto& values = m_axGoldDispersalChange.m_value;
+    return unsigned(type) < values.size() ? values[type].raw : 0;
 }
 
 // Linux XP2 RVA 0x263d2e0

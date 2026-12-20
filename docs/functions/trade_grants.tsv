@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x2a568b0	GameCore::Player::Bonuses::GetFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
 0x2a56900	GameCore::Player::Bonuses::GetTotalBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
 0x2a56910	GameCore::Player::Bonuses::ChangeFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
-0x2b6b890	GameCore::Player::Resources::Reset	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b6c640	GameCore::Player::Resources::Uninitialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b6c650	GameCore::Player::Resources::Initialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b6b890	GameCore::Player::Resources::Reset	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Reset registered resource columns in place and retain luxury allocations. Plot visibility borrows the account flags.
+0x2b6c640	GameCore::Player::Resources::Uninitialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Set the live archive ID to UINT32_MAX and retain values.
+0x2b6c650	GameCore::Player::Resources::Initialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bind parent and visibility, reset and set PLAYER_RESOURCES for the owner.
 0x2b6d290	GameCore::Player::Resources::GetExportedResourceAmounts	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
 0x2b6d340	GameCore::Player::Resources::GetReservedResourceAmounts	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
 0x2b6d3f0	GameCore::Player::Resources::GetAccumulatedResourcesPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
@@ -63,11 +63,12 @@ rva	implementation	test	status	limits
 0x2b70060	GameCore::Player::Resources::CheckNotifications	tests/GameCore/Player/Resources.cpp Advisor, tests/GameCore/Player/Processor.cpp test_unit_and_trade_upkeep	implemented	AdvisorNegativeResourceRate delivery is external.
 0x2b71270	GameCore::Player::Resources::GetResourceStockpileCaps	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
 0x2b71320	GameCore::Player::Resources::CalculateExcessLuxuries	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
-0x2b74740	GameCore::Player::Resources::GetPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b74b50	GameCore::Player::Resources::EditPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b74740	GameCore::Player::Resources::GetPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Borrowed parent. Missing owner raises a local error.
+0x2b74b50	GameCore::Player::Resources::EditPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Borrowed parent. Missing owner raises a local error.
 0x2bfd7f0	GameCore::Trade::Route::GetTraderUnit	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
 0x2c0d2b0	GameCore::Trade::Route::SetFinalizing	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
 0x2c0db10	GameCore::Trade::Route::GetID	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
 0x2c11a20	GameCore::Trade::Route::GetResourceTypeAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
 0x2c11a30	GameCore::Trade::Route::GetResourceAmountAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
 0x2c11a40	GameCore::Trade::Route::SetResourceAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2b6c440	GameCore::Player::Resources::~Resources	tests/GameCore/Player/Resources.cpp ArchiveOwnership	implemented	Uninitialize, parent, 18 reverse registrations (0x338 through 0x98), archive detach. Logical archive releases bindings while column storage is alive. Simulator CityResource uses resolved IDs. No host allocator emulation.

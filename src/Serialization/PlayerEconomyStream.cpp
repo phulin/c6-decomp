@@ -52,23 +52,23 @@ In& TreasuryStream::ReadDeal(In& in, GoldDealKey& key) {
 Out& TreasuryStream::WriteTreasury(Out& out) const {
     const auto& t = treasury;
     Write(out, Id{10});
-    Write(out, t.balance_q8_);
-    Write(out, t.rate_q8_);
-    Write(out, t.excluding_trade_q8_);
-    Write(out, t.bankruptcy_amenities_);
-    Write(out, t.maintenance_discount_per_unit);
-    Write(out, t.upgrade_discount_);
-    Write(out, t.wmd_maintenance_modifier);
-    Write(out, t.levied_upgrade_discount_);
-    Write(out, t.income_q8_);
-    Write(out, t.interest_percent_q8_);
+    Write(out, t.StreamValue(t.m_xGoldBalance).raw);
+    Write(out, t.StreamValue(t.m_xGoldRateChange).raw);
+    Write(out, t.StreamValue(t.m_xCachedNetIncomeExcludingTrade).raw);
+    Write(out, t.StreamValue(t.m_iBankruptcyAmenities));
+    Write(out, t.StreamValue(t.m_iMaintDiscountPerUnit));
+    Write(out, t.StreamValue(t.m_iUnitUpgradeDiscountPercent));
+    Write(out, t.StreamValue(t.m_iMaintDiscountPerWMDModifier));
+    Write(out, t.StreamValue(t.m_iLeviedUnitUpgradeDiscountPercent));
+    Write(out, t.StreamValue(t.m_xCachedNetIncome).raw);
+    Write(out, t.StreamValue(t.m_xGoldInterestPercent).raw);
     count(out, improvements.size());
     for (std::size_t i = 0; i < improvements.size(); ++i) {
         Write(out, improvements[i]);
         Write(out, t.GetGoldDispersalForImprovmenet(Id(i)));
     }
-    count(out, t.deals_.size());
-    for (const auto& key : t.deals_) WriteDeal(out, key);
+    count(out, t.StreamValue(t.m_aiGoldDiplomaticDeals).size());
+    for (const auto& key : t.StreamValue(t.m_aiGoldDiplomaticDeals)) WriteDeal(out, key);
     return out;
 }
 
@@ -76,30 +76,31 @@ Out& TreasuryStream::WriteTreasury(Out& out) const {
 In& TreasuryStream::ReadTreasury(In& in) const {
     auto& t = treasury;
     const Id version = take(in);
-    Read(in, t.balance_q8_);
-    Read(in, t.rate_q8_);
-    t.excluding_trade_q8_ = version >= 9 ? take(in) : 0;
-    t.bankruptcy_amenities_ = version >= 2 ? take(in) : 0;
-    Read(in, t.maintenance_discount_per_unit);
-    t.upgrade_discount_ = version >= 3 ? take(in) : 0;
-    t.wmd_maintenance_modifier = version >= 7 ? take(in) : 0;
-    t.levied_upgrade_discount_ = version >= 8 ? take(in) : 0;
-    t.income_q8_ = version >= 5 ? take(in) : 0;
-    t.interest_percent_q8_ = version >= 10 ? take(in) : 0;
-    if (version < 4) t.dispersal_gold_q8.clear();
+    Read(in, t.StreamValue(t.m_xGoldBalance).raw);
+    Read(in, t.StreamValue(t.m_xGoldRateChange).raw);
+    t.StreamValue(t.m_xCachedNetIncomeExcludingTrade).raw = version >= 9 ? take(in) : 0;
+    t.StreamValue(t.m_iBankruptcyAmenities) = version >= 2 ? take(in) : 0;
+    Read(in, t.StreamValue(t.m_iMaintDiscountPerUnit));
+    t.StreamValue(t.m_iUnitUpgradeDiscountPercent) = version >= 3 ? take(in) : 0;
+    t.StreamValue(t.m_iMaintDiscountPerWMDModifier) = version >= 7 ? take(in) : 0;
+    t.StreamValue(t.m_iLeviedUnitUpgradeDiscountPercent) = version >= 8 ? take(in) : 0;
+    t.StreamValue(t.m_xCachedNetIncome).raw = version >= 5 ? take(in) : 0;
+    t.StreamValue(t.m_xGoldInterestPercent).raw = version >= 10 ? take(in) : 0;
+    if (version < 4) t.StreamValue(t.m_axGoldDispersalChange).clear();
     else {
         for (auto n = take<Hash>(in); n; --n) {
             const Id index = lookup(improvements, take<Hash>(in));
             const Id amount = take(in);
             if (index < 0) continue;
-            if (amount) t.dispersal_gold_q8[index] = amount;
-            else t.dispersal_gold_q8.erase(index);
+            auto& values = t.StreamValue(t.m_axGoldDispersalChange);
+            if (unsigned(index) >= values.size()) values.resize(std::size_t(index) + 1);
+            values[index].raw = amount;
         }
     }
     // The version fallback is the existing sequence itself.
     if (version >= 6) {
-        t.deals_.clear();
-        for (auto n = take<Hash>(in); n; --n) ReadDeal(in, t.deals_.emplace_back());
+        t.StreamValue(t.m_aiGoldDiplomaticDeals).clear();
+        for (auto n = take<Hash>(in); n; --n) ReadDeal(in, t.StreamValue(t.m_aiGoldDiplomaticDeals).emplace_back());
     }
     return in;
 }
@@ -138,14 +139,19 @@ void read_array(In& in, const Rules& rules, auto consume) {
         consume(lookup(rules.resources, take<Hash>(in), &GameCore::Definition::Resource::hash));
 }
 
-void write_values(Out& out, const Rules& rules, const auto& rows, auto member) {
-    write_array(out, rules, [&](std::size_t i) { Write(out, rows[i].*member); });
+void write_values(Out& out, const Rules& rules, const auto& rows) {
+    write_array(out, rules, [&](std::size_t i) {
+        if constexpr (requires { rows[i].raw; }) Write(out, rows[i].raw);
+        else Write(out, rows[i]);
+    });
 }
 
-void read_values(In& in, const Rules& rules, auto& rows, auto member) {
+void read_values(In& in, const Rules& rules, auto& rows) {
     read_array(in, rules, [&](Id i) {
         const Id value = take(in);
-        if (i >= 0) rows[i].*member = value;
+        if (i < 0) return;
+        if constexpr (requires { rows[i].raw; }) rows[i].raw = value;
+        else rows[i] = value;
     });
 }
 } // namespace
@@ -153,67 +159,65 @@ void read_values(In& in, const Rules& rules, auto& rows, auto member) {
 // Resource IndexList<FixedPointT<8>> used for the per-turn accumulation rates.
 // Linux XP2 RVA 0x2b78e70
 Out& ResourcesStream::WriteRates(Out& out) const {
-    check_count(definitions, resources.accounts_.size());
-    write_values(out, definitions, resources.accounts_, &GameCore::Player::Resources::Account::accumulated_q8);
+    check_count(definitions, resources.ownership_.size());
+    write_values(out, definitions, resources.accumulated_);
     return out;
 }
 
 // Linux XP2 RVA 0x2b78e00
 In& ResourcesStream::ReadRates(In& in) const {
-    check_count(definitions, resources.accounts_.size());
-    for (auto& account : resources.accounts_) account.accumulated_q8 = 0;
-    read_values(in, definitions, resources.accounts_, &GameCore::Player::Resources::Account::accumulated_q8);
+    check_count(definitions, resources.ownership_.size());
+    for (auto& value : resources.accumulated_) value.raw = 0;
+    read_values(in, definitions, resources.accumulated_);
     return in;
 }
 
 // Linux XP2 RVA 0x2b6b0f0
 Out& ResourcesStream::WriteResources(Out& out) const {
-    using Account = GameCore::Player::Resources::Account;
     const auto& r = resources;
-    check_count(definitions, r.accounts_.size());
-    if (!r.viewer_) throw std::invalid_argument("unbound resource visibility");
-    check_count(definitions, r.viewer_->unlocked.size());
+    check_count(definitions, r.ownership_.size());
+    if (r.player_.IsNULL()) throw std::invalid_argument("unbound resource visibility");
+    check_count(definitions, r.visibility_->size());
 
     Write(out, Id{16});
-    write_array(out, definitions, [&](std::size_t i) { Write(out, bool(r.viewer_->unlocked[i])); });
+    write_array(out, definitions, [&](std::size_t i) { Write(out, (*r.visibility_)[i]); });
     Write(out, r.extra_per_owned_luxury);
     Write(out, r.extra_per_owned_bonus);
     Write(out, r.full_access_one_strategic_);
     Write(out, r.prevent_harvest_);
     write_array(out, definitions, [&](std::size_t i) {
-        const auto& amounts = r.stock_[i].amounts;
+        const auto& amounts = r.ownership_[i];
         count(out, amounts.size());
         for (Id amount : amounts) Write(out, amount);
     });
     WriteRates(out);
     count(out, r.assignments_.size());
     for (const auto& row : r.assignments_) WriteCityResource(out, row);
-    write_values(out, definitions, r.stock_, &ResourceStock::reserved);
-    write_values(out, definitions, r.stock_, &ResourceStock::bans);
-    write_values(out, definitions, r.stock_, &ResourceStock::no_cap);
-    write_values(out, definitions, r.accounts_, &Account::exported);
-    write_values(out, definitions, r.accounts_, &Account::imported);
-    write_values(out, definitions, r.accounts_, &Account::free);
-    write_values(out, definitions, r.accounts_, &Account::extra);
-    write_values(out, definitions, r.accounts_, &Account::cap_modifier);
-    write_values(out, definitions, r.accounts_, &Account::unit_demand_q8);
-    write_values(out, definitions, r.accounts_, &Account::power_demand_q8);
+    write_values(out, definitions, r.reserved_);
+    write_values(out, definitions, r.bans_);
+    write_values(out, definitions, r.no_cap_);
+    write_values(out, definitions, r.exported_);
+    write_values(out, definitions, r.imported_);
+    write_values(out, definitions, r.free_);
+    write_values(out, definitions, r.extra_);
+    write_values(out, definitions, r.cap_modifier_);
+    write_values(out, definitions, r.unit_demand_);
+    write_values(out, definitions, r.power_demand_);
     return out;
 }
 
 // Linux XP2 RVA 0x2b6b310
 In& ResourcesStream::ReadResources(In& in) const {
-    using Account = GameCore::Player::Resources::Account;
     auto& r = resources;
-    check_count(definitions, r.accounts_.size());
-    if (!r.viewer_) throw std::invalid_argument("unbound resource visibility");
+    check_count(definitions, r.ownership_.size());
+    if (r.player_.IsNULL()) throw std::invalid_argument("unbound resource visibility");
 
     const Id version = take(in);
     r.Reset();
     if (version <= 1) read_array(in, definitions, [&](Id) { take(in); });
     if (version >= 3) read_array(in, definitions, [&](Id i) {
         const bool granted = take<bool>(in);
-        if (i >= 0) r.viewer_->unlocked[i] = granted;
+        if (i >= 0) (*r.visibility_)[i] = granted;
     });
     if (version >= 4) Read(in, r.extra_per_owned_luxury);
     if (version >= 5) Read(in, r.extra_per_owned_bonus);
@@ -225,7 +229,7 @@ In& ResourcesStream::ReadResources(In& in) const {
             while (size--) take(in);
             return;
         }
-        auto& amounts = r.stock_[i].amounts;
+        auto& amounts = r.ownership_[i];
         if (size != amounts.size()) throw std::invalid_argument("expected three ownership amounts");
         for (auto& amount : amounts) Read(in, amount);
     });
@@ -235,22 +239,22 @@ In& ResourcesStream::ReadResources(In& in) const {
         r.assignments_.clear();
         for (auto n = take<Hash>(in); n; --n) ReadCityResource(in, r.assignments_.emplace_back());
     }
-    if (version >= 9) read_values(in, definitions, r.stock_, &ResourceStock::reserved);
-    for (auto& row : r.stock_) row.reserved = std::max(0, row.reserved);
+    if (version >= 9) read_values(in, definitions, r.reserved_);
+    for (auto& amount : r.reserved_) amount = std::max(0, amount);
     if (version >= 11) {
-        read_values(in, definitions, r.stock_, &ResourceStock::bans);
-        read_values(in, definitions, r.stock_, &ResourceStock::no_cap);
+        read_values(in, definitions, r.bans_);
+        read_values(in, definitions, r.no_cap_);
     }
     if (version >= 12) {
-        read_values(in, definitions, r.accounts_, &Account::exported);
-        read_values(in, definitions, r.accounts_, &Account::imported);
-        read_values(in, definitions, r.accounts_, &Account::free);
+        read_values(in, definitions, r.exported_);
+        read_values(in, definitions, r.imported_);
+        read_values(in, definitions, r.free_);
     }
-    if (version >= 13) read_values(in, definitions, r.accounts_, &Account::extra);
-    if (version >= 14) read_values(in, definitions, r.accounts_, &Account::cap_modifier);
+    if (version >= 13) read_values(in, definitions, r.extra_);
+    if (version >= 14) read_values(in, definitions, r.cap_modifier_);
     if (version >= 15) {
-        read_values(in, definitions, r.accounts_, &Account::unit_demand_q8);
-        read_values(in, definitions, r.accounts_, &Account::power_demand_q8);
+        read_values(in, definitions, r.unit_demand_);
+        read_values(in, definitions, r.power_demand_);
     }
     return in;
 }

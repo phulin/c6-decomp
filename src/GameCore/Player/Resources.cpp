@@ -5,6 +5,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -21,6 +22,15 @@
 #include <utility>
 
 namespace Simulation {
+
+ResourceStockView& ResourceStockView::operator=(const ResourceStock& row) {
+    amounts = row.amounts;
+    reserved = row.reserved;
+    bans = row.bans;
+    no_cap = row.no_cap;
+    return *this;
+}
+
 namespace {
 
 using Int = std::int32_t;
@@ -128,16 +138,74 @@ void Resource_Consumption::SetResourceType(const char* value) {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b6bd70
-Resources::Resources(const Instance*) : economic_(100) {}
+Resources::Resources(const Instance*, Simulation::ArchiveSync* sync)
+    : economic_(100), m_syncArchive(*this, "Player::Resources", sync) {
+    m_syncArchive.Register("m_aFreeResourceVisibility", visibility_.get());
+    m_syncArchive.Register("m_iExtraAmenitiesPerOwnedLuxuryResource", &extra_per_owned_luxury);
+    m_syncArchive.Register("m_iExtraAmenitiesPerOwnedBonusResource", &extra_per_owned_bonus);
+    m_syncArchive.Register("m_bFullAccessOneStrategic", &full_access_one_strategic_);
+    m_syncArchive.Register("m_iPreventHarvestResource", &prevent_harvest_);
+    m_syncArchive.Register("m_aResourceOwnership", &ownership_);
+    m_syncArchive.Register("m_aAccumulatedResourcePerTurn", &accumulated_);
+    m_syncArchive.Register("m_aUnitResourceDemandPerTurn", &unit_demand_);
+    m_syncArchive.Register("m_aPowerResourceDemandPerTurn", &power_demand_);
+    m_syncArchive.Register("m_aLuxuryAllocations", &assignments_);
+    m_syncArchive.Register("m_aiReservedResources", &reserved_);
+    m_syncArchive.Register("m_aiBannedResources", &bans_);
+    m_syncArchive.Register("m_aiNoCapResources", &no_cap_);
+    m_syncArchive.Register("m_iExportResourceExtracted", &exported_);
+    m_syncArchive.Register("m_iImportResourceExtracted", &imported_);
+    m_syncArchive.Register("m_iFreeResourcesExtracted", &free_);
+    m_syncArchive.Register("m_aiExtraAccumulationModifier", &extra_);
+    m_syncArchive.Register("m_aiResourceStockpileCapModifier", &cap_modifier_);
+}
+
+void Resources::BindStock() {
+    stock_.clear();
+    stock_.reserve(ownership_.size());
+    for (unsigned i = 0; i < ownership_.size(); ++i)
+        stock_.push_back({{ownership_[i].data()}, reserved_[i], bans_[i], no_cap_[i]});
+}
+
+// Replacing a scenario account keeps registrations local to the receiver.
+Resources& Resources::operator=(Resources&& rhs) {
+    if (this == &rhs) return *this;
+    economic_ = rhs.economic_;
+    consumption_ = std::move(rhs.consumption_);
+    definitions_ = rhs.definitions_;
+    player_ = rhs.player_;
+    *visibility_ = std::move(*rhs.visibility_);
+    extra_per_owned_luxury = std::move(rhs.extra_per_owned_luxury);
+    extra_per_owned_bonus = std::move(rhs.extra_per_owned_bonus);
+    full_access_one_strategic_ = std::move(rhs.full_access_one_strategic_);
+    prevent_harvest_ = std::move(rhs.prevent_harvest_);
+    ownership_ = std::move(rhs.ownership_);
+    accumulated_ = std::move(rhs.accumulated_);
+    unit_demand_ = std::move(rhs.unit_demand_);
+    power_demand_ = std::move(rhs.power_demand_);
+    assignments_ = std::move(rhs.assignments_);
+    reserved_ = std::move(rhs.reserved_);
+    bans_ = std::move(rhs.bans_);
+    no_cap_ = std::move(rhs.no_cap_);
+    exported_ = std::move(rhs.exported_);
+    imported_ = std::move(rhs.imported_);
+    free_ = std::move(rhs.free_);
+    extra_ = std::move(rhs.extra_);
+    cap_modifier_ = std::move(rhs.cap_modifier_);
+    rhs.stock_.clear();
+    BindStock();
+    archive_id = rhs.archive_id;
+    m_syncArchive.SetID(archive_id);
+    return *this;
+}
 
 Resources::Resources(Simulation::Economic economic, std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption,
-                                 std::span<const GameCore::Definition::Resource> definitions)
-    : Resources(nullptr) {
+                                 std::span<const GameCore::Definition::Resource> definitions, Simulation::ArchiveSync* sync)
+    : Resources(nullptr, sync) {
     economic_ = economic;
     consumption_ = std::move(consumption);
     definitions_ = definitions;
-    stock_.resize(consumption_.size());
-    accounts_.resize(consumption_.size());
+    Reset();
     if (!definitions.empty() && definitions.size() != consumption_.size())
         throw std::invalid_argument("resource definition and consumption counts differ");
     (void)economic_.AdjustForGameSpeed(0);
@@ -146,34 +214,44 @@ Resources::Resources(Simulation::Economic economic, std::vector<std::optional<Ga
 // Linux XP2 RVA 0x2b6c650
 void Resources::Initialize(Instance& player, Simulation::PlotYield::Player& viewer) {
     player_ = &player;
-    viewer_ = &viewer;
+    viewer.unlocked.Bind(visibility_);
     Reset();
-    archive_id = 0x200000u | static_cast<std::uint16_t>(GetPlayer().GetID());
+    archive_id = ComponentID{PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_RESOURCES}.GetBits();
+    m_syncArchive.SetID(archive_id);
 }
 
 // Linux XP2 RVA 0x2b6b890
 void Resources::Reset() {
-    if (viewer_) viewer_->unlocked.assign(consumption_.size(), false);
+    if (consumption_.size() > UINT32_MAX) throw std::length_error("resource definition count");
+    const auto count = static_cast<unsigned>(consumption_.size());
+    visibility_->assign(count, false);
     extra_per_owned_luxury = extra_per_owned_bonus = 0;
     full_access_one_strategic_ = false;
     prevent_harvest_ = 0;
-    stock_.assign(consumption_.size(), {});
-    accounts_.assign(consumption_.size(), {});
+    ownership_.resize(count);
+    for (auto& amounts : ownership_) amounts.assign(3, 0);
+    for (auto* rates : {&accumulated_, &unit_demand_, &power_demand_}) rates->values.assign(count, {});
+    for (auto* values : {&reserved_, &bans_, &no_cap_}) values->assign(count, 0);
+    for (auto* values : {&exported_, &imported_, &free_, &extra_, &cap_modifier_}) values->assign(count, 0);
+    BindStock();
     // Reset leaves the separate luxury allocation list intact.
 }
 
 // Linux XP2 RVA 0x2b6c640
-void Resources::Uninitialize() { archive_id = UINT32_MAX; }
+void Resources::Uninitialize() {
+    archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
+}
 
 // Linux XP2 RVA 0x2b74740
 const Instance& Resources::GetPlayer() const {
-    if (!player_) throw std::logic_error("missing resource owner");
+    if (player_.IsNULL()) throw std::logic_error("missing resource owner");
     return *player_;
 }
 
 // Linux XP2 RVA 0x2b74b50
 Instance& Resources::EditPlayer() {
-    if (!player_) throw std::logic_error("missing resource owner");
+    if (player_.IsNULL()) throw std::logic_error("missing resource owner");
     return *player_;
 }
 
@@ -195,7 +273,7 @@ Simulation::Int Resources::CalculateExcessLuxuries() const {
 }
 
 bool Resources::Valid(Simulation::Int id) const noexcept {
-    return id >= 0 && static_cast<std::size_t>(id) < accounts_.size();
+    return id >= 0 && static_cast<std::size_t>(id) < ownership_.size();
 }
 
 bool Resources::HasDefinition(Simulation::Int id) const noexcept {
@@ -221,7 +299,7 @@ bool Resources::IsPreventHarvestResource() const noexcept { return prevent_harve
 // Linux XP2 RVA 0x2b6cf70
 Simulation::Int Resources::GetResourceAmount(Simulation::Int id, Simulation::Kind kind, bool subtract_reserved) const noexcept {
     if (!Valid(id) || !Simulation::ValidKind(kind)) return 0;
-    const Simulation::Int amount = stock_[id].amounts[static_cast<Simulation::Int>(kind)];
+    const Simulation::Int amount = ownership_[id][static_cast<Simulation::Int>(kind)];
     if (kind == Simulation::Kind::Owned && subtract_reserved)
         return Simulation::Add(amount, -std::max(0, GetReservedResourceAmount(id)));
     return amount;
@@ -240,7 +318,7 @@ Simulation::Int Resources::GetAvailableResourceAmount(Simulation::Int id, bool s
 
 // Linux XP2 RVA 0x2b6d0f0
 std::vector<Simulation::Int> Resources::GetAvailableResourceAmounts() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id) {
         if (!HasDefinition(id)) continue;
         const Simulation::Int available = GetAvailableResourceAmount(id);
@@ -252,7 +330,7 @@ std::vector<Simulation::Int> Resources::GetAvailableResourceAmounts() const {
 
 // Linux XP2 RVA 0x2b6d290
 std::vector<Simulation::Int> Resources::GetExportedResourceAmounts() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetResourceAmount(id, Simulation::Kind::Exported);
     return result;
@@ -260,7 +338,7 @@ std::vector<Simulation::Int> Resources::GetExportedResourceAmounts() const {
 
 // Linux XP2 RVA 0x2b6d340
 std::vector<Simulation::Int> Resources::GetReservedResourceAmounts() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetReservedResourceAmount(id);
     return result;
@@ -268,7 +346,7 @@ std::vector<Simulation::Int> Resources::GetReservedResourceAmounts() const {
 
 // Linux XP2 RVA 0x2b6d3f0
 std::vector<Simulation::Int> Resources::GetAccumulatedResourcesPerTurn() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetResourceAccumulationPerTurn(id) >> 8;
     return result;
@@ -276,7 +354,7 @@ std::vector<Simulation::Int> Resources::GetAccumulatedResourcesPerTurn() const {
 
 // Linux XP2 RVA 0x2b6d4b0
 std::vector<Simulation::Int> Resources::GetImportedResourcesPerTurn() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetResourceImportedExtracted(id);
     return result;
@@ -284,7 +362,7 @@ std::vector<Simulation::Int> Resources::GetImportedResourcesPerTurn() const {
 
 // Linux XP2 RVA 0x2b6dda0
 std::vector<Simulation::Int> Resources::GetBonusResourcesPerTurn() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = Simulation::Add(GetResourceImportedExtracted(id), GetFreeResourcesExtracted(id));
     return result;
@@ -292,7 +370,7 @@ std::vector<Simulation::Int> Resources::GetBonusResourcesPerTurn() const {
 
 // Linux XP2 RVA 0x2b71270
 std::vector<Simulation::Int> Resources::GetResourceStockpileCaps() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetResourceStockpileCap(id);
     return result;
@@ -301,7 +379,7 @@ std::vector<Simulation::Int> Resources::GetResourceStockpileCaps() const {
 // Linux XP2 RVA 0x2b6dbc0
 std::vector<Simulation::Int> Resources::GetCityStateResourcesPerTurn(
         const Simulation::Initialization::Initializer& game, const Simulation::Influence::EnvoyOrders& envoys) const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int minor : game.GetAliveMinors()) {
         if (envoys.GetSuzerain(minor) != GetPlayer().GetID()) continue;
         for (Simulation::Int id = 0; Valid(id); ++id) {
@@ -372,12 +450,12 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
 
 // Linux XP2 RVA 0x2b6da50
 void Resources::ChangeExportResourceExtracted(Simulation::Int id, Simulation::Int delta) {
-    if (Valid(id)) accounts_[id].exported = Simulation::Add(accounts_[id].exported, delta);
+    if (Valid(id)) exported_[id] = Simulation::Add(exported_[id], delta);
 }
 
 // Linux XP2 RVA 0x2b6daa0
 Simulation::Int Resources::GetResourceExportedExtracted(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].exported : 0;
+    return Valid(id) ? exported_[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b6d5a0
@@ -387,7 +465,7 @@ Simulation::Int Resources::GetUnitResourceDemandPerTurn(Simulation::Int id, cons
 
 // Linux XP2 RVA 0x2b6d600
 std::vector<Simulation::Int> Resources::GetUnitResourceDemandsPerTurn(const Simulation::UnitActivation& units) const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = units.GetResourceDemandPerTurn(id);
     return result;
@@ -395,7 +473,7 @@ std::vector<Simulation::Int> Resources::GetUnitResourceDemandsPerTurn(const Simu
 
 // Linux XP2 RVA 0x2b6d720
 std::vector<Simulation::Int> Resources::GetPowerResourceDemandsPerTurn() const {
-    std::vector<Simulation::Int> result(accounts_.size());
+    std::vector<Simulation::Int> result(ownership_.size());
     for (Simulation::Int id = 0; Valid(id); ++id)
         if (HasDefinition(id)) result[id] = GetPowerResourceDemandPerTurn(id) >> 8;
     return result;
@@ -418,7 +496,7 @@ void Resources::ChangeResourceAmount(Simulation::Int id, Simulation::Kind kind, 
     if (!Simulation::ValidKind(kind) || !HasDefinition(id)) return;
     const bool accumulate = Accumulates(id);
     if (accumulate && kind != Simulation::Kind::Owned) return;
-    auto& amount = stock_[id].amounts[static_cast<Simulation::Int>(kind)];
+    auto& amount = ownership_[id][static_cast<Simulation::Int>(kind)];
     amount = Simulation::Add(amount, delta);
     if (accumulate) amount = std::max(0, amount);
     if (effects.game_present) {
@@ -435,72 +513,72 @@ void Resources::ChangeFreeResources(Simulation::Int id, Simulation::Int delta, c
 
 // Linux XP2 RVA 0x2b6cff0
 Simulation::Int Resources::GetReservedResourceAmount(Simulation::Int id) const noexcept {
-    return Valid(id) ? stock_[id].reserved : 0;
+    return Valid(id) ? reserved_[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b710b0
 void Resources::ChangeReservedResourceAmount(Simulation::Int id, Simulation::Int delta) {
-    if (Valid(id)) stock_[id].reserved = std::max(0, Simulation::Add(stock_[id].reserved, delta));
+    if (Valid(id)) reserved_[id] = std::max(0, Simulation::Add(reserved_[id], delta));
 }
 
 // Linux XP2 RVA 0x2b6d200
 Simulation::Int Resources::GetResourceStockpileCap(Simulation::Int id) const {
     if (!HasDefinition(id) || !consumption_[id]) return 0;
     const Simulation::Int adjusted = Simulation::AdjustWholeForGameSpeed(economic_, consumption_[id]->GetStockpileCap());
-    return Simulation::Add(adjusted, accounts_[id].cap_modifier);
+    return Simulation::Add(adjusted, cap_modifier_[id]);
 }
 
 // Linux XP2 RVA 0x2b71210
 void Resources::ChangeResourceStockpileCapModifier(Simulation::Int id, Simulation::Int delta) {
     if (!HasDefinition(id)) return;
     const Simulation::Int adjusted = Simulation::AdjustWholeForGameSpeed(economic_, delta);
-    accounts_[id].cap_modifier = Simulation::Add(accounts_[id].cap_modifier, adjusted);
+    cap_modifier_[id] = Simulation::Add(cap_modifier_[id], adjusted);
 }
 
 // Linux XP2 RVA 0x2b70450
 Simulation::Int Resources::GetExtraAccumulationModifier(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].extra : 0;
+    return Valid(id) ? extra_[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b711e0
 void Resources::ChangeExtraAccumulationModifier(Simulation::Int id, Simulation::Int delta) {
-    if (Valid(id)) accounts_[id].extra = Simulation::Add(accounts_[id].extra, delta);
+    if (Valid(id)) extra_[id] = Simulation::Add(extra_[id], delta);
 }
 
 // Linux XP2 RVA 0x2b6d560
 Simulation::Int Resources::GetResourceImportedExtracted(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].imported : 0;
+    return Valid(id) ? imported_[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b6dae0
 void Resources::ChangeImportResourceExtracted(Simulation::Int id, Simulation::Int delta) {
     if (id == -1) return;
-    if (player_ && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+    if (!player_.IsNULL() && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
         id = Definitions::GetResourceDefinitions().FindIndex(unsigned(id));
-    if (Valid(id)) accounts_[id].imported = Simulation::Add(accounts_[id].imported, delta);
+    if (Valid(id)) imported_[id] = Simulation::Add(imported_[id], delta);
 }
 
 // Linux XP2 RVA 0x2b6db80
 Simulation::Int Resources::GetFreeResourcesExtracted(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].free : 0;
+    return Valid(id) ? free_[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b6db30
 void Resources::ChangeFreeResourcesExtracted(Simulation::Int id, Simulation::Int delta) {
     if (id == -1) return;
-    if (player_ && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+    if (!player_.IsNULL() && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
         id = Definitions::GetResourceDefinitions().FindIndex(unsigned(id));
-    if (Valid(id)) accounts_[id].free = Simulation::Add(accounts_[id].free, delta);
+    if (Valid(id)) free_[id] = Simulation::Add(free_[id], delta);
 }
 
 // Linux XP2 RVA 0x20a12c0
 Simulation::Int Resources::GetResourceAccumulationPerTurn(Simulation::Int id) const {
-    return Valid(id) ? accounts_[id].accumulated_q8 : 0;
+    return Valid(id) ? accumulated_[id].raw : 0;
 }
 
 // Linux XP2 RVA 0x2b6d090
 void Resources::ChangeAccumulatedResourcesPerTurn(Simulation::Int id, Simulation::Int delta) {
-    if (Valid(id)) accounts_[id].accumulated_q8 = Simulation::Add(accounts_[id].accumulated_q8, Simulation::ToQ8(delta));
+    if (Valid(id)) accumulated_[id].raw = Simulation::Add(accumulated_[id].raw, Simulation::ToQ8(delta));
 }
 
 } // namespace GameCore::Player
@@ -522,7 +600,7 @@ bool Resources::IsObsolete(Simulation::Int id) const {
     const auto* reference = consumption_[id]->GetTechnologyReference();
     const auto tech = reference ? std::optional{static_cast<Simulation::Int>(reference->GetCollectionIndex())}
                                 : consumption_[id]->obsolete_tech;
-    if (tech && player_ && player_->game && player_->game->graphs) {
+    if (tech && !player_.IsNULL() && player_->game && player_->game->graphs) {
         if (const auto* research = player_->GetTechs())
             (void)research->HasTech(player_->game->graphs->techs, *tech);
     }
@@ -598,7 +676,7 @@ Simulation::Int Resources::Extraction(const Simulation::ResourceCity& city, cons
 
 // Linux XP2 RVA 0x2b6e310
 void Resources::IncrementAccumulatedResources(std::span<const Simulation::ResourceCity> cities, const Simulation::ResourceEffects& effects) {
-    for (auto& account : accounts_) account.accumulated_q8 = 0;
+    for (auto& value : accumulated_) value.raw = 0;
     if (effects.begin_change_block) effects.begin_change_block();
     for (Simulation::Int id = 0; Valid(id); ++id) {
         if (!Accumulates(id)) continue;
@@ -631,7 +709,7 @@ void Resources::IncrementAccumulatedResources(std::span<const Simulation::Resour
 void Resources::DoTurnActivate(std::span<const Simulation::ResourceCity> cities, const Simulation::ResourceEffects& effects) {
     IncrementAccumulatedResources(cities, effects);
     RefreshLuxuries(effects);
-    auto* game = player_ ? GetPlayer().game : nullptr;
+    auto* game = !player_.IsNULL() ? GetPlayer().game : nullptr;
     auto* parks = game && game->components ? Game::NationalParks::Edit(*game->components) : nullptr;
     if (parks) parks->ComputeParkAmenitiesForPlayer(GetPlayer().GetID());
     else if (effects.compute_park_amenities) effects.compute_park_amenities();
@@ -685,107 +763,12 @@ void Resource_Consumption::ResolveProperties(Database::IDatabaseQuery1* query) {
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b6c440
-void Resources::Destruct() {
-    /* XP2 assembly
-    0x2b6c440: push   r14
-    0x2b6c442: push   rbx
-    0x2b6c443: push   rax
-    0x2b6c444: mov    rbx,rdi
-    0x2b6c447: call   1ee0d70 <GameCore::Player::Resources::Uninitialize()@plt>
-    0x2b6c44c: lea    rdi,[rbx+0x368]
-    0x2b6c453: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b6c458: lea    rdi,[rbx+0x338]
-    0x2b6c45f: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c464: lea    rdi,[rbx+0x308]
-    0x2b6c46b: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c470: lea    rdi,[rbx+0x2d8]
-    0x2b6c477: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c47c: lea    rdi,[rbx+0x2a8]
-    0x2b6c483: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c488: lea    rdi,[rbx+0x278]
-    0x2b6c48f: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c494: lea    rdi,[rbx+0x250]
-    0x2b6c49b: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4a0: lea    rdi,[rbx+0x228]
-    0x2b6c4a7: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4ac: lea    rdi,[rbx+0x200]
-    0x2b6c4b3: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4b8: lea    rdi,[rbx+0x1d8]
-    0x2b6c4bf: call   1e83910 <FAutoVariable<Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4c4: lea    rdi,[rbx+0x1a8]
-    0x2b6c4cb: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4d0: lea    rdi,[rbx+0x178]
-    0x2b6c4d7: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4dc: lea    rdi,[rbx+0x148]
-    0x2b6c4e3: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4e8: lea    rdi,[rbx+0x120]
-    0x2b6c4ef: call   1f50e90 <FAutoVariable<Types::Vector<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c4f4: lea    rdi,[rbx+0x108]
-    0x2b6c4fb: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c500: lea    rdi,[rbx+0xf0]
-    0x2b6c507: call   1e42630 <FAutoVariable<bool, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c50c: lea    rdi,[rbx+0xd8]
-    0x2b6c513: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c518: lea    rdi,[rbx+0xc0]
-    0x2b6c51f: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c524: lea    rdi,[rbx+0x98]
-    0x2b6c52b: call   1f9c9e0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c530: mov    rdi,rbx
-    0x2b6c533: add    rsp,0x8
-    0x2b6c537: pop    rbx
-    0x2b6c538: pop    r14
-    0x2b6c53a: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b6c53f: mov    r14,rax
-    0x2b6c542: lea    rdi,[rbx+0x368]
-    0x2b6c549: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b6c54e: lea    rdi,[rbx+0x338]
-    0x2b6c555: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c55a: lea    rdi,[rbx+0x308]
-    0x2b6c561: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c566: lea    rdi,[rbx+0x2d8]
-    0x2b6c56d: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c572: lea    rdi,[rbx+0x2a8]
-    0x2b6c579: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c57e: lea    rdi,[rbx+0x278]
-    0x2b6c585: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c58a: lea    rdi,[rbx+0x250]
-    0x2b6c591: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c596: lea    rdi,[rbx+0x228]
-    0x2b6c59d: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5a2: lea    rdi,[rbx+0x200]
-    0x2b6c5a9: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5ae: lea    rdi,[rbx+0x1d8]
-    0x2b6c5b5: call   1e83910 <FAutoVariable<Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5ba: lea    rdi,[rbx+0x1a8]
-    0x2b6c5c1: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5c6: lea    rdi,[rbx+0x178]
-    0x2b6c5cd: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5d2: lea    rdi,[rbx+0x148]
-    0x2b6c5d9: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5de: lea    rdi,[rbx+0x120]
-    0x2b6c5e5: call   1f50e90 <FAutoVariable<Types::Vector<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5ea: lea    rdi,[rbx+0x108]
-    0x2b6c5f1: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c5f6: lea    rdi,[rbx+0xf0]
-    0x2b6c5fd: call   1e42630 <FAutoVariable<bool, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c602: lea    rdi,[rbx+0xd8]
-    0x2b6c609: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c60e: lea    rdi,[rbx+0xc0]
-    0x2b6c615: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c61a: lea    rdi,[rbx+0x98]
-    0x2b6c621: call   1f9c9e0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
-    0x2b6c626: mov    rdi,rbx
-    0x2b6c629: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b6c62e: mov    rdi,r14
-    0x2b6c631: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2b6c440);
-}
+// Linux XP2 RVA 0x2b6c440
+Resources::~Resources() { Uninitialize(); }
 
-std::span<Simulation::ResourceStock> Resources::Stock() noexcept { return stock_; }
+std::span<Simulation::ResourceStockView> Resources::Stock() noexcept { return stock_; }
 
-std::span<const Simulation::ResourceStock> Resources::Stock() const noexcept { return stock_; }
+std::span<const Simulation::ResourceStockView> Resources::Stock() const noexcept { return stock_; }
 
 std::span<const Simulation::CityResource> Resources::Assignments() const noexcept { return GetCityResourceAllocation(); }
 

@@ -139,6 +139,45 @@
 #include <utility>
 
 namespace Simulation::PlotYield {
+
+ResourceVisibility::List& ResourceVisibility::values() {
+    if (auto bound = source.lock()) return *bound;
+    return local;
+}
+
+const ResourceVisibility::List& ResourceVisibility::values() const {
+    if (auto bound = source.lock()) return *bound;
+    return local;
+}
+
+void ResourceVisibility::Bind(const std::shared_ptr<List>& flags) {
+    local.clear();
+    source = flags;
+}
+
+void ResourceVisibility::assign(unsigned n, bool value) { values().assign(n, value); }
+void ResourceVisibility::resize(unsigned n, bool value) {
+    auto& flags = values();
+    const auto old = flags.size();
+    flags.resize(n);
+    if (n > old) std::fill(flags.begin() + old, flags.end(), value);
+}
+void ResourceVisibility::clear() { values().clear(); }
+unsigned ResourceVisibility::size() const { return values().size(); }
+bool& ResourceVisibility::operator[](std::size_t i) { return values()[i]; }
+bool ResourceVisibility::operator[](std::size_t i) const { return values()[i]; }
+bool ResourceVisibility::at(std::size_t i) const { return values().at(i); }
+ResourceVisibility& ResourceVisibility::operator=(const std::vector<bool>& flags) {
+    auto& target = values();
+    target.resize(flags.size());
+    std::copy(flags.begin(), flags.end(), target.begin());
+    return *this;
+}
+
+bool ResourceVisibility::operator==(const std::vector<bool>& flags) const {
+    return std::ranges::equal(values(), flags);
+}
+
 namespace {
 
 const PropertyMap empty_properties{};

@@ -336,7 +336,7 @@ void TestScenario() {
     Simulation::WmdUpkeep upkeep[]{{3, 1}};
     gold.wmds = upkeep;
     gold.beliefs_q8 = 2 * 256 + 1;
-    treasury.wmd_maintenance_modifier = 50;
+    treasury.ChangeMaintDiscountPerWMDModifier(50);
     p.treasury = &treasury;
     p.gold = &gold;
     Check(score.GetRawScore({gold_per_turn}) == 1, "floor 2.004 and 1.5 independently");

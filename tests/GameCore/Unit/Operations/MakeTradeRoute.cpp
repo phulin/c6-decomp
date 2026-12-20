@@ -432,8 +432,8 @@ void plunder_gold() {
     game.economic = Economic{150};
     game.era_change = 99;
     game.gold_equivalent_other_yields = 2;
-    f.other_player.rates[2].flat = 3 * 256 + 32;
-    f.other_player.rates[1].flat = 256;
+    f.other_player.rates.flat[2].raw = 3 * 256 + 32;
+    f.other_player.rates.flat[1].raw = 256;
     game.EditCityTrade(home)->ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{2}, GameCore::FixedPoint::FromRaw(256));
     game.graph.EditRoute(foreign, home)->AdjustOriginYieldAmount(2, 5000);
     game.effects.preview = [&](auto&) {

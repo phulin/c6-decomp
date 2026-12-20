@@ -3,6 +3,13 @@
 #include "GameCore/Definition/IProperties.hpp"
 
 #include "XP2/Types.hpp"
+#include "FAutoArchive.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "Types/Vector.hpp"
+#include <EASTL/vector.h>
+#include <memory>
 #include "GameCore/Player/ResourceSource.hpp"
 #include "GameCore/Player/ResourceSourceSummary.hpp"
 
@@ -38,6 +45,20 @@ struct ResourceStock {
     std::int32_t reserved = 0;
     std::int32_t bans = 0;
     std::int32_t no_cap = 0;
+};
+
+// The stock API exposes rows over four independently archived columns.
+struct ResourceStockView {
+    struct Amounts {
+        int* data;
+        int& operator[](std::size_t i) const { return data[i]; }
+        Amounts& operator=(std::array<int, 3> values) {
+            std::copy(values.begin(), values.end(), data);
+            return *this;
+        }
+    } amounts;
+    int &reserved, &bans, &no_cap;
+    ResourceStockView& operator=(const ResourceStock& row);
 };
 
 struct CityResource {
@@ -153,16 +174,24 @@ struct BuildingResourceCost {
 
 }
 
+namespace GameCore {
+template<>
+struct IndexListStorage<FixedPointT<8>, Definition::ResourceCollection> {
+    using type = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+};
+}
+
 namespace GameCore::Player {
 
 class Resources {
 public:
-    explicit Resources(const Instance*);
+    explicit Resources(const Instance*, Simulation::ArchiveSync* sync = nullptr);
+    Resources& operator=(Resources&&);
     // Consumption and (when supplied) luxury definitions use the same resource indices.
     // A missing Resource_Consumption row is nullopt. Borrowed definitions must outlive the player.
     Resources(Simulation::Economic economic, std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption,
-                    std::span<const GameCore::Definition::Resource> definitions = {});
-    explicit Resources(std::span<const GameCore::Definition::Resource> definitions);
+                    std::span<const GameCore::Definition::Resource> definitions = {}, Simulation::ArchiveSync* sync = nullptr);
+    explicit Resources(std::span<const GameCore::Definition::Resource> definitions, Simulation::ArchiveSync* sync = nullptr);
 
     void Initialize(Instance&, Simulation::PlotYield::Player&);
     void Reset();
@@ -171,8 +200,8 @@ public:
     [[nodiscard]] Instance& EditPlayer();
     std::uint32_t archive_id = UINT32_MAX;
 
-    [[nodiscard]] std::span<Simulation::ResourceStock> Stock() noexcept;
-    [[nodiscard]] std::span<const Simulation::ResourceStock> Stock() const noexcept;
+    [[nodiscard]] std::span<Simulation::ResourceStockView> Stock() noexcept;
+    [[nodiscard]] std::span<const Simulation::ResourceStockView> Stock() const noexcept;
     [[nodiscard]] std::span<const Simulation::CityResource> GetCityResourceAllocation() const noexcept;
     [[nodiscard]] std::span<const Simulation::CityResource> Assignments() const noexcept;
     [[nodiscard]] std::int32_t CalculateExcessLuxuries() const;
@@ -267,28 +296,25 @@ public:
 
 private:
     friend struct Simulation::Initialization::ResourcesStream;
-    struct Account {
-        std::int32_t cap_modifier = 0;
-        std::int32_t extra = 0;
-        std::int32_t imported = 0, exported = 0;
-        std::int32_t free = 0;
-        std::int32_t accumulated_q8 = 0;
-        // Separate saved list. Live unit demand queries use UnitActivation.
-        std::int32_t unit_demand_q8 = 0;
-        std::int32_t power_demand_q8 = 0;
-    };
+    template<class T>
+    using List = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+    using Rates = GameCore::IndexList<FixedPointT<8>, Definition::ResourceCollection, &Definitions::GetResourceDefinitions>;
     friend struct Instance;
-    Instance* player_ = nullptr;
-    Simulation::PlotYield::Player* viewer_ = nullptr;
-    bool full_access_one_strategic_ = false;
-    std::int32_t prevent_harvest_ = 0;
     Simulation::Economic economic_;
     std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption_;
     std::span<const GameCore::Definition::Resource> definitions_;
-    std::vector<Simulation::ResourceStock> stock_;
-    std::vector<Simulation::CityResource> assignments_;
-    std::vector<Account> accounts_;
-
+    std::vector<Simulation::ResourceStockView> stock_;
+    std::shared_ptr<List<bool>> visibility_ = std::make_shared<List<bool>>();
+    bool full_access_one_strategic_ = false;
+    std::int32_t prevent_harvest_ = 0;
+    List<List<int>> ownership_;
+    Rates accumulated_, unit_demand_, power_demand_;
+    List<Simulation::CityResource> assignments_;
+    List<int> reserved_, bans_, no_cap_;
+    eastl::vector<int> exported_, imported_, free_, extra_, cap_modifier_;
+    FAutoArchiveClassContainer<Resources> m_syncArchive;
+    ParentPtr<Instance> player_;
+    void BindStock();
     void RefreshLuxuries(const Simulation::ResourceEffects& effects);
     [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
@@ -296,7 +322,7 @@ private:
 
 public:
     // XP2 declaration 0x2b6c440
-    void Destruct();
+    ~Resources();
 };
 
 } // namespace GameCore::Player

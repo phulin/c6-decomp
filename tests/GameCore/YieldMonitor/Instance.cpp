@@ -37,7 +37,7 @@ struct Fixture {
         terrain.plots[2].terrain = 0;
         for (int id : {0, 1}) routes.players[id].Initialize(id, true, {6, 0, 0});
         routes.cities = {{home, 0}, {foreign, 1}, {other, 2}};
-        routes.players[0].rates[1].flat = 257;
+        routes.players[0].rates.flat[1].raw = 257;
         routes.cities[1].m_axFlatYieldBonusFromOthers[2].raw = 33;
         monitor.report_plot = [this](Hash h, Simulation::PlotCoord location) {
             reports.push_back(h);
@@ -60,7 +60,7 @@ struct Fixture {
 
     void change() {
         ++terrain.features.changes.try_emplace(2, 6, 0).first->second[0];
-        ++routes.players[0].rates[1].flat;
+        ++routes.players[0].rates.flat[1].raw;
         reports.clear();
     }
 };
@@ -146,7 +146,7 @@ void routes() {
     auto& m = f.monitor;
     m.OnTradeRouteAdded(f.add(other));
     m.OnTradeRouteAdded(f.add());
-    f.routes.players[0].rates[1].flat = 258;
+    f.routes.players[0].rates.flat[1].raw = 258;
     m.OnTradeRouteAdded(*f.routes.GetRoute(home, foreign));
     auto& rows = m.trade_yields;
     check(rows.size() == 3 && rows[0].origin_yields[1] == 257 && rows[1].origin_yields[1] == 258 &&

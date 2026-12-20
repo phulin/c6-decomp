@@ -1,6 +1,9 @@
 #pragma once
 
-#include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "Types/Vector.hpp"
+#include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 
 #include "TrackedAttributes.hpp"
@@ -227,9 +230,13 @@ struct TreasuryInputs {
 
 namespace GameCore::Player {
 
+struct Instance;
+
 class Treasury {
 public:
-    explicit Treasury(std::int32_t player_id) noexcept;
+    explicit Treasury(std::int32_t player_id, Simulation::ArchiveSync* sync = nullptr);
+    explicit Treasury(Instance&, Simulation::ArchiveSync* sync = nullptr);
+    void Initialize(Instance&);
     void Initialize(std::int32_t player_id, bool participant);
     void Reset();
     void Uninitialize();
@@ -260,11 +267,7 @@ public:
     [[nodiscard]] std::int32_t GetLastIncomeExcludingTrade() const noexcept;
     [[nodiscard]] std::int32_t GetBankruptcyAmenities() const noexcept;
 
-    std::map<std::int32_t, std::int32_t> dispersal_gold_q8{};
     [[nodiscard]] std::int32_t GetGoldDispersalForImprovmenet(std::int32_t type) const;
-    std::int32_t maintenance_discount_per_unit = 0;
-    std::int32_t wmd_maintenance_modifier = 0;
-
     void ChangeGoldDispersalForImprovement(std::int32_t type, std::int32_t delta_q8);
     [[nodiscard]] std::int32_t GetMaintDiscountPerUnit() const noexcept;
     void SetMaintDiscountPerUnit(std::int32_t value) noexcept;
@@ -315,19 +318,34 @@ public:
 
 private:
     friend struct Simulation::Initialization::TreasuryStream;
+    // Standalone scenarios can supply just the player ID.
     std::int32_t player_id_;
-    std::int32_t balance_q8_ = 0;
-    std::int32_t rate_q8_ = 0;
-    std::int32_t income_q8_ = 0;
-    std::int32_t interest_percent_q8_ = 0;
-    std::int32_t excluding_trade_q8_ = 0;
-    std::int32_t bankruptcy_amenities_ = 0;
-    std::int32_t upgrade_discount_ = 0, levied_upgrade_discount_ = 0;
-    std::vector<Simulation::GoldDealKey> deals_;
+    FAutoArchiveClassContainer<Treasury> m_syncArchive;
+    ParentPtr<Instance> m_pPlayer;
+    using Dispersal = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+    using Deals = ::Types::Vector<Simulation::GoldDealKey, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<FixedPointT<8>, Treasury> m_xGoldBalance{"m_xGoldBalance", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Treasury> m_xGoldRateChange{"m_xGoldRateChange", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Treasury> m_xCachedNetIncome{"m_xCachedNetIncome", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Treasury> m_xGoldInterestPercent{"m_xGoldInterestPercent", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Treasury> m_xCachedNetIncomeExcludingTrade{"m_xCachedNetIncomeExcludingTrade", m_syncArchive};
+    FAutoVariable<int, Treasury> m_iBankruptcyAmenities{"m_iBankruptcyAmenities", m_syncArchive};
+    FAutoVariable<int, Treasury> m_iMaintDiscountPerUnit{"m_iMaintDiscountPerUnit", m_syncArchive};
+    FAutoVariable<int, Treasury> m_iUnitUpgradeDiscountPercent{"m_iUnitUpgradeDiscountPercent", m_syncArchive};
+    FAutoVariable<int, Treasury> m_iMaintDiscountPerWMDModifier{"m_iMaintDiscountPerWMDModifier", m_syncArchive};
+    FAutoVariable<int, Treasury> m_iLeviedUnitUpgradeDiscountPercent{"m_iLeviedUnitUpgradeDiscountPercent", m_syncArchive};
+    FAutoVariable<Dispersal, Treasury> m_axGoldDispersalChange{"m_axGoldDispersalChange", m_syncArchive};
+    FAutoVariable<Deals, Treasury> m_aiGoldDiplomaticDeals{"m_aiGoldDiplomaticDeals", m_syncArchive};
+
+    // Stream loads bypass gameplay reports and retain the archive bindings.
+    template<class T>
+    static T& StreamValue(FAutoVariable<T, Treasury>& field) { return field.m_value; }
+    template<class T>
+    static const T& StreamValue(const FAutoVariable<T, Treasury>& field) { return field.m_value; }
 
 public:
     // XP2 declaration 0x2b99a40
-    void Destruct();
+    ~Treasury();
 };
 
 } // namespace GameCore::Player

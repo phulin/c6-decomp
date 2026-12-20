@@ -342,9 +342,9 @@ rva	implementation	test	status	limits
 0x2b826f0	Simulation::ProjectStats::ProjectAdvanced	tests/GameCore/City/BuildQueue.cpp CheckProjectCosts	implemented	-
 0x2b82700	Simulation::ProjectStats::IncrementNumProjectsAdvanced	tests/GameCore/City/BuildQueue.cpp CheckProjectCosts	implemented	-
 0x2b82740	Simulation::ProjectStats::GetNumProjectsAdvanced	tests/GameCore/City/BuildQueue.cpp CheckProjectCosts	implemented	-
-0x2b99570	GameCore::Player::Treasury::Treasury	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	Owner ID and logical fields. Synchronization machinery excluded.
-0x2b99af0	GameCore::Player::Treasury::Initialize	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	Participant status supplied.
-0x2b99b90	GameCore::Player::Treasury::Reset	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	Sparse zero-default improvement table.
+0x2b99570	GameCore::Player::Treasury::Treasury	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	PlayerTreasury registers five FixedPointT<8> values, five integers and two Types::Vector fields. An ID can stand in for an unattached parent.
+0x2b99af0	GameCore::Player::Treasury::Initialize	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	Binds a live parent or supplied player ID and participation. SetID follows reset.
+0x2b99b90	GameCore::Player::Treasury::Reset	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	Uses the bound improvement collection. Without a catalog, unallocated entries read as zero and storage grows on mutation.
 0x2b99cf0	GameCore::Player::Treasury::Uninitialize	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-
 0x2b99d30	GameCore::Player::Treasury::DoTaxForGold	tests/GameCore/Player/Treasury.cpp CheckTurn, CheckDisband	implemented	Capability and yield inputs supplied. Bind the unit manager or a disband handler.
 0x2b99e90	GameCore::Player::Treasury::GetGoldYield	tests/GameCore/Player/Treasury.cpp CheckYield	implemented	Returns the numeric yield for the supplied sources and stock rules.
@@ -412,3 +412,4 @@ rva	implementation	test	status	limits
 0x2bf5480	GameCore::Player::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-
 0x2d4c7f0	Simulation::ProductionDiagnostics::AddString	tests/GameCore/City/BuildQueue.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
 0x2dee1e0	Simulation::BuildingTerrain::EnumerateCityCoastalLowlands	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.
+0x2b99a40	GameCore::Player::Treasury::~Treasury	tests/GameCore/Player/Treasury.cpp ArchiveOwnership	implemented	DWARF offsets 0x1b8 through 0xa0. Deals and dispersal precede the ten scalars, parent and archive. No Uninitialize call. Tests also cover failed registration.

@@ -8,10 +8,10 @@ rva	implementation	test	status	limits
 0x2422440	GameCore::Player::Trade::ChangeTradeRouteCapacityIncreaseOnMeeting	tests/GameCore/Player/Trade.cpp player_events	implemented	-
 0x2428c30	GameCore::Player::Trade::SetGainTilesEnRouteRadius	tests/GameCore/Player/Trade.cpp player_state	implemented	-
 0x2428c80	GameCore::Player::Trade::ChangeImmediateTradingPost	tests/GameCore/Player/Trade.cpp player_state	implemented	-
-0x2b93e00	GameCore::Player::Trade::Initialize	tests/GameCore/Player/Trade.cpp player_state	implemented	Owner ID and participation supplied. Logical archive ID only.
-0x2b93ea0	GameCore::Player::Trade::Trade	tests/GameCore/Player/Trade.cpp player_state	implemented	Logical fields and default definition counts. Synchronization machinery excluded.
-0x2b95270	GameCore::Player::Trade::Reset	tests/GameCore/Player/Trade.cpp player_state	implemented	Sparse zero rows with supplied definition counts.
-0x2b95c40	GameCore::Player::Trade::Uninitialize	tests/GameCore/Player/Trade.cpp player_state	implemented	Logical archive ID only.
+0x2b93e00	GameCore::Player::Trade::Initialize	tests/GameCore/Player/Trade.cpp player_state	implemented	Bind parent or supplied ID and participation, reset and set the live PLAYER_TRADE or invalid archive ID.
+0x2b93ea0	GameCore::Player::Trade::Trade	tests/GameCore/Player/Trade.cpp player_state	implemented	Player::Trade registers 51 gameplay fields in constructor order. Default definition counts for standalone callers.
+0x2b95270	GameCore::Player::Trade::Reset	tests/GameCore/Player/Trade.cpp player_state	implemented	Initialize both 64-slot histories, Q8 columns and eight YieldIndexList tables with supplied definition counts.
+0x2b95c40	GameCore::Player::Trade::Uninitialize	tests/GameCore/Player/Trade.cpp player_state	implemented	Set the archive ID to UINT32_MAX without changing the parent or gameplay fields.
 0x2b95dd0	GameCore::Player::Trade::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp player_state	implemented	-
 0x2b95f10	GameCore::Player::Trade::ChangeImprovedRouteLevel	tests/GameCore/Player/Trade.cpp player_state	implemented	-
 0x2b96040	GameCore::Player::Trade::IsInternationalMajorsTradeDisabled	tests/GameCore/Player/Trade.cpp restrictions	implemented	-
@@ -95,3 +95,4 @@ rva	implementation	test	status	limits
 0x2c0d3a0	GameCore::Player::Trade::IsImmediateTradingPost	tests/GameCore/Player/Trade.cpp player_state	implemented	-
 0x2c10d00	GameCore::Player::Trade::IsGainTilesEnRoute	tests/GameCore/Player/Trade.cpp player_state	implemented	-
 0x2c10d10	GameCore::Player::Trade::GetGainTilesEnRouteRadius	tests/GameCore/Player/Trade.cpp player_state	implemented	-
+0x2b33cd0	GameCore::Player::Trade::~Trade	tests/GameCore/Player/Trade.cpp ArchiveOwnership	implemented	Parent first, reverse registrations from domestic restriction (0x848) to outgoing capacity (0x98), then archive detach. Logical archive releases bindings while EASTL storage is alive. No Uninitialize call or host allocator emulation.

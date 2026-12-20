@@ -159,7 +159,12 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
     const auto& slot = game.GetConfiguration(owner);
     auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
-    auto& state = players.try_emplace(owner, GameCore::Player::Treasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
+    // Construct directly in the roster node. The archive binds to that address.
+    struct SlotTreasury {
+        Id owner;
+        operator GameCore::Player::Treasury() const { return GameCore::Player::Treasury{owner}; }
+    };
+    auto& state = players.try_emplace(owner, SlotTreasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
         GameCore::Player::Techs{parent}, GameCore::Player::Culture{civics, parent}, Policies::PlayerPolicies{policies},
         Research::ResearchEffects{}).first->second;
     state.research_effects.player = owner;

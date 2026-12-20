@@ -1220,7 +1220,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             with_techs(player, [&](auto& techs, const auto& rules) { techs.Initialize(rules, player); });
             break;
         case Kind::treasury:
-            if (auto* treasury = treasury_for(player)) treasury->Initialize(id, player.IsParticipant());
+            if (auto* treasury = treasury_for(player)) treasury->Initialize(player);
             break;
         case Kind::eras:
             if (auto* eras = player.EditEras()) eras->Initialize(player);
@@ -1254,7 +1254,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             if (auto* formations = formations_for(player)) formations->Initialize(id);
             break;
         case Kind::trade:
-            if (auto* trade = player.EditTrade()) trade->Initialize(id, player.IsParticipant(), trade->definitions);
+            if (auto* trade = player.EditTrade()) trade->Initialize(player, trade->definitions);
             break;
         case Kind::great_people_points:
             if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())

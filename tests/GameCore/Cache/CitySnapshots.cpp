@@ -150,7 +150,7 @@ void live_trade(Simulation::Test::ConstructionFixture& f) {
     source.plot = 0;
     target.EditTrade().plot = 4;
     for (int id : {0, 1}) trade.players[id].Initialize(id, true, {trade.yield_count, 10, 9});
-    trade.players[0].rates[1].flat = 40;
+    trade.players[0].rates.flat[1].raw = 40;
     source.ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{1}, GameCore::FixedPoint::FromRaw(20));
     auto add = [&](auto from, auto to, int id) {
         GameCore::Trade::Route route;

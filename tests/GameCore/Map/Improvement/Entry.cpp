@@ -103,7 +103,7 @@ void properties() {
     f.game.players[0].hut_replacements = {-1, 2, -1};
     f.player.dispersal_healing = 5;
     f.player.religion.dispersal_faith = 4;
-    f.player.treasury.dispersal_gold_q8[1] = -1;
+    f.player.treasury.ChangeGoldDispersalForImprovement(1, -1);
     check(int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(1))) == 2 &&
           int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(2))) == -1 &&
           f.player.GetHealingFromDispersal() == 5 && f.player.religion.GetFaithFromDispersal() == 4 &&
@@ -198,7 +198,7 @@ void activation() {
     auto& player = f.player;
     player.religion.dispersal_faith = 3;
     player.dispersal_healing = 6;
-    player.treasury.dispersal_gold_q8[1] = -1;
+    player.treasury.ChangeGoldDispersalForImprovement(1, -1);
     f.grants.economic = Economic{150};
     f.unit->health.damage = 20;
     check(!r.UnitActivateImprovement(nullptr, nullptr) && !r.UnitActivateImprovement(f.unit, f.p),
