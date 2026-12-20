@@ -340,7 +340,7 @@ void person_resource() {
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, -1, 0, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, -1, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, 0);
-    check(p.resource_modifiers.size() == 1, "invalid references rejected, zero is stored");
+    check(p.resource_source.lock()->size() == 1, "invalid references rejected, zero is stored");
     Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
     auto merchant = std::make_unique<GameCore::Definition::GreatPersonClass>();
     merchant->SetGreatPersonClassType("GREAT_PERSON_CLASS_MERCHANT");
@@ -361,9 +361,9 @@ void person_resource() {
         "resource effect removal passes the same positive amount as application");
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 1, -3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, -4);
-    check(p.resource_modifiers.size() == 3, "all four fields required for negative branch");
+    check(p.resource_source.lock()->size() == 3, "all four fields required for negative branch");
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, -3);
-    check(p.resource_modifiers.size() == 1 && f.get(2) == 0, "first exact match drops the suffix");
+    check(p.resource_source.lock()->size() == 1 && f.get(2) == 0, "first exact match drops the suffix");
 }
 
 void district_bonuses() {

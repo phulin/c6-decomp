@@ -7,6 +7,26 @@
 
 namespace GameCore::Player {
 
+Districts::Districts(std::span<const Simulation::ZoningDefinition> rows, std::vector<int> initial,
+                     Instance* player, Simulation::ArchiveSync* sync)
+    : definitions(rows), m_syncArchive(*this, "PlayerDistricts", sync), owner(player) {
+    costs.push_back(initial.data(), initial.size());
+}
+
+
+// Linux XP2 RVA 0x2ae0a90
+void Districts::Uninitialize() {
+    archive_id = UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
+    Clear();
+    costs.clear();
+    StreamValue(m_aCreationYields).clear();
+    StreamValue(m_aCreationUnits).clear();
+    StreamValue(m_aDistrictAndBuildingsCreationUnits).clear();
+    StreamValue(m_aUnlockTechs).clear();
+    StreamValue(m_aUnlockCivics).clear();
+}
+
 const eastl::vector<DistrictCreateYield>& Districts::CreationYields() const {
     return m_aCreationYields.m_value;
 }
@@ -120,87 +140,8 @@ void Districts::SetDistrictUnlockTech(DistrictTypes district, TechTypes tech) {
     m_aUnlockTechs.edit().push_back(row);
 }
 
-// XP2 pending 0x2ae08f0
-void Districts::Destruct() {
-    /* XP2 assembly
-    0x2ae08f0: push   r14
-    0x2ae08f2: push   rbx
-    0x2ae08f3: push   rax
-    0x2ae08f4: mov    rbx,rdi
-    0x2ae08f7: call   1f797c0 <GameCore::Player::Districts::Uninitialize()@plt>
-    0x2ae08fc: lea    rdi,[rbx+0x2c8]
-    0x2ae0903: call   1f408e0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0908: lea    rdi,[rbx+0x298]
-    0x2ae090f: call   1fae0c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0914: lea    rdi,[rbx+0x268]
-    0x2ae091b: call   1f9ab00 <FAutoVariable<eastl::vector<GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0920: lea    rdi,[rbx+0x238]
-    0x2ae0927: call   1ea23c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateUnit, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae092c: lea    rdi,[rbx+0x208]
-    0x2ae0933: call   1e82520 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0938: lea    rdi,[rbx+0x1e0]
-    0x2ae093f: call   1ed60b0 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0944: lea    rdi,[rbx+0x1b8]
-    0x2ae094b: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0950: lea    rdi,[rbx+0x190]
-    0x2ae0957: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae095c: lea    rdi,[rbx+0x168]
-    0x2ae0963: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0968: lea    rdi,[rbx+0x140]
-    0x2ae096f: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0974: lea    rdi,[rbx+0x118]
-    0x2ae097b: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0980: lea    rdi,[rbx+0x100]
-    0x2ae0987: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae098c: lea    rdi,[rbx+0xe8]
-    0x2ae0993: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0998: lea    rdi,[rbx+0xa0]
-    0x2ae099f: call   1ecb260 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2ae09a4: lea    rdi,[rbx+0x98]
-    0x2ae09ab: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2ae09b0: mov    rdi,rbx
-    0x2ae09b3: add    rsp,0x8
-    0x2ae09b7: pop    rbx
-    0x2ae09b8: pop    r14
-    0x2ae09ba: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2ae09bf: mov    r14,rax
-    0x2ae09c2: lea    rdi,[rbx+0x2c8]
-    0x2ae09c9: call   1f408e0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae09ce: lea    rdi,[rbx+0x298]
-    0x2ae09d5: call   1fae0c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae09da: lea    rdi,[rbx+0x268]
-    0x2ae09e1: call   1f9ab00 <FAutoVariable<eastl::vector<GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae09e6: lea    rdi,[rbx+0x238]
-    0x2ae09ed: call   1ea23c0 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateUnit, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae09f2: lea    rdi,[rbx+0x208]
-    0x2ae09f9: call   1e82520 <FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae09fe: lea    rdi,[rbx+0x1e0]
-    0x2ae0a05: call   1ed60b0 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a0a: lea    rdi,[rbx+0x1b8]
-    0x2ae0a11: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a16: lea    rdi,[rbx+0x190]
-    0x2ae0a1d: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a22: lea    rdi,[rbx+0x168]
-    0x2ae0a29: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a2e: lea    rdi,[rbx+0x140]
-    0x2ae0a35: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a3a: lea    rdi,[rbx+0x118]
-    0x2ae0a41: call   1fae490 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a46: lea    rdi,[rbx+0x100]
-    0x2ae0a4d: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a52: lea    rdi,[rbx+0xe8]
-    0x2ae0a59: call   1e2f170 <FAutoVariable<int, GameCore::Player::Districts>::~FAutoVariable()@plt>
-    0x2ae0a5e: lea    rdi,[rbx+0xa0]
-    0x2ae0a65: call   1ecb260 <RecycledIDContainer<GameCore::District::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2ae0a6a: lea    rdi,[rbx+0x98]
-    0x2ae0a71: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2ae0a76: mov    rdi,rbx
-    0x2ae0a79: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2ae0a7e: mov    rdi,r14
-    0x2ae0a81: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2ae08f0);
-}
+// Linux XP2 RVA 0x2ae08f0
+Districts::~Districts() { Uninitialize(); }
 
 // XP2 pending 0x2ae21f0
 AutoVariableString Districts::toString() const {

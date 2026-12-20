@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 
@@ -440,7 +441,34 @@ void GovernmentChanges() {
 
 }  // namespace
 
+static void archive_lifetime() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    using Account = GameCore::Player::Influence;
+    static_assert(!std::is_copy_constructible_v<Account>);
+    {
+        Account account(&sync);
+        account.SetBasePointsPerTurn(271);
+        account.received.at(63) = 4;
+        Check(sync.active->owner == &account && sync.active->header.m_typeName == "PlayerInfluence" &&
+              sync.fields.size() == 31 && sync.fields.front().name == "m_isInitialized" &&
+              sync.fields.back().name == "m_iLevyDiscountPercent" &&
+              sync.value<FixedPointT<8>>("m_xBasePointsPerTurn").raw == 271 &&
+              sync.value<eastl::vector<int>>("m_aiTokensReceived").at(63) == 4,
+              "influence registers live points and token slots");
+    }
+    Check(sync.valid && sync.detached && sync.released == 31, "influence reverse release");
+    Simulation::Test::PlayerArchiveFixture failed;
+    failed.reject = 18;
+    try {
+        Account rejected(&failed);
+        Check(false, "registration must fail");
+    } catch (const std::runtime_error&) {}
+    Check(failed.valid && failed.detached && failed.released == 18,
+          "influence construction unwinds only registered members");
+}
+
 int main() {
+    archive_lifetime();
     ConstructionAndNotification();
     ArchivedRoundsAndGovernment();
     Eligibility();
@@ -457,4 +485,3 @@ int main() {
 // XP2 test 0x2b21550 Influence::LogTokenGiven
 // XP2 test 0x2b24cc0 Influence::LogEvent
 // XP2 test 0x2b24dc0 Influence::LogUnique
-// XP2 test 0x2b34030 Influence::~Influence

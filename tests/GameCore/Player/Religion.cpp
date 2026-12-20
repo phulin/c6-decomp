@@ -1,3 +1,5 @@
+#include "PlayerArchiveFixture.hpp"
+#include "Simulation/Requirements/Signal.hpp"
 #include "GameCore/Player/BeliefYield.hpp"
 #include "GameCore/Player/ReligionBuildingYieldModifier.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -850,7 +852,7 @@ void construction() {
     f.processor.players[0].valid = f.processor.players[1].valid = true;
     auto owner = GameCore::Player::Religion::Construct(&f.game.players[1]);
     check(&owner.GetPlayer() == &f.game.players[1] && owner.id == 1 && owner.archive_id == UINT32_MAX &&
-          !owner.unsubscribe && owner.strength_by_religion.empty() && owner.belief_yields.empty() &&
+          !owner.m_kGreatPersonActivatedHandle.get() && owner.strength_by_religion.empty() && owner.belief_yields.empty() &&
           owner.worship_modifiers.empty() && !owner.spread_distance && !owner.spread_tech &&
           !owner.great_person_founder && !owner.start_inquisition_charges &&
           !f.faith.players[1].pantheon && !f.faith.players[1].faith_q8,
@@ -1316,7 +1318,25 @@ void incoming_and_forecast() {
 
 } // namespace
 
+static void archive_lifetime() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    Simulation::Religion::GreatPersonActivated activated;
+    {
+        GameCore::Player::Religion faith(1, 0, true, &sync);
+        faith.m_kGreatPersonActivatedHandle = activated.SubscribeHandle([](auto*, int) {}, &faith.activation_endpoint);
+        faith.ChangeEnableWallAttackWholeGameSameReligion(2);
+        check(sync.active->owner == &faith && sync.active->header.m_typeName == "PlayerReligion" &&
+              sync.fields.size() == 33 && sync.fields.front().name == "m_xFaithBalance" &&
+              sync.fields.back().name == "m_aUnitsReligionStrengthByReligion" &&
+              sync.value<int>("m_aiEnableWallAttackWholeGameSameReligion") == 2 && !activated.Empty(),
+              "religion owns listener and archived wall count");
+    }
+    check(activated.Empty() && sync.valid && sync.detached && sync.released == 33 && sync.ids.empty(),
+          "religion releases listener without resetting archive ID");
+}
+
 int main() {
+    archive_lifetime();
     static_assert(sizeof(GameCore::City::Religion) == 232);
     try {
         CheckReligionInCity();
@@ -1350,8 +1370,3 @@ int main() {
         return 1;
     }
 }
-
-
-
-
-// XP2 test 0x2b5e670 Religion::~Religion

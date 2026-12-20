@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x2428e40	GameCore::Player::Diplomacy::SetWarmongerScalingMultiplier	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Raw signed Q8
 0x2a9db60	GameCore::Player::Diplomacy::Reset	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Supply definition counts, transfers, tourism and city weariness. Scratch uses separate action and occupation records.
 0x2aa0ef0	GameCore::Player::Diplomacy::Initialize	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Sixteen game signal subscriptions, two ordinary blackboard passes. Archive diagnostics are external. Bind the parent used by GetDiplomaticState.
-0x2aa2b80	GameCore::Player::Diplomacy::Uninitialize	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Disconnect modeled handles and release blackboard trackers Clear the host parent link on teardown.
+0x2aa2b80	GameCore::Player::Diplomacy::Uninitialize	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Disconnect the sixteen game handles, release blackboard trackers and clear the parent link.
 0x2aa1a50	GameCore::Player::Diplomacy::OnPlayerDestroyed	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Ends war and clears current, past and incursion rows for other players
 0x2aa2b20	GameCore::Player::Diplomacy::OnPlayerConnected	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Only the connected human owner loses queued messages
 0x2aa1b90	GameCore::Player::Diplomacy::TechResearched	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Owner only, all other living majors

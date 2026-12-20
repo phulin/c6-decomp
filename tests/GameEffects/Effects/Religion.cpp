@@ -384,12 +384,12 @@ void lifecycle() {
     GameCore::XP2::Unit::Commands::Manager commands;
     ReligiousActions::Rules rules{f.lifetime, f, commands};
     rel::GreatPersonActivated first, second;
-    p.strength_by_religion = {8};
+    p.strength_by_religion.assign(1, 8);
     p.Initialize(owner, rules, first, 3);
     check(&p.GetPlayer() == &owner && &p.EditPlayer() == &owner && p.id == 1 &&
           p.archive_id == 0x1f0001 && !first.Empty() && !balance.HasCreatedPantheon() &&
           !balance.GetFaithBalance() && f.faith.players[0].GetFaithBalance() == 99 &&
-          p.strength_by_religion == std::vector<Id>(3) && p.GetSpreadDistance() == 7 &&
+          std::ranges::equal(p.strength_by_religion, std::vector<Id>(3)) && p.GetSpreadDistance() == 7 &&
           std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>(3)), "initialize live player religion");
     const bool can_found[]{true, false};
     check(!p.HasReligiousFoundingUnit(can_found), "empty roster");
@@ -434,8 +434,14 @@ void lifecycle() {
           p.WallAttackCountsByClass().empty(), "replace subscription and resize");
     p.dispersal_faith = 7;
     p.Uninitialize();
-    check(p.archive_id == UINT32_MAX && !p.parent && !p.actions && second.Empty() &&
+    check(p.archive_id == UINT32_MAX && p.parent.IsNULL() && !p.actions && second.Empty() &&
           p.dispersal_faith == 7, "disconnect without resetting counters");
+    {
+        GameCore::Player::Religion temporary{1};
+        temporary.Initialize(owner, rules, first, 1);
+        check(!first.Empty(), "temporary activation listener");
+    }
+    check(first.Empty(), "destruction releases the activation listener");
     f.unchanged_rng();
 }
 

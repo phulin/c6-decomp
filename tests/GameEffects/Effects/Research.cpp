@@ -147,7 +147,7 @@ void earned_boosts() {
     check(effect->Initialize(live.params) && effect->Apply(live.recipient, 1) && points.earned_boosts.size() == 4 &&
           points.earned_boosts[1] == row && points.earned_boosts[3] == row, "append duplicate grants");
     check(effect->Remove(live.recipient, 1) && points.earned_boosts ==
-          std::vector<GreatPersonEarnedBoost>{{-1, true, true}, {1, false, false}},
+          eastl::vector<GreatPersonEarnedBoost>{{-1, true, true}, {1, false, false}},
           "stable removal of all exact grants");
     points.RemoveGreatPersonEarnedBoost(-1, true, true);
     check(effect->Remove(live.recipient, 1) && points.earned_boosts.size() == 1, "absent grant still succeeds");

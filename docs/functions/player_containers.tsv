@@ -54,11 +54,11 @@ rva	implementation	test	status	limits
 0x2a5b460	Simulation::CityTransfer::CityRules::SetCityUrbanDefenses	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Synchronous report sink supplied.
 0x2a5c400	Simulation::CityTransfer::CityRules::Clear	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Reuses allocated blocks and resets free slots and serial.
 0x2a5c5b0	Simulation::FoundCity::Player::GetPlayer	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Owner bound on creation or roster attachment.
-0x2ae0a90	Simulation::Initialization::DistrictManager::Uninitialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
+0x2ae0a90	GameCore::Player::Districts::Uninitialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
 0x2ae0b30	Simulation::Initialization::DistrictManager::Reset	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
 0x2ae0da0	Simulation::Initialization::DistrictManager::SetCanEverZone	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
 0x2ae1160	Simulation::Initialization::DistrictManager::Initialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae1cd0	GameCore::Player::Districts::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	The live owner catalog supplies the unit hash. Out-of-range rejection is a simulator check. Manager archive binding remains external.
+0x2ae1cd0	GameCore::Player::Districts::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	The live owner catalog supplies the unit hash. Out-of-range rejection is a simulator check. Rows belong to the district archive.
 0x2ae1d60	GameCore::Player::Districts::RemoveDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
 0x2ae2240	GameCore::Player::Districts::HasDistrictUnlockModifiedCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
 0x2ae2300	GameCore::Player::Districts::SetDistrictUnlockCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.

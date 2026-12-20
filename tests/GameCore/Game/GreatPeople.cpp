@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -436,7 +437,33 @@ void claims() {
 }
 } // namespace
 
+static void archive_lifetime() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    GameCore::Game::GreatPeople game;
+    game.classes.resize(1);
+    auto owner = player(7);
+    Simulation::PlotYield::Player plots;
+    owner.plot_player = &plots;
+    {
+        GameCore::Player::GreatPeoplePoints points(game, sync);
+        points.Initialize(owner);
+        points.SetBonusPointsPerTurn(0, 513);
+        points.AddGreatPersonEarnedBoost(0, true, false);
+        plots.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(1, 0, 2, 3);
+        check(sync.active->owner == &points && sync.active->header.m_typeName == "PlayerGreatPeoplePoints" &&
+              sync.fields.size() == 13 && sync.fields.front().name == "m_axPointsTotal" &&
+              sync.fields.back().name == "m_aGreatPersonClassNoPoints" &&
+              sync.value<eastl::vector<FixedPointT<8>>>("m_axBonusPointsPerTurn").at(0).raw == 513 &&
+              sync.value<Simulation::PlotYield::ResourceModifiers>("m_aYieldChangePerEarnedGreatPersonClass").at(0).m_iAmount == 3 &&
+              sync.ids == std::vector<std::uint64_t>{0x1c0007}, "points archive owns fixed values and plot modifiers");
+    }
+    check(sync.valid && sync.detached && sync.released == 13 && sync.ids.size() == 1 &&
+          plots.resource_source.expired() && !plots.GetYieldChangePerEarnedGreatPersonClassOnResource(1, 0, 2),
+          "destruction releases plot source without invoking Uninitialize");
+}
+
 int main() {
+    archive_lifetime();
     try {
         catalog();
         balances();
@@ -466,5 +493,3 @@ int main() {
 // XP2 test 0x29ce450 RejectionEntry::toString
 // XP2 test 0x29ce2d0 TimelineEntry::toString
 // XP2 test 0x29ce340 TimelineEntry::toLogString
-
-// XP2 test 0x2b33f70 GreatPeoplePoints::~GreatPeoplePoints

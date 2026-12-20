@@ -267,7 +267,7 @@ void stock(const char* path) {
         const auto scientist = int(classes.FindIndex("GREAT_PERSON_CLASS_SCIENTIST"));
         auto library = system.AttachModifier(player, "GREATLIBRARY_BOOST_SCIENTIST", true);
         check(!library.code && library.modifier && scientist >= 0 &&
-              points.earned_boosts == std::vector<GreatPersonEarnedBoost>{{scientist, true, true}},
+              points.earned_boosts == eastl::vector<GreatPersonEarnedBoost>{{scientist, true, true}},
               "Great Library stores the foreign scientist technology filter");
         system.ClearModifier(library.modifier);
         library.modifier.reset();

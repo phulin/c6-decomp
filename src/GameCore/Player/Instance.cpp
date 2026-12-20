@@ -1257,8 +1257,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             if (auto* trade = player.EditTrade()) trade->Initialize(player, trade->definitions);
             break;
         case Kind::great_people_points:
-            if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer())
+            if (auto* points = player.EditGreatPeoplePoints(); points && points->GetPlayer()) {
+                points->EditPlayer().instance = &player;
                 points->Initialize(points->EditPlayer());
+            }
             break;
         case Kind::influence:
             if (auto* envoys = envoys_for(player)) {
@@ -1830,7 +1832,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae4310
 const Instance& Districts::GetPlayer() const {
-    if (!owner) throw std::logic_error("missing district manager owner");
+    if (owner.IsNULL()) throw std::logic_error("missing district manager owner");
     return *owner;
 }
 
@@ -1888,7 +1890,7 @@ void Districts::AddDistrictCreateUnit(DistrictTypes district, UnitTypes unit) {
 }
 
 std::int32_t Districts::ResolveCreationUnit(std::uint32_t unit) const {
-    if (!owner || !owner->roster) return static_cast<std::int32_t>(unit);
+    if (owner.IsNULL() || !owner->roster) return static_cast<std::int32_t>(unit);
     const auto& grants = owner->roster->player.world.cities.grants;
     const auto* definition = grants.FindUnitDefinition(unit);
     if (!definition) throw std::logic_error("unknown district creation unit");
@@ -2029,13 +2031,13 @@ void DistrictManager::Initialize(GameCore::Player::Instance& player, const Distr
     player.districts = this;
     archive_id = player.IsParticipant()
         ? GameCore::Player::ComponentID{GameCore::PlayerTypes(player.GetID()), 0, GameCore::Player::ComponentID::PLAYER_DISTRICTS}.GetBits() : none;
+    m_syncArchive.SetID(archive_id);
     Reset(traits, features);
 }
 
 // Linux XP2 RVA 0x2ae0da0
 void DistrictManager::SetCanEverZone(const DistrictTraits& traits) {
-    replacements.assign(definitions.size(), -1);
-    build_districts = replacements;
+    replacements.assign(definitions.size(), GameCore::DistrictTypes{-1});
     if (!traits.civilization && !traits.leader) return;
     if (traits.rows.size() != definitions.size()) throw std::invalid_argument("district trait row count");
     const auto owns = [&](Id trait) {
@@ -2043,22 +2045,22 @@ void DistrictManager::SetCanEverZone(const DistrictTraits& traits) {
                (traits.leader && std::ranges::find(*traits.leader, trait) != traits.leader->end());
     };
     for (std::size_t i = 0; i < definitions.size(); ++i) {
-        if (replacements[i] != -1) continue;
+        if (int(replacements[i]) != -1) continue;
         const auto type = static_cast<Id>(i);
-        replacements[i] = type;
+        replacements[i] = GameCore::DistrictTypes(type);
         const auto& row = traits.rows[i];
         bool allowed = true;
         if (row.trait != -1) {
             allowed = owns(row.trait);
             if (allowed) {
-                for (Id base : row.replaces) replacements.at(base) = type;
+                for (Id base : row.replaces) replacements.at(base) = GameCore::DistrictTypes(type);
             }
         }
         // Exclusion applies to the unique entry after its aliases have been installed.
         for (Id exclusion : row.exclusions) {
             if (exclusion != -1 && owns(exclusion)) allowed = false;
         }
-        if (!allowed) replacements[i] = -1;
+        if (!allowed) replacements[i] = GameCore::DistrictTypes{-1};
     }
 }
 
@@ -2080,17 +2082,7 @@ void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) 
     StreamValue(m_aUnlockCivics).clear();
 }
 
-// Linux XP2 RVA 0x2ae0a90
-void DistrictManager::Uninitialize() {
-    archive_id = none;
-    Clear();
-    costs.clear();
-    StreamValue(m_aCreationYields).clear();
-    StreamValue(m_aCreationUnits).clear();
-    StreamValue(m_aDistrictAndBuildingsCreationUnits).clear();
-    StreamValue(m_aUnlockTechs).clear();
-    StreamValue(m_aUnlockCivics).clear();
-}
+
 
 } // namespace Simulation::Initialization
 

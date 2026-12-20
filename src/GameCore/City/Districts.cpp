@@ -601,7 +601,8 @@ bool World::CanHaveDistrict(const Plot* p, Id district, Id player, Permissions f
             !continuing) return false;
         for (auto other : def.exclusive) {
             if (other == -1) continue;
-            if (owner && valid(owner->build_districts, other)) other = owner->build_districts[other];
+            if (owner && valid(owner->replacements, other)) other = int(owner->replacements[other]);
+            else if (owner && valid(owner->build_districts, other)) other = owner->build_districts[other];
             if (work->GetDistrict(other)) return false;
         }
     }
@@ -805,10 +806,10 @@ void Construction::Bind(GameCore::City::Districts& work) {
     // Keep the shared player callback independent of any one city's lifetime.
     if (!work.player.district_count) {
         work.player.district_count = [sites = &world, owner = city.key.owner](Id type) {
-            const auto table = sites->players.at(owner)->build_districts;
+            const auto replacement = sites->players.at(owner)->GetBuildDistrict(type);
             auto count = sites->GetNumDistrictsOfType(owner, type, true, true);
-            if (valid(table, type) && table[type] != type && table[type] != -1)
-                count = add(count, sites->GetNumDistrictsOfType(owner, table[type], true, true));
+            if (replacement != type && replacement != -1)
+                count = add(count, sites->GetNumDistrictsOfType(owner, replacement, true, true));
             return count;
         };
     }

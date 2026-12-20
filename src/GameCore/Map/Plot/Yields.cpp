@@ -1155,6 +1155,13 @@ Index GreatPeople::CountPeopleReceivedByPlayer(Index person_class, Index player)
 Index Player::GetYieldChangePerEarnedGreatPersonClassOnResource(
     Index yield, Index person_class, Index resource) const {
     Index total = 0;
+    if (const auto rows = resource_source.lock()) {
+        for (const auto& row : *rows)
+            if (int(row.m_eYield) == yield && int(row.m_eGreatPersonClass) == person_class &&
+                int(row.m_eResource) == resource)
+                total = add(total, row.m_iAmount);
+        return total;
+    }
     for (const auto& row : resource_modifiers) {
         if (row.yield == yield && row.person_class == person_class && row.resource == resource) {
             total = add(total, row.amount);

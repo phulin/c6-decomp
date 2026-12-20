@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2907730	Simulation::CityCommandRequests::Definitions::FindBuildingIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered building row.
 0x29ebbb0	Simulation::CityCommandRequests::Definitions::FindDistrictIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered district row.
 0x29ef780	Simulation::CityCommandRequests::Definitions::FindDistrictIndex(Hash)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered hashes stand in for definition rows. Missing entries return -1.
-0x2ae03e0	GameCore::Player::Districts::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Borrowed player and empty recycled slots, unlocks and modifier lists. Archive instrumentation omitted.
+0x2ae03e0	GameCore::Player::Districts::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Borrowed player, empty recycled slots and 13 archive fields including unlocks and modifier lists.
 0x2ae2460	GameCore::Player::Districts::FindCityConstructing	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	First incomplete exact type by occupied slot returns its unsigned city ID. No direct caller in the XP2 graph.
 0x2bf1080	GameCore::Rules::Placement::ExpelOptions::SetExpeller	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Component ID is represented by NotificationTarget.
 0x2bf1090	GameCore::Rules::Placement::ExpelOptions::SetFailureAction	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Writes the signed mode field.

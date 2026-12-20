@@ -540,7 +540,7 @@ void TestMessages() {
 void TestTurn() {
     auto m = Game();
     GameCore::Player::Diplomacy p;
-    Check(!p.state && p.player == -1 && p.subscriptions.empty() && p.messages.empty() &&
+    Check(!p.state && p.player == -1 && p.SubscriptionCount() == 0 && p.messages.empty() &&
           p.blackboard.trackers.empty() && !p.blackboard.player, "diplomacy construction precedes initialization");
     auto& board = p.GetBlackboard();
     board.SetBool(3, 4, 5, true);
@@ -678,7 +678,6 @@ int main() {
 // XP2 test 0x29187a0 Instance::GetDefaultNotificationText
 // XP2 test 0x2918960 Instance::GetDefaultNotificationText
 
-// XP2 test 0x2aa0a90 Diplomacy::~Diplomacy
 
 // XP2 test 0x2ab8ba0 IncursionData::toString
 

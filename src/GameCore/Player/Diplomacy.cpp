@@ -322,6 +322,7 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
     auto& parent = Simulation::Diplomacy::EditPlayer(*this);
     m_pPlayer = &parent;
     archive_id = parent.IsParticipant() ? ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_DIPLOMACY}.GetBits() : UINT32_MAX;
+    m_syncArchive.SetID(archive_id);
     if (!parent.IsScratch()) {
         if (auto* upkeep = parent.active_upkeep()) upkeep->diplomacy = this;
         if (!world.stats.at(owner)) world.stats[owner] = parent.EditStats();
@@ -330,29 +331,29 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
         if (auto* transfers = world.proposals.world.treaties().transfers)
             world.cities.at(owner) = &transfers->cities.players[owner];
         auto& s = game.GetSignals();
-        for (auto& unsubscribe : subscriptions) unsubscribe();
-        subscriptions.clear();
-        const auto listen = [this](auto& event, auto callback) {
-            subscriptions.push_back(event.Subscribe(std::move(callback)));
+        Unsubscribe();
+        std::size_t slot = 0;
+        const auto listen = [this, &slot](Message::Handle& handle, auto& event, auto callback) {
+            handle = event.SubscribeHandle(std::move(callback), &endpoints.at(slot++));
         };
-        listen(s.players_met, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) { OnPlayersMet(a, b, state->contacts); });
-        listen(s.player_destroyed, [this](Simulation::Diplomacy::Int a) { OnPlayerDestroyed(a); });
-        listen(s.route_started, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b) { StartTradeRouteFrom(a, b, state->contacts); });
-        listen(s.route_ended, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b, bool) {
+        listen(m_playerMetHandle, s.players_met, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) { OnPlayersMet(a, b, state->contacts); });
+        listen(m_playerDestroyedHandle, s.player_destroyed, [this](Simulation::Diplomacy::Int a) { OnPlayerDestroyed(a); });
+        listen(m_startTradeRouteHandle, s.route_started, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b) { StartTradeRouteFrom(a, b, state->contacts); });
+        listen(m_endTradeRoutedHandle, s.route_ended, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b, bool) {
             EndTradeRouteFrom(a.owner, b.owner, state->contacts);
         });
-        listen(s.tech_researched, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int tech) { TechResearched(a, tech); });
-        listen(s.civic_culturevated, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int civic) { CivicCulturevated(a, civic); });
-        listen(s.player_turn_start, [this](Simulation::Diplomacy::Int a) { OnPlayerTurnStart(a, current_turn(), state->proposals.world); });
-        listen(s.city_built, [this](const auto* city, bool transfer) { OnCityBuilt(*city, transfer); });
-        listen(s.nuke_used, [this](Simulation::Diplomacy::Int a, Simulation::PlotCoord p, Simulation::Diplomacy::Int type) { OnNukeUsed(a, p, type); });
-        listen(s.city_occupied, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityOccupied(a, *city); });
-        listen(s.last_occupied, [this](Simulation::Diplomacy::Int a, const auto* city) { OnLastCityOccupied(a, *city); });
-        listen(s.city_liberated, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityLiberated(a, *city); });
-        listen(s.city_ceded, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityCeded(a, *city); });
-        listen(s.city_razed, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityRazed(a, *city); });
-        listen(s.city_returned, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityReturned(a, *city); });
-        listen(s.player_connected, [this](Simulation::Diplomacy::Int a) { OnPlayerConnected(a); });
+        listen(m_techResearchedHandle, s.tech_researched, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int tech) { TechResearched(a, tech); });
+        listen(m_civicCulturevatedHandle, s.civic_culturevated, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int civic) { CivicCulturevated(a, civic); });
+        listen(m_playerTurnStartedHandle, s.player_turn_start, [this](Simulation::Diplomacy::Int a) { OnPlayerTurnStart(a, current_turn(), state->proposals.world); });
+        listen(m_cityBuiltHandle, s.city_built, [this](const auto* city, bool transfer) { OnCityBuilt(*city, transfer); });
+        listen(m_nukeUsedHandle, s.nuke_used, [this](Simulation::Diplomacy::Int a, Simulation::PlotCoord p, Simulation::Diplomacy::Int type) { OnNukeUsed(a, p, type); });
+        listen(m_cityOccupiedHandle, s.city_occupied, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityOccupied(a, *city); });
+        listen(m_lastCityOccupiedHandle, s.last_occupied, [this](Simulation::Diplomacy::Int a, const auto* city) { OnLastCityOccupied(a, *city); });
+        listen(m_cityLiberatedHandle, s.city_liberated, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityLiberated(a, *city); });
+        listen(m_cityCededHandle, s.city_ceded, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityCeded(a, *city); });
+        listen(m_cityRazedHandle, s.city_razed, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityRazed(a, *city); });
+        listen(m_cityReturnedHandle, s.city_returned, [this](Simulation::Diplomacy::Int a, const auto* city) { OnCityReturned(a, *city); });
+        listen(m_playerConnectedHandle, s.player_connected, [this](Simulation::Diplomacy::Int a) { OnPlayerConnected(a); });
         blackboard.Initialize(*this, game.gameplay, init.scratch, init.serialization);
     }
     additions.clear();
@@ -361,11 +362,35 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
     if (world.report) world.report(0x52e2805c, owner, 1);
 }
 
+std::size_t Diplomacy::SubscriptionCount() const {
+    return std::ranges::count_if(endpoints, [](const auto& endpoint) { return bool(endpoint); });
+}
+
+void Diplomacy::Unsubscribe() {
+    m_playerMetHandle.Unsubscribe();
+    m_playerDestroyedHandle.Unsubscribe();
+    m_startTradeRouteHandle.Unsubscribe();
+    m_endTradeRoutedHandle.Unsubscribe();
+    m_techResearchedHandle.Unsubscribe();
+    m_civicCulturevatedHandle.Unsubscribe();
+    m_playerTurnStartedHandle.Unsubscribe();
+    m_cityBuiltHandle.Unsubscribe();
+    m_nukeUsedHandle.Unsubscribe();
+    m_cityOccupiedHandle.Unsubscribe();
+    m_lastCityOccupiedHandle.Unsubscribe();
+    m_cityLiberatedHandle.Unsubscribe();
+    m_cityRazedHandle.Unsubscribe();
+    m_cityCededHandle.Unsubscribe();
+    m_cityReturnedHandle.Unsubscribe();
+    m_playerConnectedHandle.Unsubscribe();
+    endpoints.fill({});
+}
+
 // Linux XP2 RVA 0x2aa2b80
 void Diplomacy::Uninitialize() {
     archive_id = UINT32_MAX;
-    for (auto& unsubscribe : subscriptions) unsubscribe();
-    subscriptions.clear();
+    m_syncArchive.SetID(archive_id);
+    Unsubscribe();
     blackboard.Uninitialize();
     m_pPlayer = nullptr;
     state = nullptr;

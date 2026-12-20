@@ -83,10 +83,10 @@ void district_traits() {
         restriction = product<PlayerAdjustFeatureRequiredForSpecialtyDistricts>(live, {{"FeatureType", feature}});
         check(restriction->Apply(player, 1), "Vietnam feature allowance");
     }
-    check(districts.required_features == std::vector<Id>{1, 1, 1} && restriction->Apply(player, 1) &&
+    check(std::ranges::equal(districts.required_features, std::vector<Id>{1, 1, 1}) && restriction->Apply(player, 1) &&
           restriction->Remove(player, 1) && districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 0) &&
           !districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 1) && restriction->Remove(player, 1) &&
-          districts.required_features == std::vector<Id>{1, 1, 0}, "feature counts and specialty gate");
+          std::ranges::equal(districts.required_features, std::vector<Id>{1, 1, 0}), "feature counts and specialty gate");
 
     auto& rows = const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
     for (int i : {3, 1, 2, 0}) {
@@ -97,13 +97,13 @@ void district_traits() {
     auto gaul = product<PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity>(live, {});
     districts.no_adjacent_city.resize(4);
     check(gaul->Apply(player, 1) && gaul->Apply(player, 1) &&
-          districts.no_adjacent_city == std::vector<Id>{2, 0, 0, 2}, "Gaul skips absent and ordinary districts");
+          std::ranges::equal(districts.no_adjacent_city, std::vector<Id>{2, 0, 0, 2}), "Gaul skips absent and ordinary districts");
     definitions[2].present = true;
-    check(gaul->Remove(player, 1) && districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1},
+    check(gaul->Remove(player, 1) && std::ranges::equal(districts.no_adjacent_city, std::vector<Id>{1, 0, -1, 1}),
           "removal visits the live definitions again");
     rows.clear();
     check(gaul->Apply(player, 1) && gaul->Remove(player, 1) &&
-          districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1} && !live.gameplay.calls, "empty definitions");
+          std::ranges::equal(districts.no_adjacent_city, std::vector<Id>{1, 0, -1, 1}) && !live.gameplay.calls, "empty definitions");
     live.game.players[0].districts = nullptr;
 }
 

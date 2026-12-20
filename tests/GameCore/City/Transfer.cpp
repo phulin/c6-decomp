@@ -4410,7 +4410,7 @@ void district_manager_lifecycle() {
     manager.Initialize(player, traits, 2);
     check(player.GetDistricts() == &manager && manager.archive_id == 0x190002 &&
           &manager.GetPlayer() == &player && manager.GetCost(2) == 80 &&
-          std::ranges::equal(manager.build_districts, std::array{0, -1, 0, 1, -1, -1}),
+          std::ranges::equal(manager.replacements, std::array{0, -1, 0, 1, -1, -1}, {}, [](auto type) { return int(type); }),
           "civilization and leader replacements run before exclusions and skip mapped bases");
     manager.SetCanEverZone({});
     check(!manager.CanEverZone(0) && manager.GetBuildDistrict(3) == -1, "missing definitions deny all");
@@ -4431,8 +4431,8 @@ void district_manager_lifecycle() {
     manager.banned_districts.push_back(2);
     manager.Reset(traits, 4);
     check(!manager.free_buildings && !manager.non_specialty_envoys &&
-          manager.free_building_exceptions == std::vector<Int>(6) && manager.district_envoys == std::vector<Int>(6) &&
-          manager.no_adjacent_city == std::vector<Int>(6) && manager.required_features == std::vector<Int>(4) &&
+          std::ranges::equal(manager.free_building_exceptions, std::vector<Int>(6)) && std::ranges::equal(manager.district_envoys, std::vector<Int>(6)) &&
+          std::ranges::equal(manager.no_adjacent_city, std::vector<Int>(6)) && std::ranges::equal(manager.required_features, std::vector<Int>(4)) &&
           manager.AbilityGrants().empty() && manager.CreationUnits().empty() && manager.CreationYields().empty() &&
           manager.UnlockTechs().empty() && manager.UnlockCivics().empty() && manager.IsCityProductionBanned(2),
           "district reset retains separate city ban state");

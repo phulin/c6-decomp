@@ -46,7 +46,7 @@ void write_count(Out& out, std::size_t count) {
 }
 
 template<class T, class Decode>
-void read_list(In& in, std::vector<T>& rows, Decode decode) {
+void read_list(In& in, T& rows, Decode decode) {
     const auto count = take<Hash>(in);
     rows.clear();
     for (Hash i = 0; i < count; ++i) decode(rows.emplace_back());
@@ -57,7 +57,8 @@ void write_array(Out& out, Hashes keys, const auto& values) {
     write_count(out, keys.size());
     for (std::size_t i = 0; i < keys.size(); ++i) {
         Write(out, keys[i]);
-        Write(out, values[i]);
+        if constexpr (requires { values[i].raw; }) Write(out, values[i].raw);
+        else Write(out, values[i]);
     }
 }
 
@@ -67,7 +68,8 @@ void read_array(In& in, Hashes keys, auto& values) {
         const auto value = take(in);
         if (index >= 0) {
             if (static_cast<std::size_t>(index) >= values.size()) throw std::out_of_range("player array index");
-            values[index] = value;
+            if constexpr (requires { values[index].raw; }) values[index].raw = value;
+            else values[index] = value;
         }
     }
 }
@@ -305,14 +307,13 @@ Out& GreatPeoplePointsStream::WritePoints(Out& out) const {
     write_array(out, yields, points.patronage_discounts);
     write_array(out, classes, points.bonus_percent);
     write_array(out, yields, points.yield_modifiers);
-    const auto* plots = player ? player->plot_player : nullptr;
-    write_count(out, plots ? plots->resource_modifiers.size() : 0);
-    if (plots)
-        for (const auto& row : plots->resource_modifiers) WriteResourceModifier(out, row);
+    write_count(out, points.resource_modifiers.size());
+    for (const auto& row : points.resource_modifiers)
+        WriteResourceModifier(out, {int(row.m_eYield), int(row.m_eGreatPersonClass), int(row.m_eResource), row.m_iAmount});
     write_count(out, points.earned_boosts.size());
     for (const auto& row : points.earned_boosts) WriteBoost(out, row);
     write_count(out, points.blocked_classes.size());
-    for (Id type : points.blocked_classes) WriteClass(out, type);
+    for (auto type : points.blocked_classes) WriteClass(out, int(type));
     return out;
 }
 
@@ -330,7 +331,7 @@ In& GreatPeoplePointsStream::ReadPoints(In& in) const {
         read_array(in, classes, whole);
         if (whole.size() == points.totals.size()) {
             for (std::size_t i = 0; i < whole.size(); ++i)
-                points.totals[i] = Id(Hash(whole[i]) << 8);
+                points.totals[i].raw = Id(Hash(whole[i]) << 8);
         }
     } else {
         read_array(in, classes, points.totals);
@@ -348,13 +349,24 @@ In& GreatPeoplePointsStream::ReadPoints(In& in) const {
     if (version >= 7) read_array(in, yields, points.yield_modifiers);
     if (version >= 13) {
         if (owner.plot_player) {
-            read_list(in, owner.plot_player->resource_modifiers, [&](auto& row) { ReadResourceModifier(in, row); });
+            read_list(in, points.resource_modifiers, [&](auto& row) {
+                PlotYield::ResourceModifier value;
+                ReadResourceModifier(in, value);
+                row.m_eYield = GameCore::YieldTypes(value.yield);
+                row.m_eGreatPersonClass = GameCore::GreatPersonClassTypes(value.person_class);
+                row.m_eResource = GameCore::ResourceTypes(value.resource);
+                row.m_iAmount = value.amount;
+            });
         } else if (take<Hash>(in) != 0) {
             throw std::invalid_argument("Great Person resource modifiers require a plot player");
         }
     }
     if (version >= 10) read_list(in, points.earned_boosts, [&](auto& row) { ReadBoost(in, row); });
-    if (version >= 12) read_list(in, points.blocked_classes, [&](Id& type) { ReadClass(in, type); });
+    if (version >= 12) read_list(in, points.blocked_classes, [&](auto& type) {
+        Id value;
+        ReadClass(in, value);
+        type = GameCore::GreatPersonClassTypes(value);
+    });
     return in;
 }
 

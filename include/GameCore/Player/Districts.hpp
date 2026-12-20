@@ -17,7 +17,6 @@ struct DistrictTraits {
 };
 
 struct DistrictManager : GameCore::Player::Districts {
-    std::uint64_t archive_id = none;
 
     DistrictManager() = default;
     DistrictManager(const DistrictManager&) = delete;
@@ -25,10 +24,6 @@ struct DistrictManager : GameCore::Player::Districts {
     void Initialize(GameCore::Player::Instance&, const DistrictTraits&, std::size_t features);
     void SetCanEverZone(const DistrictTraits&);
     void Reset(const DistrictTraits&, std::size_t features);
-    void Uninitialize();
-
-private:
-    std::vector<Id> replacements{};
 };
 
 } // namespace Simulation::Initialization

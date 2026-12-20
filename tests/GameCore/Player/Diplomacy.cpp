@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "DiplomacyEffectFixture.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -168,7 +169,7 @@ void lifecycle() {
     PlayerDiploInitParameters init;
     check(!init.scratch && !init.serialization && !f.gameplay.calls, "defaults and load path");
     p.Uninitialize();
-    check(p.subscriptions.empty() && !p.state && p.m_pPlayer.IsNULL() && p.blackboard.trackers.empty() && p.archive_id == UINT32_MAX,
+    check(p.SubscriptionCount() == 0 && !p.state && p.m_pPlayer.IsNULL() && p.blackboard.trackers.empty() && p.archive_id == UINT32_MAX,
           "uninitialization");
     p.messages.push_back({});
     signals.player_connected.Emit(0);
@@ -226,17 +227,17 @@ void lifecycle() {
     check(f.state.scratch_war.banned == std::vector<Int>(1) && !f.state.scratch_war.converted_by[1] &&
           !f.state.scratch_occupation.razed[1] && !f.state.scratch_occupation.IsNoOccupationPenalties(),
           "scratch has independent action and occupation state");
-    check(f.state.scratch.subscriptions.empty() && f.gameplay.calls == 192 &&
+    check(f.state.scratch.SubscriptionCount() == 0 && f.gameplay.calls == 192 &&
           &GetPlayer(f.state.scratch) == &f.game.scratch_player, "scratch skips registration and draws");
     f.state.scratch.Uninitialize();
     p.Uninitialize();
     Initialization::PlayerParameters params;
     params.id = 0;
     params.serialization = true;
-    check(f.game.InitializePlayerInstance(params) && p.state == &f.state && !p.subscriptions.empty() &&
+    check(f.game.InitializePlayerInstance(params) && p.state == &f.state && p.SubscriptionCount() != 0 &&
           f.gameplay.calls == 192, "initializer binds the component and forwards the load flag");
     f.game.UninitializePlayerInstance(0);
-    check(p.subscriptions.empty() && !p.state, "player teardown unsubscribes diplomacy");
+    check(p.SubscriptionCount() == 0 && !p.state, "player teardown unsubscribes diplomacy");
 }
 
 void conflict_events() {
@@ -247,7 +248,7 @@ void conflict_events() {
     init.serialization = true;
     p.Initialize(0, f.state, init);
     f.game.player_to_index[1] = 1;
-    check(p.subscriptions.size() == 16, "reinitialization replaces all diplomacy subscriptions");
+    check(p.SubscriptionCount() == 16, "reinitialization replaces all diplomacy subscriptions");
     p.OnNukeUsed(1, {2, 3}, 9);
     check(!p.NukesUsedAgainstMe(1), "peace ignores event");
     f.terms.SetAtWar(f.context, 0, 1, Int(War::surprise));
@@ -282,10 +283,10 @@ void player_reset() {
     reference.Initialize(91);
     auto& diplomacy = f.owner;
     diplomacy.delegation[1] = true;
-    const auto subscriptions = diplomacy.subscriptions.size();
+    const auto subscriptions = diplomacy.SubscriptionCount();
     const auto archive = diplomacy.archive_id;
     check(player.Reset() && !diplomacy.delegation[1] && !player.IsParticipant() &&
-          diplomacy.archive_id == archive && diplomacy.subscriptions.size() == subscriptions &&
+          diplomacy.archive_id == archive && diplomacy.SubscriptionCount() == subscriptions &&
           f.gameplay.calls == 64, "one diplomacy reset after loading a player");
     for (int i = 0; i < 64; ++i)
         check(diplomacy.blackboard.GetFirstImpression(i) == reference.Get(100), "first impression order");
@@ -299,7 +300,7 @@ void player_reset() {
     check(game.InitializePlayerInstance(params) && scratch.IsScratch() && f.gameplay.calls == 64,
           "scratch initialization bypasses impressions");
     check(scratch.Reset() && !scratch.IsScratch() && scratch.IsInitialized() &&
-          f.state.scratch.subscriptions.empty() && f.gameplay.calls == 128,
+          f.state.scratch.SubscriptionCount() == 0 && f.gameplay.calls == 128,
           "scratch cleared before diplomacy arguments are read");
     for (int i = 0; i < 64; ++i)
         check(f.state.scratch.blackboard.GetFirstImpression(i) == reference.Get(100), "scratch impression order");
@@ -708,7 +709,33 @@ void expulsion() {
 }
 } // namespace
 
+static void archive_lifetime() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    Fixture f;
+    for (auto& player : f.players) player.Uninitialize();
+    auto& events = f.game.GetSignals();
+    {
+        GameCore::Player::Diplomacy contact(&sync);
+        PlayerDiploInitParameters init;
+        init.serialization = true;
+        contact.Initialize(0, f.state, init);
+        contact.source_turn[8] = 27;
+        contact.messages.push_back({});
+        check(sync.active->owner == &contact && sync.active->header.m_typeName == "PlayerDiplomacy" &&
+              sync.fields.size() == 74 && sync.fields.front().name == "m_diplomaticVisibility" &&
+              sync.fields.back().name == "m_abUnitsBlockedEntry" &&
+              sync.value<int>("m_iTurnLastProtectorateWarInitiated") == 27 &&
+              contact.SubscriptionCount() == 16 && !events.player_connected.Empty(), "all diplomacy handles and fields");
+        events.player_connected.Emit(0);
+        check(contact.messages.empty(), "active connection listener clears held messages");
+    }
+    check(sync.valid && sync.detached && sync.released == 74 && sync.ids.size() == 1 &&
+          events.players_met.Empty() && events.player_connected.Empty() && events.city_liberated.Empty() &&
+          events.player_destroyed.Empty() && events.route_ended.Empty(), "diplomacy removes listeners on destruction");
+}
+
 int main() try {
+    archive_lifetime();
     city_scores();
     lifecycle();
     conflict_events();

@@ -1,6 +1,10 @@
 #pragma once
 
-#include "FAutoVariable.hpp"
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include <memory>
 #include "Simulation/Religion/Faith.hpp"
 #include "Simulation/Religion/Signals.hpp"
 #include "Simulation/Religion/Types.hpp"
@@ -28,42 +32,81 @@ struct Religion {
     std::uint32_t level = 0;
     bool is_major = true;
     Simulation::Religion::Id suzerain = Simulation::Religion::none;
-    Simulation::Religion::Id adopts_ally_religions = 0;
-    Simulation::Religion::Id ally_capital_as_holy_city = 0;
-    Simulation::Religion::Id holy_sites_as_holy_cities = 0;
-    std::int32_t spread_distance = 10;
-    std::int32_t spread_modifier = 0;
-    Simulation::Religion::Id spread_tech = Simulation::Religion::none;
-    std::int32_t tech_modifier = 0;
     bool has_spread_tech = false;
-
-    Simulation::Religion::Q8 faith_rate_change = 0;
-    std::int32_t faith_per_peaceful_founder = 0;
-    std::vector<Simulation::Religion::BeliefYield> belief_yields{};
-    Simulation::PlotCoord holy_city{-9999, -9999};
-    Simulation::Religion::Id great_person_founder = Simulation::Religion::none;
-    Simulation::Religion::Id beliefs_earned = 0;
-    using WallAttackClasses = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
-    FAutoVariable<int, Religion> m_aiEnableWallAttackWholeGameSameReligion{};
-    FAutoVariable<WallAttackClasses, Religion> m_aiEnableWallAttackWholeGameSameReligionPromotionClass{};
-
-    Simulation::Religion::Id natural_wonder_relic = 0;
-    Simulation::Religion::Id dispersal_faith = 0;
-    Simulation::Religion::Id launched_inquisition = 0;
-    Simulation::Religion::Id start_inquisition_charges = -1;
-    Simulation::Religion::Id combat_loss = 0;
-    std::vector<Simulation::Religion::Id> strength_by_religion{}; // Indexed by the religion definition collection.
-    bool all_follower_beliefs = false;
-    bool majority_founder_belief = false;
-    Simulation::Religion::Id faith_harvest = 0, faith_chop = 0, faith_barbarian_plunder = 0;
-    Simulation::Religion::Id building_discount = 0, trade_destination = 0, trade_origin = 0;
-    Simulation::Religion::Id great_person_pressure = 0;
-    std::vector<Simulation::WorshipModifier> worship_modifiers{};
-
-    Instance* parent = nullptr;
     const Simulation::ReligiousActions::Rules* actions = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
-    std::function<void()> unsubscribe{};
+    Religion(int id = -1, std::uint32_t level = 0, bool major = true, Simulation::ArchiveSync* sync = nullptr);
+    explicit Religion(Instance* owner, int id);
+
+    using WallAttackClasses = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoArchiveClassContainer<Religion> m_syncArchive;
+    ParentPtr<Instance> parent;
+    Game::Religion* m_pGameReligion = nullptr;
+    FAutoVariable<FixedPointT<8>, Religion> m_xFaithBalance{"m_xFaithBalance", m_syncArchive};
+    FAutoVariable<FixedPointT<8>, Religion> m_xFaithRateChange{"m_xFaithRateChange", m_syncArchive};
+    FAutoVariable<BeliefTypes, Religion> m_ePantheonType{"m_ePantheonType", m_syncArchive};
+    FAutoVariable<int, Religion> m_iNumBeliefsEarned{"m_iNumBeliefsEarned", m_syncArchive};
+    FAutoVariable<int, Religion> m_eGreatPersonFounder{"m_eGreatPersonFounder", m_syncArchive, -1};
+    FAutoVariable<Simulation::PlotCoord, Religion> m_kHolyCityCoord{"m_kHolyCityCoord", m_syncArchive, Simulation::PlotCoord{-9999, -9999}};
+    FAutoVariable<std::vector<Simulation::Religion::BeliefYield>, Religion> m_BeliefYields{"m_BeliefYields", m_syncArchive};
+    FAutoVariable<std::vector<Simulation::WorshipModifier>, Religion> m_BuildingYieldModifiers{"m_BuildingYieldModifiers", m_syncArchive};
+    FAutoVariable<int, Religion> m_iReligionBuildingDiscount{"m_iReligionBuildingDiscount", m_syncArchive};
+    FAutoVariable<int, Religion> m_iSpreadDistance{"m_iSpreadDistance", m_syncArchive, 10};
+    FAutoVariable<int, Religion> m_iCombatLoss{"m_iCombatLoss", m_syncArchive};
+    FAutoVariable<int, Religion> m_bInquisition{"m_bInquisition", m_syncArchive};
+    FAutoVariable<bool, Religion> m_bGainsAllFollowerBeliefs{"m_bGainsAllFollowerBeliefs", m_syncArchive};
+    FAutoVariable<bool, Religion> m_bFounderBeliefOfMajorityReligion{"m_bFounderBeliefOfMajorityReligion", m_syncArchive};
+    FAutoVariable<int, Religion> m_iFaithPerPeacefulReligionFounder{"m_iFaithPerPeacefulReligionFounder", m_syncArchive};
+    FAutoVariable<int, Religion> m_iSpreadMultiplier{"m_iSpreadMultiplier", m_syncArchive};
+    FAutoVariable<int, Religion> m_eSpreadEnhancingTech{"m_eSpreadEnhancingTech", m_syncArchive, -1};
+    FAutoVariable<int, Religion> m_iTechEnabledSpreadMultiplier{"m_iTechEnabledSpreadMultiplier", m_syncArchive};
+    FAutoVariable<int, Religion> m_iNaturalWonderRelic{"m_iNaturalWonderRelic", m_syncArchive};
+    FAutoVariable<int, Religion> m_iFaithFromDispersal{"m_iFaithFromDispersal", m_syncArchive};
+    FAutoVariable<int, Religion> m_iReligiousPressurePerGreatPersonActivated{"m_iReligiousPressurePerGreatPersonActivated", m_syncArchive};
+    FAutoVariable<int, Religion> m_aiEnableWallAttackWholeGameSameReligion{"m_aiEnableWallAttackWholeGameSameReligion", m_syncArchive};
+    FAutoVariable<WallAttackClasses, Religion> m_aiEnableWallAttackWholeGameSameReligionPromotionClass{"m_aiEnableWallAttackWholeGameSameReligionPromotionClass", m_syncArchive};
+    FAutoVariable<int, Religion> m_iStartInquisitionCharges{"m_iStartInquisitionCharges", m_syncArchive, -1};
+    FAutoVariable<int, Religion> m_iSpreadTradeRoutePressureDestinationModifier{"m_iSpreadTradeRoutePressureDestinationModifier", m_syncArchive};
+    FAutoVariable<int, Religion> m_iSpreadTradeRoutePressureOriginModifier{"m_iSpreadTradeRoutePressureOriginModifier", m_syncArchive};
+    FAutoVariable<int, Religion> m_iAddFaithHarvestModifier{"m_iAddFaithHarvestModifier", m_syncArchive};
+    FAutoVariable<int, Religion> m_iAddFaithChopModifier{"m_iAddFaithChopModifier", m_syncArchive};
+    FAutoVariable<int, Religion> m_iAddFaithBarbarianPlunderModifier{"m_iAddFaithBarbarianPlunderModifier", m_syncArchive};
+    FAutoVariable<int, Religion> m_bAdoptsAllyFoundedReligions{"m_bAdoptsAllyFoundedReligions", m_syncArchive};
+    FAutoVariable<int, Religion> m_bTreatAllyCapitalAsHolyCity{"m_bTreatAllyCapitalAsHolyCity", m_syncArchive};
+    FAutoVariable<int, Religion> m_bTreatHolySitesAsHolyCity{"m_bTreatHolySitesAsHolyCity", m_syncArchive};
+    FAutoVariable<WallAttackClasses, Religion> m_aUnitsReligionStrengthByReligion{"m_aUnitsReligionStrengthByReligion", m_syncArchive};
+    std::shared_ptr<Message::ISignal> activation_endpoint;
+    Message::Handle m_kGreatPersonActivatedHandle;
+
+    int& faith_rate_change = m_xFaithRateChange.m_value.raw;
+    int& beliefs_earned = m_iNumBeliefsEarned.m_value;
+    int& great_person_founder = m_eGreatPersonFounder.m_value;
+    Simulation::PlotCoord& holy_city = m_kHolyCityCoord.m_value;
+    std::vector<Simulation::Religion::BeliefYield>& belief_yields = m_BeliefYields.m_value;
+    std::vector<Simulation::WorshipModifier>& worship_modifiers = m_BuildingYieldModifiers.m_value;
+    int& building_discount = m_iReligionBuildingDiscount.m_value;
+    int& spread_distance = m_iSpreadDistance.m_value;
+    int& combat_loss = m_iCombatLoss.m_value;
+    int& launched_inquisition = m_bInquisition.m_value;
+    bool& all_follower_beliefs = m_bGainsAllFollowerBeliefs.m_value;
+    bool& majority_founder_belief = m_bFounderBeliefOfMajorityReligion.m_value;
+    int& faith_per_peaceful_founder = m_iFaithPerPeacefulReligionFounder.m_value;
+    int& spread_modifier = m_iSpreadMultiplier.m_value;
+    int& spread_tech = m_eSpreadEnhancingTech.m_value;
+    int& tech_modifier = m_iTechEnabledSpreadMultiplier.m_value;
+    int& natural_wonder_relic = m_iNaturalWonderRelic.m_value;
+    int& dispersal_faith = m_iFaithFromDispersal.m_value;
+    int& great_person_pressure = m_iReligiousPressurePerGreatPersonActivated.m_value;
+    int& start_inquisition_charges = m_iStartInquisitionCharges.m_value;
+    int& trade_destination = m_iSpreadTradeRoutePressureDestinationModifier.m_value;
+    int& trade_origin = m_iSpreadTradeRoutePressureOriginModifier.m_value;
+    int& faith_harvest = m_iAddFaithHarvestModifier.m_value;
+    int& faith_chop = m_iAddFaithChopModifier.m_value;
+    int& faith_barbarian_plunder = m_iAddFaithBarbarianPlunderModifier.m_value;
+    int& adopts_ally_religions = m_bAdoptsAllyFoundedReligions.m_value;
+    int& ally_capital_as_holy_city = m_bTreatAllyCapitalAsHolyCity.m_value;
+    int& holy_sites_as_holy_cities = m_bTreatHolySitesAsHolyCity.m_value;
+    WallAttackClasses& strength_by_religion = m_aUnitsReligionStrengthByReligion.m_value;
 
     // The player and its action world stay bound until Uninitialize.
     void Initialize(Instance&, const Simulation::ReligiousActions::Rules&, Simulation::Religion::GreatPersonActivated&,
@@ -170,7 +213,7 @@ struct Religion {
 
 public:
     // XP2 declaration 0x2b5e670
-    void Destruct();
+    ~Religion();
 };
 
 } // namespace GameCore::Player

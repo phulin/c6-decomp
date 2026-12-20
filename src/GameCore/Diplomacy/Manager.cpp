@@ -18,7 +18,11 @@
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a9eae0
-Diplomacy::Diplomacy() = default;
+Diplomacy::Diplomacy(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "PlayerDiplomacy", sync) {
+    denounced_turn.fill(-1);
+    visibility_source.fill(-1);
+    met_era.fill(-1);
+}
 
 } // namespace GameCore::Player
 
@@ -2044,8 +2048,8 @@ bool Instance::GetDefaultNotificationText(const char * szKey, const char * szSuf
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2aa0a90
-void Diplomacy::Destruct() {
+// Linux XP2 RVA 0x2aa0a90
+Diplomacy::~Diplomacy() = default;
     /* XP2 assembly
     0x2aa0a90: push   rbx
     0x2aa0a91: mov    rbx,rdi
@@ -2235,8 +2239,6 @@ void Diplomacy::Destruct() {
     0x2aa0edb: pop    rbx
     0x2aa0edc: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
-    ::xp2::unimplemented(0x2aa0a90);
-}
 
 // Linux XP2 RVA 0x2aa7920
 void Diplomacy::NeverMakePeaceWith(Simulation::Diplomacy::Int recipient, GameCore::AI::Diplomatic& ai) {

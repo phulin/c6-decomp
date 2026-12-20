@@ -57,9 +57,9 @@ rva	implementation	test	status	limits
 0x29d3580	Simulation::GreatPeople::Rejection::MatchesIndividual	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	-
 0x29d3be0	GameCore::Player::GreatPeoplePoints::GetFreeGreatPersonPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
 0x29d4220	Simulation::GreatPeople::ChooseAtRandom	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Nonempty list, supplied gameplay stream
-0x2b11290	GameCore::Player::GreatPeoplePoints::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
-0x2b11850	GameCore::Player::GreatPeoplePoints::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
-0x2b11a80	GameCore::Player::GreatPeoplePoints::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11290	GameCore::Player::GreatPeoplePoints::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner. Plot queries borrow the resource modifier list from the points archive.
+0x2b11850	GameCore::Player::GreatPeoplePoints::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner. Plot queries borrow the resource modifier list from the points archive.
+0x2b11a80	GameCore::Player::GreatPeoplePoints::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner. Plot queries borrow the resource modifier list from the points archive.
 0x2b11b20	GameCore::Player::GreatPeoplePoints::DoTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Initialized class definitions in collection order
 0x2b11c10	GameCore::Player::GreatPeoplePoints::CanEarnPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Civilization level lookup supplied
 0x2b11cb0	GameCore::Player::GreatPeoplePoints::CalculatePointsPerTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Borrowed city views, resolved happiness and district plot indexes, optional AI cache

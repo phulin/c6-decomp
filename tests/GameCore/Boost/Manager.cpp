@@ -816,7 +816,7 @@ struct BoostFixture {
     IDs lookups, awards;
 
     BoostFixture()
-        : unit_roster{GameCore::Player::Treasury{1}, GameCore::Player::Religion{.id = 1}, GameCore::Player::Techs{t},
+        : unit_roster{GameCore::Player::Treasury{1}, GameCore::Player::Religion{1}, GameCore::Player::Techs{t},
                       GameCore::Player::Culture{c}, Policies::PlayerPolicies{unit_policy_rules}},
           players{BoostPlayer{a, culture, first, false, false, true, &stats},
                   BoostPlayer{b, culture, second, false, false, true, &other_stats},

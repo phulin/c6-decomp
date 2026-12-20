@@ -127,7 +127,7 @@ void Districts::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(
 
 // Linux XP2 RVA 0x2ae43e0
 Instance& Districts::EditPlayer() {
-    if (!owner) throw std::logic_error("missing district manager owner");
+    if (owner.IsNULL()) throw std::logic_error("missing district manager owner");
     return *owner;
 }
 

@@ -1,3 +1,4 @@
+#include "PlayerArchiveFixture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -264,8 +265,7 @@ void envoys() {
     };
     PlotYield::DistrictState other{2, false, true};
     DistrictWork replacement{other, 0};
-    const int mapping[]{0, 2, 2};
-    p.build_districts = mapping;
+    p.replacements.at(1) = GameCore::DistrictTypes(2);
     check(p.Add(replacement), "register replacement");
     d.SetComplete(true, true, &f.sites);
     check(balances == std::vector{2, 6}, "incomplete replacement ignored and specific grant read after callback");
@@ -340,8 +340,7 @@ void buildings() {
     Fixture f;
     auto& p = f.player;
     f.make(2);
-    const int mapping[]{0, 2, 2};
-    p.build_districts = mapping;
+    p.replacements.at(1) = GameCore::DistrictTypes(2);
     p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
         GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(2), GameCore::UnitPromotionClassTypes(4));
     p.OnBuildingConstructed(nullptr, 1, -1, true);
@@ -451,7 +450,26 @@ void nested_signals() {
 }
 } // namespace
 
+static void archive_lifetime() {
+    Simulation::Test::PlayerArchiveFixture sync;
+    {
+        GameCore::Player::Districts manager({}, {55}, nullptr, &sync);
+        manager.AddDistrictCreateYield(GameCore::YieldTypes(3), GameCore::DistrictTypes(1), 9, false, false,
+                                       GameCore::ImprovementTypes(-1));
+        using Costs = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+        check(sync.active->owner == &manager && sync.active->header.m_typeName == "PlayerDistricts" &&
+              sync.fields.size() == 13 && sync.fields.front().name == "m_iFreeBuildingWhenSpecialtyDistrictConstructed" &&
+              sync.fields.back().name == "m_aUnlockCivics" &&
+              sync.value<Costs>("m_aCurrentDistrictCost").at(0) == 55 &&
+              &sync.value<eastl::vector<GameCore::Player::DistrictCreateYield>>("m_aCreationYields") ==
+                  &manager.CreationYields(), "district archive owns costs and grants");
+    }
+    check(sync.valid && sync.detached && sync.released == 13 &&
+          sync.ids == std::vector<std::uint64_t>{UINT32_MAX}, "district destructor calls Uninitialize before release");
+}
+
 int main() {
+    archive_lifetime();
     try {
         record_defaults();
         counters();

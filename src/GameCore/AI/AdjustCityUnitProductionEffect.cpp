@@ -35,7 +35,7 @@ bool AdjustCityUnitProductionEffect::Analyze(
     if (!player) {
         const auto& districts = analysis.City->GetDistricts();
         if (districts.world && districts.parent) player = districts.GetPlayer();
-        else if (districts.production) player = districts.production->player.owner;
+        else if (districts.production) player = districts.production->player.owner.get();
     }
     if (!player) return false;
     if (player->GetEra() < int(data->m_startEra) && data->m_startEra != EraTypes{-1}) return true;

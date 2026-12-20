@@ -110,4 +110,4 @@ rva	implementation	test	status	limits
 0x2c760b0	Simulation::Diplomacy::PendingDeal::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x2c760c0	Simulation::Diplomacy::PendingDeal::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x2c760d0	Simulation::Diplomacy::PendingDeal::PendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2a9eae0	GameCore::Player::Diplomacy::Diplomacy	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Gameplay fields and empty signal handles. Archive registration and logging are external.
+0x2a9eae0	GameCore::Player::Diplomacy::Diplomacy	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Registers 74 fields. Sixteen empty signal handles. Logging is external.
