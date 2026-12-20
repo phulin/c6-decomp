@@ -1,3 +1,4 @@
+#include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -183,6 +184,11 @@ void generation() {
 }
 
 void yields() {
+    const GameCore::Player::YieldChangePerEarnedGreatPersonClassOnResourceType change;
+    check(change.m_eYield == GameCore::YieldTypes(-1) &&
+          change.m_eGreatPersonClass == GameCore::GreatPersonClassTypes(-1) &&
+          change.m_eResource == GameCore::ResourceTypes(-1) && change.m_iAmount == 0,
+          "unconfigured earned-class yield change");
     GameCore::Game::GreatPeople game;
     game.classes.resize(2);
     game.present = {{0, none, 0, 0, 9}, {1}};

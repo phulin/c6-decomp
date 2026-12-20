@@ -38,16 +38,11 @@ AutoVariableString MessageData::toString() const {
     xp2::unimplemented(0x2ab8bf0);
 }
 
-// XP2 pending 0x2abc6d0
-MessageData::MessageData() {
-    /* XP2 assembly
-    0x2abc6d0: mov    BYTE PTR [rdi],0x1
-    0x2abc6d3: mov    eax,0xffffffff
-    0x2abc6d8: mov    QWORD PTR [rdi+0x4],rax
-    0x2abc6dc: mov    BYTE PTR [rdi+0xc],0x0
-    0x2abc6e0: ret
-    */
-    xp2::unimplemented(0x2abc6d0);
-}
+// Linux XP2 RVA 0x2abc6d0
+MessageData::MessageData()
+    : m_isKudo(true),
+      m_recipient(PlayerTypes(-1)),
+      m_messageHash(0),
+      m_isHiddenAgenda(false) {}
 
 } // namespace GameCore::Player

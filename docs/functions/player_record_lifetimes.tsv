@@ -1,0 +1,12 @@
+rva	implementation	test	status	limits
+0x2b74a40	GameCore::Player::ResourceSource::ResourceSource	tests/GameCore/Player/Resources.cpp ResourceSources	implemented	Default fields in DWARF order. Caller 0x2b6df27.
+0x2b74ac0	GameCore::Player::ResourceSourceSummary::ResourceSourceSummary	tests/GameCore/Player/Resources.cpp ResourceSources	implemented	Default fields in DWARF order. Caller 0x2b6e24b.
+0x2acc2f0	GameCore::Player::CasusBelliData::CasusBelliData	tests/GameCore/Player/DiplomacyBlackboard.cpp Records	implemented	Default fields in DWARF order. Caller 0x2acb883.
+0x2abc6d0	GameCore::Player::MessageData::MessageData	tests/GameCore/Player/DiplomacyBlackboard.cpp Records	implemented	Default fields in DWARF order. Caller 0x2abc69b.
+0x2b62500	GameCore::Player::BeliefYield::BeliefYield	tests/GameCore/Player/Religion.cpp construction	implemented	Default fields in DWARF order. Caller 0x2b605d2. Constant 0x2f66670 sets divisor one.
+0x2b62570	GameCore::Player::ReligionBuildingYieldModifier::ReligionBuildingYieldModifier	tests/GameCore/Player/Religion.cpp construction	implemented	Default fields in DWARF order. Caller 0x2b6069d.
+0x2b14890	GameCore::Player::YieldChangePerEarnedGreatPersonClassOnResourceType::YieldChangePerEarnedGreatPersonClassOnResourceType	tests/GameCore/Game/GreatPeople.cpp yields	implemented	Default fields in DWARF order. Caller 0x2b12f37. Constant 0x2f2f1c0 sets three invalid indices and zero amount.
+0x2ac9b00	GameCore::Player::DiplomacyBlackboard::~DiplomacyBlackboard	tests/GameCore/Player/DiplomacyBlackboard.cpp Assignment	implemented	Reset temporary at 0x2ac98ae releases trackers then bool, unsigned and fixed maps. Existing simulator containers and borrowed diplomacy view replace EASTL and non-owning parent.
+0x2ac9cd0	GameCore::Player::DiplomaticModifierTracker::~DiplomaticModifierTracker	tests/GameCore/Player/DiplomacyBlackboard.cpp Assignment	implemented	Release the owned modifier name. Existing simulator string replaces String::Basic.
+0x2ac9de0	GameCore::Player::DiplomacyBlackboard::operator=	tests/GameCore/Player/DiplomacyBlackboard.cpp Assignment	implemented	Reset call at 0x2ac98a4. Copy borrowed parent, three maps, scalars and all nine 64-word arrays. Transfer tracker storage. Existing simulator containers and raw Q8 words.
+0x2b74c30	GameCore::Player::Resources::ConvertResourceResults::operator=	tests/GameCore/City/Power.cpp conversion	implemented	Regional conversion at 0x2b6f703 assigns the signed count and both FixedPoint values in order.

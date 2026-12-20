@@ -8,7 +8,7 @@ class ResourceSourceSummary {
 public:
     // XP2 declaration 0x2b74ac0
     ResourceSourceSummary();
-private:
+    bool operator==(const ResourceSourceSummary&) const = default;
     GameCore::ResourceTypes m_eResource;  // 0x0
     int m_iResourceAmount;  // 0x4
     bool m_bAnyPillaged;  // 0x8

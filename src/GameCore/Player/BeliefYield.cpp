@@ -2,16 +2,13 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b62500
-BeliefYield::BeliefYield() {
-    /* XP2 assembly
-    0x2b62500: movaps xmm0,XMMWORD PTR [rip+0x404169]        # 2f66670 <Serialization::CurrentVersion+0xc>
-    0x2b62507: movups XMMWORD PTR [rdi],xmm0
-    0x2b6250a: mov    DWORD PTR [rdi+0x10],0xffffffff
-    0x2b62511: ret
-    */
-    xp2::unimplemented(0x2b62500);
-}
+// Linux XP2 RVA 0x2b62500
+BeliefYield::BeliefYield()
+    : m_eBeliefYield(BeliefYieldTypes(-1)),
+      m_eYield(YieldTypes(-1)),
+      m_iAmount(0),
+      m_iPerXItems(1),
+      m_eDistrict(DistrictTypes(-1)) {}
 
 // XP2 pending 0x2b627f0
 AutoVariableString BeliefYield::toString() const {

@@ -205,7 +205,7 @@ rva	implementation	test	status	limits
 0x29a0550	GameCore::Game::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit copy constructor copies the three integers before the EASTL vector at +16.
 0x29a0850	GameCore::Game::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit move constructor copies the three integers and moves the EASTL vector.
 0x29a09a0	GameCore::Game::Eras::PlayerThresholds::operator=	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit move assignment copies the three integers and moves the EASTL vector.
-0x2aee4c0	GameCore::Player::Eras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Parent resolved by player ID including scratch, era fields live on initializer player
+0x2aee4c0	GameCore::Player::Eras::Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	PlayerEras registers live initializer fields in order, with local storage for an absent player. Direct simulator views borrow state.
 0x2aee750	GameCore::Player::Eras::Reset	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aee980	GameCore::Player::Eras::HasGoldenAge	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aeea00	GameCore::Player::Eras::HasDarkAge	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
@@ -218,3 +218,4 @@ rva	implementation	test	status	limits
 0x2994970	GameCore::Game::Eras::CreateComponent	tests/GameCore/Game/Eras.cpp TestConstruction, tests/Serialization/GameStream.cpp world_reload	implemented	Owns scores and listeners. GreatPeople and optional standalone research references are borrowed.
 0x299e4d0	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
 0x299e700	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.
+0x2aee600	GameCore::Player::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestLifecycle	implemented	Player teardown at 0x2b2ec10. Constructed owners uninitialize, release game era then era before parent and archive teardown. Logical fields use initializer storage. Sync supplied externally.

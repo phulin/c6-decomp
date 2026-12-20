@@ -49,14 +49,16 @@ AutoVariableString CasusBelliData::toString() const {
     xp2::unimplemented(0x2ab8d10);
 }
 
-// XP2 pending 0x2acc2f0
-CasusBelliData::CasusBelliData() {
-    /* XP2 assembly
-    0x2acc2f0: mov    BYTE PTR [rdi+0x8],0x0
-    0x2acc2f4: mov    QWORD PTR [rdi],0x0
-    0x2acc2fb: ret
-    */
-    xp2::unimplemented(0x2acc2f0);
-}
+// Linux XP2 RVA 0x2acc2f0
+CasusBelliData::CasusBelliData()
+    : m_bHolyWar(false),
+      m_bReconquestWar(false),
+      m_bLiberationWar(false),
+      m_bProtectorateWar(false),
+      m_bColonialWar(false),
+      m_bTerritorialWar(false),
+      m_bGoldenAgeWar(false),
+      m_bRetributionWar(false),
+      m_bIdeologicalWar(false) {}
 
 } // namespace GameCore::Player

@@ -319,7 +319,7 @@ std::vector<Simulation::Int> Resources::GetCityStateResourcesPerTurn(
 
 // Linux XP2 RVA 0x2b6de60
 void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder& world, std::span<const Simulation::Int> purchased,
-                                                  std::vector<Simulation::ResourceSource>& out) const {
+                                                  std::vector<ResourceSource>& out) const {
     const Simulation::Int owner = GetPlayer().GetID();
     for (const auto index : purchased) {
         const auto* plot = world.yields.map.GetPlot(index);
@@ -327,19 +327,22 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
         const Simulation::Int id = world.GetResourceExtractableAt(owner, plot);
         if (id == -1) continue;
         const auto& tile = world.yields.plots.at(index);
-        Simulation::ResourceSource source{id, 0, index, tile.pillaged};
+        ResourceSource source;
+        source.m_eResource = ResourceTypes(id);
+        source.m_uiPlotIndex = static_cast<unsigned int>(index);
+        source.m_bPillaged = tile.pillaged;
         if (Accumulates(id)) {
-            source.amount = consumption_[id]->GetBaseExtractionRate();
+            source.m_iResourceAmount = consumption_[id]->GetBaseExtractionRate();
             if (tile.improvement != -1 && !tile.pillaged)
-                source.amount = Simulation::Add(source.amount, consumption_[id]->GetImprovedExtractionRate());
-        } else if (HasDefinition(id)) source.amount = world.tiles.at(index).GetResourceCount();
+                source.m_iResourceAmount = Simulation::Add(source.m_iResourceAmount, consumption_[id]->GetImprovedExtractionRate());
+        } else if (HasDefinition(id)) source.m_iResourceAmount = world.tiles.at(index).GetResourceCount();
         out.push_back(source);
     }
 }
 
 // Linux XP2 RVA 0x2b6e020
 void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder& world, std::span<const Simulation::Int> purchased,
-                                                  std::vector<Simulation::ResourceSourceSummary>& out) const {
+                                                  std::vector<ResourceSourceSummary>& out) const {
     const Simulation::Int owner = GetPlayer().GetID();
     for (const auto index : purchased) {
         const auto* plot = world.yields.map.GetPlot(index);
@@ -347,7 +350,7 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
         const Simulation::Int id = world.GetResourceExtractableAt(owner, plot);
         if (id == -1) continue;
         const auto& tile = world.yields.plots.at(index);
-        auto row = std::ranges::find(out, id, &Simulation::ResourceSourceSummary::resource);
+        auto row = std::ranges::find(out, ResourceTypes(id), &ResourceSourceSummary::m_eResource);
         Simulation::Int amount = 0;
         if (Accumulates(id)) {
             amount = consumption_[id]->GetBaseExtractionRate();
@@ -355,10 +358,14 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
                 ? tile.IsDistrictComplete() && !tile.IsDistrictPillaged() : !tile.pillaged;
             if (improved) amount = Simulation::Add(amount, consumption_[id]->GetImprovedExtractionRate());
         } else if (HasDefinition(id)) amount = world.tiles.at(index).GetResourceCount();
-        if (row == out.end()) out.push_back({id, amount, tile.pillaged});
-        else {
-            row->amount = Simulation::Add(row->amount, amount);
-            row->pillaged |= tile.pillaged;
+        if (row == out.end()) {
+            auto& entry = out.emplace_back();
+            entry.m_eResource = ResourceTypes(id);
+            entry.m_iResourceAmount = amount;
+            entry.m_bAnyPillaged = tile.pillaged;
+        } else {
+            row->m_iResourceAmount = Simulation::Add(row->m_iResourceAmount, amount);
+            row->m_bAnyPillaged |= tile.pillaged;
         }
     }
 }

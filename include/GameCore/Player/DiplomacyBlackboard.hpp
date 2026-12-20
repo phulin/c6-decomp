@@ -44,7 +44,7 @@ struct DiplomaticModifierTracker {
 
 public:
     // XP2 declaration 0x2ac9cd0
-    void Destruct();
+    ~DiplomaticModifierTracker();
     // XP2 declaration 0x2adae60
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -56,6 +56,9 @@ struct DiplomacyBlackboard {
     template<class T> using Records = std::map<std::int64_t, Slots<T>>;
 
     DiplomacyBlackboard();
+    DiplomacyBlackboard(const DiplomacyBlackboard&) = default;
+    DiplomacyBlackboard& operator=(const DiplomacyBlackboard&) = default;
+    DiplomacyBlackboard(DiplomacyBlackboard&&) = default;
     void Initialize(Diplomacy& owner, GameCore::Random& gameplay, bool flag0, bool flag1);
     void Uninitialize();
     [[nodiscard]] const Diplomacy& GetPlayer() const;
@@ -110,9 +113,9 @@ struct DiplomacyBlackboard {
 
 public:
     // XP2 declaration 0x2ac9b00
-    void Destruct();
+    ~DiplomacyBlackboard();
     // XP2 declaration 0x2ac9de0
-    GameCore::Player::DiplomacyBlackboard & Assign(GameCore::Player::DiplomacyBlackboard &&);
+    DiplomacyBlackboard& operator=(DiplomacyBlackboard&&);
     // XP2 declaration 0x2ada980
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

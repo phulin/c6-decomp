@@ -2,16 +2,11 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b62570
-ReligionBuildingYieldModifier::ReligionBuildingYieldModifier() {
-    /* XP2 assembly
-    0x2b62570: mov    eax,0xffffffff
-    0x2b62575: mov    QWORD PTR [rdi],rax
-    0x2b62578: mov    BYTE PTR [rdi+0x8],0x1
-    0x2b6257c: ret
-    */
-    xp2::unimplemented(0x2b62570);
-}
+// Linux XP2 RVA 0x2b62570
+ReligionBuildingYieldModifier::ReligionBuildingYieldModifier()
+    : m_eYield(YieldTypes(-1)),
+      m_iMultiplier(0),
+      m_bFounderOnly(true) {}
 
 // XP2 pending 0x2b62850
 AutoVariableString ReligionBuildingYieldModifier::toString() const {

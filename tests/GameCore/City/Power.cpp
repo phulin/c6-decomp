@@ -329,8 +329,16 @@ void fuel_order() {
 }
 
 void conversion() {
+    using ConvertResourceResults = GameCore::Player::Resources::ConvertResourceResults;
+    ConvertResourceResults prior, next;
+    next.iNumResourcesConverted = -3;
+    next.xTotalPowerGenerated.raw = -733;
+    next.xPowerRemainder.raw = 255;
+    const auto expected = next;
+    check(&(prior = std::move(next)) == &prior && prior == expected && next == expected,
+          "assignment copies both signed Q8 words without rescaling");
     const ConvertResourceResults zero;
-    check(!zero.consumed && !zero.generated_q8 && !zero.surplus_q8, "conversion result defaults");
+    check(!zero.iNumResourcesConverted && !zero.xTotalPowerGenerated.raw && !zero.xPowerRemainder.raw, "conversion result defaults");
     Grid grid;
     auto& stock = grid.stock;
     auto& power = grid.neighbor;
@@ -341,18 +349,18 @@ void conversion() {
     grid.effects.amount_changed = [](Int, auto, Int) { throw std::runtime_error("unexpected resource change"); };
     for (Int id : {-1, 2, 3, 4, 5}) {
         const auto r = convert(id, 14);
-        check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 14 && !power.m_xTemporaryPower.raw,
+        check(!r.iNumResourcesConverted && !r.xTotalPowerGenerated.raw && r.xPowerRemainder.raw == 14 && !power.m_xTemporaryPower.raw,
               "bad resource, missing consumption, no output or no climate join");
     }
     const ProjectPower projects[]{{1, 0, true}};
     grid.rules.projects = projects;
     grid.neighbor_queue.entries.push_back({{ProductionKind::project, 1}});
-    check(convert(0, 20).surplus_q8 == 20 && !power.m_xTemporaryPower.raw, "powered project skips even free surplus");
+    check(convert(0, 20).xPowerRemainder.raw == 20 && !power.m_xTemporaryPower.raw, "powered project skips even free surplus");
     grid.neighbor_queue.entries.clear();
     auto r = convert(0, 267);
-    check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 11 && power.m_xTemporaryPower.raw == unit
+    check(!r.iNumResourcesConverted && !r.xTotalPowerGenerated.raw && r.xPowerRemainder.raw == 11 && power.m_xTemporaryPower.raw == unit
           && grid.local.generated_sources[0].fuel_q8 == 0, "carry alone supplies city");
-    check(convert(0, 40).surplus_q8 == 40, "fully powered city preserves carry");
+    check(convert(0, 40).xPowerRemainder.raw == 40, "fully powered city preserves carry");
 
     power = demand(5 * unit);
     grid.local.ResetTemporaryPower();
@@ -373,7 +381,7 @@ void conversion() {
         order += 'C';
     };
     r = convert(0, 123);
-    check(r.consumed == 1 && r.generated_q8 == 1024 && !r.surplus_q8 && power.GetMissingPower() == 133
+    check(r.iNumResourcesConverted == 1 && r.xTotalPowerGenerated.raw == 1024 && !r.xPowerRemainder.raw && power.GetMissingPower() == 133
           && order == "PDCP" && stock.GetResourceAccumulationPerTurn(0) == 0
           && grid.local.generated_sources[0] == GameCore::City::GeneratedPowerSource{1147, 0, 256, nearby, site},
           "partial stock, carry and paid supply accumulate in the same record");
@@ -390,11 +398,11 @@ void conversion() {
     grid.effects.amount_changed = {};
     power = demand(4 * unit + 1);
     r = convert(0, -5);
-    check(r.consumed == 1 && power.GetMissingPower() == 1 && !r.surplus_q8,
+    check(r.iNumResourcesConverted == 1 && power.GetMissingPower() == 1 && !r.xPowerRemainder.raw,
           "negative carry discarded and truncated quotient leaves a fractional deficit");
     power = demand(4);
     r = convert(0, 0);
-    check(r.consumed == 1 && r.surplus_q8 == 1020 && power.m_xTemporaryPower.raw == 4, "Q8 ceiling boundary");
+    check(r.iNumResourcesConverted == 1 && r.xPowerRemainder.raw == 1020 && power.m_xTemporaryPower.raw == 4, "Q8 ceiling boundary");
 }
 
 void changed_demand() {
@@ -413,13 +421,13 @@ void changed_demand() {
         grid.neighbor.m_xRequiredPowerTotal.raw = unit;
     };
     auto result = convert(128);
-    check(result.consumed == 1 && result.generated_q8 == 4 * unit && result.surplus_q8 == 896
+    check(result.iNumResourcesConverted == 1 && result.xTotalPowerGenerated.raw == 4 * unit && result.xPowerRemainder.raw == 896
           && grid.neighbor.m_xTemporaryPower.raw == unit, "delivery rechecks shortage after stock callbacks");
     grid.neighbor = demand(unit);
     grid.stock.ChangeReservedResourceAmount(0, 5);
     grid.effects.amount_changed = {};
     result = convert(0);
-    check(result.consumed == -1 && result.generated_q8 == -4 * unit && !result.surplus_q8
+    check(result.iNumResourcesConverted == -1 && result.xTotalPowerGenerated.raw == -4 * unit && !result.xPowerRemainder.raw
           && grid.stock.GetResourceAmount(0, owned, false) == 5 && !grid.neighbor.m_xTemporaryPower.raw
           && grid.climate.consumed[0].amount_q8 == unit, "direct conversion preserves signed over-reservation");
 }
@@ -461,12 +469,12 @@ void governor() {
         return grid.stock.ConvertAvailableResourceToPowerCity(grid.cities[0], grid.cities[1], site, 0, 0, grid.network);
     };
     auto result = convert();
-    check(result.consumed == 1 && result.generated_q8 == 5 * unit && grid.climate.co2_by_usage[0] == 12,
+    check(result.iNumResourcesConverted == 1 && result.xTotalPowerGenerated.raw == 5 * unit && grid.climate.co2_by_usage[0] == 12,
           "recipient governor bonus changes generated power, climate uses base output");
     governor.assigned = home;
     grid.neighbor.ResetTemporaryPower();
     result = convert();
-    check(result.consumed == 2 && result.generated_q8 == 8 * unit, "generator governor does not help recipient");
+    check(result.iNumResourcesConverted == 2 && result.xTotalPowerGenerated.raw == 8 * unit, "generator governor does not help recipient");
     governor.assigned = nearby;
     manager.OnGovernorRemovedFromCity(governor, assignment);
     check(!governor.GetResourcePowerProvidedChange(), "modifier detached");
@@ -629,5 +637,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2b74c30 ConvertResourceResults::operator=

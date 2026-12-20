@@ -496,6 +496,40 @@ void TestSpyMission() {
 
 void TestLifecycle() {
     Fixture f;
+    struct Observer : ArchiveSync {
+        std::vector<std::string_view> events;
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            events.push_back(field.name);
+        }
+        void SetID(FAutoArchive& a) override {
+            events.push_back(a.GetID() == 0x140001 ? "participant" : "reset");
+        }
+        void Release(FAutoArchive& a, const FAutoArchive::Variable& field) noexcept override {
+            const int value = *static_cast<const int*>(field.value);
+            if (a.GetID() == UINT32_MAX && (field.name == "m_eEra" ? value == -1 : value == 5))
+                events.push_back(field.name);
+        }
+        void Detach(FAutoArchive& a) noexcept override {
+            if (a.variables.empty()) events.push_back("detach");
+        }
+    } sync;
+    auto& owner = f.game.players[1];
+    owner.id = 1;
+    owner.ever_alive = true;
+    {
+        auto component = GameCore::Player::Eras::Construct(f.world, -1, &sync);
+        component.Initialize(owner);
+        owner.era = 3;
+        owner.game_era = 5;
+        check(GameCore::Player::Eras{f.world, 1}.GetEra() == 3, "borrow current era");
+        check(owner.era == 3, "query view leaves current era intact");
+    }
+    check(owner.era == -1 && owner.game_era == 5 &&
+          sync.events == std::vector<std::string_view>{"m_eEra", "m_eGameEra", "participant", "reset",
+                                                       "m_eGameEra", "m_eEra", "detach"},
+          "uninitialize owner before reverse field release and archive detach");
+    owner.era = 1;
+    owner.ever_alive = false;
     auto& player = f.game.players[1];
     auto& eras = f.player;
     player.id = 1;
@@ -1017,5 +1051,3 @@ int main() {
 // XP2 test 0x29945c0 PlayerChoices::toString
 // XP2 test 0x29943c0 PlayerScores::toString
 // XP2 test 0x2994840 PlayerThresholds::toString
-
-// XP2 test 0x2aee600 Eras::~Eras

@@ -2,15 +2,11 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b74a40
-ResourceSource::ResourceSource() {
-    /* XP2 assembly
-    0x2b74a40: mov    DWORD PTR [rdi],0xffffffff
-    0x2b74a46: mov    BYTE PTR [rdi+0xc],0x0
-    0x2b74a4a: mov    QWORD PTR [rdi+0x4],0x0
-    0x2b74a52: ret
-    */
-    xp2::unimplemented(0x2b74a40);
-}
+// Linux XP2 RVA 0x2b74a40
+ResourceSource::ResourceSource()
+    : m_eResource(ResourceTypes(-1)),
+      m_iResourceAmount(0),
+      m_uiPlotIndex(0),
+      m_bPillaged(false) {}
 
 } // namespace GameCore::Player

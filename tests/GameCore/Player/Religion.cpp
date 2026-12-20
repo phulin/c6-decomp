@@ -1,3 +1,5 @@
+#include "GameCore/Player/BeliefYield.hpp"
+#include "GameCore/Player/ReligionBuildingYieldModifier.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -777,6 +779,13 @@ void religion_activation() {
 }
 
 void construction() {
+    const GameCore::Player::BeliefYield belief;
+    check(belief.m_eBeliefYield == GameCore::BeliefYieldTypes(-1) && belief.m_eYield == GameCore::YieldTypes(-1) &&
+          belief.m_iAmount == 0 && belief.m_iPerXItems == 1 && belief.m_eDistrict == GameCore::DistrictTypes(-1),
+          "belief default divisor and absent keys");
+    const GameCore::Player::ReligionBuildingYieldModifier building;
+    check(building.m_eYield == GameCore::YieldTypes(-1) && building.m_iMultiplier == 0 && building.m_bFounderOnly,
+          "building yield modifier starts founder-only");
     auto empty = GameCore::Game::ReligionData::Default();
     check(empty.type == none && empty.founder == none && empty.founded_turn == none &&
           empty.holy_city == Simulation::PlotCoord::Default() && empty.custom_name.IsEmpty() &&

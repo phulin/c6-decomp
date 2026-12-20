@@ -193,30 +193,26 @@ bool Resources::PreferPowerFuel(Simulation::PowerFuel first, Simulation::PowerFu
 
 } // namespace GameCore::Player
 
-namespace Simulation {
-
-// Linux XP2 RVA 0x2b74f10
-ConvertResourceResults::ConvertResourceResults() : consumed(0), generated_q8(0), surplus_q8(0) {}
-
-}
-
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2b74f10
+Resources::ConvertResourceResults::ConvertResourceResults() = default;
+
 // Linux XP2 RVA 0x2b6fac0
-Simulation::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity(
+Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity(
     const Simulation::PowerCity& target, const Simulation::PowerCity& generator, Simulation::PlotCoord plot, Simulation::Int resource,
     Simulation::Int surplus_q8, const Simulation::PowerNetwork& network, const Simulation::ResourceEffects& effects) {
-    Simulation::ConvertResourceResults result;
-    result.surplus_q8 = surplus_q8;
+    Resources::ConvertResourceResults result;
+    result.xPowerRemainder.raw = surplus_q8;
     auto& power = target.power;
     if (power.IsFullyPowered(target.context) || !Valid(resource) || !consumption_[resource]) return result;
     const auto row = network.climate.definitions.find(resource);
     if (row == network.climate.definitions.end() || row->second.power <= 0) return result;
 
-    if (power.GetMissingPower() > 0 && result.surplus_q8 > 0) {
-        const Simulation::Int used = std::min(result.surplus_q8, power.GetMissingPower());
+    if (power.GetMissingPower() > 0 && result.xPowerRemainder.raw > 0) {
+        const Simulation::Int used = std::min(result.xPowerRemainder.raw, power.GetMissingPower());
         power.ChangeTemporaryPower(used, resource, 0, generator.key, plot, target, network);
-        result.surplus_q8 -= used;
+        result.xPowerRemainder.raw -= used;
     }
     if (power.GetMissingPower() <= 0) return result;
 
@@ -234,11 +230,11 @@ Simulation::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCit
     ChangeResourceAmount(resource, Simulation::owned, Simulation::subtract(0, used), effects);
     network.climate.ConsumeResource(network.owner, resource, used, 0, network.major);
 
-    result.consumed = used;
-    result.generated_q8 = Simulation::q8(static_cast<Simulation::Int>(Simulation::Wide{rate >> 8} * used));
-    const Simulation::Int delivered = std::min(result.generated_q8, power.GetMissingPower());
+    result.iNumResourcesConverted = used;
+    result.xTotalPowerGenerated.raw = Simulation::q8(static_cast<Simulation::Int>(Simulation::Wide{rate >> 8} * used));
+    const Simulation::Int delivered = std::min(result.xTotalPowerGenerated.raw, power.GetMissingPower());
     power.ChangeTemporaryPower(delivered, resource, Simulation::q8(used), generator.key, plot, target, network);
-    result.surplus_q8 = std::max(0, Simulation::subtract(result.generated_q8, delivered));
+    result.xPowerRemainder.raw = std::max(0, Simulation::subtract(result.xTotalPowerGenerated.raw, delivered));
     return result;
 }
 
@@ -278,17 +274,18 @@ void Resources::SupplementCityPowerWithResources(const Simulation::PowerNetwork&
                     for (const auto& target : network.cities) {
                         if (target.key == generator.key ||
                             network.map->GetPlotDistance(target.center, plot->index) > range) continue;
-                        const auto result = ConvertAvailableResourceToPowerCity(target, generator, plot->location,
-                            fuel.resource, total.surplus_q8, network, effects);
-                        total.consumed = Simulation::add(total.consumed, result.consumed);
-                        total.generated_q8 = Simulation::add(total.generated_q8, result.generated_q8);
-                        total.surplus_q8 = result.surplus_q8;
+                        ConvertResourceResults result;
+                        result = ConvertAvailableResourceToPowerCity(target, generator, plot->location,
+                            fuel.resource, total.xPowerRemainder.raw, network, effects);
+                        total.iNumResourcesConverted = Simulation::add(total.iNumResourcesConverted, result.iNumResourcesConverted);
+                        total.xTotalPowerGenerated += result.xTotalPowerGenerated;
+                        total.xPowerRemainder = result.xPowerRemainder;
                     }
                 }
-                if (total.consumed > 0 && total.generated_q8 > 0 && network.visible &&
+                if (total.iNumResourcesConverted > 0 && total.xTotalPowerGenerated.raw > 0 && network.visible &&
                     network.visible(plot->location) && network.report) {
-                    const Simulation::Int delivered = std::max(0, Simulation::subtract(total.generated_q8, total.surplus_q8));
-                    network.report(generator.key, plot->location, fuel.resource, total.consumed, delivered >> 8);
+                    const Simulation::Int delivered = std::max(0, Simulation::subtract(total.xTotalPowerGenerated.raw, total.xPowerRemainder.raw));
+                    network.report(generator.key, plot->location, fuel.resource, total.iNumResourcesConverted, delivered >> 8);
                 }
             }
         }
@@ -308,32 +305,9 @@ void Resources::DoTurnResourceMaintenance(std::span<const Simulation::BuildingRe
 
 } // namespace GameCore::Player
 
-namespace Simulation {
+namespace GameCore::Player {
 
-// XP2 pending 0x2b74c30
-ConvertResourceResults & ConvertResourceResults::Assign(ConvertResourceResults &&) {
-    /* XP2 assembly
-    0x2b74c30: push   r14
-    0x2b74c32: push   rbx
-    0x2b74c33: push   rax
-    0x2b74c34: mov    rbx,rsi
-    0x2b74c37: mov    r14,rdi
-    0x2b74c3a: mov    eax,DWORD PTR [rbx]
-    0x2b74c3c: mov    DWORD PTR [r14],eax
-    0x2b74c3f: lea    rdi,[r14+0x4]
-    0x2b74c43: lea    rsi,[rbx+0x4]
-    0x2b74c47: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2b74c4c: lea    rdi,[r14+0x8]
-    0x2b74c50: add    rbx,0x8
-    0x2b74c54: mov    rsi,rbx
-    0x2b74c57: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2b74c5c: mov    rax,r14
-    0x2b74c5f: add    rsp,0x8
-    0x2b74c63: pop    rbx
-    0x2b74c64: pop    r14
-    0x2b74c66: ret
-    */
-    ::xp2::unimplemented(0x2b74c30);
-}
+// Linux XP2 RVA 0x2b74c30
+Resources::ConvertResourceResults& Resources::ConvertResourceResults::operator=(ConvertResourceResults&&) = default;
 
-} // namespace Simulation
+} // namespace GameCore::Player

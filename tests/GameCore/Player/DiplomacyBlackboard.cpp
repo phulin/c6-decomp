@@ -1,3 +1,5 @@
+#include "GameCore/Player/CasusBelliData.hpp"
+#include "GameCore/Player/MessageData.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Random.hpp"
 
@@ -76,7 +78,46 @@ void Tracker() {
     Check(t.elapsed == INT32_MIN, "signed timer wrap");
 }
 
+void Assignment() {
+    GameCore::Player::Diplomacy owner;
+    auto& target = owner.EditBlackboard();
+    target.trackers.resize(2);
+    target.trackers[1][9].name.assign(512, 'x');
+    {
+        GameCore::Player::DiplomacyBlackboard source;
+        source.player = &owner;
+        source.fixed[1][63] = -17;
+        source.numbers[2][0] = UINT32_MAX;
+        source.flags[3][7] = true;
+        source.trackers.resize(64);
+        source.trackers[63][7].name.assign(512, 'y');
+        const auto* storage = source.trackers.data();
+        source.parameter = 2;
+        source.parameter_q8 = -321;
+        source.scale_q8 = 517;
+        source.broken_promises[0] = 8;
+        source.one_sided_trade[63] = -77;
+        Check(&(target = std::move(source)) == &target && source.trackers.empty() &&
+              target.trackers.data() == storage && source.fixed == target.fixed &&
+              source.numbers == target.numbers && source.flags == target.flags, "transfer only tracker storage");
+        source.fixed.clear();
+    }
+    Check(&target.GetPlayer() == &owner && target.fixed.at(1)[63] == -17 &&
+          target.trackers[63].at(7).name == std::string(512, 'y') && target.parameter == 2 &&
+          target.parameter_q8 == -321 && target.scale_q8 == 517 && target.broken_promises[0] == 8 &&
+          target.one_sided_trade[63] == -77, "destination survives source teardown");
+    target = GameCore::Player::DiplomacyBlackboard{};
+    Check(!target.player && target.fixed.empty() && target.trackers.empty(), "reset from temporary");
+}
+
 void Records() {
+    const GameCore::Player::CasusBelliData war;
+    Check(!war.m_bHolyWar && !war.m_bReconquestWar && !war.m_bLiberationWar && !war.m_bProtectorateWar &&
+          !war.m_bColonialWar && !war.m_bTerritorialWar && !war.m_bGoldenAgeWar && !war.m_bRetributionWar &&
+          !war.m_bIdeologicalWar, "all nine casus belli start unavailable");
+    const GameCore::Player::MessageData message;
+    Check(message.m_isKudo && message.m_recipient == GameCore::PlayerTypes(-1) &&
+          !message.m_messageHash && !message.m_isHiddenAgenda, "unaddressed kudo");
     GameCore::Player::Diplomacy p;
     GameCore::Player::DiplomacyBlackboard& b = p.EditBlackboard();
     const GameCore::Player::Diplomacy& owner = p;
@@ -193,6 +234,7 @@ void Board() {
 int main() {
     try {
         Tracker();
+        Assignment();
         Records();
         Initialize();
         Deal();
@@ -203,12 +245,9 @@ int main() {
     }
 }
 
-// XP2 test 0x2ac9b00 DiplomacyBlackboard::~DiplomacyBlackboard
-// XP2 test 0x2ac9de0 DiplomacyBlackboard::operator=
 // XP2 test 0x2ada980 DiplomacyBlackboard::toString
 // XP2 test 0x2adb910 DiplomacyBlackboard::LogModifierActivation
 // XP2 test 0x2adbb90 DiplomacyBlackboard::LogModifierDeactivation
 // XP2 test 0x2adbe10 DiplomacyBlackboard::LogModifierUpdate
 
-// XP2 test 0x2ac9cd0 DiplomaticModifierTracker::~DiplomaticModifierTracker
 // XP2 test 0x2adae60 DiplomaticModifierTracker::toString
