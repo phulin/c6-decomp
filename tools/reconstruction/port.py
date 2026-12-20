@@ -177,8 +177,8 @@ def rows(path):
 
 
 def stage(audit, include, out, native, root=ROOT):
-    if out.resolve().is_relative_to(root / "game"):
-        raise ValueError("choose a staging directory outside game")
+    if any(out.resolve().is_relative_to(root / d) for d in ("game", "include", "src", "tests", "tools")):
+        raise ValueError("choose a staging directory outside the source tree")
     if not (include / "XP2.hpp").is_file():
         raise ValueError(f"missing {include / 'XP2.hpp'}")
     headers = set(re.findall(r'^#include "([^"]+)"$', (include / "XP2.hpp").read_text(), re.M))
@@ -206,7 +206,7 @@ def stage(audit, include, out, native, root=ROOT):
                 require(declarations[owner, row["native"]["decl"]] == 1, "duplicate-declaration")
                 header, text, field = generate(row, classes.get(owner), native, root, include, headers)
                 definitions[header].append(text)
-                record.update(status="staged", source=row["ast"][0]["file"],
+                record.update(status="staged", linkage=row["native"]["linkage"], source=row["ast"][0]["file"],
                               output="src/" + header[:-4] + ".cpp",
                               field=field["name"] if field else None)
             except Skip as exc:

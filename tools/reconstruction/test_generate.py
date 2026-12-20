@@ -1,0 +1,63 @@
+"""Exercise native dependency selection and archive verification."""
+from graphlib import CycleError
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import check
+import generate
+
+
+def record(name, fields=(), bases=()):
+    return dict(kind="struct", name="A::" + name, short_name=name, namespace="A",
+                bases=[dict(name=b, decl="public " + b) for b in bases],
+                members=[dict(kind="field", name=n, type=t, decl=f"{t} {n};") for n, t in fields])
+
+
+class GenerateTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def headers(self, *records):
+        tree = generate.Tree(list(records), [], [], [], [], [], self.root / "host")
+        return {r["name"]: r for r in tree.emit(self.root)}
+
+    def test_dependency_and_incremental_reuse(self):
+        records = [record("City", [("parent", "A::Map *")], ["A::Base"]),
+                   record("Map", [("first", "A::City")]), record("Base")]
+        index = self.headers(*records)
+        self.assertEqual(index["A::City"]["requires"], ["A::Base"])
+        self.assertEqual(index["A::City"]["forward"], ["A::Map"])
+        self.assertEqual(index["A::Map"]["requires"], ["A::City"])
+        path = self.root / "include/A/Map.hpp"
+        stamp = path.stat().st_mtime_ns
+        self.assertEqual(index, self.headers(*reversed(records)))
+        self.assertEqual(stamp, path.stat().st_mtime_ns)
+
+    def test_cycle_rejected_before_output(self):
+        with self.assertRaises(CycleError):
+            self.headers(record("X", [("y", "A::Y")]), record("Y", [("x", "A::X")]))
+        self.assertFalse((self.root / "include").exists())
+
+    def test_host_cannot_override(self):
+        path = self.root / "host/A/Z.hpp"
+        path.parent.mkdir(parents=True)
+        path.write_text("struct Z {};")
+        with self.assertRaisesRegex(ValueError, "replace a DWARF definition"):
+            self.headers(record("Z"))
+
+    @patch("check.subprocess.check_output")
+    def test_archive_symbol_multiplicity(self, command):
+        archive = self.root / "libxp2.a"
+        command.return_value = "a.o:\n0000 T foo\n0001 W additional\n"
+        check.verify_symbols(archive, {"foo": "0x10"})
+        command.return_value += "0002 T foo\n"
+        with self.assertRaisesRegex(ValueError, "2 linkage failures"):
+            check.verify_symbols(archive, {"foo": "0x10", "bar": "0x20"})
+
+
+if __name__ == "__main__":
+    unittest.main()

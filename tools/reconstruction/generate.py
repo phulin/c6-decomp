@@ -413,8 +413,13 @@ def generate(source, out):
                for a, paths in sorted(expected.items()) if not paths.issubset(markers.get(a, ()))]
     jsonlines(out / "missing-markers.jsonl", missing)
     jsonlines(out / "coverage.jsonl", coverage)
-    print(json.dumps(dict(records=len(raw), headers=len(index), mapped=sum(bool(r["header"]) for r in coverage),
-                          issues=len(problems), marker_rvas=len(markers), missing_markers=len(missing), output=str(out))))
+    summary = dict(records=len(raw), headers=len(index), mapped=sum(bool(r["header"]) for r in coverage),
+                   unmapped=sum(r["reason"] == "unmapped" for r in coverage),
+                   issues=len(problems), marker_rvas=len(markers), missing_markers=len(missing))
+    write(out / "summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary))
+    if missing or summary["unmapped"]:
+        raise SystemExit(f"Unmapped declarations. See {out}/coverage.jsonl and missing-markers.jsonl")
 
 
 if __name__ == "__main__":

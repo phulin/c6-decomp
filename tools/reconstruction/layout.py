@@ -188,6 +188,7 @@ def main():
     p.add_argument("--build", type=Path, default=ROOT / "target/cpp")
     p.add_argument("--wrapper", type=Path, default=Path(__file__).with_name("clang6.sh"))
     p.add_argument("--out", type=Path, default=ROOT / "target/reconstruction/layout")
+    p.add_argument("--report-only", action="store_true", help="report differences without failing on them")
     args = p.parse_args()
     with (args.tree / "declarations.jsonl").open() as stream:
         generated = {d["name"] for d in map(json.loads, stream)
@@ -239,7 +240,7 @@ def main():
     text = json.dumps(summary, indent=2, sort_keys=True)
     (args.out / "summary.json").write_text(text + "\n")
     print(text)
-    return int(bool(counts["mismatch"] or summary["missing_dump"] or summary["missing_native"]))
+    return int(bool((counts["mismatch"] and not args.report_only) or summary["missing_dump"] or summary["missing_native"]))
 
 
 if __name__ == "__main__":
