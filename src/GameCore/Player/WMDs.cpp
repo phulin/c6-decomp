@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -49,52 +50,12 @@ void WMDs::Uninitialize() {
 
 // Linux XP2 RVA 0x2bc6270
 void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
-    /* XP2 assembly
-    0x2bc6270: push   rbp
-    0x2bc6271: push   r14
-    0x2bc6273: push   rbx
-    0x2bc6274: sub    rsp,0x10
-    0x2bc6278: mov    ebp,edx
-    0x2bc627a: mov    r14,rdi
-    0x2bc627d: mov    edi,esi
-    0x2bc627f: call   1f15330 <GameCore::Types::GetIndex(GameCore::WMDTypes)@plt>
-    0x2bc6284: mov    ebx,eax
-    0x2bc6286: cmp    ebx,0xffffffff
-    0x2bc6289: je     2bc62f1
-    0x2bc628b: lea    rdi,[r14+0xa0]
-    0x2bc6292: call   1f3ec30 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::edit()@plt>
-    0x2bc6297: movsxd rsi,ebx
-    0x2bc629a: mov    rdi,rax
-    0x2bc629d: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2bc62a2: add    DWORD PTR [rax],ebp
-    0x2bc62a4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2bc62a9: mov    rdi,rax
-    0x2bc62ac: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2bc62b1: lea    rdi,[rax+0xf30]
-    0x2bc62b8: mov    rsi,QWORD PTR [r14+0x98]
-    0x2bc62bf: mov    edx,ebx
-    0x2bc62c1: mov    ecx,ebp
-    0x2bc62c3: call   1e557b0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance const*, int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Player::Instance const*, int, int)@plt>
-    0x2bc62c8: lea    rdi,[rsp+0x8]
-    0x2bc62cd: mov    esi,0x23f12549
-    0x2bc62d2: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2bc62d7: mov    rdi,QWORD PTR [r14+0x98]
-    0x2bc62de: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2bc62e3: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2bc62e8: mov    esi,eax
-    0x2bc62ea: mov    edx,ebx
-    0x2bc62ec: call   1e8db60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, int, int)@plt>
-    0x2bc62f1: add    rsp,0x10
-    0x2bc62f5: pop    rbx
-    0x2bc62f6: pop    r14
-    0x2bc62f8: pop    rbp
-    0x2bc62f9: ret
-    */
     const int index = int(Types::GetIndex(eWMD));
     if (index == -1) return;
     auto& count = m_aiWMDs.edit()[index];
     count = int(unsigned(count) + unsigned(iDelta));
     m_pkParent->game->GetSignals().wmd_count_changed.Emit(m_pkParent, index, iDelta);
+    Reporting::Event::Send(0x23f12549, m_pkParent->GetID(), index);
 }
 
 // Linux XP2 RVA 0x2bc6300
@@ -105,38 +66,9 @@ int WMDs::GetWeaponCount(GameCore::WMDTypes eWMD) const {
 
 // Linux XP2 RVA 0x2bc6330
 void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
-    /* XP2 assembly
-    0x2bc6330: push   rbp
-    0x2bc6331: push   r14
-    0x2bc6333: push   rbx
-    0x2bc6334: sub    rsp,0x10
-    0x2bc6338: mov    ebp,edx
-    0x2bc633a: mov    ebx,esi
-    0x2bc633c: mov    r14,rdi
-    0x2bc633f: cmp    ebx,0xffffffff
-    0x2bc6342: je     2bc6386
-    0x2bc6344: lea    rdi,[r14+0xa0]
-    0x2bc634b: call   1f3ec30 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::edit()@plt>
-    0x2bc6350: movsxd rsi,ebx
-    0x2bc6353: mov    rdi,rax
-    0x2bc6356: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2bc635b: mov    DWORD PTR [rax],ebp
-    0x2bc635d: lea    rdi,[rsp+0x8]
-    0x2bc6362: mov    esi,0x23f12549
-    0x2bc6367: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2bc636c: mov    rdi,QWORD PTR [r14+0x98]
-    0x2bc6373: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2bc6378: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2bc637d: mov    esi,eax
-    0x2bc637f: mov    edx,ebx
-    0x2bc6381: call   1e8db60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, int, int)@plt>
-    0x2bc6386: add    rsp,0x10
-    0x2bc638a: pop    rbx
-    0x2bc638b: pop    r14
-    0x2bc638d: pop    rbp
-    0x2bc638e: ret
-    */
-    if (int(eWMD) != -1) m_aiWMDs.edit()[int(eWMD)] = iValue;
+    if (int(eWMD) == -1) return;
+    m_aiWMDs.edit()[int(eWMD)] = iValue;
+    Reporting::Event::Send(0x23f12549, m_pkParent->GetID(), int(eWMD));
 }
 
 // XP2 pending 0x2bc6390
