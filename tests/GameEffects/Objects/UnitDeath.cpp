@@ -1,3 +1,4 @@
+#include "GameEffects/DefaultMakeObject.hpp"
 #include "ModifierObjectViews.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
@@ -53,6 +54,32 @@ int main() {
     RangedOperations::Site site{0};
     RangedOperations::District district{site, damage, effects};
     results.SetDistrict(RangedOperations::Slot::defender, &district);
+    {
+        auto other_world = std::make_unique<OwnerFixture>();
+        ev::ObjectScope outer(other_world->objects);
+        const GameCore::Combat::Results* input = &results;
+        auto direct = DefaultMakeObject<GameEffects::Objects::UnitDeath>(input, 9);
+        check(direct->GetInstanceId() == 1 && direct->shared_from_this() == direct &&
+              other_world->objects.pool.FindObject(1) == direct, "typed factory owns a pooled instance");
+        const auto next = f.objects.pool.GetNextInstanceId();
+        const auto lookup = std::exchange(f.objects.district, {});
+        bool failed = false;
+        try {
+            ev::MakeObject(f.objects, input, 9);
+        } catch (const std::logic_error&) {
+            failed = true;
+        }
+        f.objects.district = lookup;
+        check(failed && f.objects.pool.GetNextInstanceId() == next && !f.objects.pool.FindObject(next),
+              "failed construction does not publish or reserve an ID");
+        auto same_owner = DefaultMakeObject<GameEffects::Objects::UnitDeath>(input, 9);
+        check(same_owner == direct && direct.use_count() == 2 && other_world->objects.pool.GetNextInstanceId() == 2,
+              "unwinding restores the outer simulation and shares its owner");
+        std::weak_ptr<GameEffects::IModifierObject> weak = direct;
+        direct.reset();
+        same_owner.reset();
+        check(weak.expired() && !other_world->objects.pool.FindObject(1), "pool keeps only weak references");
+    }
     GameEffects::Objects::UnitDeath defense(f.objects, &results, 9);
     check(defense.GetKillerDistrictType() == GameCore::DistrictTypes(5) && defense.GetKillerPlayerType() == GameCore::PlayerTypes(0) &&
           defense.GetKillerUnitType() == GameCore::UnitTypes(-1), "defending district");

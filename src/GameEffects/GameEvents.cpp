@@ -463,14 +463,14 @@ void GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(EventRules& rules, const
     if (type == -1) return;
     const GameEffects::ImprovementReference old{objects.world,
         {GameCore::PlayerTypes(old_city.owner), old_city.id, GameCore::Player::ComponentID::CITY}, &plot, type};
-    rules.system.ObjectDestroyed(objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, old)));
+    rules.system.ObjectDestroyed(Events::MakeObject(objects, old));
     if (std::uint32_t(type) >= objects.plots.defs.improvements.size()) return;
     const auto row = objects.rules.find({Events::Source::improvement, type});
     if (row == objects.rules.end()) return;
     const auto definitions = Definitions(rules.system, row->second.modifiers);
     if (definitions.empty()) return;
     const GameEffects::ImprovementReference current{objects.world, &plot, type};
-    Attach(rules.system, objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, current)), definitions);
+    Attach(rules.system, Events::MakeObject(objects, current), definitions);
 }
 
 void GameEventHandler::BindActivation(EventRules& rules, const GreatPeople::GreatActivation& activation) {
