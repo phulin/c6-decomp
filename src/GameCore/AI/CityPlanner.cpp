@@ -609,12 +609,12 @@ bool CityPlanner::EvaluateSettleLocation(const GameCore::Map::Plot::Instance * p
             const FixedPoint value{evaluators.at(i)(site, plotEval, *m_player)};
             if (value == FixedPoint{reject}) {
                 if (m_player->game->IsHuman(m_player->GetID())) continue;
-                result.Modifier().AddStep(TrackedValue(false, FixedPoint{-100}), 0, 0, {});
+                result.Modifier().AddStep(FixedPoint{-100}, "");
                 break;
             }
-            result.Base().AddStep(TrackedValue(false, value), 0, 0, {});
+            result.Base().AddStep(value, site.TooltipString.c_str());
         }
-        result.Base().AddStep(TrackedValue(false, FixedPoint{int(0u - plotEval.Danger)}), 0, 0, {});
+        result.Base().AddStep(FixedPoint{int(0u - plotEval.Danger)}, "LOC_SETTLEMENT_RECOMMENDATION_DANGER");
     }
     if (info) {
         info->PlotIndex = Context::Globals::GetMap()->grid.GetPlotIndex(plotEval.Location);
