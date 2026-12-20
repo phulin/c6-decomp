@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -54,12 +55,16 @@ def verify_symbols(archive, expected):
     print(f"Verified {len(expected)} unique XP2 symbols in {archive}")
 
 
-def check(tree, build, ports=None, jobs=3):
+def check(tree, build, ports=None, jobs=3, tests=()):
     if not (build / "build.ninja").exists():
         raise SystemExit("Configure the existing target/cpp Debug build first (see AGENTS.md)")
     tree, build = tree.resolve(), build.resolve()
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
     flags = eastl_flags(build)
+    native = ROOT / "native"
+    runtime = Path(os.environ.get("C6_CLANG6_ROOT", ROOT / "target/clang6/root")).resolve()
+    libs = [runtime / "usr/lib/x86_64-linux-gnu" / name for name in ("libc++.a", "libc++abi.a")]
+    flags.append("-I" + str(native / "src"))
     options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"),
                           "-ferror-limit=0", "-fno-color-diagnostics", "-x", "c++"])
     manifest = build / "reconstruction.ninja"
@@ -79,14 +84,21 @@ rule object
   depfile = $out.d
   deps = gcc
   description = Compiling $in
+rule link
+  command = cc -o $out $in -pthread -lm -ldl -lgcc_s
+  description = Linking $out
 rule archive
   command = ar rcs $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
   description = Archiving $out
 build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
 """
     targets = ["reconstruction/XP2.stamp"]
+    objects = []
+    for path in sorted((native / "src").rglob("*.cpp")):
+        obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
+        objects.append(quote(obj))
+        ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     if ports:
-        objects = []
         paths, expected = port_sources(ports)
         for i in range(0, len(paths), 60):
             name = f"batch_{i // 60}"
@@ -94,12 +106,30 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
             obj = f"reconstruction/{name}.o"
             objects.append(obj)
             ninja += f"build {obj}: object reconstruction/{name}.cpp | {quote(wrapper)}\n"
-        targets.append("reconstruction/libxp2.a")
+    if objects:
+        archive = "reconstruction/libxp2.a" if ports else "reconstruction/manual.a"
+        targets.append(archive)
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
+    binaries = []
+    for test in sorted(set(tests)):
+        file = test.resolve()
+        if not file.is_file() or file.suffix != ".cpp" or not file.is_relative_to(native / "tests"):
+            raise ValueError(f"expected a C++ test under native/tests: {file}")
+        binary = "reconstruction/tests/" + str(file.relative_to(native / "tests").with_suffix(""))
+        obj = quote(binary + ".o")
+        inputs = [obj] + ([archive] if objects else []) + [quote(lib) for lib in libs]
+        ninja += f"build {obj}: object {quote(file)} | {quote(wrapper)}\n"
+        ninja += f"build {quote(binary)}: link {' '.join(inputs)}\n"
+        targets.append(binary)
+        binaries.append(build / binary)
     update(manifest, ninja)
     rc = subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
     if not rc and ports:
         verify_symbols(work / "libxp2.a", expected)
+    if not rc:
+        for binary in binaries:
+            subprocess.run([binary], cwd=ROOT, check=True)
+            print(f"Passed {binary.relative_to(build)}")
     return rc
 
 
@@ -109,5 +139,9 @@ if __name__ == "__main__":
     p.add_argument("--build", type=Path, default=ROOT / "target/cpp")
     p.add_argument("--ports", type=Path)
     p.add_argument("-j", type=int, default=3)
+    p.add_argument("--test", type=Path, action="append", default=[], help="test file under native/tests")
+    p.add_argument("--tests", action="store_true", help="build and run every native test")
     args = p.parse_args()
-    raise SystemExit(check(args.tree, args.build, args.ports, args.j))
+    if args.tests:
+        args.test.extend((ROOT / "native/tests").rglob("*.cpp"))
+    raise SystemExit(check(args.tree, args.build, args.ports, args.j, args.test))

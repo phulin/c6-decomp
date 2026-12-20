@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Isolated x86-64 Linux compiler for declaration checks. No linker or runtime.
+# Isolated x86-64 Linux compiler for declaration checks. Test links use host cc with the static libc++ archives.
 # SHA-256 values from the signed Ubuntu Bionic release indices (main and
 # universe, binary-amd64/Packages.xz), verified via ubuntu-archive-keyring.
 set -euo pipefail
@@ -27,6 +27,7 @@ c0467781913f8a59e60b63efcbf334f17058128076c1b265803d98e9e93815cd pool/main/libj/
 4a73fc5ea2d0284e9c9c84cba68cbe5880505afbae0a3201c65c336daf8f8239 pool/main/l/linux/linux-libc-dev_4.15.0-20.21_amd64.deb
 a8ca3b38fd3b5ae54793ddcefa7c5023970ba0ae6d9dcfaef8c2cabaa7ae5914 pool/universe/l/llvm-toolchain-6.0/clang-6.0_6.0-1ubuntu2_amd64.deb
 f19bf65d3c3ad0d4756eb0ee128f642bc06360aa083413b734ad769bcceb3066 pool/universe/libc/libc++/libc++-dev_6.0-2_amd64.deb
+1399a223f483712f7145adb4f69a7721f38bf0d985abf0ebff03bc32b0ae0fba pool/universe/libc/libc++/libc++abi-dev_6.0-2_amd64.deb
 bcf3358a1619735ca3b1a344c8f2267381c113c73b41fe440444972d4e2f516d pool/universe/l/llvm-toolchain-6.0/libclang-common-6.0-dev_6.0-1ubuntu2_amd64.deb
 PACKAGES
     set -- --version

@@ -10,8 +10,9 @@ Use the [pinned game image and graph](../../docs/graph.md), the existing
 [Debug Ninja configuration](../../AGENTS.md). The tools use Python 3.12,
 LLVM 18 development files, libclang 18, GNU binutils and the
 [isolated Clang 6 compiler](clang6.md). Set up the compiler once per checkout
-with `tools/reconstruction/clang6.sh --setup`. The extractor and AST reader
-are host tools. The generated C++ is checked by the actual target compiler.
+with `tools/reconstruction/clang6.sh --setup`. Then run
+`python3 -B tools/reconstruction/eastl_flags.py` to install pinned EASTL headers.
+The extractor and AST reader are host tools. The generated C++ is checked by the actual target compiler.
 
 ## Development
 
@@ -26,6 +27,12 @@ are host tools. The generated C++ is checked by the actual target compiler.
   expected archive symbols always fail.
 * Run `python3 -B -m unittest discover -s tools/reconstruction` for tool tests.
   Tests depending on local evidence require the generated indexes and dumps.
+
+Use `python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`
+for one native test, or `--tests` for all of them. The incremental build compiles
+ordinary definitions under `native/src` and can also include the staged methods
+with `--ports target/reconstruction/ports`. Include template definitions from
+the corresponding `.inl` files in translation units that instantiate them.
 
 ## Reading the results
 
