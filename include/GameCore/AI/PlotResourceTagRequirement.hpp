@@ -1,5 +1,6 @@
 #pragma once
 
+#include "String/Basic.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/GameRequirementAnalysis.hpp"
 
@@ -8,25 +9,18 @@ namespace GameCore::AI {
 class PlotResourceTagRequirement : public GameCore::AI::GameRequirementAnalysis {
 public:
     class ResourceTagData;
-    // XP2 declaration 0x20f16b0
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20f17c0
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20f1850
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr clone(DataPtr data) const override;
 };
 
 class PlotResourceTagRequirement::ResourceTagData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20f3650
     ResourceTagData();
-    // XP2 declaration 0x20f3d10
-    // XP2 declaration 0x20f3d40
-    virtual ~ResourceTagData();
-private:
+    ~ResourceTagData() override;
     String::Basic m_tag;  // 0x8
 };
 

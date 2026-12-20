@@ -12,8 +12,12 @@ namespace GameCore::AI {
 GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     const auto found = arguments.find("FeatureType");
     if (found == arguments.end()) return nullptr;
+    // Linux XP2 RVA 0x20f2850
+    const auto matches = [&found](const Definition::Feature* const& row) {
+        return found->second == row->GetFeatureType();
+    };
     for (const auto& row : Definitions::GetFeatureDefinitions()) {
-        if (found->second != row->GetFeatureType()) continue;
+        if (!matches(row.get())) continue;
         auto data = std::make_unique<AdjacentFeatureData>();
         data->m_feature = FeatureTypes(row->GetCollectionIndex());
         return data.release();
@@ -24,9 +28,14 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::InitializeDat
 // Linux XP2 RVA 0x20edce0
 bool PlotAdjacentToFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AdjacentFeatureData*>(baseData);
-    return data && Simulation::PlotRequirements::Adjacent(analysis.Plot, [&](const auto& plot) {
-        return plot.GetFeature().GetType() == int(data->m_feature);
-    });
+    if (!data) return false;
+    bool matched = false;
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20f2990
+        [&matched, data](const Map::Plot::Instance* plot) {
+            matched |= plot->GetFeature().GetType() == int(data->m_feature);
+        });
+    return matched;
 }
 
 // Linux XP2 RVA 0x20eddb0

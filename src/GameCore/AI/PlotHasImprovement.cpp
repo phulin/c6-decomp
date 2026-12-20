@@ -5,6 +5,8 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "Types/Vector.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f0ab0
@@ -16,11 +18,10 @@ GameRequirementAnalysis::DataPtr PlotHasImprovement::InitializeData(
 // Linux XP2 RVA 0x20f0ac0
 bool PlotHasImprovement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
     if (!analysis.Plot) return false;
-    for (const auto& change : changes) {
-        if (change.PlotIndex != analysis.Plot->plot.index) continue;
-        if (change.AddedImprovement != ImprovementTypes{-1}) return true;
-        break;
-    }
+    const auto proposal = std::find_if(changes.begin(), changes.end(),
+        // Linux XP2 RVA 0x20f2ff0
+        [index = analysis.Plot->plot.index](const AiMapChange& change) { return change.PlotIndex == index; });
+    if (proposal != changes.end() && proposal->AddedImprovement != ImprovementTypes{-1}) return true;
     return analysis.Plot->GetImprovementType() != ImprovementTypes{-1};
 }
 

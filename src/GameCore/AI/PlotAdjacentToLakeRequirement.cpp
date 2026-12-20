@@ -13,9 +13,13 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToLakeRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20edaf0
 bool PlotAdjacentToLakeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return Simulation::PlotRequirements::Adjacent(analysis.Plot, [](const auto& plot) {
-        return plot.terrain.land.IsLake(plot.plot);
-    });
+    bool matched = false;
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20f2830
+        [&matched](const Map::Plot::Instance* plot) {
+            matched |= plot->terrain.land.IsLake(plot->plot);
+        });
+    return matched;
 }
 
 } // namespace GameCore::AI

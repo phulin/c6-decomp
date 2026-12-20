@@ -104,8 +104,12 @@ GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::InitializeData(con
     const auto found = arguments.find("DistrictType");
     if (found == arguments.end()) return nullptr;
     auto data = std::make_unique<DistrictTypeData>();
+    // Linux XP2 RVA 0x20f2f00
+    const auto matches = [&found](const Definition::District* const& row) {
+        return found->second == row->GetDistrictType();
+    };
     for (const auto& row : Definitions::GetDistrictDefinitions()) {
-        if (found->second != row->GetDistrictType()) continue;
+        if (!matches(row.get())) continue;
         data->m_district = DistrictTypes(row->GetCollectionIndex());
         return data.release();
     }

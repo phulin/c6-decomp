@@ -12,8 +12,12 @@ namespace GameCore::AI {
 GameRequirementAnalysis::DataPtr PlotFeatureRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     const auto found = arguments.find("FeatureType");
     if (found == arguments.end()) return nullptr;
+    // Linux XP2 RVA 0x20f2f70
+    const auto matches = [&found](const Definition::Feature* const& row) {
+        return found->second == row->GetFeatureType();
+    };
     for (const auto& row : Definitions::GetFeatureDefinitions()) {
-        if (found->second != row->GetFeatureType()) continue;
+        if (!matches(row.get())) continue;
         auto data = std::make_unique<FeatureData>();
         data->m_feature = FeatureTypes(row->GetCollectionIndex());
         return data.release();

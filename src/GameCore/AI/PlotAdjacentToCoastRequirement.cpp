@@ -13,7 +13,13 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToCoastRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20eda30
 bool PlotAdjacentToCoastRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return Simulation::PlotRequirements::Adjacent(analysis.Plot, Simulation::PlotRequirements::IsShallowWater);
+    bool matched = false;
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20f2740
+        [&matched](const Map::Plot::Instance* plot) {
+            matched |= Simulation::PlotRequirements::IsShallowWater(*plot);
+        });
+    return matched;
 }
 
 } // namespace GameCore::AI

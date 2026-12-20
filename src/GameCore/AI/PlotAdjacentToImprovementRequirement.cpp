@@ -7,14 +7,20 @@
 #include "Simulation/PlotRequirements.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ede00
 GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     const auto found = arguments.find("ImprovementType");
     if (found == arguments.end()) return nullptr;
+    // Linux XP2 RVA 0x20f29c0
+    const auto matches = [&found](const Definition::Improvement* const& row) {
+        return found->second == row->GetImprovementType();
+    };
     for (const auto& row : Definitions::GetImprovementDefinitions()) {
-        if (found->second != row->GetImprovementType()) continue;
+        if (!matches(row.get())) continue;
         auto data = std::make_unique<AdjacentImprovementData>();
         data->m_improvement = ImprovementTypes(row->GetCollectionIndex());
         return data.release();
@@ -26,11 +32,17 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::Initializ
 bool PlotAdjacentToImprovementRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
     const auto* data = static_cast<const AdjacentImprovementData*>(baseData);
     if (!data) return false;
-    return Simulation::PlotRequirements::Adjacent(analysis.Plot, changes,
-        [&](const auto& plot, const AiMapChange* proposal) {
-            return (proposal && proposal->AddedImprovement == data->m_improvement) ||
-                   plot.GetImprovementType() == data->m_improvement;
+    bool matched = false;
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20f2b00
+        [&matched, &changes, data](const Map::Plot::Instance* plot) {
+            const auto proposal = std::find_if(changes.begin(), changes.end(),
+                // Linux XP2 RVA 0x20f2ba0
+                [plot](const AiMapChange& change) { return change.PlotIndex == plot->plot.index; });
+            matched |= proposal != changes.end() && proposal->AddedImprovement == data->m_improvement;
+            matched |= plot->GetImprovementType() == data->m_improvement;
         });
+    return matched;
 }
 
 // Linux XP2 RVA 0x20ee060

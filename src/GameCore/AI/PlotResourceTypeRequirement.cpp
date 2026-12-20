@@ -16,8 +16,12 @@ GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::InitializeData(con
     const auto found = arguments.find("ResourceType");
     if (found == arguments.end()) return nullptr;
     auto data = std::make_unique<ResourceTypeData>();
+    // Linux XP2 RVA 0x20f3070
+    const auto matches = [&found](const Definition::Resource* const& row) {
+        return found->second == row->GetResourceType();
+    };
     for (const auto& row : Definitions::GetResourceDefinitions()) {
-        if (found->second != row->GetResourceType()) continue;
+        if (!matches(row.get())) continue;
         data->m_resource = ResourceTypes(row->GetCollectionIndex());
         return data.release();
     }
