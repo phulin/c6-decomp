@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x2b561f0	GameCore::Player::Operations::ExecuteScript::MakeRequest	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	Decoded insertion-ordered typed map.
 0x2b562d0	GameCore::Player::Operations::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	C++ lifetime and allocator. Host services are borrowed.
 0x2ce78b0	GameCore::Lua::Utility::CallHook	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	Caller binds the host. EngineUtility is queried at each lock call. Lua execution remains external.
-0x2d80780	GameCore::Unit::Commands::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses decoded typed map. Stream codecs remain pending.
+0x2d80780	GameCore::Unit::Commands::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses decoded typed map.
 0x2d80810	GameCore::Unit::Commands::ExecuteScript::ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	C++ lifetime and allocator. Host services are borrowed.
 0x2d80830	GameCore::Unit::Commands::ExecuteScript::CanStart	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Actor supplies the resolved formation pointer.
 0x2d80850	GameCore::Unit::Commands::ExecuteScript::Start	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Host supplies synchronous Lua execution. Effects receives the component report.
@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2d80bd0	GameCore::Unit::Commands::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses C++ destruction through shared command parameter base.
 0x2d80c00	GameCore::Unit::Commands::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses C++ destruction through shared command parameter base.
 0x2d80c20	GameCore::Unit::Commands::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	C++ lifetime and allocator. Host services are borrowed.
-0x2d9d1f0	GameCore::Unit::Operations::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Decoded typed input. Stream codecs remain pending.
+0x2d9d1f0	GameCore::Unit::Operations::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Decoded typed input.
 0x2d9d210	GameCore::Unit::Operations::ExecuteScript::ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ lifetime and allocator. Host services are borrowed.
 0x2d9d240	GameCore::Unit::Operations::ExecuteScript::CanStart	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Actor supplies resolved formation and human status.
 0x2d9d280	GameCore::Unit::Operations::ExecuteScript::Start	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Requires a decoded 32-bit TurnDuration when present. State lives on the registered handler.

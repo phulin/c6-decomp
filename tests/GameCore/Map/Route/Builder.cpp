@@ -275,6 +275,10 @@ void requests() {
     check(adjacent.GetImprovementReference(0x2011) == 1 && adjacent.GetImprovementReference(0) == 0 &&
           adjacent.GetImprovementReference(-1) == -1, "adjacent reference");
     auto fresh = adjacent.MakeParameters();
+    std::weak_ptr<ops::Parameters> lifetime = fresh;
+    fresh.reset();
+    check(lifetime.expired(), "adjacent payload released by base pointer");
+    fresh = adjacent.MakeParameters();
     check(!fresh->target.IsValid() && fresh->improvement == 0, "default location and zeroed improvement");
     AdjacentParameters supplied(f.build);
     check(supplied.Read({{uo::Key::improvement, 0x2011}, {uo::Key::x, 5}}) &&
@@ -383,31 +387,37 @@ void removal() {
     GameCore::Unit::Operations::XP2::RemoveImprovement handler(f.build);
     auto m = f.manager();
     auto legal = [&] { return handler.CanStart(m, {}, home, true); };
+    using Base = GameCore::Unit::Operations::RemoveImprovement;
+    uo::Registry base(f.operations);
+    check(Base::Register(base, f.build), "register base removal");
+    const auto* removal = base.GetHandlerFromHash(remove_hash);
+    check(removal && removal->GetType() == 3 && !removal->CanStart(m, {}, {}, false), "base removal slot");
+    auto base_legal = [&] { return removal->CanStart(m, {}, home, false); };
     check(!legal() && !handler.CanStart(m, {}, {}, false), "no improvement or plot");
     f.build.SetImprovementType(&f.source, 0, 0, -1, false);
     auto& row = f.build.definitions[0];
-    check(!row.IsRemovable() && !legal(), "removal definition");
+    check(!row.IsRemovable() && !legal() && !base_legal(), "removal definition");
     row.removable = true;
     f.unit().build_charges = 0;
-    check(!legal(), "requires at least one charge");
+    check(!legal() && !base_legal(), "requires at least one charge");
     f.unit().build_charges = 1;
     auto& tile = f.build.tiles[f.source.index];
     tile.fallout = true;
-    check(!legal(), "fallout");
+    check(!legal() && !base_legal(), "fallout");
     tile.fallout = false;
     tile.flooded = true;
-    check(!legal(), "flooded");
+    check(!legal() && base_legal(), "only XP2 checks flooding");
     tile.flooded = false;
     f.plot.owner = -1;
     check(legal(), "improvement owner on unowned tile");
     f.build.SetImprovementOwner(f.source, -1);
-    check(!legal(), "unowned tile");
+    check(!legal() && !base_legal(), "unowned tile");
     py::Player other;
     f.yields.players.slots[1] = {1, &other};
     f.plot.owner = 1;
     check(!legal(), "foreign plot");
     other.suzerain = 0;
-    check(legal(), "suzerain");
+    check(legal() && base_legal(), "suzerain");
     f.plot.owner = 0;
     check(legal(), "plot owner");
     f.build.destroyed = [&](const Plot&, Id, Id type, bool) {
@@ -1261,4 +1271,3 @@ int main() {
 // XP2 test 0x2bce230 Builder::RestoreVisualState
 
 // XP2 test 0x2dc3c50 ClassParameters::toString
-// XP2 test 0x2dc5240 ClassParameters::~ClassParameters

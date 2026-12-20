@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
@@ -1626,13 +1627,9 @@ Localization::String BaseHandler::GetOperationDetailText(GameCore::Unit::Instanc
     ::xp2::unimplemented(0x2d96860);
 }
 
-// XP2 pending 0x2da16b0
-const char * Manager::GetHandlerName(GameCore::UnitOperationTypes eOperation) const {
-    /* XP2 assembly
-    0x2da16b0: mov    edi,esi
-    0x2da16b2: jmp    1e74f60 <GameCore::Types::GetName(GameCore::UnitOperationTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2da16b0);
+// Linux XP2 RVA 0x2da16b0
+const char* Manager::GetHandlerName(UnitOperationTypes operation) const {
+    return GameCore::Types::GetName(operation);
 }
 
 // XP2 pending 0x2da2d40

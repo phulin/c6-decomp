@@ -1,3 +1,4 @@
+#include "GameCore/Unit/ScriptParameters.hpp"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
 
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -15,65 +16,14 @@ ExecuteScript::ClassParameters * ExecuteScript::EditParameters(GameCore::SharedP
     xp2::unimplemented(0x2702e90);
 }
 
-// XP2 pending 0x2d80610
-void ExecuteScript::Register() {
-    /* XP2 assembly
-    0x2d80610: push   r14
-    0x2d80612: push   rbx
-    0x2d80613: sub    rsp,0x68
-    0x2d80617: xorps  xmm0,xmm0
-    0x2d8061a: movaps XMMWORD PTR [rsp+0x50],xmm0
-    0x2d8061f: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x2d80624: movaps XMMWORD PTR [rsp+0x30],xmm0
-    0x2d80629: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x2d8062e: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2d80633: movaps XMMWORD PTR [rsp],xmm0
-    0x2d80637: mov    QWORD PTR [rsp+0x60],0x0
-    0x2d80640: mov    rdi,rsp
-    0x2d80643: call   1edd700 <GameCore::Unit::Commands::Manager::Manager()@plt>
-    0x2d80648: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2d8064d: mov    rbx,rax
-    0x2d80650: mov    rax,QWORD PTR [rbx]
-    0x2d80653: mov    r14,QWORD PTR [rax+0xc0]
-    0x2d8065a: call   1f1bd90 <GameCore::Unit::Commands::ExecuteScript::Create()@plt>
-    0x2d8065f: mov    rdi,rbx
-    0x2d80662: mov    rsi,rax
-    0x2d80665: call   r14
-    0x2d80668: mov    rdi,rsp
-    0x2d8066b: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d80670: add    rsp,0x68
-    0x2d80674: pop    rbx
-    0x2d80675: pop    r14
-    0x2d80677: ret
-    0x2d80678: mov    rbx,rax
-    0x2d8067b: mov    rdi,rsp
-    0x2d8067e: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d80683: mov    rdi,rbx
-    0x2d80686: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d80610);
+// Linux XP2 RVA 0x2d80610
+void ExecuteScript::Register(Manager& manager, Lua::Host& host) {
+    manager.Register(Create(host));
 }
 
-// XP2 pending 0x2d80690
-GameCore::Unit::Commands::ExecuteScript * ExecuteScript::Create() {
-    /* XP2 assembly
-    0x2d80690: push   rbx
-    0x2d80691: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d80696: lea    rdx,[rip+0x211501]        # 2f91b9e <typeinfo name for GameCore::Unit::Commands::DistrictProduction+0x2e>
-    0x2d8069d: mov    edi,0x10
-    0x2d806a2: mov    ecx,0x16
-    0x2d806a7: mov    r8d,0x33
-    0x2d806ad: xor    r9d,r9d
-    0x2d806b0: mov    esi,eax
-    0x2d806b2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d806b7: mov    rbx,rax
-    0x2d806ba: mov    rdi,rbx
-    0x2d806bd: call   1f9ddc0 <GameCore::Unit::Commands::ExecuteScript::ExecuteScript()@plt>
-    0x2d806c2: mov    rax,rbx
-    0x2d806c5: pop    rbx
-    0x2d806c6: ret
-    */
-    xp2::unimplemented(0x2d80690);
+// Linux XP2 RVA 0x2d80690
+std::unique_ptr<ExecuteScript> ExecuteScript::Create(Lua::Host& host) {
+    return std::make_unique<ExecuteScript>(host);
 }
 
 // Linux XP2 RVA 0x2d80810
@@ -175,8 +125,8 @@ GameCore::UnitCommandTypes ExecuteScript::GetCommandType() {
 // Linux XP2 RVA 0x2d80c20
 ExecuteScript::~ExecuteScript() = default;
 
-// XP2 pending 0x2d806d0
-bool ExecuteScript::ClassParameters::Write(Serialization::OStream & saveTo) const {
+// Linux XP2 RVA 0x2d806d0
+bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
     /* XP2 assembly
     0x2d806d0: push   r14
     0x2d806d2: push   rbx
@@ -203,11 +153,12 @@ bool ExecuteScript::ClassParameters::Write(Serialization::OStream & saveTo) cons
     0x2d8071c: pop    r14
     0x2d8071e: ret
     */
-    xp2::unimplemented(0x2d806d0);
+    WriteFields(out.bytes);
+    return true;
 }
 
-// XP2 pending 0x2d80720
-bool ExecuteScript::ClassParameters::Read(Serialization::IStream & loadFrom) {
+// Linux XP2 RVA 0x2d80720
+bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
     /* XP2 assembly
     0x2d80720: push   r14
     0x2d80722: push   rbx
@@ -236,7 +187,8 @@ bool ExecuteScript::ClassParameters::Read(Serialization::IStream & loadFrom) {
     0x2d8076e: pop    r14
     0x2d80770: ret
     */
-    xp2::unimplemented(0x2d80720);
+    ReadFields(in.bytes);
+    return true;
 }
 
 // Linux XP2 RVA 0x2d80780
@@ -268,12 +220,27 @@ bool ExecuteScript::ClassParameters::Read(const Simulation::UnitCommands::Values
     return Read(copy);
 }
 
-void ExecuteScript::ClassParameters::WritePayload(std::ostream&, const Simulation::UnitCommands::Codec&) const {
-    throw std::logic_error("ExecuteScript command serialization unavailable");
+void ExecuteScript::ClassParameters::WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec&) const {
+    WriteFields(out);
 }
 
-void ExecuteScript::ClassParameters::ReadPayload(std::istream&, const Simulation::UnitCommands::Codec&) {
-    throw std::logic_error("ExecuteScript command deserialization unavailable");
+void ExecuteScript::ClassParameters::WriteFields(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, 2);
+    Simulation::MessageStream::Write(out, modifiers);
+    Simulation::MessageStream::WriteString(out, sFunctionName);
+    Simulation::UnitScript::WriteMap(out, kParameters);
+}
+
+void ExecuteScript::ClassParameters::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec&) {
+    ReadFields(in);
+}
+
+void ExecuteScript::ClassParameters::ReadFields(std::istream& in) {
+    int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, modifiers);
+    Simulation::MessageStream::ReadString(in, sFunctionName);
+    if (version >= 2) Simulation::UnitScript::ReadMap(in, kParameters);
 }
 
 bool ExecuteScript::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool preview,

@@ -1197,6 +1197,8 @@ void city_handler(Hash operation, Id index) {
 }
 
 void envoy_distribution() {
+    static_assert(std::is_abstract_v<GameCore::Unit::Operations::SpyBaseHandler>);
+    static_assert(std::has_virtual_destructor_v<GameCore::Unit::Operations::SpyBaseHandler>);
     CityMissionFixture f(scandal);
     GameCore::Unit::Operations::XP1::SpyFabricateScandal handler(f.missions);
     const GameCore::Unit::Operations::XP1::SpyFabricateScandal::PlayerEnvoyRecord row{4, 3, 2};
@@ -3452,7 +3454,6 @@ int main() {
 
 // XP2 test 0x2c16680 Espionage::toString
 
-// XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler
 
 // XP2 test 0x2daec10 SpyDisruptRocketry::GetOperationConfirmationText
 // XP2 test 0x2daecd0 SpyDisruptRocketry::GetOperationDetailText

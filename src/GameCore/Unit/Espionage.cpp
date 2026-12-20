@@ -1977,26 +1977,30 @@ std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::DistributeEnvoyR
 
     Simulation::SpyOperations::Id removed = 0;
     while (removed < amount) {
-        PlayerEnvoyRecord* leader = nullptr;
-        std::vector<PlayerEnvoyRecord*> ties;
+        Simulation::SpyOperations::Id leader = -1;
+        std::vector<Simulation::SpyOperations::Id> ties;
         Simulation::SpyOperations::Id highest = 0;
         for (auto& row : records) {
             const auto count = row.GetEnvoys();
             if (count > highest) {
                 highest = count;
-                leader = &row;
+                leader = row.player;
                 ties.clear();
             } else if (count == highest) {
-                ties.push_back(&row);
+                ties.push_back(row.player);
             }
         }
-        if (!leader) throw std::invalid_argument("envoy budget exceeds active rival holdings");
+        if (leader == -1) throw std::invalid_argument("envoy budget exceeds active rival holdings");
         if (ties.empty()) {
             Simulation::SpyOperations::Id second = 0;
             for (const auto& row : records)
-                if (row.player != leader->player) second = std::max(second, row.GetEnvoys());
+                if (row.player != leader) second = std::max(second, row.GetEnvoys());
             const auto count = std::min(highest - second, amount);
-            leader->removed += count;
+            // Linux XP2 RVA 0x2dbcc60
+            auto winner = std::ranges::find_if(records, [&leader](const PlayerEnvoyRecord& row) {
+                return row.player == leader;
+            });
+            winner->removed += count;
             removed += count;
             continue;
         }
@@ -2004,13 +2008,27 @@ std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::DistributeEnvoyR
         ties.push_back(leader);
         const Simulation::SpyOperations::Id remaining = amount - removed;
         if (remaining >= std::ssize(ties)) {
-            for (auto* row : ties) ++row->removed;
+            for (auto player : ties) {
+                // Linux XP2 RVA 0x2dbcc40
+                auto winner = std::ranges::find_if(records, [&player](const PlayerEnvoyRecord& row) {
+                    return row.player == player;
+                });
+                ++winner->removed;
+            }
             removed += Simulation::SpyOperations::Id(ties.size());
         } else {
+            std::vector<Simulation::SpyOperations::Id> selected;
             for (Simulation::SpyOperations::Id i = 0; i < remaining; ++i) {
                 const auto index = game.gameplay.Get(static_cast<std::uint16_t>(ties.size()));
-                ++ties[index]->removed;
+                selected.push_back(ties[index]);
                 ties.erase(ties.begin() + index);
+            }
+            for (auto player : selected) {
+                // Linux XP2 RVA 0x2dbcc50
+                auto winner = std::ranges::find_if(records, [&player](const PlayerEnvoyRecord& row) {
+                    return row.player == player;
+                });
+                ++winner->removed;
             }
             removed += remaining;
         }
@@ -3770,13 +3788,8 @@ AutoVariableString Espionage::toString() const {
 
 namespace GameCore::Unit::Operations {
 
-// XP2 pending 0x2dadb20
-void SpyBaseHandler::Destruct() {
-    /* XP2 assembly
-    0x2dadb20: ud2
-    */
-    ::xp2::unimplemented(0x2dadb20);
-}
+// Linux XP2 RVA 0x2dadb20
+SpyBaseHandler::~SpyBaseHandler() = default;
 
 // Linux XP2 RVA 0x2dae5a0
 SpyCounterspy::~SpyCounterspy() = default;

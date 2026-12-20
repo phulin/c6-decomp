@@ -529,18 +529,8 @@ std::string MakeTradeRoute::ClassParameters::toString() const {
     ::xp2::unimplemented(0x2da05f0);
 }
 
-// XP2 pending 0x2da1180
-void MakeTradeRoute::ClassParameters::Destruct() {
-    /* XP2 assembly
-    0x2da1180: push   rbx
-    0x2da1181: mov    rbx,rdi
-    0x2da1184: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x2da1189: mov    rdi,rbx
-    0x2da118c: pop    rbx
-    0x2da118d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da1180);
-}
+// Linux XP2 RVA 0x2da1180
+MakeTradeRoute::ClassParameters::~ClassParameters() = default;
 
 } // namespace GameCore::Unit::Operations
 

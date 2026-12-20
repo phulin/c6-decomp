@@ -568,18 +568,8 @@ Simulation::SkipTurn::Request Upgrade::MakeRequest(const Simulation::SkipTurn::C
     return {{GetOperationType(context)}};
 }
 
-// XP2 pending 0x2db9390
-void Upgrade::Destruct() {
-    /* XP2 assembly
-    0x2db9390: push   rbx
-    0x2db9391: mov    rbx,rdi
-    0x2db9394: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db9399: mov    rdi,rbx
-    0x2db939c: pop    rbx
-    0x2db939d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db9390);
-}
+// Linux XP2 RVA 0x2db9390
+Upgrade::~Upgrade() = default;
 
 } // namespace GameCore::Unit::Operations
 

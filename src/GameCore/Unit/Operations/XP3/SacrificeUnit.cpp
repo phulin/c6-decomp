@@ -80,7 +80,10 @@ bool SacrificeUnit::CanStart(const GameCore::Unit::Operations::Manager& actor, c
         if (IsValidTile(tile, *unit)) plots.push_back(map.GetPlotIndex(tile));
     };
     collect(origin);
-    map.IterateRing(origin, 1, [&](const GameCore::Map::IInstance::Plot* plot) { if (plot) collect(plot->location); });
+    // Linux XP2 RVA 0x2dac170
+    map.IterateRing(origin, 1, [this, unit, &plots](const GameCore::Map::IInstance::Plot* plot) {
+        if (plot && IsValidTile(plot->location, *unit)) plots.push_back(plot->index);
+    });
     results->arrays[0x257d8b5f].assign(plots.size(), 0x34fec04d);
     if (plots.empty())
         results->reports[0x87150719].push_back({runtime::Results::Report::Reason::no_sacrifice});

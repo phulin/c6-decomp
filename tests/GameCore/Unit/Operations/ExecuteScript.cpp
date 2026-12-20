@@ -1,11 +1,7 @@
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
-// XP2 test 0x2d9d0c0 ExecuteScript::Register
-// XP2 test 0x2d9d0f0 ExecuteScript::Create
 // XP2 test 0x2d9d130 ExecuteScript::GetOperationType
-// XP2 test 0x2d9d160 ClassParameters::Write
-// XP2 test 0x2d9d1b0 ClassParameters::Read
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -18,6 +14,8 @@
 #include "GameCore/Messages/OrderRoundtrip.hpp"
 
 #include <stdexcept>
+#include <sstream>
+#include "Serialization/Stream.hpp"
 
 namespace {
 namespace ops = Simulation::SkipTurn;
@@ -218,6 +216,72 @@ struct Fixture : Host, ops::Effects {
     void UpdateEndTurnBlockingState(int) override {}
 };
 
+void registered_streams() {
+    using Command = GameCore::Unit::Commands::ExecuteScript;
+    using Operation = GameCore::Unit::Operations::ExecuteScript;
+    Fixture f;
+    Simulation::Test::ConstructionFixture world;
+    GameCore::XP2::Unit::Commands::Manager commands;
+    GameCore::Unit::Commands::Request request;
+    cmd::Values input;
+    input.strings[0x7ab4c6ad] = {"Study"};
+    input.arrays[8] = {2, -1};
+    check(!commands.MakeRequest(0x4d75cf01, input, request), "missing script command");
+    Command::Register(commands, f);
+    check(commands.MakeRequest(0x4d75cf01, input, request), "script command registration");
+    auto& command = dynamic_cast<Command::ClassParameters&>(*request.parameters);
+    command.modifiers = 0x80000001u;
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, world.defs, {}};
+    Serialization::IStream in{bytes, world.defs, {}};
+    check(command.Write(out) && bytes.str()[0] == 2 && bytes.str()[8] == 5, "command version and name length");
+    Command::ClassParameters copy;
+    check(copy.Read(in) && copy.sFunctionName == "Study" && copy.modifiers == command.modifiers &&
+          copy.kParameters.values == command.kParameters.values, "command parameter stream");
+    cmd::Codec codec{commands};
+    std::stringstream packet;
+    codec.WriteRequest(packet, request);
+    GameCore::Unit::Commands::Request decoded;
+    codec.ReadRequest(packet, decoded);
+    request.parameters.reset();
+    commands.Start(f.actor, decoded);
+    check(f.calls == std::vector<std::string>{"Study"} &&
+          std::get<po::Array>(f.unit_map->values.at(8)).back() == UINT32_MAX, "decoded command dispatch");
+
+    Simulation::UnitOperations::Definitions empty({});
+    Simulation::UnitOperations::Registry absent(empty);
+    check(!Operation::Register(absent, f, world.game), "missing script operation definition");
+    Simulation::UnitOperations::Definitions rows({{Operation::GetOperationHash()}});
+    Simulation::UnitOperations::Registry registry(rows);
+    check(Operation::Register(registry, f, world.game), "script operation registration");
+    auto* handler = registry.GetHandler(0);
+    auto payload = handler->MakeParameters();
+    auto& operation = dynamic_cast<Operation::ClassParameters&>(*payload);
+    operation.modifiers = -3;
+    operation.kParameters = copy.kParameters;
+    std::stringstream saved;
+    Serialization::OStream writer{saved, world.defs, {}};
+    Serialization::IStream reader{saved, world.defs, {}};
+    check(operation.Write(writer) && saved.str()[0] == 1 && saved.str()[8] == 1, "operation map follows modifiers");
+    GameCore::Unit::Operations::Node node;
+    node.runtime_id = 0;
+    node.parameters = registry.MakeParameters(0);
+    auto& restored = dynamic_cast<Operation::ClassParameters&>(*node.parameters);
+    check(restored.Read(reader) && restored.modifiers == -3 &&
+          restored.kParameters.values == operation.kParameters.values, "operation parameter stream");
+    f.context.registry = &registry;
+    ops::StartData start;
+    handler->Start(f.manager, node, start);
+    check(f.calls == std::vector<std::string>{"Study", "Study"}, "decoded operation dispatch");
+    std::istringstream truncated(saved.str().substr(0, 11));
+    try {
+        restored.ReadStream(truncated);
+        check(false, "truncated map accepted");
+    } catch (const std::runtime_error&) {
+        check(!truncated, "short map read");
+    }
+}
+
 void command() {
     using Script = GameCore::Unit::Commands::ExecuteScript;
     Fixture f;
@@ -371,6 +435,7 @@ int main() {
     utility();
     player();
     player_order();
+    registered_streams();
     command();
     operation();
 }

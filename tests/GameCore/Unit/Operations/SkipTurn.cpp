@@ -1,3 +1,10 @@
+#include "GameCore/Unit/Operations/OperationQueue.hpp"
+#include "GameCore/Unit/Operations/PreOperationState.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "DefinitionContext.hpp"
+#include <bit>
+#include <array>
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
@@ -1740,7 +1747,34 @@ void HandlerLifetimes() {
 
 }  // namespace
 
+void queue_state() {
+    namespace orders = GameCore::Unit::Operations;
+    orders::PreOperationState state;
+    Check(std::bit_cast<std::array<int, 2>>(state) == std::array{-1, -1}, "no previous activity or automation");
+    orders::OperationQueue source, destination;
+    Check(source.IsEmpty() && !destination.Front(), "initially empty operation queues");
+    Fixture f;
+    destination.PushBack(orders::Node(f.move));
+    std::weak_ptr<Simulation::SkipTurn::Parameters> old = f.move.parameters;
+    f.move.parameters.reset();
+    for (int i = 0; i < 6; ++i) source.PushBack(orders::Node(f.skip, i));
+    Check(&(destination = std::move(source)) == &destination && destination.GetSize() == 6 &&
+          destination.Front()->push_turn == 0 && destination.GetAt(5)->push_turn == 5 && old.expired(),
+          "move preserves queue order and releases replaced parameters");
+
+    Simulation::Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::UnitOperationCollection&>(
+        definitions.context.m_pkDefinitions->GetUnitOperationDefinitions());
+    auto row = std::make_unique<GameCore::Definition::UnitOperation>();
+    row->operation_type = "UNITOPERATION_SKIP_TURN";
+    rows.push_back(std::move(row));
+    Check(f.manager.GetHandlerName(GameCore::UnitOperationTypes(0)) == rows.At(0)->GetTypeName() &&
+          !*f.manager.GetHandlerName(GameCore::UnitOperationTypes(1)), "live name and missing definition");
+}
+
 int main() {
+    queue_state();
     try {
         HandlerLifetimes();
         Legality();
@@ -1787,7 +1821,6 @@ int main() {
 // XP2 test 0x2d96840 BaseHandler::GetOperationConfirmationText
 // XP2 test 0x2d96860 BaseHandler::GetOperationDetailText
 
-// XP2 test 0x2da16b0 Manager::GetHandlerName
 // XP2 test 0x2da2d40 Manager::GetOperationConfirmationText
 // XP2 test 0x2da2da0 Manager::GetOperationDetailText
 
