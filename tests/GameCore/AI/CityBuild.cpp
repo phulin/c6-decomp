@@ -3,6 +3,15 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/SavingType.hpp"
 #include "Serialization/CityBuildStream.hpp"
+#include "GameCore/AI/AdjustCityAmenetiesEffect.hpp"
+#include "GameCore/AI/AdjustCityAmenetiesGovEffect.hpp"
+#include "GameCore/AI/AdjustCityGreatPersonEffect.hpp"
+#include "GameCore/AI/AdjustCityPopulationGoldEffect.hpp"
+#include "GameCore/AI/AdjustCityPropertyEffect.hpp"
+#include "GameCore/AI/AdjustCityReligiousPressureEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismImprovementsEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismInEraEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismPerFeatureEffect.hpp"
 #include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
 #include "GameCore/AI/AdjustCityAttacksEffect.hpp"
 #include "GameCore/AI/AdjustCityCombatBonusEffect.hpp"
@@ -733,7 +742,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         return city;
     }
 
-    Fixture() {
+    enum class Startup { cityOnly, withControl };
+    explicit Fixture(Startup startup = Startup::cityOnly) {
         config.slots[0].level = init::major;
         turns.players[0].active = turns.players[0].major = true;
         cities.plots.resize(map.GetPlotCount());
@@ -791,6 +801,15 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
             if (!build.evaluation.plots) build.evaluation.Initialize(evaluations);
         };
         manager.run = [&](Step step, GameCore::AI::CityBuild&) { steps.push_back(step); };
+        if (startup == Startup::withControl) {
+            auto& actor = game.players[0];
+            actor.id = 0;
+            actor.game = &game;
+            actor.ai_control = &control;
+            actor.player_signals = std::make_unique<GameCore::Player::Signals>();
+            // Control initialization clears turn listeners. Subscribe the city manager afterward.
+            control.Initialize(&actor);
+        }
         manager.Initialize(control);
     }
 
@@ -10266,6 +10285,173 @@ void placedBuildingValues() {
     defs.catalog.game.map_instance = f.game.map_instance = nullptr;
 }
 
+void cityIncomeEffects() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    constexpr auto religion = "MODIFIER_SINGLE_CITY_ADJUST_CITY_AMENITIES_FROM_RELIGION";
+    constexpr auto governor = "MODIFIER_SINGLE_CITY_ADJUST_AMENITIES_FROM_GOVERNORS";
+    constexpr auto people = "MODIFIER_CITY_INCREASE_GREAT_PERSON_POINT_BONUS";
+    constexpr auto population = "MODIFIER_CITY_ADJUST_CITIZEN_GOLD_PER_TURN";
+    constexpr auto property = "MODIFIER_SINGLE_CITY_ADJUST_PROPERTY";
+    constexpr auto pressure = "MODIFIER_SINGLE_CITY_RELIGION_PRESSURE";
+    constexpr auto improvements = "MODIFIER_SINGLE_CITY_ADJUST_IMPROVEMENT_TOURISM";
+    constexpr auto late = "MODIFIER_SINGLE_CITY_ADJUST_TOURISM_LATE_ERAS";
+    constexpr auto features = "MODIFIER_SINGLE_CITY_ADJUST_TOURISM_PER_FEATURE";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION", religion},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS", governor},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER", people},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS", population},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_PROPERTY", property},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_RELIGION_PRESSURE", pressure},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM", improvements},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS", late},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE", features},
+    });
+    auto& defs = rules.defs;
+    auto& scientist = defs.addWeight("PSEUDOYIELD_GPP_SCIENTIST", 1);
+    auto& admiral = defs.addWeight("PSEUDOYIELD_GPP_ADMIRAL", 2);
+    defs.addWeight("PSEUDOYIELD_HAPPINESS", 3);
+    defs.addWeight("PSEUDOYIELD_TOURISM", 1);
+    defs.append(GetEraDefinitions(), [](auto& row) { row.SetEraType("ERA_MODERN"); });
+    ModifierAnalyzer zen, promoter, educator, tax, shrine, bishop, bridge, film, marae;
+    const auto initialize = [&](ModifierAnalyzer& row, const char* id, const char* type, const char* amount) {
+        return rules.initialize(row, id, type, amount, "", "", nullptr);
+    };
+    check(initialize(zen, "ZEN_MEDITATION_AMENITY_MODIFIER", religion, "1") &&
+          initialize(promoter, "PROMOTER_ADDITIONAL_CITY_AMENITIES", governor, "4") &&
+          initialize(educator, "EDUCATOR_INCREASE_CITY_GREAT_PERSON_POINT_BONUS", people, "100") &&
+          initialize(tax, "TAX_COLLECTOR_ADJUST_CITIZEN_GPT", population, "2") &&
+          rules.initialize(shrine, "MODIFIER_SHRINE_CITY_HERO_EXTRA_LIFESPAN", property, "10",
+                           "CityHeroExtraLifespan", "", "Key") &&
+          initialize(bishop, "CARDINAL_BISHOP_PRESSURE", pressure, "100") &&
+          initialize(bridge, "GOLDENGATE_IMPROVEMENT_TOURISM", improvements, "100") &&
+          initialize(marae, "MARAE_TOURISM_FEATURES", features, "1"), "stock city modifier registration");
+    auto studio = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    studio->id = "FILMSTUDIO_ENHANCEDLATETOURISM";
+    studio->type = GameCore::Utilities::MakeHash(late);
+    studio->arguments = {{"Modifier", "100"}, {"MinimumEra", "ERA_MODERN"}};
+    check(defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(studio), film), "Film Studio registration");
+    const auto& key = dynamic_cast<const AdjustCityPropertyEffect::CityPropertyData&>(*shrine.EffectAnalyzerData);
+    const auto& era = dynamic_cast<const AdjustCityTourismInEraEffect::CityTourismData&>(*film.EffectAnalyzerData);
+    check(key.m_amount == 10 && key.m_key == GameCore::Utilities::MakeHash("CityHeroExtraLifespan") &&
+          era.m_multiplier == 100 && int(era.m_era) == 0 &&
+          dynamic_cast<const AdjustCityAmenetiesEffect::CityAmenetiesData&>(*zen.EffectAnalyzerData).m_amount == 1 &&
+          dynamic_cast<const AdjustCityAmenetiesGovEffect::CityAmenetiesData&>(*promoter.EffectAnalyzerData).m_amount == 4 &&
+          dynamic_cast<const AdjustCityGreatPersonEffect::GreatPersonData&>(*educator.EffectAnalyzerData).m_percentIncrease.raw == 2 &&
+          dynamic_cast<const AdjustCityPopulationGoldEffect::PopulationGoldData&>(*tax.EffectAnalyzerData).m_amount == 2 &&
+          dynamic_cast<const AdjustCityReligiousPressureEffect::CityReligionData&>(*bishop.EffectAnalyzerData).m_amount.raw == 256 &&
+          dynamic_cast<const AdjustCityTourismImprovementsEffect::CityTourismImprovementData&>(*bridge.EffectAnalyzerData).m_amount == 100 &&
+          dynamic_cast<const AdjustCityTourismPerFeatureEffect::CityTourismFeatureData&>(*marae.EffectAnalyzerData).m_Amount == 1,
+          "city argument data retains both percent scales and the key hash");
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.ExpectedBonusValue = 7;
+    for (auto* row : {&zen, &promoter, &educator, &tax, &shrine, &bishop, &bridge, &film, &marae}) {
+        const auto& effect = *row->EffectAnalyzer;
+        check(!effect.InitializeData({{"Amount", "0.5"}, {"Key", "x"}, {"Modifier", "0"}}) &&
+              !effect.Analyze(analysis, nullptr, changes), "reject fractional zero and missing data");
+        check(effect.Analyze(analysis, row->EffectAnalyzerData, changes) ==
+              (row != &zen && row != &promoter && row != &educator) && analysis.ExpectedBonusValue == 7,
+              "city callback guards and no-op property analysis");
+        check(GameEffectAnalyzer::SupportsBuildingModifier(*row), "city modifier preflight");
+    }
+    check(!shrine.EffectAnalyzer->InitializeData({{"Amount", "1"}}) &&
+          !shrine.EffectAnalyzer->InitializeData({{"Amount", "-2"}, {"Key", ""}}) &&
+          !film.EffectAnalyzer->InitializeData({{"Amount", "100"}}), "required key and modifier names");
+
+    Fixture f;
+    MinorCityCenter city(f);
+    defs.catalog.game.map_instance = f.game.map_instance = &city.map;
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    f.turns.players[0].valid = true;
+    analysis.StartTurn = analysis.TimeHorizon = 0;
+    const auto score = [&](const ModifierAnalyzer& row, GameEffects::ArgumentList args = {}) {
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> direct;
+        if (!args.empty()) {
+            direct.reset(row.EffectAnalyzer->InitializeData(args));
+            check(bool(direct), "direct city data");
+        }
+        analysis.ExpectedBonusValue = 7;
+        check(row.EffectAnalyzer->Analyze(analysis, direct ? direct.get() : row.EffectAnalyzerData, changes),
+              row.ModifierId.c_str());
+        return analysis.ExpectedBonusValue;
+    };
+    f.record.growth.amenities.civics = 1;
+    auto& cityAI = f.ai();
+    city.cityCenter.SetCityID(first);
+    GameCore::District::Instance district(city.cityCenter, nullptr);
+    analysis.DistrictInstance = &district;
+    check(score(zen) == 10 && score(promoter) == 10, "district owner fallback values one amenity");
+    check(GameEffectAnalyzer::SupportsDistrictModifier(promoter) &&
+          GameEffectAnalyzer::AnalyzeModifier(analysis, promoter, changes) && analysis.ExpectedBonusValue == 3,
+          "owner collection visits the district once");
+    analysis.Player = &owner;
+    check(score(promoter, {{"Amount", "-3"}}) == 10, "signed amount gates a fixed amenity");
+    analysis.DistrictInstance = nullptr;
+    analysis.City = &f.record;
+    check(score(educator) == 7, "no great person classes preserves the bonus");
+    defs.append(GetGreatPersonClassDefinitions()).SetPseudoYieldReference(&scientist);
+    defs.append(GetGreatPersonClassDefinitions()).SetPseudoYieldReference(&admiral);
+    defs.append(GetGreatPersonClassDefinitions());
+    cityAI.CacheCityPseudoYield(FixedPoint{128}, GameCore::PseudoYieldTypes{0});
+    cityAI.CacheCityPseudoYield(FixedPoint{256}, GameCore::PseudoYieldTypes{1});
+    check(score(educator) == 4 && score(educator, {{"Amount", "1"}}) == 0,
+          "last valid pseudo-yield overwrites earlier scores even for a Q8 zero increase");
+    f.record.city.population = 5;
+    check(score(tax) == 12 && score(tax, {{"Amount", "-4"}}) == 12, "zero rate adds population alone");
+    analysis.DiscountRate = 0.001f;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 4;
+    check(score(tax) == 22 && score(tax, {{"Amount", "-4"}}) == -23,
+          "nonzero float rate enters the gold stream before Q8 rate truncation");
+    analysis.DiscountRate = 0;
+    analysis.StartTurn = analysis.TimeHorizon = 0;
+    defs.catalog.processor.players[0].valid = true;
+    defs.catalog.game.players[0].id = 0;
+    defs.catalog.global_ai.GetReligiousManager().OnPlayerIntroduced(GameCore::PlayerTypes{0});
+    f.record.districts.world = &f.cities;
+    f.religions.religions.Edit().push_back({.type = 1, .holy_city = {2, 2}});
+    f.religions.rules.adjacent_per_turn = 6;
+    f.record.faith.SetMajorityReligion(1);
+    check(score(bishop) == 7, "no favored religion");
+    owner.GetReligiousAI().SetFavoredReligion(GameCore::ReligionTypes{2});
+    check(score(bishop) == 7, "different majority religion");
+    owner.GetReligiousAI().SetFavoredReligion(GameCore::ReligionTypes{1});
+    check(score(bishop) == 13 && score(bishop, {{"Amount", "-50"}}) == 4,
+          "signed multiplier on pressure from the favored city");
+    f.record.EditCulture().Initialize(f.record);
+    Relics::Rules works;
+    works.definitions = {{0}, {1}};
+    works.buildings = {{{{0, 2}}}};
+    Relics::Culture game{f.gameplay, works};
+    for (int type : {0, 1}) game.works.emplace_back(type, 0, "", 1);
+    Relics::Buildings slots{f.record.identity, f.record.buildings, {{0, {{0, 0}, {0, 1}}}}};
+    Tourism::Rules inputs{f.cities};
+    inputs.writing = 0;
+    inputs.music = 1;
+    inputs.works = {{12}, {8, true}};
+    inputs.great_works = &game;
+    inputs.buildings.resize(1);
+    Tourism::City source{f.record, inputs, &slots};
+    f.record.yields.emplace(f.rates).great_work_source = &source;
+    check(score(bridge) == 107 && score(film) == 27, "flat improvement bonus and full era tourism");
+    owner.era = 5;
+    check(score(film) == 37 && score(film, {{"Modifier", "-50"}, {"MinimumEra", "UNKNOWN"}}) == -3,
+          "era distance magnifies past eras and unknown minimum leaves the factor at one");
+    analysis.Player = nullptr;
+    check(score(film) == 7 && score(film, {{"Modifier", "50"}}) == 17 && score(bridge) == 7,
+          "era-free tourism permits an absent player");
+    f.rules.plots.at(f.local.center).feature = 0;
+    f.rules.plots.at(f.map.GetPlotIndex(13, 8)).feature = 1;
+    check(score(marae) == 10 && score(marae, {{"Amount", "-3"}}) == 6 && !changes.size() && !f.gameplay.calls,
+          "count all features including unowned plots, add the amount and preserve map and RNG");
+    defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+}
+
 void citySecurityEffects() {
     using namespace GameCore::AI;
     constexpr auto airType = "MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS";
@@ -15285,7 +15471,7 @@ struct StrategicLifetimeTest {
                 ('StandardSettlePlot','Fresh Water',0,20,NULL,NULL),
                 ('StandardSettlePlot','Cultural Pressure',1,-6,NULL,NULL);
         )", nullptr, nullptr, nullptr), "seed settlement preferences");
-        Fixture f;
+        Fixture f(Fixture::Startup::withControl);
         UnitDefinitions defs(f.game);
         for (unsigned i = 0; i < GetYieldDefinitions().GetCount(); ++i)
             const_cast<Definition::Yield*>(GetYieldDefinitions().At(i))->SetDatabaseRowId(i + 1);
@@ -15572,9 +15758,6 @@ struct StrategicLifetimeTest {
         f.roster.grants.unit_manager = &manager;
         GameCore::Player::Cities::CityList heldCities;
         heldCities.Swap(f.cities.players[0].cities.Slots());
-        player.ai_control = &f.control;
-        if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
-        f.control.Initialize(&player);
         Homeland homeland;
         check(homeland.Initialize(&player) && homeland.priorities().end() - homeland.priorities().begin() == 1 &&
               homeland.priorities().begin()->GetType() == global.indices.MOVE_FIRST_TURN_SETTLER &&
@@ -16178,6 +16361,7 @@ int main(int argc, char** argv) {
     defensiveBuildingValues();
     palaceValues();
     placedBuildingValues();
+    cityIncomeEffects();
     citySecurityEffects();
     cityOwnerEffects();
     cityYieldModifiers();

@@ -67,6 +67,15 @@
 #include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
 #include "GameCore/AI/AdjustUnitMaintenanceDiscount.hpp"
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
+#include "GameCore/AI/AdjustCityAmenetiesEffect.hpp"
+#include "GameCore/AI/AdjustCityAmenetiesGovEffect.hpp"
+#include "GameCore/AI/AdjustCityGreatPersonEffect.hpp"
+#include "GameCore/AI/AdjustCityPopulationGoldEffect.hpp"
+#include "GameCore/AI/AdjustCityPropertyEffect.hpp"
+#include "GameCore/AI/AdjustCityReligiousPressureEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismImprovementsEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismInEraEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismPerFeatureEffect.hpp"
 #include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
 #include "GameCore/AI/AdjustCityAttacksEffect.hpp"
 #include "GameCore/AI/AdjustCityCombatBonusEffect.hpp"
@@ -3141,8 +3150,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), &cityUnitProduction);
     static AdjustCityUnitDomainProductionEffect unitDomainProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"), &unitDomainProduction);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"), nullptr);
+    static AdjustCityAmenetiesEffect cityAmeneties;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"), &cityAmeneties);
+    static AdjustCityAmenetiesGovEffect cityAmenetiesGov;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"), &cityAmenetiesGov);
     static AdjustCityAttacksEffect cityAttacks;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"), &cityAttacks);
     static AdjustCityCombatBonusEffect cityCombatBonus;
@@ -3159,8 +3170,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"), &cityExtraAmenityForLuxuryDiversity);
     static AdjustCityFreePowerEffect freePower;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_FREE_POWER"), &freePower);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"), nullptr);
+    static AdjustCityGreatPersonEffect cityGreatPerson;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"), &cityGreatPerson);
+    static AdjustCityPopulationGoldEffect cityPopulationGold;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"), &cityPopulationGold);
     static AdjustCityGrowthEffect cityGrowth;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), &cityGrowth);
     static AdjustCityIgnoreStrategicsEffect cityIgnoreStrategics;
@@ -3177,19 +3190,24 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT"), &productionDistrict);
     static AdjustCityProductionUnit productionUnit;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_UNIT"), &productionUnit);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PROPERTY"), nullptr);
+    static AdjustCityPropertyEffect cityProperty;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PROPERTY"), &cityProperty);
     static AdjustCityRangeStrikeEffect cityRangeStrikeEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), &cityRangeStrikeEffect);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), nullptr);
+    static AdjustCityReligiousPressureEffect cityReligiousPressure;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), &cityReligiousPressure);
     static AdjustCitySiegeProtectionEffect citySiegeProtection;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SIEGE_PROTECTION"), &citySiegeProtection);
     static AdjustCitySpyDefenseEffect citySpyDefense;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SPY_BONUS"), &citySpyDefense);
     static AdjustCityTourismEffect cityTourism;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM"), &cityTourism);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"), nullptr);
+    static AdjustCityTourismImprovementsEffect cityTourismImprovements;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"), &cityTourismImprovements);
+    static AdjustCityTourismInEraEffect cityTourismInEra;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"), &cityTourismInEra);
+    static AdjustCityTourismPerFeatureEffect cityTourismPerFeature;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"), &cityTourismPerFeature);
     static AdjustCityTradeYieldPerDestLuxuryInternational luxuryRoute;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_LUXURY_RESOURCE_FOR_INTERNATIONAL"), &luxuryRoute);
     static AdjustCityTradeYieldPerDestStrategicInternational strategicRoute;
@@ -3859,6 +3877,11 @@ static bool IsOwnerDistrictEffect(const ModifierAnalyzer& analyzer) {
             dynamic_cast<const GrantInfluenceTokenEffect*>(analyzer.EffectAnalyzer));
 }
 
+static bool IsDistrictAmenityEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const AdjustCityAmenetiesEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityAmenetiesGovEffect*>(analyzer.EffectAnalyzer);
+}
+
 bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyzer) {
     if (analyzer.SubjectRequirementHash && !FindSubjectRequirements(analyzer.SubjectRequirementHash)) return false;
     if (IsOwnerDistrictEffect(analyzer)) return true;
@@ -3866,7 +3889,8 @@ bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyz
         return dynamic_cast<const AdjustDistrictProductionEffect*>(analyzer.EffectAnalyzer);
     if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
         !dynamic_cast<const CityDistrictsAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
-    return dynamic_cast<const AdjustDistrictAmenityEffect*>(analyzer.EffectAnalyzer) ||
+    return IsDistrictAmenityEffect(analyzer) ||
+           dynamic_cast<const AdjustDistrictAmenityEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustDistrictHousingEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustDistrictGreatPersonEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustDistrictBaseYieldEffect*>(analyzer.EffectAnalyzer) ||
@@ -3904,6 +3928,16 @@ static bool IsCityGrowthEffect(const ModifierAnalyzer& analyzer) {
            dynamic_cast<const AdjustBuildingHousingEffect*>(analyzer.EffectAnalyzer);
 }
 
+static bool IsCityIncomeEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const AdjustCityGreatPersonEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityPopulationGoldEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityPropertyEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityReligiousPressureEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityTourismImprovementsEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityTourismInEraEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityTourismPerFeatureEffect*>(analyzer.EffectAnalyzer);
+}
+
 static bool IsCitySecurityEffect(const ModifierAnalyzer& analyzer) {
     return dynamic_cast<const AdjustCityAirDefenseEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustCityAttacksEffect*>(analyzer.EffectAnalyzer) ||
@@ -3935,7 +3969,9 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
                       dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer);
     const bool district = dynamic_cast<const PlayerDistrictsAnalyzer*>(analyzer.CollectionAnalyzer);
     return (IsBuildingYield(analyzer) || IsStrategicBuildingEffect(analyzer) ||
-            (production && (city || district)) || (city && (IsCityGrowthEffect(analyzer) || IsCitySecurityEffect(analyzer)))) &&
+            (production && (city || district)) ||
+            (city && (IsCityGrowthEffect(analyzer) || IsCitySecurityEffect(analyzer) ||
+                      IsCityIncomeEffect(analyzer) || IsDistrictAmenityEffect(analyzer)))) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -4063,7 +4099,9 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         // XP2 counts a visit independently of Analyze's return. Preserve the
         // simulator's invalid-value path for missing city or player inputs.
         if (!analyzed && analyzer.EffectAnalyzerData &&
-            (dynamic_cast<const GrantCombatAdjacencyEffect*>(analyzer.EffectAnalyzer) ||
+            ((analysis.DistrictInstance && IsDistrictAmenityEffect(analyzer)) ||
+             (analysis.City && IsCityIncomeEffect(analyzer)) ||
+             dynamic_cast<const GrantCombatAdjacencyEffect*>(analyzer.EffectAnalyzer) ||
              dynamic_cast<const PlayerTourismEffect*>(analyzer.EffectAnalyzer) ||
              dynamic_cast<const AdjustCityTourismEffect*>(analyzer.EffectAnalyzer)))
             available = false;
