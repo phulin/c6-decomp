@@ -584,7 +584,10 @@ void regional() {
     d.yields->AddAppealYieldChange(1, 1, 2);
     d.yields->AddAppealYieldChange(1, 1, 2);
     d.yields->AddAppealYieldChange(1, 2, 2);
+    d.yields->RemoveAppealYieldChange(0, 1, 2);
+    d.yields->RemoveAppealYieldChange(1, 0, 2);
     d.yields->RemoveAppealYieldChange(1, 1, 1);
+    check(d.yields->appeal.size() == 3, "each field independently prevents removal");
     d.yields->RemoveAppealYieldChange(1, 1, 2);
     f.plot.appeal = 1;
     check(d.yields->appeal.size() == 2 && d.yields->GetAppealYield(1) == 2 &&

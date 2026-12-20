@@ -11,7 +11,6 @@ public:
     InitializationParameters();
     // XP2 declaration 0x263da80
     ~InitializationParameters();
-private:
     GameCore::LocalizationString m_szName;  // 0x10
     bool m_bCapital;  // 0x18
     bool m_bOriginalCapital;  // 0x19

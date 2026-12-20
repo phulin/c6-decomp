@@ -2,6 +2,9 @@ rva	implementation	test	status	limits
 0x1fd0e40	GameCore::Player::Instance::GetCityManager	tests/GameCore/AI/CityBuild.cpp activation, cityManagerStartup, tests/GameCore/Game/Initialization.cpp test_player_lifetime	implemented	Player-owned m_pkCityAIManager at +0x658. Explicit roster bindings take precedence for standalone analyses. The simulator uses a nullable pointer for slots outside construction. Hotseat uses the owned manager for Free Cities and barbarians while major managers stay dormant. See tests/GameCore/Player/Processor.cpp checkOwners.
 0x20bd090	GameCore::City::Instance::IsDelayedDeath	tests/GameCore/City/Instance.cpp identifiers, tests/GameCore/City/Transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
 0x241f9a0	GameCore::City::Instance::EditGrowth	tests/GameCore/City/Instance.cpp startup	implemented	-
+0x263d980	GameCore::City::InitializationParameters::InitializationParameters	tests/GameCore/City/InitializationParameters.cpp TestCityInitializationParameters, tests/GameCore/City/Transfer.cpp transfer	implemented	Empty string at 0x2dfcd52, both flags false and turn -1. Transfer converts to placement fields after destruction of the old city.
+0x263da80	GameCore::City::InitializationParameters::~InitializationParameters	tests/GameCore/City/InitializationParameters.cpp TestCityInitializationParameters, tests/GameCore/City/Transfer.cpp transfer	implemented	LocalizationString releases owned name.
+0x263e210	GameCore::City::IInitializationParameters::IInitializationParameters	tests/GameCore/City/IInitializationParameters.cpp TestCityInitializationBase	implemented	Template, owner and transfer set to -1.
 0x286dd00	GameCore::City::CManager::GetCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
 0x286dd70	GameCore::City::CManager::GetCity(Core, NotificationTarget)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
 0x286de80	GameCore::City::CManager::GetCityAt(const ICore&, const PlotCoord&)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Selects the current map through ICore. The simulator supplies player views and returns the borrowed city behind the native wrapper.
@@ -25,6 +28,7 @@ rva	implementation	test	status	limits
 0x286e740	GameCore::City::Placement::GetLocation(const DistrictWork*, const Map&)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
 0x286e770	GameCore::City::Placement::GetComponentID(const Record*)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
 0x286e790	GameCore::City::Placement::GetComponentID(const DistrictWork*, const GameCore::Map::Improvement::Yields&)	tests/GameCore/City/Instance.cpp identifiers	implemented	Plot owner determines the district owner.
+0x28870a0	GameCore::City::EventManager::EventManager	tests/GameCore/City/Founding.cpp test_city_events	implemented	Default empty resource-trade subscription. Simulator initializes parent to null before Initialize.
 0x28870b0	GameCore::City::EventManager::~EventManager	tests/GameCore/City/Founding.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
 0x28870c0	GameCore::City::EventManager::Initialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	Shared resource trade signal.
 0x2887170	GameCore::City::EventManager::Uninitialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	-
@@ -33,6 +37,7 @@ rva	implementation	test	status	limits
 0x288a2a0	GameCore::City::Growth::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
 0x2892010	GameCore::City::Instance::Instance(WorkerCityID, PlayerReligion, CityConstruction)	tests/GameCore/City/Founding.cpp test_city_construction, test_city_archive, tests/Serialization/PlayerCitiesStream.cpp loaded_subscriptions	implemented	Ordered registration, component initialization, signal subscriptions, priority 2 and full-payload delta union. Borrowed definitions, local slot key, shared yield owner and transfer lookup by key.
 0x28939b0	GameCore::City::Instance::SubscribeToSignals	tests/GameCore/City/Founding.cpp test_city_subscriptions, tests/GameCore/Player/Influence/EnvoyOrders.cpp city_effects, tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
+0x28ba220	GameCore::City::Manager::GetNumOriginalAICities	tests/GameCore/City/Manager.cpp TestOriginalAICities	implemented	Iterates bound city rosters of living players. Original major AI may have died. Optional filter checks first nickname byte. Requires active game or stream context.
 0x28bdee0	GameCore::City::Instance::EditTurnManager	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x28be6a0	GameCore::City::Power::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x28c0130	GameCore::City::Power::GetCity	tests/GameCore/City/Instance.cpp startup	implemented	Requires bound parent.

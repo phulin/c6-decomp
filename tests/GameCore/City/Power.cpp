@@ -156,6 +156,8 @@ void power_snapshot() {
     power.ChangeModifiedFreePower(-1, context);
     check(power.GetFreePowerAtPlot(site) == 0, "negative modifier has no plot credit");
     power.ChangeModifiedFreePower(51, context);
+    check(!power.GetFreePowerAtPlot({site.x + 1, site.y}) &&
+          !power.GetFreePowerAtPlot({site.x, site.y + 1}), "both coordinate components must match");
     check(power.GetFreePowerAtPlot(site) == 385 && power.GetFreePowerAtPlot(other) == 0 &&
           power.GetFreePowerAtPlot(invalid) == 3, "first coordinate match and truncated Q8 scale");
 

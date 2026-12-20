@@ -149,6 +149,9 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 int sqlite3_close(sqlite3*);
 }
 
+void TestCityInitializationBase();
+void TestCityInitializationParameters();
+void TestOriginalAICities(Simulation::Initialization::Initializer&, GameCore::City::Instance&, GameCore::City::Instance&);
 void TestDiplomaticActionContract();
 void TestDiplomaticActionEvaluators();
 void TestDiplomaticActionHandler();
@@ -5107,6 +5110,18 @@ void makePromise() {
 
 int main() {
     try {
+        TestCityInitializationBase();
+        TestCityInitializationParameters();
+        {
+            Fixture f;
+            Roster roster{f.source};
+            auto& local = f.create(0, center, true);
+            auto& foreign = f.create(1, {21, 8});
+            auto* captured = f.world.Transfer(foreign, 0, cultural);
+            check(captured && GetOriginalOwner(*captured) == 1 && captured->key.owner == 0,
+                  "transfer preserves the founder before counting original AI cities");
+            TestOriginalAICities(f.game, *captured, local);
+        }
         TestDiplomaticActionContract();
         TestDiplomaticActionEvaluators();
         TestDiplomaticActionHandler();

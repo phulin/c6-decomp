@@ -68,6 +68,7 @@ rva	implementation	test	status	limits
 0x28bf0a0	GameCore::City::Power::ChangeTemporaryPower	tests/GameCore/City/Power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
 0x28bf380	GameCore::City::Power::ChangeGeneratedPower	tests/GameCore/City/Power.cpp generation	implemented	-
 0x28bf570	GameCore::City::Power::ResetTemporaryPower	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28bfc30	GameCore::City::FreePowerAtPlot::operator()	tests/GameCore/City/Power.cpp power_snapshot	implemented	City_Power.cpp:254. FreePowerSource by value, both coordinate components compared.
 0x28bfc40	GameCore::City::FreePowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
 0x28bfc60	GameCore::City::TemporaryPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
 0x28bfca0	GameCore::City::GeneratedPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-

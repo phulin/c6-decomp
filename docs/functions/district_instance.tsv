@@ -41,6 +41,7 @@ rva	implementation	test	status	limits
 0x291f660	Simulation::DistrictConstruction::IsDefensible	tests/GameCore/District/State.cpp regional	implemented	Resolved city center and garrison maximum from placed combat state.
 0x2920ab0	Simulation::DistrictWork::SetCity	tests/GameCore/District/State.cpp district_identity	implemented	-
 0x2920ae0	Simulation::DistrictWork::SetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x2920be0	Simulation::MatchesAppealChange::operator()	tests/GameCore/District/State.cpp regional	implemented	District_Instance.cpp:627. Match yield, required appeal, then yield change on the simulator DistrictAppeal row.
 0x29d2450	Simulation::DistrictConstruction::World::GreatPersonClassTypeForUnitHash	tests/GameCore/District/State.cpp completion	implemented	Resolved unit hashes in class definition order.
 0x2ae11c0	GameCore::Player::Districts::Create(int, int, ...)	tests/GameCore/District/State.cpp player_creation, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
 0x2ae1280	GameCore::Player::Districts::Create(PlotCoord, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Forwards raw coordinates.

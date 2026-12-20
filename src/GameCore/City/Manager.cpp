@@ -2,6 +2,9 @@
 #include "GameCore/City/Manager.hpp"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Serialization/GameStream.hpp"
 #include "Serialization/DistrictStream.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"
 
@@ -13,109 +16,34 @@ GameCore::Player::ComponentID component(const ::FAutoArchiveHeader& header) {
 }
 } // namespace
 
-// XP2 pending 0x28ba220
+// Linux XP2 RVA 0x28ba220
 unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
-    /* XP2 assembly
-    0x28ba220: push   rbp
-    0x28ba221: push   r15
-    0x28ba223: push   r14
-    0x28ba225: push   r13
-    0x28ba227: push   r12
-    0x28ba229: push   rbx
-    0x28ba22a: sub    rsp,0x28
-    0x28ba22e: mov    DWORD PTR [rsp+0x4],edi
-    0x28ba232: call   1f880a0 <GameCore::Configuration::Game::GetInstance()@plt>
-    0x28ba237: mov    QWORD PTR [rsp+0x10],rax
-    0x28ba23c: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x28ba241: mov    rdi,rax
-    0x28ba244: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x28ba249: mov    rbp,rax
-    0x28ba24c: mov    rdi,rbp
-    0x28ba24f: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x28ba254: mov    rbx,rax
-    0x28ba257: mov    rdi,rbp
-    0x28ba25a: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x28ba25f: mov    QWORD PTR [rsp+0x18],rax
-    0x28ba264: cmp    rbx,rax
-    0x28ba267: je     28ba371
-    0x28ba26d: mov    DWORD PTR [rsp],0x0
-    0x28ba274: lea    rbp,[rsp+0x20]
-    0x28ba279: lea    r14,[rsp+0x8]
-    0x28ba27e: xchg   ax,ax
-    0x28ba280: mov    rdi,QWORD PTR [rbx]
-    0x28ba283: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x28ba288: mov    rdi,rax
-    0x28ba28b: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x28ba290: mov    r15,rax
-    0x28ba293: mov    rdi,r15
-    0x28ba296: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x28ba29b: mov    QWORD PTR [rsp+0x20],rax
-    0x28ba2a0: jmp    28ba2b8
-    0x28ba2a2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28ba2b0: mov    rdi,rbp
-    0x28ba2b3: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x28ba2b8: mov    rdi,r15
-    0x28ba2bb: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x28ba2c0: mov    QWORD PTR [rsp+0x8],rax
-    0x28ba2c5: mov    rdi,rbp
-    0x28ba2c8: mov    rsi,r14
-    0x28ba2cb: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x28ba2d0: test   al,al
-    0x28ba2d2: je     28ba360
-    0x28ba2d8: mov    rdi,rbp
-    0x28ba2db: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x28ba2e0: mov    rdi,rax
-    0x28ba2e3: call   1f5df80 <GameCore::City::CInstance::IsDelayedDeath() const@plt>
-    0x28ba2e8: test   al,al
-    0x28ba2ea: jne    28ba2b0
-    0x28ba2ec: mov    rdi,rbp
-    0x28ba2ef: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x28ba2f4: mov    rdi,rax
-    0x28ba2f7: call   1f5db80 <GameCore::City::IInstance::GetOriginalOwner() const@plt>
-    0x28ba2fc: mov    r12d,eax
-    0x28ba2ff: cmp    r12d,0xffffffff
-    0x28ba303: je     28ba2b0
-    0x28ba305: mov    edi,r12d
-    0x28ba308: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28ba30d: mov    r13,rax
-    0x28ba310: mov    rdi,r13
-    0x28ba313: call   1f5f8e0 <GameCore::Player::Instance::IsAI() const@plt>
-    0x28ba318: test   al,al
-    0x28ba31a: je     28ba2b0
-    0x28ba31c: mov    rdi,r13
-    0x28ba31f: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x28ba324: test   al,al
-    0x28ba326: je     28ba2b0
-    0x28ba328: cmp    BYTE PTR [rsp+0x4],0x0
-    0x28ba32d: je     28ba352
-    0x28ba32f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x28ba334: mov    esi,r12d
-    0x28ba337: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x28ba33c: mov    rdi,rax
-    0x28ba33f: call   1fb87c8 <GameCore::Configuration::Player::Instance::GetNickName() const@plt>
-    0x28ba344: test   rax,rax
-    0x28ba347: je     28ba352
-    0x28ba349: cmp    BYTE PTR [rax],0x0
-    0x28ba34c: jne    28ba2b0
-    0x28ba352: add    DWORD PTR [rsp],0x1
-    0x28ba356: jmp    28ba2b0
-    0x28ba35b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28ba360: add    rbx,0x8
-    0x28ba364: cmp    rbx,QWORD PTR [rsp+0x18]
-    0x28ba369: jne    28ba280
-    0x28ba36f: jmp    28ba378
-    0x28ba371: mov    DWORD PTR [rsp],0x0
-    0x28ba378: mov    eax,DWORD PTR [rsp]
-    0x28ba37b: add    rsp,0x28
-    0x28ba37f: pop    rbx
-    0x28ba380: pop    r12
-    0x28ba382: pop    r13
-    0x28ba384: pop    r14
-    0x28ba386: pop    r15
-    0x28ba388: pop    rbp
-    0x28ba389: ret
-    */
-    xp2::unimplemented(0x28ba220);
+    const auto* active = Context::Globals::GetGame();
+    const auto* components = active ? active->components : nullptr;
+    auto* context = Context::Globals::GetContext();
+    const auto* game = components && components->state ? &components->state->game :
+                       context ? &context->GetStream().game : nullptr;
+    if (!game) throw std::logic_error("city count requires a player context");
+
+    unsigned int total = 0;
+    for (const auto owner : game->GetAlive()) {
+        const auto* cities = Context::Globals::GetPlayer(PlayerTypes(owner)).GetCities();
+        if (!cities) continue;
+        for (const auto& [key, city] : cities->GetList()) {
+            if (city.IsDelayedDeath()) continue;
+            const auto original = Simulation::CityTransfer::GetOriginalOwner(city);
+            if (original == -1) continue;
+            const auto& player = Context::Globals::GetPlayer(PlayerTypes(original));
+            if (!player.IsAI(game->config) || player.GetLevel(game->config) != Simulation::Initialization::major)
+                continue;
+            if (neverHuman) {
+                const auto name = game->config.GetPlayerConfiguration(original).GetNickName();
+                if (!name.empty() && name.front()) continue;
+            }
+            ++total;
+        }
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x28bc470

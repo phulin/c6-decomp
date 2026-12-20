@@ -613,6 +613,9 @@ void test_city_events() {
           "trade callback changes neither growth nor gameplay RNG");
     GameCore::Game::Signals other;
     std::optional<GameCore::City::EventManager> listener{std::in_place};
+    listener->Uninitialize();
+    check(!listener->parent && other.resource_traded.Empty() && !traded.Empty(),
+          "new handle is empty and independent of the live city");
     listener->Initialize(city, other);
     check(!other.resource_traded.Empty(), "separate event manager subscribed");
     listener.reset();
@@ -2497,8 +2500,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x28870a0 EventManager::EventManager
 
 // XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894b40 Instance::GetLocalizedName

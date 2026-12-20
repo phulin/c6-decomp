@@ -1032,10 +1032,21 @@ Power& Power::operator=(const Power&) = default;
 // Linux XP2 RVA 0x28be660
 Power::~Power() = default;
 
+namespace {
+struct FreePowerAtPlot {
+    PlotCoord location;
+
+    // Linux XP2 RVA 0x28bfc30
+    bool operator()(FreePowerSource source) const noexcept {
+        return source.plot == location;
+    }
+};
+} // namespace
+
 // Linux XP2 RVA 0x28bed00
 std::int32_t Power::GetFreePowerAtPlot(Simulation::PlotCoord location) const noexcept {
     if (GetModifiedFreePower() <= 0) return 0;
-    const auto row = std::ranges::find(free_sources, location, &FreePowerSource::plot);
+    const auto row = std::ranges::find_if(free_sources, FreePowerAtPlot{location});
     if (row == free_sources.end()) return 0;
     const auto percentage = Simulation::FromWhole(Simulation::Add(100, GetModifiedFreePower()));
     return static_cast<std::int32_t>(std::int64_t{row->amount_q8} * percentage / (100 * 256));

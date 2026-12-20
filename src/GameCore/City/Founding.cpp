@@ -2016,14 +2016,8 @@ void FoundCity::Start(Manager& manager, const Node&,
 
 namespace GameCore::City {
 
-// XP2 pending 0x28870a0
-void EventManager::Construct() {
-    /* XP2 assembly
-    0x28870a0: add    rdi,0x8
-    0x28870a4: jmp    1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    */
-    ::xp2::unimplemented(0x28870a0);
-}
+// Linux XP2 RVA 0x28870a0
+EventManager::EventManager() = default;
 
 // Linux XP2 RVA 0x1fcd170
 const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {

@@ -71,8 +71,12 @@ rva	implementation	test	status	limits
 0x2877690	GameCore::City::CulturalIdentity::GetAccumulatedIdentity	tests/GameCore/City/CulturalIdentity.cpp TestTransfer	implemented	-
 0x2877ce0	GameCore::City::CulturalIdentity::HasBeenRejectedByPlayer	tests/GameCore/City/CulturalIdentity.cpp TestTransfer	implemented	-
 0x2877d90	GameCore::City::CulturalIdentity::DoRejectedByPlayer	tests/GameCore/City/CulturalIdentity.cpp TestTransfer	implemented	-
+0x2878100	Simulation::Identity::PressureVisitor::PressureVisitor(move)	tests/GameCore/City/CulturalIdentity.cpp TestPressure	implemented	City_CulturalIdentity.cpp:502. Owner, coordinates, liberator and conquest flag by value. Shares two Q8 totals and optional source list. Simulator context borrowed.
+0x2878140	Simulation::Identity::PressureVisitor::PressureVisitor(copy)	tests/GameCore/City/CulturalIdentity.cpp TestPressure	implemented	Preserves the same totals and optional simulator vector across map visitor copies.
 0x2878190	Simulation::Identity::PressureQuery::VisitPlot	tests/GameCore/City/CulturalIdentity.cpp TestPressure	implemented	Plot visitor. Supplied contact, team, difficulty and starting population queries. Bound cities supply component IDs. Standalone population views supply owner and UINT32_MAX.
-0x2878760	GameCore::City::CulturalIdentity::VisitOutgoingRoute	tests/GameCore/City/CulturalIdentity.cpp TestLiveRoutes	implemented	Outgoing trade route visitor
+0x28786f0	GameCore::City::DomesticRouteVisitor::DomesticRouteVisitor(move)	tests/GameCore/City/CulturalIdentity.cpp TestLiveRoutes	implemented	City_CulturalIdentity.cpp:852. Copies const FixedPoint rate and owner. Shares total.
+0x2878720	GameCore::City::DomesticRouteVisitor::DomesticRouteVisitor(copy)	tests/GameCore/City/CulturalIdentity.cpp TestLiveRoutes	implemented	Route visitor retains one Q8 accumulator.
+0x2878760	GameCore::City::DomesticRouteVisitor::operator()	tests/GameCore/City/CulturalIdentity.cpp TestLiveRoutes	implemented	Outgoing trade route visitor
 0x28787a0	GameCore::City::CulturalIdentity::GetAccumulatedIdentity player predicate	tests/GameCore/City/CulturalIdentity.cpp TestRecipients	implemented	Compare the captured player ID to ePlayer. First match wins.
 0x28787b0	GameCore::City::CulturalIdentity::ChangeAccumulatedIdentity player predicate	tests/GameCore/City/CulturalIdentity.cpp TestRecipients	implemented	Compare the captured player ID to ePlayer. First match wins.
 0x28787c0	GameCore::City::CulturalIdentity::HasBeenRejectedByPlayer player predicate	tests/GameCore/City/CulturalIdentity.cpp TestRecipients	implemented	Compare the captured player ID to ePlayer. First match wins.

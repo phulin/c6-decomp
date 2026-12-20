@@ -338,6 +338,8 @@ void TestLiveRoutes() {
     check(f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -75, "only active domestic outgoing routes");
     f.a.DoTurnActivate(f.w);
     check(f.a.GetLastLoyaltyChnage() == 1280 - 75, "live routes feed activation");
+    f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(100));
+    check(f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == 25, "next visitor captures the updated Q8 rate");
     GameCore::Trade::CityRouteInfo removed;
     check(routes.graph.RemoveRouteByCityPair(home.origin, home.destination, removed) &&
           f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == 0, "removed route stops contributing");
@@ -441,7 +443,9 @@ void TestPressure() {
     check(q.CanIgnoreIdentityPressureFromPlayer(1), "assigned governor ignores pressure");
     f.players[0].governors.clear();
     q.liberator = 1;
-    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "liberator");
+    rows.clear();
+    check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows) == 5120 && rows.size() == 1 &&
+          int(rows.front().kCityID.GetOwner()) == 0, "liberator omitted from pressure and source list");
     q.liberator = -1;
     f.a.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(0), true}};
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "rejected");
