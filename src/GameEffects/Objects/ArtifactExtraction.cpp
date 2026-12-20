@@ -1,3 +1,4 @@
+#include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -85,7 +86,7 @@ namespace Simulation::Modifiers::Events {
 
 // Linux XP2 RVA 0x2372b60
 Object MakeObject(Objects& objects, PlotCoord location, Id turn) {
-    return objects.pool.Share(std::make_shared<GameEffects::Objects::ArtifactExtraction>(objects, location, turn));
+    return ObjectScope(objects).Make<GameEffects::Objects::ArtifactExtraction>(location, turn);
 }
 
 } // namespace Simulation::Modifiers::Events

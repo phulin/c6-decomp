@@ -1,3 +1,5 @@
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -221,7 +223,7 @@ Object Objects::MakeObject(const Player* value) {
 
 // Linux XP2 RVA 0x23ddbf0
 Object Objects::MakeObject(const Player* value, Id subtype, Hash hash) {
-    return pool.Share(std::make_shared<GameEffects::Objects::Player>(*this, value, subtype, hash));
+    return ObjectScope(*this).Make<GameEffects::Objects::Player>(value, GameEffects::PlayerSubType(subtype), int(hash));
 }
 
 }
@@ -253,7 +255,7 @@ Object Objects::MakeObject(const City* value) {
 // Linux XP2 RVA 0x23ddb10
 Object Objects::MakeObject(const City* value, Id subtype, Hash hash) {
     if (subtype == 1) return {};
-    return pool.Share(std::make_shared<GameEffects::Objects::City>(*this, value, subtype, hash));
+    return ObjectScope(*this).Make<GameEffects::Objects::City>(value, GameEffects::CitySubType(subtype), int(hash));
 }
 
 }
@@ -284,7 +286,7 @@ Object Objects::MakeObject(const Unit* value) {
 
 // Linux XP2 RVA 0x23dddb0
 Object Objects::MakeObject(const Unit* value, Id subtype, Hash hash) {
-    return pool.Share(std::make_shared<GameEffects::Objects::Unit>(*this, value, subtype, hash));
+    return ObjectScope(*this).Make<GameEffects::Objects::Unit>(value, GameEffects::UnitSubType(subtype), int(hash));
 }
 
 }
@@ -311,7 +313,7 @@ Object Objects::MakeObject(const District* value) {
 
 // Linux XP2 RVA 0x23ddb70
 Object Objects::MakeObject(const District* value, Id subtype, Hash hash) {
-    return pool.Share(std::make_shared<GameEffects::Objects::District>(*this, value, subtype, hash));
+    return ObjectScope(*this).Make<GameEffects::Objects::District>(value, GameEffects::DistrictSubType(subtype), int(hash));
 }
 
 }
@@ -459,7 +461,8 @@ namespace Simulation::Modifiers::Events {
 
 // Linux XP2 RVA 0x23dde80
 Object Objects::MakeObject(Id belief, Id player, Id religion) {
-    return pool.Share(std::make_shared<GameEffects::Objects::Belief>(*this, BeliefReference{belief, {player, religion}}));
+    return ObjectScope(*this).Make<GameEffects::Objects::Belief>(
+        GameEffects::MakeBeliefReference(GameCore::PlayerTypes(player), GameCore::ReligionTypes(religion), GameCore::BeliefTypes(belief)));
 }
 
 // Linux XP2 RVA 0x23ddba0

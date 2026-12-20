@@ -3,6 +3,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/PlotGoodyHutReference.hpp"
 #include "GameEffects/UnitGoodyHutReference.hpp"
@@ -52,10 +53,6 @@ void DestroyMatching(GameplayEvents& events, Match match) {
         if (const auto object = weak.lock(); object && match(object)) events.system.ObjectDestroyed(object);
     }
     events.objects.pool.Trim();
-}
-
-Object Improvement(Objects& objects, const GameEffects::ImprovementReference& ref) {
-    return objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, ref));
 }
 
 } // namespace
@@ -273,28 +270,28 @@ void GameplayEvents::OnDistrictPillaged_DetachGameEffects(const District* distri
 // Linux XP2 RVA 0x23e13b0
 void GameplayEvents::OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref) {
     if (ref.plot == -1 || ref.type == -1) return;
-    Attach(*this, Source::improvement, ref.type, [&] { return Improvement(objects, ref); });
+    Attach(*this, Source::improvement, ref.type, [&] { return MakeObject(objects, ref); });
 }
 
 // Linux XP2 RVA 0x23e1ab0
 void GameplayEvents::OnImprovementRepaired_AttachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type) {
     const GameEffects::ImprovementReference ref(objects.world, plot, type);
     if (ref.plot == -1 || ref.type == -1) return;
-    Attach(*this, Source::improvement, ref.type, [&] { return Improvement(objects, ref); });
+    Attach(*this, Source::improvement, ref.type, [&] { return MakeObject(objects, ref); });
 }
 
 // Linux XP2 RVA 0x23e1670
 void GameplayEvents::OnImprovementDestroyed_DetachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id owner, Id type) {
     const GameEffects::ImprovementReference ref(objects.world, plot, type, owner);
     if (ref.plot == -1 || ref.type == -1) return;
-    system.ObjectDestroyed(Improvement(objects, ref));
+    system.ObjectDestroyed(MakeObject(objects, ref));
 }
 
 // Linux XP2 RVA 0x23e1890
 void GameplayEvents::OnImprovementPillaged_DetatchGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type) {
     const GameEffects::ImprovementReference ref(objects.world, plot, type);
     if (ref.plot == -1 || ref.type == -1) return;
-    system.ClearModifiers(Improvement(objects, ref));
+    system.ClearModifiers(MakeObject(objects, ref));
 }
 
 // Linux XP2 RVA 0x23e1d90

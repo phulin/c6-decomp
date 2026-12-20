@@ -1,3 +1,4 @@
+#include "GameEffects/DefaultMakeObject.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/District/Turn.hpp"
@@ -139,7 +140,7 @@ namespace Simulation::Modifiers::Events {
 
 // Linux XP2 RVA 0x233f260
 Object MakeObject(Objects& objects, const GameCore::Combat::Results* results, Id unique_id) {
-    return objects.pool.Share(std::make_shared<GameEffects::Objects::UnitDeath>(objects, results, unique_id));
+    return ObjectScope(objects).Make<GameEffects::Objects::UnitDeath>(results, unique_id);
 }
 
 } // namespace Simulation::Modifiers::Events

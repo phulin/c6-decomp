@@ -1,3 +1,4 @@
+#include "GameEffects/DefaultMakeObject.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -77,7 +78,7 @@ namespace Simulation::Modifiers::Events {
 
 // Linux XP2 RVA 0x233fc30
 Object MakeObject(Objects& objects, const GameCore::Combat::Results* results) {
-    return objects.pool.Share(std::make_shared<GameEffects::Objects::CombatResults>(objects, results));
+    return ObjectScope(objects).Make<GameEffects::Objects::CombatResults>(results);
 }
 
 void BindCombatResults(Objects& objects, Requirements::CombatConditions& conditions) {
