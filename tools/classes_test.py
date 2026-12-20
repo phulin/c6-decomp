@@ -65,6 +65,23 @@ class Reconstruction(unittest.TestCase):
         self.assertNotIn("size", forward)
         self.assertIn("getHeader", {m["name"] for m in forward["members"]})
 
+    def test_anonymous_type_links(self):
+        alias = next(r for r in self.rows("aliases") if r["name"] == "hks::StructSlotType")
+        enum = next(r for r in self.rows("enums") if r["name"] == alias["type_name"])
+        self.assertIn("HKS_SLOT_META = 1", enum["decl"])
+
+        owners = {"GameCore::Map::Route::Manager", "Localization::ParameterArgument"}
+        types = {r["name"]: r for r in self.rows("types")
+                 if r["name"] in owners or "(anonymous " in r["name"]}
+        fields = {m["name"]: m for owner in owners for m in types[owner]["members"]}
+        union = types[fields["m_value"]["type_name"]]
+        self.assertEqual(union["kind"], "union")
+        self.assertEqual({m["name"]: m["type"] for m in union["members"]},
+                         {"i": "int", "i64": "int64_t", "f": "float", "d": "double"})
+        table = types[fields["m_kMapAreaPortals"]["type_name"]]
+        self.assertIn("Route_Instance.cpp", table["namespace"])
+        self.assertTrue(table["short_name"].startswith("SparseAttributeTable<"))
+
     def test_template_dependencies(self):
         callbacks = set()
         owners = set()

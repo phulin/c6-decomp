@@ -69,8 +69,27 @@ string qualified(Die d) {
     return name;
 }
 
+string qualifiedType(Die d) {
+    auto scope = qualified(d.getParent());
+    return scope.empty() ? component(d) : scope + "::" + component(d);
+}
+
 Die typeOf(Die d) {
     return d.getAttributeValueAsReferencedDie(DW_AT_type);
+}
+
+// LLVM prints an unnamed union as "union " and elides the compilation unit
+// from anonymous namespaces. Keep its spelling and provide a direct key
+// to the record/enum used by a field or alias.
+void anonymousType(Die d, Object &out) {
+    auto type = typeOf(d);
+    if (!type || (kind(type).empty() && type.getTag() != DW_TAG_enumeration_type)) return;
+    for (auto scope = type; scope && scope.getTag() != DW_TAG_compile_unit; scope = scope.getParent()) {
+        if (!scope.getShortName()) {
+            out["type_name"] = qualifiedType(type);
+            return;
+        }
+    }
 }
 
 // Insert the identifier inside the declarator so arrays, references to
@@ -174,10 +193,12 @@ struct ClassIndex {
             auto parent = d.getParent().getTag();
             bool global = parent == DW_TAG_compile_unit;
             if (reconstruction) {
-                // Do not descend into library templates, anonymous scopes or
-                // specializations involving local compiler-generated types.
+                // Keep anonymous namespaces distinct per compilation unit.
+                // Anonymous nested records and enums may define field types.
                 auto name = StringRef(d.getShortName());
-                if (name.empty() || name.starts_with("__") || name.find("(anonymous") != StringRef::npos ||
+                if (name.empty() && tag != DW_TAG_namespace && !d.getDeclLine() &&
+                    !d.find(DW_AT_byte_size)) return;
+                if (name.starts_with("__") || name.find("(anonymous") != StringRef::npos ||
                     name.find("(lambda") != StringRef::npos || name.find("(unnamed") != StringRef::npos) return;
                 if (global && tag == DW_TAG_namespace &&
                     (name == "std" || name == "eastl" || name == "EASTL")) return;
@@ -185,11 +206,11 @@ struct ClassIndex {
 
             if (parent == DW_TAG_namespace || (global && reconstruction)) {
                 if (tag == DW_TAG_enumeration_type && !d.find(DW_AT_declaration)) {
-                    enums.emplace((global ? "" : qualified(d.getParent()) + "::") + component(d), d);
+                    enums.emplace(qualifiedType(d), d);
                     return;
                 }
                 if (tag == DW_TAG_typedef && reconstruction) {
-                    aliases.emplace((global ? "" : qualified(d.getParent()) + "::") + component(d), d);
+                    aliases.emplace(qualifiedType(d), d);
                     return;
                 }
             }
@@ -444,6 +465,7 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
         case DW_TAG_member:
         case DW_TAG_variable: {
             out["kind"] = "field";
+            if (reconstruction) anonymousType(d, out);
             offset(d, out);
             bool isStatic = d.find(DW_AT_external).has_value() || d.getTag() == DW_TAG_variable;
             out["static"] = isStatic;
@@ -465,11 +487,13 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
             break;
         case DW_TAG_typedef:
             out["kind"] = "typedef";
+            if (reconstruction) anonymousType(d, out);
             out["type"] = render(typeOf(d));
             out["decl"] = "using " + id + " = " + render(typeOf(d)) + ";";
             break;
         case DW_TAG_enumeration_type:
             out["kind"] = "enum";
+            if (reconstruction && id.empty()) out["qualified"] = qualifiedType(d);
             out["decl"] = enumDecl(d);
             break;
         case DW_TAG_class_type:
@@ -583,6 +607,7 @@ int main(int argc, char **argv) {
                        {"namespace", qualified(d.getParent())}, {"type", type},
                        {"decl", "using " + nameOf(d) + " = " + type + ";"},
                        {"file", source(d)}, {"line", d.getDeclLine()}};
+            anonymousType(d, out);
             stream << json::Value(std::move(out)) << '\n';
         }
     }
