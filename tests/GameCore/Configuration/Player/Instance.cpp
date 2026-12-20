@@ -1,4 +1,3 @@
-// XP2 test 0x28eae80 Instance::UnInitialize
 // XP2 test 0x28ebf40 Instance::GetAgendaTypeName
 // XP2 test 0x28ec240 Instance::IsAI
 // XP2 test 0x28ec250 Instance::IsClosed

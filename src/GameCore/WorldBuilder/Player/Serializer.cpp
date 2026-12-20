@@ -1,6 +1,50 @@
+#include <cstdlib>
+#include <cstring>
+#include <strings.h>
+#include "Database/Interfaces.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 
 namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d701f0
+static SlotStatus GetSlotType(const char* text) {
+    if (!strcasecmp(text, "Open")) return SlotStatus(0);
+    if (!strcasecmp(text, "AI")) return SlotStatus(1);
+    if (!strcasecmp(text, "Closed")) return SlotStatus(2);
+    if (!strcasecmp(text, "Human")) return SlotStatus(3);
+    // XP2 only reaches its Observer comparison after matching Taken.
+    if (strcasecmp(text, "Taken")) return SlotStatus(3);
+    return SlotStatus(!strcasecmp(text, "Observer") ? 4 : 0);
+}
+
+// Linux XP2 RVA 0x2d703d0
+static PlayerColorTypes GetPlayerColorFromText(const char* text) {
+    if (!text || !*text || !strcasecmp(text, "INVALID") || !strcasecmp(text, "RANDOM"))
+        return PlayerColorTypes(-1);
+    if (!strcasecmp(text, "UNDEFINED")) return PlayerColorTypes(0);
+    return PlayerColorTypes(Utilities::MakeHash(text));
+}
+
+// Linux XP2 RVA 0x2d70290
+static PlotCoord GetPositionFromText(const char* text) {
+    auto position = PlotCoord::Default();
+    if (!text || !strcasecmp(text, "INVALID")) return position;
+    const char* first = text + std::strspn(text, ",");
+    if (!*first) return position;
+    position.x = static_cast<int>(std::strtol(first, nullptr, 10));
+    const char* second = first + std::strcspn(first, ",");
+    second += std::strspn(second, ",");
+    if (*second) position.y = static_cast<int>(std::strtol(second, nullptr, 10));
+    else position.SetInvalid();
+    return position;
+}
 
 // XP2 pending 0x2d6fcd0
 bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
@@ -105,7 +149,7 @@ bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     xp2::unimplemented(0x2d6fe60);
 }
 
-// XP2 pending 0x2d6fed0
+// Linux XP2 RVA 0x2d6fed0
 bool Serializer::ReadConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) {
     /* XP2 assembly
     0x2d6fed0: push   rbp
@@ -317,83 +361,58 @@ bool Serializer::ReadConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDataba
     0x2d701e1: mov    rdi,rbp
     0x2d701e4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2d6fed0);
+    auto& game = Context::Globals::GetContext()->GetStream().game;
+    game.InitializePlayerManager();
+    for (auto& player : kConfig.EditPlayers()) player.UnInitialize();
+    kConfig.UpdatePlayerLists();
+    const auto& leaders = Definitions::GetLeaderDefinitions();
+    const auto& civilizations = Definitions::GetCivilizationDefinitions();
+    std::unique_ptr<Database::IDatabaseQuery1> rows(pkDatabase->Query(
+        "SELECT ID, CivilizationType, LeaderType, CivilizationLevelType, AgendaType, Status, "
+        "Handicap, StartingPosition, Color, Initialized from Players order by ID", -1));
+    if (!rows) return false;
+    while (rows->Step()) {
+        const char* civilization = rows->GetText(1);
+        const char* leader = rows->GetText(2);
+        const int civIndex = civilizations.FindIndex(civilization);
+        const int leaderIndex = leaders.FindIndex(leader);
+        const unsigned int id = rows->GetInt(0);
+        if (id >= game.player_to_index.size()) continue;
+        auto& slot = kConfig.EditPlayerConfiguration(id);
+        // Both fallback branches compare RANDOM against column 1.
+        const bool random = !std::strcmp(civilization, "RANDOM");
+        if ((!random && civIndex < 0 && std::strcmp(civilization, "UNDEFINED")) ||
+            (!random && leaderIndex < 0 && std::strcmp(leader, "UNDEFINED"))) {
+            slot.SetSlotStatus(2, &kConfig);
+            continue;
+        }
+        slot.SetCivilizationTypeName(rows->GetText(1));
+        slot.SetLeaderTypeName(rows->GetText(2));
+        slot.SetCivilizationLevelTypeName(rows->GetText(3));
+        slot.SetAgendaTypeName(rows->GetText(4));
+        slot.SetSlotStatus(static_cast<int>(GetSlotType(rows->GetText(5))), &kConfig);
+        const char* handicap = rows->GetText(6);
+        slot.SetHandicapTypeID(handicap ? Utilities::MakeHash(handicap) : Simulation::Initialization::none, kConfig);
+        slot.SetStartingPosition(GetPositionFromText(rows->GetText(7)));
+        slot.SetColor(static_cast<unsigned int>(GetPlayerColorFromText(rows->GetText(8))));
+    }
+    return true;
 }
 
-// XP2 pending 0x2d70540
+// Linux XP2 RVA 0x2d70540
 bool Serializer::ReadRequiredConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) {
-    /* XP2 assembly
-    0x2d70540: push   rbp
-    0x2d70541: push   r15
-    0x2d70543: push   r14
-    0x2d70545: push   r13
-    0x2d70547: push   r12
-    0x2d70549: push   rbx
-    0x2d7054a: push   rax
-    0x2d7054b: mov    r14,rsi
-    0x2d7054e: mov    rbx,rdi
-    0x2d70551: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2d70556: mov    r15,rax
-    0x2d70559: mov    rdi,r15
-    0x2d7055c: call   1e1aa60 <GameCore::Player::Manager::Initialize()@plt>
-    0x2d70561: mov    rax,QWORD PTR [rbx]
-    0x2d70564: lea    rsi,[rip+0x21c5f5]        # 2f8cb60 <typeinfo name for std::__1::default_delete<GameCore::WorldBuilder::Player::CommandSetStartPos>+0x1e0>
-    0x2d7056b: mov    edx,0xffffffff
-    0x2d70570: mov    rdi,rbx
-    0x2d70573: call   QWORD PTR [rax+0x18]
-    0x2d70576: mov    rbx,rax
-    0x2d70579: mov    r12,rsp
-    0x2d7057c: nop    DWORD PTR [rax+0x0]
-    0x2d70580: mov    rax,QWORD PTR [rbx]
-    0x2d70583: mov    rdi,rbx
-    0x2d70586: call   QWORD PTR [rax+0x20]
-    0x2d70589: test   al,al
-    0x2d7058b: je     2d705e1
-    0x2d7058d: mov    rax,QWORD PTR [rbx]
-    0x2d70590: xor    esi,esi
-    0x2d70592: mov    rdi,rbx
-    0x2d70595: call   QWORD PTR [rax+0xf8]
-    0x2d7059b: mov    ebp,eax
-    0x2d7059d: mov    rdi,r15
-    0x2d705a0: mov    esi,ebp
-    0x2d705a2: call   1fab580 <GameCore::Player::Manager::IsValidRange(GameCore::PlayerTypes) const@plt>
-    0x2d705a7: test   al,al
-    0x2d705a9: je     2d70580
-    0x2d705ab: mov    rdi,r14
-    0x2d705ae: mov    esi,ebp
-    0x2d705b0: call   1f4ed70 <GameCore::Configuration::Game::Instance::EditPlayerConfiguration(unsigned int)@plt>
-    0x2d705b5: mov    r13,rax
-    0x2d705b8: mov    rax,QWORD PTR [rbx]
-    0x2d705bb: mov    esi,0x1
-    0x2d705c0: mov    rdi,rbx
-    0x2d705c3: call   QWORD PTR [rax+0xe8]
-    0x2d705c9: mov    rdi,r12
-    0x2d705cc: mov    rsi,rax
-    0x2d705cf: call   2d70290 <GameCore::WorldBuilder::Player::GetPositionFromText(char const*)>
-    0x2d705d4: mov    rdi,r13
-    0x2d705d7: mov    rsi,r12
-    0x2d705da: call   1e04680 <GameCore::Configuration::Player::Instance::SetStartingPosition(GameCore::PlotCoord)@plt>
-    0x2d705df: jmp    2d70580
-    0x2d705e1: mov    rdi,rbx
-    0x2d705e4: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2d705e9: mov    al,0x1
-    0x2d705eb: add    rsp,0x8
-    0x2d705ef: pop    rbx
-    0x2d705f0: pop    r12
-    0x2d705f2: pop    r13
-    0x2d705f4: pop    r14
-    0x2d705f6: pop    r15
-    0x2d705f8: pop    rbp
-    0x2d705f9: ret
-    0x2d705fa: jmp    2d705fe
-    0x2d705fc: jmp    2d705fe
-    0x2d705fe: mov    r14,rax
-    0x2d70601: mov    rdi,rbx
-    0x2d70604: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2d70609: mov    rdi,r14
-    0x2d7060c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d70540);
+    auto& game = Context::Globals::GetContext()->GetStream().game;
+    game.InitializePlayerManager();
+    std::unique_ptr<Database::IDatabaseQuery1> rows(pkDatabase->Query(
+        "SELECT ID, StartingPosition from Players order by ID", -1));
+    if (!rows) return false;
+    while (rows->Step()) {
+        const unsigned int id = rows->GetInt(0);
+        if (id >= game.player_to_index.size()) continue;
+        auto& slot = kConfig.EditPlayerConfiguration(id);
+        slot.SetStartingPosition(GetPositionFromText(rows->GetText(1)));
+    }
+    return true;
 }
 
 // XP2 pending 0x2d70620

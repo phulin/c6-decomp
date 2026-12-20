@@ -1,0 +1,11 @@
+rva	implementation	test	status	limits	assembly
+0x2d636d0	GameCore::WorldBuilder::Map::ApplyMapAttribute	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	-	-
+0x2d635a0	GameCore::WorldBuilder::Map::ReadMapConfiguration	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	-	-
+0x2d66470	GameCore::WorldBuilder::Map::Serializer::ReadConfiguration	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	-	-
+0x2d66480	GameCore::WorldBuilder::Map::Serializer::ReadRequiredConfiguration	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	-	-
+0x2d70290	GameCore::WorldBuilder::Player::GetPositionFromText	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	Decimal comma-separated map coordinates. Uses C token scanning for the two tokens.	-
+0x2d70540	GameCore::WorldBuilder::Player::Serializer::ReadRequiredConfiguration	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	Current context supplies the player manager. Reject a missing query defensively. The native caller expects the Players schema.	-
+0x28eae80	GameCore::Configuration::Player::Instance::UnInitialize	tests/GameCore/Game/Initialization.cpp test_world_builder_input	partial	Clears decoded XP2 slot fields. Raw variant erasures including leader description keys and implicit owner list updates remain pending. The map reader refreshes lists explicitly.	inline
+0x2d701f0	GameCore::WorldBuilder::Player::GetSlotType	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	Taken maps to zero. Observer reaches the default of three.	-
+0x2d703d0	GameCore::WorldBuilder::Player::GetPlayerColorFromText	tests/GameCore/Game/Initialization.cpp test_world_builder_input	implemented	-	-
+0x2d6fed0	GameCore::WorldBuilder::Player::Serializer::ReadConfiguration	tests/GameCore/Game/Initialization.cpp test_world_builder_input	partial	Uses current game context and live definitions. Selective reset is partial. Civilization defaults and per-player attributes pending. Missing Players query returns false defensively.	inline

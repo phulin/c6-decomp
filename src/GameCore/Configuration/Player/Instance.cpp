@@ -3,7 +3,7 @@
 
 namespace GameCore::Configuration::Player {
 
-// XP2 pending 0x28eae80
+// Linux XP2 RVA 0x28eae80
 void Instance::UnInitialize() {
     /* XP2 assembly
     0x28eae80: push   r14
@@ -81,7 +81,17 @@ void Instance::UnInitialize() {
     0x28eafb0: pop    r14
     0x28eafb2: jmp    rax
     */
-    ::xp2::unimplemented(0x28eae80);
+    SetSlotStatus(2, nullptr);
+    civilization = 0;
+    civilization_name.reset();
+    description.clear();
+    short_description.clear();
+    leader = 0;
+    leader_name.reset();
+    display_name.clear();
+    leader_pool = 0;
+    team = -1;
+    nickname.clear();
 }
 
 // XP2 pending 0x28ebf40
