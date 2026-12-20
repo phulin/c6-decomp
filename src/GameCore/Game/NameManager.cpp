@@ -1,4 +1,5 @@
 #include "GameCore/Game/NameManager.hpp"
+#include "Collection/UnsortedUnique.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -226,9 +227,11 @@ void NameManager::GetPossibleCityNames(const Key& civilization, const Key& leade
 }
 
 // Linux XP2 RVA 0x2a00460
-void NameManager::RemoveDuplicates(Names&) const {
-    // XP2 UnsortedUnique (0x2a02200) sorts and compares addresses of distinct
-    // vector slots (0x2a043e0), so even repeated text survives in input order.
+void NameManager::RemoveDuplicates(Names& names) const {
+    if (names.empty()) return;
+    auto* first = names.data();
+    auto* end = Collection::UnsortedUnique(first, first + names.size());
+    names.erase(names.begin() + (end - first), names.end());
 }
 
 // Linux XP2 RVA 0x2a004b0

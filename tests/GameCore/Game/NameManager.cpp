@@ -1,4 +1,6 @@
 #include "GameCore/Game/NameManager.hpp"
+#include "Collection/UnsortedUnique.hpp"
+#include "String/Basic.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -66,12 +68,34 @@ void lifecycle() {
           !f.gameplay.calls && !f.map_rng.calls, "uninitialize clears both vectors and flag");
 }
 
+void unique_slots() {
+    check(Collection::UnsortedUnique<String::Basic*>(nullptr, nullptr) == nullptr,
+          "unallocated range has no slots");
+    String::Basic keys[]{"guard", "Z", "Z", "", "A", "Z", "tail"};
+    auto* first = keys + 1;
+    check(Collection::UnsortedUnique(first, first) == first, "empty range returns its start");
+    const auto* a = keys[1].c_str();
+    const auto* b = keys[2].c_str();
+    auto* end = Collection::UnsortedUnique(first, keys + 6);
+    check(end == keys + 6 && keys[0] == "guard" && keys[1].c_str() == a &&
+          keys[2].c_str() == b && keys[1] == "Z" && keys[2] == "Z" &&
+          keys[3].IsEmpty() && keys[4] == "A" &&
+          keys[5] == "Z" && keys[6] == "tail", "keep slot order and original string buffers");
+}
+
 void usage() {
     Fixture f;
     auto& n = f.names;
     for (auto key : {"X", "Y", "X", "", ""}) n.MarkCityNamedAsUsed(key);
     check(n.used == Names{"X", "Y", "", ""} && n.CityNameWasUsed("X") &&
           !n.CityNameWasUsed("x") && !n.CityNameWasUsed(""), "empty keys never test used");
+    Names empty;
+    n.RemoveDuplicates(empty);
+    check(empty.empty(), "unallocated candidate list stays empty");
+    const std::string long_key(100, 'Z');
+    Names mixed{long_key, "", "short", long_key};
+    n.RemoveDuplicates(mixed);
+    check(mixed == Names{long_key, "", "short", long_key}, "self-swaps preserve short and long names");
     Names candidates{"X", "X", "x", "", "X", "x"};
     n.RemoveDuplicates(candidates);
     check(candidates == Names{"X", "X", "x", "", "X", "x"}, "unique slot addresses preserve equal keys");
@@ -349,6 +373,7 @@ int main(int argc, char** argv) {
         classes();
         parts();
         veteran();
+        unique_slots();
         usage();
         catalog_queries();
         fallback();
