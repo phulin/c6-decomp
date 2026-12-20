@@ -16,7 +16,7 @@ def quote(path):
     return str(path).replace("$", "$$").replace(" ", "$ ").replace(":", "$:")
 
 
-def check(tree, build, jobs):
+def check(tree, build, jobs, functions_only=False):
     if jobs < 1:
         raise SystemExit("Expected a positive job count")
     tree = tree.resolve()
@@ -25,7 +25,8 @@ def check(tree, build, jobs):
         raise SystemExit("Configure target/cpp in Debug mode first (see AGENTS.md)")
     include = tree / "include"
     with (tree / "declarations.jsonl").open() as rows:
-        headers = sorted({json.loads(row)["header"] for row in rows})
+        headers = sorted({row["header"] for row in map(json.loads, rows)
+                          if not functions_only or row["kind"] == "functions"})
     if not headers:
         raise SystemExit("No declaration headers found")
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
@@ -84,5 +85,6 @@ if __name__ == "__main__":
     parser.add_argument("--tree", type=Path, default=ROOT / "target/reconstruction/generated")
     parser.add_argument("--build", type=Path, default=ROOT / "target/cpp")
     parser.add_argument("-j", "--jobs", type=int, default=3)
+    parser.add_argument("--functions-only", action="store_true", help="check namespace function headers only")
     args = parser.parse_args()
-    raise SystemExit(check(args.tree, args.build, args.jobs))
+    raise SystemExit(check(args.tree, args.build, args.jobs, args.functions_only))

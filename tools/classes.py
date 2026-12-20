@@ -29,7 +29,9 @@ def extract(output=OUT, image=IMAGE, reconstruction=False):
     if reconstruction:
         paths["aliases"] = output / "aliases.jsonl"
         paths["functions"] = output / "functions.jsonl"
-        command.extend(["--reconstruction", paths["aliases"].with_suffix(".tmp"),
+        paths["free-functions"] = output / "free-functions.jsonl"
+        command.extend(["--free-functions", paths["free-functions"].with_suffix(".tmp"),
+                        "--reconstruction", paths["aliases"].with_suffix(".tmp"),
                         "--functions", paths["functions"].with_suffix(".tmp")])
     with paths["types"].with_suffix(".tmp").open("w") as f:
         subprocess.run(command, stdout=f, check=True)

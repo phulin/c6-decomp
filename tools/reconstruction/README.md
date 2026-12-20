@@ -64,3 +64,20 @@ and per-method results. A matching declaration does not establish behavior.
 symbol check compares their exports to the pinned image. Remaining externals
 can be unresolved in a static archive. Linking, runtime behavior and matching
 the original machine code are separate checks.
+
+## Namespace functions
+
+After refreshing DWARF, use `python3 -B tools/reconstruction/generate.py` to
+include free functions in the declaration tree. Include
+`GameCore/Definitions/Functions.hpp`, `Serialization/Functions.hpp` or the
+corresponding namespace header. Global overloads live in `Functions.hpp`.
+Run `python3 -B tools/reconstruction/standalone.py --functions-only` to check
+these headers independently.
+
+The extractor groups external subprograms by linkage in
+`target/reconstruction/free-functions.jsonl`. The generated copy records
+each header or an omission reason. A template instantiation does not identify
+the primary template's parameter pattern. These instances, inaccessible nested
+types and functions without known addresses stay in the index. Separate
+`functions.jsonl` records inferred from typed template arguments still supply
+the individual headers needed by class declarations.
