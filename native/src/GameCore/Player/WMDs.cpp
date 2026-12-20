@@ -34,3 +34,17 @@ namespace GameCore::Player {
 WMDs::~WMDs() = default;
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x27f6370
+int WMDs::GetWMDListSize() const {
+    return m_aiWMDs.get().size();
+}
+
+// Linux XP2 RVA 0x242b860
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > WMDs::GetWMDs() const {
+    return m_aiWMDs.get();
+}
+
+} // namespace GameCore::Player

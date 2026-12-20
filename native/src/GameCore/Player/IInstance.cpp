@@ -47,4 +47,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b1c5e0
 IInstance::IInstance() = default;
 
+// Linux XP2 RVA 0x2b1c600
+IInstance::~IInstance() = default;
+
 } // namespace GameCore::Player

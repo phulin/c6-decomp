@@ -26,3 +26,12 @@ namespace GameCore::Player {
 Goody_Hut::~Goody_Hut() = default;
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b06380
+void Goody_Hut::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+}
+
+} // namespace GameCore::Player

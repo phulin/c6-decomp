@@ -15,3 +15,22 @@ namespace GameCore::Player {
 DiplomaticModifierTracker::DiplomaticModifierTracker() = default;
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x20a0960
+GameCore::FixedPoint DiplomaticModifierTracker::Value() const {
+    return m_currentValue;
+}
+
+// Linux XP2 RVA 0x2adcce0
+const ::String::Basic & DiplomaticModifierTracker::GetName() const {
+    return m_modifierName;
+}
+
+// Linux XP2 RVA 0x2adcd70
+GameCore::DiplomaticVisibilityTypes DiplomaticModifierTracker::Visibility() const {
+    return m_visibility;
+}
+
+} // namespace GameCore::Player
