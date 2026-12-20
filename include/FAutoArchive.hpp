@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+class FGameSyncInterface;
+namespace AutoVariable { FGameSyncInterface* GetSyncManager(); }
 namespace Serialization { class IStream; }
 
 struct FAutoArchiveHeader {
@@ -47,6 +49,10 @@ struct FAutoArchive {
 
     void* owner;
     Simulation::ArchiveSync* sync;
+    FGameSyncInterface* GetGameSyncManager();
+private:
+    FGameSyncInterface* gameSyncManager;
+public:
     FAutoArchiveHeader header;
     bool debug_full_payload_delta_union = false;
     std::vector<Variable> variables;

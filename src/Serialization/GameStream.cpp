@@ -1,3 +1,7 @@
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Tutorial/Instance.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -918,6 +922,8 @@ void Instance::DetachCapabilities() {
 }
 
 Instance::~Instance() {
+    GetTuner().Uninitialize();
+    ReleaseManagers();
     if (m_pkGame) ReleaseGame(true);
     m_pkScriptingManager.reset();
     DetachCapabilities();
@@ -1594,6 +1600,8 @@ void Instance::Uninitialize() {
     */
     if (!m_Initialized) return;
     m_Initialized = false;
+    GetTuner().Uninitialize();
+    ReleaseManagers();
     ReleaseGame(true);
     m_pkScriptingManager.reset();
     m_pGameplayDatabase.reset();
@@ -1802,9 +1810,12 @@ void Instance::UnRegisterAutoArchiveTypes() {
     0x290c8fd: mov    rdi,rbx
     0x290c900: call   1f76d40 <_Unwind_Resume@plt>
     */
+    archiveFactories.erase("Trade::Edge");
+    archiveFactories.erase("District::Instance");
     archiveFactories.erase("AI::CityBuild");
     archiveFactories.erase("BehaviorTree");
     archiveFactories.erase("AI::Operation");
+    archiveFactories.erase("DynamicModifier");
 }
 
 // Linux XP2 RVA 0x290c910
@@ -1918,25 +1929,14 @@ bool Instance::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig,
     }
     if (!stream.game.InitializeNewGame()) return false;
     if (achievements && stream.run) stream.run(RestoreStep::startup_achievements);
+    if (m_pkWorldBuilder) m_pkWorldBuilder->StartupGame();
     return true;
 }
 
-// XP2 pending 0x290cd10
+// Linux XP2 RVA 0x290cd10
 GameCore::WorldBuilder::Manager & Instance::GetWorldBuilder() {
-    /* XP2 assembly
-    0x290cd10: push   rbx
-    0x290cd11: mov    rbx,rdi
-    0x290cd14: cmp    QWORD PTR [rbx+0x1a20],0x0
-    0x290cd1c: jne    290cd31
-    0x290cd1e: mov    rax,QWORD PTR [rbx]
-    0x290cd21: mov    rdi,rbx
-    0x290cd24: call   QWORD PTR [rax+0xb8]
-    0x290cd2a: mov    QWORD PTR [rbx+0x1a20],rax
-    0x290cd31: mov    rax,QWORD PTR [rbx+0x1a20]
-    0x290cd38: pop    rbx
-    0x290cd39: ret
-    */
-    ::xp2::unimplemented(0x290cd10);
+    if (!m_pkWorldBuilder) m_pkWorldBuilder.reset(CreateWorldBuilderManager());
+    return *m_pkWorldBuilder;
 }
 
 // XP2 pending 0x290cd40
@@ -2194,8 +2194,13 @@ void Instance::StartupGame() {
         owner.RegisterComponents();
         owner.CreateComponents();
         Globals::ms_pkParameters = &owner.GetParameters();
+        GetWorldBuilder().Initialize();
         RegisterAutoArchiveTypes();
+        m_pkTutorial.reset(CreateTutorial());
+        GetTuner().Initialize();
     } catch (...) {
+        GetTuner().Uninitialize();
+        UnRegisterAutoArchiveTypes();
         ReleaseGame(false);
         throw;
     }
@@ -2216,6 +2221,11 @@ void Instance::LoadCatalogs() {
     m_pkTags = std::make_unique<GameCore::Tag::Repository>(Simulation::Initialization::ReadTags(*db));
     m_pkDefinitions->Initialize(db);
     indices.Initialize();
+}
+
+static Trade::Manager* ArchiveTradeManager() {
+    const auto* game = Globals::GetGame();
+    return game && game->components ? Trade::Manager::Edit(*game->components) : nullptr;
 }
 
 // Linux XP2 RVA 0x290cfc0
@@ -2440,9 +2450,27 @@ void Instance::RegisterAutoArchiveTypes() {
     0x290d372: call   1f76d40 <_Unwind_Resume@plt>
     */
     using Trees = AI::BehaviorTree::Manager;
+    archiveFactories["Trade::Edge"] = {
+        [](FAutoArchiveHeader& header, Serialization::IStream& data) {
+            auto* trade = ArchiveTradeManager();
+            return trade ? trade->CreateEdge(header, data) : nullptr;
+        },
+        [](FAutoArchiveHeader& header) {
+            auto* trade = ArchiveTradeManager();
+            return trade && trade->DestroyEdge(header);
+        }};
+    archiveFactories["District::Instance"] = {City::Manager::CreateDistrict, City::Manager::DestroyDistrict};
     archiveFactories["AI::CityBuild"] = {AI::CityManager::CreateCityBuildAi, AI::CityManager::DestroyCityBuildAi};
     archiveFactories["BehaviorTree"] = {Trees::CreateBehaviorTree, Trees::DestroyBehaviorTree};
     archiveFactories["AI::Operation"] = {AI::Military::CreateOperation, AI::Military::DestroyOperation};
+    archiveFactories["DynamicModifier"] = {GameEffects::ModifierSystem::CreateDynamicModifier,
+                                            GameEffects::ModifierSystem::DestroyDynamicModifier};
+}
+
+void Instance::ReleaseManagers() {
+    if (m_pkWorldBuilder) m_pkWorldBuilder->Uninitialize();
+    m_pkWorldBuilder.reset();
+    m_pkTutorial.reset();
 }
 
 void Instance::ReleaseGame(bool release_rules_first) {
@@ -2450,7 +2478,10 @@ void Instance::ReleaseGame(bool release_rules_first) {
         auto& owner = *m_pkGame->components;
         if (release_rules_first) GameCore::Rules::Manager::Set(owner, nullptr);
         if (game_stream) game_stream->Uninitialize();
-        if (!release_rules_first) GameCore::Rules::Manager::Set(owner, nullptr);
+        if (!release_rules_first) {
+            ReleaseManagers();
+            GameCore::Rules::Manager::Set(owner, nullptr);
+        }
         m_pkGame.reset();
         game_stream.reset();
     }
@@ -2554,7 +2585,10 @@ void Instance::ShutdownGame() {
     0x290d4ff: pop    r14
     0x290d501: jmp    1f09300 <FAutoArchive_ShutdownClassNameMap()@plt>
     */
+    GetTuner().Uninitialize();
+    if (m_pkWorldBuilder) m_pkWorldBuilder->ShutdownGame();
     if (m_pkScriptingManager) m_pkScriptingManager->ShutdownGame();
+    if (!m_pkGame) ReleaseManagers();
     ReleaseGame(false);
     m_pkDefinitions.reset();
     DetachCapabilities();
@@ -2568,43 +2602,9 @@ GameCore::Game::Instance * Instance::CreateGame() {
     return new Simulation::Components::Game(*this, {}, source.config, source.map_random, source.effects);
 }
 
-// XP2 pending 0x290d590
+// Linux XP2 RVA 0x290d590
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
-    /* XP2 assembly
-    0x290d590: push   rbp
-    0x290d591: push   r14
-    0x290d593: push   rbx
-    0x290d594: mov    rbp,rdi
-    0x290d597: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x290d59c: mov    r14d,eax
-    0x290d59f: lea    rdx,[rip+0x621b95]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d5a6: mov    edi,0x1
-    0x290d5ab: mov    ecx,0x271
-    0x290d5b0: mov    r8d,0x33
-    0x290d5b6: xor    r9d,r9d
-    0x290d5b9: mov    esi,r14d
-    0x290d5bc: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x290d5c1: mov    rbx,rax
-    0x290d5c4: mov    rdi,rbx
-    0x290d5c7: mov    rsi,rbp
-    0x290d5ca: call   1f3f540 <GameCore::Tutorial::Instance::Instance(GameCore::Context::Instance*)@plt>
-    0x290d5cf: mov    rax,rbx
-    0x290d5d2: pop    rbx
-    0x290d5d3: pop    r14
-    0x290d5d5: pop    rbp
-    0x290d5d6: ret
-    0x290d5d7: mov    rbp,rax
-    0x290d5da: lea    rdx,[rip+0x621b5a]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d5e1: mov    ecx,0x271
-    0x290d5e6: mov    r8d,0x33
-    0x290d5ec: xor    r9d,r9d
-    0x290d5ef: mov    rdi,rbx
-    0x290d5f2: mov    esi,r14d
-    0x290d5f5: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x290d5fa: mov    rdi,rbp
-    0x290d5fd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x290d590);
+    return new Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
@@ -2612,41 +2612,9 @@ GameCore::Scripting::Manager* Instance::CreateScriptingManager() {
     return new GameCore::Scripting::Manager;
 }
 
-// XP2 pending 0x290d680
+// Linux XP2 RVA 0x290d680
 GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
-    /* XP2 assembly
-    0x290d680: push   rbp
-    0x290d681: push   r14
-    0x290d683: push   rbx
-    0x290d684: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x290d689: mov    ebp,eax
-    0x290d68b: lea    rdx,[rip+0x621aa9]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d692: mov    edi,0x2e8
-    0x290d697: mov    ecx,0x27d
-    0x290d69c: mov    r8d,0x33
-    0x290d6a2: xor    r9d,r9d
-    0x290d6a5: mov    esi,ebp
-    0x290d6a7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x290d6ac: mov    rbx,rax
-    0x290d6af: mov    rdi,rbx
-    0x290d6b2: call   1f14ee0 <GameCore::WorldBuilder::Manager::Manager()@plt>
-    0x290d6b7: mov    rax,rbx
-    0x290d6ba: pop    rbx
-    0x290d6bb: pop    r14
-    0x290d6bd: pop    rbp
-    0x290d6be: ret
-    0x290d6bf: mov    r14,rax
-    0x290d6c2: lea    rdx,[rip+0x621a72]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d6c9: mov    ecx,0x27d
-    0x290d6ce: mov    r8d,0x33
-    0x290d6d4: xor    r9d,r9d
-    0x290d6d7: mov    rdi,rbx
-    0x290d6da: mov    esi,ebp
-    0x290d6dc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x290d6e1: mov    rdi,r14
-    0x290d6e4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x290d680);
+    return new WorldBuilder::Manager;
 }
 
 // XP2 pending 0x290d6f0
@@ -2686,13 +2654,9 @@ GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     ::xp2::unimplemented(0x290d6f0);
 }
 
-// XP2 pending 0x290d880
+// Linux XP2 RVA 0x290d880
 GameCore::Tuner::Manager & Instance::GetTuner() {
-    /* XP2 assembly
-    0x290d880: lea    rax,[rdi+0x19e0]
-    0x290d887: ret
-    */
-    ::xp2::unimplemented(0x290d880);
+    return m_kTuner;
 }
 
 // XP2 pending 0x2cb5190
@@ -2711,13 +2675,9 @@ GameCore::Scripting::Manager& Instance::GetScripting() {
     return *m_pkScriptingManager;
 }
 
-// XP2 pending 0x2da4dd0
+// Linux XP2 RVA 0x2da4dd0
 GameCore::Tutorial::Instance * Instance::GetTutorial() {
-    /* XP2 assembly
-    0x2da4dd0: mov    rax,QWORD PTR [rdi+0x19d8]
-    0x2da4dd7: ret
-    */
-    ::xp2::unimplemented(0x2da4dd0);
+    return m_pkTutorial.get();
 }
 
 } // namespace GameCore::Context

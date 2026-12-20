@@ -11,7 +11,7 @@ namespace Simulation::Initialization { struct Initializer; struct PlayerStorage;
 namespace Simulation::Components {
 
 struct PlayerSlot;
-struct PlayerManager {
+struct PlayerManager : GameCore::Player::Manager {
     PlayerManager();
     ~PlayerManager();
     PlayerSlot* slot = nullptr;

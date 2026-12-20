@@ -1,7 +1,6 @@
 #include "GameCore/WorldBuilder/Mod/Manager.hpp"
 
 // XP2 test 0x2d67d30 Manager::Initialize
-// XP2 test 0x2d68140 Manager::Uninitialize
 // XP2 test 0x2d68150 Manager::EditMetaData
 // XP2 test 0x2d68160 Manager::EditMapSettings
 // XP2 test 0x2d68170 Manager::EditWorldBuilderSettings

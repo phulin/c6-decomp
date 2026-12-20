@@ -1,141 +1,37 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ScriptSystem.hpp"
 #include "GameCore/Tuner/Manager.hpp"
 
 namespace GameCore::Tuner {
 
-// XP2 pending 0x2d56390
+// Linux XP2 RVA 0x2d56390
 Manager::Manager() {
-    /* XP2 assembly
-    0x2d56390: mov    QWORD PTR [rdi],0x0
-    0x2d56397: add    rdi,0x8
-    0x2d5639b: jmp    1f4a550 <Types::List<GameCore::Tuner::Manager::StateEntry, 1u, 0u>::List()@plt>
-    */
-    xp2::unimplemented(0x2d56390);
+    m_pkPrimaryLuaState = nullptr;
 }
 
-// XP2 pending 0x2d563a0
+// Linux XP2 RVA 0x2d563a0
 Manager::~Manager() {
-    /* XP2 assembly
-    0x2d563a0: push   r14
-    0x2d563a2: push   rbx
-    0x2d563a3: push   rax
-    0x2d563a4: mov    rbx,rdi
-    0x2d563a7: call   1f42d50 <GameCore::Tuner::Manager::Uninitialize()@plt>
-    0x2d563ac: add    rbx,0x8
-    0x2d563b0: mov    rdi,rbx
-    0x2d563b3: add    rsp,0x8
-    0x2d563b7: pop    rbx
-    0x2d563b8: pop    r14
-    0x2d563ba: jmp    1f784f0 <Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > >::~CustomList_Tail_Member()@plt>
-    0x2d563bf: mov    r14,rax
-    0x2d563c2: add    rbx,0x8
-    0x2d563c6: mov    rdi,rbx
-    0x2d563c9: call   1f784f0 <Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > >::~CustomList_Tail_Member()@plt>
-    0x2d563ce: mov    rdi,r14
-    0x2d563d1: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2d563a0);
+    Uninitialize();
 }
 
-// XP2 pending 0x2d563e0
+// Linux XP2 RVA 0x2d563e0
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d563e0: push   r15
-    0x2d563e2: push   r14
-    0x2d563e4: push   r13
-    0x2d563e6: push   r12
-    0x2d563e8: push   rbx
-    0x2d563e9: sub    rsp,0x20
-    0x2d563ed: mov    r14,rdi
-    0x2d563f0: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2d563f5: mov    r13,rax
-    0x2d563f8: mov    rsi,QWORD PTR [r14]
-    0x2d563fb: test   rsi,rsi
-    0x2d563fe: je     2d56411
-    0x2d56400: mov    rax,QWORD PTR [r13+0x0]
-    0x2d56404: mov    rdi,r13
-    0x2d56407: call   QWORD PTR [rax+0x8]
-    0x2d5640a: mov    QWORD PTR [r14],0x0
-    0x2d56411: add    r14,0x8
-    0x2d56415: mov    r15,rsp
-    0x2d56418: mov    rdi,r15
-    0x2d5641b: mov    rsi,r14
-    0x2d5641e: call   1f9c6a0 <Types::List<GameCore::Tuner::Manager::StateEntry, 1u, 0u>::begin()@plt>
-    0x2d56423: lea    r12,[rsp+0x10]
-    0x2d56428: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2d56430: mov    rdi,r12
-    0x2d56433: mov    rsi,r14
-    0x2d56436: call   1f65740 <Types::List<GameCore::Tuner::Manager::StateEntry, 1u, 0u>::end()@plt>
-    0x2d5643b: mov    rdi,r15
-    0x2d5643e: mov    rsi,r12
-    0x2d56441: call   1fa1ab0 <Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail>::operator!=(Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail> const&) const@plt>
-    0x2d56446: mov    ebx,eax
-    0x2d56448: mov    rdi,r12
-    0x2d5644b: call   1ef7db0 <Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail>::~base_iterator()@plt>
-    0x2d56450: test   bl,bl
-    0x2d56452: je     2d5647a
-    0x2d56454: mov    rax,QWORD PTR [r13+0x0]
-    0x2d56458: mov    rbx,QWORD PTR [rax+0x8]
-    0x2d5645c: mov    rdi,r15
-    0x2d5645f: call   1e21610 <Types::List<GameCore::Tuner::Manager::StateEntry, 1u, 0u>::iterator::operator*()@plt>
-    0x2d56464: mov    rsi,QWORD PTR [rax+0x420]
-    0x2d5646b: mov    rdi,r13
-    0x2d5646e: call   rbx
-    0x2d56470: mov    rdi,r15
-    0x2d56473: call   1e6d6f0 <Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail>::operator++()@plt>
-    0x2d56478: jmp    2d56430
-    0x2d5647a: mov    rdi,rsp
-    0x2d5647d: call   1ef7db0 <Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail>::~base_iterator()@plt>
-    0x2d56482: mov    rdi,r14
-    0x2d56485: call   1eb82f0 <Types::List<GameCore::Tuner::Manager::StateEntry, 1u, 0u>::clear()@plt>
-    0x2d5648a: add    rsp,0x20
-    0x2d5648e: pop    rbx
-    0x2d5648f: pop    r12
-    0x2d56491: pop    r13
-    0x2d56493: pop    r14
-    0x2d56495: pop    r15
-    0x2d56497: ret
-    0x2d56498: jmp    2d5649a
-    0x2d5649a: mov    rbx,rax
-    0x2d5649d: mov    rdi,rsp
-    0x2d564a0: call   1ef7db0 <Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator<Types::CustomList_Core<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> >, Types::CustomList_Tail_Member<Types::SparseVector<Types::ListNodePolicy<GameCore::Tuner::Manager::StateEntry>, Types::LinearAlloc::Default<1u, 0u> > > >::base_iterator_tail>::~base_iterator()@plt>
-    0x2d564a5: mov    rdi,rbx
-    0x2d564a8: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d563e0);
+    auto* scripts = Context::Globals::GetScriptSystem();
+    if (m_pkPrimaryLuaState) {
+        scripts->FreeLuaThread(m_pkPrimaryLuaState);
+        m_pkPrimaryLuaState = nullptr;
+    }
+    for (auto& entry : m_aLuaStates) scripts->FreeLuaThread(entry.m_pkState);
+    m_aLuaStates.clear();
 }
 
-// XP2 pending 0x2d564b0
+// Linux XP2 RVA 0x2d564b0
 void Manager::Initialize() {
-    /* XP2 assembly
-    0x2d564b0: push   r14
-    0x2d564b2: push   rbx
-    0x2d564b3: push   rax
-    0x2d564b4: mov    r14,rdi
-    0x2d564b7: call   1f42d50 <GameCore::Tuner::Manager::Uninitialize()@plt>
-    0x2d564bc: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2d564c1: mov    rbx,rax
-    0x2d564c4: mov    rax,QWORD PTR [rbx]
-    0x2d564c7: lea    rsi,[rip+0x232cfc]        # 2f891ca <GameCore::Stopwatch::Log(char const*, double)::ms_nestingOffset+0x1aa>
-    0x2d564ce: mov    edx,0x1
-    0x2d564d3: mov    rdi,rbx
-    0x2d564d6: call   QWORD PTR [rax]
-    0x2d564d8: mov    QWORD PTR [r14],rax
-    0x2d564db: test   rax,rax
-    0x2d564de: je     2d564f6
-    0x2d564e0: mov    rcx,QWORD PTR [rbx]
-    0x2d564e3: mov    rcx,QWORD PTR [rcx+0x10]
-    0x2d564e7: mov    rdi,rbx
-    0x2d564ea: mov    rsi,rax
-    0x2d564ed: add    rsp,0x8
-    0x2d564f1: pop    rbx
-    0x2d564f2: pop    r14
-    0x2d564f4: jmp    rcx
-    0x2d564f6: add    rsp,0x8
-    0x2d564fa: pop    rbx
-    0x2d564fb: pop    r14
-    0x2d564fd: ret
-    */
-    xp2::unimplemented(0x2d564b0);
+    Uninitialize();
+    auto* scripts = Context::Globals::GetScriptSystem();
+    if (!scripts) return;
+    m_pkPrimaryLuaState = scripts->CreateLuaThread("GameCore_Tuner", true);
+    if (m_pkPrimaryLuaState) scripts->ExposeStateToTuner(m_pkPrimaryLuaState);
 }
 
 // XP2 pending 0x2d56500
@@ -498,26 +394,13 @@ void Manager::UnloadState(const ::Types::IOPath * pszPath) {
     xp2::unimplemented(0x2d56850);
 }
 
-// XP2 pending 0x2d56c70
+// Linux XP2 RVA 0x2d56c70
 Manager::StateEntry::StateEntry() {
-    /* XP2 assembly
-    0x2d56c70: push   rbx
-    0x2d56c71: mov    rbx,rdi
-    0x2d56c74: call   1eaf870 <Path::FixedBuffer::FixedBuffer()@plt>
-    0x2d56c79: mov    QWORD PTR [rbx+0x420],0x0
-    0x2d56c84: pop    rbx
-    0x2d56c85: ret
-    */
-    xp2::unimplemented(0x2d56c70);
+    m_pkState = nullptr;
 }
 
-// XP2 pending 0x2d56c90
-Manager::StateEntry::~StateEntry() {
-    /* XP2 assembly
-    0x2d56c90: jmp    1e56a50 <String::Base<(String::Encoding)4>::~Base()@plt>
-    */
-    xp2::unimplemented(0x2d56c90);
-}
+// Linux XP2 RVA 0x2d56c90
+Manager::StateEntry::~StateEntry() = default;
 
 // XP2 pending 0x2d57570
 Manager::StateEntry::StateEntry(Manager::StateEntry &&) {

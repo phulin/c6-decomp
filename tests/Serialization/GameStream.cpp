@@ -1,3 +1,6 @@
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/Tutorial/Instance.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
 #include "Serialization/TypeHelpers.hpp"
 #include "GameCore/Analysis/Manager.hpp"
@@ -2915,6 +2918,39 @@ struct EmptyGameplayDatabase final : Database::IDatabaseConnection1 {
     Database::IDatabaseQuery1* Query(const char*, int) override { return nullptr; }
 };
 
+void tuner_lifetime() {
+    struct Host : Simulation::Test::ScriptHost {
+        std::string calls;
+        bool available = true;
+        lua_State* token() { return reinterpret_cast<lua_State*>(this); }
+        lua_State* CreateLuaThread(const char* title, bool flag) override {
+            check(std::string_view(title) == "GameCore_Tuner" && flag, "tuner thread arguments");
+            calls += 'C';
+            return available ? token() : nullptr;
+        }
+        void FreeLuaThread(lua_State* state) override {
+            check(state == token(), "free owned tuner state");
+            calls += 'F';
+        }
+        void ExposeStateToTuner(lua_State* state) override {
+            check(state == token(), "expose created tuner state");
+            calls += 'E';
+        }
+    } host;
+    {
+        GameCore::Tuner::Manager::StateEntry entry;
+        GameCore::Tuner::Manager tuner;
+        tuner.Initialize();
+        host.available = false;
+        tuner.Initialize();
+        tuner.Uninitialize();
+        check(host.calls == "CEFC", "replace tuner state before a rejected creation");
+        host.available = true;
+        tuner.Initialize();
+    }
+    check(host.calls == "CEFCCEF", "tuner destruction releases the last thread");
+}
+
 void context_lifetime() {
     using GameCore::Context::Globals;
     InstanceHost f;
@@ -2947,8 +2983,28 @@ void context_lifetime() {
     } catch (Rejected) {}
     check(!Globals::GetGame() && !Globals::GetParameters() && !context.GetGame() && &context.GetStream() == &f.stream,
           "failed registration releases the incomplete game before retry");
+    check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance &&
+          context.archiveFactories.empty(), "failed startup has no published managers or factories");
+    auto* builder = &context.GetWorldBuilder();
+    check(builder == &context.GetWorldBuilder() && !builder->IsGenerating() &&
+          builder == &GameCore::WorldBuilder::Manager::GetInstance(), "lazy builder belongs to context");
+    builder->SetAdvancedMode(true);
+    builder->SetMod(false);
     context.resolve_game = factories;
     context.StartupGame();
+    check(builder->IsMod() && !builder->IsAdvancedMode(), "startup resets editor flags");
+    Types::GUID id{1, 2, 3, {4, 5, 6, 7, 8, 9, 10, 11}};
+    builder->SetID(id);
+    builder->SetMod(false);
+    builder->SetAdvancedMode(true);
+    check(builder->GetID() == id && !builder->IsMod() && builder->IsAdvancedMode(), "builder identity");
+    auto* tutorial = context.GetTutorial();
+    auto* tuner = &context.GetTuner();
+    check(tutorial && &context.GetWorldBuilder() == builder, "startup reuses builder and creates tutorial");
+    const auto modifier = context.archiveFactories.at("DynamicModifier");
+    check(modifier.create == GameEffects::ModifierSystem::CreateDynamicModifier &&
+          modifier.destroy == GameEffects::ModifierSystem::DestroyDynamicModifier,
+          "archive registry selects both dynamic modifier callbacks");
     check(context.archiveFactories.contains("BehaviorTree") && context.archiveFactories.contains("AI::Operation") &&
           context.archiveFactories.contains("AI::CityBuild"), "context registered AI archive factories");
     auto* owner = dynamic_cast<GameCore::XP2::Game::Instance*>(context.GetGame());
@@ -2963,6 +3019,34 @@ void context_lifetime() {
           game.capability_manager == context.GetCapabilities() && !game.IsInitialized() &&
           rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} && rng(f.map_rng) == map_rng,
           "creation publishes the archive without starting turns or drawing");
+    {
+        FAutoArchiveHeader invalid{UINT64_MAX, "District::Instance"};
+        const auto district = context.archiveFactories.at("District::Instance");
+        std::stringstream packet;
+        const std::array<Hash, 6> yields{101, 102, 103, 104, 105, 106};
+        Serialization::IStream input{packet, {}, yields};
+        check(!district.create(invalid, input) && !district.destroy(invalid) && packet.good(),
+              "invalid district archive rejected before payload access");
+        const auto edge = context.archiveFactories.at("Trade::Edge");
+        FAutoArchiveHeader missing{0x1d000dffffULL, "Trade::Edge"};
+        check(!edge.create(missing, input) && !edge.destroy(missing) && packet.good(),
+              "missing trade component rejects callbacks without reading");
+    }
+    auto& players = Globals::GetPlayerManager();
+    const auto oldPlayer = game.processor.local_player;
+    const auto oldObserver = game.local_observer;
+    game.processor.local_player = 7;
+    players.InitializeLocalObserver(GameCore::PlayerTypes(1000));
+    check(&players == owner->ActiveManager() && int(Globals::GetLocalPlayer()) == 7 &&
+          int(Globals::GetLocalObserver()) == 1000 && int(players.GetLocalObserver()) == 1000 &&
+          players.ObserverCanSeePlayer(GameCore::PlayerTypes(3)), "local observer shares the active roster");
+    game.local_observer = oldObserver;
+    game.processor.local_player = oldPlayer;
+    check(int(players.GetLocalObserver()) == oldObserver && !Globals::IsGenerating(),
+          "processor updates feed the observer getter");
+    game.generating = true;
+    check(Globals::IsGenerating(), "game generation alone sets the global flag");
+    game.generating = false;
     check(context.InitializeNewGame(nullptr, nullptr) && game.IsInitialized() && owner->ActiveManager()->allocated == 2 &&
           game.GetAlive() == std::vector<Id>{0, 1} && game.GetPlayer(0)->game == &game,
           "new game uses the owned player roster");
@@ -2974,6 +3058,8 @@ void context_lifetime() {
     const auto drawn = rng(game.gameplay);
     auto previous = game.signals;
     context.StartupGame();
+    check(context.GetTutorial() == tutorial && &context.GetTuner() == tuner &&
+          &context.GetWorldBuilder() == builder, "catalog refresh preserves managers");
     check(context.GetGame() == owner && game.signals == previous && rng(game.gameplay) == drawn &&
           game.capability_manager == context.GetCapabilities(), "catalog replacement keeps the live game");
     struct MapBoundary {};
@@ -3008,11 +3094,15 @@ void context_lifetime() {
     const auto callback = stream.run;
     stream.run = [&](S step) {
         if (step == S::unsubscribe_lua)
-            observed = Globals::GetGame() == owner && Globals::GetParameters() == &owner->GetParameters() &&
+            observed = builder->GetID() == Types::GUID{} && builder->IsMod() && builder->IsAdvancedMode() &&
+                       context.GetTutorial() == tutorial && GameCore::WorldBuilder::Manager::ms_pkInstance == builder &&
+                       Globals::GetGame() == owner && Globals::GetParameters() == &owner->GetParameters() &&
                        context.GetDefinitions() && owner->rules && game.IsUninitializing() && rng(game.gameplay) == drawn;
         callback(step);
     };
     context.ShutdownGame();
+    check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance &&
+          context.archiveFactories.contains("DynamicModifier"), "shutdown keeps factories until uninitialize");
     check(observed && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
           !Globals::GetParameters() && !context.GetDefinitions() && !f.deal_context.registered &&
           &context.GetStream() == &f.stream && !f.game.initialized && rng(f.gameplay) == host_rng,
@@ -3030,6 +3120,8 @@ void context_lifetime() {
     fresh.InitializeGame();
     previous = fresh.signals;
     context.Uninitialize();
+    check(!context.GetTutorial() && !GameCore::WorldBuilder::Manager::ms_pkInstance,
+          "direct uninitialize releases both managers");
     check(context.archiveFactories.empty() && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
           !context.GetGameplayDatabase() && context.GetDefinitions(), "full context release also uninitializes a live game");
 }
@@ -3535,6 +3627,34 @@ void map_reload() {
     game.SetCurrentGameTurn(53);
     f.state->keyed_parameters.scalars[12].Set(101);
     map.Initialize({2, 1, 60, -70, true, false, 0});
+    using GameCore::Context::Globals;
+    const auto observer = game.local_observer;
+    game.local_observer = 1000;
+    check(&Globals::GetPlayerVisibility() == &map.GetPlayerVisibility() &&
+          &Globals::GetLocalObserverVisibility() == &map.GetPlayerVisibility(1000),
+          "observer all uses map visibility");
+    game.local_observer = -1;
+    check(&Globals::GetLocalObserverVisibility() == &map.GetPlayerVisibility(-1),
+          "invalid observer uses no visibility");
+    game.local_observer = observer;
+    {
+        std::stringstream packet;
+        const std::array<Hash, 6> yields{101, 102, 103, 104, 105, 106};
+        Serialization::IStream input{packet, {}, yields};
+        using GameCore::Trade::Vertex;
+        GameCore::Trade::Edge original;
+        original.Initialize(29, Vertex(Vertex::Kind::city, 1, 3), Vertex(Vertex::Kind::city, 2, 7));
+        Serialization::OStream output{packet, input.definitions, yields};
+        original.Write(output);
+        packet.seekg(4); // Host strips the save version for archive payloads.
+        const auto edge = f.session.archiveFactories.at("Trade::Edge");
+        auto& header = original.GetAutoArchive().getHeader();
+        auto& graph = GameCore::Trade::Manager::Edit(f.owner)->graph;
+        auto* loaded = edge.create(header, input);
+        check(loaded && graph.EditEdge(29) && &graph.EditEdge(29)->GetAutoArchive() == loaded &&
+              packet.peek() == EOF && edge.destroy(header) && !edge.destroy(header) && !graph.EditEdge(29),
+              "registered trade callbacks load and remove an edge on the current game");
+    }
     auto* area = map.EditAreas().Add();
     area->Initialize(area->GetID(), false);
     auto* land = map.EditLandmasses().Add();
@@ -6425,6 +6545,7 @@ int main(int argc, char** argv) try {
     quest_records();
     linked_records();
     world_reload();
+    tuner_lifetime();
     context_lifetime();
     instance_lifetime();
     plot_records();
@@ -6461,12 +6582,7 @@ int main(int argc, char** argv) try {
 // XP2 test 0x290c200 Instance::~Instance
 // XP2 test 0x290c310 Instance::~Instance
 // XP2 test 0x290c980 Instance::ValidateDatabase
-// XP2 test 0x290cd10 Instance::GetWorldBuilder
 // XP2 test 0x290cd40 Instance::RestoreVisualState
 // XP2 test 0x290cd60 Instance::InitializeVisualState
-// XP2 test 0x290d590 Instance::CreateTutorial
-// XP2 test 0x290d680 Instance::CreateWorldBuilderManager
 // XP2 test 0x290d6f0 Instance::CreateCacheContext
-// XP2 test 0x290d880 Instance::GetTuner
 // XP2 test 0x2cb5190 Instance::EditAchievements
-// XP2 test 0x2da4dd0 Instance::GetTutorial

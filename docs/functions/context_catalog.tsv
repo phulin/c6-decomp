@@ -16,7 +16,7 @@ rva	implementation	test	status	limits	assembly
 0x290b8f0	GameCore::Context::Globals::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b910	GameCore::Context::Globals::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c320	GameCore::Context::Instance::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Host transfers owned database interfaces. Host logging configures GameCore.log. The context creates and initializes its scripting manager. Engine database filenames and database loggers omitted.	inline
-0x290c460	GameCore::Context::Instance::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime	partial	Release rules and live game, then destroy the scripting manager before database teardown. Unregister the three supported AI archive types. Cache, tuner and engine teardown omitted.	inline
+0x290c460	GameCore::Context::Instance::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime	partial	Tuner shutdown and release of world builder and tutorial precede rules and game teardown. Release scripting and databases, unregister six archive factories. Cache, archive class name map and engine release omitted.	inline
 0x290c910	GameCore::Context::Instance::IsInitialized	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c920	GameCore::Context::Instance::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c930	GameCore::Context::Instance::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
@@ -24,12 +24,57 @@ rva	implementation	test	status	limits	assembly
 0x290c9d0	GameCore::Context::Instance::EditCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c9e0	GameCore::Context::Instance::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c9f0	GameCore::Context::Instance::SetConfiguration	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
-0x290ca30	GameCore::Context::Instance::InitializeNewGame	tests/Serialization/GameStream.cpp context_lifetime	partial	Errors use the initializer host. Start the scripting manager before initialization. Host startup notifications and achievement bindings remain. World builder omitted.	inline
-0x290cda0	GameCore::Context::Instance::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload	partial	Catalogs and indices, conditional game creation, rules, component registration and creation, parameter publication. External worlds and missing managers require host bindings. Register the three supported AI archive types. World builder, tutorial, cache and tuner omitted.	inline
-0x290d380	GameCore::Context::Instance::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload, tests/GameCore/Scripting/Manager.cpp restore	partial	Live GameStream uninitialization, rules release, game destruction, globals and ordered catalog resets. ShutdownGame on the scripting manager precedes game release. Cache, tutorial, tuner, achievements and world builder omitted.	inline
+0x290ca30	GameCore::Context::Instance::InitializeNewGame	tests/Serialization/GameStream.cpp context_lifetime	partial	Errors use the initializer host. Start the scripting manager before initialization. Call world builder startup after successful initialization and the achievement hook. Host startup notifications and achievement bindings remain.	inline
+0x290cda0	GameCore::Context::Instance::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload	partial	Catalogs and indices, conditional game creation, rules, components and parameter publication. Initialize the world builder, register six factories, create the tutorial and initialize the tuner. Cache creation, complete world builder initialization and external world bindings pending.	inline
+0x290d380	GameCore::Context::Instance::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload, tests/GameCore/Scripting/Manager.cpp restore	partial	Tuner, world builder and scripting shutdown, game uninitialization, world builder and tutorial destruction, rules release, game destruction, globals and ordered catalog resets. Cache, achievements and host archive class name map omitted.	inline
 0x290d510	GameCore::Context::Instance::CreateGame	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x29658e0	GameCore::Game::Capabilities::Manager::GetInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x29658f0	GameCore::Game::Capabilities::Manager::HasInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x2d769d0	GameCore::XP2::Context::Instance::CreateGame	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
-0x290cfc0	GameCore::Context::Instance::RegisterAutoArchiveTypes	tests/Serialization/GameStream.cpp context_lifetime, tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp TreeRestore	partial	Bind AI::CityBuild, BehaviorTree and AI::Operation on the context using the three factory pairs at 0x290d1e8..0x290d283. Host engine registry and other component pairs pending.	inline
-0x290c5d0	GameCore::Context::Instance::UnRegisterAutoArchiveTypes	tests/Serialization/GameStream.cpp context_lifetime, tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp TreeRestore	partial	Remove the three context AI registrations including BehaviorTree at 0x290c7d4. Other registered types and host engine registry pending.	inline
+0x290cfc0	GameCore::Context::Instance::RegisterAutoArchiveTypes	tests/Serialization/GameStream.cpp context_lifetime, map_reload, tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp TreeRestore	partial	Bind Trade::Edge, District::Instance, AI::CityBuild, BehaviorTree, AI::Operation and DynamicModifier in order at 0x290d0fb..0x290d2cd. Resolve the active trade component at dispatch. Host registry, units, formations, cities and control contracts pending.	inline
+0x290c5d0	GameCore::Context::Instance::UnRegisterAutoArchiveTypes	tests/Serialization/GameStream.cpp context_lifetime, map_reload, tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp TreeRestore	partial	Remove six context registrations in order through DynamicModifier at 0x290c84e. Host registry and other four types pending.	inline
+0x1fe9950	FAutoArchive::GetGameSyncManager	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	Borrow the FGameSyncInterface pointer captured at archive construction. The simulation ArchiveSync observer is separate.	-
+0x2667930	GameCore::Player::Manager::GetLocalObserver	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2824770	AutoVariable::GetSyncManager	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	-	-
+0x290b920	GameCore::Context::Globals::GetPlayerManager	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290b9d0	GameCore::Context::Globals::GetPlayerVisibility	tests/Serialization/GameStream.cpp map_reload	implemented	-	-
+0x290ba20	GameCore::Context::Globals::GetLocalPlayer	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290ba30	GameCore::Context::Globals::GetLocalObserver	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290ba40	GameCore::Context::Globals::GetLocalObserverVisibility	tests/Serialization/GameStream.cpp map_reload	implemented	-	-
+0x290bb60	GameCore::Context::Globals::IsGenerating	tests/Serialization/GameStream.cpp context_lifetime	implemented	Skip missing world builder and initializer in standalone contexts.	-
+0x290cd10	GameCore::Context::Instance::GetWorldBuilder	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290d590	GameCore::Context::Instance::CreateTutorial	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290d680	GameCore::Context::Instance::CreateWorldBuilderManager	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290d880	GameCore::Context::Instance::GetTuner	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2a415b0	GameCore::LocalOptions::GetLocalOptions	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	-	-
+0x2a415d0	GameCore::LocalOptions::GetLocalOptions(unsigned int)	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	-	-
+0x2b52d80	GameCore::Player::Manager::InitializeLocalObserver	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2c11e00	GameCore::Tutorial::Instance::Instance	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d56390	GameCore::Tuner::Manager::Manager	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	-	-
+0x2d563a0	GameCore::Tuner::Manager::~Manager	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	-	-
+0x2d563e0	GameCore::Tuner::Manager::Uninitialize	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	-	-
+0x2d564b0	GameCore::Tuner::Manager::Initialize	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	Standalone hosts without a script system skip thread creation.	-
+0x2d56c70	GameCore::Tuner::Manager::StateEntry::StateEntry	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	-	-
+0x2d56c90	GameCore::Tuner::Manager::StateEntry::~StateEntry	tests/Serialization/GameStream.cpp tuner_lifetime	implemented	-	-
+0x2d5d050	GameCore::WorldBuilder::Command::Manager::Initialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5d9a0	GameCore::WorldBuilder::Configuration::Manager::ClearValueHandlers	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5da80	GameCore::WorldBuilder::Configuration::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e0e0	GameCore::WorldBuilder::Manager::Initialize	tests/Serialization/GameStream.cpp context_lifetime	partial	Reset mod and advanced mode flags and call player, unit and command initialization. Platform GUID creation and editor map, city, mod and configuration setup omitted.	inline
+0x2d5e160	GameCore::WorldBuilder::Manager::SetID	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e170	GameCore::WorldBuilder::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e180	GameCore::WorldBuilder::Manager::ShutdownGame	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e1f0	GameCore::WorldBuilder::Manager::StartupGame	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e200	GameCore::WorldBuilder::Manager::IsMod	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e210	GameCore::WorldBuilder::Manager::SetMod	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e220	GameCore::WorldBuilder::Manager::IsAdvancedMode	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e230	GameCore::WorldBuilder::Manager::SetAdvancedMode	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5e240	GameCore::WorldBuilder::Manager::GetID	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5ea50	GameCore::WorldBuilder::Manager::IsGenerating	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d5ffc0	GameCore::WorldBuilder::Map::Manager::ClearValueHandlers	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d600a0	GameCore::WorldBuilder::Map::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d68140	GameCore::WorldBuilder::Mod::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d6dcd0	GameCore::WorldBuilder::Player::Manager::Initialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d6dce0	GameCore::WorldBuilder::Player::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d74000	GameCore::WorldBuilder::Unit::Manager::Initialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2d74010	GameCore::WorldBuilder::Unit::Manager::Uninitialize	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x2da4dd0	GameCore::Context::Instance::GetTutorial	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-

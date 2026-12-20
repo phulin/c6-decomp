@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/ValueChangeHandler.hpp"
 #include "GameCore/WorldBuilder/Map/Manager.hpp"
 
 namespace GameCore::WorldBuilder::Map {
@@ -101,35 +102,10 @@ void Manager::Initialize() {
     xp2::unimplemented(0x2d5ff30);
 }
 
-// XP2 pending 0x2d5ffc0
+// Linux XP2 RVA 0x2d5ffc0
 void Manager::ClearValueHandlers() {
-    /* XP2 assembly
-    0x2d5ffc0: push   r14
-    0x2d5ffc2: push   rbx
-    0x2d5ffc3: push   rax
-    0x2d5ffc4: mov    r14,rdi
-    0x2d5ffc7: call   1f785f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::begin()@plt>
-    0x2d5ffcc: mov    rbx,rax
-    0x2d5ffcf: jmp    2d5ffe4
-    0x2d5ffd1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d5ffe0: mov    rbx,QWORD PTR [rbx+0x8]
-    0x2d5ffe4: mov    rdi,r14
-    0x2d5ffe7: call   1f9d8f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::end()@plt>
-    0x2d5ffec: cmp    rax,rbx
-    0x2d5ffef: je     2d60002
-    0x2d5fff1: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2d5fff5: test   rdi,rdi
-    0x2d5fff8: je     2d5ffe0
-    0x2d5fffa: mov    rax,QWORD PTR [rdi]
-    0x2d5fffd: call   QWORD PTR [rax+0x28]
-    0x2d60000: jmp    2d5ffe0
-    0x2d60002: mov    rdi,r14
-    0x2d60005: add    rsp,0x8
-    0x2d60009: pop    rbx
-    0x2d6000a: pop    r14
-    0x2d6000c: jmp    1ed1710 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::clear()@plt>
-    */
-    xp2::unimplemented(0x2d5ffc0);
+    for (const auto& entry : m_kValueHandlers) delete entry.second;
+    m_kValueHandlers.clear();
 }
 
 // XP2 pending 0x2d60020
@@ -177,12 +153,9 @@ void Manager::RegisterValueHandler(unsigned int uiType, GameCore::WorldBuilder::
     xp2::unimplemented(0x2d60020);
 }
 
-// XP2 pending 0x2d600a0
+// Linux XP2 RVA 0x2d600a0
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d600a0: jmp    1f49e60 <GameCore::WorldBuilder::Map::Manager::ClearValueHandlers()@plt>
-    */
-    xp2::unimplemented(0x2d600a0);
+    ClearValueHandlers();
 }
 
 // XP2 pending 0x2d600b0

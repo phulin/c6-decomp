@@ -47,12 +47,9 @@ void Manager::Uninitialize() {
     ClearUndo();
 }
 
-// XP2 pending 0x2d5d050
+// Linux XP2 RVA 0x2d5d050
 void Manager::Initialize() {
-    /* XP2 assembly
-    0x2d5d050: ret
-    */
-    xp2::unimplemented(0x2d5d050);
+    return;
 }
 
 // Linux XP2 RVA 0x2d5d060

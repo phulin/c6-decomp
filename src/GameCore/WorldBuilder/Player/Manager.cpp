@@ -391,20 +391,14 @@ Manager::Manager() = default;
 // Linux XP2 RVA 0x2d6dcc0
 Manager::~Manager() = default;
 
-// XP2 pending 0x2d6dcd0
+// Linux XP2 RVA 0x2d6dcd0
 void Manager::Initialize() {
-    /* XP2 assembly
-    0x2d6dcd0: ret
-    */
-    xp2::unimplemented(0x2d6dcd0);
+    return;
 }
 
-// XP2 pending 0x2d6dce0
+// Linux XP2 RVA 0x2d6dce0
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d6dce0: ret
-    */
-    xp2::unimplemented(0x2d6dce0);
+    return;
 }
 
 // XP2 pending 0x2d6dcf0

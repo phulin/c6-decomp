@@ -1,4 +1,14 @@
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "FAutoArchive.hpp"
+
+// Linux XP2 RVA 0x2824770
+FGameSyncInterface* AutoVariable::GetSyncManager() {
+    return GameCore::Context::Globals::GetEngineUtility()->GetGameSyncManager();
+}
+
+// Linux XP2 RVA 0x1fe9950
+FGameSyncInterface* FAutoArchive::GetGameSyncManager() { return gameSyncManager; }
 
 // Linux XP2 RVA 0x1fd0e10
 std::uint64_t FAutoArchiveHeader::GetID() const { return m_id; }
@@ -28,7 +38,9 @@ void FAutoArchive::load(Serialization::IStream& input) {
 }
 
 FAutoArchive::FAutoArchive(void* owner, const char* name, Simulation::ArchiveSync* sync)
-    : owner(owner), sync(sync), header{0, name} {
+    : owner(owner), sync(sync),
+      gameSyncManager(GameCore::Context::Globals::GetEngineUtility() ? AutoVariable::GetSyncManager() : nullptr),
+      header{0, name} {
     if (sync) sync->Attach(*this);
 }
 

@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Events/CacheEventStreamID.hpp"
 
+class FGameSyncInterface;
+
 namespace GameCore::Interfaces {
 
 // Civ6 LoggingManager vtable 0x53a5fe0, address point 0x53a5ff0.
@@ -23,6 +25,10 @@ public:
     virtual void SendCacheEvent(unsigned, Events::CacheEventStreamID) = 0;
     virtual void BeginEventBlock(unsigned) = 0;
     virtual void EndEventBlock(unsigned) = 0;
+    // Borrowed host services at +0x108, +0x158 and +0x160.
+    virtual FGameSyncInterface* GetGameSyncManager();
+    virtual const LocalOptions::MapType& GetLocalOptions();
+    virtual const LocalOptions::MapType& GetLocalOptions(unsigned int);
     // XP2 declaration 0x290bbc0
     static ::Types::GUID GetInterfaceId();
 };
