@@ -52,7 +52,7 @@ struct MovementPathFinder final : GameCore::Pathfinder::TwoLayer {
 public:
     // XP2 declaration 0x294b940
     // XP2 declaration 0x294b950
-    void Destruct();
+    ~MovementPathFinder() override;
 };
 
 // A bound finder is borrowed until the pool changes.
@@ -84,7 +84,7 @@ public:
     // XP2 declaration 0x2142ae0
     static GameCore::Formation::Movement & GetInstance();
     // XP2 declaration 0x2945f30
-    void Destruct();
+    ~Movement();
 
     template<class Planning>
     static void BreadthFirstSearch(const GameCore::Formation::Instance* pkFormation, Planning& output,

@@ -413,6 +413,8 @@ void triangulation() {
 }
 
 void marking() {
+    check(GameCore::Map::operator-({INT32_MIN, INT32_MAX}, {1, -1}) == PlotCoord{INT32_MAX, INT32_MIN},
+          "map subtraction wraps both components");
     Fixture f(5, 1);
     auto& a = f.b.analysis;
     f.build.tiles[0].area = 99;

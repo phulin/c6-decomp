@@ -30,6 +30,8 @@ struct HEXVec_i {
 
     HEXVec_i();
     HEXVec_i(int ii, int jj);
+    HEXVec_i(int ii, int jj, int kk);
+    HEXVec_i operator+=(const HEXVec_i& rhs);
     HEXVec_i(const HEXVec_i& other);
     HEXVec_i& operator=(const HEXVec_i&) = default;
 };

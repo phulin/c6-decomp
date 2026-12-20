@@ -1,5 +1,8 @@
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "PlotRows.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -60,7 +63,29 @@ struct Fixture : owner_tests::Fixture {
 
 void lifecycle() {
     Fixture f;
-    GameCore::Rules::Manager registry;
+    Components::Context context;
+    Components::Game game(context, {});
+    auto& registry = *game.rules;
+    auto*& current = GameCore::Context::Globals::ms_pkCurrentGame;
+    auto* previous = std::exchange(current, &game);
+    bool missing = false;
+    try { (void)GameCore::Rules::Placement::GetInstance(); }
+    catch (const std::logic_error&) { missing = true; }
+    check(missing, "no implicit placement construction");
+    std::vector<int> released;
+    {
+        GameCore::Rules::Placement::ExpelOptions options;
+        auto track = [&](int n) {
+            return std::shared_ptr<int>(new int(n), [&](int* value) {
+                released.push_back(*value);
+                delete value;
+            });
+        };
+        options.failure = [keep = track(1)](auto*, auto, auto*) { return 1; };
+        options.check = [keep = track(2)](auto*, auto*, auto*, auto*) { return false; };
+        check(released.empty(), "expulsion options own both callbacks");
+    }
+    check(released == std::vector<int>{2, 1}, "destroy check before failure");
     registry.world = {.units = &f.lifetime, .reports = &f, .plots = &f.plots};
     registry.Register("PLACEMENT", {});
     check(!GameCore::Rules::Placement::Instance::Get(registry), "no placement singleton before creation");
@@ -68,6 +93,8 @@ void lifecycle() {
     check(!GameCore::Rules::Movement::Instance::Get(registry), "no movement rule before creation");
     registry.CreateRules();
     auto* placement = GameCore::Rules::Placement::Instance::Get(registry);
+    check(&GameCore::Rules::Placement::GetInstance() == placement, "active game's placement slot");
+    current = previous;
     check(placement && placement == registry.entries.front().GetInstance() &&
           &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
     auto* instance = GameCore::Rules::Movement::Instance::Get(registry);

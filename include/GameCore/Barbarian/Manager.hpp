@@ -561,7 +561,9 @@ struct Manager : GameCore::Game::Component::IInstance {
     [[nodiscard]] std::int32_t GetPreviousCampDistanceFromPlot(std::int32_t plot) const;
     bool EvaluateCampLocation(std::int32_t plot, CampLocationEvaluation& result) const;
     bool EvaluateRegionPlot(const GameCore::Map::IInstance::Plot&, CampLocationEvaluation&, std::int32_t&) const;
-    void VisitCampNeighbor(std::int32_t center, const GameCore::Map::IInstance::Plot&, std::int32_t human_limit,
+    void VisitCampNeighbor(const GameCore::Map::IInstance&, GameCore::PlotCoord center,
+                           const GameCore::Map::IInstance::Plot&, int human_limit, int city_limit,
+                           int camp_limit, ImprovementTypes camp_type,
                            std::int32_t& farthest, bool& blocked) const;
     void VisitCoast(const GameCore::Map::IInstance::Plot&, std::int32_t& count, bool& sea) const;
     void VisitResource(const GameCore::Map::IInstance::Plot&, std::int32_t resource, bool& found, const GameCore::Map::IInstance::Plot*& last) const;

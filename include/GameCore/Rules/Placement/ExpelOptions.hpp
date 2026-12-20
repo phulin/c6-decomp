@@ -25,7 +25,7 @@ struct ExpelOptions {
 
 public:
     // XP2 declaration 0x2882f80
-    void Destruct();
+    ~ExpelOptions();
 };
 
 } // namespace GameCore::Rules::Placement

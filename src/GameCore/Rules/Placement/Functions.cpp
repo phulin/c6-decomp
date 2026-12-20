@@ -4,12 +4,9 @@
 
 namespace GameCore::Rules::Placement {
 
-// XP2 pending 0x2889810
-GameCore::Rules::Placement::Instance & GetInstance() {
-    /* XP2 assembly
-    0x2889810: jmp    1eb3290 <GameCore::Rules::Placement::Get()@plt>
-    */
-    xp2::unimplemented(0x2889810);
+// Linux XP2 RVA 0x2889810
+Instance& GetInstance() {
+    return Simulation::Components::ActiveRule<Instance>("PLACEMENT");
 }
 
 // Linux XP2 RVA 0x2bef060

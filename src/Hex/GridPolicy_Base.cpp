@@ -23,3 +23,14 @@ HEXVec_i::HEXVec_i(int ii, int jj) : i(ii), j(jj), k(int(0u - unsigned(ii) - uns
 
 // Linux XP2 RVA 0x2d06b60
 HEXVec_i::HEXVec_i(const HEXVec_i& other) : i(other.i), j(other.j), k(other.k) {}
+
+// Linux XP2 RVA 0x20e3300
+HEXVec_i::HEXVec_i(int ii, int jj, int kk) : i(ii), j(jj), k(kk) {}
+
+// Linux XP2 RVA 0x2d06b30
+HEXVec_i HEXVec_i::operator+=(const HEXVec_i& rhs) {
+    i = int(unsigned(i) + unsigned(rhs.i));
+    j = int(unsigned(j) + unsigned(rhs.j));
+    k = int(0u - unsigned(i) - unsigned(j));
+    return *this;
+}
