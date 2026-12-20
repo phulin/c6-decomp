@@ -1,3 +1,14 @@
+#include "GameCore/Rules/Version.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Rules/Yields/Instance.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Manager.hpp"
@@ -26,6 +37,25 @@
 #include <stdexcept>
 
 namespace {
+template<class Rule>
+void registered_version(const char* name, unsigned int expected) {
+    GameCore::Rules::Manager manager;
+    manager.Register(name, {});
+    manager.CreateRules();
+    auto& entry = manager.entries.front();
+    auto& core = dynamic_cast<GameCore::Rules::IInstance&>(*entry.GetInstance());
+    if (core.GetID() != expected || !core.IsKindOf(expected) || !core.IsFinalKindOf(expected) ||
+        !core.IsKindOf(0) || core.IsFinalKindOf(0) || core.IsKindOf(expected + 1) || core.IsFinalKindOf(expected + 1))
+        throw std::runtime_error("registered rule identity");
+    auto& rule = dynamic_cast<Rule&>(core);
+    if constexpr (std::is_same_v<Rule, GameCore::Rules::Combat::Instance>)
+        Simulation::Test::CheckRuleVersion(rule, rule.state);
+    else
+        Simulation::Test::CheckRuleVersion(rule, rule.last_read_version);
+    core.Uninitialize();
+    if (entry.GetInstance()) throw std::runtime_error("registered rule release");
+}
+
 template<class Instance>
 void lifecycle(std::uint32_t expected) {
     auto slot = std::make_shared<Simulation::Components::RuleSlot>();
@@ -135,6 +165,16 @@ void prereqs() {
 int main() {
     active_research_rules();
     using namespace GameCore::Rules;
+    registered_version<Combat::Instance>("COMBAT", 0x8256dbe1);
+    registered_version<Diplomacy::Instance>("DIPLOMACY", 0xfc731e25);
+    registered_version<Districts::Instance>("DISTRICTS", 0xd3def9cc);
+    registered_version<Economic::Instance>("ECONOMIC", 0xe2d56ff4);
+    registered_version<Espionage::Instance>("ESPIONAGE", 0x34668093);
+    registered_version<Improvements::Instance>("IMPROVEMENT", 0xd23c514a);
+    registered_version<Movement::Instance>("MOVEMENT", 0xcd11f644);
+    registered_version<Players::Instance>("PLAYERS", 0xe6f44243);
+    registered_version<Units::Instance>("UNITS", 0xe11b4906);
+    registered_version<Yields::Instance>("YIELDS", 0x83626bbf);
     GameCore::Rules::Manager manager;
     for (auto name : {"BUILDINGS", "CIVICS", "CIVILIZATIONS", "ERA", "GOVERNMENTS", "RELIGIONS", "TECHS"})
         manager.Register(name, {});

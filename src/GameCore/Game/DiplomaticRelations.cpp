@@ -1,4 +1,5 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -2744,24 +2745,13 @@ bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID
 // Linux XP2 RVA 0x2be26a0
 bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2be26e0
-void Instance::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2be26e0: lea    rax,[rdi+0x8]
-    0x2be26e4: mov    rdi,rsi
-    0x2be26e7: mov    rsi,rax
-    0x2be26ea: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    */
-    ::xp2::unimplemented(0x2be26e0);
+// Linux XP2 RVA 0x2be26e0
+void Instance::Read(Serialization::IStream& stream) {
+    stream >> last_read_version;
 }
 
-// XP2 pending 0x2be26f0
-void Instance::Write(Serialization::OStream & stream) {
-    /* XP2 assembly
-    0x2be26f0: ret
-    */
-    ::xp2::unimplemented(0x2be26f0);
-}
+// Linux XP2 RVA 0x2be26f0
+void Instance::Write(Serialization::OStream&) {}
 
 // Linux XP2 RVA 0x2be2720
 void Instance::Uninitialize() { ReleaseInstance(); }

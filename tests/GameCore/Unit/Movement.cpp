@@ -146,10 +146,10 @@ void CheckFormationControl() {
     b.friend_unit.religion = 12;
     g.domain = 4;
     g.ignores_zoc = true;
-    Check(g.GetDomain() == 4 && g.IgnoresZOC() && g.GetReligionType(rules.units) == -1,
+    Check(g.GetDomain() == 4 && g.IgnoresZOC() && g.GetReligionType(rules.units()) == -1,
           "first resolved member determines religion even when unconverted");
     b.actor.religion = 3;
-    Check(g.GetReligionType(rules.units) == 3 && rules.GetLocationLayer(b.origin.location) == 3,
+    Check(g.GetReligionType(rules.units()) == 3 && rules.GetLocationLayer(b.origin.location) == 3,
           "resolved first religion and layer");
     int calls = 0;
     rules.unit_layer = [&](int owner, Id id, auto pos) {
@@ -161,7 +161,7 @@ void CheckFormationControl() {
           rules.GetLocationLayer({-9999, 1}) == -1, "invalid formation plot suppresses layer lookup");
     g.members.clear();
     Check(rules.GetLocationLayer(b.origin.location) == -1 && calls == 1 &&
-          g.GetReligionType(rules.units) == -1, "empty group has neither layer nor religion");
+          g.GetReligionType(rules.units()) == -1, "empty group has neither layer nor religion");
 }
 
 void CheckImprovementControl() {
@@ -382,7 +382,7 @@ void CheckSlowingQueries() {
     s.destination = dest;
     r.BindPath(s);
     s.queries.is_automated = [](auto) { return false; };
-    s.PathInitialize({&group, r.units, 0, -1, true, 2});
+    s.PathInitialize({&group, r.units(), 0, -1, true, 2});
     Check(!r.IsSlowedByZOC(to, dest, s) && s.layer == 3 && s.religion == 8 &&
           !s.queries.slowed_by_zoc(dest, to) && !s.queries.renewal_zoc(dest, to),
           "both path queries use final destination for exception");

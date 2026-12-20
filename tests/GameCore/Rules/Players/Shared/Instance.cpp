@@ -1,6 +1,5 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 
-// XP2 test 0x26ae6b0 Instance::Instance
 
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"

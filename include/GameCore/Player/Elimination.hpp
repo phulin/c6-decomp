@@ -9,6 +9,7 @@
 #include "GameCore/Player/CapturedSpy.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 
 namespace GameCore::Emergency { struct Manager; }
@@ -25,7 +26,7 @@ using Victory::Unsubscribe;
 
 namespace GameCore::Rules::Players {
 
-struct Instance final : IInstance {
+struct Instance final : Shared::Instance, IInstance {
     ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Elimination::Hash last_read_version = 0;
@@ -40,7 +41,7 @@ struct Instance final : IInstance {
     bool IsKindOf(unsigned int uiType) const;
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2bf13b0
-    static void Construct();
+    Instance();
     // XP2 declaration 0x2bf13e0
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf13f0

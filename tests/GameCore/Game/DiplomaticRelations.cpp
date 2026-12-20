@@ -1064,6 +1064,3 @@ int main() {
 
 // XP2 test 0x2988a30 GrievanceLogItem::toString
 // XP2 test 0x298a660 GrievanceLogItem::~GrievanceLogItem
-
-// XP2 test 0x2be26e0 Instance::Read
-// XP2 test 0x2be26f0 Instance::Write

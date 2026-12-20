@@ -6,10 +6,10 @@ rva	implementation	test	status	limits
 0x2bbab40	GameCore::Map::Player::Visibility::Instance::Layer::MoveCopy	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	Transfers count array ownership. Source retains identifiers and width.
 0x2bbc0d0	GameCore::Map::Player::Visibility::Instance::Layer::Layer(id,index)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbc980	GameCore::Map::Player::Visibility::Instance::Layer::Layer(move)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
-0x2bece60	Simulation::Components::MovementRules::Get	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Game rule manager replaces singleton storage.
-0x2becef0	Simulation::Components::MovementRules::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2becf00	Simulation::Components::MovementRules::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2bedff0	Simulation::Components::MovementRules::GetBestRetreatLocation	tests/GameCore/Rules/Placement/Instance.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.
+0x2bece60	GameCore::Rules::Movement::Instance::Get	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Game rule manager replaces singleton storage.
+0x2becef0	GameCore::Rules::Movement::Instance::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2becf00	GameCore::Rules::Movement::Instance::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2bedff0	GameCore::Rules::Movement::Instance::GetBestRetreatLocation	tests/GameCore/Rules/Placement/Instance.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.
 0x2bef010	GameCore::Rules::Placement::ExpelOptions::Clear	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
 0x2bef1a0	GameCore::Rules::Placement::Instance::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
 0x2bef1b0	GameCore::Rules::Placement::Instance::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Requires loaded rules version, map and live roster.

@@ -1,12 +1,12 @@
 #include "GameCore/Rules/Espionage/Functions.hpp"
-#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
 #include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Espionage {
 
 // Linux XP2 RVA 0x2be61f0
 IInstance* Create(const std::shared_ptr<Simulation::Components::RuleSlot>& slot) {
-    return Simulation::Components::CreateRule<Simulation::SpyOperations::EspionageRules>(slot);
+    return Simulation::Components::CreateRule<Instance>(slot);
 }
 
 // XP2 pending 0x2be7fc0

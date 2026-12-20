@@ -14,7 +14,7 @@
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "DiplomaticSubjects.hpp"
-#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
 #include "SpyEffectFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
 
@@ -224,9 +224,9 @@ void escape_wake() {
 void rule_component() {
     GameCore::Rules::Manager rules;
     rules.Register("ESPIONAGE", {});
-    check(!EspionageRules::Get(rules), "no spy rule before creation");
+    check(!GameCore::Rules::Espionage::Instance::Get(rules), "no spy rule before creation");
     rules.CreateRules();
-    auto* state = EspionageRules::Get(rules);
+    auto* state = GameCore::Rules::Espionage::Instance::Get(rules);
     check(state == rules.GetRules(0x34668093), "live espionage rule");
     check(state && state->GetID() == GameCore::Utilities::MakeHash("ESPIONAGE"), "registered spy rule ID");
     state->last_read_version = UINT32_MAX;
@@ -3449,7 +3449,6 @@ int main() {
     }
 }
 
-// XP2 test 0x26ae230 Instance::Instance
 
 // XP2 test 0x2c16680 Espionage::toString
 

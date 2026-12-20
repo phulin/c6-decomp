@@ -13,6 +13,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 #include <array>
+#include <optional>
 
 namespace Simulation {
 struct UnitStart;
@@ -31,7 +32,10 @@ namespace Simulation::Contact { struct Manager; }
 namespace Simulation::Modifiers::Collections { struct DiplomaticRoster; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::TeleportOperations { struct World; }
-namespace GameCore::Rules::Espionage::Shared { struct Instance; }
+namespace GameCore::Rules::Espionage::Shared {
+
+struct Instance;
+}
 
 namespace Simulation::SpyOperations {
 
@@ -39,16 +43,6 @@ namespace ops = SkipTurn;
 using UnitOperations::Hash;
 using UnitOperations::Id;
 using UnitOperations::Registry;
-
-struct EspionageRules final : GameCore::Rules::IInstance {
-    static EspionageRules* Get(const GameCore::Rules::Manager&);
-    Hash last_read_version = 0;
-
-    void Initialize() override;
-    void InitializePostLoad() override;
-    void Uninitialize() override;
-    [[nodiscard]] Hash GetID() const override;
-};
 
 struct DistrictMission {
     Id district, base_probability, level_change, enemy_change, enemy_level_change;
@@ -190,11 +184,30 @@ struct EscapeRules {
 namespace GameCore::Rules::Espionage::Shared {
 
 struct Instance {
-    const Simulation::TeleportOperations::World& placement;
-    Simulation::Contact::Manager& contacts;
-    const Simulation::SpyOperations::Types& types;
-    const Simulation::UnitOperations::Registry& registry;
-    Simulation::SpyOperations::Id dominance_reduction, duration_multiplier;
+    // XP2 declaration 0x26ae230
+    Instance();
+    Instance(const Simulation::TeleportOperations::World& placement,
+             Simulation::Contact::Manager& contacts,
+             const Simulation::SpyOperations::Types& types,
+             const Simulation::UnitOperations::Registry& registry,
+             int dominance_reduction, int duration_multiplier);
+
+    // Only gameplay queries require the borrowed simulator inputs.
+private:
+    struct Bindings {
+        const Simulation::TeleportOperations::World& placement;
+        Simulation::Contact::Manager& contacts;
+        const Simulation::SpyOperations::Types& types;
+        const Simulation::UnitOperations::Registry& registry;
+    };
+    std::optional<Bindings> bindings;
+
+public:
+    const Simulation::TeleportOperations::World& placement() const;
+    Simulation::Contact::Manager& contacts() const;
+    const Simulation::SpyOperations::Types& types() const;
+    const Simulation::UnitOperations::Registry& registry() const;
+    Simulation::SpyOperations::Id dominance_reduction = 0, duration_multiplier = 0;
     std::map<Simulation::SpyOperations::Id, GameCore::Player::Espionage&> players{};
     std::map<Simulation::SpyOperations::Id, std::map<Simulation::SpyOperations::Hash, GameCore::Unit::Espionage>> units{};
     // Optional override when placement loses the owning city or district.
@@ -275,10 +288,6 @@ struct Instance {
     void DisplaceSpiesOnCityCapture(const GameCore::City::Instance*);
     void DisplaceSpiesOnCityDestroy(const GameCore::City::Instance*);
     void AbortMission(Simulation::SpyOperations::Hash operation, GameCore::Unit::Operations::Manager&);
-
-public:
-    // XP2 declaration 0x26ae230
-    static void Construct();
 };
 
 } // namespace GameCore::Rules::Espionage::Shared

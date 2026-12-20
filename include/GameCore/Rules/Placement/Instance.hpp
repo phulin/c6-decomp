@@ -6,26 +6,12 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 #include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
 namespace Simulation::SkipTurn { struct Effects; }
 
 namespace Simulation::Initialization { struct StartingGrants; struct UnitType; }
-namespace Simulation::Components {
-
-struct MovementRules final : GameCore::Rules::IInstance {
-    static MovementRules* Get(const GameCore::Rules::Manager&);
-    Hash last_read_version = 0;
-    void Initialize() override;
-    void InitializePostLoad() override;
-    void Uninitialize() override;
-    unsigned int GetID() const override;
-    [[nodiscard]] static PlotCoord GetBestRetreatLocation(const GameCore::City::Placement&,
-        const GameCore::Unit::Instance*, WorkerCityID excluded);
-};
-
-}
-
 namespace GameCore::Rules::Placement {
 
 struct Instance final : Shared::Instance, IInstance {

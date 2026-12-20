@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -455,24 +456,13 @@ bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); 
 // Linux XP2 RVA 0x2bd3520
 Instance::Instance(const Simulation::Builder::Planting& source) : planting(source) {}
 
-// XP2 pending 0x2bd3550
-void Instance::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2bd3550: lea    rax,[rdi+0x8]
-    0x2bd3554: mov    rdi,rsi
-    0x2bd3557: mov    rsi,rax
-    0x2bd355a: jmp    1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    */
-    ::xp2::unimplemented(0x2bd3550);
+// Linux XP2 RVA 0x2bd3550
+void Instance::Read(Serialization::IStream& stream) {
+    stream >> last_read_version;
 }
 
-// XP2 pending 0x2bd3560
-void Instance::Write(Serialization::OStream & stream) {
-    /* XP2 assembly
-    0x2bd3560: ret
-    */
-    ::xp2::unimplemented(0x2bd3560);
-}
+// Linux XP2 RVA 0x2bd3560
+void Instance::Write(Serialization::OStream&) {}
 
 // Linux XP2 RVA 0x2bd3580
 void Instance::InitializePostLoad() {}

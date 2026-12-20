@@ -49,31 +49,29 @@ Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
 
 } // namespace GameCore::Rules::Placement
 
-namespace Simulation::Components {
+namespace GameCore::Rules::Movement {
 
 // Linux XP2 RVA 0x2bece60
-MovementRules* MovementRules::Get(const GameCore::Rules::Manager& rules) {
-    return dynamic_cast<MovementRules*>(rules.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")));
 }
 
-using Initialization::StartingGrants;
-
 // Linux XP2 RVA 0x2becef0
-void MovementRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2becf00
-void MovementRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bef000
-unsigned int MovementRules::GetID() const { return 0xcd11f644; }
+unsigned int Instance::GetID() const { return 0xcd11f644; }
 
 // Linux XP2 RVA 0x2becf10
-void MovementRules::Uninitialize() { ReleaseInstance(); }
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // Linux XP2 RVA 0x2bedff0
-PlotCoord MovementRules::GetBestRetreatLocation(const GameCore::City::Placement& cities,
-        const GameCore::Unit::Instance* unit, WorkerCityID excluded) {
-    auto best = Initialization::invalid;
+Simulation::PlotCoord Instance::GetBestRetreatLocation(const GameCore::City::Placement& cities,
+        const GameCore::Unit::Instance* unit, Simulation::WorkerCityID excluded) {
+    auto best = Simulation::Initialization::invalid;
     const auto& grants = cities.grants;
     const auto* map = grants.game.map;
     if (!unit || !map) return best;
@@ -81,13 +79,13 @@ PlotCoord MovementRules::GetBestRetreatLocation(const GameCore::City::Placement&
     const auto domain = grants.players.at(owner).movement.units.at(unit->GetID()).GetDomain();
     const auto* districts = grants.game.players.at(owner).GetDistricts();
     if (!districts) return best;
-    Id distance = INT32_MAX;
+    int distance = INT32_MAX;
     for (const auto& [id, district] : districts->GetList()) {
         const auto* p = district->GetPlot(*map);
         if (!p) continue;
         const auto& tile = cities.plots.at(p->index);
         if (tile.owner != owner || p->location == unit->GetLocation() ||
-            WorkerCityID{tile.owner, district->GetCityID()} == excluded ||
+            Simulation::WorkerCityID{tile.owner, district->GetCityID()} == excluded ||
             (domain != 0 && !tile.city)) continue;
         if (grants.IsValidLocation(*unit, p->location, 0, nullptr, INT32_MAX) != 1) continue;
         const auto candidate = map->GetPlotDistance(unit->GetLocation(), p->location);
@@ -291,6 +289,7 @@ bool Instance::ExpelFilter::operator()(const GameCore::Map::IInstance::Plot* plo
 } // namespace GameCore::Rules::Placement
 
 namespace Simulation::Components {
+using Initialization::StartingGrants;
 
 namespace {
 // Adapt the formation's movement references to the corresponding roster entries.

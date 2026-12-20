@@ -10,13 +10,21 @@
 
 namespace GameCore::Rules::Players::Shared {
 
-// XP2 pending 0x26ae6b0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x26ae6b0: ret
-    */
-    ::xp2::unimplemented(0x26ae6b0);
-}
+// Linux XP2 RVA 0x26ae6b0
+Instance::Instance() = default;
+
+const Simulation::Movement::Units& Instance::units() const { return bindings.value().units; }
+
+const GameCore::Formation::Instance& Instance::formation() const { return bindings.value().formation; }
+
+const GameCore::Map::IInstance& Instance::map() const { return bindings.value().map; }
+
+Instance::Instance(const GameCore::Map::IInstance& map,
+                   const GameCore::Formation::Instance& formation,
+                   const Simulation::Movement::Units& units,
+                   int owner, int layer)
+    : bindings(Bindings{map, formation, units}),
+      owner(owner), layer(layer) {}
 
 // Linux XP2 RVA 0x26ae740
 const char* Instance::GetAgendaName(const char* szAgendaModifierID) {

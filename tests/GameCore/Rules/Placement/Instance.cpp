@@ -19,7 +19,6 @@ using GameCore::PlayerTypes;
 
 namespace {
 using namespace Simulation;
-using Components::MovementRules;
 using owner_tests::apostle;
 using owner_tests::barbarians;
 using owner_tests::center;
@@ -65,12 +64,12 @@ void lifecycle() {
     registry.Register("PLACEMENT", {});
     check(!GameCore::Rules::Placement::Instance::Get(registry), "no placement singleton before creation");
     registry.Register("MOVEMENT", {});
-    check(!MovementRules::Get(registry), "no movement rule before creation");
+    check(!GameCore::Rules::Movement::Instance::Get(registry), "no movement rule before creation");
     registry.CreateRules();
     auto* placement = GameCore::Rules::Placement::Instance::Get(registry);
     check(placement && placement == registry.entries.front().GetInstance() &&
           &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
-    auto* instance = MovementRules::Get(registry);
+    auto* instance = GameCore::Rules::Movement::Instance::Get(registry);
     check(instance && instance == registry.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")),
           "live movement rule");
     Fixture other;
@@ -85,7 +84,7 @@ void lifecycle() {
     check(GameCore::Rules::Placement::Instance::Get(registry) == placement && placement->last_read_version == 42 &&
           &placement->reports == &f && &placement->plots == &f.plots, "repeat placement creation keeps world and state");
     placement->Uninitialize();
-    check(!GameCore::Rules::Placement::Instance::Get(registry) && MovementRules::Get(registry) == instance,
+    check(!GameCore::Rules::Placement::Instance::Get(registry) && GameCore::Rules::Movement::Instance::Get(registry) == instance,
           "placement releases only its own rule slot");
     auto& movement = *instance;
     movement.last_read_version = 9;
@@ -402,8 +401,8 @@ void retreat() {
     auto& u = *f.grants.InitUnit(0, warrior, center);
     auto& other = *f.grants.InitUnit(1, warrior, center);
     const WorkerCityID none{-1, UINT32_MAX};
-    auto find = [&](WorkerCityID skip) { return MovementRules::GetBestRetreatLocation(f.cities, &u, skip); };
-    check(!MovementRules::GetBestRetreatLocation(f.cities, nullptr, none).IsValid() && !find(none).IsValid(),
+    auto find = [&](WorkerCityID skip) { return GameCore::Rules::Movement::Instance::GetBestRetreatLocation(f.cities, &u, skip); };
+    check(!GameCore::Rules::Movement::Instance::GetBestRetreatLocation(f.cities, nullptr, none).IsValid() && !find(none).IsValid(),
           "no unit or candidates");
     GameCore::Player::Districts list{{}, {}};
     f.game.players.at(0).districts = &list;

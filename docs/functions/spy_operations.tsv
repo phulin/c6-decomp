@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x2af5120	GameCore::Player::MissionHistoryRecord::MissionHistoryRecord	tests/GameCore/Unit/Espionage.cpp history	implemented	-
 0x2b315d0	GameCore::Rules::Espionage::Shared::Instance::IsMinor	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Uses the configured player level.
 0x2b59760	GameCore::Unit::Espionage::SetEscapeRoute	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
-0x2be6270	Simulation::SpyOperations::EspionageRules::Get	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Game rule manager replaces singleton storage.
-0x2be6300	Simulation::SpyOperations::EspionageRules::Initialize	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
-0x2be6310	Simulation::SpyOperations::EspionageRules::InitializePostLoad	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Empty native body.
+0x2be6270	GameCore::Rules::Espionage::Instance::Get	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Game rule manager replaces singleton storage.
+0x2be6300	GameCore::Rules::Espionage::Instance::Initialize	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
+0x2be6310	GameCore::Rules::Espionage::Instance::InitializePostLoad	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Empty native body.
 0x2be6350	GameCore::Rules::Espionage::Shared::Instance::GetEspionageResult	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
 0x2be6470	GameCore::Rules::Espionage::Shared::Instance::GetResultsArray	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	-
 0x2be6620	GameCore::Rules::Espionage::Shared::Instance::GetResultProbability	tests/GameCore/Unit/Espionage.cpp result_probability	implemented	Six valid result indices. Q8 output using the live operation registry and supplied mission data.
@@ -86,7 +86,7 @@ rva	implementation	test	status	limits
 0x2bea330	GameCore::Unit::Espionage::SetOperationEndDestination	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x2bea390	GameCore::Unit::Espionage::GetCounterSpyAdjacentLevelBoost	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x2bea440	GameCore::Unit::Espionage::GetEstablishInCityTimeReduction	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
-0x2bea510	Simulation::SpyOperations::EspionageRules::GetID	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	-
+0x2bea510	GameCore::Rules::Espionage::Instance::GetID	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	-
 0x2c15f80	GameCore::Unit::Espionage::Espionage	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Binds the unit and definitions without resetting the active operation.
 0x2c160b0	GameCore::Unit::Espionage::SetOperation	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x2c16240	GameCore::Unit::Espionage::GetEspionageBonus	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Initialized bonus rows with operation indices.

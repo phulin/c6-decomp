@@ -444,7 +444,7 @@ void PriorityTarget::VisitNeighbor(const Simulation::RangedOperations::Actor& a,
     const auto target = plot.location;
     if (!world->sight.visibility.GetVisibility(owner).IsVisible(target) ||
         (range <= 2 && !world->sight.CanSeePlot(&a.xp.state.unit, owner, range, origin, target)) ||
-        !Simulation::UnitCommands::in_range(world->placement(a).map, origin, target, range)) return;
+        !Simulation::UnitCommands::in_range(world->placement(a).map(), origin, target, range)) return;
     out.plots.push_back(plot.index);
     const bool legal = world->TestPriorityTargetAttackInto(a, target);
     out.types.push_back(legal ? 0x34fec04d : 0);
@@ -472,7 +472,7 @@ bool PriorityTarget::CanStart(const Simulation::UnitCommands::Actor& actor, cons
     const auto* params = GetParameters(command.parameters);
     if (params && params->target.IsValid()) {
         const auto target = params->target;
-        return Simulation::UnitCommands::in_range(rules.map, origin, target, range) &&
+        return Simulation::UnitCommands::in_range(rules.map(), origin, target, range) &&
                world->sight.visibility.GetVisibility(unit.owner).GetRevealedState(target) ==
                    Simulation::Visibility::State::visible &&
                (range > 2 || world->sight.CanSeePlot(&actor.unit, unit.owner, range, origin, target)) &&
@@ -481,7 +481,7 @@ bool PriorityTarget::CanStart(const Simulation::UnitCommands::Actor& actor, cons
     if (!out) return true;
     if (range < 0) return false;
     Targets targets;
-    rules.map.IterateNeighbors(origin.x, origin.y, range, [&](const auto* plot) {
+    rules.map().IterateNeighbors(origin.x, origin.y, range, [&](const auto* plot) {
         VisitNeighbor(a, origin, range, *plot, targets);
     });
     if (!targets.plots.empty()) {

@@ -481,7 +481,7 @@ bool RangeAttack::CanStart(const Manager& manager, const Simulation::SkipTurn::O
     if (manager.FormationFriendlyCount() > manager.context.plot_unit_limit) return false;
     const auto from = manager.operations.location;
     const auto range = a.GetRange();
-    const auto& map = world.placement(a).map;
+    const auto& map = world.placement(a).map();
     const auto target = request.parameters ? request.parameters->target : Simulation::PlotCoord{-9999, -9999};
     if (target.IsValid()) {
         const auto modifiers = request.parameters->GetModifiers();
@@ -548,7 +548,7 @@ bool Manager::TestAdjacentEnemyUnits(const Simulation::RangedOperations::Distric
     auto& grants = sight.units;
     const auto& occupants = grants.occupants;
     for (Simulation::RangedOperations::Id dir = 0; dir < 6; ++dir) {
-        const auto* adjacent = rules.map.GetAdjacentPlot(d.location, dir);
+        const auto* adjacent = rules.map().GetAdjacentPlot(d.location, dir);
         if (!adjacent) continue;
         for (Simulation::RangedOperations::Id layer = 0; layer < occupants.GetLayerCount(); ++layer) {
             for (const auto& key : occupants.GetUnitsByIndex(adjacent->location, layer)) {
@@ -1077,7 +1077,7 @@ void Manager::ResolveRangedUnitVsUnitCombat(const Results& r) const {
     if (!r.attacker || !r.defender) return;
     auto& a = *r.attacker;
     auto& d = *r.defender;
-    const auto& map = placement(a).map;
+    const auto& map = placement(a).map();
     if (!map.GetPlot(r.location) && !map.GetPlot(d.orders.operations.location)) return;
     auto& target = d.maintenance.unit.health;
     Simulation::Combat::ChangeDamage(target, r.defense.damage_to, a.orders.unit.owner, health);
@@ -1109,7 +1109,7 @@ void Manager::ResolveRangedUnitVsUnitCombat(const Results& r) const {
 void Manager::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
     if (!r.attacker || !r.district) return;
     auto& a = *r.attacker;
-    const auto& map = placement(a).map;
+    const auto& map = placement(a).map();
     if (!map.GetPlot(r.location) && !map.GetPlot(r.district->location)) return;
     const Simulation::RangedOperations::Id owner = a.orders.unit.owner;
     const Simulation::RangedOperations::Id turn = a.orders.context.turn;

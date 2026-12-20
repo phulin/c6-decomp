@@ -111,7 +111,7 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     if (grants.types.at(victim->type).spy) return 0;
     if (retreat_types.contains(victim->type)) {
         const auto retreat = best_retreat ? best_retreat(*victim, city)
-            : Components::MovementRules::GetBestRetreatLocation(lifetime.world, victim, city);
+            : GameCore::Rules::Movement::Instance::GetBestRetreatLocation(lifetime.world, victim, city);
         if (!retreat.IsValid() || grants.Set(*victim, retreat, false) != 1) return 0;
         grants.players.at(victim->owner).movement.FinishUnitMoves(victim->id, grants.reports);
         operations(*victim).Clear();

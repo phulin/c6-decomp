@@ -60,10 +60,27 @@ namespace GameCore::Rules::Players::Shared {
 // Bound to one formation. Supply live locations, ordered occupancy by layer
 // (including nulls), definition indices and current player state.
 struct Instance {
-    const GameCore::Map::IInstance& map;
-    const GameCore::Formation::Instance& formation;
-    const Simulation::Movement::Units& units;
-    std::int32_t owner, layer;
+    // XP2 declaration 0x26ae6b0
+    Instance();
+    Instance(const GameCore::Map::IInstance& map,
+             const GameCore::Formation::Instance& formation,
+             const Simulation::Movement::Units& units,
+             int owner, int layer);
+
+    // Only gameplay queries require the borrowed simulator inputs.
+private:
+    struct Bindings {
+        const GameCore::Map::IInstance& map;
+        const GameCore::Formation::Instance& formation;
+        const Simulation::Movement::Units& units;
+    };
+    std::optional<Bindings> bindings;
+
+public:
+    const GameCore::Map::IInstance& map() const;
+    const GameCore::Formation::Instance& formation() const;
+    const Simulation::Movement::Units& units() const;
+    std::int32_t owner = 0, layer = 0;
     std::map<std::int32_t, Simulation::Movement::UnitDefinition> definitions{};
     std::map<std::int32_t, Simulation::Movement::PlacementPlayer> players{};
     Simulation::Movement::Relations relations{};
@@ -151,8 +168,6 @@ private:
     [[nodiscard]] bool ShoreAllowed(const Simulation::Movement::Plot& from, const Simulation::Movement::Plot& to, std::uint32_t options) const;
 
 public:
-    // XP2 declaration 0x26ae6b0
-    static void Construct();
     const char * GetAgendaName(const char * szAgendaModifierID);
 };
 

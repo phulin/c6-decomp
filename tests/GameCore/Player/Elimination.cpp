@@ -1001,7 +1001,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2bf13b0 Instance::Instance
-// XP2 test 0x2bf13e0 Instance::Read
-// XP2 test 0x2bf13f0 Instance::Write

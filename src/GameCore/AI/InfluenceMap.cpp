@@ -114,7 +114,7 @@ void InfluenceMap::bindGeneration(Simulation::DistrictConstruction::World& sites
     auto& grants = sites.terrain.builder.game.grants;
     if (!m_player || m_player->game != &grants.game || !grants.game.map ||
         (strength && &strength->units != &grants) ||
-        (search && (search->pool.map != grants.game.map || &search->placement.map != grants.game.map ||
+        (search && (search->pool.map != grants.game.map || &search->placement.map() != grants.game.map ||
                     !search->placement.plot)))
         throw std::invalid_argument("influence generation requires the initialized player's world");
     map_ = grants.game.map;
@@ -387,7 +387,7 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
         if (excludedPlots && std::find(excludedPlots->begin(), excludedPlots->end(), location) != excludedPlots->end())
             continue;
         if (move.MovesRemaining.raw < minimum.raw) continue;
-        if (!fallout_ || !planner->placement_ || &planner->placement_->map != map_ || &fallout_->map != map_)
+        if (!fallout_ || !planner->placement_ || &planner->placement_->map() != map_ || &fallout_->map != map_)
             throw std::logic_error("safest move needs the planner's placement, live plots and fallout");
         const auto& plot = plots_[map_->GetPlot(location)->GetIndex(*map_)];
         const auto index = plot.plot.GetIndex(*map_);

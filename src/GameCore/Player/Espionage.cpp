@@ -132,7 +132,7 @@ void Espionage::Initialize(Instance& player, GameCore::Rules::Espionage::Shared:
     using namespace Simulation::SpyOperations;
     parent = &player;
     owner = GetPlayer().GetID();
-    major = world.contacts.game.GetConfiguration(owner).IsMajor();
+    major = world.contacts().game.GetConfiguration(owner).IsMajor();
     auto& captivity = world.captivity.at(owner);
     subscriptions[0] = world.city_captured.SubscribeHandle([this, &world](Simulation::Int previous, const auto& city) {
         OnCityCaptured(world, previous, city);
@@ -168,11 +168,11 @@ void Espionage::Uninitialize() {
 
 // Linux XP2 RVA 0x2af16b0
 void Espionage::OnCityCaptured(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Int, const GameCore::City::Instance& city) {
-    const auto& game = world.contacts.game;
+    const auto& game = world.contacts().game;
     if (!game.turn_state(owner).alive) return;
-    const auto& diplomacy = world.contacts.relations;
+    const auto& diplomacy = world.contacts().relations;
     if (city.key.owner != owner && !diplomacy.player(owner).HasAllied(city.key.owner, diplomacy)) return;
-    const auto& terrain = world.placement.terrain.builder;
+    const auto& terrain = world.placement().terrain.builder;
     auto& roster = terrain.game.grants;
     for (auto&& [id, unit] : roster.players.at(owner).units) {
         const auto* plot = terrain.yields.map.GetPlot(unit.operations.location);
@@ -190,7 +190,7 @@ void Espionage::OnCityCaptured(GameCore::Rules::Espionage::Shared::Instance& wor
 void Espionage::OnSpySuccessful(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Int player,
                                       const GameCore::City::Instance* city, bool) {
     if (player == -1 || !city || player != GetPlayer().GetID()) return;
-    auto& grants = world.placement.terrain.builder.game.grants;
+    auto& grants = world.placement().terrain.builder.game.grants;
     for (auto [yield, percent] : target_yields) {
         const auto& rates = city->yields.value();
         const auto amount = rates.GetYield(yield);

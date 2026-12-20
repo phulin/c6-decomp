@@ -98,7 +98,7 @@ bool AirAttack::CanStart(const Manager& manager, const Simulation::SkipTurn::Ope
     const auto& a = world.actor(unit);
     const auto origin = manager.operations.location;
     const auto range = a.GetRange();
-    const auto& map = world.placement(a).map;
+    const auto& map = world.placement(a).map();
     if (order.parameters && order.parameters->target.IsValid()) {
         const auto dest = order.parameters->target;
         return Simulation::RangedOperations::in_range(map, origin, dest, range) &&
@@ -121,7 +121,7 @@ void AirAttack::VisitNeighbor(const Simulation::RangedOperations::Actor& a, Simu
     const auto dest = plot.location;
     const auto& rules = world.placement(a);
     if (!world.sight.visibility.GetVisibility(a.orders.unit.owner).IsVisible(dest) ||
-        !Simulation::RangedOperations::in_range(rules.map, origin, dest, range)) return;
+        !Simulation::RangedOperations::in_range(rules.map(), origin, dest, range)) return;
     const auto& site = rules.plot(dest).district;
     if (!site || !world.CanAttackTarget(a, *site, Simulation::RangedOperations::Type::air)) {
         const auto list = rules.occupants(dest, 0);
@@ -319,7 +319,7 @@ const Simulation::RangedOperations::Unit* Manager::GetBestAntiAir(const GameCore
     scan(center);
     if (best) return best;
     for (Simulation::RangedOperations::Id dir = 0; dir < 6; ++dir)
-        scan(rules.occupants(rules.map.GetAdjacentPlotLocation(dest, dir), layer));
+        scan(rules.occupants(rules.map().GetAdjacentPlotLocation(dest, dir), layer));
     return best;
 }
 
@@ -658,7 +658,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& r) const {
     if (!r.attacker || !r.defender) return;
     auto& a = *r.attacker;
     auto& d = *r.defender;
-    const auto& map = placement(a).map;
+    const auto& map = placement(a).map();
     if (!map.GetPlot(r.location) && !map.GetPlot(d.orders.operations.location)) return;
     const auto loss = Simulation::RangedOperations::attacker_loss(r);
     Simulation::Combat::ChangeDamage(d.maintenance.unit.health, r.defense.damage_to, a.orders.unit.owner, health);
@@ -682,7 +682,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& r) const {
 void Manager::ResolveAirUnitVsDistrictCombat(const Results& r) const {
     if (!r.attacker || !r.district) return;
     auto& a = *r.attacker;
-    const auto& map = placement(a).map;
+    const auto& map = placement(a).map();
     if (!map.GetPlot(r.location) && !map.GetPlot(r.district->location)) return;
     const auto loss = Simulation::RangedOperations::attacker_loss(r);
     Simulation::Combat::ChangeDamage(a.maintenance.unit.health, r.attack.damage_to, r.district->site.owner, health);
