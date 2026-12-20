@@ -1355,12 +1355,20 @@ void idle_spy_activation() {
 }
 
 void city_state_detection() {
-    for (Hash seed : {2, 3}) {
+    for (bool retain_worlds : {false, true}) for (Hash seed : {2, 3}) {
         CityMissionFixture f(scandal);
         f.gameplay.Initialize(seed);
         f.game.operations = &f.registry;
         UnitOperations::Worlds worlds{.spies = &f.missions};
-        f.game.operation_worlds = &worlds;
+        if (retain_worlds) f.game.operation_worlds = &worlds;
+        const auto observe = f.missions.signal;
+        f.missions.signal = [&](Hash hash, Id player, WorkerCityID key, bool detected) {
+            observe(hash, player, key, detected);
+            const auto& minor = f.game.players[0].GetEspionageAI();
+            check(f.received[2] == 1 && !f.foreign.GetAssignedGovernor(f.city.key) &&
+                  f.spies.history.empty() && minor.GetMostUsedSpyMission() == GameCore::UnitOperationTypes{detected ? 11 : 2},
+                  "city-state observes scandal after governor and envoy removal, before promotion and history");
+        };
         CheckEspionageAI(f.game, f.city, f.missions, [&] {
             check(f.actor.Execute(f.order(scandal)) == ops::Result::continued, "start Fabricate Scandal");
             f.ctx.turn = 13;

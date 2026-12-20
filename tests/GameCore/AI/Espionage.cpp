@@ -133,6 +133,8 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
           !world.mission_success.contains(Unit::Operations::XP2::SpyBreachDam::GetOperationHash()),
           "duplicate introduction preserves receiver and new nonparticipant has no archive ID");
 
+    ai.Uninitialize();
+    check(ai.Initialize(&minor), "restart city-state receiver before rival mission");
     archive.variables[5].dirty = false;
     resolve();
     check(counts[8] == int(detected) && archive.variables[5].dirty == detected &&
