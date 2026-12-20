@@ -31,8 +31,7 @@ static_assert(sizeof(SharedString) == 0x20);
 // Civ6 VA 0x3be0160 constructs both shared values. The cleanups at
 // 0x3be0800 identify both vector types. GetLanguage at 0x3be0b30
 // returns the final pointer. Access and field names are inferred.
-// Only lifetime and assignment declarations are included. The vector
-// element types can stay incomplete until a member operation is used.
+// The vector element types can stay incomplete until a member operation is used.
 class String {
 public:
     String();
@@ -45,6 +44,8 @@ public:
     String& operator=(const String&);
     String& operator=(const String&&);
     String& operator=(const char*);
+    // XP2 call at 0x26acd65 tests the byte result.
+    bool IsEmpty() const;
 
 private:
     SharedString base;                         // 0x08

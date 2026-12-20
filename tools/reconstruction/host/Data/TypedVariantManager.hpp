@@ -4,16 +4,30 @@
 
 namespace Data {
 
+class TypedVariant;
+enum class VariantValueType : short;
+
 // Civ6 VA 0x395e230 constructs VariantManager and replaces its vptr.
 // Vtable 0x53b3618 inherits the buffer and key methods unchanged.
 // XP2 Configuration::Game::Instance stores the next field at 0x80.
 // GetDefault at 0x395ec10 returns the static manager address. Pointer
-// spelling is inferred. Variant creation and destruction APIs omitted.
+// spelling is inferred.
 class TypedVariantManager : public VariantManager {
 public:
     TypedVariantManager();
     ~TypedVariantManager() override;
     static TypedVariantManager* GetDefault();
+
+    // Civ6 0x395e390 and 0x395ebd0 return the address of the destination.
+    // The scalar overloads forward that result. Reference spelling inferred.
+    TypedVariant& CreateVariant(TypedVariant&, const bool*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const int*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const unsigned int*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const long*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const unsigned long*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const float*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, VariantValueType, const void*, unsigned int, unsigned int, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
 };
 
 static_assert(sizeof(TypedVariantManager) == 0x80);

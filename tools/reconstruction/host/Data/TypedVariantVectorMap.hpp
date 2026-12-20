@@ -30,6 +30,12 @@ public:
     virtual TypedVariantVectorMap& operator=(const TypedVariantKeyedContainer&);
     // XP2 declaration 0x291b290
     virtual unsigned int GetSize() const;
+    // Civ6 0x3964e80 returns the default object on a miss. The nullable
+    // lookup is at 0x3964da0. Reference spelling inferred.
+    const TypedVariant& GetVariant(unsigned int) const;
+    const TypedVariant* FindVariant(unsigned int) const;
+    // Imported by notification publication at XP2 0x2d4b814.
+    TypedVariant* SetVariant(unsigned int, const TypedVariant&);
 
 private:
     eastl::vector<KeyedTypedVariant> entries; // 0x28, inferred name and access
