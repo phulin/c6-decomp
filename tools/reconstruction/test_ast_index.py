@@ -22,6 +22,12 @@ class ASTIndexTest(unittest.TestCase):
             return {file.stem: [json.loads(line) for line in file.read_text().splitlines()]
                     for file in Path(temp).glob('*.jsonl')}
 
+    def test_anonymous_union(self):
+        data = self.index("struct X { int tag; union { int x; unsigned y; }; int tail; };")
+        record = next(r for r in data["classes"] if r["name"] == "X")
+        self.assertEqual([(f["name"], f["offset_bits"]) for f in record["fields"]],
+                         [("tag", 0), ("", 32), ("tail", 64)])
+
     def test_definitions(self):
         text = """// UTF-8 byte offsets é
 namespace Simulation {

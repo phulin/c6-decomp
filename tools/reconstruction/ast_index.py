@@ -52,6 +52,7 @@ class String(ct.Structure):
 
 
 Visitor = ct.CFUNCTYPE(U, Cursor, Cursor, P)
+FieldVisitor = ct.CFUNCTYPE(U, Cursor, P)
 
 
 def bind(path):
@@ -95,6 +96,8 @@ def bind(path):
     api('Type_getSizeOf', ct.c_longlong, Type)
     api('Type_getAlignOf', ct.c_longlong, Type)
     api('Cursor_getOffsetOfField', ct.c_longlong, Cursor)
+    api('Type_visitFields', U, Type, FieldVisitor, P)
+    api('Cursor_isAnonymousRecordDecl', U, Cursor)
     api('getFieldDeclBitWidth', I, Cursor)
     for name in ('isCursorDefinition', 'CXXMethod_isDefaulted', 'CXXMethod_isDeleted',
                  'CXXMethod_isStatic', 'CXXMethod_isVirtual', 'CXXMethod_isConst',
@@ -241,10 +244,21 @@ def function(node, loc):
 def record(node, loc):
     t = lib.getCursorType(node)
     fields, bases = [], []
-    for child in children(node):
+    parts = children(node)
+    # The ordinary cursor walk skips implicit fields for anonymous unions.
+    # Ask the record type for its actual ordered fields in that case.
+    if any(c.kind in (2, 3) and lib.Cursor_isAnonymousRecordDecl(c) for c in parts):
+        direct = []
+        lib.Type_visitFields(t, FieldVisitor(lambda c, _: direct.append(c) or 1), None)
+        if direct:
+            parts = [p for p in parts if p.kind != 6] + direct
+    for child in parts:
         if child.kind == 6:
             width = lib.getFieldDeclBitWidth(child)
-            fields.append(dict(**typed(child), offset_bits=lib.Cursor_getOffsetOfField(child),
+            field = typed(child)
+            if re.search(r'\(anonymous (?:union|struct) at ', field['name']):
+                field['name'] = ''
+            fields.append(dict(**field, offset_bits=lib.Cursor_getOffsetOfField(child),
                                bit_size=width if width >= 0 else None))
         elif child.kind == 44:
             bases.append(dict(**type_pair(lib.getCursorType(child)),
