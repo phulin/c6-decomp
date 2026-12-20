@@ -1823,57 +1823,37 @@ void Culture::SetNumFreeCivicBoostOnNewEra(const GameCore::Game::Culture& game, 
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x20363d0
-const GameCore::Definition::GovernmentReferenceCollection & Civic::GetGovernmentCollection() const {
-    /* XP2 assembly
-    0x20363d0: lea    rax,[rdi+0xc8]
-    0x20363d7: ret
-    */
-    ::xp2::unimplemented(0x20363d0);
+// Linux XP2 RVA 0x20363d0
+const GameCore::Definition::GovernmentReferenceCollection& Civic::GetGovernmentCollection() const {
+    return m_GovernmentCollection;
 }
 
-// XP2 pending 0x2036490
-const GameCore::Definition::PolicyReferenceCollection & Civic::GetPolicyCollection() const {
-    /* XP2 assembly
-    0x2036490: lea    rax,[rdi+0x128]
-    0x2036497: ret
-    */
-    ::xp2::unimplemented(0x2036490);
+// Linux XP2 RVA 0x2036490
+const GameCore::Definition::PolicyReferenceCollection& Civic::GetPolicyCollection() const {
+    return m_PolicyCollection;
 }
 
-// XP2 pending 0x21d55d0
-const GameCore::Definition::UnitReferenceCollection & Civic::GetUnitCollection() const {
-    /* XP2 assembly
-    0x21d55d0: lea    rax,[rdi+0x170]
-    0x21d55d7: ret
-    */
-    ::xp2::unimplemented(0x21d55d0);
+// Linux XP2 RVA 0x21d55d0
+const GameCore::Definition::UnitReferenceCollection& Civic::GetUnitCollection() const {
+    return m_UnitCollection;
 }
 
-// XP2 pending 0x21d5620
-const GameCore::Definition::BuildingReferenceCollection & Civic::GetBuildingCollectionReference() const {
-    /* XP2 assembly
-    0x21d5620: lea    rax,[rdi+0x90]
-    0x21d5627: ret
-    */
-    ::xp2::unimplemented(0x21d5620);
+// Linux XP2 RVA 0x21d5620
+const GameCore::Definition::BuildingReferenceCollection& Civic::GetBuildingCollectionReference() const {
+    return m_BuildingCollectionReference;
 }
 
-// XP2 pending 0x21d5630
-const GameCore::Definition::DistrictReferenceCollection & Civic::GetDistrictCollectionReference() const {
-    /* XP2 assembly
-    0x21d5630: lea    rax,[rdi+0xa8]
-    0x21d5637: ret
-    */
-    ::xp2::unimplemented(0x21d5630);
+// Linux XP2 RVA 0x21d5630
+const GameCore::Definition::DistrictReferenceCollection& Civic::GetDistrictCollectionReference() const {
+    return m_DistrictCollectionReference;
 }
 
 // Linux XP2 RVA 0x21e3a50
 const char* Civic::GetName() const { return name.c_str(); }
 
-// XP2 pending 0x22799e0
-// XP2 pending 0x2279ac0
-void Civic::Destruct() {
+// Linux XP2 RVA 0x22799e0
+// Linux XP2 RVA 0x2279ac0
+Civic::~Civic() = default;
     /* XP2 assembly
     0x22799e0: push   rbx
     0x22799e1: mov    rbx,rdi
@@ -1926,22 +1906,23 @@ void Civic::Destruct() {
     0x2279acc: pop    rbx
     0x2279acd: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x22799e0);
-}
 
 // Linux XP2 RVA 0x22880e0
 void Civic::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
     buildings = GameCore::Definition::reference_indices(buildingCollectionReference);
+    m_BuildingCollectionReference = std::move(buildingCollectionReference);
 }
 
 // Linux XP2 RVA 0x2288370
 void Civic::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
     districts = GameCore::Definition::reference_indices(districtCollectionReference);
+    m_DistrictCollectionReference = std::move(districtCollectionReference);
 }
 
 // Linux XP2 RVA 0x2288720
 void Civic::SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection) {
     governments = GameCore::Definition::reference_indices(governmentCollection);
+    m_GovernmentCollection = std::move(governmentCollection);
 }
 
 // Linux XP2 RVA 0x2288aa0
@@ -1962,6 +1943,7 @@ void Civic::SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollec
 // Linux XP2 RVA 0x2288e20
 void Civic::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
     policies = GameCore::Definition::reference_indices(policyCollection);
+    m_PolicyCollection = std::move(policyCollection);
 }
 
 // Linux XP2 RVA 0x2289520
@@ -1972,6 +1954,7 @@ void Civic::SetStartingCivicCollection(GameCore::Definition::StartingCivicRefere
 // Linux XP2 RVA 0x22895e0
 void Civic::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
     units = GameCore::Definition::reference_indices(unitCollection);
+    m_UnitCollection = std::move(unitCollection);
 }
 
 // Linux XP2 RVA 0x231b270

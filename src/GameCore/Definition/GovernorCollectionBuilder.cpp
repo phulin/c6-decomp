@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb540
 Governor* GovernorCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Governor>();
+    auto row = Governor::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAssignCityState(query->GetBool(1));
     row->SetDescription(query->GetText(2));

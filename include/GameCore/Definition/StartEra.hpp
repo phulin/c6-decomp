@@ -58,7 +58,7 @@ struct StartEra {
 public:
     void SetEraType(const char * eraType);
     // XP2 declaration 0x226edf0
-    static void Construct();
+    static std::unique_ptr<StartEra> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetDistrictProductionRate(std::int32_t value);
     void SetFaith(std::int32_t value);
@@ -82,7 +82,7 @@ public:
     void SetYear(std::int32_t value);
     // XP2 declaration 0x2280590
     // XP2 declaration 0x22805c0
-    void Destruct();
+    ~StartEra();
     std::int32_t GetDatabaseRowId() const;
     void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};

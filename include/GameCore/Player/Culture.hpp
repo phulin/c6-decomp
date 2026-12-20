@@ -7,6 +7,7 @@
 #include "GameCore/Definition/CivicPrereq.hpp"
 #include "AutoVariableString.hpp"
 #include "Types/Vector.hpp"
+#include "GameCore/Definition/References.hpp"
 #include "XP2/Types.hpp"
 
 #include <EASTL/vector.h>
@@ -130,7 +131,7 @@ public:
     [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
-    void Destruct();
+    ~Civic();
     void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
     void SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection);
@@ -142,6 +143,13 @@ public:
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+
+    // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
+    BuildingReferenceCollection m_BuildingCollectionReference{};
+    DistrictReferenceCollection m_DistrictCollectionReference{};
+    GovernmentReferenceCollection m_GovernmentCollection{};
+    PolicyReferenceCollection m_PolicyCollection{};
+    UnitReferenceCollection m_UnitCollection{};
 };
 
 } // namespace GameCore::Definition

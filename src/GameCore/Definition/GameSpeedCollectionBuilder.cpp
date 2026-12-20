@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9b50
 GameSpeed* GameSpeedCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<GameSpeed>();
+    auto row = GameSpeed::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivicUnlockMaxCost(query->GetInt(1));
     row->SetCivicUnlockMinCost(query->GetInt(2));

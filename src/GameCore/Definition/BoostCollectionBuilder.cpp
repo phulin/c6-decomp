@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ebb60
 Boost* BoostCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Boost>();
-    // XP2 clears the pointer at +0x160. An unmatched join leaves it null.
-    row->technology = Simulation::Research::no_tech;
+    auto row = Boost::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBoost(query->GetInt(1));
     row->SetBoostClass(query->GetText(2));

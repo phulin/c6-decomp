@@ -684,7 +684,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x22350a0 GameSpeed::GameSpeed
-// XP2 test 0x227c100 GameSpeed::~GameSpeed
-// XP2 test 0x227c150 GameSpeed::~GameSpeed

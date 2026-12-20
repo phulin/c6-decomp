@@ -2181,6 +2181,7 @@ void Project::SetRequiredBuildingReference(const GameCore::Definition::Building 
 // Linux XP2 RVA 0x229b440
 void Project::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
     visual_building = GameCore::Definition::reference_index(visualBuildingReference);
+    m_VisualBuildingReference = visualBuildingReference;
 }
 
 // Linux XP2 RVA 0x229b730

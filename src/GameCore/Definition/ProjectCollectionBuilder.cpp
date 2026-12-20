@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206200
 Project* ProjectCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Project>();
+    auto row = Project::Create();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAdvisorType(query->ColumnType(1) == Database::Null ? nullptr : query->GetText(1));
     row->SetAmenitiesWhileActive(query->ColumnType(2) == Database::Null ? std::nullopt : std::optional{query->GetInt(2)});

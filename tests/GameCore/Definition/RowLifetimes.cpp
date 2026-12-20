@@ -298,12 +298,126 @@
 #include "GameCore/Definition/War.hpp"
 #include "GameCore/Definition/Yield.hpp"
 
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/StartEra.hpp"
+#include "GameCore/Game/TeamVictory.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Techs.hpp"
+
 #include <memory>
 #include <stdexcept>
 #include <type_traits>
 
 namespace {
 using namespace GameCore::Definition;
+
+template<class Row>
+void release_view(std::unique_ptr<Row> row) {
+    if (row->definition_properties) throw std::runtime_error("properties before resolution");
+    row->definition_properties = std::make_shared<IProperties>();
+    std::weak_ptr<IProperties> properties = row->definition_properties;
+    {
+        Row copy = *row;
+        row.reset();
+        if (properties.use_count() != 1 || !copy.definition_properties)
+            throw std::runtime_error("property ownership after deleting a copied view");
+    }
+    if (!properties.expired()) throw std::runtime_error("properties survived last view");
+}
+
+void check_views() {
+    const std::string text(128, 'x');
+    auto boost = Boost::Create();
+    if (boost->technology != Simulation::Research::no_tech || boost->civic != -1 ||
+        boost->percent || boost->requires_resource || boost->technology_name || boost->unit2_type ||
+        !boost->trigger_long_description.empty())
+        throw std::runtime_error("boost defaults");
+    boost->trigger_long_description = boost->unit2_type.emplace(text);
+    Boost local = *boost;
+    boost.reset();
+    if (local.unit2_type != text || local.trigger_long_description != text)
+        throw std::runtime_error("boost string ownership");
+
+    Unit unit;
+    unit.m_CollectionIndex = 17;
+    auto research = [&](auto row) {
+        UnitReferenceCollection units;
+        units.push_back(nullptr);
+        units.push_back(&unit);
+        row->SetUnitCollection(std::move(units));
+        if (row->GetUnitCollection().At(0) || row->GetUnitCollection().At(1) != &unit ||
+            row->units != std::vector<std::int32_t>{-1, 17})
+            throw std::runtime_error("nullable unit references");
+        row->description = text;
+        release_view(std::move(row));
+    };
+    research(std::make_unique<Civic>(Civic::Create()));
+    research(std::make_unique<Technology>(Technology::Create()));
+    if (unit.m_CollectionIndex != 17) throw std::runtime_error("borrowed research unit");
+
+    GameSpeed_Turn turn;
+    auto speed = GameSpeed::Create();
+    if (speed->maximum || speed->minimum || speed->per_turn_drop || speed->cost_multiplier ||
+        speed->description || speed->name || speed->scaling.GetCount() || speed->turns.GetCount())
+        throw std::runtime_error("game speed defaults");
+    speed->name = text;
+    speed->turns.push_back(&turn);
+    release_view(std::move(speed));
+
+    Government_SlotCount slot;
+    auto government = Government::Create();
+    if (government->points_per_turn || government->tokens_per_threshold || government->tier ||
+        government->unlock || government->prerequisite || government->slots.GetCount() ||
+        government->starting_government_collection.GetCount())
+        throw std::runtime_error("government defaults");
+    government->tier = text;
+    government->slots.push_back(&slot);
+    release_view(std::move(government));
+
+    SecretSociety society;
+    auto governor = Governor::Create();
+    if (governor->pressure || governor->transition_strength || governor->trait_type ||
+        governor->city_state || governor->GetSecretSocietyCollection().GetCount())
+        throw std::runtime_error("governor defaults");
+    governor->description = text;
+    SecretSocietyReferenceCollection societies;
+    societies.push_back(&society);
+    governor->SetSecretSocietyCollection(std::move(societies));
+    release_view(std::move(governor));
+
+    auto rule = GovernorCannotAssign::Create();
+    if (rule->hash || rule->disabled || !rule->m_GovernorType.empty())
+        throw std::runtime_error("governor restriction defaults");
+    rule->m_GovernorType = text;
+    release_view(std::move(rule));
+
+    Building building;
+    auto project = Project::Create();
+    if (project->GetVisualBuildingReference() || project->visual_building != -1 ||
+        project->while_active || project->player_limit || project->visual_building_type ||
+        project->great_person_points.GetCount() || project->yield_conversions.GetCount() ||
+        project->prereq_projects.GetCount() || project->antecedant_project_collection_reference.GetCount())
+        throw std::runtime_error("project defaults");
+    project->SetVisualBuildingReference(&building);
+    project->visual_building_type = text;
+    release_view(std::move(project));
+
+    auto line = ScoringLineItem::Create();
+    if (line->flags || line->priority || line->multiplier || line->category_reference)
+        throw std::runtime_error("scoring defaults");
+    line->category = text;
+    release_view(std::move(line));
+
+    auto era = StartEra::Create();
+    if (era->type || era->year || era->starting_housing_capital || era->starting_housing_other_cities ||
+        era->starting_population_capital || era->starting_population_other_cities || era->era_reference)
+        throw std::runtime_error("start era defaults");
+    era->era_type = text;
+    release_view(std::move(era));
+}
 
 template<class Row>
 void check_row() {
@@ -318,6 +432,7 @@ void check_row() {
 }
 
 int main() {
+    check_views();
     check_row<Adjacency_YieldChange>();
     check_row<Adjacent_AppealYieldChange>();
     check_row<Agenda>();

@@ -1385,9 +1385,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetBuildingCollectionReference();
         CivicBuildingCollectionReferencePropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Civic::GetBuildingCollectionReference");
         check(row.buildings == std::vector<std::int32_t>{2, 7, 2}, "CivicBuildingCollectionReferencePropertyBuilder");
         row.SetBuildingCollectionReference({});
+        check(&refs == &row.GetBuildingCollectionReference() && !refs.GetCount(), "Civic::GetBuildingCollectionReference reset");
         check(row.buildings.empty(), "CivicBuildingCollectionReferencePropertyBuilder reset");
     }
     query(CivicDistrictCollectionReferencePropertyBuilder::GetPropertySql(), false,
@@ -1401,9 +1405,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetDistrictCollectionReference();
         CivicDistrictCollectionReferencePropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Civic::GetDistrictCollectionReference");
         check(row.districts == std::vector<std::int32_t>{2, 7, 2}, "CivicDistrictCollectionReferencePropertyBuilder");
         row.SetDistrictCollectionReference({});
+        check(&refs == &row.GetDistrictCollectionReference() && !refs.GetCount(), "Civic::GetDistrictCollectionReference reset");
         check(row.districts.empty(), "CivicDistrictCollectionReferencePropertyBuilder reset");
     }
     query(CivicEraReferencePropertyBuilder::GetPropertySql(), true,
@@ -1428,9 +1436,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetGovernmentCollection();
         CivicGovernmentCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Civic::GetGovernmentCollection");
         check(row.governments == std::vector<std::int32_t>{2, 7, 2}, "CivicGovernmentCollectionPropertyBuilder");
         row.SetGovernmentCollection({});
+        check(&refs == &row.GetGovernmentCollection() && !refs.GetCount(), "Civic::GetGovernmentCollection reset");
         check(row.governments.empty(), "CivicGovernmentCollectionPropertyBuilder reset");
     }
     query(CivicImprovementTourismCollectionPropertyBuilder::GetPropertySql(), false,
@@ -1492,9 +1504,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetPolicyCollection();
         CivicPolicyCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Civic::GetPolicyCollection");
         check(row.policies == std::vector<std::int32_t>{2, 7, 2}, "CivicPolicyCollectionPropertyBuilder");
         row.SetPolicyCollection({});
+        check(&refs == &row.GetPolicyCollection() && !refs.GetCount(), "Civic::GetPolicyCollection reset");
         check(row.policies.empty(), "CivicPolicyCollectionPropertyBuilder reset");
     }
     query(CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql(), false,
@@ -1540,9 +1556,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetUnitCollection();
         CivicUnitCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Civic::GetUnitCollection");
         check(row.units == std::vector<std::int32_t>{2, 7, 2}, "CivicUnitCollectionPropertyBuilder");
         row.SetUnitCollection({});
+        check(&refs == &row.GetUnitCollection() && !refs.GetCount(), "Civic::GetUnitCollection reset");
         check(row.units.empty(), "CivicUnitCollectionPropertyBuilder reset");
     }
     query(CivilizationCitizenNameCollectionPropertyBuilder::GetPropertySql(), false,
@@ -2185,9 +2205,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetSecretSocietyCollection();
         GovernorSecretSocietyCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Governor::GetSecretSocietyCollection");
         check(row.societies == std::vector<std::int32_t>{2, 7, 2}, "GovernorSecretSocietyCollectionPropertyBuilder");
         row.SetSecretSocietyCollection({});
+        check(&refs == &row.GetSecretSocietyCollection() && !refs.GetCount(), "Governor::GetSecretSocietyCollection reset");
         check(row.societies.empty(), "GovernorSecretSocietyCollectionPropertyBuilder reset");
     }
     query(GreatPersonClassDistrictReferencePropertyBuilder::GetPropertySql(), true,
@@ -2673,9 +2697,9 @@ int main() {
         Building second{};
         second.m_CollectionIndex = 2;
         ProjectVisualBuildingReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.visual_building == 2, "ProjectVisualBuildingReferencePropertyBuilder");
+        check(row.GetVisualBuildingReference() == &second && row.visual_building == 2, "ProjectVisualBuildingReferencePropertyBuilder");
         row.SetVisualBuildingReference(nullptr);
-        check(row.visual_building == -1, "ProjectVisualBuildingReferencePropertyBuilder reset");
+        check(!row.GetVisualBuildingReference() && row.visual_building == -1, "ProjectVisualBuildingReferencePropertyBuilder reset");
     }
     query(ProjectYieldConversionsCollectionReferencePropertyBuilder::GetPropertySql(), false,
           {{"Project_YieldConversions", "", "ProjectType"}, {"Projects", "ProjectType", ""}});
@@ -3123,9 +3147,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetBuildingCollectionReference();
         TechnologyBuildingCollectionReferencePropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetBuildingCollectionReference");
         check(row.buildings == std::vector<std::int32_t>{2, 7, 2}, "TechnologyBuildingCollectionReferencePropertyBuilder");
         row.SetBuildingCollectionReference({});
+        check(&refs == &row.GetBuildingCollectionReference() && !refs.GetCount(), "Technology::GetBuildingCollectionReference reset");
         check(row.buildings.empty(), "TechnologyBuildingCollectionReferencePropertyBuilder reset");
     }
     query(TechnologyDistrictCollectionReferencePropertyBuilder::GetPropertySql(), false,
@@ -3139,9 +3167,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetDistrictCollectionReference();
         TechnologyDistrictCollectionReferencePropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetDistrictCollectionReference");
         check(row.districts == std::vector<std::int32_t>{2, 7, 2}, "TechnologyDistrictCollectionReferencePropertyBuilder");
         row.SetDistrictCollectionReference({});
+        check(&refs == &row.GetDistrictCollectionReference() && !refs.GetCount(), "Technology::GetDistrictCollectionReference reset");
         check(row.districts.empty(), "TechnologyDistrictCollectionReferencePropertyBuilder reset");
     }
     query(TechnologyEmbarkUnitReferencePropertyBuilder::GetPropertySql(), true,
@@ -3170,9 +3202,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetImprovementCollection();
         TechnologyImprovementCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetImprovementCollection");
         check(row.improvements == std::vector<std::int32_t>{2, 7, 2}, "TechnologyImprovementCollectionPropertyBuilder");
         row.SetImprovementCollection({});
+        check(&refs == &row.GetImprovementCollection() && !refs.GetCount(), "Technology::GetImprovementCollection reset");
         check(row.improvements.empty(), "TechnologyImprovementCollectionPropertyBuilder reset");
     }
     query(TechnologyImprovementTourismCollectionPropertyBuilder::GetPropertySql(), false,
@@ -3186,9 +3222,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetImprovementTourismCollection();
         TechnologyImprovementTourismCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetImprovementTourismCollection");
         check(row.improvement_tourism == std::vector<std::int32_t>{2, 7, 2}, "TechnologyImprovementTourismCollectionPropertyBuilder");
         row.SetImprovementTourismCollection({});
+        check(&refs == &row.GetImprovementTourismCollection() && !refs.GetCount(), "Technology::GetImprovementTourismCollection reset");
         check(row.improvement_tourism.empty(), "TechnologyImprovementTourismCollectionPropertyBuilder reset");
     }
     query(TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::GetPropertySql(), false,
@@ -3234,9 +3274,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetPolicyCollection();
         TechnologyPolicyCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetPolicyCollection");
         check(row.policies == std::vector<std::int32_t>{2, 7, 2}, "TechnologyPolicyCollectionPropertyBuilder");
         row.SetPolicyCollection({});
+        check(&refs == &row.GetPolicyCollection() && !refs.GetCount(), "Technology::GetPolicyCollection reset");
         check(row.policies.empty(), "TechnologyPolicyCollectionPropertyBuilder reset");
     }
     query(TechnologyPrereqPrereqTechReferencePropertyBuilder::GetPropertySql(), true,
@@ -3262,9 +3306,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetProjectCollection();
         TechnologyProjectCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetProjectCollection");
         check(row.projects == std::vector<std::int32_t>{2, 7, 2}, "TechnologyProjectCollectionPropertyBuilder");
         row.SetProjectCollection({});
+        check(&refs == &row.GetProjectCollection() && !refs.GetCount(), "Technology::GetProjectCollection reset");
         check(row.projects.empty(), "TechnologyProjectCollectionPropertyBuilder reset");
     }
     query(TechnologyRandomCostTechnologyReferencePropertyBuilder::GetPropertySql(), true,
@@ -3282,9 +3330,13 @@ int main() {
         values.push_back(&second);
         values.push_back(&first);
         values.push_back(&second);
+        const auto& refs = row.GetUnitCollection();
         TechnologyUnitCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(refs.GetCount() == 3 && refs.At(0) == &second && refs.At(1) == &first &&
+              refs.At(2) == &second && !refs.At(3), "Technology::GetUnitCollection");
         check(row.units == std::vector<std::int32_t>{2, 7, 2}, "TechnologyUnitCollectionPropertyBuilder");
         row.SetUnitCollection({});
+        check(&refs == &row.GetUnitCollection() && !refs.GetCount(), "Technology::GetUnitCollection reset");
         check(row.units.empty(), "TechnologyUnitCollectionPropertyBuilder reset");
     }
     query(TerrainClassTerrainsPropertyBuilder::GetPropertySql(), false,

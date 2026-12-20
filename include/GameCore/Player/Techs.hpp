@@ -3,6 +3,7 @@
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Definition/TechnologyPrereq.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Definition/References.hpp"
 #include "XP2/Types.hpp"
 
 #include "TrackedAttributes.hpp"
@@ -15,6 +16,7 @@
 #include <EASTL/vector.h>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -119,7 +121,7 @@ public:
     [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x2280a80
     // XP2 declaration 0x2280b60
-    void Destruct();
+    ~Technology();
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
@@ -135,6 +137,15 @@ public:
     void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
     void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
+
+    // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
+    BuildingReferenceCollection m_BuildingCollectionReference{};
+    DistrictReferenceCollection m_DistrictCollectionReference{};
+    ImprovementReferenceCollection m_ImprovementCollection{};
+    Improvement_TourismReferenceCollection m_ImprovementTourismCollection{};
+    PolicyReferenceCollection m_PolicyCollection{};
+    ProjectReferenceCollection m_ProjectCollection{};
+    UnitReferenceCollection m_UnitCollection{};
 };
 
 } // namespace GameCore::Definition
@@ -251,7 +262,7 @@ public:
     void SetUnit1Type(const char* value);
     void SetUnit2Type(const char* value);
     // XP2 declaration 0x2223520
-    static void Construct();
+    static std::unique_ptr<Boost> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetBoost(std::int32_t value);
     void SetBoostID(std::int32_t value);
@@ -260,7 +271,7 @@ public:
     void SetTriggerId(std::int32_t value);
     // XP2 declaration 0x2278cd0
     // XP2 declaration 0x2278da0
-    void Destruct();
+    ~Boost();
     std::int32_t GetDatabaseRowId() const;
     void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
     void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);

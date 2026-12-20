@@ -999,15 +999,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2118eb0 Governor::GetSecretSocietyCollection
-// XP2 test 0x2236850 Governor::Governor
-// XP2 test 0x227c760 Governor::~Governor
-// XP2 test 0x227c7d0 Governor::~Governor
-
-// XP2 test 0x2236c00 GovernorCannotAssign::GovernorCannotAssign
-// XP2 test 0x227c850 GovernorCannotAssign::~GovernorCannotAssign
-// XP2 test 0x227c880 GovernorCannotAssign::~GovernorCannotAssign
-
 // XP2 test 0x2a37710 Instance::toString
 
 // XP2 test 0x2b0ae20 Governors::HandleLogging

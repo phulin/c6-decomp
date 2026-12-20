@@ -88,7 +88,7 @@ public:
     void SetGameSpeedType(const char * gameSpeedType);
     void SetName(const char* value);
     // XP2 declaration 0x22350a0
-    static void Construct();
+    static std::unique_ptr<GameSpeed> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetCivicUnlockMaxCost(std::int32_t value);
     void SetCivicUnlockMinCost(std::int32_t value);
@@ -96,7 +96,7 @@ public:
     void SetCostMultiplier(std::int32_t value);
     // XP2 declaration 0x227c100
     // XP2 declaration 0x227c150
-    void Destruct();
+    ~GameSpeed();
     std::int32_t GetDatabaseRowId() const;
     void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);

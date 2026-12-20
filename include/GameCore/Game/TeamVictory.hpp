@@ -5,6 +5,8 @@
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 
+#include <memory>
+
 namespace GameCore::City { struct Instance; }
 namespace Simulation::CityTransfer { struct World; }
 
@@ -19,7 +21,7 @@ public:
     void SetLineItemType(const char * lineItemType);
     void SetName(const char* value);
     // XP2 declaration 0x226de60
-    static void Construct();
+    static std::unique_ptr<ScoringLineItem> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsBuildings(bool value);
     void SetIsCities(bool value);
@@ -43,7 +45,7 @@ public:
     void SetIsWonders(bool value);
     // XP2 declaration 0x22802c0
     // XP2 declaration 0x2280300
-    void Destruct();
+    ~ScoringLineItem();
     void SetCollectionIndex(std::uint32_t value);
     std::uint32_t GetTypeHash() const;
     std::string m_LineItemType{};
