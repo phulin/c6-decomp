@@ -301,10 +301,15 @@ void railroad() {
     Fixture f;
     GameCore::Game::History::RouteChangedDispatched dispatcher{f.history};
     f.define({0x7dbce35d, 0x435e2210});
-    f.routes.definitions = {{123, 1}};
+    GameCore::Definition::Route other, railroad_row;
+    other.hash = 123;
+    other.SetPlacementValue(1);
+    f.routes.definitions = {&other};
     check(dispatcher.Initialize() && dispatcher.railroad == -1 && f.signals.route_changed.Empty(),
           "missing railroad definition");
-    f.routes.definitions.push_back({GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 2});
+    railroad_row.SetRouteType("ROUTE_RAILROAD");
+    railroad_row.SetPlacementValue(2);
+    f.routes.definitions.push_back(&railroad_row);
     f.subscribe(dispatcher, f.signals.route_changed);
     check(dispatcher.railroad == 1, "resolved railroad index");
     const auto site = f.p->location;
@@ -346,7 +351,10 @@ void railroad() {
 
 void connections() {
     Fixture f;
-    f.routes.definitions = {{GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 1}};
+    GameCore::Definition::Route railroad_row;
+    railroad_row.SetRouteType("ROUTE_RAILROAD");
+    railroad_row.SetPlacementValue(1);
+    f.routes.definitions = {&railroad_row};
     auto& signals = f.signals;
     const auto connected = [&](bool expected) {
         return signals.random_event_sea_level.Empty() != expected &&

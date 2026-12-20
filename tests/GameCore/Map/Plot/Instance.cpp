@@ -723,7 +723,14 @@ void route_properties() {
     ResourceClimate climate;
     GameCore::Map::Route::Builder routes{pillage, climate};
     f.harvest.routes = &routes;
-    routes.definitions = {{1, 1, 3}, {2, 2, 7}};
+    GameCore::Definition::Route early, late;
+    early.hash = 1;
+    early.SetPlacementValue(1);
+    early.era = 3;
+    late.hash = 2;
+    late.SetPlacementValue(2);
+    late.era = 7;
+    routes.definitions = {&early, &late};
     constexpr Data::VariantKey key = 0x4aacad17;
     const auto road = std::as_const(f.view).GetRoute();
     check(road.GetExplicitConnections().GetLowBits() == 0 && !road.GetProperties().GetSize() &&

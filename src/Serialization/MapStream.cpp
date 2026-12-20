@@ -286,7 +286,7 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     wire::Read(in, route.type);
     route.movement.cost.reset();
     if (routes && Hash(route.type) < routes->definitions.size())
-        route.movement.cost = routes->definitions[route.type].movement_cost;
+        route.movement.cost = routes->definitions[route.type]->movement_cost;
     const auto era = read<std::int8_t>(in);
     if (routes) routes->route_era[index] = era;
     else if (route.type != -1 || era != -1) throw std::logic_error("missing map route builder");

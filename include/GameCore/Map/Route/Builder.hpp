@@ -4,6 +4,7 @@
 #include "GameCore/Unit/Operations/BuildRoute.hpp"
 
 #include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
@@ -36,14 +37,13 @@ struct Planting {
 
 namespace GameCore::Definition {
 
-struct Route {
-    Simulation::Builder::Hash hash;
-    Simulation::Builder::Id placement, era = -1, tech = -1;
+struct Route : IProperties {
+    Simulation::Builder::Hash hash{};
+    Simulation::Builder::Id placement{}, era = -1, tech = -1;
     const Route_XP2* expansion = nullptr;
     bool requires_route = false, owned = false, bridges = false;
     std::optional<float> movement_cost{};
     std::uint32_t collection_index = 0;
-    std::string type{};
     const GameCore::Definition::Era* prerequisite_era = nullptr;
 
     [[nodiscard]] std::uint32_t GetCollectionIndex() const;
@@ -64,7 +64,7 @@ public:
     void SetPrereqEra(const char* value);
     void SetRouteType(const char* value);
     // XP2 declaration 0x226d110
-    static void Construct();
+    Route();
     void SetDatabaseRowId(std::int32_t value);
     void SetMovementCost(float value);
     void SetIsPlacementRequiresOwnedTile(bool value);
@@ -73,23 +73,23 @@ public:
     void SetIsSupportsBridges(bool value);
     // XP2 declaration 0x227ffe0
     // XP2 declaration 0x2280030
-    void Destruct();
+    ~Route() override;
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     std::int32_t GetDatabaseRowId() const;
     void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
-    GameCore::Definition::Route_ValidBuildUnitReferenceCollection valid_build_units{};
     void SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
     const char* GetName() const;
 
     std::int32_t database_row_id{};
     std::string description{};
     std::string name{};
+    std::string type{};
     std::optional<std::string> prereq_era{};
+    Route_ValidBuildUnitReferenceCollection valid_build_units{};
 };
 
-struct Route_XP2 {
+struct Route_XP2 : IProperties {
     [[nodiscard]] bool IsBuildOnlyWithUnit() const;
     [[nodiscard]] Simulation::Builder::Id GetBuildWithUnitChargeCost() const;
     Simulation::Builder::Hash hash = 0;
@@ -103,16 +103,15 @@ public:
     void SetPrereqTech(const char* value);
     void SetRouteType(const char * routeType);
     // XP2 declaration 0x226d930
-    static void Construct();
+    Route_XP2();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsBuildOnlyWithUnit(bool value);
     void SetBuildWithUnitChargeCost(std::int32_t value);
     // XP2 declaration 0x2280120
     // XP2 declaration 0x2280150
-    void Destruct();
+    ~Route_XP2() override;
     void SetCollectionIndex(std::uint32_t value);
     std::string m_RouteType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     std::int32_t GetDatabaseRowId() const;
@@ -127,8 +126,8 @@ public:
     std::uint32_t collection_index{};
 };
 
-struct Route_ResourceCost {
-    Simulation::Builder::Id route, resource, cost;
+struct Route_ResourceCost : IProperties {
+    Simulation::Builder::Id route{}, resource{}, cost{};
     const GameCore::Definition::Resource* resource_reference = nullptr;
     const Route* route_reference = nullptr;
 
@@ -141,12 +140,12 @@ public:
     void SetResourceType(const char* value);
     void SetRouteType(const char* value);
     // XP2 declaration 0x226d440
-    static void Construct();
+    Route_ResourceCost();
     void SetDatabaseRowId(std::int32_t value);
     void SetBuildWithUnitCost(std::int32_t value);
     // XP2 declaration 0x2280080
     // XP2 declaration 0x22800b0
-    void Destruct();
+    ~Route_ResourceCost() override;
     void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     std::int32_t GetDatabaseRowId() const;
@@ -166,9 +165,10 @@ namespace GameCore::Map::Route {
 struct Builder {
     Simulation::UnitPillage::World& map;
     Simulation::ResourceClimate& climate;
-    std::vector<GameCore::Definition::Route> definitions{};
+    // Borrow non-null route and cost rows from the catalog in definition order.
+    std::vector<const GameCore::Definition::Route*> definitions{};
     std::vector<std::pair<Simulation::Builder::Id, Simulation::Builder::Id>> builders{}; // Unit and route, in definition order
-    std::vector<GameCore::Definition::Route_ResourceCost> costs{};
+    std::vector<const GameCore::Definition::Route_ResourceCost*> costs{};
     std::map<Simulation::Builder::Id, std::int8_t> route_era{};
     bool world_builder_active = false;
     std::function<void(Simulation::PlotCoord, Simulation::Builder::Id, Simulation::Builder::Id)> route_changed{};

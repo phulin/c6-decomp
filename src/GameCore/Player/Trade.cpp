@@ -2171,7 +2171,7 @@ Simulation::Trade::Int Manager::CheckRoadAlongPath(const Simulation::Trade::Path
         if (road == -1) return 0;
         if (const auto* routes = RouteBuilder()) {
             if (static_cast<unsigned>(road) >= routes->definitions.size()) continue;
-            const auto value = routes->definitions[road].GetPlacementValue();
+            const auto value = routes->definitions[road]->GetPlacementValue();
             if (!minimum || value < *minimum) minimum = value;
         } else if (const auto found = road_placement.find(road); found != road_placement.end()) {
             if (!minimum || found->second < *minimum) minimum = found->second;

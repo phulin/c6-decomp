@@ -705,8 +705,8 @@ void check_rows(Query* query) {
     check_row(query, &ResourceIndustry::SetResourceType);
     {
         Route row{};
-        row.type = "ROW";
-        check_view(row, query);
+        row.SetRouteType("ROW");
+        check_owned(row, query, &Route::SetRouteType);
     }
     Route_ResourceCost{}.ResolveProperties(nullptr);
     Route_ValidBuildUnit{}.ResolveProperties(nullptr);
@@ -714,7 +714,7 @@ void check_rows(Query* query) {
         Route_XP2 row{};
         row.SetRouteType("ROW");
         check(row.hash == row_hash);
-        check_view(row, query);
+        check_owned(row, query, &Route_XP2::SetRouteType);
         row.SetRouteType(nullptr);
         check(!*row.GetTypeName() && row.hash == 0);
     }

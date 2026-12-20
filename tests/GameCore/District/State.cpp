@@ -484,7 +484,10 @@ void completion() {
 void production() {
     Fixture f;
     f.sites.routes = &f.routes;
-    f.routes.definitions = {{0x1234,1}};
+    GameCore::Definition::Route route;
+    route.hash = 0x1234;
+    route.SetPlacementValue(1);
+    f.routes.definitions = {&route};
     auto& d = f.make();
     const auto index = f.p->index;
     auto& road = f.pillage.routes.at(index);
@@ -514,7 +517,7 @@ void production() {
     f.routes.SetRouteType(f.p, -1, -1);
     GameCore::Definition::Route_XP2 expansion{};
     expansion.SetIsBuildOnlyWithUnit(true);
-    f.routes.definitions[0].expansion = &expansion;
+    route.expansion = &expansion;
     f.sites.SetComplete(&d, false, false);
     check(!road.IsRoute(), "unit-only route rejected");
 }

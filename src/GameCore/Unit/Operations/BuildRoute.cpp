@@ -118,7 +118,7 @@ namespace Simulation::Builder {
 std::string RouteParameters::toString() const {
     const Id index = routes.GetIndex(route);
     const auto& rows = routes.definitions;
-    const char* name = Hash(index) < rows.size() ? rows[index].GetTypeName() : "";
+    const char* name = Hash(index) < rows.size() ? rows[index]->GetTypeName() : "";
     return "route type: " + std::to_string(route) + " (" + name +
            "), uiModifiers: " + std::to_string(Hash(modifiers));
 }

@@ -7,6 +7,7 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include <stdexcept>
+#include <type_traits>
 
 namespace Simulation::SkipTurn {
 namespace wire = MessageStream;
@@ -238,7 +239,10 @@ using Key = std::uint32_t;
 
 template<class Table, class Rows>
 Key definition_hash(const Table& table, const Rows& rows, Index value) {
-    if (Key(value) < rows.size()) return rows[value].hash;
+    if (Key(value) < rows.size()) {
+        if constexpr (std::is_pointer_v<typename Rows::value_type>) return rows[value]->GetTypeHash();
+        else return rows[value].hash;
+    }
     return table.GetTypeIndex(Key(value)) == -1 ? UINT32_MAX : Key(value);
 }
 

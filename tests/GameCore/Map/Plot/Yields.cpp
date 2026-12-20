@@ -1292,10 +1292,6 @@ int main() {
 // XP2 test 0x227fb50 Resource::~Resource
 // XP2 test 0x227fc10 Resource::~Resource
 
-// XP2 test 0x226cf20 Resource_ValidFeature::Resource_ValidFeature
-// XP2 test 0x227ff30 Resource_ValidFeature::~Resource_ValidFeature
-// XP2 test 0x227ff60 Resource_ValidFeature::~Resource_ValidFeature
-
 // XP2 test 0x2194cd0 Terrain::GetImprovementCollection
 // XP2 test 0x2271ee0 Terrain::Terrain
 // XP2 test 0x2280d00 Terrain::~Terrain

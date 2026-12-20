@@ -262,6 +262,8 @@
 #include "GameCore/Definition/ResourceIndustry.hpp"
 #include "GameCore/Definition/Resource_YieldChange.hpp"
 #include "GameCore/Definition/Route_ValidBuildUnit.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Definition/ScoringCategory.hpp"
 #include "GameCore/Definition/Season.hpp"
 #include "GameCore/Definition/StartEra_XP2.hpp"
@@ -407,6 +409,69 @@ void check_views() {
     release_view(std::move(era));
 }
 
+void check_map_rows() {
+    static_assert(!std::is_copy_constructible_v<Route>);
+    static_assert(!std::is_copy_constructible_v<Route_XP2>);
+    static_assert(!std::is_copy_constructible_v<Route_ResourceCost>);
+    static_assert(!std::is_copy_constructible_v<Resource_ValidFeature>);
+    const std::string text(128, 'x');
+    Route_ValidBuildUnit unit;
+    unit.SetDatabaseRowId(47);
+    auto route = std::make_unique<Route>();
+    if (route->FindProperty(42) || route->prereq_era || route->valid_build_units.GetCount() ||
+        !route->type.empty() || !route->description.empty() || !route->name.empty())
+        throw std::runtime_error("route defaults");
+    route->SetRouteType(text.c_str());
+    route->SetDescription(text.c_str());
+    route->SetName(text.c_str());
+    route->SetPrereqEra(text.c_str());
+    Route_ValidBuildUnitReferenceCollection units;
+    units.push_back(&unit);
+    route->SetValidBuildUnits(std::move(units));
+
+    auto xp = std::make_unique<Route_XP2>();
+    if (xp->FindProperty(42) || xp->prereq_tech || !xp->m_RouteType.empty())
+        throw std::runtime_error("route expansion defaults");
+    xp->SetRouteType(text.c_str());
+    xp->SetPrereqTech(text.c_str());
+    xp->SetRouteReference(route.get());
+    std::unique_ptr<IProperties> owner = std::move(xp);
+    const auto& expansion = dynamic_cast<const Route_XP2&>(*owner);
+    if (expansion.prereq_tech != text || expansion.GetTypeName() != text || expansion.route_reference != route.get())
+        throw std::runtime_error("route expansion fields");
+    owner.reset();
+
+    auto cost = std::make_unique<Route_ResourceCost>();
+    if (cost->FindProperty(42) || !cost->resource_type.empty() || !cost->route_type.empty())
+        throw std::runtime_error("route cost defaults");
+    cost->SetResourceType(text.c_str());
+    cost->SetRouteType(text.c_str());
+    cost->SetRouteReference(route.get());
+    owner = std::move(cost);
+    const auto& charge = dynamic_cast<const Route_ResourceCost&>(*owner);
+    if (charge.resource_type != text || charge.route_type != text || charge.GetRouteReference() != route.get())
+        throw std::runtime_error("route cost fields");
+    owner.reset();
+
+    owner = std::move(route);
+    const auto& road = dynamic_cast<const Route&>(*owner);
+    if (road.description != text || road.GetName() != text || road.GetTypeName() != text ||
+        road.prereq_era != text || road.valid_build_units.At(0) != &unit)
+        throw std::runtime_error("borrowed route and build unit");
+    owner.reset();
+    if (unit.GetDatabaseRowId() != 47) throw std::runtime_error("build unit lifetime");
+
+    auto feature = std::make_unique<Resource_ValidFeature>();
+    if (feature->FindProperty(42) || !feature->feature.empty() || !feature->resource.empty())
+        throw std::runtime_error("valid feature defaults");
+    feature->SetFeatureType(text.c_str());
+    feature->SetResourceType(text.c_str());
+    owner = std::move(feature);
+    const auto& valid = dynamic_cast<const Resource_ValidFeature&>(*owner);
+    if (valid.GetFeatureType() != text || valid.GetResourceType() != text)
+        throw std::runtime_error("valid feature fields");
+}
+
 void check_owned_rows() {
     static_assert(!std::is_copy_constructible_v<ScoringLineItem>);
     static_assert(!std::is_copy_constructible_v<GovernorCannotAssign>);
@@ -454,6 +519,7 @@ void check_row() {
 
 int main() {
     check_views();
+    check_map_rows();
     check_owned_rows();
     check_row<Adjacency_YieldChange>();
     check_row<Adjacent_AppealYieldChange>();

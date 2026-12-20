@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 #include "Simulation/PlotYield/PropertyMap.hpp"
@@ -431,8 +432,7 @@ public:
     std::int32_t revealed_era{};
 };
 
-struct Resource_ValidFeature {
-    std::string resource, feature;
+struct Resource_ValidFeature : IProperties {
 
     [[nodiscard]] const char* GetResourceType() const;
     [[nodiscard]] const char* GetFeatureType() const;
@@ -441,16 +441,17 @@ public:
     void SetFeatureType(const char* value);
     void SetResourceType(const char* value);
     // XP2 declaration 0x226cf20
-    static void Construct();
+    Resource_ValidFeature();
     void SetDatabaseRowId(std::int32_t value);
     // XP2 declaration 0x227ff30
     // XP2 declaration 0x227ff60
-    void Destruct();
+    ~Resource_ValidFeature() override;
     void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
     std::int32_t database_row_id{};
     std::uint32_t collection_index{};
+    std::string feature, resource;
 };
 
 } // namespace GameCore::Definition
@@ -556,7 +557,7 @@ struct ValueManager {
     std::vector<Simulation::PlotYield::Index> great_person_classes{};
     Simulation::PlotYield::Index terrain_class_count = 0;
     Simulation::PlotYield::Index city_food = 2, city_production = 1, drought_loss = 1;
-    std::vector<GameCore::Definition::Resource_ValidFeature> resource_features{};
+    std::vector<const GameCore::Definition::Resource_ValidFeature*> resource_features{};
 
     [[nodiscard]] bool AreSameOrReplacement(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second) const;
     [[nodiscard]] static FixedPointT<8> NormalizeYields(FixedPointT<8> initial, GameCore::YieldTypes yield,
