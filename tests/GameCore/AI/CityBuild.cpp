@@ -149,6 +149,7 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GameCollectionAnalysis.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 #include "GameCore/Definition/District_Adjacency.hpp"
@@ -1629,6 +1630,164 @@ struct UnitDefinitions {
         return append(rows, [](T&) {});
     }
 };
+
+void collectionAnalyzers() {
+    using namespace GameCore::AI;
+    using GameCore::Utilities::MakeHash;
+    using GameCore::PlayerTypes;
+    Fixture f;
+    MinorCityCenter city(f);
+    UnitDefinitions defs(f.game);
+    for (int i = 0; i < 3; ++i) defs.append(GameCore::Definitions::GetUnitDefinitions());
+    f.game.map_instance = &city.map;
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    Targets targets;
+    player.external_targets = &targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.game = &f.game;
+    f.game.turn_state(0).valid = true;
+    f.game.lists.majors = {2, 3, 1};
+    f.game.lists.minors = {0, 4};
+    f.game.lists.alive = {0, 1, 2, 4};
+    for (int id : {1, 2, 3, 4}) {
+        f.game.players[id].id = id;
+        auto& turn = f.game.turn_state(id);
+        turn.valid = true;
+        turn.alive = id != 3;
+    }
+
+    constexpr const char* names[]{"COLLECTION_ALL_CITIES", "COLLECTION_ALLIANCE_CITIES",
+        "COLLECTION_ALLIANCE_COMBATS", "COLLECTION_ALLIANCE_PLAYERS", "COLLECTION_ALLIANCE_TRADEROUTES",
+        "COLLECTION_ALLIANCE_TRAINED_UNITS", "COLLECTION_ALLIANCE_UNITS", "COLLECTION_MAJOR_PLAYERS"};
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    auto effect = std::make_shared<Modifiers::EffectFactory>();
+    effect->type = MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE");
+    bindings.modifiers.effects.push_back(effect);
+    for (const auto* name : names) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(name);
+        bindings.modifiers.collections.push_back(collection);
+        bindings.modifiers.rows.push_back({collection->type, effect->type, MakeHash((std::string("TEST_") + name).c_str())});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& registry = defs.catalog.global_ai.GetEffectAnalyzer();
+    ModifierAnalyzer mods[8];
+    for (unsigned i = 0; i < std::size(names); ++i) {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = std::string("TEST_") + names[i];
+        row->type = MakeHash(row->id.c_str());
+        row->arguments.emplace_back("Amount", "6");
+        effects.GetModifierSystem().AddModifierDefinition(row);
+        check(!registry.HasPendingRegistration(*row) &&
+              registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(row), mods[i]) &&
+              mods[i].CollectionAnalyzer, names[i]);
+    }
+
+    auto& second = f.add(196610, {14, 8});
+    second.queue.effects.delayed_death = true;
+    for (unsigned id : {second.GetID(), 131073u, unsigned(first)}) {
+        CityKnowledge known;
+        known.m_id = GameCore::Player::CityID(PlayerTypes{0}, id);
+        knowledge.m_knownCities.push_back(known);
+    }
+    GameModifierAnalysis a;
+    auto& cursor = a.CollectionIndex;
+    const auto& all = *mods[0].CollectionAnalyzer;
+    a.City = &f.record;
+    cursor.IteratorIndex = 7;
+    cursor.FoundItem = true;
+    all.Reset(a);
+    check(!a.City && !cursor.FoundItem && cursor.IteratorIndex == 7 && !all.GetNext(a), "unbound known cities");
+    a.Player = &player;
+    all.Reset(a);
+    check(all.GetNext(a) && a.City == &second && all.GetNext(a) && a.City == &f.record &&
+          cursor.IteratorIndex == 3 && !all.GetNext(a), "known order skips unresolved IDs");
+    all.ClearCollection(a);
+    check(!a.City && cursor.IteratorIndex == 3, "known cities release only the subject");
+
+    const auto& cities = *mods[1].CollectionAnalyzer;
+    a.City = &second;
+    cities.Reset(a);
+    check(a.City == &second && !cities.GetNext(a) && !cursor.IteratorIndex, "alliance city needs an opponent");
+    a.Opponent = PlayerTypes{2};
+    check(cities.GetNext(a) && a.City == &f.record && cities.GetNext(a) && a.City == &second &&
+          cursor.IteratorIndex == 3 && !cities.GetNext(a), "own cities include delayed death and skip empty slots");
+    cities.ClearCollection(a);
+    check(!a.City && a.Opponent == PlayerTypes{2}, "alliance city clear");
+
+    auto& roster = f.roster.grants.units;
+    auto& unit = roster.try_emplace(65537, 0, 0, 65537u).first->second;
+    auto& late = roster.try_emplace(3, 0, 0, 3u).first->second;
+    late.operations.delayed_death = true;
+    const auto& units = *mods[6].CollectionAnalyzer;
+    a.Unit = &unit;
+    cursor.IteratorIndex2 = cursor.IteratorIndex3 = 9;
+    units.Reset(a);
+    check(!a.Unit && !cursor.IteratorIndex && !cursor.IteratorIndex2 && !cursor.IteratorIndex3, "reset unit cursors");
+    cursor.FoundItem = true;
+    check(!units.GetNext(a), "unit found flag stops traversal");
+    units.Reset(a);
+    a.Opponent = PlayerTypes{-1};
+    check(!units.GetNext(a), "alliance units require opponent");
+    a.Opponent = PlayerTypes{1};
+    check(units.GetNext(a) && a.Unit == &unit && units.GetNext(a) && a.Unit == &late &&
+          cursor.IteratorIndex == 4 && !units.GetNext(a), "unit slot order includes delayed death");
+    units.ClearCollection(a);
+    check(!a.Unit, "alliance unit clear");
+
+    for (int i : {3, 4, 5}) {
+        const auto& single = *mods[i].CollectionAnalyzer;
+        a.Player = nullptr;
+        a.Unit = &unit;
+        cursor.IteratorIndex = 8;
+        single.Reset(a);
+        check(!single.GetNext(a) && cursor.IteratorIndex == (i == 3 ? 0 : 8) &&
+              a.Unit == (i == 5 ? nullptr : &unit), "single subject reset fields");
+        a.Player = &player;
+        a.Opponent = PlayerTypes{-1};
+        check(!single.GetNext(a), "single subject requires opponent");
+        a.Opponent = PlayerTypes{1};
+        check(single.GetNext(a) && !single.GetNext(a), "one alliance subject");
+        single.ClearCollection(a);
+        check(cursor.FoundItem && a.Player == &player && a.Opponent == PlayerTypes{1}, "single clear preserves context");
+        single.Reset(a);
+        check(single.GetNext(a), "single reset reopens traversal");
+    }
+
+    const auto& majors = *mods[7].CollectionAnalyzer;
+    majors.Reset(a);
+    check(majors.GetNext(a) && a.Opponent == PlayerTypes{2} && majors.GetNext(a) && a.Opponent == PlayerTypes{1} &&
+          !majors.GetNext(a) && cursor.IteratorIndex == 3, "live majors in list order skip a dead slot");
+    majors.ClearCollection(a);
+    check(a.Player == &player && a.Opponent == PlayerTypes{-1}, "major clear preserves city-state player");
+
+    // Reverse triangular order. Player 0 is at war with 4 (minor), 3 (dead) and 1 (major).
+    Movement::Relations relations{5, {0, -1, -1, -1, 0, -1, -1, -1, -1, 0}};
+    knowledge.relations = &relations;
+    for (int id = 0; id <= 4; ++id) {
+        auto& army = knowledge.m_playerArmies[id];
+        army.Initialize();
+        army.m_armySize[0].push_back(UnitInfo{});
+        if (id == 4) army.m_armySize[2].push_back(UnitInfo{});
+    }
+    const auto& combat = *mods[2].CollectionAnalyzer;
+    a.Player = nullptr;
+    combat.Reset(a);
+    check(!combat.GetNext(a) && cursor.IteratorIndex == -1, "no combat subjects without player or unit");
+    a.Unit = &unit;
+    combat.Reset(a);
+    check(a.Player == &player && combat.GetNext(a) && a.Unit1 == GameCore::UnitTypes{0} && a.Count == 2 &&
+          combat.GetNext(a) && a.Unit1 == GameCore::UnitTypes{2} && a.Count == 1 &&
+          !combat.GetNext(a) && cursor.IteratorIndex == 3, "combat resolves owner and sums living hostile armies by type");
+    combat.ClearCollection(a);
+    check(a.Unit1 == GameCore::UnitTypes{-1} && !a.Count && a.Unit == &unit, "combat clear retains source unit");
+    AiMapChanges changes;
+    check(GameEffectAnalyzer::AnalyzeModifier(a, mods[2], changes) && cursor.IteratorIndex == 3 &&
+          !a.Count && !a.AnalysisDepth && !f.gameplay.calls, "registered traversal resets and clears without RNG");
+}
 
 void militaryPolicies() {
     using namespace GameCore::AI;
@@ -15471,6 +15630,7 @@ int main(int argc, char** argv) {
     unitValues();
     minorCombatValues();
     treeJobs();
+    collectionAnalyzers();
     militaryPolicies();
     strategicUnitPolicies();
     cultureRecords();
