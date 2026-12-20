@@ -1,0 +1,123 @@
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/UnitContainer.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x1fe4de0
+UnitAITypes IInstance::GetAIType() const {
+    return m_eAIType.get();
+}
+
+// Linux XP2 RVA 0x1fe4ef0
+UnitTypes IInstance::GetType() const {
+    return m_eTypeIndex.get();
+}
+
+// Linux XP2 RVA 0x2004620
+const PlotCoord& IInstance::GetLocation() const {
+    return m_kLocation.get();
+}
+
+// Linux XP2 RVA 0x2004670
+PlayerTypes IInstance::GetOwner() const {
+    return m_eOwner.get();
+}
+
+// Linux XP2 RVA 0x2021490
+uint IInstance::GetID() const {
+    return m_id.get();
+}
+
+// Linux XP2 RVA 0x20214c0
+bool IInstance::HasProcessedTurn() const {
+    return m_bProcessedTurn.get();
+}
+
+// Linux XP2 RVA 0x2421a00
+const ::Data::TypedVariantMap& IInstance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
+
+// Linux XP2 RVA 0x20037c0
+Definition::UnitReference IInstance::GetDefinition() const {
+    return m_kDefinitionRef;
+}
+
+// Linux XP2 RVA 0x213cd10
+int IInstance::GetX() const {
+    return m_kLocation.get().x;
+}
+
+// Linux XP2 RVA 0x213cd20
+int IInstance::GetY() const {
+    return m_kLocation.get().y;
+}
+
+// Linux XP2 RVA 0x21a3c40
+LayeredPlotCoord IInstance::GetLayeredLocation() const {
+    return LayeredPlotCoord(m_kLocation.get(), GetLocationLayer());
+}
+
+// Linux XP2 RVA 0x2c1c740
+bool IInstance::IsHuman() const {
+    return Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+
+// Linux XP2 RVA 0x2c1c760
+bool IInstance::IsAI() const {
+    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
+}
+
+// Linux XP2 RVA 0x2c1c820
+const Map::Plot::Instance* IInstance::GetPlot() const {
+    return Map::GetInstance().GetPlot(m_kLocation.get().x, m_kLocation.get().y);
+}
+
+// Linux XP2 RVA 0x2c1c850
+void IInstance::InitializePostLoad() {
+    InitializeDefinition(m_eTypeIndex.get());
+}
+
+// Linux XP2 RVA 0x2c1c6e0
+void IInstance::InitializeDefinition(UnitTypes eUnitType) {
+    m_kDefinitionRef = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
+    m_eTypeIndex.edit() = m_kDefinitionRef ? static_cast<UnitTypes>(m_kDefinitionRef->GetCollectionIndex())
+                                          : UnitTypes::NO_UNIT;
+}
+
+// Linux XP2 RVA 0x2c1c640
+bool IInstance::Initialize(UnitTypes eUnitType) {
+    m_kLocation.edit().SetInvalid();
+    m_eFacingDirection.edit() = DirectionTypes::NO_DIRECTION;
+    m_eAIType.edit() = UnitAITypes::NO_UNIT_AI;
+    m_bProcessedTurn.edit() = false;
+    m_kProperties.edit().Clear(nullptr);
+    m_kAttributes.edit().Clear(nullptr);
+    InitializeDefinition(eUnitType);
+    return m_kDefinitionRef != nullptr;
+}
+
+// Linux XP2 RVA 0x2c1c590
+IInstance::~IInstance() = default;
+
+// Linux XP2 RVA 0x2c1c790
+uint IInstance::GetLocationLayer() const {
+    const auto location = GetLocation();
+    if (!location.IsValid()) return ~0u;
+    const Map::IInstance& map = IsKindOf(0) ? static_cast<const Map::IInstance&>(Map::GetInstance())
+                                           : static_cast<const Map::IInstance&>(Cache::Map::GetInstance());
+    return map.GetUnits().GetUnitLayerID(GetComponentID(), location.x, location.y);
+}
+
+} // namespace GameCore::Unit
