@@ -5,6 +5,7 @@
 #include "GameCore/Game/Component/IInstance.hpp"
 
 #include <memory>
+#include <vector>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -27,7 +28,8 @@ public:
     void Initialize(GameCore::Game::IInstance* parent) override;
 private:
     friend void InitializeBehaviorTreeNodeIndices();
-    std::array<NODE_TYPE, static_cast<unsigned>(NODE_TYPE::Count)> nodeIndices{};
+    const std::vector<NODE_TYPE>& indices() const;
+    std::vector<NODE_TYPE> detachedIndices;
     void loadPrototypes();
     void CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree, const String::Basic & treeName, const String::Basic & ownerName, const String::Basic & parentTreeName, GameCore::AI::BehaviorTree::Manager & treeManager, const char * parentTag, const char * dataTag);
 public:

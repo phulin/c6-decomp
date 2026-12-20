@@ -69,7 +69,7 @@ public:
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
     Simulation::AiIndices indices;
     Simulation::AiJobList job_list;
-    Platform::JobListHandle m_aiJobList = job_list.handle;
+    Platform::JobListHandle& m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};
     bool m_bJobsReleasedGameCoreLock{};
     int& work_count = m_processingAis.m_value;

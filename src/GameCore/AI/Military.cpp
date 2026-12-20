@@ -125,9 +125,12 @@ FixedPointT<8> Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) cons
 void Military::InitializeLists(const GameCore::Player::Instance * player) {
     m_doneOffTurn = false;
     if (GlobalAi::HasAiPersonality(player)) {
-        if (!Context::Globals::GetContext() || !Context::Globals::GetGameplayDatabase())
-            throw std::logic_error("military lists require a gameplay database");
-        const auto leader = GlobalAi::GetLeaderType(player);
+        if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+            throw std::logic_error("military lists require definitions");
+        // Definition-only hosts still need the indexed defaults and the same
+        // listeners. Operation definitions require the gameplay database.
+        const bool database = Context::Globals::GetGameplayDatabase() != nullptr;
+        const auto leader = database ? GlobalAi::GetLeaderType(player) : LeaderTypes{-1};
         auto& ai = Context::Globals::GetGame()->GetGlobalAi();
         const char* list = "Default_List";
         if (leader != LeaderTypes{-1}) {
@@ -156,7 +159,8 @@ void Military::InitializeLists(const GameCore::Player::Instance * player) {
             m_syncArchive.variables[13].dirty = true;
             m_scoutUsePreferences.Reset(FixedPoint{0});
         }
-        Operation::Operation::InitializeDefinitionList(list, m_allowedOperations);
+        if (database) Operation::Operation::InitializeDefinitionList(list, m_allowedOperations);
+        else m_allowedOperations.clear();
         m_syncArchive.variables[3].dirty = true;
         m_currentOperationTypes.assign(m_allowedOperationTypes.size(), 0);
         m_syncArchive.variables[11].dirty = true;
@@ -917,7 +921,13 @@ void Military::UpgradeUnits() {
     for (auto& unit : units->units.Native()) {
         if (unit.operations.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
         const auto* upgrades = game.components ? Unit::Upgrade::Manager::Get(*game.components) : nullptr;
-        if (!upgrades) throw std::logic_error("missing unit upgrade manager");
+        if (!upgrades) {
+            // A cityless roster has no CityTraining to back the upgrade
+            // component. Without a first upgrade edge there is no candidate.
+            if (game.grants && unsigned(unit.type) < game.grants->types.size() &&
+                game.grants->types[unit.type].upgrades.empty()) continue;
+            throw std::logic_error("missing unit upgrade manager");
+        }
         const int target = upgrades->GetUpgradeUnitType(&unit);
         if (target == -1) continue;
         if (!m_player->grand_strategic_ai) throw std::logic_error("missing military upgrade efficiencies");

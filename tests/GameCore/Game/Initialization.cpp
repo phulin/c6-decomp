@@ -1,4 +1,8 @@
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/NodeDefinition.hpp"
@@ -1356,7 +1360,23 @@ void test_global_startup() {
         Operation::OperationEvaluator::ShutdownGame();
         expect(variants.names.empty() && unrelated.names.size() == 1, "operation registry is isolated");
         variants.RegisterKey("NextGame");
-        catalog.global_ai.Initialize();
+        struct CountJob final : Platform::Job {
+            int runs{};
+            void Execute(std::uint32_t) override { ++runs; }
+        } queued, current;
+        auto& ai = catalog.global_ai;
+        expect(!ai.m_aiJobList, "detached AI starts without a job list");
+        ai.SubmitJob(queued, "Detached");
+        auto* components = std::exchange(active.game.components, nullptr);
+        ai.Initialize();
+        active.game.components = components;
+        const auto list = ai.m_aiJobList;
+        ai.SubmitJob(current, "Current");
+        ai.Initialize();
+        ai.RunJobs();
+        ai.WaitForJobs();
+        expect(list && list == ai.m_aiJobList && current.runs == 1 && !queued.runs,
+               "activation replaces detached jobs once and preserves active submissions");
         expect(catalog.global_ai.IsInitialized() && variants.names.size() == 1 &&
                BehaviorTree::Factory::Get().definitionIndex(BehaviorTree::NODE_TYPE::NT_NOTIFY_OWNER) == 0,
                "global startup binds node indices before the prototype factory loads");
@@ -1374,7 +1394,28 @@ void test_global_startup() {
         });
         f.game.InitializePlayers();
         expect(initialized && !f.saw(wait_ai_jobs) && !f.gameplay.GetCallCount(), "participant after AI wait");
+        f.slot(2, 0xc2577075, 1);
+        f.game.InitializePlayer(2);
+        auto& npc = f.game.players[2];
+        expect(npc.owned_ai_systems && bool(npc.ai_control) == enabled &&
+               bool(npc.unit_planning) == enabled && !f.game.players[1].owned_ai_systems,
+               "NPC construction precedes guarded activation and leaves majors external");
+        if (enabled) {
+            expect(npc.ai_control->owner == &npc && npc.ai_control->IsInitialized() &&
+                   npc.unit_planning->IsInitialized() && npc.influence_map->boundTo(npc) &&
+                   npc.culture_ai->boundTo(npc) && npc.GetDiplomaticAI().GetPlayer() == &npc &&
+                   npc.grand_strategic_ai->boundTo(npc) && npc.GetHomelandAI().IsInitialized() &&
+                   npc.research_ai->IsInitialized() && npc.GetTacticalAI().IsInitialized() &&
+                   npc.behavior_trees->GetOwner() == &npc,
+                   "constructed minor activates owned managers without a roster");
+            auto* control = npc.ai_control;
+            npc.InitializeAiSystems();
+            expect(control == npc.ai_control && !f.gameplay.GetCallCount(), "repeat keeps NPC control and RNG");
+        }
+        npc.Destroy();
+        expect(!npc.owned_ai_systems && !npc.ai_control && !npc.unit_planning, "release NPC managers");
         catalog.global_ai.Uninitialize();
+        expect(!ai.m_aiJobList && ai.indices.behavior_tree_nodes.empty(), "release activation services");
         Globals::ms_pkCurrentGame = oldGame;
         Globals::ms_pkCurrentContext = oldContext;
     }

@@ -45,7 +45,7 @@ Factory* Factory::CreateComponent() {
 }
 
 // Linux XP2 RVA 0x26e0350
-Factory::Factory() { nodeIndices.fill(NODE_TYPE::NT_INVALID_NODE); }
+Factory::Factory() = default;
 
 // Linux XP2 RVA 0x26e03b0
 // Linux XP2 RVA 0x26e0430
@@ -70,13 +70,21 @@ struct UnsupportedTreeNode {};
 void validateField(const Factory::FactoryNodeData& data, const NodeDefinition& definition);
 }
 
+const std::vector<NODE_TYPE>& Factory::indices() const {
+    if (GlobalAi::IsInstanced()) return GlobalAi::Get().indices.behavior_tree_nodes;
+    return detachedIndices;
+}
+
 NODE_TYPE Factory::nodeType(int collectionIndex) const {
+    const auto& nodeIndices = indices();
     const auto slot = std::ranges::find(nodeIndices, NODE_TYPE(collectionIndex));
     if (collectionIndex < 0 || slot == nodeIndices.end()) return NODE_TYPE::NT_INVALID_NODE;
     return NODE_TYPE(slot - nodeIndices.begin());
 }
 
 int Factory::definitionIndex(NODE_TYPE type) const {
+    const auto& nodeIndices = indices();
+    if (unsigned(type) >= nodeIndices.size()) throw std::invalid_argument("unresolved XP2 node type");
     const int index = int(nodeIndices.at(unsigned(type)));
     if (index < 0) throw std::invalid_argument("unresolved XP2 node type");
     return index;

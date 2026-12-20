@@ -40,16 +40,18 @@ struct JobList {
 };
 
 void AiJobList::clear() noexcept {
-    reinterpret_cast<JobList*>(handle)->tasks.clear();
+    Platform::JobManager::FreeJobList(std::exchange(handle, 0));
 }
 
-JobSubmission::JobSubmission(Platform::JobListHandle handle) noexcept
-    : list(*reinterpret_cast<JobList*>(handle)), previous(list.tasks.size()) {}
+JobSubmission::JobSubmission(Platform::JobListHandle& handle) noexcept
+    : handle(handle), previous(handle ? reinterpret_cast<JobList*>(handle)->tasks.size() : 0) {}
 
 JobSubmission::~JobSubmission() {
     // SpawnList takes the entire list even on a partial launch failure.
     // Only shrink a list that still contains our unspawned tasks.
-    while (list.tasks.size() > previous) list.tasks.pop_back();
+    if (!handle) return;
+    auto& tasks = reinterpret_cast<JobList*>(handle)->tasks;
+    while (tasks.size() > previous) tasks.pop_back();
 }
 
 struct JobArena {
@@ -128,6 +130,6 @@ void JobManager::DestroyJobSet(JobSet* set) {
 
 namespace Simulation {
 
-AiJobList::~AiJobList() { Platform::JobManager::FreeJobList(handle); }
+AiJobList::~AiJobList() { clear(); }
 
 } // namespace Simulation

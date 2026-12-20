@@ -15,7 +15,6 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
-#include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -223,7 +222,6 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Player::Instance& freeCities = game.players.at(62);
     AI::InfluenceMap freeInfluence;
     AI::Targets freeTargets;
-    AI::Military freeMilitary;
     AI::Planning::Manager planning;
     AI::Homeland homeland;
     AI::Tactical tactical;
@@ -370,11 +368,7 @@ void HotseatScouts::World::initialize() {
     };
     bindTargets(freeCities, freeInfluence, freeTargets);
     freeCities.InitializeAiSystems();
-    // The camp scenario supplies the operation roster for city defense.
-    // It has no Free Cities operation list or military turn scheduler.
     freeCities.GetCityManager()->district_relations = &diplomacy;
-    freeCities.military_ai = &freeMilitary;
-    freeMilitary.bind(freeCities);
     bindTargets(player, influence, targets);
     strategy.bind(player);
     planning.bindUnit = [this](auto& planner, Unit& unit) {
@@ -405,11 +399,7 @@ HotseatScouts::World::~World() {
     if (tactical.IsInitialized()) tactical.Uninitialize();
     player.m_pkHomelandAI = nullptr;
     player.m_pkTacticalAI = nullptr;
-    if (freeMilitary.boundTo(freeCities)) {
-        freeMilitary.Uninitialize();
-        freeCities.military_ai = nullptr;
-        freeCities.GetCityManager()->district_relations = nullptr;
-    }
+    freeCities.GetCityManager()->district_relations = nullptr;
     for (auto* owner : {&freeCities, &player}) {
         if (auto* list = owner->EditTargets()) list->Uninitialize();
         owner->external_targets = nullptr;

@@ -4,6 +4,13 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "PlotRows.hpp"
@@ -746,11 +753,19 @@ void convertedPlayerAi() {
     auto& ai = context.global_ai;
     active.global_ai = &ai;
     ai.Initialize();
+    CityTransfer::Player participant{f.transfers, minor};
+    CityTransfer::Roster roster{participant};
     auto& actor = f.game.players[minor];
     auto& tribe = f.manager.tribes.front();
     std::string order;
     f.game.GetSignals().player_initialized.Subscribe([&](auto* player) {
         const auto* governors = GameCore::AI::Governors::Find(actor);
+        check(actor.owned_ai_systems && actor.ai_control && actor.ai_control->IsInitialized() &&
+              actor.ai_control->owner == &actor && actor.unit_planning->IsInitialized() &&
+              actor.military_ai->boundTo(actor) && actor.behavior_trees->GetOwner() == &actor &&
+              roster.city_manager == actor.GetCityManager() && roster.city_manager->IsInitialized() &&
+              roster.manager.ai_control == actor.ai_control && actor.era == 2 && !actor.ai_control->turn_cache,
+              "converted minor owns initialized managers before post-load");
         check(player == &actor && governors && governors->boundTo(actor) && f.minor_stats &&
               ai.GetEspionageManager().empty() && ai.GetReligiousManager().empty(),
               "AI startup and stats precede player initialization signal");
@@ -765,7 +780,12 @@ void convertedPlayerAi() {
         order += 'I';
     });
     f.conversion.ConvertTribeToMinorCiv(&tribe);
-    check(order == "SI" && !tribe.alive, "converted player lifecycle");
+    check(order == "SI" && !tribe.alive && actor.ai_control->turn_cache &&
+          !actor.ai_control->listeners.empty() && f.order.find('P') == std::string::npos,
+          "converted minor rebuilds its controller turn listeners after founding");
+    auto& capital = f.cities.players.at(minor).cities.begin()->second;
+    check(capital.HasCityBuildAI() && capital.GetCityBuildAI().GetCity() == &capital, "the converted capital uses the activated player city manager");
+    capital.ReleaseCityBuildAI();
     ai.Uninitialize();
     check(ai.GetEspionageManager().empty() && ai.GetReligiousManager().empty(), "converted AI releases");
     f.unchanged_rng();
