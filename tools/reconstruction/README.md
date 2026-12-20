@@ -67,6 +67,14 @@ the installed library and individual source files after adding methods.
 For containers with type-dependent operations the generator records only
 observed member signatures in `generated/member-instances.jsonl`.
 
+The stream pass in `tools/reconstruction/stream_operators.py` handles
+straight-line member transfers, fixed versions, reads and writes delegated
+to the owner, and selected enum conversions. Run with `--infer-friends`
+to review nonpublic access under `stream-operators/friends.tsv`. Merge any
+confirmed new entries into `tools/reconstruction/stream_friends.tsv` and
+regenerate declarations before using `--install`. The generator uses the
+original overload signature and checks that the named members still exist.
+
 After a successful build, run `python3 -B tools/reconstruction/progress.py`.
 It checks the archive against the pinned ELF and writes `progress/addresses.tsv`,
 `progress/remaining.tsv` and `progress/summary.json`. Add `--register` to

@@ -1,4 +1,7 @@
 #include "FixedPointT.inl"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/RelicSource.hpp"
 #include "GameCore/AI/BehaviorTree/DataTypes.hpp"
 #include "GameCore/City/Operations/Types/TypeHash.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -97,6 +100,28 @@ void scalar() {
     assert(in.GetSizeLeft() == 0);
 }
 
+void records() {
+    using GameCore::RelicSource;
+    Output out;
+    const GameCore::PlotCoord tile(-2, 4);
+    const auto source = RelicSource::NO_RELIC_SOURCE;
+    GameCore::AI::CityPlotReservationInfo reservation;
+    reservation.Controller = high;
+    reservation.Value.SetRaw(-325);
+    reservation.Tag = 21;
+    assert(&(out << tile << source << reservation) == &out);
+    assert((out.words == std::vector<uint>{uint(-2), 4, UINT32_MAX, 1, high, uint(-325), 21}));
+
+    Input in{uint(-2), 4, UINT32_MAX, 1, high, uint(-325), 21};
+    GameCore::PlotCoord result;
+    RelicSource restored{};
+    GameCore::AI::CityPlotReservationInfo copy;
+    assert(&(in >> result >> restored >> copy) == &in);
+    assert(result.x == -2 && result.y == 4 && restored == source);
+    assert(copy.Controller == high && copy.Value.GetRaw() == -325 && copy.Tag == 21);
+    assert(!in.OutstandingRequests() && in.GetSizeLeft() == 0);
+}
+
 void arrays() {
     int values[]{-4, 5, 6};
     Output out;
@@ -129,6 +154,7 @@ int main() {
     rows.push_back(new Row{2047, 0, "OTHER", nullptr, nullptr});
     typeLookups();
     scalar();
+    records();
     arrays();
 
     rows.push_back(new Row{high, 1, "LATEST", nullptr, nullptr});

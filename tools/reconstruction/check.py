@@ -107,7 +107,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                     raise ValueError(f"invalid native source {path}")
                 # Adding an independently checked symbol must not reshuffle
                 # batches or combine previously separate translation units.
-                if row["evidence"] not in {"native", "accessor"}:
+                if row["evidence"] not in {"native", "accessor", "stream"}:
                     paths.add(path)
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")

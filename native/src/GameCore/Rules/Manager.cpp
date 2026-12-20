@@ -11,6 +11,7 @@ namespace GameCore::Rules {
 static Manager* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bec250
+// Linux XP2 RVA 0x2bec2a0
 Manager::~Manager() { Uninitialize(); }
 
 // Linux XP2 RVA 0x2bec2c0

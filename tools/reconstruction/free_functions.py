@@ -57,3 +57,41 @@ def add_functions(tree, rows, ident, header, qualify):
             lines.extend("// XP2 declaration " + hex(a) for a in row["rvas"])
             lines.append(decl)
         tree.bodies[owner] = qualify(ns, "\n".join(lines))
+
+
+def stream_friends(tree, rows, evidence):
+    """Only grant the exact operators observed accessing nonpublic members."""
+    functions = {hex(a): row for row in rows if row.get("header") == "Serialization/Functions.hpp"
+                 for a in row["rvas"]}
+    friends = defaultdict(list)
+    for line in evidence:
+        address, owner, members = line.split("\t")
+        row = functions[address]
+        op = row["short_name"]
+        if op not in ("operator<<", "operator>>") or len(row["params"]) != 2:
+            raise ValueError(f"expected stream operator at {address}")
+        stream = "Serialization::" + ("OStream" if op == "operator<<" else "IStream")
+        value = ("const " if op == "operator<<" else "") + owner + " &"
+        args = [p["type"] for p in row["params"]]
+        if args != [stream + " &", value] or row["type"] != args[0]:
+            raise ValueError(f"wrong stream signature at {address}")
+        observed = {m["name"] for m in tree.records[owner]["members"] if "name" in m}
+        if set(members.split(",")) - observed:
+            raise ValueError(f"unknown member at {address}")
+        tree.problems.append(dict(name=owner, reason="inferred stream operator friendship",
+                                  witness=address, members=members.split(",")))
+        tree.use(owner, stream, False)
+        friends[owner].append((op, args))
+    for owner, overloads in friends.items():
+        declarations = [tree.forward[owner], "namespace Serialization {"]
+        grants = []
+        for op, (result, value) in overloads:
+            declarations.append(f"{result} {op}({result}, {value});")
+            grants.append(f"    friend ::{result} ::Serialization::{op}(::{result}, {value});")
+        declarations.append("}")
+        name = tree.records[owner]["short_name"]
+        pattern = r"((?:class|struct) " + re.escape(name) + r"(?: : [^{};]+)? \{\n)"
+        body, count = re.subn(pattern, lambda m: m[1] + "\n".join(grants) + "\n", tree.bodies[owner])
+        if count != 1:
+            raise ValueError(f"stream friend owner definition missing for {owner}")
+        tree.bodies[owner] = "\n".join(declarations) + "\n\n" + body
