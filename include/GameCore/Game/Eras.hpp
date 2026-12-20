@@ -367,7 +367,6 @@ public:
     void UncommemorateAll(Simulation::Eras::Int player);
     void ComplimentPrideMoment(Simulation::Eras::Int player, Simulation::Eras::Int moment);
     [[nodiscard]] bool LessPressure(Simulation::Eras::Int player, Simulation::Eras::Int first, Simulation::Eras::Int second) const;
-    void SortByPressure(Simulation::Eras::Int player, std::span<Simulation::Eras::Int> cities) const;
     void HandleDarkAgeCityLoss(Simulation::Eras::Int player);
     void DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::Eras::Int next);
     void DoTurn() override;

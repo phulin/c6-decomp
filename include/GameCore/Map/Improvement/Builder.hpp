@@ -347,11 +347,6 @@ struct CultureBombRecord {
     CultureBombRecord(CultureBombRecord&&) noexcept;
     CultureBombRecord& operator=(CultureBombRecord&&) = default;
     [[nodiscard]] bool SamePlayer(const CultureBombRecord&) const;
-    static CultureBombRecord* UninitializedMove(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
-    static CultureBombRecord* MoveBackward(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
-    static CultureBombRecord* MoveBackwardGeneric(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
-    static CultureBombRecord* MoveBackwardChooser(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
-    static CultureBombRecord* MoveBackwardImpl(CultureBombRecord*, CultureBombRecord*, CultureBombRecord*);
 };
 
 struct CultureBomb {

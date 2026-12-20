@@ -916,15 +916,24 @@ void TestCityLoss() {
     };
     check(w.LessPressure(0, 2, 3) && !w.LessPressure(0, 3, 4) && !w.LessPressure(0, 9, 2),
           "raw pressure differentiates cities even with capped loyalty");
-    Ids ties;
+    auto& order = f.game.players[0].city_order;
+    order.clear();
     for (Int i = 10; i < 39; ++i) {
-        ties.push_back(i);
         w.players[0].cities.emplace(i, CityView{b, growth});
+        if (i < 38) order.push_back(i);
     }
-    w.SortByPressure(0, std::span{ties}.first(28));
-    check(ties.front() == 10 && ties[27] == 37, "28 tied cities preserve order");
-    w.SortByPressure(0, ties);
-    for (Int i = 0; i < 29; ++i) check(ties[i] == 38 - i, "29 tied cities partition");
+    w.HandleDarkAgeCityLoss(0);
+    check(transfers.events.size() == 28 && transfers.events.front() == -10 && transfers.events.back() == 23,
+          "28 tied cities lose the first half in city order");
+    transfers.events.clear();
+    order.push_back(38);
+    w.HandleDarkAgeCityLoss(0);
+    check(transfers.events.size() == 30, "round up half of 29 tied cities");
+    for (Int i = 0; i < 15; ++i)
+        check(transfers.events[2 * i] == i - 38 && transfers.events[2 * i + 1] == 38 - i,
+              "partition order determines which tied cities transfer");
+    transfers.events.clear();
+    order = {3, 1, 4, 2};
     w.HandleDarkAgeCityLoss(0);
     check(transfers.events == Ids{-2, 2, -4, 4}, "exclude capital, round half up and signal before transfer");
     transfers.events.clear();

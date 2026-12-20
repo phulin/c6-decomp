@@ -177,7 +177,6 @@ rva	implementation	test	status	limits
 0x299a320	GameCore::Game::Eras::SetDarkAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a3a0	GameCore::Game::Eras::HandleDarkAgeCityLoss	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
 0x299aa40	GameCore::Game::Eras::EditParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game registry parent assigned by Initialize, null before initialization
-0x299aee0	GameCore::Game::Eras::SortByPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
 0x299b4e0	GameCore::Game::Eras::LessPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
 0x299b970	GameCore::Game::Eras::SubscribeToSignals lambda 2	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x299bad0	GameCore::Game::Eras::SubscribeToSignals lambda 3	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.

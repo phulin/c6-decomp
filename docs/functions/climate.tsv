@@ -132,15 +132,6 @@ rva	implementation	test	status	limits
 0x2def3f0	GameCore::Game::Climate::Manager::SubmergeCoast	tests/GameCore/Game/Climate/Manager.cpp coastline	implemented	Live city protection or optional override. Presentation excluded.
 0x2def840	GameCore::Game::Climate::Manager::SubmergeTile	tests/GameCore/Game/Climate/Manager.cpp sea_level, tests/GameCore/Unit/Operations/HarvestResource.cpp submerge_units	implemented	Bind terrain, trade and operation managers, district and portal removal, mission abort, placement queries and signals.
 0x2df1630	Simulation::Climate::BestPlotEntry::BestPlotEntry	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Tracks the two initialized fields used by flood notifications.
-0x2df1850	Simulation::Climate::BestPlotEntry::UninitializedMove	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df18c0	Simulation::Climate::BestPlotEntry::MoveBackward	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1aa0	Simulation::Climate::BestPlotEntry::MoveBackwardGeneric	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ab0	Simulation::Climate::BestPlotEntry::MoveBackwardChooser	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ac0	Simulation::Climate::BestPlotEntry::MoveBackwardImpl	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1b80	Simulation::Climate::BestPlotEntry::Move	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1b90	Simulation::Climate::BestPlotEntry::MoveGeneric	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1ba0	Simulation::Climate::BestPlotEntry::MoveChooser	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2df1bb0	Simulation::Climate::BestPlotEntry::MoveImpl	tests/GameCore/Game/Climate/Manager.cpp flood_entries	implemented	Typed range operation. Gameplay vectors use standard library storage.
 0x2df1f60	GameCore::Game::Climate::Manager::ChangeTilesFlooded	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2df1f80	GameCore::Game::Climate::Manager::ChangeTilesSubmerged	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2df3320	GameCore::Game::Climate::ClimateDataHandler::ChangeTilesFlooded	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-

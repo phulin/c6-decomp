@@ -3,7 +3,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
 
-#include "GameCore/City/Culture/TourismSort.hpp"
+#include <EASTL/sort.h>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -34,7 +34,7 @@ void visit_nearby_cities(const GameCore::Game::NationalParks& parks, Id player, 
     for (const auto& [id, city] : cities)
         if (city.GetID() != owner.GetID()) candidates.push_back(city.GetComponentID());
 
-    Detail::SortTourismEntries(std::span(candidates.data(), candidates.size()), [&](const auto& first, const auto& second) {
+    eastl::quick_sort(candidates.begin(), candidates.end(), [&](const auto& first, const auto& second) {
         return parks.CloserCity(base, first, second);
     });
     int count = 0;

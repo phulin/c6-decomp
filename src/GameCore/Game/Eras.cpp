@@ -13,9 +13,10 @@
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/CityID.hpp"
 
+#include <EASTL/sort.h>
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -913,53 +914,6 @@ bool Eras::LessPressure(Simulation::Eras::Int player, Simulation::Eras::Int firs
     return left < raw(b->second.identity);
 }
 
-// Equal-pressure cities can change places during partitioning. Use the same
-// cutoff, pivot and right-child heap tie break as the tourism plot sort.
-// Linux XP2 RVA 0x299aee0
-void Eras::SortByPressure(Simulation::Eras::Int player, std::span<Simulation::Eras::Int> cities) const {
-    if (cities.empty()) return;
-    const auto less = [&](Simulation::Eras::Int a, Simulation::Eras::Int b) { return LessPressure(player, a, b); };
-    const auto heap_sort = [&](std::span<Simulation::Eras::Int> rows) {
-        const auto adjust = [&](std::size_t root, std::size_t n, Simulation::Eras::Int city) {
-            auto hole = root;
-            while (2 * hole + 1 < n) {
-                auto child = 2 * hole + 1;
-                if (child + 1 < n && !less(rows[child + 1], rows[child])) ++child;
-                rows[hole] = rows[child];
-                hole = child;
-            }
-            while (hole > root && less(rows[(hole - 1) / 2], city)) {
-                rows[hole] = rows[(hole - 1) / 2];
-                hole = (hole - 1) / 2;
-            }
-            rows[hole] = city;
-        };
-        for (auto i = rows.size() / 2; i > 0; --i) adjust(i - 1, rows.size(), rows[i - 1]);
-        for (auto n = rows.size(); n > 1; --n) {
-            const auto city = std::exchange(rows[n - 1], rows.front());
-            adjust(0, n - 1, city);
-        }
-    };
-    const auto partition = [&](auto&& self, std::span<Simulation::Eras::Int> rows, int depth) -> void {
-        if (depth == 0) return heap_sort(rows);
-        if (rows.size() <= 28) return;
-        std::array sample{rows.front(), rows[rows.size() / 2], rows.back()};
-        std::ranges::sort(sample, less);
-        const auto pivot = sample[1];
-        std::size_t i = 0, j = rows.size();
-        for (;;) {
-            while (less(rows[i], pivot)) ++i;
-            do { --j; } while (less(pivot, rows[j]));
-            if (i >= j) break;
-            std::swap(rows[i++], rows[j]);
-        }
-        self(self, rows.subspan(i), depth - 1);
-        self(self, rows.first(i), depth - 1);
-    };
-    partition(partition, cities, 2 * (static_cast<int>(std::bit_width(cities.size())) - 1));
-    std::stable_sort(cities.begin(), cities.end(), less);
-}
-
 // Linux XP2 RVA 0x299a3a0
 void Eras::HandleDarkAgeCityLoss(Simulation::Eras::Int player) {
     if (!Simulation::Eras::valid(players, player)) return;
@@ -972,15 +926,17 @@ void Eras::HandleDarkAgeCityLoss(Simulation::Eras::Int player) {
     if (!percent || game.lists.free.empty() || game.lists.free.front() == -1) return;
     const Simulation::Eras::Int target = game.lists.free.front();
     const auto& p = players[player];
-    std::vector<Simulation::Eras::Int> eligible;
+    eastl::vector<GameCore::Player::CityID> eligible;
     for (Simulation::Eras::Int city : state.city_order) {
-        if (!p.cities.at(city).identity.capital) eligible.push_back(city);
+        if (!p.cities.at(city).identity.capital) eligible.emplace_back(GameCore::PlayerTypes(player), city);
     }
-    SortByPressure(player, eligible);
+    eastl::quick_sort(eligible.begin(), eligible.end(), [&](const auto& a, const auto& b) {
+        return LessPressure(player, a.GetID(), b.GetID());
+    });
     const auto product = static_cast<std::uint32_t>(eligible.size()) * static_cast<Simulation::Eras::Hash>(percent);
     const auto count = std::max(1u, static_cast<unsigned>(std::round(static_cast<float>(product) / 100.f)));
     for (std::size_t i = 0; i < eligible.size() && i < count; ++i) {
-        const Simulation::Eras::Int city = eligible[i];
+        const Simulation::Eras::Int city = eligible[i].GetID();
         if (!p.cities.contains(city)) continue;
         if (!game.game_attached) break;
         if (!p.city_transfers && !p.transfers)

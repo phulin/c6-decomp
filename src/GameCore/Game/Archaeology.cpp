@@ -9,7 +9,7 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/City/Culture/TourismSort.hpp"
+#include <EASTL/sort.h>
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
@@ -463,7 +463,7 @@ void Archaeology::GenerateAntiquitySites(bool sea, Simulation::Archaeology::Id c
 
     std::vector<Simulation::Archaeology::Site> sites;
     for (const auto& pair : candidates) sites.push_back(pair.second);
-    Simulation::Detail::SortTourismEntries(std::span(sites), Simulation::Archaeology::Site::HigherPriority);
+    eastl::quick_sort(sites.begin(), sites.end(), Simulation::Archaeology::Site::HigherPriority);
     TrackPlayerUsage(sites, count);
     for (const auto& site : sites) {
         RecordSite(site, land_resource, sea_resource);

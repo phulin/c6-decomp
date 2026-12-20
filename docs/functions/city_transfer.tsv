@@ -46,8 +46,6 @@ rva	implementation	test	status	limits
 0x28bc950	Simulation::CityTransfer::ImprovementEntry::ImprovementEntry()	tests/GameCore/City/Transfer.cpp transfer_snapshots	implemented	Native initializes coordinate and ID. Local scalar defaults are overwritten by Transfer.
 0x28bca70	Simulation::CityTransfer::ImprovementEntry::ImprovementEntry(move)	tests/GameCore/City/Transfer.cpp transfer_snapshots	implemented	Value copy leaves source intact.
 0x28bcac0	Simulation::CityTransfer::ImprovementEntry::operator=(move)	tests/GameCore/City/Transfer.cpp transfer_snapshots	implemented	Value copy leaves source intact.
-0x28bcb40	Simulation::CityTransfer::ImprovementEntry::UninitializedMove	tests/GameCore/City/Transfer.cpp transfer_snapshots	implemented	Standalone range adapter for raw destination storage. C++ standard library supplies iterator traversal
-0x28bcbf0	Simulation::CityTransfer::ImprovementEntry::MoveBackward	tests/GameCore/City/Transfer.cpp transfer_snapshots	implemented	Standalone reverse assignment loop. No return consumed at the insertion site
 0x28bd810	Simulation::CityTransfer::World::Remove	tests/GameCore/City/Transfer.cpp removal, coastal_cleanup, captured_districts	implemented	Bound queue, districts, builder, reports and post-clear city attribute check
 0x2a42110	Simulation::CityTransfer::World::GetPurchasedPlots	tests/GameCore/City/Transfer.cpp transfer	implemented	Descending plot index, appends to existing output
 0x2a421b0	Simulation::CityTransfer::World::SetPurchasedPlots	tests/GameCore/City/Transfer.cpp transfer	implemented	Live founding owner, working city, yield replacement and valid domains

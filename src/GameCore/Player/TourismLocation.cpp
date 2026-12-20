@@ -1,6 +1,6 @@
 #include "GameCore/Player/TourismLocation.hpp"
 
-#include "GameCore/City/Culture/TourismSort.hpp"
+#include <EASTL/sort.h>
 
 namespace GameCore::Player {
 
@@ -35,9 +35,8 @@ bool TourismLocation::HigherTourism(const TourismLocation& first, const TourismL
 }
 
 // The order of tied plots affects which plots receive the remaining tourists.
-// Linux XP2 RVA 0x2a7d620
 void TourismLocation::Sort(std::span<TourismLocation> plots) {
-    Simulation::Detail::SortTourismEntries(plots, HigherTourism);
+    eastl::quick_sort(plots.begin(), plots.end(), HigherTourism);
 }
 
 // XP2 pending 0x2a81b20

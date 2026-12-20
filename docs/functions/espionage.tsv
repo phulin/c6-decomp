@@ -21,7 +21,6 @@ rva	implementation	test	status	limits
 0x2ba6730	Simulation::PlayerPromotions::SetPromotionSelected	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
 0x2ba68a0	Simulation::PlayerPromotions::SwapProposedPromotionUnitID	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
 0x2ba6900	Simulation::PlayerPromotions::HasProposedPromotions	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba8900	Simulation::PlayerPromotions::SortByCount	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Ties tested on both sides of the partition boundary. Heap fallback statically traced.
 0x2baac60	Simulation::PlayerPromotions::RemoveAtRandom	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Nonempty pool, gameplay stream.
 0x2be1880	Simulation::PlayerPromotions::IsPromotionOfValidClass	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Resolved class hashes.
 0x2c181d0	GameCore::Unit::Experience::CanEarnPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.

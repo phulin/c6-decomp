@@ -22,7 +22,10 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Player/CityID.hpp"
 
+#include <EASTL/set.h>
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -936,60 +939,6 @@ namespace Simulation::Climate {
 // Linux XP2 RVA 0x2df1630
 BestPlotEntry::BestPlotEntry() : plot(-1), priority(0) {}
 
-// Linux XP2 RVA 0x2df1850
-BestPlotEntry* BestPlotEntry::UninitializedMove(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return std::uninitialized_move(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df18c0
-BestPlotEntry* BestPlotEntry::MoveBackward(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveBackwardGeneric(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1aa0
-BestPlotEntry* BestPlotEntry::MoveBackwardGeneric(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveBackwardChooser(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1ab0
-BestPlotEntry* BestPlotEntry::MoveBackwardChooser(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveBackwardImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1ac0
-BestPlotEntry* BestPlotEntry::MoveBackwardImpl(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return std::move_backward(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1b80
-BestPlotEntry* BestPlotEntry::Move(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveGeneric(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1b90
-BestPlotEntry* BestPlotEntry::MoveGeneric(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveChooser(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1ba0
-BestPlotEntry* BestPlotEntry::MoveChooser(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return MoveImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2df1bb0
-BestPlotEntry* BestPlotEntry::MoveImpl(
-    BestPlotEntry* first, BestPlotEntry* last, BestPlotEntry* out) {
-    return std::move(first, last, out);
-}
-
 } // namespace Simulation::Climate
 
 namespace GameCore::Game::Climate {
@@ -999,17 +948,16 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
     const auto* world = effects.terrain ? &effects.terrain->world : nullptr;
     const std::span<const Simulation::Climate::Int> majors = world ? world->build.game.grants.game.GetAliveMajors()
                                              : std::span<const Simulation::Climate::Int>{};
-    std::vector<Simulation::Climate::BestPlotEntry> best(majors.size());
-    // ComponentID compares its packed bits, with the instance ID in the high word.
-    std::set<std::pair<std::uint32_t, Simulation::Climate::Int>> protected_cities;
+    eastl::vector<Simulation::Climate::BestPlotEntry> best(majors.size());
+    eastl::set<GameCore::Player::CityID> protected_cities;
     for (const auto& row : GetTerrain().GetCoastalLowlands().GetList()) {
         if (int(row.type) != type) continue;
         const auto& tile = Simulation::Climate::map_tile(*this, row.plot);
         if (tile.IsCity(map->defs)) continue;
         const Simulation::WorkerCityID city{tile.owner, tile.city_id};
-        if (city.owner != -1 && city.id != 0xffffffffu) {
-            const auto key = std::pair{city.id, city.owner};
-            if (protected_cities.contains(key)) continue;
+        const GameCore::Player::CityID key{GameCore::PlayerTypes(city.owner), city.id};
+        if (key.IsValid()) {
+            if (protected_cities.find(key) != protected_cities.end()) continue;
             if (effects.has_flood_protection ? effects.has_flood_protection(city) : HasFloodProtection(city)) {
                 protected_cities.insert(key);
                 continue;
@@ -1030,11 +978,12 @@ void Manager::FloodCoast(Simulation::Climate::Int type, Simulation::Climate::Int
             }
         }
     }
-    for (const auto& [id, owner] : protected_cities) {
+    for (const auto& key : protected_cities) {
+        const Simulation::WorkerCityID city{int(key.GetOwner()), key.GetID()};
         if (const auto* roster = GetValues().resources.roster; roster && roster->game_attached)
-            roster->signals->coastal_flood_mitigated.Emit({owner, id}, type);
-        if (effects.protected_city) effects.protected_city({owner, id}, type);
-        if (effects.report_protected) effects.report_protected({owner, id});
+            roster->signals->coastal_flood_mitigated.Emit(city, type);
+        if (effects.protected_city) effects.protected_city(city, type);
+        if (effects.report_protected) effects.report_protected(city);
     }
     for (std::size_t i = 0; i < majors.size(); ++i) {
         if (!best[i].priority) continue;
