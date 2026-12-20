@@ -262,6 +262,41 @@ IStream& operator>>(IStream& in, ai::Religious& religious) {
 
 namespace GameCore::AI {
 
+// FAutoArchive payloads follow registration order. The callback header
+// has already selected the owner, so these have no roster version or player.
+void Espionage::loadArchiveFields(void* owner, Serialization::IStream& in) {
+    auto& ai = *static_cast<Espionage*>(owner);
+    in >> ai.m_priority.m_value;
+    readRows(in.bytes, ai.m_analyses.m_value, [&](auto& row) { in >> row; });
+    readValues(in.bytes, ai.m_citySpyMemoryCityId.m_value);
+    readValues(in.bytes, ai.m_citySpyMemoryCaptures.m_value);
+    readValues(in.bytes, ai.m_citySpyMemoryTurn.m_value);
+    readValues(in.bytes, ai.m_spyMissionsAgainstMe.m_value);
+    Read(in.bytes, ai.m_doneOffTurn.m_value);
+}
+
+void Religious::loadArchiveFields(void* owner, Serialization::IStream& in) {
+    auto& ai = *static_cast<Religious*>(owner);
+    Read(in.bytes, ai.m_isInitialized.m_value);
+    in >> ai.m_priority.m_value;
+    ai.m_favoredReligion.m_value = ReligionTypes{Serialization::ReadHashToIndex(in.bytes, defs::GetReligionDefinitions())};
+    Read(in.bytes, ai.m_mustFoundPantheon.m_value);
+    Read(in.bytes, ai.m_isReligionComplete.m_value);
+    Read(in.bytes, ai.m_onlyConvertOwnCities.m_value);
+    readValues(in.bytes, ai.m_yieldPriorityBoost.m_value);
+    readRows(in.bytes, ai.m_beliefAnalyzers.m_value, [&](auto& row) { in >> row; });
+    auto& game = Globals::GetContext()->GetStream().game;
+    auto& handles = ai.m_managedContracts.m_value;
+    handles.clear();
+    const auto size = count(in.bytes);
+    handles.reserve(size);
+    for (unsigned i = 0; i < size; ++i) in >> handles.emplace_back(game);
+    auto& unit = ai.m_religiousUnitContract.m_value;
+    unit = Control::Handle(game);
+    in >> unit;
+    readRows(in.bytes, ai.m_conversionInfo.m_value, [&](auto& row) { in >> row; });
+}
+
 void Espionage::writeFields(Serialization::OStream& out) const {
     Write(out.bytes, 4);
     Simulation::Initialization::WritePlayerID(out.bytes, m_player->GetID());

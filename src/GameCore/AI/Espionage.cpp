@@ -765,6 +765,7 @@ Espionage::Espionage() {
     0x20b1ab9: mov    rdi,rbp
     0x20b1abc: call   1f76d40 <_Unwind_Resume@plt>
     */
+    m_syncArchive.loadFields = &loadArchiveFields;
     // The remaining constructor work at 0x20b16f7 builds the logging header.
 }
 

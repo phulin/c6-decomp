@@ -8,3 +8,5 @@ rva	implementation	test	status	limits
 0x2b55510	GameCore::Player::NameManager::GetNextCitizenName	tests/GameCore/Player/NameManager.cpp lookup	implemented	Uses the existing gameplay selector and supplied civilization keys.
 0x2b55540	GameCore::Player::NameManager::GetCitizenNameFromIndex	tests/GameCore/Player/NameManager.cpp lookup	implemented	Civilization keys in definition order.
 0x2b555d0	GameCore::Player::NameManager::GetIndexFromCitizenName	tests/GameCore/Player/NameManager.cpp lookup	implemented	Exact case-sensitive key. Null pointers rejected locally.
+0x27a30a0	GameCore::Player::Instance::GetNameManager	tests/GameCore/Player/NameManager.cpp player_body	implemented	Load the same manager at +0x6e0. The simulator resolves the existing player grant state and rejects detached players without allocating a new manager.
+0x2974bb0	GameCore::Player::Instance::EditNameManager	tests/GameCore/Player/NameManager.cpp player_body	implemented	Load the same manager at +0x6e0. The simulator resolves the existing player grant state and rejects detached players without allocating a new manager.

@@ -1,3 +1,6 @@
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -135,48 +138,16 @@ GameCore::AI::Espionage & EspionageManager::AddEspionageAi(GameCore::PlayerTypes
     return *m_aPlayerEspionage.back();
 }
 
-// XP2 pending 0x20b9b60
-void EspionageManager::RemoveEspionageAi(GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x20b9b60: push   rbp
-    0x20b9b61: push   r14
-    0x20b9b63: push   rbx
-    0x20b9b64: mov    ebp,esi
-    0x20b9b66: mov    r14,rdi
-    0x20b9b69: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x20b9b6e: mov    rdi,rax
-    0x20b9b71: mov    esi,ebp
-    0x20b9b73: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x20b9b78: test   al,al
-    0x20b9b7a: je     20b9bc4
-    0x20b9b7c: mov    rdi,r14
-    0x20b9b7f: call   1f0e190 <eastl::vector<std::__1::unique_ptr<GameCore::AI::Espionage, std::__1::default_delete<GameCore::AI::Espionage> >, eastl::allocator>::begin()@plt>
-    0x20b9b84: mov    rbx,rax
-    0x20b9b87: jmp    20b9b94
-    0x20b9b89: nop    DWORD PTR [rax+0x0]
-    0x20b9b90: add    rbx,0x8
-    0x20b9b94: mov    rdi,r14
-    0x20b9b97: call   1e95b20 <eastl::vector<std::__1::unique_ptr<GameCore::AI::Espionage, std::__1::default_delete<GameCore::AI::Espionage> >, eastl::allocator>::end()@plt>
-    0x20b9b9c: cmp    rbx,rax
-    0x20b9b9f: je     20b9bc4
-    0x20b9ba1: mov    rdi,QWORD PTR [rbx]
-    0x20b9ba4: call   1f35770 <GameCore::AI::Espionage::GetOwner() const@plt>
-    0x20b9ba9: cmp    eax,ebp
-    0x20b9bab: jne    20b9b90
-    0x20b9bad: mov    rdi,QWORD PTR [rbx]
-    0x20b9bb0: call   1f40500 <GameCore::AI::Espionage::Uninitialize()@plt>
-    0x20b9bb5: mov    rdi,r14
-    0x20b9bb8: mov    rsi,rbx
-    0x20b9bbb: pop    rbx
-    0x20b9bbc: pop    r14
-    0x20b9bbe: pop    rbp
-    0x20b9bbf: jmp    1f1d620 <eastl::vector<std::__1::unique_ptr<GameCore::AI::Espionage, std::__1::default_delete<GameCore::AI::Espionage> >, eastl::allocator>::erase(std::__1::unique_ptr<GameCore::AI::Espionage, std::__1::default_delete<GameCore::AI::Espionage> >*)@plt>
-    0x20b9bc4: pop    rbx
-    0x20b9bc5: pop    r14
-    0x20b9bc7: pop    rbp
-    0x20b9bc8: ret
-    */
-    xp2::unimplemented(0x20b9b60);
+// Linux XP2 RVA 0x20b9b60
+void EspionageManager::RemoveEspionageAi(PlayerTypes player) {
+    auto& players = Context::Globals::GetContext()->GetStream().game.GetPlayerManager();
+    if (unsigned(player) > players.scratch_id || !players.GetPlayer(int(player))) return;
+    for (auto it = m_aPlayerEspionage.begin(); it != m_aPlayerEspionage.end(); ++it) {
+        if ((*it)->GetOwner() != player) continue;
+        (*it)->Uninitialize();
+        m_aPlayerEspionage.erase(it);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x20b9bd0
@@ -184,86 +155,23 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
     if (ePlayer != PlayerTypes{-1}) AddEspionageAi(ePlayer);
 }
 
-// XP2 pending 0x20b9be0
-::FAutoArchive * EspionageManager::CreateMajorCivEspionage(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x20b9be0: push   r15
-    0x20b9be2: push   r14
-    0x20b9be4: push   rbx
-    0x20b9be5: sub    rsp,0x10
-    0x20b9be9: mov    r14,rsi
-    0x20b9bec: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x20b9bf1: lea    rbx,[rsp+0x8]
-    0x20b9bf6: mov    rdi,rbx
-    0x20b9bf9: mov    rsi,rax
-    0x20b9bfc: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x20b9c01: mov    rdi,rbx
-    0x20b9c04: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x20b9c09: mov    edi,eax
-    0x20b9c0b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20b9c10: mov    r15,rax
-    0x20b9c13: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20b9c18: mov    rdi,rax
-    0x20b9c1b: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x20b9c20: mov    rdi,rax
-    0x20b9c23: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
-    0x20b9c28: mov    rbx,rax
-    0x20b9c2b: mov    rdi,r15
-    0x20b9c2e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20b9c33: mov    rdi,rbx
-    0x20b9c36: mov    esi,eax
-    0x20b9c38: call   1e35b90 <GameCore::AI::EspionageManager::AddEspionageAi(GameCore::PlayerTypes)@plt>
-    0x20b9c3d: mov    rbx,rax
-    0x20b9c40: mov    rdi,rbx
-    0x20b9c43: call   1f87aa0 <GameCore::AI::Espionage::GetAutoArchive()@plt>
-    0x20b9c48: mov    rdi,rax
-    0x20b9c4b: mov    rsi,r14
-    0x20b9c4e: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x20b9c53: mov    rdi,rbx
-    0x20b9c56: call   1f87aa0 <GameCore::AI::Espionage::GetAutoArchive()@plt>
-    0x20b9c5b: add    rsp,0x10
-    0x20b9c5f: pop    rbx
-    0x20b9c60: pop    r14
-    0x20b9c62: pop    r15
-    0x20b9c64: ret
-    */
-    xp2::unimplemented(0x20b9be0);
+// Linux XP2 RVA 0x20b9be0
+FAutoArchive* EspionageManager::CreateMajorCivEspionage(FAutoArchiveHeader& header, Serialization::IStream& data) {
+    const Player::ComponentID key{header.GetID()};
+    auto& player = Context::Globals::GetPlayer(key.GetPlayer());
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    auto& ai = manager.AddEspionageAi(PlayerTypes{player.GetID()});
+    ai.GetAutoArchive().load(data);
+    return &ai.GetAutoArchive();
 }
 
-// XP2 pending 0x20b9c70
-bool EspionageManager::DestroyMajorCivEspionage(::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x20b9c70: push   r14
-    0x20b9c72: push   rbx
-    0x20b9c73: push   rax
-    0x20b9c74: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x20b9c79: mov    rbx,rsp
-    0x20b9c7c: mov    rdi,rbx
-    0x20b9c7f: mov    rsi,rax
-    0x20b9c82: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x20b9c87: mov    rdi,rbx
-    0x20b9c8a: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x20b9c8f: mov    edi,eax
-    0x20b9c91: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20b9c96: mov    r14,rax
-    0x20b9c99: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20b9c9e: mov    rdi,rax
-    0x20b9ca1: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x20b9ca6: mov    rdi,rax
-    0x20b9ca9: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
-    0x20b9cae: mov    rbx,rax
-    0x20b9cb1: mov    rdi,r14
-    0x20b9cb4: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20b9cb9: mov    rdi,rbx
-    0x20b9cbc: mov    esi,eax
-    0x20b9cbe: call   1e0f650 <GameCore::AI::EspionageManager::RemoveEspionageAi(GameCore::PlayerTypes)@plt>
-    0x20b9cc3: mov    al,0x1
-    0x20b9cc5: add    rsp,0x8
-    0x20b9cc9: pop    rbx
-    0x20b9cca: pop    r14
-    0x20b9ccc: ret
-    */
-    xp2::unimplemented(0x20b9c70);
+// Linux XP2 RVA 0x20b9c70
+bool EspionageManager::DestroyMajorCivEspionage(FAutoArchiveHeader& header) {
+    const Player::ComponentID key{header.GetID()};
+    auto& player = Context::Globals::GetPlayer(key.GetPlayer());
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    manager.RemoveEspionageAi(PlayerTypes{player.GetID()});
+    return true;
 }
 
 bool EspionageManager::empty() const { return m_aPlayerEspionage.empty(); }

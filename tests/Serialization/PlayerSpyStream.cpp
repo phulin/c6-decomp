@@ -251,17 +251,17 @@ void sources_and_yields() {
     std::stringstream wire;
     c.WriteSource(wire, SpyRecords::Source({-1, previous}, -35));
     c.WriteCounterYield(wire, {2, -5, 3});
-    c.WriteTargetYield(wire, {-1, 44});
+    c.WriteTargetYield(wire, {GameCore::YieldTypes{-1}, 44});
     check(wire.str() == fields(17, -1, previous, -35, 17, 2, -5, 3, 17, -1, 44),
           "signed yield ordinals and unsigned city");
     GameCore::Player::CityWithSources city;
     GameCore::Player::Espionage::CounterYield counter;
-    GameCore::Player::Espionage::TargetYield target;
+    GameCore::Player::TargetCitySpyYieldPercent target;
     c.ReadSource(wire, city);
     c.ReadCounterYield(wire, counter);
     c.ReadTargetYield(wire, target);
     check(city == SpyRecords::Source({-1, previous}, -35) && counter.yield == 2 &&
-          counter.amount == -5 && counter.divisor == 3 && target.yield == -1 && target.percent == 44,
+          counter.amount == -5 && counter.divisor == 3 && target.m_eYieldType == GameCore::YieldTypes{-1} && target.m_iPercent == 44,
           "restore plain records");
     reject([&] { c.ReadSource(wire, city); });
     reject([&] { c.ReadCounterYield(wire, counter); });
@@ -285,7 +285,7 @@ void populate(Fixture& f) {
     s.extra_boosts = 3;
     s.history = {mission()};
     s.counter_yields = {{4, 9, 2}};
-    s.target_yields = {{3, -21}};
+    s.target_yields = {{GameCore::YieldTypes{3}, -21}};
 }
 
 void effect_roundtrip() {
@@ -327,7 +327,7 @@ void versions() {
           s.GetGlobalDefenseBonus() == 5 && s.GetExtraStealTechBoosts() == 3 &&
           held && std::ranges::equal(held->m_ePromotions, Promotions({1, 1})) && s.GetNumSpiesOffMap() == 1 &&
           s.GetNthOffMapSpy(0) == traveler && s.GetSourceTurnsRemaining(&source_city, 14) == 1 &&
-          s.GetMissionHistories().at(0) == mission() && s.GetTargetCitySpyYieldPercent(3) == -21 &&
+          s.GetMissionHistories().at(0) == mission() && s.GetTargetCitySpyYieldPercent(GameCore::YieldTypes{3}) == -21 &&
           s.GetCounterSpyYieldAwardPerLevel(4) == 1152 && s.archive_id == 0xfade, "live fields after load");
     for (Id v = 1; v <= 17; ++v) {
         populate(f);

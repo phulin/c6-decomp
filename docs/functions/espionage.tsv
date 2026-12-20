@@ -47,3 +47,4 @@ rva	implementation	test	status	limits
 0x2afe230	GameCore::Player::CapturedSpy::operator=(const CapturedSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies five scalars then copy-assigns the promotion vector at +24 and returns self.
 0x2afe2f0	GameCore::Player::CapturedSpy::CapturedSpy(const CapturedSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 20 scalar bytes then tail-calls vector copy construction at +24.
 0x2afe670	GameCore::Player::OffMapSpy::operator=(const OffMapSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 36 bytes, copy-assigns the vector at +40, copies the old unit ID at +64 and returns self.
+0x2af3ed0	GameCore::Player::Espionage::RemoveOffMapSpy::$_0::operator()	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Compare the name index at +4 against the captured spy pointer on each remove_if iteration.

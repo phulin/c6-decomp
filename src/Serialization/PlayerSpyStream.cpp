@@ -229,17 +229,19 @@ In& PlayerSpyStream::ReadCounterYield(In& in, GameCore::Player::Espionage::Count
 }
 
 // Linux XP2 RVA 0x2af0440
-Out& PlayerSpyStream::WriteTargetYield(Out& out, const GameCore::Player::Espionage::TargetYield& row) {
+Out& PlayerSpyStream::WriteTargetYield(Out& out, const GameCore::Player::TargetCitySpyYieldPercent& row) {
     Write(out, current_version);
-    WriteYieldType(out, row.yield);
-    return Write(out, row.percent);
+    WriteYieldType(out, int(row.m_eYieldType));
+    return Write(out, row.m_iPercent);
 }
 
 // Linux XP2 RVA 0x2af0480
-In& PlayerSpyStream::ReadTargetYield(In& in, GameCore::Player::Espionage::TargetYield& row) {
+In& PlayerSpyStream::ReadTargetYield(In& in, GameCore::Player::TargetCitySpyYieldPercent& row) {
     (void)take(in);
-    ReadYieldType(in, row.yield);
-    return Read(in, row.percent);
+    Id yield;
+    ReadYieldType(in, yield);
+    row.m_eYieldType = GameCore::YieldTypes{yield};
+    return Read(in, row.m_iPercent);
 }
 
 // Linux XP2 RVA 0x2af04c0

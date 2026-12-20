@@ -30,6 +30,7 @@ private:
     void SubscribeNpcSignals();
     void writeFields(Serialization::OStream&) const;
     void readFields(Serialization::IStream&);
+    static void loadArchiveFields(void*, Serialization::IStream&);
 
     FAutoArchiveClassContainer<Religious> m_syncArchive{*this, "AI::Religious"};
     Player::Instance* m_player{};

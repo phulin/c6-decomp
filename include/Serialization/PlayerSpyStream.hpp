@@ -41,8 +41,8 @@ struct PlayerSpyStream {
     std::istream& ReadMission(std::istream&, GameCore::Player::MissionHistoryRecord&) const;
     static std::ostream& WriteCounterYield(std::ostream&, const GameCore::Player::Espionage::CounterYield&);
     static std::istream& ReadCounterYield(std::istream&, GameCore::Player::Espionage::CounterYield&);
-    static std::ostream& WriteTargetYield(std::ostream&, const GameCore::Player::Espionage::TargetYield&);
-    static std::istream& ReadTargetYield(std::istream&, GameCore::Player::Espionage::TargetYield&);
+    static std::ostream& WriteTargetYield(std::ostream&, const GameCore::Player::TargetCitySpyYieldPercent&);
+    static std::istream& ReadTargetYield(std::istream&, GameCore::Player::TargetCitySpyYieldPercent&);
 
     std::ostream& WriteEspionage(std::ostream&) const;
     std::istream& ReadEspionage(std::istream&) const;

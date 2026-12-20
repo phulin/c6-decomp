@@ -1484,7 +1484,7 @@ GameCore::Unit::Instance* StartingGrants::Create(Id owner, Hash hash, Hash city,
     auto& roster = state.movement;
     GameCore::Unit::Instance* unit = nullptr;
     if (state.units.size() < 0x10000 && !state.FindByID(params.id)) {
-        const auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
+        auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
         if (!formations && roster.formations.Find(params.formation))
             throw std::logic_error("joining a formation requires the formation manager");
         if (params.id != none && roster.units.contains(params.id))
@@ -1503,7 +1503,10 @@ GameCore::Unit::Instance* StartingGrants::Create(Id owner, Hash hash, Hash city,
             if (!moving.formation) CreateFormation(*unit);
             if (moving.formation) roster.RestoreMovement(*moving.formation, reports);
             if (!params.do_not_name && (def->spy || def->archaeologist) && !player.IsScratch()) {
-                const Id name = state.name_manager->GetNextCitizenNameIndex(0);
+                // Standalone grants can create units before a player is attached.
+                auto& names = player.game == &game && game.grants == this && player.GetID() == owner
+                    ? player.EditNameManager() : *state.name_manager;
+                const Id name = names.GetNextCitizenNameIndex(0);
                 if (experience) GetExperience(*unit).SetVeteranName(name);
                 else unit->citizen_name = name;
             }

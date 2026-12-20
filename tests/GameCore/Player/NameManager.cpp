@@ -147,6 +147,7 @@ void versions() {
 
 void player_body() {
     Fixture f;
+    f.game.grants = &f.grants;
     f.game.InitializePlayerManager();
     auto& owner = *f.game.ManagerInitializePlayer(0, -1);
     init::PlayerStream stream{f.config};
@@ -154,7 +155,12 @@ void player_body() {
     GameCore::Player::Bonuses bonuses{owner};
     init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
-    records.name_manager = &f.names;
+    records.name_manager = &owner.EditNameManager();
+    check(records.name_manager == &f.names && &owner.GetNameManager() == records.name_manager,
+          "both accessors share the serialized manager");
+    GameCore::Player::Instance detached;
+    reject<std::logic_error>([&] { (void)detached.GetNameManager(); });
+    reject<std::logic_error>([&] { (void)detached.EditNameManager(); });
     set_counts(f.names.EditUsageCounts(), {2, 7, 4});
     using Part = init::PlayerPart;
     std::stringstream wire;
@@ -170,7 +176,7 @@ void player_body() {
         MessageStream::Read(in, actual);
         return part == actual && part != Part::names;
     });
-    check(std::ranges::equal(f.names.UsageCounts(), Counts{2, 7, 4}) && wire.peek() == EOF, "bound player names");
+    check(std::ranges::equal(owner.GetNameManager().UsageCounts(), Counts{2, 7, 4}) && wire.peek() == EOF, "bound player names");
     auto& other = *f.grants.State(1).name_manager;
     records.name_manager = &other;
     reject<std::invalid_argument>([&] { stream.WritePlayer(wire, owner, records, write); });

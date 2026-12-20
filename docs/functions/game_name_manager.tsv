@@ -26,3 +26,4 @@ rva	implementation	test	status	limits
 0x2a01040	GameCore::Game::NameManager::GenerateUnitName(unit, out, roll)	tests/GameCore/Game/NameManager.cpp parts, veteran, archived_catalog	implemented	AI naming step binds gameplay RNG. Military and Homeland eligibility and scheduling remain pending.
 0x2a02570	GameCore::Game::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	C++ member teardown. No engine sync archive.
 0x2a025b0	GameCore::Game::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	Deleting destructor uses C++ ownership.
+0x2a01e30	GameCore::Game::NameManager::GetUnitNamePart::$_4::operator()	tests/GameCore/Game/NameManager.cpp parts	implemented	Unsigned comparison of the first tuple word only. Used in both directions of equal_range before narrowing the count and rolling.
