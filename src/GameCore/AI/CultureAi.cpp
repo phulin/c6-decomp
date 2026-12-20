@@ -5647,7 +5647,8 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(GameCore::AI::ShouldC
     Simulation::JobSubmission submission(ai.m_aiJobList);
     if (!HasAnalyzedCivicTree()) {
         ai.SubmitJob(m_threadedCivicAnalyzer, "Civic Tree Analysis");
-        // Great work, rock band and resolution analyses remain pending.
+        if (civicRules().works) ai.SubmitJob(m_greatWorkManager.m_value, "Great Work Collection Analysis");
+        // Rock band and resolution analyses remain pending.
     } else if (m_player->research_ai && m_player->GetResearchAI().HasAnalyzedTechTree()) {
         SubmitPolicyAnalysis(ai);
     }

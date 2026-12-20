@@ -1,4 +1,9 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
+#include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Discussion.hpp"
@@ -2534,9 +2539,15 @@ void cultureTurns() {
           "culture waits for production so the economic listener consumes the first inactive pass");
     production.CalculateBestUnits();
     check(production.IsReady(), "live unit production unlocks civic analysis");
+    Simulation::Relics::Rules workRules;
+    Simulation::Relics::Culture collection{f.gameplay, workRules};
+    f.culture.works = &collection;
+    culture.greatWorkManager().workingGreatWorkValues().push_back(FixedPoint{9});
     upkeep.gold.beliefs_q8 = 9 * 256;
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
+    check(culture.greatWorkManager().workingGreatWorkValues().empty(), "city-state collection job clears stale values");
+    f.culture.works = nullptr;
     check(scheduler.HasOutOfTurnProcessing() && culture.HasAnalyzedCivicTree() &&
           budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree() &&
           !culture.HasAnalyzedPolicyTree() && !global.AreJobsRunning(),
@@ -2806,6 +2817,159 @@ void cultureTurns() {
     player.external_targets = nullptr;
     f.roster.manager.ai_control = &f.control;
     f.roster.manager.upkeep = nullptr;
+}
+
+void greatWorkPlanning() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    namespace ops = Simulation::PlayerOperations;
+    namespace relics = Simulation::Relics;
+    Fixture f;
+    UnitDefinitions defs(f.game);
+    MinorCityCenter center(f);
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.roster = &f.roster;
+    auto& global = defs.catalog.global_ai;
+    global.m_defaultAiDiscount = 0;
+    global.m_valueHorizons[1] = 3;
+    defs.addWeight("PSEUDOYIELD_TOURISM", 1);
+    defs.append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    auto& yield = defs.append(GetYieldDefinitions());
+    yield.SetDefaultValue(1.0f);
+    GameCore::Definition::GreatWork_YieldChange change;
+    change.SetYieldChange(2);
+    change.SetYieldReference(&yield);
+    auto& era = defs.append(GetEraDefinitions());
+    auto& artifact = defs.append(GetGreatWorkObjectTypeDefinitions(), [](auto& row) {
+        row.SetGreatWorkObjectType("GREATWORKOBJECT_ARTIFACT");
+    });
+    auto& work = defs.append(GetGreatWorkDefinitions());
+    work.SetGreatWorkObjectReference(&artifact);
+    work.SetEraReference(&era);
+    work.SetTourism(3);
+    work.m_YieldChanges.push_back(&change);
+    auto& slot = defs.append(GetGreatWorkSlotTypeDefinitions(), [](auto& row) {
+        row.SetGreatWorkSlotType("GREATWORKSLOT_ARTIFACT");
+    });
+    defs.append(GetGreatWorkSlotTypeDefinitions(), [](auto& row) {
+        row.SetGreatWorkSlotType("GREATWORKSLOT_PALACE");
+    });
+    GameCore::Definition::Building_GreatWork source, museum;
+    source.SetGreatWorkSlotType("GREATWORKSLOT_PALACE");
+    source.SetNumSlots(3);
+    museum.SetGreatWorkSlotType("GREATWORKSLOT_ARTIFACT");
+    museum.SetNumSlots(3);
+    museum.SetIsThemingSameEras(true);
+    museum.SetThemingYieldMultiplier(100);
+    museum.SetThemingTourismMultiplier(100);
+    defs.append(GetBuildingDefinitions()).m_GreatWorkCollection.push_back(&source);
+    defs.append(GetBuildingDefinitions()).m_GreatWorkCollection.push_back(&museum);
+
+    relics::Rules rules;
+    rules.definitions.push_back({0, -1, {}, {}, 0});
+    rules.buildings.resize(2);
+    rules.buildings[0].rows.push_back({1, 3});
+    rules.buildings[1].rows.push_back({0, 3, 100, 100, false, true, false, true});
+    relics::Culture collection{f.gameplay, rules};
+    for (int creator : {1, 2, 3, 1}) collection.works.emplace_back(0, creator, "", 0);
+    f.culture.works = &collection;
+    relics::Buildings live{f.record.identity, f.record.buildings};
+    f.buildings.great_works = &live;
+    live.works = {{0, {{1, 0}, {1, 1}, {1, -1}}}, {1, {{0, -1}, {0, -1}, {0, -1}}}};
+
+    struct Effects final : ops::Effects {
+        void ReportOperation(int, Hash) override {}
+        void UpdateEndTurnBlockingState(int) override {}
+    } effects;
+    GameCore::Player::Operations::Manager registry;
+    ops::Manager operations{registry, effects, 0, true, true, false, false};
+    Messages::Manager messages;
+    messages.Initialize();
+    messages.BindPlayerOperations([&](int owner) { return owner == 0 ? &operations : nullptr; });
+    f.game.messages = &messages;
+    ops::WorkCity city{
+        [&](int building, int index) { return live.GetGreatWorkInSlot(building, index); },
+        [&](int index) { return Simulation::SpyOperations::RemoveGreatWork(live, index, collection); },
+        [&](int index, int building, int pos) { live.AddGreatWorkToSlot(index, building, pos, collection); }};
+    std::vector<int> moves;
+    ops::Works binding{
+        [&](int owner, Hash id) { return owner == 0 && id == first ? &city : nullptr; },
+        [&](int index) { return collection.works.at(index).type; },
+        [](auto&, int) {}, [](auto&, int) {},
+        [&](auto&, auto&, int index, int) { moves.push_back(index); }};
+    operations.works = &binding;
+    CultureAi_GreatWorks job;
+    job.Initialize(&player);
+    job.Execute(0);
+    const auto& values = job.workingGreatWorkValues();
+    check(job.requests().empty() && values.size() == 4 && values[0] == FixedPoint{10} &&
+          values[1] == FixedPoint{10} && values[2] == FixedPoint{20} && values[3] == FixedPoint{5},
+          "invalid slot pairs lose, two unthemed artifacts double a new origin and halve a repeat");
+    auto valid = std::make_unique<GameCore::Definition::GreatWork_ValidSubType>();
+    valid->SetObjectReference(&artifact);
+    valid->SetSlotReference(&slot);
+    const_cast<GameCore::Definition::GreatWork_ValidSubTypeCollection&>(
+        GetGreatWork_ValidSubTypeDefinitions()).push_back(std::move(valid));
+    live.works[0].slots[2].work = 2;
+    job.ResetTurn();
+    job.Execute(1);
+    check(job.requests().size() == 3 && live.GetGreatWorkInSlot(0, 0) == 0 && values[2] == FixedPoint{10},
+          "themed triple reserves three slots while live valuation still sees the palace");
+    for (unsigned i = 0; i < 3; ++i) {
+        const auto& request = job.requests()[i];
+        const auto& args = request.GetParameters();
+        check(request.type == ops::Operation::move_great_work && std::get<Hash>(args.at(ops::Key::slot)) == 2 - i &&
+              std::get<Hash>(args.at(ops::Key::great_work)) == i, "plan consumes empty slots in reverse order");
+    }
+    operations.strategic_commands = false;
+    job.ExecuteRequests();
+    check(job.requests().empty() && moves.empty() && live.GetGreatWorkInSlot(0, 2) == 2,
+          "strategic command rejection leaves the collection in place");
+    operations.strategic_commands = true;
+    job.ResetTurn();
+    job.Execute(2);
+    job.DoTurnActivate();
+    job.ExecuteRequests();
+    check(moves == std::vector<int>{0, 1, 2} && live.GetGreatWorkInSlot(1, 2) == 0 &&
+          live.GetGreatWorkInSlot(1, 0) == 2 && live.IsBuildingThemedCorrectly(1, collection),
+          "registered operations move the three artifacts into a themed museum in request order");
+    job.ResetTurn();
+    job.Execute(3);
+    check(job.requests().empty() && job.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}) == FixedPoint{10} &&
+          values[0] == FixedPoint{20} && values[3] == FixedPoint{5} && !f.gameplay.calls,
+          "themed values wait for activation and themed works no longer contribute to unthemed counts");
+    job.DoTurnActivate();
+    check(job.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}) == FixedPoint{20}, "publish themed value");
+
+    // Two triples tie. The earlier combination retains work 0 and displaces work 3.
+    live.works = {{0, {{1, -1}, {1, 2}, {1, -1}}}, {1, {{0, 0}, {0, 1}, {0, 3}}}};
+    moves.clear();
+    job.ResetTurn();
+    job.Execute(0);
+    check(job.requests().size() == 1 && live.GetGreatWorkInSlot(1, 2) == 3 &&
+          std::get<Hash>(job.requests()[0].GetParameters().at(ops::Key::slot)) == 2,
+          "full museum reserves the first displaced work without mutating slots");
+    job.ExecuteRequests();
+    check(moves == std::vector<int>{3, 2} && live.GetGreatWorkInSlot(0, 1) == 3 &&
+          live.GetGreatWorkInSlot(1, 2) == 2, "swap reports the displaced artifact first");
+
+    auto& portrait = defs.append(GetGreatWorkObjectTypeDefinitions(), [](auto& row) {
+        row.SetGreatWorkObjectType("GREATWORKOBJECT_PORTRAIT");
+    });
+    for (int i = 0; i < 3; ++i) {
+        auto& painting = defs.append(GetGreatWorkDefinitions());
+        painting.SetGreatWorkObjectReference(&portrait);
+        painting.SetGreatPersonReference(&defs.append(GetGreatPersonIndividualDefinitions()));
+        painting.SetTourism(4);
+    }
+    for (unsigned i = 0; i < collection.works.size(); ++i) collection.works[i].type = 1 + i % 3;
+    live.works = {{0, {{1, 0}, {1, 1}, {1, -1}}}};
+    job.ResetTurn();
+    job.Execute(4);
+    check(job.requests().empty() && values[0] == FixedPoint{8} && values[2] == FixedPoint{16} &&
+          values[3] == FixedPoint{4} && !f.gameplay.calls, "foreign portraits compare creator counts within the object type");
 }
 
 void culturePoliciesAndGreatWorks() {
@@ -16789,6 +16953,7 @@ int main(int argc, char** argv) {
     strategicUnitPolicies();
     cultureRecords();
     cultureTurns();
+    greatWorkPlanning();
     culturePoliciesAndGreatWorks();
     harvestValues();
     luxuryValues();

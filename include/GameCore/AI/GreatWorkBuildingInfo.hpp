@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI {
 
@@ -14,6 +14,7 @@ public:
     // XP2 declaration 0x205a450
     GreatWorkBuildingInfo(GameCore::AI::GreatWorkBuildingInfo &&);
 private:
+    friend class CultureAi_GreatWorks;
     GameCore::BuildingTypes BuildingType;  // 0x0
     GameCore::IDType CityId;  // 0x4
     GameCore::GreatWorkSlotTypes SlotType;  // 0x8
@@ -25,7 +26,7 @@ private:
     GameCore::FixedPoint NonUniqueTourismScore;  // 0x1c
     int ThemedYieldBonus;  // 0x20
     int ThemedTourismBonus;  // 0x24
-    std::vector<int> EmptySlots;  // 0x28
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> EmptySlots;  // 0x28
 };
 
 } // namespace GameCore::AI
