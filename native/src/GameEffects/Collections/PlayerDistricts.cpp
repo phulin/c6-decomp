@@ -1,32 +1,65 @@
 #include "GameEffects/Collections/PlayerDistricts.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x239f4d0
-void PlayerDistricts::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void PlayerDistricts::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239f4c0
-const char * PlayerDistricts::GetTypeName() { return "COLLECTION_PLAYER_DISTRICTS"; }
+const char* PlayerDistricts::GetTypeName() { return "COLLECTION_PLAYER_DISTRICTS"; }
+
+// Linux XP2 RVA 0x239f430
+// Linux XP2 RVA 0x239f4a0
+PlayerDistricts::~PlayerDistricts() {
+    m_OnDistrictBuiltEventHandle.Unsubscribe();
+    m_OnDistrictDestroyedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239f4e0
+bool PlayerDistricts::GetItems(ModifierObjectReferenceList& items) {
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (!owner) return true;
+    const auto* player = owner->GetPlayer();
+    if (!player) return true;
+    const auto& roster = player->GetDistricts();
+    for (auto it = roster.Begin(); it != roster.End(); ++it) {
+        const auto& district = *it;
+        if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239f610
+bool PlayerDistricts::OnInitialize(const CollectionParameters& parameters) {
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (!owner) return false;
+    const auto id = owner->GetPlayerId();
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x240e300
+        [this, id](GameCore::District::Instance* district, bool) {
+            if (district->GetOwner() == id && district->IsComplete() && !district->IsMarkedForDelete())
+                AddItem(MakeObject(district));
+        });
+    m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(
+        // Linux XP2 RVA 0x240e450
+        [this, id](GameCore::District::Instance* district) {
+            if (district->GetOwner() == id)
+                RemoveItem(MakeObject(district));
+        });
+    return true;
+}
 
 } // namespace GameEffects::Collections

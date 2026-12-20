@@ -1,32 +1,58 @@
 #include "GameEffects/Collections/AllCities.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2398c00
-void AllCities::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void AllCities::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x2398bf0
-const char * AllCities::GetTypeName() { return "COLLECTION_ALL_CITIES"; }
+const char* AllCities::GetTypeName() { return "COLLECTION_ALL_CITIES"; }
+
+// Linux XP2 RVA 0x2398b60
+// Linux XP2 RVA 0x2398bd0
+AllCities::~AllCities() {
+    m_OnCityBuilt.Unsubscribe();
+    m_OnCityDestroyed.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2398c10
+bool AllCities::GetItems(ModifierObjectReferenceList& items) {
+    const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
+    for (const auto* player : players) {
+        const auto& roster = player->GetCities();
+        for (auto it = roster.Begin(); it != roster.End(); ++it) {
+            const auto& city = *it;
+            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2398d60
+bool AllCities::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuilt = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x240ab80
+        [this](GameCore::City::Instance* city, bool) {
+            AddItem(MakeObject(city));
+        });
+    m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x240aca0
+        [this](GameCore::City::Instance* city) {
+            RemoveItem(MakeObject(city));
+        });
+    return true;
+}
 
 } // namespace GameEffects::Collections

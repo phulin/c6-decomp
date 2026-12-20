@@ -1,37 +1,52 @@
 #include "GameEffects/Collections/PlayerBuiltCities.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
+#include <functional>
+
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x239e570
-bool GameEffects::Collections::PlayerBuiltCities::IsStreamingCollection() const {
+bool PlayerBuiltCities::IsStreamingCollection() const {
     return true;
 }
 
-namespace GameEffects::Collections {
-
 // Linux XP2 RVA 0x239e560
-void PlayerBuiltCities::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void PlayerBuiltCities::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239e550
-const char * PlayerBuiltCities::GetTypeName() { return "COLLECTION_PLAYER_BUILT_CITIES"; }
+const char* PlayerBuiltCities::GetTypeName() { return "COLLECTION_PLAYER_BUILT_CITIES"; }
+
+// Linux XP2 RVA 0x239e4d0
+// Linux XP2 RVA 0x239e530
+PlayerBuiltCities::~PlayerBuiltCities() {
+    m_OnCityCreatedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239e580
+bool PlayerBuiltCities::GetItems(ModifierObjectReferenceList& items) {
+    return false;
+}
+
+// Linux XP2 RVA 0x239e590
+bool PlayerBuiltCities::OnInitialize(const CollectionParameters& parameters) {
+    if (auto* owner = GetOwner()->QueryInterface<IPlayerInterface>())
+        m_OwningPlayer = owner->GetPlayerId();
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityCreatedEventHandle = signals.OnCityBuilt.Subscribe(
+        std::bind(&PlayerBuiltCities::OnCityCreated, this, std::placeholders::_1, std::placeholders::_2));
+    return true;
+}
+
+// Linux XP2 RVA 0x239e670
+void PlayerBuiltCities::OnCityCreated(GameCore::City::Instance* builtCity, bool bCopiedCity) {
+    if (builtCity->GetOwner() == m_OwningPlayer && !bCopiedCity) AddItem(MakeObject(builtCity));
+}
 
 } // namespace GameEffects::Collections

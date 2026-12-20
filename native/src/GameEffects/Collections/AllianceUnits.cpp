@@ -1,26 +1,77 @@
 #include "GameEffects/Collections/AllianceUnits.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Objects/Alliance.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x239ae80
-void AllianceUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
+void AllianceUnits::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239b270
 void AllianceUnits::OnUnitCreatedOrDestroyed() {
     Invalidate();
 }
 
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
-
 // Linux XP2 RVA 0x239ae70
-const char * AllianceUnits::GetTypeName() { return "COLLECTION_ALLIANCE_UNITS"; }
+const char* AllianceUnits::GetTypeName() { return "COLLECTION_ALLIANCE_UNITS"; }
+
+// Linux XP2 RVA 0x239ade0
+// Linux XP2 RVA 0x239ae50
+AllianceUnits::~AllianceUnits() {
+    m_OnUnitCreatedEventHandle.Unsubscribe();
+    m_OnUnitDestroyedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239ae90
+bool AllianceUnits::GetItems(ModifierObjectReferenceList& items) {
+    auto& players = GameCore::Player::Manager::GetInstance();
+    auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
+    if (!owner) return true;
+    const auto alliance = owner->GetAlliance();
+    auto* first = players.EditValidPlayer(std::get<0>(alliance));
+    auto* second = players.EditValidPlayer(std::get<1>(alliance));
+    unsigned count = 0;
+    for (const auto* player : {first, second}) {
+        if (!player || !player->IsAlive()) continue;
+        count += player->GetUnits().GetCount();
+    }
+    items.reserve(count);
+    for (const auto* player : {first, second}) {
+        if (!player || !player->IsAlive()) continue;
+        const auto& roster = player->GetUnits();
+        for (auto it = roster.Begin(); it != roster.End(); ++it) {
+            const auto& unit = *it;
+            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x239b130
+bool AllianceUnits::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
+        // Linux XP2 RVA 0x240be90
+        [this](GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
+            OnUnitCreatedOrDestroyed();
+        });
+    m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x240bf70
+        [this](GameCore::Unit::Instance* unit) {
+            OnUnitCreatedOrDestroyed();
+        });
+    return true;
+}
 
 } // namespace GameEffects::Collections

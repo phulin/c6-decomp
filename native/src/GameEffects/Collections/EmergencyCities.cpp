@@ -1,22 +1,93 @@
 #include "GameEffects/Collections/EmergencyCities.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Objects/Alliance.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x239bce0
-void EmergencyCities::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void EmergencyCities::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239bcd0
-const char * EmergencyCities::GetTypeName() { return "COLLECTION_EMERGENCY_CITIES"; }
+const char* EmergencyCities::GetTypeName() { return "COLLECTION_EMERGENCY_CITIES"; }
+
+// Linux XP2 RVA 0x239bc40
+// Linux XP2 RVA 0x239bcb0
+EmergencyCities::~EmergencyCities() {
+    m_OnCityBuiltEventHandle.Unsubscribe();
+    m_OnCityDestroyedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239bcf0
+bool EmergencyCities::GetItems(ModifierObjectReferenceList& items) {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    auto& players = GameCore::Player::Manager::GetInstance();
+    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
+    if (!owner) return true;
+    auto* emergency = manager.EditEmergency(owner->GetEmergency());
+    if (!emergency) return true;
+    auto append = [&](const GameCore::Player::Instance* player) {
+        if (!player) return;
+        const auto& roster = player->GetCities();
+        for (auto it = roster.Begin(); it != roster.End(); ++it) {
+            const auto& city = *it;
+            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+        }
+    };
+    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER)
+        append(players.EditValidPlayer(emergency->GetTarget()));
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
+        append(players.EditValidPlayer(*it));
+    return true;
+}
+
+// Linux XP2 RVA 0x239bfb0
+bool EmergencyCities::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltEventHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x240c670
+        [this](GameCore::City::Instance* city, bool) {
+            if (!city->IsTransferring()) OnCityBuilt(city);
+        });
+    m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x240c770
+        [this](GameCore::City::Instance* city) {
+            if (!city->IsTransferring()) OnCityDestroyed(city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239c160
+bool EmergencyCities::ObjectRelevant(GameCore::City::Instance* city) {
+    if (!city) return false;
+    const auto& manager = GameCore::Emergency::Manager::Get();
+    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
+    if (!owner) return false;
+    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+    return emergency && emergency->ContainsPlayerID(city->GetOwner());
+}
+
+// Linux XP2 RVA 0x239c0f0
+void EmergencyCities::OnCityBuilt(GameCore::City::Instance* city) {
+    if (city && !city->IsDelayedDeath() && ObjectRelevant(city))
+        AddItem(MakeObject(city));
+}
+
+// Linux XP2 RVA 0x239c1d0
+void EmergencyCities::OnCityDestroyed(GameCore::City::Instance* city) {
+    if (city && ObjectRelevant(city)) RemoveItem(MakeObject(city));
+}
 
 } // namespace GameEffects::Collections

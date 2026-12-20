@@ -1,32 +1,55 @@
 #include "GameEffects/Collections/PlayerGovernors.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/GovernorSubType.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x239f800
-void PlayerGovernors::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void PlayerGovernors::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x239f7f0
-const char * PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVERNORS"; }
+const char* PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVERNORS"; }
+
+// Linux XP2 RVA 0x239f770
+// Linux XP2 RVA 0x239f7d0
+PlayerGovernors::~PlayerGovernors() {
+    m_OnGovernorCreatedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x239f810
+bool PlayerGovernors::GetItems(ModifierObjectReferenceList& items) {
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (!owner) return true;
+    const auto* player = owner->GetPlayer();
+    const auto& governors = GameCore::Player::Governors::Get(player).GetGovernors();
+    for (const auto& governor : governors)
+        items.push_back(MakeObject(&governor, GovernorSubType::Base, 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x239f970
+bool PlayerGovernors::OnInitialize(const CollectionParameters& parameters) {
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (!owner) return false;
+    const auto id = owner->GetPlayerId();
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGovernorCreatedEventHandle = signals.OnGovernorAppointed.Subscribe(
+        // Linux XP2 RVA 0x240e580
+        [this, id](const GameCore::Governor::Instance* governor) {
+            if (governor->GetOwner() == id) AddItem(MakeObject(governor, GovernorSubType::Base, 0));
+        });
+    return true;
+}
 
 } // namespace GameEffects::Collections
