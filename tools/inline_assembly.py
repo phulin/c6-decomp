@@ -25,15 +25,20 @@ ABI_PENDING = re.compile(
     r'^(?P<marker>// XP2 pending (?P<addr>0x[0-9a-f]+)\n)'
     r'(?P<listing>    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)'
     r'(?P<signature>[^\n]+::~[A-Za-z_]\w*\(\)) = default;\n', re.M | re.S)
+DEFAULTED_PARTIAL = re.compile(
+    r'^(?P<markers>(?:// Linux XP2 RVA (?P<addr>0x[0-9a-f]+)\n)+)'
+    r'(?P<signature>(?:(?:[A-Za-z_]\w*)::)*(?P<class>[A-Za-z_]\w*)::~(?P=class)\(\) = default;\n)'
+    r'(?P<listings>(?:    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)*)', re.M | re.S)
 
 
 def inline_partials():
-    addresses = set()
+    addresses = {}
     for path in (ROOT / "docs/functions").glob("*.tsv"):
         for row in read_tsv(path):
             if row.get("assembly") == "inline":
                 require(row["status"] == "partial", f"non-partial listing in {path}")
-                addresses.add(row["rva"])
+                require(row["rva"] not in addresses, f"duplicate inline partial {row['rva']}")
+                addresses[row["rva"]] = row["implementation"]
     return addresses
 
 
@@ -83,6 +88,30 @@ class Listings:
             result = PARTIAL.sub(retain, result)
             seen.update(retained)
 
+        retained_defaulted = set()
+
+        def retain_defaulted(m):
+            addresses = re.findall(r"^// Linux XP2 RVA (0x[0-9a-f]+)$", m["markers"], re.M)
+            inline = [address for address in addresses if address in partials]
+            if not inline:
+                return m[0]
+            expected = partials if isinstance(partials, dict) else {}
+            for address in inline:
+                implementation = expected.get(address)
+                if implementation is not None:
+                    owner, destructor = implementation.rsplit("::", 1)
+                    source_owner = m["signature"].split("::~", 1)[0].strip()
+                    require(destructor == f"~{m['class']}" and
+                            (owner == source_owner or owner.endswith("::" + source_owner)),
+                            f"{address}: inline listing is not for {implementation} in {path}")
+                require(address not in retained_defaulted and address not in seen,
+                        f"duplicate defaulted destructor listing {address} in {path}")
+                retained_defaulted.add(address)
+            return m["markers"] + m["signature"] + "".join(block(address) for address in inline)
+
+        result = DEFAULTED_PARTIAL.sub(retain_defaulted, result)
+        seen.update(retained_defaulted)
+
         retained_abi = set()
 
         def retain_abi(m):
@@ -116,7 +145,8 @@ class Listings:
         result = ABI_PENDING.sub(retain_abi, result)
         ordinary_pending = text.count("// XP2 pending ") - len(retained_abi)
         require(count == ordinary_pending and
-                count + len(retained) + len(retained_abi) == result.count("/* XP2 assembly\n"),
+                count + len(retained) + len(retained_defaulted) + len(retained_abi) ==
+                result.count("/* XP2 assembly\n"),
                 f"unmatched pending body or extra listing in {path}")
         return result
 
@@ -170,7 +200,7 @@ def main():
             changed += 1
         files += int("// XP2 pending " in after)
         total += after.count("// XP2 pending ")
-    require(seen == partials, f"missing partial listings {sorted(partials - seen)}")
+    require(seen == set(partials), f"missing partial listings {sorted(set(partials) - seen)}")
     require(abi_seen == set(abi_pending),
             f"missing pending abstract D0 listings {sorted(set(abi_pending) - abi_seen)}")
     print(f"{len(seen):,} partial listings verified")
