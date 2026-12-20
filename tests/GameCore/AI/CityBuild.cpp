@@ -300,6 +300,8 @@
 #include "GameCore/AI/AddReligiousUnitEffect.hpp"
 #include "GameCore/AI/AddReligiousBuildingEffect.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
+#include "GameCore/Analysis/Manager.hpp"
+#include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/TargetType.hpp"
@@ -4225,7 +4227,6 @@ void treeJobs() {
     check(signals.off_turn_processing.GetSubscriptionCount() == 2 && budget.IsInitialized(),
           "research teardown preserves Economic and Governors");
     budget.Uninitialize();
-    budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
     check(!science.IsInitialized() && signals.off_turn_processing.GetSubscriptionCount() == 1 &&
           signals.received_new_contract.GetSubscriptionCount() == previousReceivers + 1 && signals.tech_added.Empty(),
           "research teardown removes its own subscriptions once");
@@ -4237,7 +4238,8 @@ void treeJobs() {
     owner.InitializeAiSystems();
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
-    check(!budget.IsInitialized() && scheduler.HasOutOfTurnProcessing() && !barbarian.HasAnalyzedTechTree() && !global.AreJobsRunning(),
+    check(budget.IsInitialized() && budget.savings().empty() && !budget.m_offTurnSignal.get() &&
+          scheduler.HasOutOfTurnProcessing() && !barbarian.HasAnalyzedTechTree() && !global.AreJobsRunning(),
           "barbarian pass acknowledges work but never evaluates rows");
     scheduler.DoTurn(false, f.gameplay);
     check(!scheduler.HasOutOfTurnProcessing(), "barbarian acknowledgement occurs only once");
@@ -4267,6 +4269,7 @@ void treeJobs() {
     check(techs.queue.empty() && f.gameplay.calls == 2, "human handoff suppresses automatic orders");
     f.config.slots[0].status = status;
     barbarian.Uninitialize();
+    budget.Uninitialize();
 
     GameCore::AI::Research external;
     owner.research_ai = &external;
@@ -15130,6 +15133,92 @@ void trees() {
     manager.DestroyTree(a.eventTrees()[2], none);
 }
 
+void economyAnalysis() {
+    using namespace GameCore::Definitions;
+    Fixture f;
+    UnitDefinitions defs(f.game);
+    GameCore::Analysis::Manager manager;
+    manager.Bind(f.techs, f.culture, &f.game);
+    manager.Initialize();
+    const auto& economy = manager.GetEconomy();
+    const GameCore::YieldTypes food{0}, production{1}, money{2};
+    check(!economy.CalculatePlayerYieldGrossRate(nullptr, food).raw &&
+          !economy.CalculatePlayerYieldNetRate(nullptr, money).raw &&
+          !economy.CountOutgoingTradeRoutes(nullptr) && !economy.GetOutgoingTradeRouteCapacity(nullptr) &&
+          !economy.CountEnvoysActive(nullptr), "empty economy without a player");
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    f.game.grants = &f.grants;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    auto& other = f.add(first + 1, {center.x + 2, center.y});
+    other.city.population = 3;
+    auto& firstRates = f.record.yields.emplace(f.rates);
+    auto& otherRates = other.yields.emplace(f.rates);
+    firstRates.locked = otherRates.locked = true;
+    firstRates.cache[0] = 601;
+    otherRates.cache[0] = 700;
+    firstRates.cache[1] = 210;
+    otherRates.cache[1] = 513;
+    check(economy.CalculatePlayerYieldGrossRate(&owner, food).raw == 1301 &&
+          economy.CalculatePlayerYieldNetRate(&owner, food).raw == 1301 - 8 * 256 &&
+          economy.CalculatePlayerYieldNetRate(&owner, production).raw == 723,
+          "two cities contribute fractional yields and only food pays consumption");
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    auto& units = f.roster.grants;
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    upkeep.gold.beliefs_q8 = 517;
+    UnitUpkeep costs[]{{3, 1, 0, 0}};
+    upkeep.gold.units = costs;
+    check(economy.CalculatePlayerYieldGrossRate(&owner, money).raw == 517 &&
+          economy.CalculatePlayerYieldNetRate(&owner, money).raw == 517 - 3 * 256,
+          "treasury maintenance can make the net rate negative");
+    GameCore::Trade::Manager routes{f.map};
+    routes.players[0].Initialize(0, true, {3, 2, 1});
+    routes.players[0].capacity = 4;
+    upkeep.trade.emplace(routes, 0);
+    routes.Bind(f.cities);
+    GameCore::Trade::Route route;
+    route.origin = f.record.key;
+    route.destination = other.key;
+    routes.graph.AddPath(route.origin, route.destination, {1, 3});
+    routes.graph.AddRoute(route.origin, route.destination, route);
+    check(economy.CountOutgoingTradeRoutes(&owner) == 1 && economy.GetOutgoingTradeRouteCapacity(&owner) == 4,
+          "an active route is distinct from unused capacity");
+    GameCore::Game::DiplomaticRelations relations{2};
+    Influence::EnvoyOrders orders{relations};
+    DismissalCommands::Player levy;
+    orders.players.emplace(1, Influence::EnvoyPlayer{influence, levy, Influence::Kind::minor});
+    orders.players.at(1).received[0] = 5;
+    f.game.GetSignals().envoys = &orders;
+    check(!economy.CountEnvoysActive(&owner), "inactive recipient excluded");
+    orders.alive.push_back(1);
+    check(economy.CountEnvoysActive(&owner) == 5, "active recipient counts the sender's tokens");
+
+    f.turns.players[0].valid = f.turns.players[0].alive = true;
+    f.turns.local_player = 0;
+    f.config.slots[0].civilization_name = "CIVILIZATION_TEST";
+    defs.append(GetEraDefinitions(), [](auto& row) { row.SetEraType("ERA_ANCIENT"); });
+    defs.append(GetGameSpeedDefinitions(), [](auto& row) { row.SetGameSpeedType("GAMESPEED_STANDARD"); });
+    f.config.start_era = GameCore::Utilities::MakeHash("ERA_ANCIENT");
+    upkeep.faith.emplace(units.religion, f.religions, f.faith_inputs, f);
+    struct Configuration : GameCore::Context::Globals { using Globals::ms_pkConfiguration; };
+    auto* previous = std::exchange(Configuration::ms_pkConfiguration, &f.config);
+    firstRates.cache[1].reset();
+    f.config.speed = GameCore::Utilities::MakeHash("GAMESPEED_QUICK");
+    f.game.GetSignals().player_turn_start.Emit(0);
+    check(!firstRates.cache[1], "nonstandard speed skips the sample");
+    f.config.speed = GameCore::Utilities::MakeHash("GAMESPEED_STANDARD");
+    f.game.GetSignals().player_turn_start.Emit(0);
+    Configuration::ms_pkConfiguration = previous;
+    check(firstRates.cache[1] && !f.gameplay.calls && !f.map_random.calls,
+          "local major turn reads production without consuming RNG");
+    f.roster.manager.upkeep = nullptr;
+}
+
 void economicContracts() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -15231,6 +15320,98 @@ void economicContracts() {
           "uninitialization releases the pending handle and receipt signal");
     player.grand_strategic_ai = nullptr;
     player.military_ai = nullptr;
+}
+
+void economicPeople(bool recruit) {
+    namespace ops = Simulation::PlayerOperations;
+    Fixture f;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    owner.location = center;
+    owner.era = 1;
+    f.game.grants = &f.grants;
+    f.config.slots[0].level = Religion::minor_level;
+    f.gameplay.Initialize(3);
+    f.grants.types = {{.hash = 0x3000, .domain = 2, .base_moves = 3}};
+    f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{.city_domain_valid = true}; };
+    f.defs.districts = {{0x3001}};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
+    people.classes = {{.unit = 0, .district = 0}};
+    people.individuals = {{0, 1, 3}, {0, 1, 1}};
+    people.eras = {{1, 50}, {0, 40}, {2, 60}};
+    people.start_era = people.current_era = 1;
+    people.grants = &grants;
+    people.gameplay = &f.gameplay;
+    people.present = {{0, -1, 0, 1, recruit ? 0 : 2}};
+    // Modified civilization level allows this minor to earn people.
+    GreatPeople::Player minor{0, true, true, false};
+    GameCore::Player::GreatPeoplePoints points{people, &minor};
+    people.alive = {&points};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    auto& units = f.roster.grants;
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, resources};
+    upkeep.great_people.emplace(points, f.defs.types);
+    f.roster.manager.upkeep = &upkeep;
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules};
+    GreatPeople::GreatActivation activation{people, f.cities, culture};
+    activation.actions.resize(2);
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.great_people = &activation;
+    f.game.commands = &commands;
+    f.game.allocation = {0};
+    f.game.lists.ever_alive = {0};
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    struct Effects : ops::Effects {
+        std::vector<unsigned> reports;
+        void ReportOperation(int, unsigned hash) override { reports.push_back(hash); }
+        void UpdateEndTurnBlockingState(int) override {}
+    } effects;
+    GameCore::Player::Operations::Manager registry;
+    registry.Initialize();
+    ops::Manager orders{registry, effects, 0, true, false, false, false};
+    orders.people = &people;
+    orders.points = &points;
+    Messages::Manager messages;
+    messages.Initialize();
+    messages.BindPlayerOperations([&](int player) { return player == 0 ? &orders : nullptr; });
+    f.game.messages = &messages;
+    auto& economy = f.manager.economy;
+    economy.bindSavings({3, 4, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(economy.Initialize(&owner), "eligible minor economic receiver");
+    economy.balance() = 600;
+    economy.setSavings({200, 280, 0, 120});
+    economy.PurchaseGreatPeople();
+    orders.strategic_commands = true;
+    if (!recruit) {
+        economy.PurchaseGreatPeople();
+        check(effects.reports.empty(), "no revealed activation plot");
+        visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.local.center, true);
+        economy.setSavings({200, 285, 0, 115});
+        economy.PurchaseGreatPeople();
+        economy.setSavings({110, 370, 0, 120});
+        economy.PurchaseGreatPeople();
+        economy.setSavings({200, 280, 0, 120});
+    }
+    check(effects.reports.empty() && units.units.empty() && !f.gameplay.calls && economy.balance() == 600,
+          "permission and strict reserve and combined thresholds preserve budget and RNG");
+    economy.PurchaseGreatPeople();
+    const auto expected = recruit ? ops::Operation::recruit_great_person : ops::Operation::patronize_great_person;
+    check(effects.reports == std::vector<unsigned>{unsigned(expected)} && units.units.size() == 1 &&
+          people.past.timeline.size() == 1 && people.past.timeline[0].individual == 0 &&
+          economy.balance() == (recruit ? 600 : 370) && economy.savings()[0] == (recruit ? 200 : 90) &&
+          economy.savings()[3] == (recruit ? 120 : 0) && units.treasury.GetGoldBalance() == economy.balance().raw &&
+          f.gameplay.calls == 1 && !f.map_random.calls, "one grant and replacement draw, only patronage spends gold");
+    economy.Uninitialize();
+    f.roster.manager.upkeep = nullptr;
 }
 
 void economicTribes() {
@@ -16421,6 +16602,15 @@ void cityManagerStartup() {
     check(!manager->IsInitialized() && !control.IsInitialized() && !strategic.boundTo(owner), "major and human decisions stay external");
     slot.SetAsAI();
     owner.InitializeAiSystems();
+    auto& economy = owner.GetEconomicAI();
+    check(economy.IsInitialized() && economy.m_newUnitCallback.get() && economy.m_startTurnSignal.get(),
+          "Free Cities register economic signals despite skipping activation spending");
+    economy.Uninitialize();
+    slot.level = init::barbarian;
+    owner.InitializeAiSystems();
+    check(economy.IsInitialized() && economy.savings().empty() && economy.savingWeights().empty() &&
+          !economy.m_newUnitCallback.get() && !economy.m_startTurnSignal.get() && economy.m_syncArchive.variables.back().dirty,
+          "barbarian startup binds trade without economic signals or savings");
     auto* build = manager->Create();
     owner.InitializeAiSystems();
     check(build && strategic.boundTo(owner) && manager->IsInitialized() && control.IsInitialized() && roster.city_manager == manager &&
@@ -18823,7 +19013,10 @@ int main(int argc, char** argv) {
     archivedOpeningProduction();
     decisions();
     trees();
+    economyAnalysis();
     economicContracts();
+    economicPeople(true);
+    economicPeople(false);
     economicTribes();
     purchases();
     captureValues();

@@ -2612,8 +2612,11 @@ void Instance::InitializeAiSystems() {
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetDiplomaticAI().Initialize(this);
     }
-    if (cities && cities->IsInitialized() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
-        GetEconomicAI().Initialize(this);
+    if (cities && cities->IsInitialized() && game) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
+            GetEconomicAI().Initialize(this);
+    }
     // 0x2b30d62 accesses the AI component after Economic, before GrandStrategic.
     if (game) AI::Governors::Attach(*this);
     if (unitAI && grand_strategic_ai && !grand_strategic_ai->boundTo(*this) &&

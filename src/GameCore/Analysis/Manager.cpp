@@ -1,7 +1,13 @@
 #include "GameCore/Analysis/Manager.hpp"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -1530,7 +1536,31 @@ void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player
     if (!game->turn_state(id).IsAlive() || !game->IsMajor(id)) return;
     const auto local = game->GetLocalPlayer();
     if (local == -1 || local != id) return;
-    // Remaining era and speed filters only gate external telemetry.
+    const auto* config = Context::Globals::GetConfiguration();
+    if (!config || !Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    const auto* era = Definitions::GetEraDefinitions().Find(config->GetStartEra());
+    if (!era || std::string_view{era->GetEraType()} != "ERA_ANCIENT") return;
+    const auto* speed = Definitions::GetGameSpeedDefinitions().Find(config->GetGameSpeedType());
+    if (!speed || std::string_view{speed->GetGameSpeedType()} != "GAMESPEED_STANDARD") return;
+    if (!game->GetConfiguration(id).GetCivilizationTypeName(false)) return;
+
+    // Detached players may lack the sources for this local telemetry sample.
+    const auto* builder = game->map_instance ? &game->map_instance->build : game->GetSignals().build;
+    const auto* upkeep = player->active_upkeep();
+    if (!builder || !upkeep || !upkeep->faith) return;
+    const auto& types = builder->yields.defs.types;
+    const auto& economy = GetEconomy();
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.food});
+    economy.CalculatePlayerYieldNetRate(player, YieldTypes{types.food});
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.production});
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.science});
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.culture});
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.gold});
+    economy.CalculatePlayerYieldNetRate(player, YieldTypes{types.gold});
+    economy.CalculatePlayerYieldGrossRate(player, YieldTypes{types.faith});
+    economy.CountOutgoingTradeRoutes(player);
+    economy.GetOutgoingTradeRouteCapacity(player);
+    economy.CountEnvoysActive(player);
 }
 
 // Linux XP2 RVA 0x21e3290

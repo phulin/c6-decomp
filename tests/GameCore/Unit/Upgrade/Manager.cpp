@@ -241,6 +241,10 @@ void economic_spending(UpgradeTree& f) {
     using enum GameCore::AI::Economic::SAVINGS_TYPE;
     auto& budget = f.owner.GetEconomicAI();
     auto& treasury = f.player.treasury;
+    const auto& fields = budget.m_syncArchive.variables;
+    check(fields.size() == 14 && fields[0].name == "m_priority" && fields[11].name == "m_savings" &&
+          fields[12].name == "m_managedContracts" && fields.back().name == "m_tradeManager" &&
+          !fields.back().dirty, "economic archive registers ordered fields before startup");
     check(!budget.IsInitialized() && budget.GetOwner() == GameCore::PlayerTypes{0} &&
           budget.tradeManager().bestRoad() == RouteTypes{-1}, "economic owner and initial road");
     budget.UnlockNewTradeRoute(RouteTypes{3});
@@ -253,6 +257,8 @@ void economic_spending(UpgradeTree& f) {
     people.present.push_back({0, -1, 0, 0});
     budget.bindSavings({1, 1, 1, 1}, GameCore::YieldTypes{2}, people);
     check(budget.Initialize(&f.owner) && budget.IsInitialized(), "bind city-state economic listener");
+    check(fields[11].dirty && fields.back().dirty && !fields[12].dirty,
+          "initialization edits accounts and trade before contract processing");
     auto activate = [&] { f.owner.GetSignals().turn_activate.Emit(3, true); };
     f.owner.GetSignals().turn_activate.Emit(2, true);
     f.owner.GetSignals().turn_activate.Emit(3, false);

@@ -1,5 +1,14 @@
 #include "GameCore/Analysis/Economy.hpp"
 
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+
 namespace GameCore::Analysis {
 
 // Linux XP2 RVA 0x21e1420
@@ -140,244 +149,63 @@ GameCore::FixedPoint Economy::CalculateYieldValue(GameCore::YieldTypes yieldType
     xp2::unimplemented(0x21e1580);
 }
 
-// XP2 pending 0x21e15e0
-GameCore::FixedPoint Economy::CalculatePlayerYieldGrossRate(const GameCore::Player::Instance * player, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x21e15e0: push   rbp
-    0x21e15e1: push   r15
-    0x21e15e3: push   r14
-    0x21e15e5: push   r13
-    0x21e15e7: push   r12
-    0x21e15e9: push   rbx
-    0x21e15ea: sub    rsp,0x28
-    0x21e15ee: mov    r15d,ecx
-    0x21e15f1: mov    rbx,rdx
-    0x21e15f4: mov    r14,rdi
-    0x21e15f7: test   rbx,rbx
-    0x21e15fa: je     21e1645
-    0x21e15fc: lea    rdi,[rsp+0x8]
-    0x21e1601: xor    esi,esi
-    0x21e1603: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21e1608: mov    rax,QWORD PTR [rip+0x19351a1]        # 3b167b0 <GameCore::YIELD_FOOD-0xf1148>
-    0x21e160f: cmp    DWORD PTR [rax],r15d
-    0x21e1612: je     21e1654
-    0x21e1614: mov    rax,QWORD PTR [rip+0x192b23d]        # 3b0c858 <GameCore::YIELD_PRODUCTION-0xfb0a8>
-    0x21e161b: cmp    DWORD PTR [rax],r15d
-    0x21e161e: je     21e1654
-    0x21e1620: lea    rbp,[rsp+0x10]
-    0x21e1625: mov    rdi,rbp
-    0x21e1628: mov    rsi,rbx
-    0x21e162b: mov    edx,r15d
-    0x21e162e: call   1f16aa0 <GameCore::Player::Instance::GetYieldRate(GameCore::YieldTypes) const@plt>
-    0x21e1633: lea    rdi,[rsp+0x8]
-    0x21e1638: mov    rsi,rbp
-    0x21e163b: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21e1640: jmp    21e16d8
-    0x21e1645: xor    esi,esi
-    0x21e1647: mov    rdi,r14
-    0x21e164a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21e164f: jmp    21e16e5
-    0x21e1654: mov    rdi,rbx
-    0x21e1657: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21e165c: mov    rbx,rax
-    0x21e165f: mov    rdi,rbx
-    0x21e1662: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21e1667: mov    QWORD PTR [rsp+0x10],rax
-    0x21e166c: mov    rdi,rbx
-    0x21e166f: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21e1674: mov    QWORD PTR [rsp+0x18],rax
-    0x21e1679: lea    rdi,[rsp+0x10]
-    0x21e167e: lea    rsi,[rsp+0x18]
-    0x21e1683: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21e1688: test   al,al
-    0x21e168a: je     21e16d8
-    0x21e168c: lea    rbx,[rsp+0x10]
-    0x21e1691: lea    rbp,[rsp+0x20]
-    0x21e1696: lea    r12,[rsp+0x8]
-    0x21e169b: lea    r13,[rsp+0x18]
-    0x21e16a0: mov    rdi,rbx
-    0x21e16a3: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21e16a8: mov    rdi,rbp
-    0x21e16ab: mov    rsi,rax
-    0x21e16ae: mov    edx,r15d
-    0x21e16b1: call   1f88e80 <GameCore::City::Instance::GetYield(GameCore::YieldTypes) const@plt>
-    0x21e16b6: mov    rdi,r12
-    0x21e16b9: mov    rsi,rbp
-    0x21e16bc: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21e16c1: mov    rdi,rbx
-    0x21e16c4: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21e16c9: mov    rdi,rbx
-    0x21e16cc: mov    rsi,r13
-    0x21e16cf: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21e16d4: test   al,al
-    0x21e16d6: jne    21e16a0
-    0x21e16d8: lea    rsi,[rsp+0x8]
-    0x21e16dd: mov    rdi,r14
-    0x21e16e0: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21e16e5: mov    rax,r14
-    0x21e16e8: add    rsp,0x28
-    0x21e16ec: pop    rbx
-    0x21e16ed: pop    r12
-    0x21e16ef: pop    r13
-    0x21e16f1: pop    r14
-    0x21e16f3: pop    r15
-    0x21e16f5: pop    rbp
-    0x21e16f6: ret
-    */
-    xp2::unimplemented(0x21e15e0);
+namespace {
+const AI::ValueManager* yieldRules(const Player::Instance* player) {
+    if (!player || !player->game) return nullptr;
+    auto& game = *player->game;
+    const auto* builder = game.map_instance ? &game.map_instance->build : game.GetSignals().build;
+    return builder ? &builder->yields.defs : nullptr;
+}
 }
 
-// XP2 pending 0x21e1700
-GameCore::FixedPoint Economy::CalculatePlayerYieldNetRate(const GameCore::Player::Instance * player, GameCore::YieldTypes yieldType) const {
-    /* XP2 assembly
-    0x21e1700: push   rbp
-    0x21e1701: push   r15
-    0x21e1703: push   r14
-    0x21e1705: push   r13
-    0x21e1707: push   r12
-    0x21e1709: push   rbx
-    0x21e170a: sub    rsp,0x28
-    0x21e170e: mov    ebp,ecx
-    0x21e1710: mov    rbx,rdx
-    0x21e1713: mov    r14,rdi
-    0x21e1716: test   rbx,rbx
-    0x21e1719: je     21e17e8
-    0x21e171f: mov    rdi,rsp
-    0x21e1722: mov    rdx,rbx
-    0x21e1725: mov    ecx,ebp
-    0x21e1727: call   1f95220 <GameCore::Analysis::Economy::CalculatePlayerYieldGrossRate(GameCore::Player::Instance const*, GameCore::YieldTypes) const@plt>
-    0x21e172c: mov    rax,QWORD PTR [rip+0x193507d]        # 3b167b0 <GameCore::YIELD_FOOD-0xf1148>
-    0x21e1733: cmp    DWORD PTR [rax],ebp
-    0x21e1735: jne    21e17f4
-    0x21e173b: mov    QWORD PTR [rsp+0x18],r14
-    0x21e1740: mov    rdi,rbx
-    0x21e1743: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21e1748: mov    rbx,rax
-    0x21e174b: mov    rdi,rbx
-    0x21e174e: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21e1753: mov    QWORD PTR [rsp+0x8],rax
-    0x21e1758: mov    rdi,rbx
-    0x21e175b: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21e1760: mov    QWORD PTR [rsp+0x10],rax
-    0x21e1765: lea    rdi,[rsp+0x8]
-    0x21e176a: lea    rsi,[rsp+0x10]
-    0x21e176f: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21e1774: test   al,al
-    0x21e1776: je     21e17e1
-    0x21e1778: lea    rbx,[rsp+0x8]
-    0x21e177d: lea    r15,[rsp+0x20]
-    0x21e1782: mov    r12,rsp
-    0x21e1785: lea    r13,[rsp+0x10]
-    0x21e178a: nop    WORD PTR [rax+rax*1+0x0]
-    0x21e1790: mov    rdi,rbx
-    0x21e1793: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21e1798: mov    rbp,rax
-    0x21e179b: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x21e17a0: mov    r14,rax
-    0x21e17a3: mov    rdi,rbp
-    0x21e17a6: call   1fb9540 <GameCore::City::Instance::GetPopulation() const@plt>
-    0x21e17ab: mov    rdi,r14
-    0x21e17ae: mov    esi,eax
-    0x21e17b0: call   1f4db30 <GameCore::Rules::Economic::Instance::GetFoodConsumption(int)@plt>
-    0x21e17b5: mov    rdi,r15
-    0x21e17b8: mov    esi,eax
-    0x21e17ba: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21e17bf: mov    rdi,r12
-    0x21e17c2: mov    rsi,r15
-    0x21e17c5: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21e17ca: mov    rdi,rbx
-    0x21e17cd: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21e17d2: mov    rdi,rbx
-    0x21e17d5: mov    rsi,r13
-    0x21e17d8: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21e17dd: test   al,al
-    0x21e17df: jne    21e1790
-    0x21e17e1: mov    r14,QWORD PTR [rsp+0x18]
-    0x21e17e6: jmp    21e1822
-    0x21e17e8: xor    esi,esi
-    0x21e17ea: mov    rdi,r14
-    0x21e17ed: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21e17f2: jmp    21e182d
-    0x21e17f4: mov    rax,QWORD PTR [rip+0x192b205]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x21e17fb: cmp    DWORD PTR [rax],ebp
-    0x21e17fd: jne    21e1822
-    0x21e17ff: mov    rdi,rbx
-    0x21e1802: call   1fb1030 <GameCore::Player::Instance::GetTreasury() const@plt>
-    0x21e1807: lea    rbx,[rsp+0x8]
-    0x21e180c: mov    rdi,rbx
-    0x21e180f: mov    rsi,rax
-    0x21e1812: call   1fb8cf8 <GameCore::Player::Treasury::GetTotalMaintenance() const@plt>
-    0x21e1817: mov    rdi,rsp
-    0x21e181a: mov    rsi,rbx
-    0x21e181d: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21e1822: mov    rsi,rsp
-    0x21e1825: mov    rdi,r14
-    0x21e1828: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21e182d: mov    rax,r14
-    0x21e1830: add    rsp,0x28
-    0x21e1834: pop    rbx
-    0x21e1835: pop    r12
-    0x21e1837: pop    r13
-    0x21e1839: pop    r14
-    0x21e183b: pop    r15
-    0x21e183d: pop    rbp
-    0x21e183e: ret
-    */
-    xp2::unimplemented(0x21e1700);
+// Linux XP2 RVA 0x21e15e0
+FixedPoint Economy::CalculatePlayerYieldGrossRate(const Player::Instance* player, YieldTypes yieldType) const {
+    const auto* rules = yieldRules(player);
+    if (!rules) return 0;
+    const int index = int(yieldType);
+    if (index != rules->types.food && index != rules->types.production)
+        return FixedPoint::FromRaw(player->GetYieldRate(unsigned(index), *rules));
+    FixedPoint total;
+    if (const auto* cities = player->GetCities())
+        for (const auto& [id, city] : cities->GetList())
+            if (city.yields) total += FixedPoint::FromRaw(city.yields->GetYield(index));
+    return total;
 }
 
-// XP2 pending 0x21e1840
-int Economy::CountOutgoingTradeRoutes(const GameCore::Player::Instance * player) const {
-    /* XP2 assembly
-    0x21e1840: push   rax
-    0x21e1841: test   rsi,rsi
-    0x21e1844: je     21e1857
-    0x21e1846: mov    rdi,rsi
-    0x21e1849: call   1f6db60 <GameCore::Player::Instance::GetTrade() const@plt>
-    0x21e184e: mov    rdi,rax
-    0x21e1851: pop    rax
-    0x21e1852: jmp    1fb8fe8 <GameCore::Player::Trade::CountOutgoingRoutes() const@plt>
-    0x21e1857: xor    eax,eax
-    0x21e1859: pop    rcx
-    0x21e185a: ret
-    */
-    xp2::unimplemented(0x21e1840);
+// Linux XP2 RVA 0x21e1700
+FixedPoint Economy::CalculatePlayerYieldNetRate(const Player::Instance* player, YieldTypes yieldType) const {
+    const auto* rules = yieldRules(player);
+    if (!rules) return 0;
+    auto total = CalculatePlayerYieldGrossRate(player, yieldType);
+    if (int(yieldType) == rules->types.food) {
+        const auto* cities = player->GetCities();
+        if (cities && player->game->grants) {
+            const auto& economic = player->game->grants->economic;
+            for (const auto& [id, city] : cities->GetList())
+                total -= FixedPoint{economic.GetFoodConsumption(city.city.GetPopulation())};
+        }
+    } else if (int(yieldType) == rules->types.gold) {
+        total -= FixedPoint::FromRaw(player->GetTreasury()->GetTotalMaintenance(player->active_upkeep()->gold));
+    }
+    return total;
 }
 
-// XP2 pending 0x21e1860
-int Economy::GetOutgoingTradeRouteCapacity(const GameCore::Player::Instance * player) const {
-    /* XP2 assembly
-    0x21e1860: push   rax
-    0x21e1861: test   rsi,rsi
-    0x21e1864: je     21e1877
-    0x21e1866: mov    rdi,rsi
-    0x21e1869: call   1f6db60 <GameCore::Player::Instance::GetTrade() const@plt>
-    0x21e186e: mov    rdi,rax
-    0x21e1871: pop    rax
-    0x21e1872: jmp    1fb9048 <GameCore::Player::Trade::GetOutgoingRouteCapacity() const@plt>
-    0x21e1877: xor    eax,eax
-    0x21e1879: pop    rcx
-    0x21e187a: ret
-    */
-    xp2::unimplemented(0x21e1860);
+// Linux XP2 RVA 0x21e1840
+int Economy::CountOutgoingTradeRoutes(const Player::Instance* player) const {
+    const auto* trade = player ? player->GetTrade() : nullptr;
+    return trade ? trade->CountOutgoingRoutes(&player->active_upkeep()->trade->manager) : 0;
 }
 
-// XP2 pending 0x21e1880
-int Economy::CountEnvoysActive(const GameCore::Player::Instance * player) const {
-    /* XP2 assembly
-    0x21e1880: push   rax
-    0x21e1881: test   rsi,rsi
-    0x21e1884: je     21e1897
-    0x21e1886: mov    rdi,rsi
-    0x21e1889: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x21e188e: mov    rdi,rax
-    0x21e1891: pop    rax
-    0x21e1892: jmp    1ebe5d0 <GameCore::Player::Influence::CountTokensGivenToAnyPlayer() const@plt>
-    0x21e1897: xor    eax,eax
-    0x21e1899: pop    rcx
-    0x21e189a: ret
-    */
-    xp2::unimplemented(0x21e1880);
+// Linux XP2 RVA 0x21e1860
+int Economy::GetOutgoingTradeRouteCapacity(const Player::Instance* player) const {
+    const auto* trade = player ? player->GetTrade() : nullptr;
+    return trade ? trade->GetOutgoingRouteCapacity() : 0;
+}
+
+// Linux XP2 RVA 0x21e1880
+int Economy::CountEnvoysActive(const Player::Instance* player) const {
+    const auto* orders = player && player->game ? player->game->GetSignals().envoys : nullptr;
+    return orders ? orders->CountTokensGivenToAnyPlayer(player->GetID()) : 0;
 }
 
 } // namespace GameCore::Analysis
