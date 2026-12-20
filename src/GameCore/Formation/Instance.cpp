@@ -725,13 +725,8 @@ std::string SingleUnit::toString() const {
     ::xp2::unimplemented(0x2d51f40);
 }
 
-// XP2 pending 0x2d52040
-void SingleUnit::Destruct() {
-    /* XP2 assembly
-    0x2d52040: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d52040);
-}
+// Linux XP2 RVA 0x2d52040
+SingleUnit::~SingleUnit() = default;
 
 } // namespace GameCore::SharedParameters
 

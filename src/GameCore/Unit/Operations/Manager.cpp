@@ -1371,31 +1371,11 @@ AutoVariableString SingleLocation::toString() const {
     ::xp2::unimplemented(0x2d51df0);
 }
 
-// XP2 pending 0x2d52030
-void SingleLocation::Destruct() {
-    /* XP2 assembly
-    0x2d52030: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d52030);
-}
+// Linux XP2 RVA 0x2d52030
+SingleLocation::~SingleLocation() = default;
 
-// XP2 pending 0x2d7e580
-void SingleLocation::Construct() {
-    /* XP2 assembly
-    0x2d7e580: push   rbx
-    0x2d7e581: mov    rbx,rdi
-    0x2d7e584: lea    rdi,[rbx+0xc]
-    0x2d7e588: call   1faf990 <GameCore::SharedParameters::Location0::Location0()@plt>
-    0x2d7e58d: mov    rdi,rbx
-    0x2d7e590: call   1f55ab0 <GameCore::SharedParameters::Instance::Instance()@plt>
-    0x2d7e595: mov    rax,QWORD PTR [rip+0xd8d2f4]        # 3b0b890 <vtable for GameCore::SharedParameters::SingleLocation+0x14688>
-    0x2d7e59c: add    rax,0x10
-    0x2d7e5a0: mov    QWORD PTR [rbx],rax
-    0x2d7e5a3: pop    rbx
-    0x2d7e5a4: ret
-    */
-    ::xp2::unimplemented(0x2d7e580);
-}
+// Linux XP2 RVA 0x2d7e580
+SingleLocation::SingleLocation() = default;
 
 } // namespace GameCore::SharedParameters
 

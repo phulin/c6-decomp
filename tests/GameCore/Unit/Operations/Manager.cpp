@@ -637,5 +637,3 @@ int main() {
 // XP2 test 0x2c943b0 UnitOperations::DecrementReference
 
 // XP2 test 0x2d51df0 SingleLocation::toString
-// XP2 test 0x2d52030 SingleLocation::~SingleLocation
-// XP2 test 0x2d7e580 SingleLocation::SingleLocation

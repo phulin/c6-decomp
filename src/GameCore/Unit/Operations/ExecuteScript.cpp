@@ -1,8 +1,11 @@
+#include "Data/TypedVariantManager.hpp"
+#include "Serialization/PropertyStream.hpp"
 #include "GameCore/Unit/ScriptParameters.hpp"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::Unit::Operations {
@@ -56,9 +59,9 @@ void ExecuteScript::Start(GameCore::Unit::Operations::Manager& actor, const Node
                           Simulation::SkipTurn::StartData& data) const {
     m_iTurnDuration = m_iTurnsActive = -1;
     const auto copy = GetParameters(node.parameters.get())->kParameters;
-    const auto it = copy.values.find(GameCore::Utilities::MakeHash("TurnDuration"));
-    if (it != copy.values.end()) {
-        m_iTurnDuration = static_cast<int>(std::get<std::uint32_t>(it->second));
+    const auto it = copy.find(GameCore::Utilities::MakeHash("TurnDuration"));
+    if (it != copy.end()) {
+        m_iTurnDuration = it->second.AsInt();
         m_iTurnsActive = 0;
     }
     TryScriptCallback(actor, node, "OnStart");
@@ -69,7 +72,7 @@ void ExecuteScript::Start(GameCore::Unit::Operations::Manager& actor, const Node
 bool ExecuteScript::TryScriptCallback(GameCore::Unit::Operations::Manager& actor, const Node& node,
                                       const char* key) const {
     const auto& parameters = GetParameters(node.parameters.get())->kParameters;
-    const auto name = Lua::FunctionName(parameters.values, GameCore::Utilities::MakeHash(key));
+    const auto name = Lua::FunctionName(parameters, GameCore::Utilities::MakeHash(key));
     if (name.empty()) return false;
     auto& scripts = host.GetScriptSystem();
     auto* args = scripts.CreateArgs();
@@ -136,59 +139,13 @@ const ExecuteScript::ClassParameters* ExecuteScript::GetParameters(const Simulat
 
 // Linux XP2 RVA 0x2d9d160
 bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
-    /* XP2 assembly
-    0x2d9d160: push   r14
-    0x2d9d162: push   rbx
-    0x2d9d163: push   rax
-    0x2d9d164: mov    r14,rsi
-    0x2d9d167: mov    rbx,rdi
-    0x2d9d16a: lea    rsi,[rip+0x1f8bbf]        # 2f95d30 <GameCore::Unit::Operations::CurrentVersion>
-    0x2d9d171: mov    rdi,r14
-    0x2d9d174: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2d9d179: lea    rsi,[rbx+0x8]
-    0x2d9d17d: mov    rdi,r14
-    0x2d9d180: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2d9d185: add    rbx,0x10
-    0x2d9d189: mov    edx,0x1
-    0x2d9d18e: mov    rdi,rbx
-    0x2d9d191: mov    rsi,r14
-    0x2d9d194: call   1eeaae0 <Data::TypedVariantMap::Serialize(Serialization::OStream&, Data::VariantSerializationOptions) const@plt>
-    0x2d9d199: mov    al,0x1
-    0x2d9d19b: add    rsp,0x8
-    0x2d9d19f: pop    rbx
-    0x2d9d1a0: pop    r14
-    0x2d9d1a2: ret
-    */
-    WriteStream(out.bytes);
+    Simulation::UnitScript::WriteFields(out, [&](auto& bytes) { WriteStream(bytes); });
     return true;
 }
 
 // Linux XP2 RVA 0x2d9d1b0
 bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
-    /* XP2 assembly
-    0x2d9d1b0: push   r14
-    0x2d9d1b2: push   rbx
-    0x2d9d1b3: push   rax
-    0x2d9d1b4: mov    r14,rsi
-    0x2d9d1b7: mov    rbx,rdi
-    0x2d9d1ba: lea    rsi,[rsp+0x4]
-    0x2d9d1bf: mov    rdi,r14
-    0x2d9d1c2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2d9d1c7: lea    rsi,[rbx+0x8]
-    0x2d9d1cb: mov    rdi,r14
-    0x2d9d1ce: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2d9d1d3: add    rbx,0x10
-    0x2d9d1d7: xor    edx,edx
-    0x2d9d1d9: mov    rdi,rbx
-    0x2d9d1dc: mov    rsi,r14
-    0x2d9d1df: call   1f927b0 <Data::TypedVariantKeyedContainer::Unserialize(Serialization::IStream&, Data::TypedVariantManager*)@plt>
-    0x2d9d1e4: mov    al,0x1
-    0x2d9d1e6: add    rsp,0x8
-    0x2d9d1ea: pop    rbx
-    0x2d9d1eb: pop    r14
-    0x2d9d1ed: ret
-    */
-    ReadStream(in.bytes);
+    Simulation::UnitScript::ReadFields(in, [&](auto& bytes) { ReadStream(bytes); });
     return true;
 }
 
@@ -207,7 +164,7 @@ ExecuteScript::ClassParameters::~ClassParameters() = default;
 
 bool ExecuteScript::ClassParameters::Read(const Simulation::UnitOperations::Arguments& input) {
     Lua::Parameters copy;
-    for (const auto& [key, value] : input) copy.values[key] = value;
+    for (const auto& [key, value] : input) copy.SetVariant(key, value);
     return Read(copy);
 }
 
@@ -230,3 +187,99 @@ bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager& actor, c
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Lua {
+
+std::string FunctionName(const Parameters& map, std::uint32_t key) {
+    const auto& value = map.GetVariant(key);
+    const auto* data = value.AsString();
+    if (!data) return {};
+    return {data, std::find(data, data + value.GetElementCount(), '\0')};
+}
+
+} // namespace GameCore::Lua
+
+namespace Simulation::UnitScript {
+namespace {
+void normalize_strings(GameCore::Lua::Parameters& map) {
+    // Property saves preserve the original empty string wire representation.
+    // The host's inline32 reader clears the array bit after consuming the word.
+    for (auto& [key, value] : map) {
+        if (value.entries) normalize_strings(*value.entries);
+        if (value.type == 5 && value.flags == 0x20000000) {
+            value.flags = 0;
+            value.bits = 0;
+        }
+    }
+}
+
+// The message codecs consume exact spans and individual octets, with no read-ahead.
+class OutputBuffer final : public std::streambuf {
+    Serialization::OStream::Service& service;
+public:
+    explicit OutputBuffer(Serialization::OStream::Service& output) : service(output) {}
+    std::streamsize xsputn(const char* data, std::streamsize size) override {
+        service.Write(data, size);
+        return size;
+    }
+    int_type overflow(int_type c) override {
+        const char byte = traits_type::to_char_type(c);
+        service.Write(&byte, 1);
+        return c;
+    }
+};
+
+class InputBuffer final : public std::streambuf {
+    Serialization::IStream& input;
+public:
+    explicit InputBuffer(Serialization::IStream& source) : input(source) {}
+    std::streamsize xsgetn(char* data, std::streamsize size) override {
+        if (input.GetSizeLeft() < static_cast<std::size_t>(size)) return 0;
+        const Serialization::IStream::ReadRequest request(size, 16);
+        input.service->Read(request, data, size);
+        input.service->Block();
+        return size;
+    }
+    int_type uflow() override {
+        char byte;
+        return xsgetn(&byte, 1) ? traits_type::to_int_type(byte) : traits_type::eof();
+    }
+};
+} // namespace
+
+void WriteFields(Serialization::OStream& out, const std::function<void(std::ostream&)>& write) {
+    if (!out.service) return write(out.bytes);
+    OutputBuffer buffer(*out.service);
+    std::ostream stream(&buffer);
+    write(stream);
+}
+
+void ReadFields(Serialization::IStream& in, const std::function<void(std::istream&)>& read) {
+    if (!in.service) return read(in.bytes);
+    InputBuffer buffer(in);
+    std::istream stream(&buffer);
+    read(stream);
+}
+
+void WriteMap(std::ostream& out, const GameCore::Lua::Parameters& map) {
+    // XP2 requests key names from the source container's manager.
+    auto* manager = const_cast<GameCore::Lua::Parameters&>(map).GetManager();
+    MessageStream::WriteProperties(out, map, MessageStream::PropertyKeys::names, {
+        .find = [manager](std::uint32_t key) {
+            if (!manager) return std::string{};
+            const auto it = manager->names.find(key);
+            return it == manager->names.end() ? std::string{} : it->second;
+        }
+    });
+}
+
+void ReadMap(std::istream& in, GameCore::Lua::Parameters& map) {
+    MessageStream::ReadProperties(in, map, {
+        .register_key = [manager = map.GetManager()](const char* name) {
+            if (manager) manager->RegisterKey(name);
+        }
+    });
+    normalize_strings(map);
+}
+
+} // namespace Simulation::UnitScript

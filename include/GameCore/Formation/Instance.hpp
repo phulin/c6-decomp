@@ -46,7 +46,7 @@ public:
     // DWARF: virtual AutoVariableString toString() const;
     std::string toString() const override;
     // XP2 declaration 0x2d52040
-    void Destruct();
+    ~SingleUnit() override;
 };
 
 } // namespace GameCore::SharedParameters

@@ -171,9 +171,9 @@ public:
     // DWARF: virtual AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x2d52030
-    void Destruct();
+    ~SingleLocation() override;
     // XP2 declaration 0x2d7e580
-    static void Construct();
+    SingleLocation();
 };
 
 } // namespace GameCore::SharedParameters

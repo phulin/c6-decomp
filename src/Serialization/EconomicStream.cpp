@@ -1,3 +1,4 @@
+#include "Serialization/Stream.hpp"
 #include "Serialization/GameEconomyResearchStream.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Simulation/Economic.hpp"
@@ -200,6 +201,27 @@ OStream& operator<<(OStream& out, const GameCore::Game::Economic::Manager& manag
 IStream& operator>>(IStream& in, GameCore::Game::Economic::Manager& manager) {
     const Simulation::TradeOperations::Resources resources{in.definitions};
     Simulation::Monopolies::Archive{resources}.ReadManager(in.bytes, manager);
+    return in;
+}
+
+} // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d51b90
+OStream& operator<<(OStream& out, const std::string& text) {
+    out << static_cast<unsigned int>(text.size());
+    for (char c : text) out << c;
+    return out;
+}
+
+// Linux XP2 RVA 0x2d51c40
+IStream& operator>>(IStream& in, std::string& text) {
+    unsigned int size = 0;
+    in >> size;
+    if (size > in.GetSizeLeft()) throw std::runtime_error("short string body");
+    text.resize(size, 'z');
+    for (char& c : text) in >> c;
     return in;
 }
 
