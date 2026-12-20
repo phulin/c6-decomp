@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerInfluence.hpp"
 #include "GameCore/Cache/Player/Influence.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -29,6 +32,33 @@ unsigned int PlayerInfluence::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8fc30
+void PlayerInfluence::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8fc40
+void * PlayerInfluence::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8fcd0
+PlayerInfluence::~PlayerInfluence() = default;
+
+// Linux XP2 RVA 0x2c8fce0
+void * PlayerInfluence::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerInfluence1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerInfluence1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

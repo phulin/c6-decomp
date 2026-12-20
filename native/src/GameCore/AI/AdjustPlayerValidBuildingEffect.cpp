@@ -1,0 +1,24 @@
+#include "GameCore/AI/AdjustPlayerValidBuildingEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d4420
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerValidBuildingEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
+    if (building == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<ValidBuildingData>();
+    data->m_building = BuildingTypes(int(building));
+    return data.release();
+}
+
+} // namespace GameCore::AI

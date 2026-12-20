@@ -61,3 +61,10 @@ ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cit
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c8ff0
+Cities::~Cities() = default;
+
+} // namespace GameCore::Cache::Player

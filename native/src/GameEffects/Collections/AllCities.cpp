@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void AllCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2398bf0
+const char * AllCities::GetTypeName() { return "COLLECTION_ALL_CITIES"; }
+
+} // namespace GameEffects::Collections

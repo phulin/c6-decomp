@@ -1,3 +1,27 @@
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameCore/Unit/Operations/Deploy.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
+#include "GameCore/Unit/Operations/FoundReligion.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Unit/Operations/WMDStrike.hpp"
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
+#include "GameCore/Unit/Operations/XP2/Repair.hpp"
+#include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
+#include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Unit/Operations/Sleep.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -15,5 +39,12 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2dacb20
 Sleep::Sleep()
     : BaseHandler(GetOperationHash()) {}
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2dacab0
+GameCore::Unit::Operations::Sleep * Sleep::Create() { return new Sleep(); }
 
 } // namespace GameCore::Unit::Operations

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/MapTerrainManager.hpp"
 #include "GameCore/Cache/Map/Terrain/Manager.hpp"
 #include "GameCore/Map/Reflection/CoastalLowLand1.hpp"
@@ -31,6 +34,33 @@ unsigned int MapTerrainManager::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8bd20
+void MapTerrainManager::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8bd30
+void * MapTerrainManager::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8bdc0
+MapTerrainManager::~MapTerrainManager() = default;
+
+// Linux XP2 RVA 0x2c8bdd0
+void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapTerrainManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapTerrainManager1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

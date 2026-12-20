@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerCities.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Interfaces/ICity1.hpp"
@@ -29,6 +32,33 @@ unsigned int PlayerCities::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8d260
+void PlayerCities::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8d270
+void * PlayerCities::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8d300
+PlayerCities::~PlayerCities() = default;
+
+// Linux XP2 RVA 0x2c8d310
+void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerCities1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerCities1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

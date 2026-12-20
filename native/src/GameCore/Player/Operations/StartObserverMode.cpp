@@ -21,3 +21,10 @@ namespace GameCore::Player::Operations {
 GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() { return new StartObserverMode; }
 
 } // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x2b5a600
+StartObserverMode::~StartObserverMode() = default;
+
+} // namespace GameCore::Player::Operations

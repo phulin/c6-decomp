@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void PlayerCityStateUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239ef50
+const char * PlayerCityStateUnits::GetTypeName() { return "COLLECTION_PLAYER_CITY_STATE_UNITS"; }
+
+} // namespace GameEffects::Collections

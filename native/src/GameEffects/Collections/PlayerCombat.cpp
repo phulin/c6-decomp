@@ -11,3 +11,10 @@ namespace GameEffects::Collections {
 void PlayerCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x23413b0
+const char * PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
+
+} // namespace GameEffects::Collections

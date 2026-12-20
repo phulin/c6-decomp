@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void UnitNearestOwnerCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x23a0640
+const char * UnitNearestOwnerCity::GetTypeName() { return "COLLECTION_UNIT_NEAREST_OWNER_CITY"; }
+
+} // namespace GameEffects::Collections

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerCulture.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/HashID.hpp"
@@ -30,6 +33,33 @@ unsigned int PlayerCulture::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8e1e0
+void PlayerCulture::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8e1f0
+void * PlayerCulture::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8e280
+PlayerCulture::~PlayerCulture() = default;
+
+// Linux XP2 RVA 0x2c8e290
+void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerCulture1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerCulture1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

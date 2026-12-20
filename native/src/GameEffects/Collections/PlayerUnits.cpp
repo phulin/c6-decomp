@@ -24,3 +24,10 @@ namespace GameEffects::Collections {
 void PlayerUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2342050
+const char * PlayerUnits::GetTypeName() { return "COLLECTION_PLAYER_UNITS"; }
+
+} // namespace GameEffects::Collections

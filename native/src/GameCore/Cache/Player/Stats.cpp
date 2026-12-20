@@ -49,3 +49,10 @@ int Stats::GetNumCitiesFollowingReligion() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ea480
+Stats::~Stats() = default;
+
+} // namespace GameCore::Cache::Player

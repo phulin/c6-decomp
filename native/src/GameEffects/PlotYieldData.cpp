@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -137,5 +139,12 @@ int PlotYieldData::GetPlotYield(GameCore::YieldTypes type) const {
         if (yield == type) return value;
     return 0;
 }
+
+} // namespace GameEffects
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x243d770
+PlotYieldData::~PlotYieldData() = default;
 
 } // namespace GameEffects

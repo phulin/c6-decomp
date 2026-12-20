@@ -30,3 +30,21 @@ void TargetList::push_back(GameCore::AI::AiTarget & target) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a8c80
+TargetList::TargetList() = default;
+
+// Linux XP2 RVA 0x21a8d30
+GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs) {
+    if (this != &rhs) m_targets = std::move(rhs.m_targets);
+    return *this;
+}
+
+// Linux XP2 RVA 0x26f4a90
+const GameCore::AI::AiTarget & TargetList::operator[](unsigned int i) const {
+    return m_targets[i];
+}
+
+} // namespace GameCore::AI

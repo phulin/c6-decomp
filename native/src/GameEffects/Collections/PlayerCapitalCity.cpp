@@ -23,3 +23,10 @@ namespace GameEffects::Collections {
 void PlayerCapitalCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2340ff0
+const char * PlayerCapitalCity::GetTypeName() { return "COLLECTION_PLAYER_CAPITAL_CITY"; }
+
+} // namespace GameEffects::Collections

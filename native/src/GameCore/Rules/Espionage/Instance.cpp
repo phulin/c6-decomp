@@ -30,3 +30,10 @@ void Instance::Write(::Serialization::OStream &) {}
 uint Instance::GetID() const { return 0x34668093; }
 
 } // namespace GameCore::Rules::Espionage
+
+namespace GameCore::Rules::Espionage {
+
+// Linux XP2 RVA 0x2be62b0
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Espionage

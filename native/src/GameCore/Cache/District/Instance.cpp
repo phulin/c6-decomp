@@ -89,3 +89,10 @@ bool Instance::IsUnderSiege() const {
 }
 
 } // namespace GameCore::Cache::District
+
+namespace GameCore::Cache::District {
+
+// Linux XP2 RVA 0x2728100
+Instance::Instance() = default;
+
+} // namespace GameCore::Cache::District

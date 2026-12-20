@@ -67,3 +67,10 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ec600
+Techs::~Techs() = default;
+
+} // namespace GameCore::Cache::Player

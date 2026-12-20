@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -37,5 +38,12 @@ const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
 const GameCore::Analysis::Economy & Manager::GetEconomy() const {
     return m_Economy;
 }
+
+} // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+
+// Linux XP2 RVA 0x21e18a0
+Manager::Manager() = default;
 
 } // namespace GameCore::Analysis

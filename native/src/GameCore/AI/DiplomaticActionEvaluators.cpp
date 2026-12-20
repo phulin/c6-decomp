@@ -105,3 +105,10 @@ void DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions acti
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2084e50
+DiplomaticActionEvaluators::~DiplomaticActionEvaluators() = default;
+
+} // namespace GameCore::AI

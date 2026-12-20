@@ -33,3 +33,10 @@ void GameCore::Random::SetCallStackDebuggingEnabled(bool enabled) {
 // Linux XP2 RVA 0x2d48f50
 void GameCore::Random::ClearCallstacks() {
 }
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2d48ca0
+bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
+
+} // namespace GameCore

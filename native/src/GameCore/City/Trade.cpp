@@ -24,3 +24,10 @@ void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
 const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c7c20
+Trade::~Trade() = default;
+
+} // namespace GameCore::City

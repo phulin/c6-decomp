@@ -87,3 +87,10 @@ uint GameSummaryRepository::GetMomentCount() const {
 }
 
 } // namespace GameCore::Shared
+
+namespace GameCore::Shared {
+
+// Linux XP2 RVA 0x2a25a20
+GameSummaryRepository::GameSummaryRepository() = default;
+
+} // namespace GameCore::Shared

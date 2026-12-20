@@ -30,3 +30,10 @@ int Diplomacy::GetSpyCapacity() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27cde50
+Diplomacy::~Diplomacy() = default;
+
+} // namespace GameCore::Cache::Player

@@ -64,3 +64,10 @@ const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & City
 }
 
 } // namespace GameCore::Cache::AI
+
+namespace GameCore::Cache::AI {
+
+// Linux XP2 RVA 0x2705d80
+CityBuild::~CityBuild() = default;
+
+} // namespace GameCore::Cache::AI

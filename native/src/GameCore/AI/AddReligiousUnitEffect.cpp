@@ -1,0 +1,25 @@
+#include "GameCore/AI/AddReligiousUnitEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bd9b0
+GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousUnitEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto type = processor.GetDefinitionIndex(
+        "UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
+    if (type == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<UnitData>();
+    data->m_religiousUnit = UnitTypes(int(type));
+    return data.release();
+}
+
+} // namespace GameCore::AI

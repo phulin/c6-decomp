@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/MapRiverManager.hpp"
 #include "GameCore/Cache/Map/River/Manager.hpp"
 #include "GameCore/Map/Reflection/RiverFlood1.hpp"
@@ -31,6 +34,33 @@ unsigned int MapRiverManager::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8b7e0
+void MapRiverManager::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8b7f0
+void * MapRiverManager::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8b880
+MapRiverManager::~MapRiverManager() = default;
+
+// Linux XP2 RVA 0x2c8b890
+void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapRiverManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapRiverManager1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

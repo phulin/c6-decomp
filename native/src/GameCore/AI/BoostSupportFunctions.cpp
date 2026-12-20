@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/BoostSupportFunctions.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -80,5 +82,12 @@ void BoostSupportFunctions::Uninitialize() {
 bool BoostSupportFunctions::NoCampKnowledge(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
     return !player.GetTargets().GetKnowledgeBase().NumKnownCamps();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fca5c0
+BoostSupportFunctions::BoostSupportFunctions() = default;
 
 } // namespace GameCore::AI

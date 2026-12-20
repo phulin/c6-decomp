@@ -35,3 +35,10 @@ void MayhemTracker::LogCapture(const GameCore::Unit::Instance *, const GameCore:
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20f46d0
+MayhemTracker::~MayhemTracker() = default;
+
+} // namespace GameCore::AI

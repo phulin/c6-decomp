@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -21,3 +25,13 @@ void GameCore::Unit::Religion::SetNoForeignSpread(bool bNewValue) {
 bool GameCore::Unit::Religion::IsConvertsBarbarians() const {
     return m_bConvertsBarbarians;
 }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c43e30
+Religion::Religion() = default;
+
+// Linux XP2 RVA 0x2c43e60
+Religion::~Religion() = default;
+
+} // namespace GameCore::Unit

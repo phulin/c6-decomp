@@ -13,3 +13,10 @@ namespace GameEffects::Collections {
 void EmergencyPlayers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239cc50
+const char * EmergencyPlayers::GetTypeName() { return "COLLECTION_EMERGENCY_PLAYERS"; }
+
+} // namespace GameEffects::Collections

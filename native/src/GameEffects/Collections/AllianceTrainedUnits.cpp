@@ -17,3 +17,10 @@ namespace GameEffects::Collections {
 void AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239ac50
+const char * AllianceTrainedUnits::GetTypeName() { return "COLLECTION_ALLIANCE_TRAINED_UNITS"; }
+
+} // namespace GameEffects::Collections

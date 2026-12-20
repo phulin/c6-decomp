@@ -28,3 +28,19 @@ Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(GameC
     : bValue(value) {}
 
 } // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2cce660
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cce670
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
+}
+
+} // namespace GameCore::Map::Terrain

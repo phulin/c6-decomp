@@ -13,3 +13,10 @@ namespace GameEffects::Collections {
 void AllianceCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2399290
+const char * AllianceCities::GetTypeName() { return "COLLECTION_ALLIANCE_CITIES"; }
+
+} // namespace GameEffects::Collections

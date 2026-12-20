@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/CityGrowth.hpp"
 #include "GameCore/Cache/City/Growth.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -29,6 +32,33 @@ unsigned int CityGrowth::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7bcb0
+void CityGrowth::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c7bcc0
+void * CityGrowth::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c7bd50
+CityGrowth::~CityGrowth() = default;
+
+// Linux XP2 RVA 0x2c7bd60
+void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityGrowth1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityGrowth1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

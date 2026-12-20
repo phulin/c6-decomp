@@ -1,3 +1,7 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Region/RegionSplitter.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 
@@ -18,3 +22,10 @@ GameCore::IDType GameCore::Map::Region::Instance::GetID() const {
 int GameCore::Map::Region::Instance::GetPlotCount() const {
     return m_plotCount;
 }
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d029e0
+Instance::~Instance() = default;
+
+} // namespace GameCore::Map::Region

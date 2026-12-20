@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/CityCitizens.hpp"
 #include "GameCore/Cache/City/Citizens.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -29,6 +32,33 @@ unsigned int CityCitizens::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7b080
+void CityCitizens::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c7b090
+void * CityCitizens::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c7b120
+CityCitizens::~CityCitizens() = default;
+
+// Linux XP2 RVA 0x2c7b130
+void * CityCitizens::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityCitizens1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityCitizens1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
 #include "GameCore/AI/DiplomaticTransition.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -28,5 +29,12 @@ void DiplomaticSupport::Uninitialize() {
     m_conditionFunctions.clear();
     m_transitionFunctions.clear();
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x209ac00
+DiplomaticSupport::DiplomaticSupport() = default;
 
 } // namespace GameCore::AI

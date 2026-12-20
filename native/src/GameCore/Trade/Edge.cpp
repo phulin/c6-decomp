@@ -22,3 +22,13 @@ namespace GameCore::Trade {
 FAutoArchive & Edge::GetAutoArchive() { return m_syncArchive; }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf8c30
+Edge::~Edge() = default;
+
+// Linux XP2 RVA 0x2bf9100
+GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
+
+} // namespace GameCore::Trade

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/GameCapabilities.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -23,6 +26,33 @@ unsigned int GameCapabilities::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x293b1c0
+void GameCapabilities::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x293b1d0
+void * GameCapabilities::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x293b210
+GameCapabilities::~GameCapabilities() = default;
+
+// Linux XP2 RVA 0x293b220
+void * GameCapabilities::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameCapabilities1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameCapabilities1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

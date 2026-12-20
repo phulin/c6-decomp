@@ -13,3 +13,10 @@ void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Ins
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d0cf00
+StartPositioner::~StartPositioner() = default;
+
+} // namespace GameCore::Map

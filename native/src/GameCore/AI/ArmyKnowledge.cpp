@@ -58,3 +58,18 @@ GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::end() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffec30
+ArmyKnowledge::ArmyKnowledge() = default;
+
+// Linux XP2 RVA 0x1ffec40
+ArmyKnowledge::~ArmyKnowledge() = default;
+
+// Linux XP2 RVA 0x1ffeee0
+int ArmyKnowledge::operator[](uint index) const {
+    return index < m_armySize.size() ? int(m_armySize[index].size()) : 0;
+}
+
+} // namespace GameCore::AI

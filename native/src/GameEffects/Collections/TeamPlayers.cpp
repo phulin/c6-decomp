@@ -26,3 +26,10 @@ void TeamPlayers::GetTypeInfo(GameEffects::TypeInfo &) {}
 void TeamPlayers::OnPlayerRemovedFromOrAddedToGame() { Invalidate(); }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x2342c50
+const char * TeamPlayers::GetTypeName() { return "COLLECTION_TEAM_PLAYERS"; }
+
+} // namespace GameEffects::Collections

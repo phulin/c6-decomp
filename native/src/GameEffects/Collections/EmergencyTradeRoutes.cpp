@@ -10,3 +10,10 @@ namespace GameEffects::Collections {
 void EmergencyTradeRoutes::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239d0a0
+const char * EmergencyTradeRoutes::GetTypeName() { return "COLLECTION_EMERGENCY_TRADE_ROUTES"; }
+
+} // namespace GameEffects::Collections

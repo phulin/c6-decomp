@@ -1,3 +1,6 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/MapCityPlots.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Map/CityPlots.hpp"
@@ -30,6 +33,33 @@ unsigned int MapCityPlots::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8aae0
+void MapCityPlots::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c8aaf0
+void * MapCityPlots::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c8ab80
+MapCityPlots::~MapCityPlots() = default;
+
+// Linux XP2 RVA 0x2c8ab90
+void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapCityPlots1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapCityPlots1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

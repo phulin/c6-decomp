@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CongressSupport.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/Espionage.hpp"
@@ -61,5 +62,12 @@ bool CongressSupport::FindTarget(uint hash, const GameCore::Player::Instance & o
     const auto it = m_selectorFunctions.find(hash);
     return it != m_selectorFunctions.end() && it->second(owner, option, output);
 }
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x209c9e0
+CongressSupport::CongressSupport() = default;
 
 } // namespace GameCore::AI

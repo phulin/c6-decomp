@@ -46,14 +46,15 @@ public:
     virtual float GetFloat(int column) = 0;
 };
 
-// Call XP2's deallocator while the interface is still alive. A C++17
-// delete expression would end its lifetime before virtual Destroy().
-struct QueryDeleter {
-    void operator()(IDatabaseQuery1* query) const noexcept {
-        IDatabaseUnknown::operator delete(query);
-    }
-};
-
-using QueryPtr = std::unique_ptr<IDatabaseQuery1, QueryDeleter>;
+using QueryPtr = std::unique_ptr<IDatabaseQuery1>;
 
 } // namespace Database
+
+// XP2 0x2d5cbc0 releases a live interface through the class deallocator.
+// The host's interface has no virtual destructor. An ordinary C++17
+// delete expression would end its lifetime before the Destroy dispatch.
+template<>
+inline void std::default_delete<Database::IDatabaseQuery1>::operator()(
+    Database::IDatabaseQuery1* query) const noexcept {
+    Database::IDatabaseUnknown::operator delete(query);
+}

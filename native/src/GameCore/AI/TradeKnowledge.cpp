@@ -34,3 +34,10 @@ const GameCore::AI::CityTradeInfo & TradeKnowledge::GetBestTradeCity() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fffcb0
+TradeKnowledge::~TradeKnowledge() = default;
+
+} // namespace GameCore::AI

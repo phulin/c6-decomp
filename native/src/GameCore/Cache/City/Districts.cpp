@@ -34,3 +34,10 @@ int Districts::GetNumAllowedDistrictsRequiringPopulation() const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2715640
+Districts::~Districts() = default;
+
+} // namespace GameCore::Cache::City

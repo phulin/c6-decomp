@@ -14,3 +14,10 @@ ModifierAnalyzer::~ModifierAnalyzer() {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20e7c70
+ModifierAnalyzer::ModifierAnalyzer() = default;
+
+} // namespace GameCore::AI

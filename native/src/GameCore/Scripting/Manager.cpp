@@ -31,3 +31,10 @@ Manager::StateEntry::StateEntry()
     : m_pkState(nullptr) {}
 
 } // namespace GameCore::Scripting
+
+namespace GameCore::Scripting {
+
+// Linux XP2 RVA 0x2d4d080
+Manager::Manager() = default;
+
+} // namespace GameCore::Scripting

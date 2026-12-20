@@ -28,3 +28,10 @@ namespace GameEffects::Collections {
 void PlayerBuiltCities::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239e550
+const char * PlayerBuiltCities::GetTypeName() { return "COLLECTION_PLAYER_BUILT_CITIES"; }
+
+} // namespace GameEffects::Collections

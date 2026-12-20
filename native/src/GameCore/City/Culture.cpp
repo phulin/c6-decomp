@@ -1,3 +1,10 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -20,3 +27,10 @@ int GameCore::City::Culture::GetNextPlot() const {
 bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
     return m_bNoCultureBorderExpansion;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287fe50
+Culture::~Culture() = default;
+
+} // namespace GameCore::City

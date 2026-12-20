@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/Unit/Manager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -15,5 +16,15 @@ void Manager::Initialize() {
 void Manager::Uninitialize() {
     return;
 }
+
+} // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+
+// Linux XP2 RVA 0x2d73fe0
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2d73ff0
+Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Unit

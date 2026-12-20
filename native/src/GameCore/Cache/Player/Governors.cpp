@@ -52,3 +52,10 @@ void Governors::Update(const GameCore::Cache::PlayerGovernors::EventStream::Entr
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7810
+Governors::~Governors() = default;
+
+} // namespace GameCore::Cache::Player

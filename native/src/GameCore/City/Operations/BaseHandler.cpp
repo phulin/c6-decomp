@@ -62,3 +62,10 @@ const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const Ga
 }
 
 } // namespace GameCore::City::Operations
+
+namespace GameCore::City::Operations {
+
+// Linux XP2 RVA 0x2822940
+BaseHandler::BaseHandler() = default;
+
+} // namespace GameCore::City::Operations

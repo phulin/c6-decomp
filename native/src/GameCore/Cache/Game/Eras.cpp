@@ -72,3 +72,13 @@ GameCore::EraTypes Eras::GetFinalEra() const {
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x274a200
+Eras::Eras() = default;
+
+// Linux XP2 RVA 0x274a210
+Eras::~Eras() = default;
+
+} // namespace GameCore::Cache::Game

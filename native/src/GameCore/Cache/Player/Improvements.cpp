@@ -19,3 +19,10 @@ void Improvements::Update(const GameCore::Cache::PlayerImprovements::EventStream
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27dc9e0
+Improvements::~Improvements() = default;
+
+} // namespace GameCore::Cache::Player

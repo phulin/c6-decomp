@@ -26,3 +26,10 @@ ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d13e0
+Districts::~Districts() = default;
+
+} // namespace GameCore::Cache::Player

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/DiplomaticActionHandler.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -119,6 +120,28 @@ GameCore::FixedPoint DiplomaticActionHandler::GetWarCost() const {
 // Linux XP2 RVA 0x208eb90
 GameCore::FixedPoint DiplomaticActionHandler::GetAllianceValue() const {
     return m_allianceValue;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20858b0
+DiplomaticActionHandler::~DiplomaticActionHandler() = default;
+
+// Linux XP2 RVA 0x2085990
+GameCore::AI::DiplomaticActionHandler & DiplomaticActionHandler::operator=(GameCore::AI::DiplomaticActionHandler && rhs) {
+    std::swap(m_isInitialized, rhs.m_isInitialized);
+    std::swap(m_evaluators, rhs.m_evaluators);
+    std::swap(m_owner, rhs.m_owner);
+    std::swap(m_opponent, rhs.m_opponent);
+    std::swap(m_allianceValue, rhs.m_allianceValue);
+    std::swap(m_warValue, rhs.m_warValue);
+    std::swap(m_warValuePenalties, rhs.m_warValuePenalties);
+    eastl::swap(m_desirabilityEvaluators, rhs.m_desirabilityEvaluators);
+    eastl::swap(m_desirability, rhs.m_desirability);
+    eastl::swap(m_cost, rhs.m_cost);
+    return *this;
 }
 
 } // namespace GameCore::AI

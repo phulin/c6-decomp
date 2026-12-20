@@ -28,3 +28,10 @@ namespace GameEffects::Collections {
 void PlayerTrainedUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239fac0
+const char * PlayerTrainedUnits::GetTypeName() { return "COLLECTION_PLAYER_TRAINED_UNITS"; }
+
+} // namespace GameEffects::Collections

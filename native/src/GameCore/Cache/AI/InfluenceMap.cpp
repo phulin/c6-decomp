@@ -24,3 +24,10 @@ uint InfluenceMap::NumCells() const {
 }
 
 } // namespace GameCore::Cache::AI
+
+namespace GameCore::Cache::AI {
+
+// Linux XP2 RVA 0x2708700
+InfluenceMap::~InfluenceMap() = default;
+
+} // namespace GameCore::Cache::AI

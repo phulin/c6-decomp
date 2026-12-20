@@ -55,3 +55,10 @@ void Player::UnlockNewRoute(GameCore::RouteTypes route) {
 }
 
 } // namespace GameCore::AI::Trade
+
+namespace GameCore::AI::Trade {
+
+// Linux XP2 RVA 0x21b50d0
+Player::~Player() = default;
+
+} // namespace GameCore::AI::Trade

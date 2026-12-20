@@ -24,3 +24,13 @@ void ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2182a40
+ReligiousManager::ReligiousManager() = default;
+
+// Linux XP2 RVA 0x2182a50
+ReligiousManager::~ReligiousManager() = default;
+
+} // namespace GameCore::AI

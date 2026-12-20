@@ -32,3 +32,10 @@ GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::end()
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20b00a0
+EspionageCityAnalysis::EspionageCityAnalysis() = default;
+
+} // namespace GameCore::AI

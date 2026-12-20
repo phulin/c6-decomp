@@ -41,3 +41,10 @@ void IInstance::AddComponent(GameCore::AI::PlayerComponent * entry) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b1c5e0
+IInstance::IInstance() = default;
+
+} // namespace GameCore::Player

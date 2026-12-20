@@ -35,3 +35,10 @@ void City::EndTradeRouteFrom(const GameCore::Player::Instance *, const GameCore:
 }
 
 } // namespace GameCore::AI::Trade
+
+namespace GameCore::AI::Trade {
+
+// Linux XP2 RVA 0x21b4a10
+City::~City() = default;
+
+} // namespace GameCore::AI::Trade

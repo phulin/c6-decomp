@@ -23,3 +23,10 @@ GameCore::AI::DiplomaticTriggers TriggeredTransition::Trigger() const {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2095c20
+TriggeredTransition::TriggeredTransition() = default;
+
+} // namespace GameCore::AI

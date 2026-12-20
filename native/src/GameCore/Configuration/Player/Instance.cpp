@@ -1,3 +1,4 @@
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -48,5 +49,12 @@ namespace GameCore::Configuration::Player {
 bool Instance::IsInUse() const {
     return IsPossibleParticipant() || IsObserver();
 }
+
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ead70
+Instance::Instance() = default;
 
 } // namespace GameCore::Configuration::Player

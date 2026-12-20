@@ -1,3 +1,4 @@
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -49,5 +50,12 @@ Instance::Instance() { Initialize(); }
 bool Instance::IsSynchronousMultiplayer() const {
     return IsHotseat() || IsPlayByCloud();
 }
+
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Game {
+
+// Linux XP2 RVA 0x28e46d0
+Instance::~Instance() = default;
 
 } // namespace GameCore::Configuration::Game

@@ -22,3 +22,10 @@ void EmergencyCapitalCities::OnPlayerRemovedFromGame() {
 }
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x239b920
+const char * EmergencyCapitalCities::GetTypeName() { return "COLLECTION_EMERGENCY_CAPITAL_CITIES"; }
+
+} // namespace GameEffects::Collections

@@ -20,3 +20,10 @@ int TreeManagement::GetPercentThroughTree() const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ba0ac0
+TreeManagement::~TreeManagement() = default;
+
+} // namespace GameCore::Player

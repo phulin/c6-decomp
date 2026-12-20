@@ -1,3 +1,4 @@
+#include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/MapAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 
@@ -5,3 +6,10 @@
 void GameCore::Map::MapAnalysis::Initialize() {
     this->m_isInitialized = true;
 }
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf54a0
+MapAnalysis::MapAnalysis() = default;
+
+} // namespace GameCore::Map

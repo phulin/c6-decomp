@@ -11,3 +11,10 @@ namespace GameEffects::Collections {
 void UnitCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Collections
+
+namespace GameEffects::Collections {
+
+// Linux XP2 RVA 0x23433c0
+const char * UnitCombat::GetTypeName() { return "COLLECTION_UNIT_COMBAT"; }
+
+} // namespace GameEffects::Collections

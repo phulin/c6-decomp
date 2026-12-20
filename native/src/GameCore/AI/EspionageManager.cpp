@@ -23,3 +23,13 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20b9440
+EspionageManager::EspionageManager() = default;
+
+// Linux XP2 RVA 0x20b9450
+EspionageManager::~EspionageManager() = default;
+
+} // namespace GameCore::AI

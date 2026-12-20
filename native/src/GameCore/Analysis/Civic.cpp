@@ -15,3 +15,10 @@ Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id)
     : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
 } // namespace GameCore::Analysis
+
+namespace GameCore::Analysis {
+
+// Linux XP2 RVA 0x21df270
+Civic::Civic() = default;
+
+} // namespace GameCore::Analysis

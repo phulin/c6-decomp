@@ -12,3 +12,10 @@ namespace GameCore::AI {
 void BeliefAnalysisJob::Initialize(::Types::Vector<GameCore::AI::BeliefAnalysis, ::Types::LinearAlloc::Default<1, 0> > & evaluations) { m_evaluations = &evaluations; }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21723e0
+BeliefAnalysisJob::BeliefAnalysisJob() = default;
+
+} // namespace GameCore::AI
