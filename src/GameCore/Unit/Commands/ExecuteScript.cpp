@@ -3,7 +3,7 @@
 
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -47,9 +47,10 @@ void ExecuteScript::Start(Simulation::UnitCommands::Actor* actor, const Command&
     args->Push(static_cast<const ClassParameters&>(*command.parameters).kParameters);
     bool result = false;
     if (Lua::Utility::CallHook(host, scripts, name.c_str(), args, result)) {
-        const auto& values = static_cast<const ClassParameters&>(*command.parameters).kParameters.values;
-        const auto it = values.find(0x4e0f1ae7);
-        const auto number = it == values.end() ? 0 : Simulation::Messages::GetNumberOrHash(&it->second);
+        const auto& values = static_cast<const ClassParameters&>(*command.parameters).kParameters;
+        const auto text = Lua::FunctionName(values, 0x4e0f1ae7);
+        const auto number = text.empty() ? values.GetVariant(0x4e0f1ae7).AsUnsigned()
+                                         : Utilities::MakeHash(text.c_str());
         actor->operations.Send({Simulation::UnitCommands::command_started, GetHash(), result,
                                 static_cast<int>(number)});
     }
@@ -127,74 +128,20 @@ ExecuteScript::~ExecuteScript() = default;
 
 // Linux XP2 RVA 0x2d806d0
 bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
-    /* XP2 assembly
-    0x2d806d0: push   r14
-    0x2d806d2: push   rbx
-    0x2d806d3: push   rax
-    0x2d806d4: mov    r14,rsi
-    0x2d806d7: mov    rbx,rdi
-    0x2d806da: lea    rsi,[rip+0x21152f]        # 2f91c10 <GameCore::Unit::Commands::CurrentVersion>
-    0x2d806e1: mov    rdi,r14
-    0x2d806e4: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2d806e9: lea    rsi,[rbx+0x8]
-    0x2d806ed: mov    rdi,r14
-    0x2d806f0: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2d806f5: lea    rsi,[rbx+0x10]
-    0x2d806f9: mov    rdi,r14
-    0x2d806fc: call   1ed3100 <Serialization::OStream& Serialization::operator<< <Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>(Serialization::OStream&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> const&)@plt>
-    0x2d80701: add    rbx,0x18
-    0x2d80705: mov    edx,0x1
-    0x2d8070a: mov    rdi,rbx
-    0x2d8070d: mov    rsi,r14
-    0x2d80710: call   1eeaae0 <Data::TypedVariantMap::Serialize(Serialization::OStream&, Data::VariantSerializationOptions) const@plt>
-    0x2d80715: mov    al,0x1
-    0x2d80717: add    rsp,0x8
-    0x2d8071b: pop    rbx
-    0x2d8071c: pop    r14
-    0x2d8071e: ret
-    */
-    WriteFields(out.bytes);
+    Simulation::UnitScript::WriteFields(out, [&](auto& bytes) { WriteFields(bytes); });
     return true;
 }
 
 // Linux XP2 RVA 0x2d80720
 bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
-    /* XP2 assembly
-    0x2d80720: push   r14
-    0x2d80722: push   rbx
-    0x2d80723: push   rax
-    0x2d80724: mov    r14,rsi
-    0x2d80727: mov    rbx,rdi
-    0x2d8072a: lea    rsi,[rsp+0x4]
-    0x2d8072f: mov    rdi,r14
-    0x2d80732: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2d80737: lea    rsi,[rbx+0x8]
-    0x2d8073b: mov    rdi,r14
-    0x2d8073e: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2d80743: lea    rsi,[rbx+0x10]
-    0x2d80747: mov    rdi,r14
-    0x2d8074a: call   1f79eb0 <Serialization::IStream& Serialization::operator>><Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>(Serialization::IStream&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>&)@plt>
-    0x2d8074f: cmp    DWORD PTR [rsp+0x4],0x2
-    0x2d80754: jl     2d80767
-    0x2d80756: add    rbx,0x18
-    0x2d8075a: xor    edx,edx
-    0x2d8075c: mov    rdi,rbx
-    0x2d8075f: mov    rsi,r14
-    0x2d80762: call   1f927b0 <Data::TypedVariantKeyedContainer::Unserialize(Serialization::IStream&, Data::TypedVariantManager*)@plt>
-    0x2d80767: mov    al,0x1
-    0x2d80769: add    rsp,0x8
-    0x2d8076d: pop    rbx
-    0x2d8076e: pop    r14
-    0x2d80770: ret
-    */
-    ReadFields(in.bytes);
+    Simulation::UnitScript::ReadFields(in, [&](auto& bytes) { ReadFields(bytes); });
     return true;
 }
 
 // Linux XP2 RVA 0x2d80780
 bool ExecuteScript::ClassParameters::Read(const Lua::Parameters& input) {
-    sFunctionName = Lua::FunctionName(input.values, 0xd98081f5); // PARAM_NAME
-    if (sFunctionName.empty()) sFunctionName = Lua::FunctionName(input.values, 0x7ab4c6ad); // OnStart
+    sFunctionName = Lua::FunctionName(input, 0xd98081f5); // PARAM_NAME
+    if (sFunctionName.empty()) sFunctionName = Lua::FunctionName(input, 0x7ab4c6ad); // OnStart
     kParameters = input;
     return true;
 }
@@ -208,14 +155,21 @@ ExecuteScript::ClassParameters::~ClassParameters() = default;
 
 bool ExecuteScript::ClassParameters::Read(const Simulation::UnitCommands::Values& input) {
     Lua::Parameters copy;
-    copy.components = input.components;
-    for (const auto& [key, value] : input.scalars)
-        copy.values[key] = static_cast<std::uint32_t>(value);
+    using Type = Data::VariantValueType;
+    for (const auto& [key, value] : input.scalars) copy.SetVariant(key, value);
     for (const auto& [key, array] : input.arrays)
-        copy.values[key] = Simulation::PlayerOperations::Array(array.begin(), array.end());
+        copy.SetOwnedBuffer(key, Type::dvt_Int32, array.data(), sizeof(int), array.size());
+    for (const auto& [key, ids] : input.components)
+        copy.SetOwnedBuffer(key, Type(0x401), ids.data(), sizeof(GameCore::Player::ComponentID), ids.size());
     for (const auto& [key, strings] : input.strings) {
-        if (strings.size() == 1) copy.values[key] = std::string(strings.front());
-        else copy.strings[key].assign(strings.begin(), strings.end());
+        if (strings.size() == 1) {
+            copy.SetVariant(key, std::string(strings.front()).c_str());
+            continue;
+        }
+        // TypedVariantVector uses dense indices in the simulator property stream.
+        auto items = std::make_shared<Data::TypedVariantMap>();
+        for (auto text : strings) items->SetVariant(items->GetSize(), std::string(text).c_str());
+        copy[key] = Data::TypedVariant(11, 0, 0x11000000, std::move(items));
     }
     return Read(copy);
 }

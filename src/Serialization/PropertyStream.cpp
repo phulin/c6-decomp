@@ -38,9 +38,16 @@ std::size_t buffer_size(const PlotYield::Property& value, bool typed) {
         case 1: case 5: if (width == 1) return length; break;
         case 6: if (width == 2) return length; break;
         case 2: case 3: case 4: if (width == 4) return length; break;
+        case 0x400: case 0x401: // XP2 ComponentID and ComponentID range
         case 20: case 21: if (width == 8) return length; break;
     }
     throw std::invalid_argument("unsupported property array");
+}
+
+bool empty_array(const PlotYield::Property& value) {
+    if ((value.flags && value.flags != array) || value.modifiers) return false;
+    return ((value.type == 2 || value.type == 3) && value.element_size == 4) ||
+           (value.type == 0x401 && value.element_size == 8);
 }
 
 // Saved configuration strings can have no buffer and still carry a
@@ -79,7 +86,7 @@ void write_value(std::ostream& out, const PlotYield::Property& value, PropertyKe
             Write(out, item.modifiers);
             write_value(out, item, keys, names, depth + 1, true);
         }
-    } else if (typed && empty_string(value) && value.bytes.empty() && !value.entries) {
+    } else if (typed && (empty_string(value) || empty_array(value)) && value.bytes.empty() && !value.entries) {
         Write(out, value.flags);
         Write(out, value.element_size);
         Write(out, Hash(value.bits));
@@ -120,6 +127,13 @@ void read_value(std::istream& in, PlotYield::Property& value, const PropertyName
             Read(in, item.type);
             Read(in, item.modifiers);
             read_value(in, item, names, depth + 1, true);
+        }
+    } else if (typed && empty_array(value)) {
+        value.bits = read<Hash>(in);
+        if (value.flags == array) {
+            // Civ6 VA 0x39683b5 clears the pointer and flags, retaining element size.
+            value.bits = 0;
+            value.flags = 0;
         }
     } else if (typed && empty_string(value)) {
         value.bits = read<Hash>(in);

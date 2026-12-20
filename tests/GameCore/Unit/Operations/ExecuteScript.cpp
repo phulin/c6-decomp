@@ -1,3 +1,10 @@
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+#include "GameCore/SharedParameters/Location1.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "Serialization/StringStream.hpp"
+#include <cstring>
+#include <bit>
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
@@ -226,6 +233,12 @@ void registered_streams() {
     cmd::Values input;
     input.strings[0x7ab4c6ad] = {"Study"};
     input.arrays[8] = {2, -1};
+    input.scalars[4] = -2;
+    input.components[12] = {GameCore::Player::ComponentID(0xfedcba9876543210ULL),
+                            GameCore::Player::ComponentID(0x1122334455667788ULL)};
+    input.strings[18] = {"one", "two", "three"};
+    auto* names = Data::TypedVariantManager::GetDefault();
+    check(names->RegisterKey("OnStart") == 0x7ab4c6ad, "native parameter key");
     check(!commands.MakeRequest(0x4d75cf01, input, request), "missing script command");
     Command::Register(commands, f);
     check(commands.MakeRequest(0x4d75cf01, input, request), "script command registration");
@@ -235,18 +248,35 @@ void registered_streams() {
     Serialization::OStream out{bytes, world.defs, {}};
     Serialization::IStream in{bytes, world.defs, {}};
     check(command.Write(out) && bytes.str()[0] == 2 && bytes.str()[8] == 5, "command version and name length");
+    Data::TypedVariantManager local;
     Command::ClassParameters copy;
+    copy.kParameters = lua::Parameters(&local);
     check(copy.Read(in) && copy.sFunctionName == "Study" && copy.modifiers == command.modifiers &&
-          copy.kParameters.values == command.kParameters.values, "command parameter stream");
+          copy.kParameters == command.kParameters, "command parameter stream");
+    check(local.names.at(0x7ab4c6ad) == "OnStart", "destination manager receives names");
+    check(bytes.str().find(std::string("OnStart\x05", 8)) != std::string::npos &&
+          bytes.str().substr(25, 22) == std::string("\4\0\0\0\0\0\2\0\0\0"
+                                                  "\0\0\0\0\0\0\0\0\xfe\xff\xff\xff", 22),
+          "named option and smallest unsigned key first with signed tag");
+    check(copy.kParameters.at(8).type == 2 && copy.kParameters.at(12).type == 0x401 &&
+          copy.kParameters.at(12).element_size == 8 && copy.kParameters.at(12).bytes.size() == 16 &&
+          copy.kParameters.at(12).bytes.substr(0, 8) == std::string("\x10\x32\x54\x76\x98\xba\xdc\xfe", 8),
+          "component range width, owner, type and ID bits");
     cmd::Codec codec{commands};
     std::stringstream packet;
     codec.WriteRequest(packet, request);
+    names->names.erase(0x7ab4c6ad);
     GameCore::Unit::Commands::Request decoded;
     codec.ReadRequest(packet, decoded);
+    check(names->names.at(0x7ab4c6ad) == "OnStart", "incoming names registered");
     request.parameters.reset();
     commands.Start(f.actor, decoded);
     check(f.calls == std::vector<std::string>{"Study"} &&
-          std::get<po::Array>(f.unit_map->values.at(8)).back() == UINT32_MAX, "decoded command dispatch");
+          f.unit_map->at(8).bytes.substr(4) == std::string(4, char(0xff)), "decoded command dispatch");
+
+    check(f.unit_map->at(4).AsInt() == -2 && f.unit_map->at(18).entries->size() == 3 &&
+          lua::FunctionName(*f.unit_map->at(18).entries, 2) == "three" &&
+          f.unit_map->at(12).bytes == copy.kParameters.at(12).bytes, "hook receives owned typed lists");
 
     Simulation::UnitOperations::Definitions empty({});
     Simulation::UnitOperations::Registry absent(empty);
@@ -262,17 +292,58 @@ void registered_streams() {
     std::stringstream saved;
     Serialization::OStream writer{saved, world.defs, {}};
     Serialization::IStream reader{saved, world.defs, {}};
-    check(operation.Write(writer) && saved.str()[0] == 1 && saved.str()[8] == 1, "operation map follows modifiers");
+    names->names.erase(0x7ab4c6ad);
+    check(operation.Write(writer) && saved.str().find("OnStart") != std::string::npos &&
+          saved.str()[0] == 1 && saved.str()[8] == 1, "operation map follows modifiers");
     GameCore::Unit::Operations::Node node;
     node.runtime_id = 0;
     node.parameters = registry.MakeParameters(0);
     auto& restored = dynamic_cast<Operation::ClassParameters&>(*node.parameters);
     check(restored.Read(reader) && restored.modifiers == -3 &&
-          restored.kParameters.values == operation.kParameters.values, "operation parameter stream");
+          restored.kParameters == operation.kParameters, "operation parameter stream");
     f.context.registry = &registry;
     ops::StartData start;
     handler->Start(f.manager, node, start);
     check(f.calls == std::vector<std::string>{"Study", "Study"}, "decoded operation dispatch");
+    Operation::ClassParameters empty_arrays;
+    empty_arrays.kParameters.SetOwnedBuffer(1, Data::VariantValueType::dvt_Int32, nullptr, 4, 0);
+    empty_arrays.kParameters.SetVariant(2, "");
+    std::stringstream zeros;
+    empty_arrays.WriteStream(zeros);
+    restored.ReadStream(zeros);
+    check(!restored.kParameters.at(1).flags && restored.kParameters.at(1).element_size == 4 &&
+          !restored.kParameters.at(2).flags && restored.kParameters.at(2).element_size == 1 &&
+          !restored.kParameters.contains(8), "inline empty arrays retain widths and replace stale entries");
+    std::stringstream bare;
+    Operation::ClassParameters blank;
+    blank.WriteStream(bare);
+    check(bare.str() == std::string("\1", 1) + std::string(11, '\0'), "empty map has no option header");
+    std::string old = bytes.str().substr(0, 17) + "!";
+    old.replace(0, 4, 4, char(0xff));
+    std::istringstream legacy(old);
+    Serialization::IStream legacy_reader{legacy, world.defs, {}};
+    check(copy.Read(legacy_reader) && legacy.peek() == '!' && copy.kParameters == operation.kParameters,
+          "negative command version leaves previous map and following bytes alone");
+    auto malformed = bytes.str();
+    const auto component = malformed.find(std::string("\x01\x04\0\0\2\0\0\x21", 8));
+    check(component != std::string::npos, "component type and owned range flags");
+    malformed[component + 8] = 4;
+    std::istringstream corrupt(malformed);
+    Serialization::IStream bad{corrupt, world.defs, {}};
+    try {
+        copy.Read(bad);
+        check(false, "component width mismatch accepted");
+    } catch (const std::invalid_argument&) {}
+    for (std::size_t length = 0; length < bytes.str().size(); ++length) {
+        std::istringstream cut(bytes.str().substr(0, length));
+        Serialization::IStream partial{cut, world.defs, {}};
+        try {
+            copy.Read(partial);
+            check(false, "truncated command accepted");
+        } catch (const std::runtime_error&) {
+            check(!cut, "truncated command read failure");
+        }
+    }
     std::istringstream truncated(saved.str().substr(0, 11));
     try {
         restored.ReadStream(truncated);
@@ -280,6 +351,65 @@ void registered_streams() {
     } catch (const std::runtime_error&) {
         check(!truncated, "short map read");
     }
+}
+
+void lifetimes() {
+    using namespace GameCore::SharedParameters;
+    check(std::bit_cast<GameCore::PlotCoord>(Location0{}) == GameCore::PlotCoord::Default() &&
+          std::bit_cast<GameCore::PlotCoord>(Location1{}) == GameCore::PlotCoord::Default(),
+          "both native coordinate bases start invalid");
+    std::unique_ptr<ops::Parameters> location = std::make_unique<SingleLocation>();
+    check(location->target == GameCore::PlotCoord::Default() && !location->modifiers, "single location defaults");
+    location.reset();
+    std::unique_ptr<Instance> unit = std::make_unique<SingleUnit>();
+    check(unit->modifiers == 0, "unit shared base default");
+    unit.reset();
+}
+
+void stream_services() {
+    struct Memory final : Serialization::IStream::Service, Serialization::OStream::Service {
+        std::string data;
+        std::size_t offset = 0;
+        const Serialization::IStream::ReadRequest* pending = nullptr;
+        void* destination = nullptr;
+        int Write(const void* bytes, std::size_t count) override {
+            data.append(static_cast<const char*>(bytes), count);
+            return 1;
+        }
+        std::size_t GetSize() const override { return data.size(); }
+        std::size_t GetOffset() const override { return offset; }
+        void Read(const Serialization::IStream::ReadRequest& request, void* target, std::size_t capacity) override {
+            check(!pending && request.m_uiSize == capacity && capacity <= data.size() - offset, "read bounds");
+            pending = &request;
+            destination = target;
+        }
+        void Block() override {
+            std::memcpy(destination, data.data() + offset, pending->m_uiSize);
+            offset += pending->m_uiSize;
+            pending = nullptr;
+        }
+    } service;
+    Simulation::Test::ConstructionFixture world;
+    std::stringstream bytes;
+    Serialization::IStream in{bytes, world.defs, {}};
+    Serialization::OStream out{bytes, world.defs, {}};
+    in.service = &service;
+    out.service = &service;
+    const std::string text("ab\0cd", 5);
+    out << text << std::string{};
+    check(service.data == std::string("\5\0\0\0ab\0cd\0\0\0\0", 13), "std::string byte length and no terminator");
+    std::string target;
+    in >> target;
+    check(target == text && &(in >> target) == &in && target.empty(), "embedded NUL and empty overwrite");
+    GameCore::Unit::Commands::ExecuteScript::ClassParameters command, read;
+    command.sFunctionName = "Start";
+    command.kParameters.SetVariant(3, -7);
+    GameCore::Unit::Operations::ExecuteScript::ClassParameters operation, restored;
+    operation.kParameters.SetVariant(6, 0xffffffffu);
+    check(command.Write(out) && operation.Write(out) && command.kParameters.GetSize() == 1 &&
+          read.Read(in) && restored.Read(in) && read.sFunctionName == "Start" &&
+          read.kParameters == command.kParameters && restored.kParameters == operation.kParameters &&
+          service.offset == service.data.size() && bytes.str().empty(), "service dispatch without byte fallback");
 }
 
 void command() {
@@ -300,11 +430,11 @@ void command() {
     script.Start(f.actor, request);
     check(!p.modifiers && f.trace.empty(), "empty command name");
     lua::Parameters typed;
-    typed.values[0x7ab4c6ad] = std::string("ScenarioCommand_Study");
-    typed.values[0xd98081f5] = std::string("ScenarioCommand_Minister");
-    typed.values[0x4e0f1ae7] = std::string("UNIT_SCOUT");
+    typed.SetVariant(0x7ab4c6ad, "ScenarioCommand_Study");
+    typed.SetVariant(0xd98081f5, "ScenarioCommand_Minister");
+    typed.SetVariant(0x4e0f1ae7, "UNIT_SCOUT");
     check(p.Read(typed), "read command");
-    typed.values.clear();
+    typed.clear();
     script.Start(f.actor, request);
     check(f.calls.back() == "ScenarioCommand_Minister" && f.trace == "CIIU?-H+ED" &&
           f.numbers == std::vector{3, -2} && f.unit_map == &p.kParameters &&
@@ -323,7 +453,7 @@ void command() {
     script.Start(f.actor, request);
     check(f.calls.back() == "ScenarioCommand_Study" && f.events.back().first == 1 &&
           f.events.back().second == -9 &&
-          std::get<po::Array>(f.unit_map->values.at(10)).back() == UINT32_MAX,
+          f.unit_map->at(10).bytes.substr(4) == std::string(4, char(0xff)),
           "fallback owns name and retains signed argument bits");
     f.called = false;
     script.Start(f.actor, request);
@@ -369,15 +499,15 @@ void operation() {
           !script.GetParameters(nullptr), "operation parameter views");
     check(!script.TryScriptCallback(f.manager, node, "OnStart"), "missing operation key");
     lua::Parameters input;
-    input.values[0x7ab4c6ad] = std::string{};
+    input.SetVariant(0x7ab4c6ad, "");
     check(p->Read(input) && !script.TryScriptCallback(f.manager, node, "OnStart") &&
           f.trace.empty(), "empty operation hook");
-    input.values[0x7ab4c6ad] = std::string("start");
-    input.values[0x9fa25682] = std::string("update");
-    input.values[0xfabe78af] = std::string("complete");
-    input.values[0x4834943e] = 2u;
+    input.SetVariant(0x7ab4c6ad, "start");
+    input.SetVariant(0x9fa25682, "update");
+    input.SetVariant(0xfabe78af, "complete");
+    input.SetVariant(0x4834943e, 2u);
     check(p->Read(input), "read typed operation");
-    input.values.clear();
+    input.clear();
     f.during = [&] { f.record.operations.location = {4, 5}; };
     check(!script.TryScriptCallback(f.manager, node, "OnStart") && f.trace == "CIIUHED" &&
           f.unit_map == &p->kParameters && f.numbers == std::vector{3, -2} &&
@@ -436,6 +566,8 @@ int main() {
     player();
     player_order();
     registered_streams();
+    lifetimes();
+    stream_services();
     command();
     operation();
 }

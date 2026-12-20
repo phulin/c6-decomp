@@ -1,4 +1,3 @@
-#include "GameCore/Unit/ScriptParameters.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"
@@ -1540,23 +1539,3 @@ void PlayerOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) cons
 }
 
 } // namespace GameCore::Messages
-
-namespace Simulation::UnitScript {
-
-// Unit maps and player vector maps both request option 1 (key names).
-void WriteMap(std::ostream& out, const GameCore::Lua::Parameters& map) {
-    if (!map.components.empty() || !map.strings.empty())
-        throw std::invalid_argument("unsupported unit script parameter array");
-    PlayerOperations::Parameters fields;
-    for (const auto& [key, value] : map.values) fields.set({key, value});
-    PlayerOperations::writeParameters(out, fields);
-}
-
-void ReadMap(std::istream& in, GameCore::Lua::Parameters& map) {
-    PlayerOperations::Parameters fields;
-    PlayerOperations::readParameters(in, fields);
-    map = {};
-    for (const auto& field : fields) map.values.emplace(field.first, field.second);
-}
-
-} // namespace Simulation::UnitScript

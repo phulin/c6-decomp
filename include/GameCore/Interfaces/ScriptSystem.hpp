@@ -2,20 +2,16 @@
 
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "Data/TypedVariant.hpp"
 #include <algorithm>
 
 struct lua_State;
 
 namespace GameCore::Lua {
 
-// Owned typed input for unit script requests. Player orders already have
-// their own insertion-ordered TypedVariantVectorMap.
-struct Parameters {
-    std::map<std::uint32_t, Simulation::PlayerOperations::Value> values;
-    std::map<std::uint32_t, std::vector<GameCore::Player::ComponentID>> components;
-    std::map<std::uint32_t, std::vector<std::string>> strings;
-};
+using Parameters = Data::TypedVariantMap;
+
+std::string FunctionName(const Parameters&, std::uint32_t key);
 
 inline std::string FunctionName(const auto& values, std::uint32_t key) {
     const auto it = values.find(key);
