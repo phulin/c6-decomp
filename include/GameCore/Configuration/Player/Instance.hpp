@@ -77,6 +77,8 @@ struct Instance : Simulation::Initialization::SlotValues {
     void SetCivilizationLevelTypeName(const char*);
     void SetAgendaTypeName(const char*);
     void SetLeaderName(const char*);
+    bool SetCivilizationDefaults();
+    bool SetLeaderDefaults();
     bool SetLeaderDefaults(const GameCore::Configuration::Game::Instance&);
 
     void SetLeaderTypeName(const char*);

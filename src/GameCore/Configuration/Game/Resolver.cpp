@@ -1,3 +1,10 @@
+#include "Database/Interfaces.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/Configuration/Game/Resolver.hpp"
@@ -318,52 +325,137 @@ void set_level(GameCore::Configuration::Player::Instance& slot, const LeaderRule
     if (civ.level_name.empty()) slot.level = civ.level;
 }
 
-} // namespace
+std::optional<std::string> first_text(Database::IDatabaseConnection1* db, const char* sql, const char* key) {
+    if (!db) return {};
+    std::unique_ptr<Database::IDatabaseQuery1> query(db->Query(sql, -1));
+    if (!query || !query->Bind(1, key, true) || !query->Step()) return {};
+    const char* value = query->GetText(0);
+    std::string result = value ? value : "";
+    query->Reset();
+    return result;
+}
 
-// Linux XP2 RVA 0x28eb3b0
-bool LeaderSetup::SetCivilizationDefaults(GameCore::Configuration::Player::Instance& slot) const {
-    if (!slot.civilization) {
-        if (slot.leader == none || slot.leader == random_type || !slot.leader_name) {
-            slot.SetCivilizationTypeName(nullptr);
-        } else if (rules.links_available) {
-            const auto row = std::ranges::find(rules.civilization_leaders, *slot.leader_name,
-                                               &Pool::value_type::first);
-            if (row != rules.civilization_leaders.end()) slot.SetCivilizationTypeName(row->second.c_str());
-        }
-    }
-    if (slot.civilization == none || !slot.civilization) {
-        slot.SetLeaderTypeName(slot.civilization == none ? "RANDOM" : "UNDEFINED");
+bool leader_defaults(GameCore::Configuration::Player::Instance& slot,
+                     const GameCore::Configuration::Game::Instance* config) {
+    const auto type = slot.GetLeaderTypeID();
+    if (!type || type == none) {
+        slot.SetLeaderName(nullptr);
         slot.SetAgendaTypeName(nullptr);
-    } else {
-        if (!slot.leader || slot.leader == none || slot.leader == random_type) {
-            if (!rules.links_available) throw std::logic_error("civilization defaults need leader links");
-            const std::string* first = nullptr;
-            for (const auto& [leader, civ] : rules.civilization_leaders) {
-                if (slot.civilization_name == civ && (!first || leader < *first)) first = &leader;
-            }
-            if (first) slot.SetLeaderTypeName(first->c_str());
-            if (slot.IsMajor() && (!slot.leader_name || slot.leader_name->empty())) {
-                if (rules.leaders.empty()) throw std::logic_error("missing fallback leader definition");
-                slot.SetLeaderTypeName(rules.leaders.front().name.c_str());
-            }
-        }
-        for (const auto& civ : rules.civilizations) {
-            if (GameCore::Utilities::MakeHash(civ.name.c_str()) == slot.civilization) {
-                set_level(slot, civ);
-                if (slot.GetCivilizationDescription().empty())
-                    slot.SetCivilizationDescription(civ.description.c_str());
-                if (slot.GetCivilizationShortDescription().empty())
-                    slot.SetCivilizationShortDescription(civ.short_description.c_str());
-                if (slot.GetCivilizationAdjective().empty())
-                    slot.SetCivilizationAdjective(civ.adjective.c_str());
-                break;
-            }
-        }
-        slot.SetColor(none);
+        return true;
     }
-    slot.SetLeaderDefaults(game.config);
+    const char* name = slot.GetLeaderTypeName(false);
+    if (config) {
+        const auto row = config->leader_display_names.find(type);
+        if (row != config->leader_display_names.end() && IsNullOrEmpty(slot.display_name.c_str()))
+            slot.SetLeaderName(row->second.c_str());
+        const auto& rows = config->historical_agendas;
+        const auto match = name ? rows.find(name) : rows.end();
+        slot.SetAgendaTypeName(match == rows.end() ? nullptr : match->second.c_str());
+    } else {
+        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(type);
+        if (leader && IsNullOrEmpty(slot.display_name.c_str())) slot.SetLeaderName(leader->GetName());
+        const auto agenda = first_text(GameCore::Context::Globals::GetGameplayDatabase(),
+            "SELECT AgendaType FROM HistoricalAgendas WHERE LeaderType = ?", name);
+        slot.SetAgendaTypeName(agenda ? agenda->c_str() : nullptr);
+    }
     return true;
 }
+
+void civilization_defaults(GameCore::Configuration::Player::Instance& slot, const LeaderRules* rules) {
+    auto* db = rules ? nullptr : GameCore::Context::Globals::GetGameplayDatabase();
+    if (!slot.GetCivilizationTypeID()) {
+        const auto leader = slot.GetLeaderTypeID();
+        if (leader == none || leader == random_type || !slot.GetLeaderTypeName(false)) {
+            slot.SetCivilizationTypeName(nullptr);
+        } else if (!rules) {
+            const auto civ = first_text(db,
+                "SELECT CivilizationType FROM CivilizationLeaders WHERE LeaderType = ? LIMIT 1",
+                slot.GetLeaderTypeName(false));
+            if (civ) slot.SetCivilizationTypeName(civ->c_str());
+        } else if (rules->links_available) {
+            const auto row = std::ranges::find(rules->civilization_leaders, slot.GetLeaderTypeName(false),
+                                               &LeaderSetup::Pool::value_type::first);
+            if (row != rules->civilization_leaders.end()) slot.SetCivilizationTypeName(row->second.c_str());
+        }
+    }
+    const auto type = slot.GetCivilizationTypeID();
+    if (type == none || !type) {
+        slot.SetLeaderTypeName(type == none ? "RANDOM" : "UNDEFINED");
+        slot.SetAgendaTypeName(nullptr);
+        return;
+    }
+    const auto leader = slot.GetLeaderTypeID();
+    if (!leader || leader == none || leader == random_type) {
+        if (rules) {
+            if (!rules->links_available) throw std::logic_error("civilization defaults need leader links");
+            const std::string* first = nullptr;
+            for (const auto& [name, civ] : rules->civilization_leaders) {
+                if (slot.civilization_name == civ && (!first || name < *first)) first = &name;
+            }
+            if (first) slot.SetLeaderTypeName(first->c_str());
+        } else {
+            const auto first = first_text(db,
+                "SELECT LeaderType FROM CivilizationLeaders WHERE CivilizationType = ? ORDER BY LeaderType LIMIT 1",
+                slot.GetCivilizationTypeName(false));
+            if (first) slot.SetLeaderTypeName(first->c_str());
+        }
+        if (slot.IsMajor() && IsNullOrEmpty(slot.GetLeaderTypeName(false))) {
+            if (rules) {
+                if (rules->leaders.empty()) throw std::logic_error("missing fallback leader definition");
+                slot.SetLeaderTypeName(rules->leaders.front().name.c_str());
+            } else if (const auto* first = GameCore::Definitions::GetLeaderDefinitions().At(0)) {
+                slot.SetLeaderTypeName(first->GetLeaderType());
+            }
+        }
+    }
+    auto describe = [&](const char* description, const char* name, const char* adjective) {
+        if (slot.GetCivilizationDescription().empty()) slot.SetCivilizationDescription(description);
+        if (slot.GetCivilizationShortDescription().empty()) slot.SetCivilizationShortDescription(name);
+        if (slot.GetCivilizationAdjective().empty()) slot.SetCivilizationAdjective(adjective);
+    };
+    if (rules) {
+        for (const auto& civ : rules->civilizations) {
+            if (GameCore::Utilities::MakeHash(civ.name.c_str()) != type) continue;
+            set_level(slot, civ);
+            describe(civ.description.c_str(), civ.short_description.c_str(), civ.adjective.c_str());
+            break;
+        }
+    } else if (const auto* civ = GameCore::Definitions::GetCivilizationDefinitions().Find(type)) {
+        slot.SetCivilizationLevelTypeName(civ->GetStartingCivilizationLevelType());
+        describe(civ->GetDescription(), civ->GetName(), civ->GetAdjective());
+    }
+    slot.SetColor(none);
+}
+
+} // namespace
+
+bool LeaderSetup::SetCivilizationDefaults(GameCore::Configuration::Player::Instance& slot) const {
+    civilization_defaults(slot, &rules);
+    return slot.SetLeaderDefaults(game.config);
+}
+
+} // namespace Simulation::Initialization
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28eb3b0
+bool Instance::SetCivilizationDefaults() {
+    Simulation::Initialization::civilization_defaults(*this, nullptr);
+    return SetLeaderDefaults();
+}
+
+// Linux XP2 RVA 0x28ebae0
+bool Instance::SetLeaderDefaults() {
+    return Simulation::Initialization::leader_defaults(*this, nullptr);
+}
+
+bool Instance::SetLeaderDefaults(const GameCore::Configuration::Game::Instance& config) {
+    return Simulation::Initialization::leader_defaults(*this, &config);
+}
+
+} // namespace GameCore::Configuration::Player
+
+namespace Simulation::Initialization {
 
 LeaderSetup::Pool LeaderSetup::candidates(const GameCore::Configuration::Player::Instance& slot, const Pool& all) const {
     Pool result;
