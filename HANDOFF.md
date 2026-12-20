@@ -20,15 +20,23 @@ gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbaria
 
 ## Source and current records
 
-The `include`, `src` and `tests` trees share the same module paths. Follow
+Migrate existing implementations to `native/src` and focused checks to
+`native/tests`. Include the owner's generated header. Keep one original
+`// Linux XP2 RVA 0x...` comment per address above its implementation.
+After building the native archive, run `python3 -B tools/reconstruction/progress.py`
+to generate `target/reconstruction/progress/remaining.tsv`. This is the queue
+for header migration. It separates source coverage from emitted symbols.
+Machine code comparisons come after migration.
+
+The simulator's `include`, `src` and `tests` trees share the same module paths. Follow
 native ownership under `GameCore`, `GameEffects`, `Hex` and related directories.
 Use PascalCase for class and topic files, including simulator integrations.
 Use generated XP2 declarations and native namespaces for migrated code.
 Keep the hotseat driver outside the native library. Use PascalCase for nested
 namespaces.
 
-Use the generated [runtime worklist](docs/runtime_worklist.md) as the current
-queue. Keep historical sampling totals separate. [Function records](docs/functions/)
+Use the generated [runtime worklist](docs/runtime_worklist.md) for pending
+simulator decompilations. Keep historical sampling totals separate. [Function records](docs/functions/)
 connect native addresses to implementations, direct checks and known limits.
 The guides under `docs/templates` describe shared generic C++ families and
 their evidence.

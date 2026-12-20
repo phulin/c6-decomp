@@ -2,7 +2,7 @@
 
 Run `python3 -B tools/reconstruct.py -j 4` from the repository root. This writes
 generated headers, audits and staged definitions under `target/reconstruction`.
-Clang 6 compiles the staged sources into `target/cpp/reconstruction/libxp2.a`
+Clang 6 compiles the installed sources into `target/cpp/reconstruction/libxp2.a`
 using C++17 and libc++ 6 with optimization disabled.
 
 Use the [pinned game image and graph](../../docs/graph.md), the existing
@@ -28,11 +28,43 @@ The extractor and AST reader are host tools. The generated C++ is checked by the
 * Run `python3 -B -m unittest discover -s tools/reconstruction` for tool tests.
   Tests depending on local evidence require the generated indexes and dumps.
 
-Use `python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`
-for one native test, or `--tests` for all of them. The incremental build compiles
-ordinary definitions under `native/src` and can also include the staged methods
-with `--ports target/reconstruction/ports`. Include template definitions from
-the corresponding `.inl` files in translation units that instantiate them.
+## Native builds and migration
+
+For a header-only setup run
+`python3 -B tools/reconstruct.py --headers-only --standalone --strict-layout -j 6`.
+Generated files belong under `target/reconstruction`. Change the generator
+or the host declarations when a declaration needs correction.
+
+Run `cmake --build target/cpp --target xp2` to compile all of `native/src`
+and verify every strong linkage listed in `native/ports.tsv`. The
+`check_xp2` target also links and runs all native tests. For a focused test,
+run `python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`
+with the actual test path. Use `--tests` to select all tests. Include the
+corresponding `.inl` definitions where a translation unit instantiates
+templates. `instantiate.py` generates explicit instantiations from DWARF
+under `target/cpp/reconstruction`, including factory registrations, signals,
+cache nodes, gossip and definition collections. It creates no startup objects.
+Check for missing includes hidden by source batches with
+`python3 -B tools/reconstruction/standalone.py --sources -j 6`.
+Use `python3 -B tools/rebuild_cost.py --native` for this Ninja log.
+
+To refresh the source audit and candidate list with unchanged indexes, run
+`python3 -B tools/reconstruct.py --reuse-dwarf --source-ast target/reconstruction/source-ast -j 6`.
+Omit the reuse options when their inputs have changed. With a current
+audit, `python3 -B tools/reconstruction/migrate.py -j 6` stages additional
+definitions under `migration`. Use `--owners '^GameCore::City::'` to restrict
+the run and write to `filtered`. Inspect the decision log `ports.jsonl` and
+candidate sources there. Use `--install` to add accepted definitions.
+The installed tree remains the source of truth for manually migrated methods.
+
+After a successful build, run `python3 -B tools/reconstruction/progress.py`.
+It checks the archive against the pinned ELF and writes `progress/addresses.tsv`,
+`progress/remaining.tsv` and `progress/summary.json`. Add `--register` to
+record newly confirmed strong symbols in the manifest. Add
+`--pair-destructors` to annotate alternate destructor entry points when the
+original and rebuilt symbols identify one tagged definition. Rebuild after
+installation or registration. `specials.py --probe` can identify implicit
+special members. Probe-only symbols never enter the library.
 
 ## Reading the results
 
@@ -60,8 +92,8 @@ Simulation dependencies. Each directory contains a summary, per-owner facts
 and per-method results. A matching declaration does not establish behavior.
 
 [Port staging](port.md) logs each accepted and rejected method in
-`ports/ports.jsonl`. The compiler consumes the listed sources and the
-symbol check compares their exports to the pinned image. Remaining externals
+`ports/ports.jsonl`. The migration tool considers these
+verified leaves alongside the source audit and skips installed addresses. Remaining externals
 can be unresolved in a static archive. Linking, runtime behavior and matching
 the original machine code are separate checks.
 

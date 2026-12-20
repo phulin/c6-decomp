@@ -1,0 +1,105 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from instantiate import factories
+from migrate import linkage_at, publish, rejected, transplant, unique_by_address
+from progress import destructor_pairs, register, sites
+
+
+class MigrationTest(unittest.TestCase):
+    def test_unambiguous_source_and_native_linkage(self):
+        entries = [(1, "f"), (1, "g"), (2, "h"), (1, "i")]
+        self.assertEqual(unique_by_address(entries), {2: "h"})
+        method = dict(linkage="D2", linkages=["D2", "D0"])
+        self.assertEqual(linkage_at(method, {"D0"}), "D0")
+        self.assertIsNone(linkage_at(method, {"D1"}))
+
+    def test_factory_instance(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            header = root / "include/GameEffects/Effects/Sample.hpp"
+            header.parent.mkdir(parents=True)
+            header.touch()
+            data = dict(owner="GameEffects::AutoRegister",
+                        name="GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, "
+                             "GameEffects::Factories::EffectFactory<GameEffects::Effects::Sample> >")
+            file = root / "instances.jsonl"
+            file.write_text(json.dumps(data) + "\n")
+            (name, source), = factories(root)
+            self.assertEqual(name, "EffectFactory_0")
+            self.assertIn('#include "GameEffects/Effects/Sample.hpp"', source)
+            self.assertIn("template class " + data["name"] + ";", source)
+            file.write_text(file.read_text().replace("IModifierEffectFactory", "IRequirementFactory"))
+            with self.assertRaises(ValueError):
+                list(factories(root))
+
+    def test_diagnostics_attribute_to_correct_body(self):
+        lines = {"/a.cpp": {5: "0x1", 10: "0x2"}}
+        log = "/a.cpp:1:1: error: prelude\n/a.cpp:9:2: error: one\n/a.cpp:10:3: error: two\n"
+        self.assertEqual(rejected(log, lines), {"0x1": "one", "0x2": "two"})
+
+    def test_limited_signature_changes(self):
+        native = dict(owner="N::Handler", name="Create", type="N::Handler *", static=True, params=[])
+        ast = dict(native, kind="method", body_simulation=[])
+        row = dict(owner="N::Handler", native=native, ast=[ast], signature="mismatch")
+        self.assertEqual(transplant(row, "{ return std::make_unique<Handler>(); }"),
+                         "{ return new Handler(); }")
+        self.assertIsNone(transplant(row, "{ return std::make_unique<Other>(); }"))
+        self.assertIsNone(transplant(row, "{ return std::make_unique<Handler>(1); }"))
+
+    def test_yield_expansion(self):
+        native = dict(owner="GameCore::AI::Production", name="InitializeData", static=False)
+        ast = dict(native, kind="method", body_simulation=["Simulation"])
+        row = dict(owner=native["owner"], native=native, ast=[ast], signature="mechanical")
+        body = "{ return Simulation::YieldAnalysis::Initialize(args, &Data::amount, &Data::yield); }"
+        code = transplant(row, body)
+        self.assertIn("data->amount = amount;", code)
+        self.assertIn("data->yield = static_cast<YieldTypes>(yield);", code)
+        self.assertNotIn("Simulation", code)
+        self.assertIsNone(transplant(row, body.replace("&Data::yield", "&Wrong::yield")))
+
+    def test_pair_only_confirmed_destructors(self):
+        original = {"0x1": {"_ZN1AD1Ev", "_ZN1AD2Ev"}, "0x2": {"_ZN1AD0Ev"},
+                    "0x3": {"_ZN1BD0Ev"}}
+        strong = {"_ZN1AD2Ev", "_ZN1AD0Ev", "_ZN1BD0Ev"}
+        direct = {"0x1": "src/A.cpp"}
+        self.assertEqual(list(destructor_pairs(direct, original, strong)), [("0x2", "0x1")])
+        self.assertFalse(list(destructor_pairs(direct, original, {"_ZN1AD0Ev"})))
+
+    def test_explicit_entry_point(self):
+        with TemporaryDirectory() as work:
+            table = Path(work) / "ports.tsv"
+            table.write_text("rva\toutput\tevidence\tlinkage\n")
+            direct = {"0x1": "src/A.cpp"}
+            original = {"0x1": {"_ZN1AD0Ev"}}
+            self.assertEqual(register(table, direct, original, {"_ZN1AD2Ev"}, True), 0)
+            self.assertEqual(register(table, direct, original, {"_ZN1AD0Ev"}, True), 1)
+            with self.assertRaises(ValueError):
+                register(table, direct, original, {"_ZN1AD2Ev"}, False)
+
+    def test_publication_preserves_work_and_rejects_duplicates(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            out, dest = root / "stage", root / "native"
+            path = Path("src/A.cpp")
+            for folder in (out, dest):
+                (folder / "src").mkdir(parents=True)
+            (dest / path).write_text('#include "A.hpp"\n\n// Linux XP2 RVA 0x1\nvoid A::f() {}\n')
+            (out / path).write_text('#include "A.hpp"\n\n// Linux XP2 RVA 0x2\nvoid A::g() {}\n')
+            item = dict(status="staged", rva="0x2", output="src/A.cpp", evidence="source", linkage="g")
+            (out / "ports.jsonl").write_text(json.dumps(item) + "\n")
+            publish(out, dest)
+            self.assertEqual((dest / path).read_text().count('#include "A.hpp"'), 1)
+            self.assertEqual(sites(root)[0], {"0x1": "src/A.cpp", "0x2": "src/A.cpp"})
+            with self.assertRaises(ValueError):
+                publish(out, dest)
+            with (dest / path).open("a") as file:
+                file.write("// Linux XP2 RVA 0x2\n")
+            with self.assertRaises(ValueError):
+                sites(root)
+
+
+if __name__ == "__main__":
+    unittest.main()
