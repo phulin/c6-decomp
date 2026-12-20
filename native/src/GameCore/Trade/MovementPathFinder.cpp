@@ -19,6 +19,20 @@
 namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x26aeba0
-MovementPathFinder::MovementPathFinder() = default;
+MovementPathFinder::MovementPathFinder() : m_ePlayer(PlayerTypes::NO_PLAYER), m_uiModifiers(0) {}
+
+// Linux XP2 RVA 0x26aec00
+void MovementPathFinder::Initialize(const Pathfinder::InitializationParameters & kParams) {
+    Pathfinder::Instance::Initialize(kParams);
+}
+
+// Linux XP2 RVA 0x26aec10
+void MovementPathFinder::Uninitialize() {
+    Pathfinder::Instance::Uninitialize();
+}
+
+// Linux XP2 RVA 0x26aebd0
+// Linux XP2 RVA 0x26aebe0
+MovementPathFinder::~MovementPathFinder() = default;
 
 } // namespace GameCore::Trade
