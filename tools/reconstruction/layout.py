@@ -1,15 +1,83 @@
 """Measure XP2 object layouts with Clang 6, independently of libclang AST facts."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 
 from eastl_flags import eastl_flags
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from inventory import IMAGE, MODULE, ROOT
+
+CLIMATE = "GameCore::Game::Climate::"
+
+
+def climate_symbols(image):
+    if not image.is_file():
+        return []
+    with image.open("rb") as binary:
+        if hashlib.file_digest(binary, "sha256").hexdigest() != MODULE:
+            raise ValueError(f"unexpected XP2 image: {image}")
+    output = subprocess.check_output(["nm", "-D", "--defined-only", "-j", image], text=True)
+    return [name for name in output.splitlines() if name.startswith("_ZTC")]
+
+
+def climate_offsets(records, symbols):
+    """Resolve only the two Climate layouts justified by the pinned image."""
+    model = records.get(CLIMATE + "ClimateDataModel")
+    data = records.get(CLIMATE + "ClimateData")
+    if not model or not model.get("size") or not data or data["bases"] or not data.get("size"):
+        return {}
+
+    def fields(row):
+        return [m for m in row["members"] if m["kind"] == "field" and not m.get("static")]
+
+    # Itanium places the vptr first, then the only virtual base. DWARF
+    # leaves no room for padding between them in a complete leaf model.
+    # Secondary construction vtables give displacements to a shared
+    # ClimateData in a different object and cannot be used here.
+    result = {}
+    pointer = 8  # XP2 x86-64
+    if not any(position(f) == 0 and not f.get("artificial") for f in fields(data)):
+        return {}
+    for base in model["bases"]:
+        leaf = records.get(base["name"])
+        if not leaf or len(leaf["bases"]) != 1 or len(fields(leaf)) != 1:
+            continue
+        shared = leaf["bases"][0]
+        vptr, = fields(leaf)
+        if (shared["name"] == data["name"] and " virtual " in shared["decl"]
+                and vptr.get("artificial") and vptr["name"].startswith("_vptr")
+                and position(vptr) == 0 and leaf.get("size") == pointer + data["size"]):
+            result[leaf["name"], data["name"]] = (leaf["size"] - data["size"], "DWARF vptr and sizes")
+
+    # The handler adds no state or bases to its sole primary base. Its
+    # complete-object virtual bases therefore have the model's positions.
+    # Itanium _ZTC <derived> <offset> _ <base> encodes these in bytes.
+    handler = records.get(CLIMATE + "ClimateDataHandler")
+    if (not handler or fields(handler) or len(handler["bases"]) != 1
+            or handler["bases"][0]["name"] != model["name"]
+            or position(handler["bases"][0]) != 0 or " virtual " in handler["bases"][0]["decl"]
+            or handler.get("size") != model.get("size")):
+        return result
+    locations = {}
+    for symbol in symbols:
+        match = re.fullmatch(r"_ZTCN8GameCore4Game7Climate18ClimateDataHandlerE"
+                             r"(\d+)_NS1_(\d+)([A-Za-z_]\w*)E", symbol)
+        if match and int(match[2]) == len(match[3]):
+            locations.setdefault(CLIMATE + match[3], []).append((int(match[1]), symbol))
+    primary = locations.get(model["name"], [])
+    if len(primary) == 1 and primary[0][0] == 0:
+        for base in model["bases"]:
+            entries = locations.get(base["name"], [])
+            if len(entries) == 1 and " virtual " in base["decl"]:
+                result[model["name"], base["name"]] = entries[0]
+    return result
 
 
 def native_types(path):
@@ -113,7 +181,7 @@ def normalized(name):
     return re.sub(r"\s+", "", name)
 
 
-def check(native, measured):
+def check(native, measured, virtual_offsets=None):
     mismatches, unknown = [], []
     result = dict(owner=native["name"], size=native.get("size"), actual=measured,
                   bases=[], fields=[], mismatches=mismatches, unknown=unknown)
@@ -139,7 +207,13 @@ def check(native, measured):
                 direct = [v for v in remaining if not v["virtual"]]
                 if len(direct) == 1:
                     match, pairing = direct[0], "sole_nonvirtual"
-            result["bases"].append(dict(name=b["name"], bits=expected, measured=match, pairing=pairing))
+            entry = dict(name=b["name"], bits=expected, measured=match, pairing=pairing)
+            if expected is None and virtual_offsets and b.get("offset_gap") == "location expression":
+                evidence = virtual_offsets.get((native["name"], b["name"]))
+                if evidence:
+                    expected = entry["bits"] = evidence[0] * 8
+                    entry["offset_source"] = evidence[1]
+            result["bases"].append(entry)
             if not match:
                 unknown.append(label + " identity")
                 continue
@@ -185,6 +259,7 @@ def check(native, measured):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--image", type=Path, default=IMAGE)
     p.add_argument("--tree", type=Path, default=ROOT / "target/reconstruction/generated")
     p.add_argument("--types", type=Path, default=ROOT / "target/reconstruction/types.jsonl")
     p.add_argument("--build", type=Path, default=ROOT / "target/cpp")
@@ -204,12 +279,16 @@ def main():
     counts, multi, offsets = Counter(), Counter(), Counter()
     sizes, fields = Counter(), Counter()
     args.out.mkdir(parents=True, exist_ok=True)
+    with args.types.open() as stream:
+        climate = {row["name"]: row for row in map(json.loads, (line for line in stream if CLIMATE in line))
+                   if row["name"].startswith(CLIMATE)}
+    virtual_offsets = climate_offsets(climate, climate_symbols(args.image)) if climate else {}
     seen = set()
     with (args.out / "layouts.jsonl").open("w") as stream:
         for t in native_types(args.types):
             name = t["name"]
             seen.add(name)
-            row = check(t, measured.get(name))
+            row = check(t, measured.get(name), virtual_offsets)
             if name not in generated:
                 row["status"] = "not_generated"
             counts[row["status"]] += 1
