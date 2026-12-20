@@ -1,5 +1,7 @@
 #pragma once
 
+namespace GameCore::Player { struct Diplomacy; }
+
 struct FAutoArchive;
 
 // The XP2 base is polymorphic. Its delta, streaming and desync methods are
@@ -13,6 +15,8 @@ protected:
 template<class T, class Owner = void>
 class FAutoVariable : public FAutoVariableBase {
     friend Owner;
+    // Diplomacy owns the dynamic visibility variable specialized on Player::Instance.
+    friend struct GameCore::Player::Diplomacy;
     FAutoArchive* m_owner = nullptr;
     T m_value{};
 

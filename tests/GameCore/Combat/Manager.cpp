@@ -1015,7 +1015,7 @@ void check_strength_rules()
     first.AddDiplomaticCombatModifier(2, 1, -3, true);
     first.AddDiplomaticCombatModifier(3, 1, 5, false);
     first.source_turn.fill(10);
-    check(first.combat_modifiers.size() == 12 && first.combat_modifiers.back().amount == 5 &&
+    check(first.CombatModifiers().size() == 12 && first.CombatModifiers().back().m_iCombatBonus == 5 &&
         first.GetCurrentDiplomaticCombatModifier(false, 12) == 29 &&
         first.GetCurrentDiplomaticCombatModifier(true, 11) == -3 &&
         first.GetCurrentDiplomaticCombatModifier(true, 12) == 0, "source filter and inclusive expiry");
@@ -1028,15 +1028,15 @@ void check_strength_rules()
     check(rules.GetDiplomaticCombatBonus(&a, CombatType::melee) == 28 * 256 &&
         rules.GetDiplomaticCombatBonus(&a, CombatType::religious) == -3 * 256 &&
         !rules.GetDiplomaticCombatBonus(nullptr, CombatType::melee), "diplomacy reason and unit gate");
-    first.visibility[2] = 4;
-    second.visibility[1] = 1;
+    first.EditVisibilityLevels()[2] = GameCore::DiplomaticVisibilityTypes(4);
+    second.EditVisibilityLevels()[1] = GameCore::DiplomaticVisibilityTypes(1);
     a.ChangeEachDiploVizCombatModifier(1);
     a.ChangeHigherDiploVizCombatModifier(3);
     check(rules.GetEspionageCombatBonus(&a, 2) == 13 * 256 &&
         !rules.GetEspionageCombatBonus(&a, -1) && !rules.GetEspionageCombatBonus(nullptr, 1),
         "visibility advantage and absolute term");
-    first.visibility[2] = 1;
-    second.visibility[1] = 3;
+    first.EditVisibilityLevels()[2] = GameCore::DiplomaticVisibilityTypes(1);
+    second.EditVisibilityLevels()[1] = GameCore::DiplomaticVisibilityTypes(3);
     check(rules.GetEspionageCombatBonus(&a, 2) == 256, "negative advantage ignored");
     rules.players[2].major = false;
     check(!rules.GetEspionageCombatBonus(&a, 2), "major opponent required");

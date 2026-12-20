@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x241f8b0	GameCore::City::Instance::EditCulture	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x24204f0	GameCore::City::Culture::SetMinEraEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
 0x2420e50	GameCore::District::Instance::ChangeTourismChange	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
-0x2429200	Simulation::Tourism::Player::SetAllianceTourismMultiplier	tests/GameCore/City/Culture.cpp player_totals	implemented	-
+0x2429200	GameCore::Player::Diplomacy::SetAllianceTourismMultiplier	tests/GameCore/City/Culture.cpp player_totals	implemented	-
 0x242b350	GameCore::City::Culture::ChangeTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy	implemented	Signed 32-bit addition wraps.
 0x242b370	GameCore::City::Culture::ChangeImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
 0x242b390	GameCore::City::Culture::ChangeNationalParkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-

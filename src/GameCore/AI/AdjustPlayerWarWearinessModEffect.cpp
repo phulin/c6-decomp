@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Simulation/FoundCity/Player.hpp"
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
 

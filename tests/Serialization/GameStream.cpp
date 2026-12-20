@@ -4444,7 +4444,6 @@ void player_prefix(const char* path) {
                                                  {.leader = std::span<const Id>{}}};
         DistrictManager zoning{};
         GameCore::Player::Diplomacy contact{};
-        Diplomacy::WearinessDistribution distribution{};
         Tourism::Player visitor{id};
         GameCore::Player::Espionage espionage{id};
         Elimination::Captivity captivity{};
@@ -4488,7 +4487,6 @@ void player_prefix(const char* path) {
             {Economic{100}, std::vector<std::optional<def::Resource_Consumption>>(resources.size())}});
         auto& p = *slot;
         slots.relations.players[id] = &p.contact;
-        state.city_weariness[id] = &p.distribution.losses;
         state.tourism[id] = &p.visitor;
         p.trade.definitions = {Id(yields.size()), Id(improvements.size()), Id(terrains.size())};
         p.account.trade.emplace(routes, id);
@@ -4573,7 +4571,7 @@ void player_prefix(const char* path) {
             state.stats[id] = p.account.stats = p.grant.statistics = congress.statistics = &live;
             codecs.emplace(id, Codecs{
                 {city, p.overrides, continents, &tourism},
-                {p.contact, world.diplomacy[id], p.distribution.losses, p.visitor,
+                {p.contact,
                  yields, units, actions, sources, civics, technologies, civs},
                 {p.zoning, sites, {districts}, yields, classes, features, improvements, abilities, promotions, technologies, civics},
                 {p.espionage, p.captivity, commands, definitions},

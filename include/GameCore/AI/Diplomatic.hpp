@@ -130,7 +130,7 @@ private:
     bool m_tradeWithHuman = false; // 0x61e8
     TreeModifierList m_influenceModifiers; // 0x61f0
 public:
-    const GameCore::Player::Diplomacy* relations = nullptr;
+    GameCore::Player::Diplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
     bool no_penalties = false, enforce_borders = false;
     std::array<std::int32_t, 64> liberated{}, razed{};

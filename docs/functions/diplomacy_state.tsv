@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x23a1490	GameEffects::Effects::AddDiploYieldModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	True
 0x2ab4410	Simulation::Diplomacy::PlayerDiploInitParameters::PlayerDiploInitParameters	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Both flags initially clear
 0x2428e40	GameCore::Player::Diplomacy::SetWarmongerScalingMultiplier	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Raw signed Q8
-0x2a9db60	GameCore::Player::Diplomacy::Reset	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Supply definition counts, transfers, tourism and city weariness. Scratch uses separate action and occupation records.
+0x2a9db60	GameCore::Player::Diplomacy::Reset	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Supply definition counts and optional transfers. Scratch and live Diplomacy own independent occupation, action, tourism and weariness fields.
 0x2aa0ef0	GameCore::Player::Diplomacy::Initialize	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Sixteen game signal subscriptions, two ordinary blackboard passes. Archive diagnostics are external. Bind the parent used by GetDiplomaticState.
 0x2aa2b80	GameCore::Player::Diplomacy::Uninitialize	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Disconnect the sixteen game handles, release blackboard trackers and clear the parent link.
 0x2aa1a50	GameCore::Player::Diplomacy::OnPlayerDestroyed	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Ends war and clears current, past and incursion rows for other players

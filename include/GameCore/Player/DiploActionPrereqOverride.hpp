@@ -10,7 +10,7 @@ public:
     // XP2 declaration 0x2ab8ec0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
+    bool operator==(const DiploActionPrereqOverride&) const = default;
     GameCore::AI::DiplomaticActions m_eDiploAction;  // 0x0
     GameCore::CivicTypes m_eCivicType;  // 0x4
     GameCore::TechTypes m_eTechType;  // 0x8

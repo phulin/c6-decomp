@@ -251,10 +251,10 @@ void weapons() {
     f.game.player_lifecycle.diplomacy = &stateBindings;
     wars.rules[0x1b4d9d8f].index = 0;
     check(rules.CanWMDStrikePlayer(a, b), "legal war declaration");
-    wars.players[0].banned = {1};
+    diplomacy[0].EditBans() = {1};
     check(!rules.CanWMDStrikePlayer(a, b), "attacker action ban");
-    wars.players[0].banned.clear();
-    wars.players[1].banned = {1};
+    diplomacy[0].EditBans().clear();
+    diplomacy[1].EditBans() = {1};
     f.plot.owner = 1;
     check(!rules.CanWMDStrikePlot(a, weapon, &center), "center owner veto");
     f.plot.owner = 0;

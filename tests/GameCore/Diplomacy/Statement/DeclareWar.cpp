@@ -504,12 +504,12 @@ void Legality() {
     r.SetIsInDefensivePact(0, 1, true, 21);
     check(p.HasDefensivePact(1, r) && !can(War::formal) && failure.reason == Reason::pact, "pact");
     r.SetIsInDefensivePact(0, 1, false, 21);
-    auto& actor = w.players[0];
-    actor.banned = {-1, 1};
+    auto& actor = g.p[0];
+    actor.EditBans() = {-1, 1};
     check(actor.GetBannedDiploActions(formal, w) && !actor.GetBannedDiploActions(9, w) &&
           !can(War::formal) && !can(War::joint), "joint and formal share a ban");
-    actor.banned[1] = -1;
-    actor.banned_for = {{1, 5}};
+    actor.EditBans()[1] = -1;
+    actor.EditCivilizationBans() = {{1, 5}};
     check(actor.GetBannedDiploActionsSpecificCivilizations(formal, 5, w) &&
           !actor.GetBannedDiploActionsSpecificCivilizations(formal, -1, w) && can(War::formal),
           "civilization definition resolution");
@@ -531,7 +531,7 @@ void Causes() {
     for (Id type : {War::holy, War::reconquest, War::liberation, War::protectorate, War::colonial,
                     War::territorial, War::golden, War::retribution, War::ideological, War::suzerain})
         check(!can(type), "missing cause rejected");
-    actor.converted_by[1] = true;
+    g.p[0].EditConvertedCities()[1] = true;
     GameCore::AI::Diplomatic occupation;
     g.relations.sources[1].occupation = &occupation;
     occupation.SetOccupyingOriginalCity(0, true);
@@ -539,7 +539,7 @@ void Causes() {
     g.p[0].alive_majors = {0, 1, 3};
     check(!w.IsOccupyingOriginalFriendCity(1, 0), "no occupied friend");
     g.relations.SetHasDeclaredFriendship(0, 3, true, 1);
-    check(actor.HasCityConvertedBy(1) && w.IsOccupyingOriginalFriendCity(1, 0) &&
+    check(g.p[0].HasCityConvertedBy(1) && w.IsOccupyingOriginalFriendCity(1, 0) &&
           can(War::holy) && can(War::reconquest) && can(War::liberation), "occupied friend and own cities");
     w.rules[0x79083542] = {0, -1, 2};
     actor.chronology = 4;

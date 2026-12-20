@@ -391,7 +391,7 @@ bool PlacementPlayer::enforces() const {
 
 // Linux XP2 RVA 0x2ab1010
 bool PlacementPlayer::IsBlockedEntry(int32_t type) const {
-    return (diplomacy ? diplomacy->blocked_entry : blocked_entry).at(type);
+    return diplomacy ? diplomacy->blocked_entry.at(type) : blocked_entry.at(type);
 }
 
 }

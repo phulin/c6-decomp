@@ -913,7 +913,7 @@ void diplomaticValues() {
         }
         ai.AnalyzeDiplomaticPartners();
         check(!ai.WantsToBefriend(major), "unknown scores cannot nominate a trader partner");
-        players[0].visibility[1] = players[0].visibility[2] = 1;
+        players[0].EditVisibilityLevels()[1] = players[0].EditVisibilityLevels()[2] = GameCore::DiplomaticVisibilityTypes(1);
         ai.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, true);
         ai.DoTurnActivate(GameCore::AI::Control::ControlPriority{3}, false);
         check(!ai.WantsToBefriend(PlayerTypes{2}), "partner list waits for the first priority-three activation");
@@ -932,7 +932,7 @@ void diplomaticValues() {
         ai.AnalyzeDiplomaticPartners();
         check(ai.WantsToBefriend(major), "friend expiring next turn qualifies at the inclusive cutoff");
         players[2].denounced_turn[0] = -1;
-        players[0].visibility[2] = 0;
+        players[0].EditVisibilityLevels()[2] = GameCore::DiplomaticVisibilityTypes(0);
         ai.AnalyzeDiplomaticPartners();
         check(!ai.WantsToBefriend(major), "a nonpositive final budget clears the best candidate");
         auto& ally = f.game.players[1];

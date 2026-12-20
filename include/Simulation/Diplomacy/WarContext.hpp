@@ -61,19 +61,9 @@ struct WarPlayer {
     Int civilization = -1, chronology = 0;
     bool free_cities = false;
     Id government = UINT32_MAX;
-    std::vector<Int> banned{};
-    std::vector<std::pair<Int, Int>> banned_for{}; // Action and civilization collection indices.
-    void ChangeBannedDiploActions(Int action, Int delta);
-    void AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
-    void RemoveBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
-    std::array<bool, 64> converted_by{};
     GameCore::Player::Governors* governors = nullptr; // Sites in city roster order per owner.
     std::optional<Int> capital_plot{};
 
-    [[nodiscard]] bool HasCityConvertedBy(Int other) const;
-    [[nodiscard]] bool GetBannedDiploActions(Id action, const WarContext&) const;
-    [[nodiscard]] bool GetBannedDiploActionsSpecificCivilizations(Id action, Int civilization,
-                                                                  const WarContext&) const;
     [[nodiscard]] Int GetEraLeadOver(const WarPlayer&) const;
 };
 

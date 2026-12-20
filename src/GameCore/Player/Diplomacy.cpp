@@ -60,49 +60,51 @@ void Diplomacy::SourceTurns::fill(int value) {
 // Linux XP2 RVA 0x2aaf2a0
 Simulation::Diplomacy::Int Diplomacy::GetCurrentDiplomaticYieldModifier(Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int turn) const {
     Simulation::Diplomacy::Int total = 0, best = 0;
-    for (const auto& row : yield_modifiers) {
-        if (row.yield != yield || !Simulation::Diplomacy::active(*this, row.source, row.turns, turn)) continue;
-        if (row.stack) total = Simulation::Diplomacy::add(total, row.amount);
-        else best = std::max(best, row.amount);
+    for (const auto& row : m_aDiplomaticYieldModifiers.m_value) {
+        if (int(row.m_eYieldType) != yield || !Simulation::Diplomacy::active(*this, int(row.m_eSource), row.m_iTurnsActive, turn)) continue;
+        if (row.m_bStackWithOtherDiploYieldModifiers) total = Simulation::Diplomacy::add(total, row.m_iYieldModifier);
+        else best = std::max(best, row.m_iYieldModifier);
     }
     return Simulation::Diplomacy::add(total, best);
 }
 
 // Linux XP2 RVA 0x2aaf400
 void Diplomacy::AddDiplomaticYieldModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int amount, bool stack) {
-    yield_modifiers.push_back({source, turns, yield, amount, stack});
+    m_aDiplomaticYieldModifiers.edit().push_back({DiplomaticYieldSources(source), turns, YieldTypes(yield), amount, stack});
 }
 
 // Linux XP2 RVA 0x2aaf440
 void Diplomacy::RemoveDiplomaticYieldModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int amount, bool stack) {
-    std::erase(yield_modifiers, Simulation::Diplomacy::DiplomaticYieldModifier{source, turns, yield, amount, stack});
+    const DiplomaticYieldModifier match{DiplomaticYieldSources(source), turns, YieldTypes(yield), amount, stack};
+    auto& rows = m_aDiplomaticYieldModifiers.edit();
+    rows.erase(std::remove(rows.begin(), rows.end(), match), rows.end());
 }
 
 // Linux XP2 RVA 0x2aaf540
 Simulation::Diplomacy::Int Diplomacy::GetCurrentDiplomaticMovementModifier(Simulation::Diplomacy::Int turn) const {
     Simulation::Diplomacy::Int total = 0;
-    for (const auto& row : movement_modifiers)
-        if (row.source != Simulation::Diplomacy::captured && Simulation::Diplomacy::active(*this, row.source, row.turns, turn)) total = Simulation::Diplomacy::add(total, row.amount);
+    for (const auto& row : m_aDiplomaticMovementModifiers.m_value)
+        if (int(row.m_eSource) != Simulation::Diplomacy::captured && Simulation::Diplomacy::active(*this, int(row.m_eSource), row.m_iTurnsActive, turn)) total = Simulation::Diplomacy::add(total, row.m_iExtraMoves);
     return total;
 }
 
 // Linux XP2 RVA 0x2aaf630
 void Diplomacy::AddDiplomaticMovementModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int amount) {
-    movement_modifiers.push_back({source, turns, amount});
+    m_aDiplomaticMovementModifiers.edit().push_back({DiplomaticYieldSources(source), turns, amount});
 }
 
 // Linux XP2 RVA 0x2aaf660
 Simulation::Diplomacy::Int Diplomacy::GetCurrentDiplomaticCombatModifier(bool religious, Simulation::Diplomacy::Int turn) const {
     Simulation::Diplomacy::Int total = 0;
-    for (const auto& row : combat_modifiers)
-        if (row.religious == religious && row.source != Simulation::Diplomacy::captured && Simulation::Diplomacy::active(*this, row.source, row.turns, turn))
-            total = Simulation::Diplomacy::add(total, row.amount);
+    for (const auto& row : m_aDiplomaticCombatModifiers.m_value)
+        if (row.m_bReligiousOnly == religious && int(row.m_eSource) != Simulation::Diplomacy::captured && Simulation::Diplomacy::active(*this, int(row.m_eSource), row.m_iTurnsActive, turn))
+            total = Simulation::Diplomacy::add(total, row.m_iCombatBonus);
     return total;
 }
 
 // Linux XP2 RVA 0x2aaf780
 void Diplomacy::AddDiplomaticCombatModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int amount, bool religious) {
-    combat_modifiers.push_back({source, turns, amount, religious});
+    m_aDiplomaticCombatModifiers.edit().push_back({DiplomaticYieldSources(source), turns, amount, religious});
 }
 
 } // namespace GameCore::Player
@@ -130,7 +132,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aaf9f0
 Simulation::Diplomacy::Int Diplomacy::GetYieldPerDelegation(Simulation::Diplomacy::Int yield) const {
-    return yield == -1 ? 0 : per_delegation.at(yield);
+    return yield == -1 ? 0 : m_aYieldPerDelegation.m_value.values.at(yield);
 }
 
 // Linux XP2 RVA 0x2aafa40
@@ -145,12 +147,12 @@ Simulation::Diplomacy::Int Diplomacy::CalculateYieldPerDelegation(Simulation::Di
 
 // Linux XP2 RVA 0x2aafb30
 void Diplomacy::ChangeYieldPerDelegation(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int yield) {
-    if (yield != -1) per_delegation.at(yield) = amount;
+    if (yield != -1) m_aYieldPerDelegation.edit().values.at(yield) = amount;
 }
 
 // Linux XP2 RVA 0x2aafb80
 Simulation::Diplomacy::Int Diplomacy::GetYieldPerEmbassy(Simulation::Diplomacy::Int yield) const {
-    return yield == -1 ? 0 : per_embassy.at(yield);
+    return yield == -1 ? 0 : m_aYieldPerEmbassy.m_value.values.at(yield);
 }
 
 // Linux XP2 RVA 0x2aafbd0
@@ -165,7 +167,7 @@ Simulation::Diplomacy::Int Diplomacy::CalculateYieldPerEmbassy(Simulation::Diplo
 
 // Linux XP2 RVA 0x2aafcc0
 void Diplomacy::ChangeYieldPerEmbassy(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int yield) {
-    if (yield != -1) per_embassy.at(yield) = amount;
+    if (yield != -1) m_aYieldPerEmbassy.edit().values.at(yield) = amount;
 }
 
 } // namespace GameCore::Player
@@ -258,72 +260,114 @@ PlayerDiploInitParameters::PlayerDiploInitParameters() : scratch(false), seriali
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2421780
+void Diplomacy::SetNoOccupationPenalties(bool value) {
+    m_bNoOccupationPenalties.edit() = value;
+}
+
+// Linux XP2 RVA 0x289be70
+bool Diplomacy::IsNoOccupationPenalties() const {
+    return m_bNoOccupationPenalties.m_value;
+}
+
+// Linux XP2 RVA 0x2aa7410
+bool Diplomacy::IsOccupyingOriginalCity(PlayerTypes other) const {
+    return unsigned(other) < m_bOccupiesOriginalCity.m_value.size() && m_bOccupiesOriginalCity.m_value[unsigned(other)];
+}
+
+// Linux XP2 RVA 0x2aac210
+void Diplomacy::SetOccupyingOriginalCity(PlayerTypes other, bool value) {
+    if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[unsigned(other)] = value;
+}
+
+// Linux XP2 RVA 0x281a2f0
+void Diplomacy::ChangeNumCitiesLiberated(PlayerTypes other, int delta) {
+    auto& count = m_iCitiesLiberated.edit().at(unsigned(other));
+    count = int(unsigned(count) + unsigned(delta));
+}
+
+// Linux XP2 RVA 0x2429b10
+int Diplomacy::GetNumCitiesLiberated(PlayerTypes other) const {
+    return m_iCitiesLiberated.m_value.at(unsigned(other));
+}
+
+// Linux XP2 RVA 0x281a3d0
+void Diplomacy::ChangeNumCitiesRazed(PlayerTypes other, int delta) {
+    auto& count = m_iCitiesRazed.edit().at(unsigned(other));
+    count = int(unsigned(count) + unsigned(delta));
+}
+
+// Linux XP2 RVA 0x2429bc0
+int Diplomacy::GetNumCitiesRazed(PlayerTypes other) const {
+    return m_iCitiesRazed.m_value.at(unsigned(other));
+}
+
+// Linux XP2 RVA 0x2429200
+void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultiplier.edit() = rate; }
+
 // Linux XP2 RVA 0x2428e40
 void Diplomacy::SetWarmongerScalingMultiplier(Simulation::Diplomacy::Int value_q8) { warmonger_scaling_q8 = value_q8; }
 
 // Linux XP2 RVA 0x2a9db60
 void Diplomacy::Reset(const Simulation::Diplomacy::PlayerDiploInitParameters& init) {
-    visibility.fill(0);
-    visibility_source.fill(-1);
-    alliance_points.assign(64, 0);
+    std::fill(m_diplomaticVisibility.edit().begin(), m_diplomaticVisibility.edit().end(), DiplomaticVisibilityTypes(0));
+    std::fill(m_visibilitySource.edit().begin(), m_visibilitySource.edit().end(), DiplomaticVisibilitySources(-1));
+    m_iAlliancePointsPerPlayer.edit().assign(64, 0);
     auto& war = state->proposals.world;
     const bool scratch = player == Simulation::Initialization::Initializer::scratch_id;
-    auto& owner = scratch ? state->scratch_war : war.players.at(player);
-    owner.banned.assign(war.rules.size(), 0);
-    gossip.clear();
-    additions.clear();
-    promises.clear();
-    last_promises.clear();
-    incursions.clear();
-    yield_modifiers.clear();
-    movement_modifiers.clear();
-    combat_modifiers.clear();
-    action_overrides.clear();
-    owner.banned_for.clear();
+    EditBans().assign(war.rules.size(), 0);
+    m_GossipReportMap.edit().clear();
+    m_aDynamicBonuses.edit().clear();
+    m_PromisesMadeMap.edit().clear();
+    m_LastPromisesMadeMap.edit().clear();
+    m_IncursionsMadeMap.edit().clear();
+    m_aDiplomaticYieldModifiers.edit().clear();
+    m_aDiplomaticMovementModifiers.edit().clear();
+    m_aDiplomaticCombatModifiers.edit().clear();
+    m_aDiploActionOverrides.edit().clear();
+    EditCivilizationBans().clear();
     enforce_borders = false;
-    delegation.fill(false);
-    embassy.fill(false);
-    friendly_meeting.fill(false);
-    open_borders_from.fill(0);
-    borders_closed_turn.fill(-1);
+    m_bHasDelegation.edit().fill(false);
+    m_bHasEmbassy.edit().fill(false);
+    m_bHadFriendlyMeeting.edit().fill(false);
+    m_iOpenBordersFromCount.edit().fill(0);
+    m_iOpenBordersEndedTurn.edit().fill(-1);
     auto* occupation = scratch ? &state->scratch_occupation : nullptr;
     if (!scratch && war.treaties().transfers) occupation = &war.treaties().transfers->diplomacy.at(player);
-    if (occupation) {
-        occupation->relations = this;
-        occupation->liberated.fill(0);
-        occupation->razed.fill(0);
-        occupation->occupying.fill(false);
-    }
-    tiles_culture_bombed.fill(0);
-    nukes_used_against.fill(0);
-    owner.converted_by.fill(false);
-    met_era.fill(-1);
-    available_casus_belli.fill({});
-    for (auto& row : discussions) row.assign(state->discussion_count, false);
-    denounced_turn.fill(-1);
-    per_delegation.assign(state->yield_count, 0);
-    per_embassy.assign(state->yield_count, 0);
-    last_deal_turn.fill(0);
-    weariness.fill(0);
-    warmonger_modifiers.fill(0);
+    if (occupation) occupation->relations = this;
+    EditCitiesLiberated().fill(0);
+    EditCitiesRazed().fill(0);
+    EditOccupiedCities().fill(false);
+    m_iTilesCultureBombed.edit().fill(0);
+    m_iNukesUsedAgainstYou.edit().fill(0);
+    EditConvertedCities().fill(false);
+    m_iEraPlayerMet.edit().fill(-1);
+    m_aCasusBelliAvailable.edit().fill({});
+    for (auto& row : m_bAvailableCongressDiscussions.edit()) row.values.assign(state->discussion_count, false);
+    m_iDenounced.edit().fill(-1);
+    m_aYieldPerDelegation.edit().values.assign(state->yield_count, 0);
+    m_aYieldPerEmbassy.edit().values.assign(state->yield_count, 0);
+    m_iOfferedDeal.edit().fill(0);
+    m_iWarWeariness.edit().fill(0);
+    m_iWarmongerModifier.edit().fill(0);
     enemy_weariness = domestic_weariness = overall_weariness = 0;
     joint_experience_range = joint_plunder_multiplier = allied_war_discount = 0;
     max_warmonger_percent = INT32_MAX;
     grievance_generation_modifier = grievance_decay_modifier = 0;
     warmonger_scaling_q8 = 256;
-    if (occupation) occupation->SetNoOccupationPenalties(false);
+    EditNoOccupationPenalties() = false;
     shared_visibility = grievance_decay_disabled = false;
     favor_per_delegation = favor_per_embassy = 0;
     alliance_culture = alliance_envoys = alliance_pressure = alliance_science = alliance_faith = 0;
     alliance_modifier = trade_modifier = common_enemy_modifier = alliance_research_turns = 0;
-    if (auto* visitor = state->tourism.at(player)) visitor->SetAllianceTourismMultiplier(0);
+    SetAllianceTourismMultiplier(0);
     source_turn.fill(0);
     wars_declared = surprise_wars = 0;
-    blackboard.Uninitialize();
-    blackboard.Initialize(*this, state->contacts.game.gameplay, init.scratch, init.serialization);
-    if (auto* losses = state->city_weariness.at(player)) losses->entries.clear();
-    messages.clear();
-    blocked_entry.assign(state->unit_count, false);
+    m_blackboard.edit().Uninitialize();
+    m_blackboard.edit().Initialize(*this, state->contacts.game.gameplay, init.scratch, init.serialization);
+    EditAllocatedWeariness().clear();
+    m_heldMessages.edit().clear();
+    m_abUnitsBlockedEntry.edit().assign(state->unit_count, false);
 }
 
 // Linux XP2 RVA 0x2aa0ef0
@@ -369,8 +413,8 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
         listen(m_playerConnectedHandle, s.player_connected, [this](Simulation::Diplomacy::Int a) { OnPlayerConnected(a); });
         blackboard.Initialize(*this, game.gameplay, init.scratch, init.serialization);
     }
-    additions.clear();
-    messages.clear();
+    m_aDynamicBonuses.edit().clear();
+    m_heldMessages.edit().clear();
     Reset(init);
     if (world.report) world.report(0x52e2805c, owner, 1);
 }
@@ -421,7 +465,7 @@ void Diplomacy::OnPlayerDestroyed(Simulation::Diplomacy::Int other) {
 
 // Linux XP2 RVA 0x2aa2b20
 void Diplomacy::OnPlayerConnected(Simulation::Diplomacy::Int actor) {
-    if (actor == player && state->contacts.game.config.slots.at(player).IsHuman()) messages.clear();
+    if (actor == player && state->contacts.game.config.slots.at(player).IsHuman()) m_heldMessages.edit().clear();
 }
 
 // Linux XP2 RVA 0x2aa1b90
@@ -916,7 +960,7 @@ bool Diplomacy::IsEnforcingBorders(Simulation::Diplomacy::Int other) const {
 
 // Linux XP2 RVA 0x2ab1030
 void Diplomacy::SetBlockedEntry(Simulation::Diplomacy::Int unit, bool blocked) {
-    blocked_entry.at(unit) = blocked;
+    m_abUnitsBlockedEntry.edit().at(unit) = blocked;
     if (blocked) Simulation::Diplomacy::expel_visitors(*this, 7, 0x90fa1800);
 }
 

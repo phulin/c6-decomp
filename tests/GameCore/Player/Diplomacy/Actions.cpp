@@ -58,7 +58,7 @@ struct Fixture {
             context.players.emplace(i, Simulation::Deals::Player{money[i], inputs, stock});
             context.players.at(i).team = i;
             context.players.at(i).congress = proposals.congress[i] = &congress[i];
-            world.players[i].banned.resize(32);
+            p[i].EditBans().resize(32);
             sessions.players[i] = {};
         }
         actions.state = [&](Int a, Int b) {
@@ -251,7 +251,6 @@ void PromiseEvents() {
 void Effects() {
     Fixture f;
     auto& player = f.p[0];
-    auto& subject = f.world.players[0];
     Simulation::Test::PlayerAmountFixture live;
     live.upkeep.diplomacy = &player;
     Simulation::Contact::Manager contacts{live.game, f.relations, f.sessions, 4};
@@ -272,32 +271,32 @@ void Effects() {
     Check(!player.GetDiploActionPrereqOverride(0, civic, tech) && civic == 88 && tech == 77, "miss untouched");
     Check(effect->Apply(live.recipient, 0) && player.GetDiploActionPrereqOverride(0, civic, tech) &&
           civic == -1 && tech == -1 && !effect->SupportsRemove(), "override defaults");
-    player.action_overrides.clear();
+    player.EditActionOverrides().clear();
     live.definition->arguments = {{"DiplomaticAction", "SIX"}, {"CivicType", "CIVIC_EIGHT"}, {"TechnologyType", "TECH_NINE"}};
     player.AddDiploActionPrereqOverride(6, 4, 7);
     Check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) && !effect->Remove(live.recipient, 0) &&
-          player.action_overrides.size() == 2 && player.GetDiploActionPrereqOverride(6, civic, tech) &&
-          civic == 4 && tech == 7 && player.action_overrides[1].tech == 9, "permanent first match");
+          player.ActionOverrides().size() == 2 && player.GetDiploActionPrereqOverride(6, civic, tech) &&
+          civic == 4 && tech == 7 && int(player.ActionOverrides()[1].m_eTechType) == 9, "permanent first match");
 
     auto ban = DiplomacyProduct<GameEffects::Effects::AdjustBannedDiplomaticActions>(live,
         {{"DiplomaticActionType", "THREE"}, {"Banned", "1"}});
-    subject.ChangeBannedDiploActions(3, INT32_MAX);
-    Check(ban->Apply(live.recipient, 0) && subject.banned[3] == INT32_MIN &&
-          ban->Remove(live.recipient, 0) && subject.banned[3] == INT32_MAX, "ban wraps and reverses");
+    player.ChangeBannedDiploActions(3, INT32_MAX);
+    Check(ban->Apply(live.recipient, 0) && player.Bans()[3] == INT32_MIN &&
+          ban->Remove(live.recipient, 0) && player.Bans()[3] == INT32_MAX, "ban wraps and reverses");
     live.definition->arguments = {{"DiplomaticActionType", "FOUR"}};
-    Check(ban->Initialize(live.params) && ban->Apply(live.recipient, 0) && subject.banned[4] == -1 &&
-          ban->Remove(live.recipient, 0) && !subject.banned[4], "unban can go negative");
+    Check(ban->Initialize(live.params) && ban->Apply(live.recipient, 0) && player.Bans()[4] == -1 &&
+          ban->Remove(live.recipient, 0) && !player.Bans()[4], "unban can go negative");
 
     auto specific = DiplomacyProduct<GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization>(live,
         {{"DiplomaticActionType", "FOUR"}, {"CivilizationType", "CIV_THREE"}});
-    subject.AddBannedDiploActionsSpecificCivilizations(4, 3);
-    subject.AddBannedDiploActionsSpecificCivilizations(1, 3);
-    subject.AddBannedDiploActionsSpecificCivilizations(4, 1);
-    Check(specific->Apply(live.recipient, 0) && subject.banned_for.size() == 4 &&
-          specific->Remove(live.recipient, 0) && subject.banned_for == std::vector<std::pair<Int, Int>>{{1,3}, {4,1}},
+    player.AddBannedDiploActionsSpecificCivilizations(4, 3);
+    player.AddBannedDiploActionsSpecificCivilizations(1, 3);
+    player.AddBannedDiploActionsSpecificCivilizations(4, 1);
+    Check(specific->Apply(live.recipient, 0) && player.CivilizationBans().size() == 4 &&
+          specific->Remove(live.recipient, 0) && player.CivilizationBans() == eastl::vector<GameCore::Player::BannedDiploActionsSpecificCivilizations>{{1,3}, {4,1}},
           "all duplicate matches removed with survivor order");
-    subject.RemoveBannedDiploActionsSpecificCivilizations(4, 1);
-    Check(subject.banned_for.size() == 1 && subject.banned_for.front().first == 1, "direct pair removal");
+    player.RemoveBannedDiploActionsSpecificCivilizations(4, 1);
+    Check(player.CivilizationBans().size() == 1 && int(player.CivilizationBans().front().m_eDiploAction) == 1, "direct pair removal");
 }
 
 void DelegationFixture() {
@@ -361,7 +360,7 @@ void Prerequisites() {
     a.acquired[2] = true;
     Check(!f.Valid(6), "obsolete civic");
     a.acquired[2] = false;
-    f.p[0].action_overrides[0].tech = -1;
+    f.p[0].EditActionOverrides()[0].m_eTechType = GameCore::TechTypes(-1);
     Check(!f.Valid(6), "civic override does not cover missing tech");
     x.acquired[0] = a.acquired[0] = true;
     Check(f.Valid(6), "native requirements supersede absent override");
@@ -372,7 +371,6 @@ void Eligibility() {
     auto& owner = f.p[0];
     auto& r = f.relations;
     auto& rule = f.Allow(delegation, 6);
-    auto& actor = f.world.players[0];
     auto& target = f.world.players[1];
     f.actions.paused = true;
     Check(!f.Valid(6) && f.Valid(6, false), "pause follows notification flag");
@@ -439,10 +437,10 @@ void Eligibility() {
     f.sessions.players[1].notices[7] = {0, GameCore::Diplomacy::Action::SetDelegation::action_type};
     Check(!f.Valid(6) && owner.IsDiplomaticActionValidIgnoringNotifications(6, 1, false, false, false,
           nullptr, f.world), "pending reverse notification");
-    actor.ChangeBannedDiploActions(6, 1);
+    owner.ChangeBannedDiploActions(6, 1);
     Check(!f.Valid(6, false), "count ban");
-    actor.ChangeBannedDiploActions(6, -1);
-    actor.AddBannedDiploActionsSpecificCivilizations(6, 8);
+    owner.ChangeBannedDiploActions(6, -1);
+    owner.AddBannedDiploActionsSpecificCivilizations(6, 8);
     target.civilization = 8;
     Check(!f.Valid(6, false), "civilization ban");
     target.civilization = 7;
@@ -483,7 +481,7 @@ void AllianceAndWar() {
     Check(f.Valid(4), "inclusive cutoff");
     auto& peace = f.Allow(0x209afa81, 5);
     peace.converted_city = true;
-    f.world.players[0].banned[5] = 1;
+    f.p[0].EditBans()[5] = 1;
     f.terms.permanent_war = true;
     Check(!f.Valid(5) && f.Reason("LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_WITHOUT_END"), "peace gate");
     f.terms.permanent_war = false;
@@ -500,7 +498,7 @@ void Conditions() {
     auto& rule = f.Allow(delegation, 0);
     rule.converted_city = true;
     Check(!f.Valid(0), "converted city missing");
-    f.world.players[0].converted_by[1] = true;
+    f.p[0].EditConvertedCities()[1] = true;
     Check(f.Valid(0), "conversion direction");
     rule.occupied_city = true;
     GameCore::AI::Diplomatic occupation;
@@ -578,7 +576,7 @@ void CasusBelli() {
     };
     owner.denounced_turn[1] = 1;
     owner.denounce_limit = 100;
-    w.players[0].converted_by[1] = true;
+    owner.EditConvertedCities()[1] = true;
     w.rules[hashes[4]].lead = 2;
     owner.UpdateAvailableCasusBelli(w);
     Check(sent == std::vector<Id>{War::holy} && owner.available_casus_belli[1][0], "live war eligibility");

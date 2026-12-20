@@ -74,9 +74,7 @@ struct Fixture : Test::ConstructionFixture {
     ProposalEffects proposals{wars};
     DiplomacyState state{contacts, proposals};
     CityTransfer::World transfers{cities};
-    WearinessDistribution distribution;
-    Tourism::Player visitor{0};
-    Stream stream{player, transfers.diplomacy[0], distribution.losses, visitor, yield_keys, unit_keys,
+    Stream stream{player, yield_keys, unit_keys,
                   action_keys, source_keys, civic_keys, tech_keys, civilization_keys};
 
     Fixture() {
@@ -105,14 +103,14 @@ struct Fixture : Test::ConstructionFixture {
 void entries() {
     Fixture f;
     auto& s = f.stream;
-    VisibilityAddition add{};
-    record(bytes(50, -2, 402, 7), [&](auto& out) { s.WriteVisibility(out, {-2, 1, 7}); },
+    GameCore::Player::DiploVisibilityAddition add{};
+    record(bytes(50, -2, 402, 7), [&](auto& out) { s.WriteVisibility(out, {-2, GameCore::DiplomaticVisibilitySources(1), GameCore::DiplomaticSourceTypes(7)}); },
            [&](auto& in) { s.ReadVisibility(in, add); });
-    check(add == VisibilityAddition{-2, 1, 7}, "dynamic visibility source");
-    CityWarWeariness::Entry loss{};
+    check(add == GameCore::Player::DiploVisibilityAddition{-2, GameCore::DiplomaticVisibilitySources(1), GameCore::DiplomaticSourceTypes(7)}, "dynamic visibility source");
+    GameCore::Player::CityWarWeariness loss{};
     record(bytes(0xabcdefffu, -9), [&](auto& out) { s.WriteWeariness(out, {0xabcdefffu, -9}); },
            [&](auto& in) { s.ReadWeariness(in, loss); });
-    check(loss.city == 0xabcdefffu && loss.amount == -9, "city weariness");
+    check(loss.m_cityID == 0xabcdefffu && loss.m_iAmenitiesLost == -9, "city weariness");
     Stream::OldPromise old{};
     record(bytes(46, true, false), [&](auto& out) { s.WriteOldPromise(out, {46, true, false}); },
            [&](auto& in) { s.ReadOldPromise(in, old); });
@@ -149,35 +147,35 @@ void entries() {
     }
     for (int v : {30, 31, 34, 35}) {
         std::istringstream in(bytes(v) + std::string(v < 31 ? 6 : v < 35 ? 7 : 9, 1));
-        causes.fill(true);
+        for (unsigned i = 0; i < 9; ++i) causes[i] = true;
         s.ReadCauses(in, causes);
         check(causes[6] == (v >= 31) && causes[7] == (v >= 35) && causes[8] == (v >= 35) &&
               in.peek() == EOF, "casus belli versions");
     }
-    Message msg{};
+    GameCore::Player::MessageData msg{};
     record(bytes(1, false, true, 23, 0xf0000000u),
            [&](auto& out) { s.WriteMessage(out, {false, 23, 0xf0000000u, true}); },
            [&](auto& in) { s.ReadMessage(in, msg); });
-    check(msg == Message{false, 23, 0xf0000000u, true}, "queued message order");
-    DiplomaticYieldModifier yield{};
-    record(bytes(2, 4, 5, 102, -3, true), [&](auto& out) { s.WriteYield(out, {4, 5, 1, -3, true}); },
+    check(msg == GameCore::Player::MessageData{false, 23, 0xf0000000u, true}, "queued message order");
+    GameCore::Player::DiplomaticYieldModifier yield{};
+    record(bytes(2, 4, 5, 102, -3, true), [&](auto& out) { s.WriteYield(out, {GameCore::DiplomaticYieldSources(4), 5, GameCore::YieldTypes(1), -3, true}); },
            [&](auto& in) { s.ReadYield(in, yield); });
-    check(yield == DiplomaticYieldModifier{4, 5, 1, -3, true}, "yield modifier");
+    check(yield == GameCore::Player::DiplomaticYieldModifier{GameCore::DiplomaticYieldSources(4), 5, GameCore::YieldTypes(1), -3, true}, "yield modifier");
     std::istringstream old_yield(bytes(1, 1, 2, 999, 3));
     s.ReadYield(old_yield, yield);
-    check(yield.yield == -1 && !yield.stack, "unknown yield and missing stack flag");
-    DiplomaticMovementModifier move{};
-    record(bytes(1, 3, 27, -4), [&](auto& out) { s.WriteMovement(out, {3, 27, -4}); },
+    check(int(yield.m_eYieldType) == -1 && !yield.m_bStackWithOtherDiploYieldModifiers, "unknown yield and missing stack flag");
+    GameCore::Player::DiplomaticMovementModifier move{};
+    record(bytes(1, 3, 27, -4), [&](auto& out) { s.WriteMovement(out, {GameCore::DiplomaticYieldSources(3), 27, -4}); },
            [&](auto& in) { s.ReadMovement(in, move); });
-    check(move.source == 3 && move.turns == 27 && move.amount == -4, "movement modifier");
-    DiplomaticCombatModifier combat{};
-    record(bytes(1, 7, -8, 13, true), [&](auto& out) { s.WriteCombat(out, {7, -8, 13, true}); },
+    check(int(move.m_eSource) == 3 && move.m_iTurnsActive == 27 && move.m_iExtraMoves == -4, "movement modifier");
+    GameCore::Player::DiplomaticCombatModifier combat{};
+    record(bytes(1, 7, -8, 13, true), [&](auto& out) { s.WriteCombat(out, {GameCore::DiplomaticYieldSources(7), -8, 13, true}); },
            [&](auto& in) { s.ReadCombat(in, combat); });
-    check(combat.source == 7 && combat.turns == -8 && combat.amount == 13 && combat.religious, "combat modifier");
-    DiploActionPrereqOverride prereq{};
-    record(bytes(1, 302, 501, 601), [&](auto& out) { s.WriteOverride(out, {1, 0, 0}); },
+    check(int(combat.m_eSource) == 7 && combat.m_iTurnsActive == -8 && combat.m_iCombatBonus == 13 && combat.m_bReligiousOnly, "combat modifier");
+    GameCore::Player::DiploActionPrereqOverride prereq{};
+    record(bytes(1, 302, 501, 601), [&](auto& out) { s.WriteOverride(out, {GameCore::AI::DiplomaticActions(1), GameCore::CivicTypes(0), GameCore::TechTypes(0)}); },
            [&](auto& in) { s.ReadOverride(in, prereq); });
-    check(prereq.action == 1 && !prereq.civic && !prereq.tech, "override catalogs");
+    check(int(prereq.m_eDiploAction) == 1 && !int(prereq.m_eCivicType) && !int(prereq.m_eTechType), "override catalogs");
     Stream::Ban ban{};
     record(bytes(1, 301, 701), [&](auto& out) { s.WriteBan(out, {0, 0}); },
            [&](auto& in) { s.ReadBan(in, ban); });
@@ -312,34 +310,37 @@ void diplomacy_body() {
     Fixture f;
     auto& s = f.stream;
     auto& p = f.player;
-    auto& war = f.wars.players[0];
+    auto& occupation = f.transfers.diplomacy[0];
     p.friendly_meeting[2] = p.delegation[3] = p.embassy[4] = true;
     p.open_borders_from[5] = 4;
     p.denounced_turn[1] = 81;
     p.warmonger_modifiers[2] = 55;
     p.weariness[1] = 321;
     p.nukes_used_against[63] = -7;
-    s.occupation.razed[1] = 5;
-    s.occupation.liberated[1] = 2;
-    s.occupation.no_penalties = s.occupation.occupying[2] = war.converted_by[4] = true;
-    s.tourism.alliance_percent = 32;
-    p.per_delegation = {3, 5};
-    p.per_embassy = {7, 11};
+    occupation.ChangeNumCitiesRazed(1, 5);
+    occupation.ChangeNumCitiesLiberated(1, 2);
+    occupation.SetNoOccupationPenalties(true);
+    occupation.SetOccupyingOriginalCity(2, true);
+    p.EditConvertedCities()[4] = true;
+    p.EditAllianceTourismMultiplier() = 32;
+    p.EditDelegationYields() = {3, 5};
+    p.EditEmbassyYields() = {7, 11};
     p.blackboard.trackers[1][22].name = "ally";
-    s.weariness.entries = {{11, 3}, {11, -1}};
+    p.EditAllocatedWeariness().push_back({11, 3});
+    p.EditAllocatedWeariness().push_back({11, -1});
     p.available_casus_belli[4][7] = true;
-    p.yield_modifiers.push_back({2, 4, 1, -9, true});
-    p.movement_modifiers.push_back({1, 3, -5});
-    p.combat_modifiers.push_back({3, 4, 7, false});
-    p.action_overrides.push_back({1, 0, -1});
-    war.banned_for.emplace_back(0, 0);
+    p.AddDiplomaticYieldModifier(2, 4, 1, -9, true);
+    p.AddDiplomaticMovementModifier(1, 3, -5);
+    p.AddDiplomaticCombatModifier(3, 4, 7, false);
+    p.AddDiploActionPrereqOverride(1, 0, -1);
+    p.EditCivilizationBans().emplace_back(0, 0);
     for (int i = 1; i < 9; ++i) p.source_turn[i] = i * 10;
     p.grievance_generation_modifier = -7;
     p.grievance_decay_disabled = true;
     p.favor_per_embassy = 13;
-    p.visibility[1] = 4;
-    p.visibility_source[1] = 1;
-    p.additions.push_back({2, 1, 3});
+    p.EditVisibilityLevels()[1] = GameCore::DiplomaticVisibilityTypes(4);
+    p.SetVisibilitySource(1, 1);
+    p.AddDynamicVisibility(2, 1, 3);
     p.gossip[2][502] = 7;
     p.messages.push_back({true, 4, 301, false});
     p.promises[1][302].turn = 99;
@@ -347,7 +348,7 @@ void diplomacy_body() {
     p.last_promises[3][302].broken = true;
     p.blocked_entry[0] = true;
     p.alliance_points[2] = 1234;
-    war.banned = {7, -8};
+    p.EditBans() = {7, -8};
     std::ostringstream out;
     s.WriteDiplomacy(out);
     const auto wire = out.str();
@@ -373,10 +374,10 @@ void diplomacy_body() {
           p.messages.size() == 1 && p.last_promises.at(3).at(302).broken &&
           p.incursions.at(1).at(301).at(0).turn == 81 && p.GetVisibilitySource(1) == 1 &&
           p.NukesUsedAgainstMe(63) == -7 && p.weariness[1] == 321 && p.warmonger_modifiers[2] == 55 &&
-          s.occupation.GetNumCitiesRazed(1) == 5 && s.occupation.GetNumCitiesLiberated(1) == 2 &&
-          war.HasCityConvertedBy(4) && s.occupation.IsOccupyingOriginalCity(2) &&
-          s.weariness.entries.size() == 2 && s.tourism.alliance_percent == 32 &&
-          p.favor_per_embassy == 13 && war.banned_for.at(0) == Stream::Ban{0, 0}, "restored live state");
+          occupation.GetNumCitiesRazed(1) == 5 && occupation.GetNumCitiesLiberated(1) == 2 &&
+          p.HasCityConvertedBy(4) && occupation.IsOccupyingOriginalCity(2) &&
+          f.player.AllocatedWeariness().size() == 2 && p.AllianceTourismMultiplier() == 32 &&
+          p.favor_per_embassy == 13 && p.CivilizationBans().at(0) == Stream::Ban{0, 0}, "restored live state");
     std::ostringstream replay;
     s.WriteDiplomacy(replay);
     check(replay.str() == wire, "complete diplomacy reserialization");
@@ -385,10 +386,10 @@ void diplomacy_body() {
     s.units = changed_units;
     s.actions = changed_actions;
     rerun();
-    check(p.per_delegation == std::vector<Int>{5, 3} && p.per_embassy == std::vector<Int>{11, 7} &&
-          p.yield_modifiers.at(0).yield == 0 && p.blocked_entry == std::vector<bool>{false, false} &&
-          war.banned == std::vector<Int>{-8, 7} && war.banned_for.at(0).first == 1 &&
-          p.action_overrides.at(0).action == 0, "catalog remapping");
+    check(p.DelegationYields() == std::vector<Int>{5, 3} && p.EmbassyYields() == std::vector<Int>{11, 7} &&
+          int(p.YieldModifiers().at(0).m_eYieldType) == 0 && p.blocked_entry.size() == 2 && !p.blocked_entry[0] && !p.blocked_entry[1] &&
+          p.Bans() == eastl::vector<Int>{-8, 7} && int(p.CivilizationBans().at(0).m_eDiploAction) == 1 &&
+          int(p.ActionOverrides().at(0).m_eDiploAction) == 0, "catalog remapping");
     for (auto pos : {visibility, visibility + 260}) {
         auto invalid = wire;
         invalid.replace(pos, 4, bytes(63));
@@ -397,11 +398,11 @@ void diplomacy_body() {
     }
     std::istringstream truncated(wire.substr(0, wire.size() - 1));
     reject([&] { s.ReadDiplomacy(truncated); });
-    check(war.banned[0] == 0 && war.banned[1] == 7, "partial action array on truncation");
+    check(p.Bans()[0] == 0 && p.Bans()[1] == 7, "partial action array on truncation");
     p.embassy[8] = true;
     std::istringstream empty;
     reject([&] { s.ReadDiplomacy(empty); });
-    check(!p.embassy[8] && p.promises.empty() && s.weariness.entries.empty(), "reset before version read");
+    check(!p.embassy[8] && p.promises.empty() && f.player.AllocatedWeariness().empty(), "reset before version read");
     s.units = {};
     reject([&] { s.WriteDiplomacy(out); });
     f.no_draws();
@@ -482,12 +483,12 @@ void versions() {
         s.ReadDiplomacy(in);
         check(in.get() == 'z' && p.open_borders_from[0] == (v >= 34 ? 3 : 1) &&
               p.borders_closed_turn[0] == (v >= 19 ? 0 : -1) &&
-              p.per_delegation[0] == (v >= 49 ? 42 : 0) &&
-              p.visibility[0] == (v >= 10 ? 6 : 4) && p.visibility_source[0] == 1 &&
-              p.visibility_source[1] == -1 && p.source_turn[8] == (v >= 33 ? 33 : 0) &&
+              p.DelegationYields()[0] == (v >= 49 ? 42 : 0) &&
+              p.GetVisibilityOn(0) == (v >= 10 ? 6 : 4) && p.GetVisibilitySource(0) == 1 &&
+              p.GetVisibilitySource(1) == -1 && p.source_turn[8] == (v >= 33 ? 33 : 0) &&
               p.max_warmonger_percent == (v >= 23 ? 23 : 0) && p.warmonger_scaling_q8 == (v >= 15 ? 15 : 0) &&
               p.blocked_entry.at(1) == (v >= 47) && p.favor_per_embassy == (v >= 50 ? 52 : 0) &&
-              f.wars.players[0].banned[1] == (v >= 38 ? -9 : 0), "historical diplomacy alignment");
+              f.player.Bans()[1] == (v >= 38 ? -9 : 0), "historical diplomacy alignment");
         if (v >= 9) check(p.promises.at(3).at(789).broken_turn == (v < 41 ? 54 : 72), "old broken promise");
         if (v >= 12) check(p.last_promises.at(3).at(789).broken_turn == (v < 41 ? -1 : 72), "old last promise");
         if (v == 40 || v == 41)
@@ -593,8 +594,8 @@ void archived(const char* save, const char* trace, const std::filesystem::path& 
     };
     for (std::size_t i = 0; i < rows.size(); ++i) {
         compare(rows[i], i);
-        if (!i) check(s.weariness.entries.size() == 3 && s.weariness.entries.front().amount == 13 &&
-                      f.player.visibility[0] == 2 && f.player.wars_declared == 3 &&
+        if (!i) check(f.player.AllocatedWeariness().size() == 3 && f.player.AllocatedWeariness().at(0).m_iAmenitiesLost == 13 &&
+                      f.player.GetVisibilityOn(0) == 2 && f.player.wars_declared == 3 &&
                       f.player.surprise_wars == 1, "first archive state");
     }
     std::cout << "Matched " << rows.size() << " archived diplomacy components (" << total << " bytes)\n";
@@ -616,7 +617,7 @@ void archived(const char* save, const char* trace, const std::filesystem::path& 
               end + 3290 - board == (major ? 8564 : 8552), "small archive diplomacy boundaries");
         const auto data = file_bytes.substr(board - 3290, end + 3290 - board);
         compare(data, count++);
-        check(f.wars.players[0].banned_for.size() == std::size_t(major), "archived civilization ban");
+        check(f.player.CivilizationBans().size() == std::size_t(major), "archived civilization ban");
         total += data.size();
         distinct.insert(data);
     };

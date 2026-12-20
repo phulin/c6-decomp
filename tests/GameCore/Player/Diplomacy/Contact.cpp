@@ -301,7 +301,7 @@ void visibility_levels() {
     check(changes.back() == std::pair{3, 23} && a.GetVisibilitySource(1) == 1,
           "first addition per source, stamp last contributor after report");
     a.RemoveDynamicVisibility(8);
-    check(a.additions == std::vector<Diplomacy::VisibilityAddition>{{3,7,91}}, "remove all matches");
+    check(a.DynamicBonuses().size() == 1 && a.GetDynamicVisibility(7) == std::vector<Diplomacy::VisibilityAddition>{{3,7,91}}, "remove all matches");
     f.relations.effects.report = {};
     c.sources = {{.index = 7, .trait = true}};
     a.SetVisibilityOn(3, 2, f.relations);

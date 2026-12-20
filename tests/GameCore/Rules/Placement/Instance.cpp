@@ -484,7 +484,8 @@ void entry_block() {
     GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, host.techs, host.treasury, f.culture, host.culture, influence, resources};
     GameCore::Player::Diplomacy diplomacy;
-    diplomacy.blocked_entry = {false, true};
+    diplomacy.blocked_entry.push_back(false);
+    diplomacy.blocked_entry.push_back(true);
     upkeep.diplomacy = &diplomacy;
     f.game.players.at(1).upkeep = &upkeep;
     f.grants.plot = [](auto&, auto&) { return Initialization::PlacementPlot{.owner = 1}; };

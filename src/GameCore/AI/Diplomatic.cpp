@@ -72,45 +72,46 @@
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2421780
-void Diplomatic::SetNoOccupationPenalties(bool value) { no_penalties = value; }
+void Diplomatic::SetNoOccupationPenalties(bool value) {
+    if (relations) return relations->SetNoOccupationPenalties(value);
+    no_penalties = value;
+}
 
-// Linux XP2 RVA 0x289be70
 bool Diplomatic::IsNoOccupationPenalties() const {
+    if (relations) return relations->IsNoOccupationPenalties();
     return no_penalties;
 }
 
-
-// Linux XP2 RVA 0x2aa7410
-bool Diplomatic::IsOccupyingOriginalCity(std::int32_t other) const {
-    return static_cast<std::uint32_t>(other) < occupying.size() && occupying[other];
+bool Diplomatic::IsOccupyingOriginalCity(int other) const {
+    if (relations) return relations->IsOccupyingOriginalCity(PlayerTypes(other));
+    return unsigned(other) < occupying.size() && occupying[unsigned(other)];
 }
 
-// Linux XP2 RVA 0x2aac210
-void Diplomatic::SetOccupyingOriginalCity(std::int32_t other, bool value) {
-    if (std::uint32_t(other) < occupying.size()) occupying[other] = value;
+void Diplomatic::SetOccupyingOriginalCity(int other, bool value) {
+    if (relations) return relations->SetOccupyingOriginalCity(PlayerTypes(other), value);
+    if (unsigned(other) < 64) occupying[unsigned(other)] = value;
 }
 
-// Linux XP2 RVA 0x281a2f0
-void Diplomatic::ChangeNumCitiesLiberated(std::int32_t other, std::int32_t delta) {
-    auto& count = liberated.at(other);
-    count = std::int32_t(std::uint32_t(count) + std::uint32_t(delta));
+void Diplomatic::ChangeNumCitiesLiberated(int other, int delta) {
+    if (relations) return relations->ChangeNumCitiesLiberated(PlayerTypes(other), delta);
+    auto& count = liberated.at(unsigned(other));
+    count = int(unsigned(count) + unsigned(delta));
 }
 
-// Linux XP2 RVA 0x2429b10
-std::int32_t Diplomatic::GetNumCitiesLiberated(std::int32_t other) const {
-    return liberated.at(other);
+int Diplomatic::GetNumCitiesLiberated(int other) const {
+    if (relations) return relations->GetNumCitiesLiberated(PlayerTypes(other));
+    return liberated.at(unsigned(other));
 }
 
-// Linux XP2 RVA 0x281a3d0
-void Diplomatic::ChangeNumCitiesRazed(std::int32_t other, std::int32_t delta) {
-    auto& count = razed.at(other);
-    count = std::int32_t(std::uint32_t(count) + std::uint32_t(delta));
+void Diplomatic::ChangeNumCitiesRazed(int other, int delta) {
+    if (relations) return relations->ChangeNumCitiesRazed(PlayerTypes(other), delta);
+    auto& count = razed.at(unsigned(other));
+    count = int(unsigned(count) + unsigned(delta));
 }
 
-// Linux XP2 RVA 0x2429bc0
-std::int32_t Diplomatic::GetNumCitiesRazed(std::int32_t other) const {
-    return razed.at(other);
+int Diplomatic::GetNumCitiesRazed(int other) const {
+    if (relations) return relations->GetNumCitiesRazed(PlayerTypes(other));
+    return razed.at(unsigned(other));
 }
 
 // Linux XP2 RVA 0x2166c40

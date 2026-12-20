@@ -52,42 +52,45 @@ bool Diplomacy::HasEmbassyAt(Simulation::Diplomacy::Int other) const {
 
 // Linux XP2 RVA 0x206dec0
 Simulation::Diplomacy::Int Diplomacy::GetVisibilityOn(Simulation::Diplomacy::Int other) const {
-    return visibility.at(other);
+    return int(m_diplomaticVisibility.m_value.at(other));
 }
 
 // Linux XP2 RVA 0x2ab7710
 Simulation::Diplomacy::Int Diplomacy::GetVisibilitySource(Simulation::Diplomacy::Int other) const {
-    return visibility_source.at(other);
+    return int(m_visibilitySource.m_value.at(other));
 }
 
 // Linux XP2 RVA 0x2aad330
 void Diplomacy::SetVisibilityOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int level, const GameCore::Game::DiplomaticRelations& relations) {
     level = std::min(level, 4);
-    if (visibility.at(other) == level) return;
-    visibility[other] = level;
+    if (int(m_diplomaticVisibility.m_value.at(other)) == level) return;
+    m_diplomaticVisibility.edit()[other] = DiplomaticVisibilityTypes(level);
     const auto& report = relations.effects.report;
     if (report) report(0x3b09d4be, player, other, 0);
 }
 
 // Linux XP2 RVA 0x2ab76e0
 void Diplomacy::SetVisibilitySource(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int source) {
-    visibility_source.at(other) = source;
+    m_visibilitySource.edit().at(other) = DiplomaticVisibilitySources(source);
 }
 
 // Linux XP2 RVA 0x2aae9b0
 void Diplomacy::AddDynamicVisibility(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int origin) {
-    additions.push_back({amount, source, origin});
+    m_aDynamicBonuses.edit().push_back({amount, DiplomaticVisibilitySources(source), DiplomaticSourceTypes(origin)});
 }
 
 // Linux XP2 RVA 0x2aae9e0
 void Diplomacy::RemoveDynamicVisibility(Simulation::Diplomacy::Int source) {
-    std::erase_if(additions, [source](const Simulation::Diplomacy::VisibilityAddition& row) { return row.source == source; });
+    const auto match = [source](const auto& row) { return int(row.m_eSource) == source; };
+    auto& rows = m_aDynamicBonuses.edit();
+    rows.erase(std::remove_if(rows.begin(), rows.end(), match), rows.end());
 }
 
 // Linux XP2 RVA 0x2aad7a0
 std::vector<Simulation::Diplomacy::VisibilityAddition> Diplomacy::GetDynamicVisibility(Simulation::Diplomacy::Int source) const {
     std::vector<Simulation::Diplomacy::VisibilityAddition> matches;
-    for (auto row : additions) if (row.source == source) matches.push_back(row);
+    for (const auto& row : m_aDynamicBonuses.m_value)
+        if (int(row.m_eSource) == source) matches.push_back({row.m_iAmount, source, int(row.m_eSourceType)});
     return matches;
 }
 

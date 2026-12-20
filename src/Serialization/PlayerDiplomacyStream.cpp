@@ -71,15 +71,14 @@ void count(Out& out, std::size_t size) {
     Write(out, Hash(size));
 }
 
-template<class T>
-void write_indexed(Out& out, Hashes keys, const std::vector<T>& values) {
+void write_indexed(Out& out, Hashes keys, const auto& values) {
     if (keys.size() != values.size()) throw std::invalid_argument("diplomacy catalog size mismatch");
     count(out, keys.size());
-    for (std::size_t i = 0; i < keys.size(); ++i) put(out, keys[i], T(values[i]));
+    for (std::size_t i = 0; i < keys.size(); ++i) put(out, keys[i], values[i]);
 }
 
-template<class T>
-void read_indexed(In& in, Hashes keys, std::vector<T>& values) {
+void read_indexed(In& in, Hashes keys, auto& values) {
+    using T = std::remove_cvref_t<decltype(std::as_const(values)[0])>;
     values.assign(keys.size(), T{});
     for (auto n = take<Hash>(in); n; --n) {
         const auto i = index(keys, take<Hash>(in));
@@ -138,29 +137,29 @@ In& insert_pairs(In& in, std::map<Hash, V>& rows, auto decode) {
 } // namespace
 
 // Linux XP2 RVA 0x2a9bca0
-Out& PlayerDiplomacyStream::WriteVisibility(Out& out, const Diplomacy::VisibilityAddition& row) const {
-    put(out, version, row.amount, hash(visibility_sources, row.source), row.origin);
+Out& PlayerDiplomacyStream::WriteVisibility(Out& out, const GameCore::Player::DiploVisibilityAddition& row) const {
+    put(out, version, row.m_iAmount, hash(visibility_sources, int(row.m_eSource)), row.m_eSourceType);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9bcf0
-In& PlayerDiplomacyStream::ReadVisibility(In& in, Diplomacy::VisibilityAddition& row) const {
+In& PlayerDiplomacyStream::ReadVisibility(In& in, GameCore::Player::DiploVisibilityAddition& row) const {
     take(in);
-    Read(in, row.amount);
-    row.source = index(visibility_sources, take<Hash>(in));
-    return Read(in, row.origin);
+    Read(in, row.m_iAmount);
+    row.m_eSource = decltype(row.m_eSource)(index(visibility_sources, take<Hash>(in)));
+    return Read(in, row.m_eSourceType);
 }
 
 // Linux XP2 RVA 0x2a9bd40
-Out& PlayerDiplomacyStream::WriteWeariness(Out& out, const CityWarWeariness::Entry& row) {
-    Write(out, row.city);
-    return Write(out, row.amount);
+Out& PlayerDiplomacyStream::WriteWeariness(Out& out, const GameCore::Player::CityWarWeariness& row) {
+    Write(out, row.m_cityID);
+    return Write(out, row.m_iAmenitiesLost);
 }
 
 // Linux XP2 RVA 0x2a9bd70
-In& PlayerDiplomacyStream::ReadWeariness(In& in, CityWarWeariness::Entry& row) {
-    Read(in, row.city);
-    return Read(in, row.amount);
+In& PlayerDiplomacyStream::ReadWeariness(In& in, GameCore::Player::CityWarWeariness& row) {
+    Read(in, row.m_cityID);
+    return Read(in, row.m_iAmenitiesLost);
 }
 
 // Linux XP2 RVA 0x2a9bda0
@@ -218,86 +217,86 @@ In& PlayerDiplomacyStream::ReadCauses(In& in, Causes& row) {
 }
 
 // Linux XP2 RVA 0x2a9c0e0
-Out& PlayerDiplomacyStream::WriteMessage(Out& out, const Diplomacy::Message& row) {
-    put(out, 1, row.kudo, row.alternate, row.other, row.reason);
+Out& PlayerDiplomacyStream::WriteMessage(Out& out, const GameCore::Player::MessageData& row) {
+    put(out, 1, row.m_isKudo, row.m_isHiddenAgenda, row.m_recipient, row.m_messageHash);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c140
-In& PlayerDiplomacyStream::ReadMessage(In& in, Diplomacy::Message& row) {
+In& PlayerDiplomacyStream::ReadMessage(In& in, GameCore::Player::MessageData& row) {
     take(in);
-    get(in, row.kudo, row.alternate, row.other, row.reason);
+    get(in, row.m_isKudo, row.m_isHiddenAgenda, row.m_recipient, row.m_messageHash);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c1a0
-Out& PlayerDiplomacyStream::WriteYield(Out& out, const Diplomacy::DiplomaticYieldModifier& row) const {
-    put(out, 2, row.source, row.turns, hash(yields, row.yield), row.amount, row.stack);
+Out& PlayerDiplomacyStream::WriteYield(Out& out, const GameCore::Player::DiplomaticYieldModifier& row) const {
+    put(out, 2, row.m_eSource, row.m_iTurnsActive, hash(yields, int(row.m_eYieldType)), row.m_iYieldModifier, row.m_bStackWithOtherDiploYieldModifiers);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c210
-In& PlayerDiplomacyStream::ReadYield(In& in, Diplomacy::DiplomaticYieldModifier& row) const {
+In& PlayerDiplomacyStream::ReadYield(In& in, GameCore::Player::DiplomaticYieldModifier& row) const {
     const auto saved = take(in);
-    get(in, row.source, row.turns);
-    row.yield = index(yields, take<Hash>(in));
-    Read(in, row.amount);
-    since(in, saved, 2, row.stack);
+    get(in, row.m_eSource, row.m_iTurnsActive);
+    row.m_eYieldType = decltype(row.m_eYieldType)(index(yields, take<Hash>(in)));
+    Read(in, row.m_iYieldModifier);
+    since(in, saved, 2, row.m_bStackWithOtherDiploYieldModifiers);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c290
-Out& PlayerDiplomacyStream::WriteMovement(Out& out, const Diplomacy::DiplomaticMovementModifier& row) {
-    put(out, 1, row.source, row.turns, row.amount);
+Out& PlayerDiplomacyStream::WriteMovement(Out& out, const GameCore::Player::DiplomaticMovementModifier& row) {
+    put(out, 1, row.m_eSource, row.m_iTurnsActive, row.m_iExtraMoves);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c2e0
-In& PlayerDiplomacyStream::ReadMovement(In& in, Diplomacy::DiplomaticMovementModifier& row) {
+In& PlayerDiplomacyStream::ReadMovement(In& in, GameCore::Player::DiplomaticMovementModifier& row) {
     take(in);
-    get(in, row.source, row.turns, row.amount);
+    get(in, row.m_eSource, row.m_iTurnsActive, row.m_iExtraMoves);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c330
-Out& PlayerDiplomacyStream::WriteCombat(Out& out, const Diplomacy::DiplomaticCombatModifier& row) {
-    put(out, 1, row.source, row.turns, row.amount, row.religious);
+Out& PlayerDiplomacyStream::WriteCombat(Out& out, const GameCore::Player::DiplomaticCombatModifier& row) {
+    put(out, 1, row.m_eSource, row.m_iTurnsActive, row.m_iCombatBonus, row.m_bReligiousOnly);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c390
-In& PlayerDiplomacyStream::ReadCombat(In& in, Diplomacy::DiplomaticCombatModifier& row) {
+In& PlayerDiplomacyStream::ReadCombat(In& in, GameCore::Player::DiplomaticCombatModifier& row) {
     take(in);
-    get(in, row.source, row.turns, row.amount, row.religious);
+    get(in, row.m_eSource, row.m_iTurnsActive, row.m_iCombatBonus, row.m_bReligiousOnly);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c3f0
-Out& PlayerDiplomacyStream::WriteOverride(Out& out, const Diplomacy::DiploActionPrereqOverride& row) const {
-    put(out, 1, hash(actions, row.action), hash(civics, row.civic), hash(technologies, row.tech));
+Out& PlayerDiplomacyStream::WriteOverride(Out& out, const GameCore::Player::DiploActionPrereqOverride& row) const {
+    put(out, 1, hash(actions, int(row.m_eDiploAction)), hash(civics, int(row.m_eCivicType)), hash(technologies, int(row.m_eTechType)));
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c440
-In& PlayerDiplomacyStream::ReadOverride(In& in, Diplomacy::DiploActionPrereqOverride& row) const {
+In& PlayerDiplomacyStream::ReadOverride(In& in, GameCore::Player::DiploActionPrereqOverride& row) const {
     take(in);
-    row.action = index(actions, take<Hash>(in));
-    row.civic = index(civics, take<Hash>(in));
-    row.tech = index(technologies, take<Hash>(in));
+    row.m_eDiploAction = decltype(row.m_eDiploAction)(index(actions, take<Hash>(in)));
+    row.m_eCivicType = decltype(row.m_eCivicType)(index(civics, take<Hash>(in)));
+    row.m_eTechType = decltype(row.m_eTechType)(index(technologies, take<Hash>(in)));
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c490
 Out& PlayerDiplomacyStream::WriteBan(Out& out, const Ban& row) const {
-    put(out, 1, hash(actions, row.first), hash(civilizations, row.second));
+    put(out, 1, hash(actions, int(row.m_eDiploAction)), hash(civilizations, int(row.m_eCivilization)));
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c4e0
 In& PlayerDiplomacyStream::ReadBan(In& in, Ban& row) const {
     take(in);
-    row.first = index(actions, take<Hash>(in));
-    row.second = index(civilizations, take<Hash>(in));
+    row.m_eDiploAction = decltype(row.m_eDiploAction)(index(actions, take<Hash>(in)));
+    row.m_eCivilization = decltype(row.m_eCivilization)(index(civilizations, take<Hash>(in)));
     return in;
 }
 
@@ -485,18 +484,6 @@ In& PlayerDiplomacyStream::ReadBlackboard(In& in, GameCore::Player::DiplomacyBla
 }
 
 namespace {
-Diplomacy::WarPlayer& war_player(const PlayerDiplomacyStream& stream) {
-    auto& p = stream.player;
-    if (!p.state || p.player < 0 || p.player >= 64 || stream.tourism.id != p.player ||
-        (stream.occupation.relations && stream.occupation.relations != &p))
-        throw std::invalid_argument("diplomacy requires matching player state");
-    auto& wars = p.state->proposals.world;
-    if (auto* transfers = wars.treaties().transfers;
-        transfers && &transfers->diplomacy.at(p.player) != &stream.occupation)
-        throw std::invalid_argument("diplomacy uses a different city transfer manager");
-    return wars.players.at(p.player);
-}
-
 // Source turns use the same source indices as the live yield, combat and
 // movement modifiers. Their wire order follows the declaration history.
 constexpr unsigned sources[]{2, 3, 1, 4, 5, 8, 6, 7};
@@ -525,7 +512,7 @@ void read_history(In& in, Id saved, std::map<Id, PlayerDiplomacyStream::Promises
 // Linux XP2 RVA 0x2a9c520
 Out& PlayerDiplomacyStream::WriteDiplomacy(Out& out) const {
     const auto& p = player;
-    const auto& war = war_player(*this);
+    if (!p.state) throw std::invalid_argument("diplomacy requires initialized player state");
     Write(out, version);
     write_slots(out, p.friendly_meeting);
     write_slots(out, p.delegation);
@@ -534,39 +521,39 @@ Out& PlayerDiplomacyStream::WriteDiplomacy(Out& out) const {
     write_slots(out, p.borders_closed_turn);
     Write(out, p.enforce_borders);
     write_slots(out, p.denounced_turn);
-    write_slots(out, occupation.razed);
-    write_slots(out, occupation.liberated);
+    write_slots(out, p.CitiesRazed());
+    write_slots(out, p.CitiesLiberated());
     write_slots(out, p.tiles_culture_bombed);
     write_slots(out, p.nukes_used_against);
-    write_slots(out, war.converted_by);
-    write_slots(out, occupation.occupying);
+    write_slots(out, p.ConvertedCities());
+    write_slots(out, p.OccupiedCities());
     write_slots(out, p.last_deal_turn);
     write_slots(out, p.weariness);
     write_slots(out, p.warmonger_modifiers);
     write_slots(out, p.met_era);
-    write_indexed(out, yields, p.per_delegation);
-    write_indexed(out, yields, p.per_embassy);
+    write_indexed(out, yields, p.DelegationYields());
+    write_indexed(out, yields, p.EmbassyYields());
     put(out, p.enemy_weariness, p.domestic_weariness, p.overall_weariness, p.joint_experience_range,
         p.joint_plunder_multiplier, p.allied_war_discount, p.max_warmonger_percent, p.alliance_modifier,
-        p.trade_modifier, p.common_enemy_modifier, p.warmonger_scaling_q8, occupation.no_penalties);
+        p.trade_modifier, p.common_enemy_modifier, p.warmonger_scaling_q8, p.NoOccupationPenalties());
     WriteBlackboard(out, p.blackboard);
-    write_list(out, weariness.entries, WriteWeariness);
+    write_list(out, p.AllocatedWeariness(), WriteWeariness);
     for (const auto& row : p.available_casus_belli) WriteCauses(out, row);
-    write_list(out, p.yield_modifiers, [this](Out& s, const auto& row) { WriteYield(s, row); });
-    write_list(out, p.movement_modifiers, WriteMovement);
-    write_list(out, p.combat_modifiers, WriteCombat);
-    write_list(out, p.action_overrides, [this](Out& s, const auto& row) { WriteOverride(s, row); });
-    write_list(out, war.banned_for, [this](Out& s, const auto& row) { WriteBan(s, row); });
+    write_list(out, p.YieldModifiers(), [this](Out& s, const auto& row) { WriteYield(s, row); });
+    write_list(out, p.MovementModifiers(), WriteMovement);
+    write_list(out, p.CombatModifiers(), WriteCombat);
+    write_list(out, p.ActionOverrides(), [this](Out& s, const auto& row) { WriteOverride(s, row); });
+    write_list(out, p.CivilizationBans(), [this](Out& s, const auto& row) { WriteBan(s, row); });
     for (const auto source : sources) Write(out, p.source_turn[source]);
     put(out, p.wars_declared, p.surprise_wars, p.shared_visibility, p.grievance_generation_modifier,
-        p.grievance_decay_modifier, p.grievance_decay_disabled, p.alliance_science, tourism.alliance_percent,
+        p.grievance_decay_modifier, p.grievance_decay_disabled, p.alliance_science, p.AllianceTourismMultiplier(),
         p.alliance_culture, p.alliance_faith, p.alliance_pressure, p.alliance_envoys, p.alliance_research_turns,
         p.favor_per_delegation, p.favor_per_embassy);
-    count(out, p.visibility.size());
-    write_slots(out, p.visibility);
-    count(out, p.visibility_source.size());
-    for (auto source : p.visibility_source) Write(out, hash(visibility_sources, source));
-    write_list(out, p.additions, [this](Out& s, const auto& row) { WriteVisibility(s, row); });
+    count(out, p.VisibilityLevels().size());
+    write_slots(out, p.VisibilityLevels());
+    count(out, p.VisibilitySources().size());
+    for (auto source : p.VisibilitySources()) Write(out, hash(visibility_sources, int(source)));
+    write_list(out, p.DynamicBonuses(), [this](Out& s, const auto& row) { WriteVisibility(s, row); });
     write_map(out, p.gossip, WriteGossip);
     write_list(out, p.messages, WriteMessage);
     write_map(out, p.promises, WritePromises);
@@ -575,7 +562,7 @@ Out& PlayerDiplomacyStream::WriteDiplomacy(Out& out) const {
     write_indexed(out, units, p.blocked_entry);
     count(out, p.alliance_points.size());
     write_slots(out, p.alliance_points);
-    write_indexed(out, actions, war.banned);
+    write_indexed(out, actions, p.Bans());
     return out;
 }
 
@@ -587,17 +574,10 @@ void PlayerDiplomacyStream::ClampVisibility(Id& value) {
 // Linux XP2 RVA 0x2a9c9b0
 In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     auto& p = player;
-    auto& war = war_player(*this);
+    if (!p.state) throw std::invalid_argument("diplomacy requires initialized player state");
     Diplomacy::PlayerDiploInitParameters init;
     init.serialization = true;
     p.Reset(init);
-    weariness.entries.clear();
-    tourism.alliance_percent = 0;
-    occupation.relations = &p;
-    occupation.razed.fill(0);
-    occupation.liberated.fill(0);
-    occupation.occupying.fill(false);
-    occupation.no_penalties = false;
     const auto saved = take(in);
     read_slots(in, p.friendly_meeting);
     read_slots(in, p.delegation);
@@ -612,20 +592,20 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     since(in, saved, 7, p.enforce_borders);
     read_slots(in, p.denounced_turn);
     if (saved >= 8) {
-        read_slots(in, occupation.razed);
-        read_slots(in, occupation.liberated);
+        read_slots(in, p.EditCitiesRazed());
+        read_slots(in, p.EditCitiesLiberated());
     }
     if (saved >= 18) read_slots(in, p.tiles_culture_bombed);
     if (saved >= 10) read_slots(in, p.nukes_used_against);
-    read_slots(in, war.converted_by);
-    read_slots(in, occupation.occupying);
+    read_slots(in, p.EditConvertedCities());
+    read_slots(in, p.EditOccupiedCities());
     if (saved >= 2) read_slots(in, p.last_deal_turn);
     if (saved >= 3) read_slots(in, p.weariness);
     if (saved >= 15) read_slots(in, p.warmonger_modifiers);
     if (saved >= 13) read_slots(in, p.met_era);
     if (saved >= 49) {
-        read_indexed(in, yields, p.per_delegation);
-        read_indexed(in, yields, p.per_embassy);
+        read_indexed(in, yields, p.EditDelegationYields());
+        read_indexed(in, yields, p.EditEmbassyYields());
     }
     since(in, saved, 4, p.enemy_weariness);
     since(in, saved, 4, p.domestic_weariness);
@@ -638,17 +618,17 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     since(in, saved, 36, p.trade_modifier);
     since(in, saved, 36, p.common_enemy_modifier);
     since(in, saved, 15, p.warmonger_scaling_q8);
-    since(in, saved, 25, occupation.no_penalties);
+    since(in, saved, 25, p.EditNoOccupationPenalties());
     ReadBlackboard(in, p.blackboard, p.state->contacts.game.gameplay);
-    if (saved >= 6) read_list(in, weariness.entries, ReadWeariness);
+    if (saved >= 6) read_list(in, p.EditAllocatedWeariness(), ReadWeariness);
     if (saved >= 17) for (auto& row : p.available_casus_belli) ReadCauses(in, row);
     if (saved >= 20)
-        read_list(in, p.yield_modifiers, [this](In& s, auto& row) { ReadYield(s, row); });
-    if (saved >= 22) read_list(in, p.movement_modifiers, ReadMovement);
-    if (saved >= 27) read_list(in, p.combat_modifiers, ReadCombat);
+        read_list(in, p.EditYieldModifiers(), [this](In& s, auto& row) { ReadYield(s, row); });
+    if (saved >= 22) read_list(in, p.EditMovementModifiers(), ReadMovement);
+    if (saved >= 27) read_list(in, p.EditCombatModifiers(), ReadCombat);
     if (saved >= 28)
-        read_list(in, p.action_overrides, [this](In& s, auto& row) { ReadOverride(s, row); });
-    if (saved >= 38) read_list(in, war.banned_for, [this](In& s, auto& row) { ReadBan(s, row); });
+        read_list(in, p.EditActionOverrides(), [this](In& s, auto& row) { ReadOverride(s, row); });
+    if (saved >= 38) read_list(in, p.EditCivilizationBans(), [this](In& s, auto& row) { ReadBan(s, row); });
     for (std::size_t i = 0; i < std::size(sources); ++i)
         since(in, saved, source_versions[i], p.source_turn[sources[i]]);
     since(in, saved, 24, p.wars_declared);
@@ -658,7 +638,7 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     since(in, saved, 45, p.grievance_decay_modifier);
     since(in, saved, 46, p.grievance_decay_disabled);
     since(in, saved, 37, p.alliance_science);
-    since(in, saved, 37, tourism.alliance_percent);
+    since(in, saved, 37, p.EditAllianceTourismMultiplier());
     since(in, saved, 37, p.alliance_culture);
     since(in, saved, 37, p.alliance_faith);
     since(in, saved, 37, p.alliance_pressure);
@@ -666,19 +646,19 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     since(in, saved, 37, p.alliance_research_turns);
     since(in, saved, 50, p.favor_per_delegation);
     since(in, saved, 50, p.favor_per_embassy);
-    if (take<Hash>(in) != p.visibility.size()) throw std::invalid_argument("invalid visibility size");
-    read_slots(in, p.visibility);
-    if (take<Hash>(in) != p.visibility_source.size())
+    if (take<Hash>(in) != p.VisibilityLevels().size()) throw std::invalid_argument("invalid visibility size");
+    read_slots(in, p.EditVisibilityLevels());
+    if (take<Hash>(in) != p.VisibilitySources().size())
         throw std::invalid_argument("invalid visibility source size");
     if (saved >= 26) {
-        for (auto& source : p.visibility_source) source = index(visibility_sources, take<Hash>(in));
+        for (auto& source : p.EditVisibilitySources()) source = GameCore::DiplomaticVisibilitySources(index(visibility_sources, take<Hash>(in)));
     } else {
         std::array<Id, 64> previous;
         read_slots(in, previous);
         for (std::size_t i = 0; i < previous.size(); ++i)
-            if (previous[i] < Id(visibility_sources.size())) p.visibility_source[i] = previous[i];
+            if (previous[i] < Id(visibility_sources.size())) p.EditVisibilitySources()[i] = GameCore::DiplomaticVisibilitySources(previous[i]);
     }
-    read_list(in, p.additions, [this](In& s, auto& row) { ReadVisibility(s, row); });
+    read_list(in, p.EditDynamicBonuses(), [this](In& s, auto& row) { ReadVisibility(s, row); });
     read_map(in, p.gossip, ReadGossip);
     if (saved >= 16) read_list(in, p.messages, ReadMessage);
     if (saved >= 9) read_history(in, saved, p.promises);
@@ -686,8 +666,8 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     if (saved >= 12) read_history(in, saved, p.last_promises);
     if (saved >= 47) read_indexed(in, units, p.blocked_entry);
     if (saved >= 29) read_list(in, p.alliance_points, [](In& s, Id& value) { Read(s, value); });
-    war.banned.resize(actions.size());
-    if (saved >= 38) read_indexed(in, actions, war.banned);
+    p.EditBans().resize(actions.size());
+    if (saved >= 38) read_indexed(in, actions, p.EditBans());
     if (saved == 39) {
         for (auto n = take<Hash>(in); n; --n) {
             take<Hash>(in);
@@ -698,7 +678,11 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
         if (!legacy) throw std::logic_error("missing historical discussion list");
         for (auto& row : legacy->by_player) read_indexed(in, legacy->types, row);
     }
-    if (saved < 10) for (auto& value : p.visibility) ClampVisibility(value);
+    if (saved < 10) for (auto& value : p.EditVisibilityLevels()) {
+        Id level = int(value);
+        ClampVisibility(level);
+        value = GameCore::DiplomaticVisibilityTypes(level);
+    }
     return in;
 }
 
