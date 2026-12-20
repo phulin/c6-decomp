@@ -30,6 +30,7 @@
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -13990,121 +13991,25 @@ GameCore::FixedPoint ValueManager::Value(GameCore::PolicyTypes policy, GameCore:
     return value;
 }
 
-// XP2 pending 0x21d0d00
+// Linux XP2 RVA 0x21d0d00
 GameCore::FixedPoint ValueManager::Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x21d0d00: push   rbp
-    0x21d0d01: push   r15
-    0x21d0d03: push   r14
-    0x21d0d05: push   r13
-    0x21d0d07: push   r12
-    0x21d0d09: push   rbx
-    0x21d0d0a: sub    rsp,0x118
-    0x21d0d11: mov    r12d,r8d
-    0x21d0d14: mov    r13,rcx
-    0x21d0d17: mov    r15d,edx
-    0x21d0d1a: mov    ebp,esi
-    0x21d0d1c: mov    rbx,rdi
-    0x21d0d1f: lea    eax,[r15-0x1]
-    0x21d0d23: cmp    eax,0x2
-    0x21d0d26: jae    21d0d4a
-    0x21d0d28: mov    DWORD PTR [rsp+0xc],r9d
-    0x21d0d2d: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d0d32: mov    rdi,rax
-    0x21d0d35: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21d0d3a: mov    rdi,rax
-    0x21d0d3d: cmp    r15d,0x1
-    0x21d0d41: jne    21d0d61
-    0x21d0d43: call   1eaa410 <GameCore::AI::GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers() const@plt>
-    0x21d0d48: jmp    21d0d66
-    0x21d0d4a: mov    rsi,QWORD PTR [rip+0x193b637]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x21d0d51: mov    rdi,rbx
-    0x21d0d54: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d0d59: mov    rax,rbx
-    0x21d0d5c: jmp    21d0e78
-    0x21d0d61: call   1e6b3d0 <GameCore::AI::GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers() const@plt>
-    0x21d0d66: mov    QWORD PTR [rsp+0x10],rbx
-    0x21d0d6b: movsxd rbp,ebp
-    0x21d0d6e: mov    rdi,rax
-    0x21d0d71: mov    rsi,rbp
-    0x21d0d74: call   1f72c80 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x21d0d79: mov    QWORD PTR [rsp+0x18],rax
-    0x21d0d7e: call   1e62050 <GameCore::Definitions::GetResolutionDefinitions()@plt>
-    0x21d0d83: mov    rdi,rax
-    0x21d0d86: mov    esi,ebp
-    0x21d0d88: call   1ef09f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::At(unsigned int) const@plt>
-    0x21d0d8d: mov    r14,rax
-    0x21d0d90: lea    rdi,[rsp+0x38]
-    0x21d0d95: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21d0d9a: mov    rdi,QWORD PTR [rsp+0x150]
-    0x21d0da2: mov    QWORD PTR [rsp+0xb8],rdi
-    0x21d0daa: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d0daf: mov    DWORD PTR [rsp+0x78],eax
-    0x21d0db3: mov    DWORD PTR [rsp+0xec],r12d
-    0x21d0dbb: mov    eax,DWORD PTR [rsp+0xc]
-    0x21d0dbf: mov    DWORD PTR [rsp+0xf0],eax
-    0x21d0dc6: mov    rdi,r13
-    0x21d0dc9: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21d0dce: movss  DWORD PTR [rsp+0xf4],xmm0
-    0x21d0dd7: mov    rdi,rsp
-    0x21d0dda: xor    esi,esi
-    0x21d0ddc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d0de1: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x21d0de6: mov    rdi,rax
-    0x21d0de9: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21d0dee: mov    rdi,rax
-    0x21d0df1: call   1f58e50 <GameCore::AI::GlobalAi::GetCongressSupport() const@plt>
-    0x21d0df6: mov    rbp,rax
-    0x21d0df9: mov    rdi,r14
-    0x21d0dfc: call   1f7edb0 <GameCore::Definition::Resolution::GetAITargetChooserHash() const@plt>
-    0x21d0e01: lea    r8,[rsp+0x38]
-    0x21d0e06: mov    rdi,rbp
-    0x21d0e09: mov    esi,eax
-    0x21d0e0b: mov    rdx,QWORD PTR [rsp+0x150]
-    0x21d0e13: mov    ecx,r15d
-    0x21d0e16: call   1e9f360 <GameCore::AI::CongressSupport::FindTarget(unsigned int, GameCore::Player::Instance const&, int, GameCore::AI::GameModifierAnalysis&) const@plt>
-    0x21d0e1b: test   al,al
-    0x21d0e1d: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d0e22: je     21d0e5e
-    0x21d0e24: lea    rdi,[rsp+0x20]
-    0x21d0e29: call   1e2b250 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d0e2e: lea    rdi,[rsp+0x8]
-    0x21d0e33: lea    rsi,[rsp+0x38]
-    0x21d0e38: lea    rcx,[rsp+0x20]
-    0x21d0e3d: mov    rdx,QWORD PTR [rsp+0x18]
-    0x21d0e42: call   1f800a0 <GameCore::AI::ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x21d0e47: mov    rdi,rsp
-    0x21d0e4a: lea    rsi,[rsp+0x8]
-    0x21d0e4f: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d0e54: lea    rdi,[rsp+0x20]
-    0x21d0e59: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d0e5e: mov    rsi,rsp
-    0x21d0e61: mov    rdi,rbx
-    0x21d0e64: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d0e69: lea    rdi,[rsp+0x38]
-    0x21d0e6e: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d0e73: mov    rax,QWORD PTR [rsp+0x10]
-    0x21d0e78: add    rsp,0x118
-    0x21d0e7f: pop    rbx
-    0x21d0e80: pop    r12
-    0x21d0e82: pop    r13
-    0x21d0e84: pop    r14
-    0x21d0e86: pop    r15
-    0x21d0e88: pop    rbp
-    0x21d0e89: ret
-    0x21d0e8a: mov    rbx,rax
-    0x21d0e8d: lea    rdi,[rsp+0x20]
-    0x21d0e92: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d0e97: jmp    21d0ea0
-    0x21d0e99: jmp    21d0e9d
-    0x21d0e9b: jmp    21d0e9d
-    0x21d0e9d: mov    rbx,rax
-    0x21d0ea0: lea    rdi,[rsp+0x38]
-    0x21d0ea5: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d0eaa: mov    rdi,rbx
-    0x21d0ead: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21d0d00);
+    if (option != 1 && option != 2)
+        return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    const auto& lists = option == 1 ? global.GetCongressResolutionOptionOneModifierAnalyzers()
+                                    : global.GetCongressResolutionOptionTwoModifierAnalyzers();
+    const auto index = unsigned(resolution);
+    const auto* row = Definitions::GetResolutionDefinitions().At(index);
+    GameModifierAnalysis analysis;
+    analysis.Player = &player;
+    analysis.Opponent = PlayerTypes{player.GetID()};
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.DiscountRate = discount.AsFloat();
+    if (!global.GetCongressSupport().FindTarget(row->GetAITargetChooserHash(), player, option, analysis)
+        || index >= lists.size()) return FixedPoint{0};
+    AiMapChanges changes;
+    return ModifierValue(analysis, lists[index], changes);
 }
 
 // Linux XP2 RVA 0x21d0ec0

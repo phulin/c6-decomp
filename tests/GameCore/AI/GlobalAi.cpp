@@ -1,4 +1,3 @@
-// XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
 // XP2 test 0x20f59a0 GlobalAi::GlobalAi
 // XP2 test 0x20f6760 GlobalAi::~GlobalAi
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
@@ -7,6 +6,4 @@
 // XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
 // XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
 // XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
-// XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers
 // XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers

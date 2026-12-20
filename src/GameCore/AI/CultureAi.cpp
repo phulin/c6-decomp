@@ -1,9 +1,16 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -35,7 +42,7 @@ const Game::Culture& CultureAi::civicRules() const {
 
 void CultureAi::SubmitPolicyAnalysis(GlobalAi& ai) {
     // CultureAi::DoOffTurn, policy stage at 0x2030d21.
-    m_doneOffTurn.m_value = true;
+    m_doneOffTurn.edit() = true;
     ai.SubmitJob(m_threadedPolicyAnalyzer, "Policy Tree Analysis");
 }
 
@@ -46,62 +53,6 @@ bool CultureAi::HasAnalyzedPolicyTree() const {
 
 // Linux XP2 RVA 0x20292f0
 void CultureAi::InitArchive() {
-    /* XP2 assembly
-    0x20292f0: push   r14
-    0x20292f2: push   rbx
-    0x20292f3: push   rax
-    0x20292f4: mov    r14,rdi
-    0x20292f7: lea    rbx,[r14+0x98]
-    0x20292fe: mov    rdi,rbx
-    0x2029301: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2029306: mov    rdi,rax
-    0x2029309: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x202930e: test   al,al
-    0x2029310: je     2029346
-    0x2029312: mov    rdi,rbx
-    0x2029315: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202931a: mov    rdi,rax
-    0x202931d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2029322: mov    rbx,rsp
-    0x2029325: xor    edx,edx
-    0x2029327: mov    ecx,0x2f
-    0x202932c: mov    rdi,rbx
-    0x202932f: mov    esi,eax
-    0x2029331: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2029336: mov    rdi,rbx
-    0x2029339: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x202933e: mov    rdi,r14
-    0x2029341: mov    rsi,rax
-    0x2029344: jmp    202934e
-    0x2029346: mov    esi,0xffffffff
-    0x202934b: mov    rdi,r14
-    0x202934e: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2029353: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2029358: mov    rbx,QWORD PTR [rax]
-    0x202935b: lea    rdx,[rip+0xdd8986]        # 2e01ce8 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x4b8>
-    0x2029362: lea    r8,[rip+0xdd87fb]        # 2e01b64 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x334>
-    0x2029369: mov    esi,0xbbf4c665
-    0x202936e: xor    ecx,ecx
-    0x2029370: mov    rdi,rax
-    0x2029373: call   QWORD PTR [rbx+0x40]
-    0x2029376: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x202937b: mov    rbx,rax
-    0x202937e: mov    rax,QWORD PTR [rbx]
-    0x2029381: mov    r14,QWORD PTR [rax+0x28]
-    0x2029385: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x202938a: mov    rcx,QWORD PTR [rax]
-    0x202938d: mov    esi,0x10b39140
-    0x2029392: mov    rdi,rax
-    0x2029395: call   QWORD PTR [rcx+0x20]
-    0x2029398: movzx  edx,al
-    0x202939b: mov    esi,0xbbf4c665
-    0x20293a0: mov    rdi,rbx
-    0x20293a3: call   r14
-    0x20293a6: add    rsp,0x8
-    0x20293aa: pop    rbx
-    0x20293ab: pop    r14
-    0x20293ad: ret
-    */
     m_syncArchive.SetID(m_player->IsParticipant()
         ? Player::ComponentID{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_CULTURE}.GetBits()
         : UINT32_MAX);
@@ -1095,8 +1046,8 @@ void CultureAi::InitializeLists() {
             m_threadedPolicyAnalyzer.ResetTurn();
             m_threadedResolutionAnalyzer.ResetTurn();
             m_threadedRockbandAnalyzer.ResetTurn();
-            m_greatWorkManager.m_value.ResetTurn();
-            m_doneOffTurn.m_value = false;
+            m_greatWorkManager.edit().ResetTurn();
+            m_doneOffTurn.edit() = false;
             return true;
         });
         // Linux XP2 RVA 0x2032e00
@@ -1112,22 +1063,22 @@ void CultureAi::InitializeLists() {
             // Linux XP2 RVA 0x2032f30
             m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction shouldContinue) {
                 if (m_doneOffTurn.m_value) return OffTurnProcessingStatus::NOT_PROCESSED;
-                m_doneOffTurn.m_value = true;
+                m_doneOffTurn.edit() = true;
                 return shouldContinue();
             });
         } else {
             m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &CultureAi::DoOffTurn));
         }
     }
-    m_boostManager.m_value.Initialize(player, 3);
+    m_boostManager.edit().Initialize(player, 3);
     const auto pseudoYields = Definitions::GetPseudoYieldDefinitions().GetCount();
-    m_congressPseudoYieldPreferences.m_value.assign(pseudoYields, FixedPoint{0});
-    m_pseudoYieldPreferences.m_value.assign(pseudoYields, FixedPoint{0});
+    m_congressPseudoYieldPreferences.edit().assign(pseudoYields, FixedPoint{0});
+    m_pseudoYieldPreferences.edit().assign(pseudoYields, FixedPoint{0});
     const auto& civics = Definitions::GetCivicDefinitions();
-    m_favoredCivics.m_value.assign(civics.GetCount(), false);
-    m_favoredPolicies.m_value.assign(Definitions::GetPolicyDefinitions().GetCount(), false);
-    m_favoredResolutions.m_value.assign(Definitions::GetResolutionDefinitions().GetCount(), 0);
-    m_favoredDiscussions.m_value.assign(Definitions::GetDiscussionDefinitions().GetCount(), 0);
+    m_favoredCivics.edit().assign(civics.GetCount(), false);
+    m_favoredPolicies.edit().assign(Definitions::GetPolicyDefinitions().GetCount(), false);
+    m_favoredResolutions.edit().assign(Definitions::GetResolutionDefinitions().GetCount(), 0);
+    m_favoredDiscussions.edit().assign(Definitions::GetDiscussionDefinitions().GetCount(), 0);
     if (GlobalAi::HasAiPersonality(player)) {
         const auto leader = GlobalAi::GetLeaderType(player);
         if (leader != LeaderTypes{-1}) {
@@ -1141,17 +1092,17 @@ void CultureAi::InitializeLists() {
             global.GetDiscussionHandler().ExecuteLeaderQuery(m_favoredDiscussions.edit(), name, civ, handicap);
         }
     }
-    m_bestSlotPolicyValues.m_value.assign(Definitions::GetGovernmentSlotDefinitions().GetCount(), FixedPoint{0});
-    auto& rows = m_civicAnalyzers.m_value;
+    m_bestSlotPolicyValues.edit().assign(Definitions::GetGovernmentSlotDefinitions().GetCount(), FixedPoint{0});
+    auto& rows = m_civicAnalyzers.edit();
     rows.assign(civics.GetCount(), CivicAnalysis{});
     const auto& policies = Definitions::GetPolicyDefinitions();
-    auto& policyRows = m_policyAnalyzers.m_value;
+    auto& policyRows = m_policyAnalyzers.edit();
     policyRows.assign(policies.GetCount(), PolicyAnalysis{});
     const auto& resolutions = Definitions::GetResolutionDefinitions();
-    auto& resolutionRows = m_resolutionAnalyzers.m_value;
+    auto& resolutionRows = m_resolutionAnalyzers.edit();
     resolutionRows.assign(resolutions.GetCount(), ResolutionAnalysis{});
     const auto& governments = Definitions::GetGovernmentDefinitions();
-    m_govtValues.m_value.assign(governments.GetCount(), FixedPoint{0});
+    m_govtValues.edit().assign(governments.GetCount(), FixedPoint{0});
     for (unsigned i = 0; i < civics.GetCount(); ++i)
         rows[i].Initialize(CivicTypes{static_cast<int>(i)}, m_player.get());
 
@@ -1162,22 +1113,25 @@ void CultureAi::InitializeLists() {
         resolutionRows[i].Initialize(ResolutionTypes{static_cast<int>(i)}, player);
 
     using GameEffects::DatabaseUtility;
+    m_governmentModifiers.clear();
     m_governmentModifiers.reserve(governments.GetCount());
     const auto* govtQuery = DatabaseUtility::GetGovernmentModifiersSql();
     for (const auto& govt : governments)
         Simulation::AICities::AppendTreeModifiers(m_governmentModifiers, govtQuery, govt->GetGovernmentType());
+    m_policyModifiers.clear();
     m_policyModifiers.reserve(policies.GetCount());
     const auto* policyQuery = DatabaseUtility::GetPolicyModifiersSql();
     for (const auto& policy : policies)
         Simulation::AICities::AppendTreeModifiers(m_policyModifiers, policyQuery, policy->GetPolicyType());
+    m_civicModifiers.clear();
     m_civicModifiers.reserve(civics.GetCount());
     const auto* civicQuery = DatabaseUtility::GetCivicModifiersSql();
     for (const auto& civic : civics)
         Simulation::AICities::AppendTreeModifiers(m_civicModifiers, civicQuery, civic->GetCivicType());
     m_threadedCivicAnalyzer.Initialize(rows);
-    m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
+    m_threadedPolicyAnalyzer.Initialize(policyRows);
     m_threadedResolutionAnalyzer.Initialize(resolutionRows);
-    m_threadedRockbandAnalyzer.Initialize(m_rockbandAnalyzers.m_value, PlayerTypes{player->GetID()});
+    m_threadedRockbandAnalyzer.Initialize(m_rockbandAnalyzers.edit(), PlayerTypes{player->GetID()});
 }
 
 // Linux XP2 RVA 0x202b230
@@ -1187,875 +1141,37 @@ FixedPoint CultureAi::CivicValue(CivicTypes civic) const {
 }
 
 // Linux XP2 RVA 0x202bd40
-CultureAi::CultureAi() {
-    /* XP2 assembly
-    0x202bd40: push   rbp
-    0x202bd41: push   r15
-    0x202bd43: push   r14
-    0x202bd45: push   r13
-    0x202bd47: push   r12
-    0x202bd49: push   rbx
-    0x202bd4a: sub    rsp,0x138
-    0x202bd51: mov    rbx,rdi
-    0x202bd54: lea    rsi,[rip+0xdd5c5b]        # 2e019b6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x186>
-    0x202bd5b: lea    rdi,[rsp+0x8]
-    0x202bd60: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bd65: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x202bd6a: lea    rdx,[rsp+0x8]
-    0x202bd6f: mov    rdi,rbx
-    0x202bd72: mov    rsi,rbx
-    0x202bd75: mov    rcx,rax
-    0x202bd78: call   1ecad50 <FAutoArchiveClassContainer<GameCore::AI::CultureAi>::FAutoArchiveClassContainer(GameCore::AI::CultureAi&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x202bd7d: lea    rdi,[rsp+0x8]
-    0x202bd82: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bd87: lea    rdi,[rbx+0x98]
-    0x202bd8e: xor    esi,esi
-    0x202bd90: mov    QWORD PTR [rsp+0x130],rdi
-    0x202bd98: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x202bd9d: lea    r14,[rbx+0xa0]
-    0x202bda4: mov    rdi,r14
-    0x202bda7: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202bdac: lea    r15,[rbx+0xb0]
-    0x202bdb3: mov    rdi,r15
-    0x202bdb6: mov    QWORD PTR [rsp+0x128],r14
-    0x202bdbe: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202bdc3: lea    r12,[rbx+0xc0]
-    0x202bdca: mov    rdi,r12
-    0x202bdcd: mov    QWORD PTR [rsp+0x120],r15
-    0x202bdd5: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202bdda: lea    rbp,[rbx+0xd0]
-    0x202bde1: mov    rdi,rbp
-    0x202bde4: mov    QWORD PTR [rsp+0x118],r12
-    0x202bdec: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202bdf1: lea    r13,[rbx+0xe0]
-    0x202bdf8: mov    rdi,r13
-    0x202bdfb: mov    QWORD PTR [rsp+0x110],rbp
-    0x202be03: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be08: lea    rdi,[rbx+0xf0]
-    0x202be0f: mov    QWORD PTR [rsp+0x100],rdi
-    0x202be17: mov    QWORD PTR [rsp+0x108],r13
-    0x202be1f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be24: lea    rdi,[rbx+0x100]
-    0x202be2b: mov    QWORD PTR [rsp+0xf8],rdi
-    0x202be33: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be38: lea    rdi,[rbx+0x110]
-    0x202be3f: mov    QWORD PTR [rsp+0xf0],rdi
-    0x202be47: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be4c: lea    rdi,[rbx+0x120]
-    0x202be53: mov    QWORD PTR [rsp+0xe8],rdi
-    0x202be5b: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be60: lea    rdi,[rbx+0x130]
-    0x202be67: mov    QWORD PTR [rsp+0xe0],rdi
-    0x202be6f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be74: lea    rdi,[rbx+0x140]
-    0x202be7b: mov    QWORD PTR [rsp+0xd8],rdi
-    0x202be83: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x202be88: lea    rsi,[rip+0xdd0a38]        # 2dfc8c7 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xf7>
-    0x202be8f: lea    rdi,[rsp+0x8]
-    0x202be94: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202be99: lea    rdi,[rbx+0x150]
-    0x202bea0: mov    BYTE PTR [rsp+0x2c],0x0
-    0x202bea5: lea    rsi,[rsp+0x8]
-    0x202beaa: lea    rcx,[rsp+0x2c]
-    0x202beaf: xor    r8d,r8d
-    0x202beb2: mov    QWORD PTR [rsp+0xd0],rdi
-    0x202beba: mov    rdx,rbx
-    0x202bebd: call   1f4e6b0 <FAutoVariable<bool, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x202bec2: lea    rdi,[rsp+0x8]
-    0x202bec7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202becc: lea    rsi,[rip+0xdd09e9]        # 2dfc8bc <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xec>
-    0x202bed3: lea    rdi,[rsp+0x8]
-    0x202bed8: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bedd: lea    rdi,[rbx+0x168]
-    0x202bee4: mov    DWORD PTR [rsp+0x2c],0x2
-    0x202beec: lea    rsi,[rsp+0x8]
-    0x202bef1: lea    rcx,[rsp+0x2c]
-    0x202bef6: xor    r8d,r8d
-    0x202bef9: mov    QWORD PTR [rsp+0xc8],rdi
-    0x202bf01: mov    rdx,rbx
-    0x202bf04: call   1e1f550 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::ControlPriority&&, bool)@plt>
-    0x202bf09: lea    rdi,[rsp+0x8]
-    0x202bf0e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bf13: lea    rsi,[rip+0xdd5aaa]        # 2e019c4 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x194>
-    0x202bf1a: lea    rdi,[rsp+0x8]
-    0x202bf1f: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bf24: lea    rdi,[rbx+0x180]
-    0x202bf2b: lea    rsi,[rsp+0x8]
-    0x202bf30: mov    QWORD PTR [rsp+0xc0],rdi
-    0x202bf38: mov    rdx,rbx
-    0x202bf3b: call   1e09240 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202bf40: lea    rdi,[rsp+0x8]
-    0x202bf45: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bf4a: lea    rsi,[rip+0xdd5a83]        # 2e019d4 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x1a4>
-    0x202bf51: lea    rdi,[rsp+0x8]
-    0x202bf56: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bf5b: lea    rdi,[rbx+0x1a8]
-    0x202bf62: lea    rsi,[rsp+0x8]
-    0x202bf67: mov    QWORD PTR [rsp+0xb8],rdi
-    0x202bf6f: mov    rdx,rbx
-    0x202bf72: call   1e09240 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202bf77: lea    rdi,[rsp+0x8]
-    0x202bf7c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bf81: lea    rsi,[rip+0xdd5a5e]        # 2e019e6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x1b6>
-    0x202bf88: lea    rdi,[rsp+0x8]
-    0x202bf8d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bf92: lea    rdi,[rbx+0x1d0]
-    0x202bf99: lea    rsi,[rsp+0x8]
-    0x202bf9e: mov    QWORD PTR [rsp+0xb0],rdi
-    0x202bfa6: mov    rdx,rbx
-    0x202bfa9: call   1f6a0b0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202bfae: lea    rdi,[rsp+0x8]
-    0x202bfb3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bfb8: lea    rsi,[rip+0xdd5a3c]        # 2e019fb <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x1cb>
-    0x202bfbf: lea    rdi,[rsp+0x8]
-    0x202bfc4: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202bfc9: lea    rdi,[rbx+0x1f8]
-    0x202bfd0: lea    rsi,[rsp+0x8]
-    0x202bfd5: mov    QWORD PTR [rsp+0xa8],rdi
-    0x202bfdd: mov    rdx,rbx
-    0x202bfe0: call   1f6a0b0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202bfe5: lea    rdi,[rsp+0x8]
-    0x202bfea: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202bfef: lea    rsi,[rip+0xdd08b3]        # 2dfc8a9 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xd9>
-    0x202bff6: lea    rdi,[rsp+0x8]
-    0x202bffb: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c000: lea    rdi,[rbx+0x220]
-    0x202c007: lea    rsi,[rsp+0x8]
-    0x202c00c: mov    QWORD PTR [rsp+0xa0],rdi
-    0x202c014: mov    rdx,rbx
-    0x202c017: call   1f7ed60 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c01c: lea    rdi,[rsp+0x8]
-    0x202c021: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c026: lea    rsi,[rip+0xdd59e3]        # 2e01a10 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x1e0>
-    0x202c02d: lea    rdi,[rsp+0x8]
-    0x202c032: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c037: lea    rdi,[rbx+0x248]
-    0x202c03e: lea    rsi,[rsp+0x8]
-    0x202c043: mov    QWORD PTR [rsp+0x98],rdi
-    0x202c04b: mov    rdx,rbx
-    0x202c04e: call   1e0dd90 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c053: lea    rdi,[rsp+0x8]
-    0x202c058: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c05d: lea    rsi,[rip+0xdd59bb]        # 2e01a1f <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x1ef>
-    0x202c064: lea    rdi,[rsp+0x8]
-    0x202c069: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c06e: lea    rdi,[rbx+0x298]
-    0x202c075: lea    rsi,[rsp+0x8]
-    0x202c07a: mov    QWORD PTR [rsp+0x90],rdi
-    0x202c082: mov    rdx,rbx
-    0x202c085: call   1ebdb80 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c08a: lea    rdi,[rsp+0x8]
-    0x202c08f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c094: lea    rsi,[rip+0xdd59a5]        # 2e01a40 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x210>
-    0x202c09b: lea    rdi,[rsp+0x8]
-    0x202c0a0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c0a5: lea    rdi,[rbx+0x2c0]
-    0x202c0ac: lea    rsi,[rsp+0x8]
-    0x202c0b1: mov    QWORD PTR [rsp+0x88],rdi
-    0x202c0b9: mov    rdx,rbx
-    0x202c0bc: call   1ebdb80 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c0c1: lea    rdi,[rsp+0x8]
-    0x202c0c6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c0cb: lea    rsi,[rip+0xdd5987]        # 2e01a59 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x229>
-    0x202c0d2: lea    rdi,[rsp+0x8]
-    0x202c0d7: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c0dc: lea    rdi,[rbx+0x2e8]
-    0x202c0e3: lea    rsi,[rsp+0x8]
-    0x202c0e8: mov    QWORD PTR [rsp+0x80],rdi
-    0x202c0f0: mov    rdx,rbx
-    0x202c0f3: call   1ebdb80 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c0f8: lea    rdi,[rsp+0x8]
-    0x202c0fd: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c102: lea    rsi,[rip+0xdd5967]        # 2e01a70 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x240>
-    0x202c109: lea    rdi,[rsp+0x8]
-    0x202c10e: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c113: lea    rdi,[rbx+0x310]
-    0x202c11a: lea    rsi,[rsp+0x8]
-    0x202c11f: mov    QWORD PTR [rsp+0x78],rdi
-    0x202c124: mov    rdx,rbx
-    0x202c127: call   1ea6750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c12c: lea    rdi,[rsp+0x8]
-    0x202c131: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c136: lea    rsi,[rip+0xdd5947]        # 2e01a84 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x254>
-    0x202c13d: lea    rdi,[rsp+0x8]
-    0x202c142: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c147: lea    rdi,[rbx+0x340]
-    0x202c14e: mov    DWORD PTR [rsp+0x2c],0x0
-    0x202c156: lea    rsi,[rsp+0x8]
-    0x202c15b: lea    rcx,[rsp+0x2c]
-    0x202c160: xor    r8d,r8d
-    0x202c163: mov    QWORD PTR [rsp+0x70],rdi
-    0x202c168: mov    rdx,rbx
-    0x202c16b: call   1eb1ee0 <FAutoVariable<int, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x202c170: lea    rdi,[rsp+0x8]
-    0x202c175: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c17a: lea    rsi,[rip+0xdd5914]        # 2e01a95 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x265>
-    0x202c181: lea    rdi,[rsp+0x8]
-    0x202c186: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c18b: lea    rdi,[rbx+0x358]
-    0x202c192: mov    BYTE PTR [rsp+0x2c],0x0
-    0x202c197: lea    rsi,[rsp+0x8]
-    0x202c19c: lea    rcx,[rsp+0x2c]
-    0x202c1a1: xor    r8d,r8d
-    0x202c1a4: mov    QWORD PTR [rsp+0x68],rdi
-    0x202c1a9: mov    rdx,rbx
-    0x202c1ac: call   1f4e6b0 <FAutoVariable<bool, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x202c1b1: lea    rdi,[rsp+0x8]
-    0x202c1b6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c1bb: lea    rsi,[rip+0xdd58e8]        # 2e01aaa <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x27a>
-    0x202c1c2: lea    rdi,[rsp+0x8]
-    0x202c1c7: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c1cc: lea    rdi,[rbx+0x370]
-    0x202c1d3: lea    rsi,[rsp+0x8]
-    0x202c1d8: mov    QWORD PTR [rsp+0x60],rdi
-    0x202c1dd: mov    rdx,rbx
-    0x202c1e0: call   1f40850 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c1e5: lea    rdi,[rsp+0x8]
-    0x202c1ea: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c1ef: lea    rdi,[rbx+0x400]
-    0x202c1f6: mov    QWORD PTR [rsp+0x58],rdi
-    0x202c1fb: call   1e1b950 <GameCore::AI::CivicAnalyzer::CivicAnalyzer()@plt>
-    0x202c200: lea    rdi,[rbx+0x438]
-    0x202c207: mov    QWORD PTR [rsp+0x50],rdi
-    0x202c20c: call   1fb73c0 <GameCore::AI::PolicyAnalyzer::PolicyAnalyzer()@plt>
-    0x202c211: lea    rdi,[rbx+0x470]
-    0x202c218: mov    QWORD PTR [rsp+0x48],rdi
-    0x202c21d: call   1eb8470 <GameCore::AI::ResolutionAnalyzer::ResolutionAnalyzer()@plt>
-    0x202c222: lea    rdi,[rbx+0x4a8]
-    0x202c229: mov    QWORD PTR [rsp+0x40],rdi
-    0x202c22e: call   1e5ff30 <GameCore::AI::RockBandAnalyzer::RockBandAnalyzer()@plt>
-    0x202c233: mov    BYTE PTR [rbx+0x4e0],0x0
-    0x202c23a: lea    rsi,[rip+0xdd587c]        # 2e01abd <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x28d>
-    0x202c241: lea    rdi,[rsp+0x8]
-    0x202c246: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c24b: lea    rdi,[rbx+0x4e8]
-    0x202c252: lea    rsi,[rsp+0x8]
-    0x202c257: mov    QWORD PTR [rsp+0x38],rdi
-    0x202c25c: mov    rdx,rbx
-    0x202c25f: call   1e10aa0 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c264: lea    rdi,[rsp+0x8]
-    0x202c269: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c26e: lea    rsi,[rip+0xdd5859]        # 2e01ace <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x29e>
-    0x202c275: lea    rdi,[rsp+0x8]
-    0x202c27a: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c27f: lea    rdi,[rbx+0x510]
-    0x202c286: lea    rsi,[rsp+0x8]
-    0x202c28b: mov    QWORD PTR [rsp+0x30],rdi
-    0x202c290: mov    rdx,rbx
-    0x202c293: call   1f6d930 <FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c298: lea    rdi,[rsp+0x8]
-    0x202c29d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c2a2: lea    rsi,[rip+0xdd5837]        # 2e01ae0 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x2b0>
-    0x202c2a9: lea    rdi,[rsp+0x8]
-    0x202c2ae: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c2b3: lea    r13,[rbx+0x538]
-    0x202c2ba: lea    rsi,[rsp+0x8]
-    0x202c2bf: mov    rdi,r13
-    0x202c2c2: mov    rdx,rbx
-    0x202c2c5: call   1f08dd0 <FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c2ca: lea    rdi,[rsp+0x8]
-    0x202c2cf: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c2d4: lea    rsi,[rip+0xdd581b]        # 2e01af6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x2c6>
-    0x202c2db: lea    rdi,[rsp+0x8]
-    0x202c2e0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c2e5: lea    rbp,[rbx+0x560]
-    0x202c2ec: lea    rsi,[rsp+0x8]
-    0x202c2f1: mov    rdi,rbp
-    0x202c2f4: mov    rdx,rbx
-    0x202c2f7: call   1f21ad0 <FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c2fc: lea    rdi,[rsp+0x8]
-    0x202c301: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c306: lea    rsi,[rip+0xdd57fd]        # 2e01b0a <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x2da>
-    0x202c30d: lea    rdi,[rsp+0x8]
-    0x202c312: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x202c317: lea    r14,[rbx+0x588]
-    0x202c31e: lea    rsi,[rsp+0x8]
-    0x202c323: mov    rdi,r14
-    0x202c326: mov    rdx,rbx
-    0x202c329: call   1ebdb80 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x202c32e: lea    rdi,[rsp+0x8]
-    0x202c333: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c338: lea    r15,[rbx+0x5b0]
-    0x202c33f: mov    rdi,r15
-    0x202c342: call   1ed41f0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202c347: lea    r12,[rbx+0x5c8]
-    0x202c34e: mov    rdi,r12
-    0x202c351: call   1ed41f0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202c356: lea    rdi,[rbx+0x5e0]
-    0x202c35d: call   1ed41f0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202c362: add    rsp,0x138
-    0x202c369: pop    rbx
-    0x202c36a: pop    r12
-    0x202c36c: pop    r13
-    0x202c36e: pop    r14
-    0x202c370: pop    r15
-    0x202c372: pop    rbp
-    0x202c373: ret
-    0x202c374: mov    QWORD PTR [rsp],rax
-    0x202c378: mov    rdi,r12
-    0x202c37b: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202c380: jmp    202c386
-    0x202c382: mov    QWORD PTR [rsp],rax
-    0x202c386: mov    rdi,r15
-    0x202c389: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202c38e: jmp    202c394
-    0x202c390: mov    QWORD PTR [rsp],rax
-    0x202c394: mov    rdi,r14
-    0x202c397: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c39c: jmp    202c3b2
-    0x202c39e: mov    QWORD PTR [rsp],rax
-    0x202c3a2: lea    rdi,[rsp+0x8]
-    0x202c3a7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c3ac: jmp    202c3b2
-    0x202c3ae: mov    QWORD PTR [rsp],rax
-    0x202c3b2: mov    rdi,rbp
-    0x202c3b5: call   1f94c60 <FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c3ba: mov    rdi,r13
-    0x202c3bd: call   1fa5960 <FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c3c2: mov    rdi,QWORD PTR [rsp+0x30]
-    0x202c3c7: call   1eb1ff0 <FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c3cc: mov    rdi,QWORD PTR [rsp+0x38]
-    0x202c3d1: call   1fa3150 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c3d6: mov    rdi,QWORD PTR [rsp+0x40]
-    0x202c3db: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c3e0: mov    rdi,QWORD PTR [rsp+0x48]
-    0x202c3e5: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c3ea: mov    rdi,QWORD PTR [rsp+0x50]
-    0x202c3ef: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c3f4: mov    rdi,QWORD PTR [rsp+0x58]
-    0x202c3f9: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c3fe: mov    rdi,QWORD PTR [rsp+0x60]
-    0x202c403: call   1eca8c0 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c408: mov    rdi,QWORD PTR [rsp+0x68]
-    0x202c40d: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c412: mov    rdi,QWORD PTR [rsp+0x70]
-    0x202c417: call   1f9cd30 <FAutoVariable<int, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c41c: mov    rdi,QWORD PTR [rsp+0x78]
-    0x202c421: call   1e78500 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c426: mov    rdi,QWORD PTR [rsp+0x80]
-    0x202c42e: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c433: mov    rdi,QWORD PTR [rsp+0x88]
-    0x202c43b: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c440: mov    rdi,QWORD PTR [rsp+0x90]
-    0x202c448: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c44d: mov    rdi,QWORD PTR [rsp+0x98]
-    0x202c455: call   1e78240 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c45a: mov    rdi,QWORD PTR [rsp+0xa0]
-    0x202c462: call   1edc8a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c467: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x202c46f: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c474: mov    rdi,QWORD PTR [rsp+0xb0]
-    0x202c47c: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c481: mov    rdi,QWORD PTR [rsp+0xb8]
-    0x202c489: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c48e: mov    rdi,QWORD PTR [rsp+0xc0]
-    0x202c496: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c49b: mov    rdi,QWORD PTR [rsp+0xc8]
-    0x202c4a3: call   1fb8380 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c4a8: mov    rdi,QWORD PTR [rsp+0xd0]
-    0x202c4b0: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c4b5: mov    rdi,QWORD PTR [rsp+0xd8]
-    0x202c4bd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c4c2: mov    rdi,QWORD PTR [rsp+0xe0]
-    0x202c4ca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c4cf: mov    rdi,QWORD PTR [rsp+0xe8]
-    0x202c4d7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c4dc: mov    rdi,QWORD PTR [rsp+0xf0]
-    0x202c4e4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c4e9: mov    rdi,QWORD PTR [rsp+0xf8]
-    0x202c4f1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c4f6: mov    rdi,QWORD PTR [rsp+0x100]
-    0x202c4fe: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c503: mov    rdi,QWORD PTR [rsp+0x108]
-    0x202c50b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c510: mov    rdi,QWORD PTR [rsp+0x110]
-    0x202c518: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c51d: mov    rdi,QWORD PTR [rsp+0x118]
-    0x202c525: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c52a: mov    rdi,QWORD PTR [rsp+0x120]
-    0x202c532: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c537: mov    rdi,QWORD PTR [rsp+0x128]
-    0x202c53f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c544: mov    rdi,QWORD PTR [rsp+0x130]
-    0x202c54c: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202c551: mov    rdi,rbx
-    0x202c554: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x202c559: mov    rdi,QWORD PTR [rsp]
-    0x202c55d: call   1f76d40 <_Unwind_Resume@plt>
-    0x202c562: mov    QWORD PTR [rsp],rax
-    0x202c566: lea    rdi,[rsp+0x8]
-    0x202c56b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c570: jmp    202c3ba
-    0x202c575: mov    QWORD PTR [rsp],rax
-    0x202c579: jmp    202c3ba
-    0x202c57e: mov    QWORD PTR [rsp],rax
-    0x202c582: lea    rdi,[rsp+0x8]
-    0x202c587: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c58c: jmp    202c3c2
-    0x202c591: mov    QWORD PTR [rsp],rax
-    0x202c595: jmp    202c3c2
-    0x202c59a: mov    QWORD PTR [rsp],rax
-    0x202c59e: lea    rdi,[rsp+0x8]
-    0x202c5a3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c5a8: jmp    202c3cc
-    0x202c5ad: mov    QWORD PTR [rsp],rax
-    0x202c5b1: jmp    202c3cc
-    0x202c5b6: mov    QWORD PTR [rsp],rax
-    0x202c5ba: lea    rdi,[rsp+0x8]
-    0x202c5bf: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c5c4: jmp    202c3d6
-    0x202c5c9: mov    QWORD PTR [rsp],rax
-    0x202c5cd: jmp    202c3d6
-    0x202c5d2: mov    QWORD PTR [rsp],rax
-    0x202c5d6: jmp    202c3e0
-    0x202c5db: mov    QWORD PTR [rsp],rax
-    0x202c5df: jmp    202c3ea
-    0x202c5e4: mov    QWORD PTR [rsp],rax
-    0x202c5e8: jmp    202c3f4
-    0x202c5ed: mov    QWORD PTR [rsp],rax
-    0x202c5f1: jmp    202c3fe
-    0x202c5f6: mov    QWORD PTR [rsp],rax
-    0x202c5fa: lea    rdi,[rsp+0x8]
-    0x202c5ff: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c604: jmp    202c408
-    0x202c609: mov    QWORD PTR [rsp],rax
-    0x202c60d: jmp    202c408
-    0x202c612: mov    QWORD PTR [rsp],rax
-    0x202c616: lea    rdi,[rsp+0x8]
-    0x202c61b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c620: jmp    202c412
-    0x202c625: mov    QWORD PTR [rsp],rax
-    0x202c629: jmp    202c412
-    0x202c62e: mov    QWORD PTR [rsp],rax
-    0x202c632: lea    rdi,[rsp+0x8]
-    0x202c637: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c63c: jmp    202c41c
-    0x202c641: mov    QWORD PTR [rsp],rax
-    0x202c645: jmp    202c41c
-    0x202c64a: mov    QWORD PTR [rsp],rax
-    0x202c64e: lea    rdi,[rsp+0x8]
-    0x202c653: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c658: jmp    202c426
-    0x202c65d: mov    QWORD PTR [rsp],rax
-    0x202c661: jmp    202c426
-    0x202c666: mov    QWORD PTR [rsp],rax
-    0x202c66a: lea    rdi,[rsp+0x8]
-    0x202c66f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c674: jmp    202c433
-    0x202c679: mov    QWORD PTR [rsp],rax
-    0x202c67d: jmp    202c433
-    0x202c682: mov    QWORD PTR [rsp],rax
-    0x202c686: lea    rdi,[rsp+0x8]
-    0x202c68b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c690: jmp    202c440
-    0x202c695: mov    QWORD PTR [rsp],rax
-    0x202c699: jmp    202c440
-    0x202c69e: mov    QWORD PTR [rsp],rax
-    0x202c6a2: lea    rdi,[rsp+0x8]
-    0x202c6a7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c6ac: jmp    202c44d
-    0x202c6b1: mov    QWORD PTR [rsp],rax
-    0x202c6b5: jmp    202c44d
-    0x202c6ba: mov    QWORD PTR [rsp],rax
-    0x202c6be: lea    rdi,[rsp+0x8]
-    0x202c6c3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c6c8: jmp    202c45a
-    0x202c6cd: mov    QWORD PTR [rsp],rax
-    0x202c6d1: jmp    202c45a
-    0x202c6d6: mov    QWORD PTR [rsp],rax
-    0x202c6da: lea    rdi,[rsp+0x8]
-    0x202c6df: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c6e4: jmp    202c467
-    0x202c6e9: mov    QWORD PTR [rsp],rax
-    0x202c6ed: jmp    202c467
-    0x202c6f2: mov    QWORD PTR [rsp],rax
-    0x202c6f6: lea    rdi,[rsp+0x8]
-    0x202c6fb: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c700: jmp    202c474
-    0x202c705: mov    QWORD PTR [rsp],rax
-    0x202c709: jmp    202c474
-    0x202c70e: mov    QWORD PTR [rsp],rax
-    0x202c712: lea    rdi,[rsp+0x8]
-    0x202c717: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c71c: jmp    202c481
-    0x202c721: mov    QWORD PTR [rsp],rax
-    0x202c725: jmp    202c481
-    0x202c72a: mov    QWORD PTR [rsp],rax
-    0x202c72e: lea    rdi,[rsp+0x8]
-    0x202c733: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c738: jmp    202c48e
-    0x202c73d: mov    QWORD PTR [rsp],rax
-    0x202c741: jmp    202c48e
-    0x202c746: mov    QWORD PTR [rsp],rax
-    0x202c74a: lea    rdi,[rsp+0x8]
-    0x202c74f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c754: jmp    202c49b
-    0x202c759: mov    QWORD PTR [rsp],rax
-    0x202c75d: jmp    202c49b
-    0x202c762: mov    QWORD PTR [rsp],rax
-    0x202c766: lea    rdi,[rsp+0x8]
-    0x202c76b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c770: jmp    202c4a8
-    0x202c775: mov    QWORD PTR [rsp],rax
-    0x202c779: jmp    202c4a8
-    0x202c77e: mov    QWORD PTR [rsp],rax
-    0x202c782: lea    rdi,[rsp+0x8]
-    0x202c787: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c78c: jmp    202c4b5
-    0x202c791: mov    QWORD PTR [rsp],rax
-    0x202c795: jmp    202c4b5
-    0x202c79a: mov    QWORD PTR [rsp],rax
-    0x202c79e: jmp    202c4c2
-    0x202c7a3: mov    QWORD PTR [rsp],rax
-    0x202c7a7: jmp    202c4cf
-    0x202c7ac: mov    QWORD PTR [rsp],rax
-    0x202c7b0: jmp    202c4dc
-    0x202c7b5: mov    QWORD PTR [rsp],rax
-    0x202c7b9: jmp    202c4e9
-    0x202c7be: mov    QWORD PTR [rsp],rax
-    0x202c7c2: jmp    202c4f6
-    0x202c7c7: mov    QWORD PTR [rsp],rax
-    0x202c7cb: jmp    202c503
-    0x202c7d0: mov    QWORD PTR [rsp],rax
-    0x202c7d4: jmp    202c510
-    0x202c7d9: mov    QWORD PTR [rsp],rax
-    0x202c7dd: jmp    202c51d
-    0x202c7e2: mov    QWORD PTR [rsp],rax
-    0x202c7e6: jmp    202c52a
-    0x202c7eb: mov    QWORD PTR [rsp],rax
-    0x202c7ef: jmp    202c537
-    0x202c7f4: mov    QWORD PTR [rsp],rax
-    0x202c7f8: jmp    202c544
-    0x202c7fd: mov    QWORD PTR [rsp],rax
-    0x202c801: lea    rdi,[rsp+0x8]
-    0x202c806: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x202c80b: mov    rdi,QWORD PTR [rsp]
-    0x202c80f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    m_priority.m_value = Control::ControlPriority{2};
-    m_changingGovernment = false;
-}
+CultureAi::CultureAi()
+    : m_syncArchive(*this, "AI::CultureAi", Simulation::Components::CurrentArchiveSync()),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{2}),
+      m_favoredCivics("m_favoredCivics", m_syncArchive),
+      m_favoredPolicies("m_favoredPolicies", m_syncArchive),
+      m_favoredResolutions("m_favoredResolutions", m_syncArchive),
+      m_favoredDiscussions("m_favoredDiscussions", m_syncArchive),
+      m_managedContracts("m_managedContracts", m_syncArchive),
+      m_boostManager("m_boostManager", m_syncArchive),
+      m_congressPseudoYieldPreferences("m_congressPseudoYieldPreferences", m_syncArchive),
+      m_pseudoYieldPreferences("m_pseudoYieldPreferences", m_syncArchive),
+      m_bestSlotPolicyValues("m_bestSlotPolicyValues", m_syncArchive),
+      m_nationalParkSpots("m_nationalParkSpots", m_syncArchive),
+      m_numNaturalists("m_numNaturalists", m_syncArchive, 0),
+      m_mustChangePolicies("m_mustChangePolicies", m_syncArchive, false),
+      m_greatWorkManager("m_greatWorkManager", m_syncArchive),
+      m_changingGovernment(false),
+      m_civicAnalyzers("m_civicAnalyzers", m_syncArchive),
+      m_policyAnalyzers("m_policyAnalyzers", m_syncArchive),
+      m_resolutionAnalyzers("m_resolutionAnalyzers", m_syncArchive),
+      m_rockbandAnalyzers("m_rockbandAnalyzers", m_syncArchive),
+      m_govtValues("m_govtValues", m_syncArchive) {}
 
 // Linux XP2 RVA 0x202c820
 CultureAi::~CultureAi() {
-    /* XP2 assembly
-    0x202c820: push   r14
-    0x202c822: push   rbx
-    0x202c823: push   rax
-    0x202c824: mov    rbx,rdi
-    0x202c827: call   1f2ccf0 <GameCore::AI::CultureAi::Uninitialize()@plt>
-    0x202c82c: lea    rdi,[rbx+0x5e0]
-    0x202c833: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202c838: lea    rdi,[rbx+0x5c8]
-    0x202c83f: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202c844: lea    rdi,[rbx+0x5b0]
-    0x202c84b: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202c850: lea    rdi,[rbx+0x588]
-    0x202c857: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c85c: lea    rdi,[rbx+0x560]
-    0x202c863: call   1f94c60 <FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c868: lea    rdi,[rbx+0x538]
-    0x202c86f: call   1fa5960 <FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c874: lea    rdi,[rbx+0x510]
-    0x202c87b: call   1eb1ff0 <FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c880: lea    rdi,[rbx+0x4e8]
-    0x202c887: call   1fa3150 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c88c: lea    rdi,[rbx+0x4a8]
-    0x202c893: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c898: lea    rdi,[rbx+0x470]
-    0x202c89f: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c8a4: lea    rdi,[rbx+0x438]
-    0x202c8ab: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c8b0: lea    rdi,[rbx+0x400]
-    0x202c8b7: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202c8bc: lea    rdi,[rbx+0x370]
-    0x202c8c3: call   1eca8c0 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c8c8: lea    rdi,[rbx+0x358]
-    0x202c8cf: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c8d4: lea    rdi,[rbx+0x340]
-    0x202c8db: call   1f9cd30 <FAutoVariable<int, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c8e0: lea    rdi,[rbx+0x310]
-    0x202c8e7: call   1e78500 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c8ec: lea    rdi,[rbx+0x2e8]
-    0x202c8f3: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c8f8: lea    rdi,[rbx+0x2c0]
-    0x202c8ff: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c904: lea    rdi,[rbx+0x298]
-    0x202c90b: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c910: lea    rdi,[rbx+0x248]
-    0x202c917: call   1e78240 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c91c: lea    rdi,[rbx+0x220]
-    0x202c923: call   1edc8a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c928: lea    rdi,[rbx+0x1f8]
-    0x202c92f: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c934: lea    rdi,[rbx+0x1d0]
-    0x202c93b: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c940: lea    rdi,[rbx+0x1a8]
-    0x202c947: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c94c: lea    rdi,[rbx+0x180]
-    0x202c953: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c958: lea    rdi,[rbx+0x168]
-    0x202c95f: call   1fb8380 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c964: lea    rdi,[rbx+0x150]
-    0x202c96b: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202c970: lea    rdi,[rbx+0x140]
-    0x202c977: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c97c: lea    rdi,[rbx+0x130]
-    0x202c983: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c988: lea    rdi,[rbx+0x120]
-    0x202c98f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c994: lea    rdi,[rbx+0x110]
-    0x202c99b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9a0: lea    rdi,[rbx+0x100]
-    0x202c9a7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9ac: lea    rdi,[rbx+0xf0]
-    0x202c9b3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9b8: lea    rdi,[rbx+0xe0]
-    0x202c9bf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9c4: lea    rdi,[rbx+0xd0]
-    0x202c9cb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9d0: lea    rdi,[rbx+0xc0]
-    0x202c9d7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9dc: lea    rdi,[rbx+0xb0]
-    0x202c9e3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9e8: lea    rdi,[rbx+0xa0]
-    0x202c9ef: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202c9f4: lea    rdi,[rbx+0x98]
-    0x202c9fb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202ca00: mov    rdi,rbx
-    0x202ca03: add    rsp,0x8
-    0x202ca07: pop    rbx
-    0x202ca08: pop    r14
-    0x202ca0a: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x202ca0f: mov    r14,rax
-    0x202ca12: lea    rdi,[rbx+0x5e0]
-    0x202ca19: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202ca1e: lea    rdi,[rbx+0x5c8]
-    0x202ca25: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202ca2a: lea    rdi,[rbx+0x5b0]
-    0x202ca31: call   1e673c0 <Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202ca36: lea    rdi,[rbx+0x588]
-    0x202ca3d: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202ca42: lea    rdi,[rbx+0x560]
-    0x202ca49: call   1f94c60 <FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202ca4e: lea    rdi,[rbx+0x538]
-    0x202ca55: call   1fa5960 <FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202ca5a: lea    rdi,[rbx+0x510]
-    0x202ca61: call   1eb1ff0 <FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202ca66: lea    rdi,[rbx+0x4e8]
-    0x202ca6d: call   1fa3150 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202ca72: lea    rdi,[rbx+0x4a8]
-    0x202ca79: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202ca7e: lea    rdi,[rbx+0x470]
-    0x202ca85: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202ca8a: lea    rdi,[rbx+0x438]
-    0x202ca91: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202ca96: lea    rdi,[rbx+0x400]
-    0x202ca9d: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x202caa2: lea    rdi,[rbx+0x370]
-    0x202caa9: call   1eca8c0 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202caae: lea    rdi,[rbx+0x358]
-    0x202cab5: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202caba: lea    rdi,[rbx+0x340]
-    0x202cac1: call   1f9cd30 <FAutoVariable<int, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cac6: lea    rdi,[rbx+0x310]
-    0x202cacd: call   1e78500 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cad2: lea    rdi,[rbx+0x2e8]
-    0x202cad9: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cade: lea    rdi,[rbx+0x2c0]
-    0x202cae5: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202caea: lea    rdi,[rbx+0x298]
-    0x202caf1: call   1f73350 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202caf6: lea    rdi,[rbx+0x248]
-    0x202cafd: call   1e78240 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb02: lea    rdi,[rbx+0x220]
-    0x202cb09: call   1edc8a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb0e: lea    rdi,[rbx+0x1f8]
-    0x202cb15: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb1a: lea    rdi,[rbx+0x1d0]
-    0x202cb21: call   1e29ba0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb26: lea    rdi,[rbx+0x1a8]
-    0x202cb2d: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb32: lea    rdi,[rbx+0x180]
-    0x202cb39: call   1e455b0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb3e: lea    rdi,[rbx+0x168]
-    0x202cb45: call   1fb8380 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb4a: lea    rdi,[rbx+0x150]
-    0x202cb51: call   1f6a310 <FAutoVariable<bool, GameCore::AI::CultureAi>::~FAutoVariable()@plt>
-    0x202cb56: lea    rdi,[rbx+0x140]
-    0x202cb5d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb62: lea    rdi,[rbx+0x130]
-    0x202cb69: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb6e: lea    rdi,[rbx+0x120]
-    0x202cb75: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb7a: lea    rdi,[rbx+0x110]
-    0x202cb81: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb86: lea    rdi,[rbx+0x100]
-    0x202cb8d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb92: lea    rdi,[rbx+0xf0]
-    0x202cb99: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cb9e: lea    rdi,[rbx+0xe0]
-    0x202cba5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cbaa: lea    rdi,[rbx+0xd0]
-    0x202cbb1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cbb6: lea    rdi,[rbx+0xc0]
-    0x202cbbd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cbc2: lea    rdi,[rbx+0xb0]
-    0x202cbc9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cbce: lea    rdi,[rbx+0xa0]
-    0x202cbd5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x202cbda: lea    rdi,[rbx+0x98]
-    0x202cbe1: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202cbe6: mov    rdi,rbx
-    0x202cbe9: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x202cbee: mov    rdi,r14
-    0x202cbf1: call   1fcd1f0 <__clang_call_terminate>
-    */
     Uninitialize();
 }
 
 // Linux XP2 RVA 0x202cc00
 void CultureAi::Uninitialize() {
-    /* XP2 assembly
-    0x202cc00: push   rbp
-    0x202cc01: push   r15
-    0x202cc03: push   r14
-    0x202cc05: push   rbx
-    0x202cc06: push   rax
-    0x202cc07: mov    rbx,rdi
-    0x202cc0a: mov    esi,0xffffffff
-    0x202cc0f: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x202cc14: lea    r14,[rbx+0x98]
-    0x202cc1b: mov    r15,rsp
-    0x202cc1e: xor    esi,esi
-    0x202cc20: mov    rdi,r15
-    0x202cc23: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x202cc28: mov    rdi,r14
-    0x202cc2b: mov    rsi,r15
-    0x202cc2e: call   1e12e40 <GameCore::ParentPtr<GameCore::Player::Instance>::operator!=(GameCore::ParentPtr<GameCore::Player::Instance> const&) const@plt>
-    0x202cc33: mov    ebp,eax
-    0x202cc35: mov    rdi,r15
-    0x202cc38: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202cc3d: test   bpl,bpl
-    0x202cc40: je     202cd10
-    0x202cc46: mov    rdi,r14
-    0x202cc49: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202cc4e: mov    rdi,rax
-    0x202cc51: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202cc56: lea    rdi,[rax+0x1f8]
-    0x202cc5d: lea    rsi,[rbx+0xa0]
-    0x202cc64: call   1e2fe60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202cc69: mov    rdi,r14
-    0x202cc6c: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202cc71: mov    rdi,rax
-    0x202cc74: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202cc79: lea    rdi,[rax+0x1e0]
-    0x202cc80: lea    rsi,[rbx+0xb0]
-    0x202cc87: call   1e51620 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202cc8c: mov    rdi,r14
-    0x202cc8f: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202cc94: mov    rdi,rax
-    0x202cc97: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202cc9c: lea    rdi,[rax+0x258]
-    0x202cca3: lea    rsi,[rbx+0xc0]
-    0x202ccaa: call   1f5abb0 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202ccaf: mov    rdi,r14
-    0x202ccb2: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202ccb7: mov    rdi,rax
-    0x202ccba: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202ccbf: lea    rsi,[rbx+0xd0]
-    0x202ccc6: mov    rdi,rax
-    0x202ccc9: call   1f6b5e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202ccce: mov    rdi,r14
-    0x202ccd1: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202ccd6: mov    rdi,rax
-    0x202ccd9: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202ccde: lea    rsi,[rbx+0xe0]
-    0x202cce5: mov    rdi,rax
-    0x202cce8: call   1f6b5e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202cced: mov    rdi,r14
-    0x202ccf0: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202ccf5: mov    rdi,rax
-    0x202ccf8: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x202ccfd: lea    rdi,[rax+0x270]
-    0x202cd04: lea    rsi,[rbx+0xf0]
-    0x202cd0b: call   1e5c5c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x202cd10: lea    rdi,[rbx+0x100]
-    0x202cd17: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x202cd1c: lea    rdi,[rbx+0x110]
-    0x202cd23: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x202cd28: lea    rdi,[rbx+0x120]
-    0x202cd2f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x202cd34: lea    rdi,[rbx+0x130]
-    0x202cd3b: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x202cd40: lea    rdi,[rbx+0x140]
-    0x202cd47: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x202cd4c: lea    rdi,[rbx+0x248]
-    0x202cd53: call   1ecab30 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cd58: mov    rdi,rax
-    0x202cd5b: call   1f8eea0 <GameCore::AI::BoostManager::Uninitialize()@plt>
-    0x202cd60: lea    rdi,[rbx+0x298]
-    0x202cd67: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cd6c: mov    rdi,rax
-    0x202cd6f: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cd74: lea    rdi,[rbx+0x2c0]
-    0x202cd7b: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cd80: mov    rdi,rax
-    0x202cd83: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cd88: lea    rdi,[rbx+0x2e8]
-    0x202cd8f: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cd94: mov    rdi,rax
-    0x202cd97: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cd9c: lea    rdi,[rbx+0x310]
-    0x202cda3: call   1e05f70 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cda8: mov    rdi,rax
-    0x202cdab: call   1e47a60 <eastl::vector<int, eastl::allocator>::clear()@plt>
-    0x202cdb0: lea    rdi,[rbx+0x4e8]
-    0x202cdb7: call   1f60150 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cdbc: mov    rdi,rax
-    0x202cdbf: call   1f669a0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cdc4: lea    rdi,[rbx+0x510]
-    0x202cdcb: call   1f81430 <FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cdd0: mov    rdi,rax
-    0x202cdd3: call   1f59e40 <Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cdd8: lea    rdi,[rbx+0x538]
-    0x202cddf: call   1e9cc50 <FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cde4: mov    rdi,rax
-    0x202cde7: call   1e6e5c0 <Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202cdec: lea    rdi,[rbx+0x560]
-    0x202cdf3: call   1f2d040 <FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cdf8: mov    rdi,rax
-    0x202cdfb: call   1fb0f50 <Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202ce00: lea    rdi,[rbx+0x588]
-    0x202ce07: call   1f3d980 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202ce0c: mov    rdi,rax
-    0x202ce0f: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202ce14: lea    rdi,[rbx+0x370]
-    0x202ce1b: call   1f00c10 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::edit()@plt>
-    0x202ce20: xor    esi,esi
-    0x202ce22: mov    rdi,rax
-    0x202ce25: call   1e881f0 <GameCore::AI::CultureAi_GreatWorks::Initialize(GameCore::Player::Instance*)@plt>
-    0x202ce2a: mov    rbp,rsp
-    0x202ce2d: xor    esi,esi
-    0x202ce2f: mov    rdi,rbp
-    0x202ce32: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x202ce37: mov    rdi,r14
-    0x202ce3a: mov    rsi,rbp
-    0x202ce3d: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x202ce42: mov    rdi,rbp
-    0x202ce45: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202ce4a: add    rbx,0x220
-    0x202ce51: mov    rdi,rbx
-    0x202ce54: call   1f5f3a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202ce59: mov    rdi,rax
-    0x202ce5c: call   1f6e790 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202ce61: add    rsp,0x8
-    0x202ce65: pop    rbx
-    0x202ce66: pop    r14
-    0x202ce68: pop    r15
-    0x202ce6a: pop    rbp
-    0x202ce6b: ret
-    */
     m_syncArchive.SetID(UINT32_MAX);
     if (!m_player.IsNULL()) {
         m_turnActivatedSignal.Unsubscribe();
@@ -2070,38 +1186,31 @@ void CultureAi::Uninitialize() {
     m_worldCongressChooseOption.Unsubscribe();
     m_emergencyStarted.Unsubscribe();
     m_emergencyEnded.Unsubscribe();
-    m_boostManager.m_value.Uninitialize();
-    m_congressPseudoYieldPreferences.m_value.clear();
-    m_pseudoYieldPreferences.m_value.clear();
-    m_bestSlotPolicyValues.m_value.clear();
-    m_nationalParkSpots.m_value.clear();
-    m_favoredCivics.m_value.clear();
-    m_favoredPolicies.m_value.clear();
-    m_favoredResolutions.m_value.clear();
-    m_favoredDiscussions.m_value.clear();
-    m_civicModifiers.clear();
-    m_policyModifiers.clear();
-    m_governmentModifiers.clear();
-    m_civicAnalyzers.m_value.clear();
-    m_policyAnalyzers.m_value.clear();
-    m_resolutionAnalyzers.m_value.clear();
-    m_rockbandAnalyzers.m_value.clear();
-    m_govtValues.m_value.clear();
-    m_greatWorkManager.m_value.Initialize(nullptr);
+    m_boostManager.edit().Uninitialize();
+    m_congressPseudoYieldPreferences.edit().clear();
+    m_pseudoYieldPreferences.edit().clear();
+    m_bestSlotPolicyValues.edit().clear();
+    m_nationalParkSpots.edit().clear();
+    m_civicAnalyzers.edit().clear();
+    m_policyAnalyzers.edit().clear();
+    m_resolutionAnalyzers.edit().clear();
+    m_rockbandAnalyzers.edit().clear();
+    m_govtValues.edit().clear();
+    m_greatWorkManager.edit().Initialize(nullptr);
     m_player = nullptr;
-    m_managedContracts.m_value.clear();
+    m_managedContracts.edit().clear();
 }
 
 // Linux XP2 RVA 0x202ce70
 void CultureAi::Initialize(GameCore::Player::Instance * player) {
     m_player = player;
-    m_doneOffTurn.m_value = false;
-    m_managedContracts.m_value.clear();
-    m_nationalParkSpots.m_value.clear();
-    m_numNaturalists.m_value = 0;
-    m_mustChangePolicies.m_value = false;
+    m_doneOffTurn.edit() = false;
+    m_managedContracts.edit().clear();
+    m_nationalParkSpots.edit().clear();
+    m_numNaturalists.edit() = 0;
+    m_mustChangePolicies.edit() = false;
     m_changingGovernment = false;
-    m_greatWorkManager.m_value.Initialize(player);
+    m_greatWorkManager.edit().Initialize(player);
     InitArchive();
     InitializeLists();
 }
@@ -2133,7 +1242,7 @@ int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
 
 // Linux XP2 RVA 0x202d070
 void CultureAi::IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount) {
-    auto& row = m_civicAnalyzers.m_value[static_cast<unsigned>(civic)];
+    auto& row = m_civicAnalyzers.edit()[static_cast<unsigned>(civic)];
     if (row.Value().raw >= 0) row.Increase(amount);
 }
 
@@ -5099,7 +4208,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     0x2030076: call   1f76d40 <_Unwind_Resume@plt>
     */
     if (priority != m_priority.m_value || !firstActivation) return;
-    auto& rows = m_civicAnalyzers.m_value;
+    auto& rows = m_civicAnalyzers.edit();
     for (auto& row : rows) {
         const unsigned index = static_cast<unsigned>(row.GoalCivic());
         row.CalculateFullValue(rows, index < m_favoredCivics.m_value.size() && m_favoredCivics.m_value[index]);
@@ -5109,7 +4218,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
         const auto index = government->GetCollectionIndex();
         const auto discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
         const auto horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD);
-        m_govtValues.m_value[index] = ValueManager::Value(GovernmentTypes{static_cast<int>(index)},
+        m_govtValues.edit()[index] = ValueManager::Value(GovernmentTypes{static_cast<int>(index)},
             discount, 0, horizon, *m_player, &GetGovernmentAnalyzers()[index]);
     }
     const auto& slots = Definitions::GetGovernmentSlotDefinitions();
@@ -5124,14 +4233,14 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
             return a.Value() < b.Value();
         };
         const auto best = std::max_element(policies.begin(), policies.end(), less);
-        m_bestSlotPolicyValues.m_value[i] = best == policies.end() ? FixedPoint{} : best->Value();
+        m_bestSlotPolicyValues.edit()[i] = best == policies.end() ? FixedPoint{} : best->Value();
     }
-    m_greatWorkManager.m_value.DoTurnActivate();
+    m_greatWorkManager.edit().DoTurnActivate();
     auto* game = m_player->game;
     const bool human = game && game->GetConfiguration(m_player->GetID()).IsHuman();
-    if (!human) m_greatWorkManager.m_value.ExecuteRequests();
+    if (!human) m_greatWorkManager.edit().ExecuteRequests();
     using Simulation::AICities::Progress;
-    auto& contracts = m_managedContracts.m_value;
+    auto& contracts = m_managedContracts.edit();
     for (auto& handle : contracts) {
         if (handle.get() && (handle->GetProgress() == Progress::CP_IN_PROGRESS || handle->GetProgress() == Progress::CP_ACCEPTED)
             && handle->Validate(*this)) {
@@ -5145,16 +4254,25 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     auto* tail = std::remove(contracts.begin(), contracts.end(), nullptr);
     while (contracts.end() != tail) contracts.erase(contracts.end() - 1);
     if (m_mustChangePolicies.m_value) {
-        m_mustChangePolicies.m_value = false;
+        m_mustChangePolicies.edit() = false;
         if (!human) PurchaseAndSlotPolicies(CivicTypes{-1});
     }
 
-    // Only a human owner refreshes the plan here (0x202f4bb). NPCs
-    // retain their existing plan when city defense runs.
-    if (human && game->components)
+    // NPCs rejoin at 0x202fa52 after the Congress proposal loop, even
+    // when there are no discussions. Only mismatched lists exit early.
+    if (game && game->components)
         if (const auto* parks = Game::NationalParks::Get(*game->components)) RefreshParkSpots(*parks);
+    auto& naturalists = m_numNaturalists.edit();
+    naturalists = 0;
+    if (const auto* units = m_player->GetUnits()) {
+        const auto& definitions = Definitions::GetUnitDefinitions();
+        for (const auto& unit : units->GetList().Native()) {
+            if (const auto* type = definitions.At(unsigned(unit.type)); type && type->GetParkCharges() > 0)
+                ++naturalists;
+        }
+    }
 
-    // Congress, naturalist counts and archaeology remain outside this path.
+    // Congress proposals and archaeology remain outside this path.
     if (m_player->GetCulture()->GetProgressingCivic() == -1) QueueNextCivic(CivicTypes{-1});
 
     // Linux XP2 RVA 0x20339d0
@@ -5166,7 +4284,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     desired.reserve(rows.size());
     for (const auto& row : rows)
         if (row.TurnsNeeded() >= 0 && !row.HasBoost()) desired.push_back(row.GoalCivic());
-    m_boostManager.m_value.ManageBoosts(desired, "Seek Civic Boost");
+    m_boostManager.edit().ManageBoosts(desired, "Seek Civic Boost");
     // Linux XP2 RVA 0x2034810
     const auto byGoalCivic = [](const CivicAnalysis& a, const CivicAnalysis& b) {
         return a.GoalCivic() < b.GoalCivic();
@@ -5175,8 +4293,8 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
 }
 
 bool CultureAi::mustChangePolicies() const { return m_mustChangePolicies.m_value; }
-void CultureAi::setMustChangePolicies(bool value) { m_mustChangePolicies.m_value = value; }
-void CultureAi::clearPolicyAnalyzers() { m_policyAnalyzers.m_value.clear(); }
+void CultureAi::setMustChangePolicies(bool value) { m_mustChangePolicies.edit() = value; }
+void CultureAi::clearPolicyAnalyzers() { m_policyAnalyzers.edit().clear(); }
 
 // Linux XP2 RVA 0x20300c0
 void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
@@ -5193,7 +4311,7 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
         };
         const auto best = std::max_element(policyRows.begin(), policyRows.end(), byValue);
         if (best == policyRows.end() || best->Value() < FixedPoint{0}) {
-            m_mustChangePolicies.m_value = true;
+            m_mustChangePolicies.edit() = true;
             return;
         }
     }
@@ -5273,7 +4391,7 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
 // Linux XP2 RVA 0x20307c0
 bool CultureAi::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     if (!contract || !contract->Validate(*this)) return false;
-    m_managedContracts.m_value.push_back(contract);
+    m_managedContracts.edit().push_back(contract);
     return true;
 }
 
@@ -5645,10 +4763,49 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(GameCore::AI::ShouldC
 
     auto& ai = Context::Globals::GetGame()->GetGlobalAi();
     Simulation::JobSubmission submission(ai.m_aiJobList);
+    if (!HasAnalyzedCivicTree() && !HasAnalyzedPolicyTree()) {
+        auto& preferences = m_pseudoYieldPreferences.edit();
+        std::fill(preferences.begin(), preferences.end(), FixedPoint{0});
+        if (const auto* units = m_player->GetUnits()) {
+            for (const auto& unit : units->GetList().Native()) {
+                const auto& person = unit.GetGreatPerson();
+                if (!person.IsGreatPerson()) continue;
+                const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(
+                    static_cast<unsigned>(person.GetIndividual()));
+                for (const auto* work : individual->GetGreatWorkCollection()) {
+                    if (!work) continue;
+                    const auto* object = work->GetGreatWorkObjectReference();
+                    auto& value = preferences.at(object->GetPseudoYieldReference()->GetCollectionIndex());
+                    if (value == FixedPoint{0}) value = 0.5f;
+                }
+            }
+        }
+        const auto* works = civicRules().works;
+        const auto* cities = m_player->GetCities();
+        if (works && cities) {
+            for (const auto& [id, city] : cities->GetList()) {
+                const auto* production = city.GetBuildQueue().effects.buildings;
+                if (!production || !production->great_works) continue;
+                for (const auto& building : production->great_works->GetGreatWorkBuildings()) {
+                    if (std::ranges::none_of(building.slots, [](const auto& slot) { return slot.work == -1; }))
+                        continue;
+                    for (const auto& slot : building.slots) {
+                        if (slot.work == -1) continue;
+                        const auto type = works->works.at(slot.work).type;
+                        const auto* work = Definitions::GetGreatWorkDefinitions().At(type);
+                        // 0x2030c40 indexes the object itself, unlike the unit pass.
+                        auto& value = preferences.at(work->GetGreatWorkObjectReference()->GetCollectionIndex());
+                        if (value == FixedPoint{0}) value -= FixedPoint{0.5f};
+                    }
+                }
+            }
+        }
+    }
     if (!HasAnalyzedCivicTree()) {
         ai.SubmitJob(m_threadedCivicAnalyzer, "Civic Tree Analysis");
-        if (civicRules().works) ai.SubmitJob(m_greatWorkManager.m_value, "Great Work Collection Analysis");
-        // Rock band and resolution analyses remain pending.
+        if (civicRules().works) ai.SubmitJob(m_greatWorkManager.edit(), "Great Work Collection Analysis");
+        ai.SubmitJob(m_threadedRockbandAnalyzer, "Rock band Analysis");
+        m_threadedResolutionAnalyzer.Execute(0);
     } else if (m_player->research_ai && m_player->GetResearchAI().HasAnalyzedTechTree()) {
         SubmitPolicyAnalysis(ai);
     }
@@ -6047,6 +5204,7 @@ void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
     const auto& rules = civicRules();
     // Comparator at 0x2031880. Compare the low signed word of the product,
     // even when both durations are negative or multiplication overflows.
+    // Linux XP2 RVA 0x2031880
     const auto replace = [completedCivic](const CivicAnalysis& a, const CivicAnalysis& b) {
         if (a.IsOwned() != b.IsOwned()) return a.IsOwned();
         if (a.NextCivicNeeded() != b.NextCivicNeeded()) {
@@ -6167,7 +5325,7 @@ bool CultureAi::boundTo(const Player::Instance& player) const { return m_player.
 
 void CultureAi::BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows) {
     m_player = &player;
-    m_civicAnalyzers.m_value = std::move(rows);
+    m_civicAnalyzers.edit() = std::move(rows);
 }
 
 bool CultureAi::HasAnalysis(CivicTypes civic) const {

@@ -55,36 +55,15 @@ RockBandAnalysis::RockBandAnalysis()
     : m_player{-1}, m_baseValue{}, m_district{-1}, m_improvement{-1}, m_nationalPark(false),
       m_location(PlotCoord::Default()), m_bestUnit(UINT32_MAX) {}
 
-// XP2 pending 0x202b440
+// Linux XP2 RVA 0x202b440
 void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark) {
-    /* XP2 assembly
-    0x202b440: push   rbp
-    0x202b441: push   r15
-    0x202b443: push   r14
-    0x202b445: push   rbx
-    0x202b446: push   rax
-    0x202b447: mov    r14d,r9d
-    0x202b44a: mov    ebp,r8d
-    0x202b44d: mov    rbx,rdi
-    0x202b450: mov    r15b,BYTE PTR [rsp+0x30]
-    0x202b455: mov    DWORD PTR [rbx],esi
-    0x202b457: mov    rax,QWORD PTR [rdx]
-    0x202b45a: mov    QWORD PTR [rbx+0x14],rax
-    0x202b45e: lea    rdi,[rbx+0x4]
-    0x202b462: mov    rsi,rcx
-    0x202b465: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x202b46a: mov    DWORD PTR [rbx+0x8],ebp
-    0x202b46d: mov    DWORD PTR [rbx+0xc],r14d
-    0x202b471: mov    BYTE PTR [rbx+0x10],r15b
-    0x202b475: mov    DWORD PTR [rbx+0x1c],0xffffffff
-    0x202b47c: add    rsp,0x8
-    0x202b480: pop    rbx
-    0x202b481: pop    r14
-    0x202b483: pop    r15
-    0x202b485: pop    rbp
-    0x202b486: ret
-    */
-    xp2::unimplemented(0x202b440);
+    m_player = player;
+    m_location = plot;
+    m_baseValue = baseValue;
+    m_district = district;
+    m_improvement = improvement;
+    m_nationalPark = isPark;
+    m_bestUnit = UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x203dc10
@@ -96,72 +75,39 @@ RockBandAnalysis::RockBandAnalysis(GameCore::AI::RockBandAnalysis &&) = default;
 // Linux XP2 RVA 0x203ef70
 GameCore::PlotCoord RockBandAnalysis::Location() const { return m_location; }
 
-// XP2 pending 0x203ef90
+// Linux XP2 RVA 0x203ef90
 GameCore::FixedPoint RockBandAnalysis::BaseValue() const {
-    /* XP2 assembly
-    0x203ef90: push   rbx
-    0x203ef91: mov    rbx,rdi
-    0x203ef94: add    rsi,0x4
-    0x203ef98: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x203ef9d: mov    rax,rbx
-    0x203efa0: pop    rbx
-    0x203efa1: ret
-    */
-    xp2::unimplemented(0x203ef90);
+    return m_baseValue;
 }
 
-// XP2 pending 0x203efb0
+// Linux XP2 RVA 0x203efb0
 GameCore::DistrictTypes RockBandAnalysis::District() const {
-    /* XP2 assembly
-    0x203efb0: mov    eax,DWORD PTR [rdi+0x8]
-    0x203efb3: ret
-    */
-    xp2::unimplemented(0x203efb0);
+    return m_district;
 }
 
-// XP2 pending 0x203eff0
+// Linux XP2 RVA 0x203eff0
 GameCore::ImprovementTypes RockBandAnalysis::Improvement() const {
-    /* XP2 assembly
-    0x203eff0: mov    eax,DWORD PTR [rdi+0xc]
-    0x203eff3: ret
-    */
-    xp2::unimplemented(0x203eff0);
+    return m_improvement;
 }
 
-// XP2 pending 0x203f020
+// Linux XP2 RVA 0x203f020
 bool RockBandAnalysis::IsNationalPark() const {
-    /* XP2 assembly
-    0x203f020: mov    al,BYTE PTR [rdi+0x10]
-    0x203f023: ret
-    */
-    xp2::unimplemented(0x203f020);
+    return m_nationalPark;
 }
 
-// XP2 pending 0x203f050
+// Linux XP2 RVA 0x203f050
 GameCore::PlayerTypes RockBandAnalysis::Opponent() const {
-    /* XP2 assembly
-    0x203f050: mov    eax,DWORD PTR [rdi]
-    0x203f052: ret
-    */
-    xp2::unimplemented(0x203f050);
+    return m_player;
 }
 
-// XP2 pending 0x203f0a0
+// Linux XP2 RVA 0x203f0a0
 GameCore::IDType & RockBandAnalysis::BestUnit() {
-    /* XP2 assembly
-    0x203f0a0: lea    rax,[rdi+0x1c]
-    0x203f0a4: ret
-    */
-    xp2::unimplemented(0x203f0a0);
+    return m_bestUnit;
 }
 
-// XP2 pending 0x213d040
+// Linux XP2 RVA 0x213d040
 const GameCore::IDType & RockBandAnalysis::BestUnit() const {
-    /* XP2 assembly
-    0x213d040: lea    rax,[rdi+0x1c]
-    0x213d044: ret
-    */
-    xp2::unimplemented(0x213d040);
+    return m_bestUnit;
 }
 
 } // namespace GameCore::AI

@@ -105,13 +105,9 @@ void GlobalAi::EndAiProcessing() {
     work_count = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(work_count) - 1u);
 }
 
-// XP2 pending 0x2037ae0
+// Linux XP2 RVA 0x2037ae0
 const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
-    /* XP2 assembly
-    0x2037ae0: lea    rax,[rdi+0x368]
-    0x2037ae7: ret
-    */
-    ::xp2::unimplemented(0x2037ae0);
+    return m_congressSupport;
 }
 
 // Linux XP2 RVA 0x203a900
@@ -2068,6 +2064,7 @@ void GlobalAi::Initialize() {
         m_controlFactory.edit().Initialize();
         m_unitEfficiencies.Initialize();
         m_boostSupport.Initialize();
+        m_congressSupport.Initialize();
         m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
         m_victorySupport.Initialize();
@@ -2295,6 +2292,7 @@ void GlobalAi::Initialize() {
         m_triggeredBehaviorTreesQuery = {};
         m_victorySupport.Uninitialize();
         m_operationsSupport.Uninitialize();
+        m_congressSupport.Uninitialize();
         m_diplomaticSupport.Uninitialize();
         m_diplomaticActionEvaluators.reset();
         indices = {};
@@ -3294,7 +3292,19 @@ void GlobalAi::InitializeModifierAnalyzers() {
     };
     initialize(m_buildingModifiers, Definitions::GetBuildingDefinitions(),
                Database::GetBuildingModifiersSql, &Definition::Building::GetBuildingType);
-    // Commemorations and congress resolutions are pending.
+    // Commemorations are pending.
+    const auto& resolutions = Definitions::GetResolutionDefinitions();
+    auto& first = m_congressResolutionOptOneModifiers;
+    auto& second = m_congressResolutionOptTwoModifiers;
+    first.clear();
+    second.clear();
+    first.reserve(resolutions.GetCount());
+    second.reserve(resolutions.GetCount());
+    const auto* resolutionQuery = Database::GetCongressResolutionModifiersSql();
+    for (const auto& row : resolutions) {
+        append(first, resolutionQuery, row->GetResolutionType(), "1");
+        append(second, resolutionQuery, row->GetResolutionType(), "2");
+    }
     initialize(m_districtModifiers, Definitions::GetDistrictDefinitions(),
                Database::GetDistrictModifiersSql, &Definition::District::GetDistrictType);
     // Governors and promotions are pending.
@@ -3417,6 +3427,7 @@ void GlobalAi::Uninitialize() {
     m_boostSupport.Uninitialize();
     m_operationsSupport.Uninitialize();
     m_victorySupport.Uninitialize();
+    m_congressSupport.Uninitialize();
     m_diplomaticSupport.Uninitialize();
     job_list.clear();
     if (m_diplomaticActionEvaluators) {
@@ -3844,22 +3855,14 @@ const GlobalAi::ImprovementModifiers& GlobalAi::GetImprovementModifierAnalyzers(
     return m_improvementModifiers;
 }
 
-// XP2 pending 0x21d6210
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers() const {
-    /* XP2 assembly
-    0x21d6210: lea    rax,[rdi+0x2cf0]
-    0x21d6217: ret
-    */
-    ::xp2::unimplemented(0x21d6210);
+// Linux XP2 RVA 0x21d6210
+const TreeModifierLists& GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers() const {
+    return m_congressResolutionOptOneModifiers;
 }
 
-// XP2 pending 0x21d6220
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers() const {
-    /* XP2 assembly
-    0x21d6220: lea    rax,[rdi+0x2d08]
-    0x21d6227: ret
-    */
-    ::xp2::unimplemented(0x21d6220);
+// Linux XP2 RVA 0x21d6220
+const TreeModifierLists& GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers() const {
+    return m_congressResolutionOptTwoModifiers;
 }
 
 // XP2 pending 0x21d6310

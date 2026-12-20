@@ -11,6 +11,7 @@
 #include "GameCore/AI/MayhemTracker.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
+#include "GameCore/AI/CongressSupport.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -46,6 +47,9 @@ private:
 public:
     UnitEfficiencyManager m_unitEfficiencies;
     DiplomaticSupport m_diplomaticSupport; // 0x318
+private:
+    CongressSupport m_congressSupport; // 0x368
+public:
     Operation::OperationConditionFunctions m_operationsSupport;
 private:
     VictorySupportFunctions m_victorySupport; // 0x3b8
@@ -114,6 +118,10 @@ public:
     // through Uninitialize. Destroy it before the analyzer registry.
     TreeModifierLists m_allianceModifiers[4]; // 0x2c60
     BuildingModifiers m_buildingModifiers; // 0x2cc0
+private:
+    TreeModifierLists m_congressResolutionOptOneModifiers; // 0x2cf0
+    TreeModifierLists m_congressResolutionOptTwoModifiers; // 0x2d08
+public:
     DistrictModifiers m_districtModifiers; // 0x2d20
     ImprovementModifiers m_improvementModifiers; // 0x2d68
     ProjectModifiers m_projectModifiers; // 0x2db0
@@ -224,10 +232,10 @@ public:
     const ImprovementModifiers& GetImprovementModifierAnalyzers() const;
     // XP2 declaration 0x21d6210
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionOneModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCongressResolutionOptionOneModifierAnalyzers() const;
+    const TreeModifierLists& GetCongressResolutionOptionOneModifierAnalyzers() const;
     // XP2 declaration 0x21d6220
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionTwoModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCongressResolutionOptionTwoModifierAnalyzers() const;
+    const TreeModifierLists& GetCongressResolutionOptionTwoModifierAnalyzers() const;
     // XP2 declaration 0x21d6310
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyModifierAnalyzers() const;
