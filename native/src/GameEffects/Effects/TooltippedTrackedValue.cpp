@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/TooltippedTrackedValue.hpp"
 #include "GameCore/Definition/Building.hpp"
