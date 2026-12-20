@@ -5,24 +5,22 @@
 
 namespace GameCore::AI {
 
-class AdjustGovernmentSlotsEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustGovernmentSlotsEffect : public GameEffectAnalysis {
+    struct GovernmentData;
 public:
-    class GovernmentData;
     // XP2 declaration 0x20c7ec0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // XP2 declaration 0x20c7f90
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustGovernmentSlotsEffect::GovernmentData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustGovernmentSlotsEffect::GovernmentData : GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20dea10
     GovernmentData();
     // XP2 declaration 0x20e1610
-    virtual ~GovernmentData();
-private:
+    ~GovernmentData() override;
     GameCore::GovernmentSlotTypes m_slotType;  // 0x8
 };
 

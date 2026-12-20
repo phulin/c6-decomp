@@ -5,24 +5,22 @@
 
 namespace GameCore::AI {
 
-class AdjustSpaceRaceProductionEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustSpaceRaceProductionEffect : public GameEffectAnalysis {
+    struct AdjustSpaceRaceData;
 public:
-    class AdjustSpaceRaceData;
     // XP2 declaration 0x20cc220
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // XP2 declaration 0x20cc360
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustSpaceRaceProductionEffect::AdjustSpaceRaceData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustSpaceRaceProductionEffect::AdjustSpaceRaceData : GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20dedd0
     AdjustSpaceRaceData();
     // XP2 declaration 0x20e18d0
-    virtual ~AdjustSpaceRaceData();
-private:
+    ~AdjustSpaceRaceData() override;
     GameCore::FixedPoint m_amount;  // 0x8
 };
 

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Discussion.hpp"
@@ -1677,6 +1678,211 @@ struct UnitDefinitions {
     }
 };
 
+void researchModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    MinorCityCenter center(f);
+    UnitDefinitions defs(f.game);
+    f.game.map_instance = &center.map;
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    f.game.turn_state(0).valid = true;
+    auto& grants = f.roster.grants;
+    for (const char* name : {"YIELD_SCIENCE", "YIELD_CULTURE"}) {
+        defs.append(GetYieldDefinitions(), [&](auto& row) {
+            row.SetYieldType(name);
+            row.SetDefaultValue(1);
+        });
+    }
+    defs.addWeight("PSEUDOYIELD_SPACE_RACE", 100);
+    defs.addWeight("PSEUDOYIELD_UNIT_SPY", 3);
+    // Collection order deliberately differs from chronology.
+    for (const auto& [name, order] : {std::pair{"ERA_CLASSICAL", 1}, {"ERA_ANCIENT", 0},
+                                      {"ERA_ATOMIC", 6}, {"ERA_INFORMATION", 7}}) {
+        auto& era = defs.append(GetEraDefinitions(), [&](auto& row) { row.SetEraType(name); });
+        era.SetChronologyIndex(order);
+        const int i = era.GetCollectionIndex();
+        auto& tech = defs.append(GetTechnologyDefinitions());
+        auto& civic = defs.append(GetCivicDefinitions());
+        tech.SetCost(100);
+        civic.SetCost(80);
+        tech.SetEraReference(i);
+        civic.SetEraReference(i);
+        tech.boost_refs = std::vector<int>{i};
+        civic.boost_refs = std::vector<int>{i};
+        if (i == 2) {
+            civic.boost_refs->insert(civic.boost_refs->end(), {-1, 4});
+            era.m_CivicCollectionReference.push_back(nullptr);
+        }
+        era.m_TechCollectionReference.push_back(&tech);
+        era.m_CivicCollectionReference.push_back(&civic);
+        f.techs.definitions.push_back(tech);
+        f.culture.definitions.push_back(civic);
+        f.techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
+        f.culture.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
+        f.techs.boosts.push_back({i, (i + 1) * 10});
+        f.culture.boosts.push_back({i, 25});
+    }
+    f.culture.boosts.push_back({2, 50});
+    f.techs.current_era = f.culture.current_era = 0;
+    grants.techs.Reset(f.techs);
+    grants.culture.acquired.resize(4);
+    grants.culture.boost_triggered.resize(4);
+    auto& operations = const_cast<GameCore::Definition::UnitOperationCollection&>(GetUnitOperationDefinitions());
+    for (const char* name : {"UNITOPERATION_SPY_GAIN_SOURCES", "UNITOPERATION_SPY_STEAL_TECH_BOOST"}) {
+        auto row = std::make_unique<GameCore::Definition::UnitOperation>();
+        row->operation_type = name;
+        row->hash = MakeHash(name);
+        row->index = operations.size();
+        operations.push_back(std::move(row));
+    }
+    f.project_defs[0] = defs.append(GetProjectDefinitions(), [](auto& row) {
+        row.SetProjectType("PROJECT_MANHATTAN_PROJECT");
+    });
+    f.project_defs[1] = defs.append(GetProjectDefinitions(), [](auto& row) {
+        row.SetProjectType("PROJECT_LAUNCH_EARTH_SATELLITE");
+        row.SetIsSpaceRace(true);
+        row.SetCost(100);
+    });
+    f.queue.project_multipliers_q8 = {256, 256};
+    auto& rates = f.record.yields.emplace(f.rates);
+    rates.locked = true;
+    rates.cache.at(1) = 10 * 256;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{grants.treasury, congress};
+    grants.statistics = &stats;
+    stats.projects.counts.resize(2);
+    CityTransfer::Player opponent{f.world, 1};
+    CityTransfer::Roster otherRoster{opponent};
+    GameCore::Player::Stats otherStats{otherRoster.grants.treasury, congress};
+    otherRoster.grants.statistics = &otherStats;
+    f.game.players[1].id = 1;
+    f.game.players[1].game = &f.game;
+    f.game.turn_state(1).valid = true;
+    f.game.lists.majors = {0, 1};
+
+    // XML rows from civilizations, expansion1_moments, buildings, great people, policies and projects.
+    struct Row { const char *id, *type, *effect; GameEffects::ArgumentList args; };
+    const Row rows[]{
+        {"TRAIT_CIVIC_BOOST", "MODIFIER_PLAYER_ADJUST_CIVIC_BOOST", "EFFECT_ADJUST_CIVIC_BOOST", {{"Amount", "10"}}},
+        {"TRAIT_TECHNOLOGY_BOOST", "MODIFIER_PLAYER_ADJUST_TECHNOLOGY_BOOST", "EFFECT_ADJUST_TECHNOLOGY_BOOST",
+         {{"Amount", "10"}}},
+        {"COMMEMORATION_CULTURAL_QUEST", "MODIFIER_PLAYER_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST",
+         "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST", {{"Amount", "1"}}},
+        {"COMMEMORATION_SCIENTIFIC_QUEST", "MODIFIER_PLAYER_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST",
+         "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST", {{"Amount", "1"}}},
+        {"GREAT_LIBRARY_ANCIENT_CLASSICAL_TECH_BOOSTS", "MODIFIER_PLAYER_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA",
+         "EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA", {{"StartEraType", "ERA_ANCIENT"}, {"EndEraType", "ERA_CLASSICAL"}}},
+        {"GREATPERSON_GRACE_HOPPER_ACTIVE", "MODIFIER_PLAYER_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA",
+         "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA",
+         {{"StartEraType", "ERA_ATOMIC"}, {"EndEraType", "ERA_INFORMATION"}, {"Amount", "1"}}},
+        {"BUILDING_BROADWAY_RANDOMCIVICBOOST", "MODIFIER_PLAYER_GRANT_RANDOM_CIVIC_BOOST_BY_ERA",
+         "EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA",
+         {{"StartEraType", "ERA_ATOMIC"}, {"EndEraType", "ERA_ATOMIC"}, {"Amount", "1"}}},
+        {"NUCLEARESPIONAGE_EXTRABOOSTS", "MODIFIER_PLAYER_ADJUST_STEAL_TECH_BOOSTS",
+         "EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS", {{"Amount", "1"}}},
+        {"PROJECT_COMPLETION_EXOPLANET_SCIENCE_VP", "MODIFIER_PLAYER_ADJUST_SCIENCE_VICTORY_POINTS_PER_TURN",
+         "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN", {{"Amount", "1"}}},
+        {"EDUCATOR_FASTER_SPACE_RACE_PRODUCTION", "MODIFIER_SINGLE_CITY_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION",
+         "EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION", {{"Amount", "30"}}},
+        {"EDUCATOR_FASTER_MANHATTAN_PROJECT_RESEARCH", "MODIFIER_SINGLE_CITY_ADJUST_PROJECT_PRODUCTION",
+         "EFFECT_ADJUST_PROJECT_PRODUCTION", {{"ProjectType", "PROJECT_MANHATTAN_PROJECT"}, {"Amount", "30"}}}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto& row : rows) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), effect->type, MakeHash(row.type)});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& registry = defs.catalog.global_ai.GetEffectAnalyzer();
+    ModifierAnalyzer mods[std::size(rows)];
+    GameModifierAnalysis a;
+    AiMapChanges changes;
+    for (unsigned i = 0; i < std::size(rows); ++i) {
+        const auto& row = rows[i];
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = row.id;
+        def->type = MakeHash(row.type);
+        def->arguments = row.args;
+        auto& mod = mods[i];
+        check(!registry.HasPendingRegistration(*def) &&
+              registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(def), mod) &&
+              mod.EffectAnalyzer && mod.CollectionAnalyzer && mod.EffectAnalyzerData, row.id);
+        const auto& effect = *mod.EffectAnalyzer;
+        check(!effect.InitializeData({}) && !effect.Analyze(a, nullptr, changes), "empty research payload");
+        a.ExpectedBonusValue = 7;
+        check(effect.Analyze(a, mod.EffectAnalyzerData, changes) == (i != 10) && a.ExpectedBonusValue == 7,
+              "unbound project rejects while other research effects skip");
+    }
+    auto& [civic, tech, civicScore, techScore, library, hopper, broadway, steal, victory, space, project] = mods;
+    check(!hopper.EffectAnalyzer->InitializeData({{"StartEraType", "ERA_ATOMIC"}, {"EndEraType", "ERA_ATOMIC"},
+                                                 {"Amount", "0.5"}}) &&
+          !library.EffectAnalyzer->InitializeData({{"StartEraType", "ERA_ATOMIC"}, {"EndEraType", "UNKNOWN"}}),
+          "random grant needs a whole amount and both bounds must resolve");
+    a.Player = &player;
+    const auto score = [&](const ModifierAnalyzer& mod) {
+        a.ExpectedBonusValue = 7;
+        a.ExpectedTurnsToMeet = 9;
+        check(GameEffectAnalyzer::AnalyzeModifier(a, mod, changes) && !a.ExpectedTurnsToMeet && !a.AnalysisDepth,
+              mod.ModifierId.c_str());
+        return a.ExpectedBonusValue;
+    };
+    check(score(civic) == 2 && score(tech) == 2 && score(civicScore) == 2 && score(techScore) == 2,
+          "current and earlier research each count once, ignoring Amount");
+    check(score(library) == 30 && score(hopper) == 35 && score(broadway) == 30,
+          "all sums and random averages each ordered boost, skipping null references");
+    grants.techs.acquired[0] = grants.techs.boost_triggered[1] = grants.techs.boost_triggered[2] = true;
+    grants.culture.acquired[1] = grants.culture.boost_triggered[2] = true;
+    check(score(tech) == 0 && score(techScore) == 0 && score(civic) == 1 && score(civicScore) == 1 &&
+          score(library) == 0 && score(hopper) == 40 && score(broadway) == 0,
+          "acquired and previously boosted research are excluded");
+    a.DiscountRate = 10;
+    a.StartTurn = 1;
+    check(score(civic) == 0 && score(civicScore) == 0 && score(hopper) == 36, "discount gating and start turn");
+    a.StartTurn = 0;
+    a.DiscountRate = 0;
+    auto& unit = grants.units.try_emplace(65537, 0, 0, 65537u).first->second;
+    unit.operations.queue.emplace_back().runtime_id = 0;
+    check(score(steal) == 0, "unrelated spy mission");
+    unit.operations.queue.emplace_back().runtime_id = 1;
+    unit.operations.queue.emplace_back().runtime_id = 1;
+    check(score(steal) == 6, "each queued steal scores independently");
+    check(score(victory) == 0, "no science victory progress");
+    stats.history.science_q8 = 1;
+    otherStats.history.science_q8 = 2;
+    check(score(victory) == 300, "fractional science points enter both counts");
+    a.City = &f.record;
+    a.TimeHorizon = 3;
+    check(score(project) == 5, "production stream uses Q8 percentage and horizon");
+    f.queue.effects.delayed_death = true;
+    check(score(project) == 0, "unavailable project");
+    f.queue.effects.delayed_death = false;
+    std::unique_ptr<GameEffectAnalysis::AnalysisData> penalty(project.EffectAnalyzer->InitializeData({{"Amount", "-50"}}));
+    a.ExpectedBonusValue = 7;
+    check(penalty && project.EffectAnalyzer->Analyze(a, penalty.get(), changes) && a.ExpectedBonusValue == 7,
+          "no project specified in data or analysis");
+    a.Project = GameCore::ProjectTypes{0};
+    auto& foreign = f.cities.players[1].cities.try_emplace(
+        first, WorkerCityID{1, first}, otherRoster.grants.religion).first->second;
+    foreign.queue.effects.projects = &f.projects;
+    foreign.yields.emplace(f.rates).locked = true;
+    foreign.yields->cache.at(1) = 8 * 256;
+    check(project.EffectAnalyzer->Analyze(a, penalty.get(), changes) && a.ExpectedBonusValue == 15,
+          "penalty uses rival production and adds to the previous score");
+    a.DiscountRate = 10;
+    check(score(space) == 0, "finish outside horizon");
+    a.TimeHorizon = 20;
+    check(score(space) > 0, "faster space project advances discounted completion");
+    stats.projects.counts[1] = 1;
+    check(score(space) == 100 && changes.empty() && !f.gameplay.calls, "already advanced project gives full value");
+}
+
 void collectionAnalyzers() {
     using namespace GameCore::AI;
     using GameCore::Utilities::MakeHash;
@@ -2239,7 +2445,7 @@ void cultureTurns() {
         return definitions.append(GetGovernmentSlotDefinitions(), [name](auto& row) { row.SetGovernmentSlotType(name); });
     };
     addSlot("SLOT_TEST");
-    auto& wildcard = addSlot("SLOT_ANY");
+    auto& wildcard = addSlot("SLOT_WILDCARD");
     wildcard.SetIsAllowsAnyPolicy(true);
     addSlot("SLOT_UNUSED");
     GameCore::Definition::Government_SlotCount wildSlots;
@@ -2349,6 +2555,63 @@ void cultureTurns() {
           culture.GetValueOfPolicy(PolicyTypes{3}) == FixedPoint{} &&
           culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{},
           "positive civic, missing prerequisite and dark age at inclusive upper bound precede slot scoring");
+    {
+        // The live policy cache above has one positive wildcard policy.
+        GameEffects::ObjectPool objects;
+        Modifiers::EffectBindings bindings;
+        const char* types[]{"MODIFIER_PLAYER_CULTURE_ADJUST_GOVERNMENT_SLOTS_MODIFIER", "MODIFIER_GOVERNMENT_ADJUST_SLOTS"};
+        const char* effects[]{"EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE", "EFFECT_ADJUST_GOVERNMENT_SLOTS"};
+        auto majors = std::make_shared<Modifiers::CollectionFactory>();
+        majors->type = GameCore::Utilities::MakeHash("COLLECTION_MAJOR_PLAYERS");
+        bindings.modifiers.collections.push_back(majors);
+        for (int i : {0, 1}) {
+            auto factory = std::make_shared<Modifiers::EffectFactory>();
+            factory->type = GameCore::Utilities::MakeHash(effects[i]);
+            bindings.modifiers.effects.push_back(factory);
+            bindings.modifiers.rows.push_back({i ? majors->type : GameCore::Utilities::MakeHash("COLLECTION_OWNER"),
+                                               factory->type, GameCore::Utilities::MakeHash(types[i])});
+        }
+        GameEffects::Instance system(objects, std::move(bindings));
+        definitions.active.effects = &system;
+        auto& registry = global.GetEffectAnalyzer();
+        ModifierAnalyzer slot, gain, loss;
+        GameModifierAnalysis a;
+        AiMapChanges changes;
+        const auto bind = [&](ModifierAnalyzer& mod, const char* id, const char* amount) {
+            auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+            def->id = id;
+            def->type = GameCore::Utilities::MakeHash(types[amount != nullptr]);
+            def->arguments.emplace_back("GovernmentSlotType", "SLOT_WILDCARD");
+            if (amount) def->arguments.emplace_back("Amount", amount);
+            check(registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(def), mod) &&
+                  mod.EffectAnalyzerData && !mod.EffectAnalyzer->InitializeData({}) &&
+                  !mod.EffectAnalyzer->Analyze(a, nullptr, changes), id);
+        };
+        bind(slot, "TRAIT_WILDCARD_GOVERNMENT_SLOT", nullptr);
+        bind(gain, "GOVT_ADD_WILDCARD_SLOT", "1");
+        bind(loss, "GOVT_LOSE_WILDCARD_SLOT", "-1");
+        a.Player = &player;
+        a.ExpectedBonusValue = 9;
+        check(GameEffectAnalyzer::AnalyzeModifier(a, slot, changes) && a.ExpectedBonusValue == 250,
+              "owner slot uses best inactive policy and resets prior score");
+        const auto current = units.policies.current;
+        units.policies.current = 0;
+        a.Government = GovernmentTypes{0};
+        a.Opponent = GameCore::PlayerTypes{0};
+        const auto direct = [&](const ModifierAnalyzer& mod) {
+            a.ExpectedBonusValue = 9;
+            check(mod.EffectAnalyzer->Analyze(a, mod.EffectAnalyzerData, changes), mod.ModifierId.c_str());
+            return a.ExpectedBonusValue;
+        };
+        check(direct(gain) == 259 && direct(loss) == 0, "self gain adds best policy and self loss clears score");
+        a.Opponent = GameCore::PlayerTypes{1};
+        check(direct(gain) == 9 && direct(loss) == 259, "opponent loss scores and gain skips");
+        units.policies.SetPolicyBanned(2, true);
+        check(direct(loss) == 9 && direct(slot) == 259, "only Congress checks policy bans");
+        units.policies.SetPolicyBanned(2, false);
+        units.policies.current = current;
+        definitions.active.effects = nullptr;
+    }
     {
         PolicyAnalysis card;
         card.Initialize(PolicyTypes{2}, &player);
@@ -16520,6 +16783,7 @@ int main(int argc, char** argv) {
     unitValues();
     minorCombatValues();
     treeJobs();
+    researchModifiers();
     collectionAnalyzers();
     militaryPolicies();
     strategicUnitPolicies();
