@@ -5,6 +5,7 @@
 #include "GameCore/Types/Functions.inl"
 #include "Serialization/Array.inl"
 
+#include "WordInput.hpp"
 #include <cassert>
 #include <cstdlib>
 #include <vector>
@@ -41,15 +42,14 @@ struct Output final : OStream {
     bool IsOpen() const override { return true; }
     std::size_t GetOffset() const override { return words.size() * sizeof(uint); }
     void SetOffset(std::size_t) override { std::abort(); }
-    int Write(const void*, std::size_t) override { std::abort(); }
+    int Write(const void* data, std::size_t size) override {
+        assert(size == sizeof(uint));
+        uint word;
+        std::memcpy(&word, data, size);
+        words.push_back(word);
+        return 1;
+    }
     int Write(const Platform::MemoryBuffer&) override { std::abort(); }
-};
-
-struct Input final : IStream {
-    std::vector<uint> words;
-    std::size_t cursor = 0;
-    Input(std::initializer_list<uint> data) : words(data) {}
-    uint next() { return words.at(cursor++); }
 };
 
 void typeLookups() {
@@ -88,9 +88,13 @@ void scalar() {
     out << GameCore::City::Operations::Types::BUILD;
     assert((out.words == std::vector<uint>{2047, 3, 739199558}));
     Input in{high, 2048};
+    assert(in.GetSizeLeft() == 8);
     assert(ReadHashToIndexVersioned(in, rows, -1, 0, -8) == -8 && !in.cursor);
     assert(ReadHashToIndexVersioned(in, rows, 0, 0, -8) == 2);
     assert(ReadHashToIndex(in, rows) == -1 && in.cursor == 2);
+    assert(!in.OutstandingRequests() && in.GetSizeLeft() == 0);
+    in.SetOffset(12);
+    assert(in.GetSizeLeft() == 0);
 }
 
 void arrays() {
@@ -119,16 +123,6 @@ void arrays() {
 }
 
 } // namespace
-
-// Isolate host I/O and repository selection at the native call boundaries.
-namespace Serialization {
-OStream::~OStream() = default;
-bool OStream::IsMemoryStream() const { return false; }
-void OStream::WriteObject(const uint& v) { static_cast<Output*>(this)->words.push_back(v); }
-void OStream::WriteObject(const int& v) { static_cast<Output*>(this)->words.push_back(uint(v)); }
-void IStream::ReadObject(uint& v) { v = static_cast<Input*>(this)->next(); }
-void IStream::ReadObject(int& v) { v = static_cast<int>(static_cast<Input*>(this)->next()); }
-} // namespace Serialization
 
 int main() {
     rows.push_back(new Row{high, 2, "TYPE", "Name", "Description"});
