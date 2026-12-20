@@ -10,7 +10,8 @@ ArgumentFunction::ArgumentFunction() {
     Add(this);
 }
 
-// Linux XP2 RVA 0x2325cd0 0x233df80
+// Linux XP2 RVA 0x2325cd0
+// Linux XP2 RVA 0x233df80
 ArgumentFunction::~ArgumentFunction() {
     Remove(this);
 }
