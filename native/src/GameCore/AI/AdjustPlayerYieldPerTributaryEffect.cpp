@@ -1,10 +1,13 @@
 #include "GameCore/AI/AdjustPlayerYieldPerTributaryEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -20,6 +23,22 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerYieldPerTributaryEf
     data->m_amount = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;
+}
+
+// Linux XP2 RVA 0x20d80a0
+bool AdjustPlayerYieldPerTributaryEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const YieldChangeData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    if (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield) return true;
+    const int count = analysis.Player->GetInfluence().CountTributaries();
+    const int amount = int(unsigned(count) * unsigned(data->m_amount));
+    const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_yield, analysis.Player);
+    const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
+    const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

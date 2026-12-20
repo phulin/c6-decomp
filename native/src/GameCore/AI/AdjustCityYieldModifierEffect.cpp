@@ -25,4 +25,20 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityYieldModifierEffect::
     return data;
 }
 
+// Linux XP2 RVA 0x20c3600
+bool AdjustCityYieldModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const YieldModifierData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City || (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield)) return false;
+    const auto& city = *analysis.City;
+    const int current = city.GetYield(data->m_yield).AsInt();
+    const int product = int(unsigned(std::min(current, 100)) * unsigned(data->m_multiplier));
+    const auto income = ValueManager::NormalizeYields(FixedPoint{float(product) * 0.01f},
+                                                      data->m_yield, analysis.Player);
+    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
+                                                              analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
+}
+
 } // namespace GameCore::AI

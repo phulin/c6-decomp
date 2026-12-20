@@ -1,0 +1,27 @@
+#include "GameCore/AI/GrantRandomTechBoostEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d59c0
+GameEffectAnalysis::AnalysisData* GrantRandomTechBoostEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto& eras = Definitions::GetEraDefinitions();
+    const auto start = processor.GetDefinitionIndex("StartEraType", eras, UINT32_MAX);
+    const auto end = processor.GetDefinitionIndex("EndEraType", eras, UINT32_MAX);
+    if (!amount || start == UINT32_MAX || end == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<BoostData>();
+    data->m_amount = amount;
+    data->m_startEra = EraTypes(start);
+    data->m_endEra = EraTypes(end);
+    return data.release();
+}
+
+} // namespace GameCore::AI

@@ -16,4 +16,16 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteCapacityEffect:
     return data;
 }
 
+// Linux XP2 RVA 0x20cc670
+bool AdjustTradeRouteCapacityEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const TradeData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    const auto value = ValueManager::TradeRouteValue(analysis.Player, FixedPoint{analysis.DiscountRate},
+                                                      analysis.StartTurn, analysis.TimeHorizon, data->m_amount);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
+}
+
 } // namespace GameCore::AI

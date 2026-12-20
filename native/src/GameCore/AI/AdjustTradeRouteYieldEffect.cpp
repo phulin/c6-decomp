@@ -1,0 +1,26 @@
+#include "GameCore/AI/AdjustTradeRouteYieldEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20cc7e0
+GameEffectAnalysis::AnalysisData* AdjustTradeRouteYieldEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    if (!amount || yield == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<TradeData>();
+    data->m_amount = amount;
+    data->m_yield = static_cast<YieldTypes>(yield);
+    data->m_onOrigin = processor.GetBooleanValue("AffectOrigin", true);
+    data->m_onDestination = processor.GetBooleanValue("AffectDestination", false);
+    return data.release();
+}
+
+} // namespace GameCore::AI

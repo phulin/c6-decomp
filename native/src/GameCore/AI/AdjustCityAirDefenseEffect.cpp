@@ -1,0 +1,38 @@
+#include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bf170
+GameEffectAnalysis::AnalysisData* AdjustCityAirDefenseEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto data = std::make_unique<AirDefenseData>();
+    data->m_amount = FixedPoint{amount / 100};
+    return data.release();
+}
+
+// Linux XP2 RVA 0x20bf2b0
+bool AdjustCityAirDefenseEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+    if (!analysis.City) return true;
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    if (!known) return true;
+    auto value = ValueManager::CityValue(*known, analysis.Player) * FixedPoint{0.01f};
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
+}
+
+} // namespace GameCore::AI

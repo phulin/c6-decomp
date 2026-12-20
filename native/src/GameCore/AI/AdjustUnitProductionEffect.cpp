@@ -1,0 +1,28 @@
+#include "GameCore/AI/AdjustUnitProductionEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20cf3a0
+GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto type = processor.GetDefinitionIndex("UnitType", units, UINT32_MAX);
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (type == UINT32_MAX || !amount) return nullptr;
+    auto data = std::make_unique<UnitProductionData>();
+    data->m_multiplier = float(amount) * 0.01f;
+    data->m_unit = UnitTypes(int(type));
+    const auto* tech = units.At(type)->GetPrereqTechReference();
+    data->m_requiredTech = TechTypes(tech ? int(tech->GetCollectionIndex()) : -1);
+    return data.release();
+}
+
+} // namespace GameCore::AI

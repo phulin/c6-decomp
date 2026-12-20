@@ -1,6 +1,9 @@
 #include "GameCore/AI/AdjustCityAmenetiesGovEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -13,6 +16,19 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityAmenetiesGovEffect::I
     auto* data = new CityAmenetiesData();
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20bfba0
+bool AdjustCityAmenetiesGovEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData || !analysis.DistrictInstance) return false;
+    const auto* player = analysis.Player;
+    if (!player) player = &Player::Manager::GetInstance().GetPlayer(analysis.DistrictInstance->GetOwner());
+    const auto* city = analysis.DistrictInstance->GetCity();
+    const auto value = ValueManager::AmenityValue(*player, *city, 1, FixedPoint{analysis.DiscountRate},
+                                                  analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

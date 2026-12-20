@@ -1,0 +1,41 @@
+#include "GameCore/AI/AttachModifierEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "Types/Vector.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bd430
+GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto id = processor.GetStringValue("ModifierId", nullptr);
+    if (id.empty()) return nullptr;
+    auto data = std::make_unique<ModifierData>();
+    auto* game = Context::Globals::GetGame();
+    if (auto definition = game->GetGameEffects()->GetModifierSystem().GetModifierDefinition(id))
+        game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+            definition, data->m_subModifier);
+    return data.release();
+}
+
+// Linux XP2 RVA 0x20bd5d0
+bool AttachModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
+    if (!baseData) return false;
+    GameModifierAnalysis nested(analysis);
+    const auto& modifier = static_cast<const ModifierData*>(baseData)->m_subModifier;
+    if (!GameEffectAnalyzer::AnalyzeModifier(nested, modifier, changes)) return false;
+    analysis.ExpectedBonusValue = nested.ExpectedBonusValue;
+    return true;
+}
+
+} // namespace GameCore::AI

@@ -1,0 +1,22 @@
+#include "GameCore/AI/CityHasDistrictsRequirement.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20eeb30
+GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::clone(DataPtr data) const {
+    auto* copy = new NumDistrictsData;
+    copy->m_numDistricts = static_cast<const NumDistrictsData*>(data)->m_numDistricts;
+    return copy;
+}
+
+// Linux XP2 RVA 0x20eeae0
+bool CityHasDistrictsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (!data || !analysis.City) return false;
+    return analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false) >=
+                        static_cast<const NumDistrictsData*>(data)->m_numDistricts;
+}
+
+} // namespace GameCore::AI

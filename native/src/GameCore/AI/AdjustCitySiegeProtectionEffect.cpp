@@ -1,7 +1,12 @@
 #include "GameCore/AI/AdjustCitySiegeProtectionEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -14,6 +19,21 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySiegeProtectionEffect
     auto data = std::make_unique<CitySiegeData>();
     data->m_protect = amount;
     return data.release();
+}
+
+// Linux XP2 RVA 0x20c2560
+bool AdjustCitySiegeProtectionEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.City) return true;
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
+    if (!known) return true;
+    const bool threat = analysis.City->GetCityBuildAI().IsUnderThreat();
+    const auto value = ValueManager::CityValue(*known, analysis.Player) *
+                       FixedPoint{threat ? 0.2f : 0.01f};
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

@@ -1,0 +1,31 @@
+#include "GameCore/AI/AdjustDistrictCreationEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20c6df0
+GameEffectAnalysis::AnalysisData* AdjustDistrictCreationEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    if (!amount || yield == UINT32_MAX || district == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<DistrictCreationData>();
+    data->m_amount = amount;
+    data->m_yield = YieldTypes(int(yield));
+    data->m_district = DistrictTypes(int(district));
+    data->m_improvement = ImprovementTypes(processor.GetDefinitionIndex("ImprovementType", Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    data->m_yieldFromAppeal = processor.GetBooleanValue("YieldBasedOnAppeal", true);
+    data->m_replaceImprovement = processor.GetBooleanValue("MustReplaceImprovement", true);
+    return data.release();
+}
+
+} // namespace GameCore::AI

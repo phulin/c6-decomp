@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustWonderFeaturesEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -20,6 +21,21 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustWonderFeaturesEffect::Ini
     auto data = std::make_unique<WonderFeatureData>();
     data->m_feature = FeatureTypes(int(feature));
     return data.release();
+}
+
+// Linux XP2 RVA 0x20d09a0
+bool AdjustWonderFeaturesEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const WonderFeatureData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City || !analysis.Player) return true;
+    const auto& build = analysis.City->GetCityBuildAI();
+    if (build.HasFeature(data->m_feature, false, true)) {
+        const auto value = ValueManager::DiscountFixedAmount(
+            FixedPoint{25}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    }
+    return true;
 }
 
 } // namespace GameCore::AI

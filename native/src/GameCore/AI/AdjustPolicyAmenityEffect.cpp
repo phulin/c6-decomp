@@ -17,4 +17,14 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPolicyAmenityEffect::Init
     return data;
 }
 
+// Linux XP2 RVA 0x20ca790
+bool AdjustPolicyAmenityEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const PolicyAmenityData*>(baseData);
+    if (!data || !analysis.City || !analysis.Player) return false;
+    const auto value = ValueManager::AmenityValue(*analysis.Player, *analysis.City, data->m_amount,
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
+}
+
 } // namespace GameCore::AI

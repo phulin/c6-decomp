@@ -3,6 +3,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -15,6 +16,19 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPolicyHousingEffect::Init
     auto* data = new PolicyHousingData();
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20ca910
+bool AdjustPolicyHousingEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const PolicyHousingData*>(baseData);
+    if (!data || !analysis.City) return false;
+    const auto& city = *analysis.City;
+    // XP2 passes the signed comparison result as the housing increment.
+    const auto value = ValueManager::HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(),
+        FixedPoint{analysis.DiscountRate}, city.GetPopulation(), data->m_amount > 0,
+        analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

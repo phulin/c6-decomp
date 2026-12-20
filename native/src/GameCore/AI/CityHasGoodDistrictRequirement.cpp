@@ -1,0 +1,37 @@
+#include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20eec00
+GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList& newArguments) const {
+    const GameEffects::ArgumentProcessor processor(newArguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    if (yield == UINT32_MAX || district == UINT32_MAX) return nullptr;
+    auto* data = new DistrictData;
+    data->m_amount = amount;
+    data->m_district = DistrictTypes(district);
+    data->m_yield = YieldTypes(yield);
+    return data;
+}
+
+// Linux XP2 RVA 0x20eedf0
+GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr data) const {
+    auto* copy = new DistrictData;
+    const auto* info = static_cast<const DistrictData*>(data);
+    copy->m_amount = info->m_amount;
+    copy->m_district = info->m_district;
+    copy->m_yield = info->m_yield;
+    return copy;
+}
+
+} // namespace GameCore::AI

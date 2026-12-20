@@ -23,4 +23,20 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictBaseYieldEffect::
     return data;
 }
 
+// Linux XP2 RVA 0x20c5b80
+bool AdjustDistrictBaseYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const YieldModifierData*>(baseData);
+    if (!data) return false;
+    if (analysis.DistrictInstance) {
+        const auto income = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, nullptr);
+        const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
+                                                                  analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    } else if (analysis.Plot) {
+        analysis.Yield = data->m_yield;
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(data->m_amount));
+    }
+    return true;
+}
+
 } // namespace GameCore::AI

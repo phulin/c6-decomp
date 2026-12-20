@@ -1,6 +1,7 @@
 #include "GameCore/AI/AdjustCityPopulationYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -21,6 +22,25 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationYieldEffect
     data->m_amount = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;
+}
+
+// Linux XP2 RVA 0x20c4520
+bool AdjustCityPopulationYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const PopulationYieldData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+    const int count = analysis.City->GetPopulation();
+    // At zero rate XP2 branches to the final add with the count still in eax.
+    if (analysis.DiscountRate == 0.0f) {
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(count));
+    } else {
+        const int total = int(unsigned(count) * unsigned(data->m_amount));
+        const auto stream = ValueManager::NormalizeYields(FixedPoint{total}, data->m_yield, nullptr);
+        const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
+        const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    }
+    return true;
 }
 
 } // namespace GameCore::AI

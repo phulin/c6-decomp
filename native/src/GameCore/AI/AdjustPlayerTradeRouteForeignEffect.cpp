@@ -1,6 +1,7 @@
 #include "GameCore/AI/AdjustPlayerTradeRouteForeignEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.hpp"
@@ -22,6 +23,20 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteForeignEf
     data->m_Amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;
+}
+
+// Linux XP2 RVA 0x20dabd0
+bool AdjustPlayerTradeRouteForeignEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const TradeData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    const int amount = int(unsigned(analysis.Player->GetTrade().GetOutgoingRouteCapacity()) * unsigned(data->m_Amount));
+    const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_Yield, analysis.Player);
+    const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
+    const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI
