@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class AdjustResourcePowerGovernorEffect : public GameCore::AI::GameEffectAnalysis {
+    struct ResourcePowerGovernorData;
 public:
-    class ResourcePowerGovernorData;
     // XP2 declaration 0x20cb990
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class AdjustResourcePowerGovernorEffect::ResourcePowerGovernorData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustResourcePowerGovernorEffect::ResourcePowerGovernorData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20ded00
     ResourcePowerGovernorData();
     // XP2 declaration 0x20e1870
     virtual ~ResourcePowerGovernorData();
-private:
     int m_amount;  // 0x8
 };
 

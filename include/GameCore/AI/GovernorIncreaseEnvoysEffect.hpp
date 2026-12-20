@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class GovernorIncreaseEnvoysEffect : public GameCore::AI::GameEffectAnalysis {
+    struct EnvoysData;
 public:
-    class EnvoysData;
     // XP2 declaration 0x20d27e0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class GovernorIncreaseEnvoysEffect::EnvoysData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct GovernorIncreaseEnvoysEffect::EnvoysData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20dfa30
     EnvoysData();
     // XP2 declaration 0x20e1ed0
     virtual ~EnvoysData();
-private:
     GameCore::FixedPoint m_amount;  // 0x8
 };
 

@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class GrantYieldEffect : public GameCore::AI::GameEffectAnalysis {
+    struct GrantYieldData;
 public:
-    class GrantYieldData;
     // XP2 declaration 0x20d6630
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
@@ -16,13 +16,11 @@ public:
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
 };
 
-class GrantYieldEffect::GrantYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct GrantYieldEffect::GrantYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e01a0
     GrantYieldData();
     // XP2 declaration 0x20e2240
     virtual ~GrantYieldData();
-private:
     int m_amount;  // 0x8
     GameCore::YieldTypes m_yield;  // 0xc
 };

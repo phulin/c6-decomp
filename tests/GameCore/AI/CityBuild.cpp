@@ -1,3 +1,20 @@
+#include "GameCore/AI/AdjustBanResourceEffect.hpp"
+#include "GameCore/AI/AdjustFullAccessStrategicEffect.hpp"
+#include "GameCore/AI/AdjustNoCapResourceEffect.hpp"
+#include "GameCore/AI/AdjustPlayerBuffUnitProductionYieldEffect.hpp"
+#include "GameCore/AI/AdjustPlayerYieldEffect.hpp"
+#include "GameCore/AI/AdjustResourcePowerGovernorEffect.hpp"
+#include "GameCore/AI/GovernorCopyLuxuriesEffect.hpp"
+#include "GameCore/AI/GovernorCopyStrategicsEffect.hpp"
+#include "GameCore/AI/GovernorGrantEnvoysEffect.hpp"
+#include "GameCore/AI/GovernorIncreaseEnvoysEffect.hpp"
+#include "GameCore/AI/GrantCityYieldEffect.hpp"
+#include "GameCore/AI/GrantFreeResourceExtractionEffect.hpp"
+#include "GameCore/AI/GrantFreeResourceVisibilityEffect.hpp"
+#include "GameCore/AI/GrantYieldEffect.hpp"
+#include "GameCore/AI/GrantYieldFromYieldRateEffect.hpp"
+#include "GameCore/AI/RecommissionReactorEffect.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
@@ -10441,6 +10458,225 @@ void treeGrantValues() {
           "a city with only music receives no writing bonus and consumes no RNG");
 }
 
+void resourceAnalyzers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    using Data = std::unique_ptr<GameEffectAnalysis::AnalysisData>;
+    YieldModifierRules rules({
+        {"COLLECTION_MAJOR_PLAYERS", "EFFECT_ADJUST_PLAYER_BAN_RESOURCE", "AdjustBanResource"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_FULL_ACCESS_ONE_STRATEGIC", "AdjustFullAccessStrategic"},
+        {"COLLECTION_MAJOR_PLAYERS", "EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE", "AdjustNoCapResource"},
+        {"COLLECTION_MAJOR_PLAYERS", "EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD", "AdjustPlayerBuffUnitProductionYield"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_YIELD_CHANGE", "AdjustPlayerYield"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR", "AdjustResourcePowerGovernor"},
+        {"COLLECTION_OWNER", "EFFECT_GOVERNOR_ADJUST_CITY_COPY_LUXURIES_FOR_IMPORT", "GovernorCopyLuxuries"},
+        {"COLLECTION_OWNER", "EFFECT_GOVERNOR_ADJUST_CITY_COPY_STRATEGICS_FOR_IMPORT", "GovernorCopyStrategics"},
+        {"COLLECTION_OWNER", "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED", "GovernorGrantEnvoys"},
+        {"COLLECTION_OWNER", "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER", "GovernorIncreaseEnvoys"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST", "GrantCityYield"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_FREE_RESOURCE_EXTRACTED", "GrantFreeResourceExtraction"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_FREE_RESOURCE_VISIBILITY", "GrantFreeResourceVisibility"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_YIELD", "GrantYield"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE", "GrantYieldFromYieldRate"},
+        {"COLLECTION_OWNER", "EFFECT_CITY_RECOMMISSION_REACTOR", "RecommissionReactor"},
+    });
+    auto& oil = rules.defs.append(GetResourceDefinitions(), [](auto& row) {
+        row.SetResourceType("RESOURCE_OIL");
+        row.SetResourceClassType("RESOURCECLASS_STRATEGIC");
+    });
+    rules.defs.append(GetResource_ConsumptionDefinitions(), [](auto& row) {
+        row.SetResourceType("RESOURCE_OIL");
+        row.SetPowerProvided(4);
+    });
+    rules.defs.addWeight("PSEUDOYIELD_GPP_SCIENTIST", 2);
+    rules.defs.append(GetEraDefinitions()).SetChronologyIndex(2);
+    auto& tank = rules.defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_TANK"); });
+    tank.SetCost(200);
+    rules.defs.append(GetUnit_XP2Definitions(), [](auto& row) {
+        row.SetUnitType("UNIT_TANK");
+        row.SetResourceCost(10);
+    });
+    rules.defs.append(GetUnitDefinitions()).SetCost(50);
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.TimeHorizon = 4;
+    const auto bind = [&]<class Effect>(const Effect& effect, ModifierAnalyzer& mod, const char* name,
+                                        GameEffects::ArgumentList args, bool allocated, bool accepted) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->type = MakeHash(name);
+        definition->id = name;
+        definition->arguments = args;
+        auto& registry = rules.defs.catalog.global_ai.GetEffectAnalyzer();
+        check(!registry.HasPendingRegistration(*definition) &&
+              registry.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), mod) == allocated &&
+              dynamic_cast<const Effect*>(mod.EffectAnalyzer) && mod.CollectionAnalyzer &&
+              bool(mod.EffectAnalyzerData) == allocated, name);
+        Data data(effect.InitializeData(args));
+        check(bool(data) == allocated && effect.Analyze(analysis, data.get(), changes) == accepted, name);
+        if (allocated) check(!effect.Analyze(analysis, nullptr, changes), name);
+    };
+    ModifierAnalyzer ban, access, cap, buff, income, power, luxury, strategic, grant, increase;
+    ModifierAnalyzer cityYield, extraction, visible, yield, rate, reactor;
+    bind(AdjustBanResourceEffect{}, ban, "AdjustBanResource",
+         {}, false, false);
+    bind(AdjustFullAccessStrategicEffect{}, access, "AdjustFullAccessStrategic",
+         {{"Access", "1"}}, true, true);
+    bind(AdjustNoCapResourceEffect{}, cap, "AdjustNoCapResource",
+         {}, false, true);
+    bind(AdjustPlayerBuffUnitProductionYieldEffect{}, buff, "AdjustPlayerBuffUnitProductionYield",
+         {{"Amount", "50"}}, true, false);
+    bind(AdjustPlayerYieldEffect{}, income, "AdjustPlayerYield",
+         {{"Amount", "2"}, {"YieldType", "YIELD_SCIENCE"}}, true, true);
+    bind(AdjustResourcePowerGovernorEffect{}, power, "AdjustResourcePowerGovernor",
+         {{"Amount", "1"}}, true, false);
+    bind(GovernorCopyLuxuriesEffect{}, luxury, "GovernorCopyLuxuries",
+         {}, false, true);
+    bind(GovernorCopyStrategicsEffect{}, strategic, "GovernorCopyStrategics",
+         {}, false, true);
+    bind(GovernorGrantEnvoysEffect{}, grant, "GovernorGrantEnvoys",
+         {{"Amount", "2"}}, true, true);
+    bind(GovernorIncreaseEnvoysEffect{}, increase, "GovernorIncreaseEnvoys",
+         {{"Amount", "50"}}, true, true);
+    bind(GrantCityYieldEffect{}, cityYield, "GrantCityYield",
+         {{"UnitProductionPercent", "50"}, {"YieldType", "YIELD_GOLD"}}, true, true);
+    bind(GrantFreeResourceExtractionEffect{}, extraction, "GrantFreeResourceExtraction",
+         {{"Amount", "3"}, {"ResourceType", "RESOURCE_OIL"}}, true, false);
+    bind(GrantFreeResourceVisibilityEffect{}, visible, "GrantFreeResourceVisibility",
+         {{"ResourceType", "RESOURCE_OIL"}}, true, false);
+    bind(GrantYieldEffect{}, yield, "GrantYield",
+         {{"Amount", "100"}, {"YieldType", "YIELD_FAITH"}}, true, true);
+    bind(GrantYieldFromYieldRateEffect{}, rate, "GrantYieldFromYieldRate",
+         {{"Multiplier", "10"}, {"YieldToBaseOn", "YIELD_SCIENCE"}, {"YieldToGrant", "YIELD_CULTURE"}}, true, true);
+    bind(RecommissionReactorEffect{}, reactor, "RecommissionReactor",
+         {}, false, true);
+    check(!GovernorIncreaseEnvoysEffect{}.InitializeData({{"Percent", "100"}}) &&
+          !GrantCityYieldEffect{}.InitializeData({{"UnitProductionPercent", "-20"}}) &&
+          !GrantFreeResourceExtractionEffect{}.InitializeData({{"Amount", "0.5"}, {"ResourceType", "RESOURCE_OIL"}}) &&
+          !GrantFreeResourceVisibilityEffect{}.InitializeData({{"ResourceType", "UNKNOWN"}}) &&
+          !GrantYieldFromYieldRateEffect{}.InitializeData({{"Multiplier", "1"}, {"YieldToGrant", "YIELD_GOLD"}}),
+          "stock ambassador Percent does not supply Amount, and malformed grants are rejected");
+    Data defaultAccess(AdjustFullAccessStrategicEffect{}.InitializeData({}));
+    Data denied(AdjustFullAccessStrategicEffect{}.InitializeData({{"Access", "0"}}));
+    check(defaultAccess && denied, "both access directions allocate");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    f.game.turn_state(0).valid = true;
+    city.strategy.GetYieldPriorityBoosts().resize(6);
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{units.treasury, congress};
+    upkeep.stats = &stats;
+    stats.yields_q8[3] = 40 * 256;
+    upkeep.science.beliefs_q8 = 2 * 256;
+    f.roster.manager.upkeep = &upkeep;
+    analysis.Player = &owner;
+    analysis.City = &f.record;
+    analysis.Resource = GameCore::ResourceTypes{0};
+    analysis.Opponent = GameCore::PlayerTypes{0};
+    analysis.Yield = GameCore::YieldTypes{3};
+    const auto score = [&](const ModifierAnalyzer& mod) {
+        analysis.ExpectedBonusValue = 7;
+        check(mod.EffectAnalyzer->Analyze(analysis, mod.EffectAnalyzerData, changes), mod.ModifierId.c_str());
+        return analysis.ExpectedBonusValue - 7;
+    };
+    check(score(income) == 6 && score(buff) == 30 && score(yield) == 100 && score(rate) == 20,
+          "player stream, production share, fixed grant and science-based culture grant");
+    analysis.Yield = GameCore::YieldTypes{2};
+    check(!score(income) && !score(buff), "filtered player income and zero cached gold");
+    auto& list = city.strategy.GetUnitProduction().m_offenseUnits;
+    list.resize(2);
+    list[0].UnitType = GameCore::UnitTypes{0};
+    list[1].UnitType = GameCore::UnitTypes{1};
+    check(score(cityYield) == 29, "largest cost times half times Q8 tenth, ignoring the normalized gold result");
+    f.defs.resources.resize(1);
+    f.defs.resources[0].SetResourceType("RESOURCE_OIL");
+    f.defs.conditions.push_back(py::Condition{oil.GetTypeHash(), true});
+    f.plot_player.unlocked = {false};
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, visible, changes) && analysis.ExpectedBonusValue == 150,
+          "registered owner dispatch values hidden oil");
+    f.plot_player.unlocked[0] = true;
+    f.record.resources.area.emplace(f.record, f.rules, f.cities.plots);
+    check(!score(visible) && !score(extraction) && !score(power) && !score(access),
+          "revealed oil, no improved copies and no linked strategic units");
+    oil.strategic_unit_collection.push_back(&tank);
+    list[0].IsObsolete = false;
+    check(score(access) == 10, "one strategic gain for a unit of concern");
+    analysis.ExpectedBonusValue = 0;
+    check(AdjustFullAccessStrategicEffect{}.Analyze(analysis, denied.get(), changes) &&
+          analysis.ExpectedBonusValue == -10, "negative strategic access");
+    f.rules.cities.push_back(f.local);
+    auto& tile = f.rules.plots.at(f.local.center);
+    tile.resource = tile.improvement = 0;
+    auto& attributes = f.cities.EditCityAttributes(*f.map.GetPlot(center));
+    attributes.SetPlayer(0);
+    attributes.SetWorkingCity(f.record.key);
+    check(score(extraction) == 30, "three oil per improved source");
+    owner.grand_strategic_ai = nullptr;
+    check(score(power) == 6, "power per improved copy uses the argument, not the fuel power");
+    owner.grand_strategic_ai = &city.strategy;
+    stock.ChangeFreeResources(0, 1);
+    check(!score(ban) && !score(cap) && !score(luxury) && !score(strategic),
+          "own stock prevents ban scoring, one copy is below the cap threshold and oil type differs from class");
+    GameCore::Game::DiplomaticRelations relations{2};
+    Influence::EnvoyOrders orders{relations};
+    DismissalCommands::Player levy;
+    orders.players.emplace(0, Influence::EnvoyPlayer{influence, levy, Influence::Kind::minor});
+    orders.players.at(0).received[0] = 5;
+    f.game.GetSignals().envoys = &orders;
+    Diplomatic diplomacy;
+    owner.m_pkDiplomaticAi = &diplomacy;
+    check(!score(grant) && !score(increase), "bound recipient has no influence modifiers");
+    owner.m_pkDiplomaticAi = nullptr;
+
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    upkeep.diplomacy = &participants[0];
+    GameCore::Player::Resources otherStock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep otherUpkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, otherStock};
+    GameCore::Player::Stats otherStats{units.treasury, congress};
+    otherStats.yields_q8[3] = 40 * 256;
+    otherUpkeep.stats = &otherStats;
+    auto& other = f.game.players[1];
+    other.game = &f.game;
+    other.id = 1;
+    other.upkeep = &otherUpkeep;
+    f.game.turn_state(1).valid = f.game.turn_state(1).alive = true;
+    f.game.lists.majors = {0, 1};
+    stock.ChangeFreeResources(0, -1);
+    otherStock.ChangeFreeResources(0, 2);
+    check(score(ban) == 50, "ordinary rival stock");
+    participants[0].denounced_turn[1] = 0;
+    check(score(ban) == 120, "denounced rival stock");
+    AdjustPlayerBuffUnitProductionYieldEffect debuff;
+    Data penalty(debuff.InitializeData({{"Amount", "-100"}, {"YieldType", "YIELD_SCIENCE"}}));
+    analysis.Opponent = GameCore::PlayerTypes{1};
+    const auto applyPenalty = [&](int previous) {
+        analysis.ExpectedBonusValue = previous;
+        check(debuff.Analyze(analysis, penalty.get(), changes), "negative production analysis");
+        return analysis.ExpectedBonusValue;
+    };
+    check(applyPenalty(-500) == -40 && applyPenalty(4) == 4, "peace penalty takes maximum with existing score");
+    relations.war_types.at(relations.index(0, 1)) = 0;
+    check(score(ban) == 200 && applyPenalty(-500) == -30, "war takes priority, equal strengths quarter the penalty");
+    stats.history.military = 10;
+    check(applyPenalty(-500) == -240, "stronger player doubles the penalty");
+    relations.war_types.at(relations.index(0, 1)) = -1;
+    relations.SetIsAllied(0, 1, 0, 1);
+    check(!score(ban), "allied resources excluded");
+    other.upkeep = nullptr;
+    f.game.GetSignals().envoys = nullptr;
+    f.roster.manager.upkeep = nullptr;
+}
+
 void governmentModifiers() {
     using namespace GameCore::AI;
     YieldModifierRules rules({
@@ -12923,6 +13159,25 @@ void stockModifierCatalog(const char* path) {
             check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
                       std::make_shared<Modifiers::DefinitionRef>(definition), row) &&
                   row.EffectAnalyzer && row.CollectionAnalyzer && row.EffectAnalyzerData, id);
+        }
+        for (const char* id : {"RESOURCEMANAGEMENT_FULL_ACCESS_ONE_STRATEGIC", "WC_RES_UNIT_PRODUCTION_YIELD_BUFF",
+                               "WC_RES_UNIT_PRODUCTION_YIELD_DEBUFF", "SCIENCE_PRESETTLEMENT",
+                               "INDUSTRIALIST_RESOURCE_POWER_PROVIDED", "MESSENGER_GRANT_FREE_ENVOYS",
+                               "GREATPERSON_GRANT_3_OIL_PER_TURN", "GREATPERSON_REVEAL_OIL",
+                               "GOODY_FAITH_LARGE_MODIFIER", "PROJECT_COMPLETION_GRANT_CULTURE_BASED_ON_SCIENCE_RATE"}) {
+            const auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) && row.EffectAnalyzerData, id);
+        }
+        for (const char* id : {"BAN_LUXURY_RESOURCE", "NO_CAP_LUXURY_RESOURCE", "AFFLUENCE_COPY_LUXURIES_FOR_IMPORT",
+                               "FOREIGN_INVESTOR_COPY_STRATEGICS_FOR_IMPORT", "AMBASSADOR_ADJUST_CITY_ENVOY_MODIFIER",
+                               "PROJECT_COMPLETION_RECOMMISSION_REACTOR"}) {
+            const auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            check(definition && !global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row) && row.EffectAnalyzer &&
+                  row.CollectionAnalyzer && !row.EffectAnalyzerData, id);
         }
         const auto denial = system.GetModifierDefinition("NO_GREAT_PERSON_POINTS");
         ModifierAnalyzer noPoints;
@@ -17645,6 +17900,7 @@ int main(int argc, char** argv) {
     policyBuildingYields();
     diplomacyAnalyzers();
     treeGrantValues();
+    resourceAnalyzers();
     governmentModifiers();
     tradeRouteAnalyzers();
     tradeInfluenceValues();
