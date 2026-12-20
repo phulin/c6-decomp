@@ -42,7 +42,7 @@ struct Instance : Simulation::Initialization::SlotValues {
     Instance(Simulation::Initialization::Id status, Simulation::Initialization::Hash civilization = 0, Simulation::Initialization::Hash leader = 0, Simulation::Initialization::Hash level = 0,
          Simulation::Initialization::Id team = -1, Simulation::Initialization::Hash handicap = Simulation::Initialization::none, Simulation::Initialization::Hash era = 0, bool alive = false,
          Simulation::PlotCoord position = Simulation::Initialization::invalid);
-    Instance(const Instance&) = default;
+    Instance(const Instance&);
     Instance& operator=(const Instance&);
     static Instance& Initialize(GameCore::Configuration::Game::Instance& parent, Simulation::Initialization::Id id);
     [[nodiscard]] Simulation::Initialization::Id GetID() const noexcept;
@@ -102,6 +102,7 @@ struct Instance : Simulation::Initialization::SlotValues {
 
 private:
     Simulation::Initialization::Id id_ = -1;
+    GameCore::Configuration::Game::Instance* m_pkParentManager = nullptr;
 
 public:
     // XP2 declaration 0x28eae80

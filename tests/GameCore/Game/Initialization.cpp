@@ -3388,6 +3388,57 @@ void test_config_participants() {
            "all slots occupied");
 }
 
+void test_world_builder_slot_reset() {
+    GameCore::Configuration::Game::Instance config;
+    auto& slot = config.slots[7];
+    slot = {1, 11, 12, major, 4, 15, 16, true, {8, 9}};
+    slot.civilization_name = "CIV";
+    slot.description = slot.short_description = "OLD";
+    slot.leader_name = "LEADER";
+    slot.display_name = slot.nickname = "NAME";
+    slot.leader_pool = 27;
+    slot.leader_values = "KEEP";
+    slot.civilization_adjective = "KEEP";
+    slot.human_required = slot.hidden = true;
+    for (const char* key : {"CIVILIZATION_TYPE_ID", "CIVILIZATION_TYPE_NAME", "CIVILIZATION_DESCRIPTION",
+                            "CIVILIZATION_SHORT_DESCRIPTION", "LEADER_TYPE_ID", "LEADER_TYPE_NAME",
+                            "LEADER_DESCRIPTION", "LEADER_SHORT_DESCRIPTION", "LEADER_NAME",
+                            "LEADER_RANDOM_POOL_ID", "TEAM", "NICK_NAME"})
+        slot.variants.SetVariant(MakeHash(key), "old");
+    slot.variants.SetVariant(MakeHash("SLOT_STATUS"), 1);
+    slot.variants.SetVariant(MakeHash("HUMAN_REQUIRED"), true);
+    slot.variants.SetVariant(MakeHash("CUSTOM"), 42);
+    config.UpdatePlayerLists();
+    auto copy = config;
+    copy.game_mode = 0x10ff95a6;
+    auto detached = copy.slots[7];
+    detached.UnInitialize();
+    expect(detached.IsHumanRequired(), "a standalone player copy has no cloud manager");
+    auto& cloud = copy.slots[7];
+    cloud.UnInitialize();
+    expect(copy.GetParticipants().empty() && copy.GetParticipantsIDs().empty() &&
+           config.GetParticipants().at(0) == &slot && slot.IsHumanRequired() &&
+           !cloud.IsHumanRequired() && cloud.variants.contains(MakeHash("HUMAN_REQUIRED")) &&
+           !bool(cloud.variants.GetVariant(MakeHash("HUMAN_REQUIRED"))),
+           "cloud reset clears the requirement and updates only the copy's participant lists");
+    copy = config;
+    copy.slots[7].UnInitialize();
+    expect(copy.GetParticipants().empty() && config.GetParticipantsIDs() == Ids{7},
+           "configuration assignment retains destination ownership");
+    slot.UnInitialize();
+    expect(config.GetParticipants().empty() && config.GetParticipantsIDs().empty() &&
+           slot.GetID() == 7 && slot.status == 2 && !slot.civilization && !slot.civilization_name &&
+           slot.description.empty() && slot.short_description.empty() && !slot.leader &&
+           !slot.leader_name && slot.display_name.empty() && !slot.leader_pool &&
+           slot.team == -1 && slot.nickname.empty(), "reset clears identity and closes the owned slot");
+    expect(slot.variants.size() == 3 && slot.variants.GetVariant(MakeHash("SLOT_STATUS")).AsInt() == 2 &&
+           bool(slot.variants.GetVariant(MakeHash("HUMAN_REQUIRED"))) &&
+           slot.variants.GetVariant(MakeHash("CUSTOM")).AsInt() == 42 && slot.human_required &&
+           slot.hidden && slot.alive && slot.level == major && slot.handicap == 15 && slot.era == 16 &&
+           slot.position == PlotCoord{8, 9} && slot.leader_values == "KEEP" && slot.civilization_adjective == "KEEP",
+           "only the native keys are removed and offline requirements survive");
+}
+
 void test_world_builder_input() {
     using MapReader = GameCore::WorldBuilder::Map::Serializer;
     using PlayerReader = GameCore::WorldBuilder::Player::Serializer;
@@ -3491,6 +3542,17 @@ void test_world_builder_input() {
            "accepted slots apply Era names in query order, including default and unset values");
     expect(config.fallback.starting_era_name == "SCRATCH",
            "attribute binding uses the scratch slot ID instead of the Players row ID");
+    execute("PRAGMA query_only=ON");
+    auto& omitted = slots[17];
+    omitted.SetSlotStatus(1, &config);
+    omitted.variants.SetVariant(MakeHash("LEADER_SHORT_DESCRIPTION"), "stale");
+    omitted.SetStartingEraTypeName("ERA_KEEP");
+    expect(PlayerReader::ReadConfiguration(&db, config) && omitted.status == 2 &&
+           !omitted.variants.contains(MakeHash("LEADER_SHORT_DESCRIPTION")) &&
+           omitted.starting_era_name == "ERA_KEEP" && slots[2].status == 1 &&
+           slots[2].variants.GetVariant(MakeHash("SLOT_STATUS")).AsInt() == 1 &&
+           slots[2].starting_era_name == "ERA_LAST",
+           "a repeated read resets omitted slots and reapplies status and era on a query-only connection");
     expect(PlayerReader::ReadRequiredConfiguration(&db, config) &&
            slots[3].position == PlotCoord{4, 5} && slots[3].status == 2 && slots[3].color == 17 &&
            config.fallback.position == PlotCoord{6, 7},
@@ -3798,6 +3860,7 @@ int main(int argc, char** argv) {
         test_start_selection();
         test_visibility_setup();
         test_config_participants();
+        test_world_builder_slot_reset();
         test_world_builder_input();
         test_scripted_values();
         test_random_resolution();

@@ -361,6 +361,8 @@ void test_live_defaults() {
             (0,'UNDEFINED','Z','OLD','MAP_AGENDA','AI',NULL,NULL,'MAP_COLOR',1),
             (1,'X','UNDEFINED','OLD',NULL,'AI',NULL,NULL,NULL,1),
             (2,'RANDOM','Z','OLD',NULL,'AI',NULL,NULL,NULL,1);
+        CREATE TABLE PlayerAttributes(ID, Type, Name, Value);
+        INSERT INTO PlayerAttributes VALUES (0,'Era','ERA_MAP',NULL);
         PRAGMA query_only=ON;
     )");
     Test::DefinitionContext live;
@@ -411,6 +413,16 @@ void test_live_defaults() {
            slots[1].leader_name == "A" && slots[1].display_name == "A" &&
            slots[2].leader == none && slots[2].leader_name == "" && !live.gameplay.calls,
            "map overrides after defaults, sorted leader lookup and random civilization reset");
+    auto& reused = live.config.slots[0];
+    reused.SetCivilizationShortDescription("Stale");
+    reused.SetLeaderName("Stale");
+    reused.variants.SetVariant(MakeHash("LEADER_DESCRIPTION"), "Stale");
+    reused.SetStartingEraTypeName("ERA_STALE");
+    expect(GameCore::WorldBuilder::Player::Serializer::ReadConfiguration(&db, live.config) &&
+           reused.short_description == "Short X" && reused.display_name == "Z" &&
+           !reused.variants.contains(MakeHash("LEADER_DESCRIPTION")) &&
+           reused.agenda_name == "MAP_AGENDA" && reused.starting_era_name == "ERA_MAP" &&
+           !live.gameplay.calls, "reset precedes live defaults, map agenda and era on repeated reads");
 }
 
 void test_custom() {
