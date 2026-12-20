@@ -223,7 +223,7 @@ In& CityStream::Read(In& in, PlotYield::TerrainClassModifier& row) const {
 Out& CityStream::Write(Out& out, const FoundCity::CityDistricts& districts) const {
     put(out, 4);
     write_list(out, districts.ids, [&](Hash id) { put(out, id); });
-    return put(out, districts.production ? districts.production->extra_districts : 0);
+    return put(out, districts.GetExtraDistricts());
 }
 
 // Linux XP2 RVA 0x2884a90
@@ -231,10 +231,9 @@ In& CityStream::Read(In& in, FoundCity::CityDistricts& districts) const {
     districts.InitializeLists();
     Version v(in);
     read_list(in, districts.ids, [&] { return take<Hash>(in); });
-    Id extra;
+    Id extra = 0;
     v.since(2, extra);
-    if (districts.production) districts.production->extra_districts = extra;
-    else if (extra) throw std::invalid_argument("extra districts require a district manager");
+    districts.SetExtraDistricts(extra);
     if (v.number == 3) {
         std::vector<bool> pillaged(production.districts.rows.size());
         for (auto n = take<Hash>(in); n; --n) {

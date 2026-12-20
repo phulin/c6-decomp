@@ -1,4 +1,6 @@
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
@@ -7,8 +9,31 @@
 
 namespace GameCore::City {
 
-// ReleaseCity removes live buildings at archive release, before the
-// production bindings expire. Detached snapshots own only their storage.
+Buildings::Buildings(std::vector<Simulation::CityBuilding> values) : entries(std::move(values)) {}
+
+Buildings::Buildings(const Buildings& source) { *this = source; }
+
+// The archive unregisters this value while the linked queue is still alive.
+void Buildings::Release() {
+    if (archive_owner && archive_owner->districts.world &&
+        archive_owner->districts.world->grants.game.IsInitialized() && parent)
+        RemoveAllBuildings();
+}
+
+// Linux XP2 RVA 0x2863880
+void Buildings::RemoveAllBuildings() {
+    auto& city = archive_owner ? *archive_owner : EditCity();
+    Simulation::Relics::Buildings slots{city.identity, *this};
+    const auto* production = city.queue.effects.buildings;
+    const auto count = std::ssize(entries);
+    for (std::int32_t i = 0; i < count; ++i) {
+        RemoveBuilding(i, [&](std::int32_t index) {
+            if (!production || !production->great_works)
+                slots.RemoveGreatWorkSlots(index);
+        }, &city.queue);
+    }
+}
+
 // Linux XP2 RVA 0x2863730
 Buildings::~Buildings() = default;
     /* XP2 assembly
@@ -91,119 +116,14 @@ Buildings::~Buildings() = default;
 
 // Linux XP2 RVA 0x2863c30
 Buildings& Buildings::operator=(const Buildings& source) {
-    /* XP2 assembly
-    0x2863c30: push   rbp
-    0x2863c31: push   r15
-    0x2863c33: push   r14
-    0x2863c35: push   r13
-    0x2863c37: push   r12
-    0x2863c39: push   rbx
-    0x2863c3a: sub    rsp,0x48
-    0x2863c3e: mov    rbx,rdi
-    0x2863c41: mov    QWORD PTR [rsp+0x8],rsi
-    0x2863c46: mov    rdi,rsi
-    0x2863c49: call   1e8da00 <GameCore::ParentPtr<GameCore::City::Instance>::get() const@plt>
-    0x2863c4e: mov    QWORD PTR [rsp+0x10],rbx
-    0x2863c53: mov    rdi,rbx
-    0x2863c56: mov    rsi,rax
-    0x2863c59: call   1f0cb60 <GameCore::City::Buildings::Initialize(GameCore::City::Instance*)@plt>
-    0x2863c5e: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x2863c63: mov    QWORD PTR [rsp+0x40],rax
-    0x2863c68: mov    rdi,rax
-    0x2863c6b: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x2863c70: test   eax,eax
-    0x2863c72: jle    2863d54
-    0x2863c78: mov    rcx,QWORD PTR [rsp+0x8]
-    0x2863c7d: lea    rax,[rcx+0x8]
-    0x2863c81: mov    QWORD PTR [rsp+0x38],rax
-    0x2863c86: mov    rax,QWORD PTR [rsp+0x10]
-    0x2863c8b: lea    rdx,[rax+0x8]
-    0x2863c8f: mov    QWORD PTR [rsp+0x30],rdx
-    0x2863c94: lea    rdx,[rcx+0x20]
-    0x2863c98: mov    QWORD PTR [rsp+0x28],rdx
-    0x2863c9d: lea    rdx,[rax+0x20]
-    0x2863ca1: mov    QWORD PTR [rsp+0x20],rdx
-    0x2863ca6: lea    rdx,[rcx+0x38]
-    0x2863caa: mov    QWORD PTR [rsp+0x18],rdx
-    0x2863caf: lea    r12,[rax+0x38]
-    0x2863cb3: lea    r13,[rcx+0x50]
-    0x2863cb7: lea    r15,[rax+0x50]
-    0x2863cbb: xor    ebp,ebp
-    0x2863cbd: nop    DWORD PTR [rax]
-    0x2863cc0: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2863cc5: mov    rsi,rbp
-    0x2863cc8: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2863ccd: movzx  r14d,WORD PTR [rax]
-    0x2863cd1: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2863cd6: mov    rsi,rbp
-    0x2863cd9: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2863cde: mov    WORD PTR [rax],r14w
-    0x2863ce2: mov    rdi,QWORD PTR [rsp+0x28]
-    0x2863ce7: mov    rsi,rbp
-    0x2863cea: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2863cef: movzx  ebx,BYTE PTR [rax]
-    0x2863cf2: mov    rdi,QWORD PTR [rsp+0x20]
-    0x2863cf7: mov    rsi,rbp
-    0x2863cfa: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2863cff: mov    BYTE PTR [rax],bl
-    0x2863d01: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2863d06: mov    rsi,rbp
-    0x2863d09: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2863d0e: movzx  ebx,WORD PTR [rax]
-    0x2863d11: mov    rdi,r12
-    0x2863d14: mov    rsi,rbp
-    0x2863d17: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2863d1c: mov    WORD PTR [rax],bx
-    0x2863d1f: mov    rdi,r13
-    0x2863d22: mov    rsi,rbp
-    0x2863d25: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2863d2a: movzx  ebx,WORD PTR [rax]
-    0x2863d2d: mov    rdi,r15
-    0x2863d30: mov    rsi,rbp
-    0x2863d33: call   1e14e90 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2863d38: mov    WORD PTR [rax],bx
-    0x2863d3b: add    rbp,0x1
-    0x2863d3f: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2863d44: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x2863d49: cdqe
-    0x2863d4b: cmp    rbp,rax
-    0x2863d4e: jl     2863cc0
-    0x2863d54: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2863d59: lea    rsi,[rbp+0xc8]
-    0x2863d60: mov    rbx,QWORD PTR [rsp+0x10]
-    0x2863d65: lea    rdi,[rbx+0xc8]
-    0x2863d6c: call   1eea860 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2863d71: lea    rsi,[rbp+0xe0]
-    0x2863d78: lea    rdi,[rbx+0xe0]
-    0x2863d7f: call   1e7fa90 <Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::City::ExtraGreatWorkSlots, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2863d84: add    rbp,0x110
-    0x2863d8b: lea    rdi,[rbx+0x110]
-    0x2863d92: mov    rsi,rbp
-    0x2863d95: call   1f08af0 <eastl::vector<GameCore::City::BuildingName, eastl::allocator>::operator=(eastl::vector<GameCore::City::BuildingName, eastl::allocator> const&)@plt>
-    0x2863d9a: mov    rax,rbx
-    0x2863d9d: add    rsp,0x48
-    0x2863da1: pop    rbx
-    0x2863da2: pop    r12
-    0x2863da4: pop    r13
-    0x2863da6: pop    r14
-    0x2863da8: pop    r15
-    0x2863daa: pop    rbp
-    0x2863dab: ret
-    */
     // Reset destination modifiers before reading the source, even for
     // self-assignment. Only the four per-definition fields survive.
-    auto* owner = parent && &parent->buildings == this ? parent : nullptr;
-    auto* yields = owner && owner->yields ? &*owner->yields : nullptr;
-    auto* production = owner ? owner->queue.effects.buildings : nullptr;
-    auto* slots = production ? production->great_works : nullptr;
-    auto* from = source.parent ? source.parent->queue.effects.buildings : nullptr;
+    auto* yields = archive_owner && archive_owner->yields ? &*archive_owner->yields : nullptr;
     parent = source.parent;
-    Reset(source.entries.size(), {}, yields, slots);
+    Reset(source.entries.size(), source.prerequisites, yields);
     entries = source.entries;
-    if (slots && from && from->great_works) {
-        slots->works = from->great_works->works;
-        slots->extra = from->great_works->extra;
-    }
+    works = source.works;
+    extra = source.extra;
     names = source.names;
     return *this;
 }

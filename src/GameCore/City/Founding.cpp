@@ -256,6 +256,7 @@ FAutoArchive& Instance::RegisterThroughResources(Simulation::WorkerCityID key,
     archive.Register("m_kCulture", &turn.culture);
     archive.Register("m_kCitizens", &citizens);
     citizens.Construct(context.yield_count);
+    buildings.archive_owner = this;
     archive.Register("m_kBuildings", &buildings);
     archive.Register("m_kResources", &resources);
     return archive;
@@ -316,17 +317,17 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     archive.debug_full_payload_delta_union = true;
 }
 
-// Direct map erasure can bypass the gameplay release path.
+// Roster slots release gameplay bindings before in-place destruction. A
+// deleting destructor has to run that same release before freeing storage.
 // Linux XP2 RVA 0x2894350
+void Instance::operator delete(Instance* city, std::destroying_delete_t) noexcept {
+    void* storage = dynamic_cast<void*>(city);
+    if (!city->archive.variables.empty()) Simulation::FoundCity::ReleaseCity(*city);
+    city->~Instance();
+    ::operator delete(storage);
+}
+
 Instance::~Instance() {
-    /* XP2 assembly
-    0x2894350: push   rbx
-    0x2894351: mov    rbx,rdi
-    0x2894354: call   1f394f0 <GameCore::City::Instance::~Instance()@plt>
-    0x2894359: mov    rdi,rbx
-    0x289435c: pop    rbx
-    0x289435d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
     UnsubscribeFromSignals(true);
     ReleaseCityBuildAI();
 }

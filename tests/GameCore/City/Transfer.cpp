@@ -633,7 +633,8 @@ void diplomaticValues() {
         owner.InitializeAiSystems();
         check(f.game.GetSignals().players_met.Empty(), "inactive global AI has no diplomacy listener");
         global.Initialize();
-        check(global.IsInitialized(), "initialize action registry before contact");
+        check(global.IsInitialized() && !f.game.GetSignals().war_declared.Empty() &&
+              !f.game.GetSignals().player_denounced.Empty(), "global mayhem listeners precede diplomacy");
         owner.InitializeAiSystems();
         check(&owner.GetDiplomaticAI() == &ai && &std::as_const(owner).GetDiplomaticAI() == &ai &&
               ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(free) == 1 &&
@@ -814,13 +815,13 @@ void diplomaticValues() {
         check(normalized(major) == 339, "active state retains cached bonus");
     }
     check(!owner.m_pkDiplomaticAi && !ai.GetPlayer() && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
-          f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty() &&
-          f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
+          f.game.GetSignals().players_met.Empty() && !f.game.GetSignals().war_declared.Empty() &&
+          f.game.GetSignals().peace_declared.Empty() && !f.game.GetSignals().player_denounced.Empty() &&
           f.game.GetSignals().denounce_ended.Empty() && f.game.GetSignals().player_revived.Empty() &&
           owner.GetSignals().changed_diplomatic_state.Empty() && owner.GetSignals().turn_activate.Empty() &&
           owner.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
           owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 1,
-          "roster teardown releases diplomacy while player Governors remain subscribed");
+          "roster teardown preserves global mayhem and player Governor listeners");
     {
         Roster roster{f.source};
         owner.InitializeAiSystems();
@@ -835,7 +836,7 @@ void diplomaticValues() {
         Roster roster{f.source};
         owner.InitializeAiSystems();
         check(ai.GetPlayer() == &owner && ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
-              f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty(),
+              f.game.GetSignals().players_met.Empty() && !f.game.GetSignals().war_declared.Empty(),
               "barbarian initializes slots but skips contact and transition subscriptions");
     }
     {
@@ -954,6 +955,8 @@ void diplomaticValues() {
               "diplomatic jobs and preference analysis consume no gameplay RNG");
     }
     global.Uninitialize();
+    check(f.game.GetSignals().war_declared.Empty() && f.game.GetSignals().player_denounced.Empty(),
+          "global teardown releases the last war and denouncement listeners");
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
@@ -2654,7 +2657,7 @@ void building_components() {
     slots.works[0].slots[0].work = 7;
     buildings.names.clear();
     buildings.entries[1].location = 8;
-    check(copy.works[0].slots[0].work == 3 && copy.modifiers.empty() && copy.adjustments.empty() &&
+    check(copy.buildings.works[0].slots[0].work == 3 && copy.modifiers.empty() && copy.adjustments.empty() &&
           copy.buildings.GetBuildingLocation(1) == 0 && &copy.buildings.GetCity() == &city,
           "copy constructor separates slots and omits active effects");
     auto& target = f.create(1, {23, 10});
@@ -3614,6 +3617,24 @@ void building_and_district_cleanup() {
           "district destruction walks backwards, dropping unresolved IDs");
 
     removed.clear();
+    for (bool initialized : {false, true}) {
+        f.game.initialized = initialized;
+        auto heap = std::make_unique<GameCore::City::Instance>(WorkerCityID{0, 0x30007},
+            f.grants.State(0).religion, FoundCity::CityConstruction{.world = &f.cities});
+        heap->buildings.entries = {{static_cast<std::int16_t>(site)}};
+        heap->queue.effects.buildings = &production;
+        auto* subject = heap.get();
+        work.removing = [&](Int i, Int, bool) {
+            check(subject->archive.variables.back().name == "m_kCitizens",
+                  "buildings unregistered before live callback");
+            removed.push_back(i);
+        };
+        heap.reset();
+        check(removed.size() == std::size_t(initialized),
+              "only initialized games remove buildings on deletion");
+        removed.clear();
+    }
+    work.removing = [&](Int i, Int, bool) { removed.push_back(i); };
     f.game.initialized = true;
     city.buildings.entries[0] = {static_cast<std::int16_t>(site), 3, false};
     DistrictWork live{a, site};

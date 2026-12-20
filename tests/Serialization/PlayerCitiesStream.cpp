@@ -728,6 +728,24 @@ void release_city() {
           "city destructor call order");
     f.no_draws();
 
+    for (bool already_released : {false, true}) {
+        auto heap = std::make_unique<GameCore::City::Instance>(WorkerCityID{0, 0x60002},
+            f.grants.State(0).religion, FoundCity::CityConstruction{.world = &f.cities});
+        trace.clear();
+        f.cities.check_no_city_references = [&, expected = heap.get()](const auto& subject) {
+            check(&subject == expected, "validation receives the deleted city");
+            trace += 'v';
+        };
+        f.cities.destroy_city_build_ai = [&](Id, std::optional<Hash>) { trace += 'd'; };
+        heap->queue.entries.push_back({{ProductionKind::project, 0}});
+        heap->queue.effects.report = [&](QueueChange change) {
+            if (change == QueueChange::cleared) trace += 'q';
+        };
+        if (already_released) FoundCity::ReleaseCity(*heap);
+        heap.reset();
+        check(trace == "vdq", "heap deletion releases gameplay bindings exactly once");
+    }
+
     Fixture absent;
     auto& c = *absent.roster.Add(0, absent.grants.State(0).religion, {.world = &absent.cities});
     auto key = c.GetID();

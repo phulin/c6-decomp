@@ -10,6 +10,20 @@
 #include <utility>
 
 namespace Simulation::Relics {
+
+Buildings::Buildings(GameCore::City::CulturalIdentity& identity, GameCore::City::Buildings& storage)
+    : city(identity), buildings(storage), works(storage.works), extra(storage.extra) {}
+
+Buildings::Buildings(GameCore::City::CulturalIdentity& identity, GameCore::City::Buildings& storage,
+                     std::vector<GameCore::City::GreatWorkBuilding> initial, std::vector<Extra> grants,
+                     const GameCore::Player::Governors* owner, const AutoTheme* theme)
+    : Buildings(identity, storage) {
+    works = std::move(initial);
+    extra = std::move(grants);
+    governors = owner;
+    auto_theme = theme;
+}
+
 namespace {
 
 Int add(Int a, Int b) {

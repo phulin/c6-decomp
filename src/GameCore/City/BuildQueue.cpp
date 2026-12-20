@@ -2848,6 +2848,8 @@ void Buildings::SetBuildingLocation(std::int32_t index, Simulation::PlotCoord lo
 // Linux XP2 RVA 0x28631a0
 void Buildings::Reset(std::size_t count, std::span<const Simulation::UnitBuildingPrerequisite> prerequisites,
     Simulation::CityYields* yields, Simulation::Relics::Buildings* slots) {
+    if (prerequisites.data() != this->prerequisites.data() || prerequisites.size() != this->prerequisites.size())
+        this->prerequisites.assign(prerequisites.begin(), prerequisites.end());
     entries.assign(count, {});
     if (yields) {
         yields->modifiers.clear();
@@ -2855,10 +2857,9 @@ void Buildings::Reset(std::size_t count, std::span<const Simulation::UnitBuildin
         yields->city_states.clear();
         yields->wonder_changes.clear();
     }
-    if (slots) {
-        slots->works.clear(); // The extra-slot vector survives reset.
-        slots->city.great_works = 0;
-    }
+    works.clear(); // The extra-slot vector survives reset.
+    if (slots) slots->city.great_works = 0;
+    else if (archive_owner) archive_owner->identity.great_works = 0;
     if (yields) yields->features.clear();
     names.clear();
     for (auto row : prerequisites) {
@@ -2916,8 +2917,8 @@ std::int32_t Buildings::GetNumWonders(std::span<const Simulation::BuildingDefini
 void Buildings::CopyBuildings(Simulation::CityTransfer::BuildingEntry&& source, Simulation::Relics::Buildings& slots,
     Simulation::CityYields* yields) {
     entries = std::move(source.buildings.entries);
-    slots.works = std::move(source.works);
-    slots.extra = std::move(source.extra);
+    slots.works = std::move(source.buildings.works);
+    slots.extra = std::move(source.buildings.extra);
     names = std::move(source.buildings.names);
     if (yields) {
         yields->modifiers = std::move(source.modifiers);

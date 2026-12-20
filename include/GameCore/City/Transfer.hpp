@@ -48,8 +48,6 @@ struct DistrictEntry {
 // the old city and does not retain references to its live slot manager.
 struct BuildingEntry {
     GameCore::City::Buildings buildings;
-    std::vector<GameCore::City::GreatWorkBuilding> works;
-    std::vector<Relics::Extra> extra;
     std::vector<BuildingAdjustment> modifiers{}, adjustments{};
 
     BuildingEntry(GameCore::City::Instance&, const Relics::Buildings&);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -92,37 +93,6 @@ public:
 
 namespace Simulation::Relics {
 
-struct Slot {
-    Int type, work = -1; // Index into the game list, distinct from GreatWork::type.
-    bool operator==(const Slot&) const = default;
-};
-
-}
-
-namespace GameCore::City {
-
-struct GreatWorkBuilding {
-    // Linux XP2 RVA 0x28634f0
-    GreatWorkBuilding() = default;
-    GreatWorkBuilding(Simulation::Relics::Int building, std::vector<Simulation::Relics::Slot> slots = {});
-    GreatWorkBuilding(const GreatWorkBuilding&);
-    // Linux XP2 RVA 0x2863560
-    GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
-    // Linux XP2 RVA 0x2868c30
-    ~GreatWorkBuilding() = default;
-
-    Simulation::Relics::Int building = -1;
-    std::vector<Simulation::Relics::Slot> slots{};
-};
-
-} // namespace GameCore::City
-
-namespace Simulation::Relics {
-
-struct Extra {
-    Int building, slot, count;
-};
-
 struct AutoTheme {
     Int building = -1;
     Int buildings_with_slots = std::numeric_limits<Int>::max();
@@ -135,8 +105,12 @@ struct Culture;
 struct Buildings {
     GameCore::City::CulturalIdentity& city;
     const GameCore::City::Buildings& buildings;
-    std::vector<GameCore::City::GreatWorkBuilding> works{};
-    std::vector<Extra> extra{};
+    std::vector<GameCore::City::GreatWorkBuilding>& works;
+    std::vector<Extra>& extra;
+    Buildings(GameCore::City::CulturalIdentity&, GameCore::City::Buildings&);
+    Buildings(GameCore::City::CulturalIdentity&, GameCore::City::Buildings&,
+              std::vector<GameCore::City::GreatWorkBuilding>, std::vector<Extra> = {},
+              const GameCore::Player::Governors* = nullptr, const AutoTheme* = nullptr);
     const GameCore::Player::Governors* governors = nullptr;
     const AutoTheme* auto_theme = nullptr;
 

@@ -42,13 +42,58 @@ struct BuildingName {
 
 }
 
+namespace Simulation::Relics {
+
+struct Slot {
+    std::int32_t type, work = -1; // Index into the game list, distinct from GreatWork::type.
+    bool operator==(const Slot&) const = default;
+};
+
+}
+
+namespace GameCore::City {
+
+struct GreatWorkBuilding {
+    // Linux XP2 RVA 0x28634f0
+    GreatWorkBuilding() = default;
+    GreatWorkBuilding(std::int32_t building, std::vector<Simulation::Relics::Slot> slots = {});
+    GreatWorkBuilding(const GreatWorkBuilding&);
+    // Linux XP2 RVA 0x2863560
+    GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
+    // Linux XP2 RVA 0x2868c30
+    ~GreatWorkBuilding() = default;
+
+    std::int32_t building = -1;
+    std::vector<Simulation::Relics::Slot> slots{};
+};
+
+} // namespace GameCore::City
+
+namespace Simulation::Relics {
+
+struct Extra {
+    std::int32_t building, slot, count;
+};
+
+}
+
 namespace GameCore::City {
 
 struct Buildings {
+    Buildings() = default;
+    Buildings(std::vector<Simulation::CityBuilding>);
+    Buildings(const Buildings&);
+    void RemoveAllBuildings();
+    void Release();
     [[nodiscard]] static Buildings Construct() noexcept;
     std::vector<Simulation::CityBuilding> entries;  // One per building definition.
+    std::vector<GreatWorkBuilding> works{};
+    std::vector<Simulation::Relics::Extra> extra{};
     std::vector<Simulation::BuildingName> names{};
     Instance* parent = nullptr;
+    // The archive's yield bindings stay local even when assignment changes the parent.
+    Instance* archive_owner = nullptr;
+    std::vector<Simulation::UnitBuildingPrerequisite> prerequisites{};
 
     void Reset(std::size_t count, std::span<const Simulation::UnitBuildingPrerequisite> = {},
         Simulation::CityYields* = nullptr, Simulation::Relics::Buildings* = nullptr);

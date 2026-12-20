@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x2423020	GameCore::City::Gold::ChangeUnitCostModifier	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	-
 0x2428540	GameCore::City::Gold::ChangeGoldFromCitizens	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	-
 0x242ae40	GameCore::City::Gold::ChangeDistrictCostModifier	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	-
-0x28631a0	GameCore::City::Buildings::Reset	tests/GameCore/City/Transfer.cpp building_components	implemented	Supplied Unit_BuildingPrereq rows and optional live yield and work lists. Extra slots persist.
+0x28631a0	GameCore::City::Buildings::Reset	tests/GameCore/City/Transfer.cpp building_components	implemented	Retain supplied Unit_BuildingPrereq rows for assignment. Reset bound yields and owned Great Works. Extra slots persist.
 0x28638e0	Simulation::CityTransfer::BuildingEntry::BuildingEntry	tests/GameCore/City/Transfer.cpp building_components	implemented	Temporary copy used by Transfer. Definition count follows the source entries.
 0x2863bf0	GameCore::City::Buildings::Initialize	tests/GameCore/City/Transfer.cpp building_components	implemented	Supplied building definition count and prerequisite references.
 0x2863e60	GameCore::City::Buildings::DoFoundCity	tests/GameCore/City/Transfer.cpp building_components	implemented	Empty return.

@@ -310,6 +310,12 @@ void economy() {
     check(bytes == words({4, 2, 0x20001, 0x10004, 0}), "district count and extra");
     load(bytes, b.r.districts);
     check(a.r.districts.ids == b.r.districts.ids, "district IDs preserve order");
+    a.r.districts.SetExtraDistricts(-3);
+    bytes = save(a.r.districts);
+    load(bytes, b.r.districts);
+    check(bytes == words({4, 2, 0x20001, 0x10004, Hash(-3)}) &&
+          b.r.districts.GetExtraDistricts() == -3 && save(b.r.districts) == bytes,
+          "signed district allowance round trips without a production manager");
     auto& c = a.r.citizens;
     c.plots[8] = {1, 3};
     c.unassigned = 2;
