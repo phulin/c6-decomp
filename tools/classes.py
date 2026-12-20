@@ -17,17 +17,24 @@ from inventory import ROOT, IMAGE, MODULE, lines, require, digest
 TOOLS = ROOT / "tools"
 
 
-def extract():
+def extract(output=OUT, image=IMAGE, reconstruction=False):
     flags = subprocess.check_output(
         ["llvm-config-18", "--cxxflags", "--ldflags", "--libs", "--system-libs"], text=True)
-    binary = OUT / "class_types"
-    subprocess.run(["c++", "-O2", TOOLS / "class_types.cpp", *flags.split(), "-std=c++20",
+    binary = output / "class_types"
+    subprocess.run(["c++", "-O2", TOOLS / "class_types.cpp", *flags.split(), "-std=c++17",
                     "-o", binary], check=True)
-    path = OUT / "types.jsonl"
-    with path.with_suffix(".tmp").open("w") as f:
-        subprocess.run([binary, IMAGE, "--enums", OUT / "enums.jsonl",
-                        "--incomplete", OUT / "incomplete.jsonl"], stdout=f, check=True)
-    path.with_suffix(".tmp").replace(path)
+    paths = {name: output / (name + ".jsonl") for name in ("types", "enums", "incomplete")}
+    command = [binary, image, "--enums", paths["enums"].with_suffix(".tmp"),
+               "--incomplete", paths["incomplete"].with_suffix(".tmp")]
+    if reconstruction:
+        paths["aliases"] = output / "aliases.jsonl"
+        paths["functions"] = output / "functions.jsonl"
+        command.extend(["--reconstruction", paths["aliases"].with_suffix(".tmp"),
+                        "--functions", paths["functions"].with_suffix(".tmp")])
+    with paths["types"].with_suffix(".tmp").open("w") as f:
+        subprocess.run(command, stdout=f, check=True)
+    for path in paths.values():
+        path.with_suffix(".tmp").replace(path)
 
 
 def table(stack, name, columns):
@@ -153,8 +160,21 @@ def render():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--render-only", action="store_true", help="reuse the local DWARF, listing and scalar indexes")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--reconstruction", action="store_true",
+                      help="extract broader DWARF evidence only into target/reconstruction")
+    p.add_argument("--image", type=Path, help="pinned XP2 image for --reconstruction")
+    mode.add_argument("--render-only", action="store_true", help="reuse the local DWARF, listing and scalar indexes")
     args = p.parse_args()
+    if args.reconstruction:
+        image = args.image or IMAGE
+        require(digest(image) == MODULE, "unexpected XP2 image")
+        output = ROOT / "target/reconstruction"
+        output.mkdir(parents=True, exist_ok=True)
+        extract(output, image, reconstruction=True)
+        return
+    if args.image:
+        p.error("--image requires --reconstruction")
     OUT.mkdir(parents=True, exist_ok=True)
     if not args.render_only:
         asm.build()

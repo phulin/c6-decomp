@@ -46,5 +46,49 @@ class Generated(unittest.TestCase):
         self.assertEqual(len(seen), json.loads((OUT / "summary.json").read_text())["distinct_bodies"])
 
 
+RECONSTRUCTION = OUT.parent / "reconstruction"
+
+
+@unittest.skipUnless((RECONSTRUCTION / "types.jsonl").exists(), "run tools/classes.py --reconstruction")
+class Reconstruction(unittest.TestCase):
+    def rows(self, name):
+        with (RECONSTRUCTION / (name + ".jsonl")).open() as stream:
+            for line in stream:
+                yield json.loads(line)
+
+    def test_scope(self):
+        aliases = {r["name"]: r for r in self.rows("aliases")}
+        self.assertEqual(aliases["GameCore::FixedPoint"]["decl"], "using FixedPoint = FixedPointT<8>;")
+        self.assertEqual(aliases["RawValueType"]["namespace"], "")
+        self.assertTrue(any(not r["namespace"] for r in self.rows("enums")))
+        forward = next(r for r in self.rows("incomplete") if r["name"] == "FAutoArchive")
+        self.assertNotIn("size", forward)
+        self.assertIn("getHeader", {m["name"] for m in forward["members"]})
+
+    def test_template_dependencies(self):
+        callbacks = set()
+        owners = set()
+        for record in self.rows("types"):
+            self.assertNotIn(record["namespace"].split("::")[0], ("std", "eastl"))
+            args = [m for m in record["members"] if m["kind"] == "template"]
+            if record["name"] == "FixedPointT<8>":
+                self.assertEqual(args[0]["value"], "8")
+                self.assertEqual(args[0]["parameter_kind"], "value")
+                owners.add("FixedPointT")
+            if record["short_name"].startswith("ProtoSignal<"):
+                self.assertEqual([a["parameter_kind"] for a in args], ["type", "type"])
+                owners.add("ProtoSignal")
+            for arg in args:
+                if arg["parameter_kind"] == "value" and arg["expression"].startswith("&"):
+                    callbacks.add(arg["expression"][1:])
+        self.assertEqual(owners, {"FixedPointT", "ProtoSignal"})
+        functions = {r["name"]: r for r in self.rows("functions")}
+        self.assertEqual(set(functions), callbacks)
+        get_yields = functions["GameCore::Definitions::GetYieldDefinitions"]
+        self.assertEqual(get_yields["decl"], "const GameCore::Definition::DefinitionCollectionWithTypeIndex"
+                         "<GameCore::Definition::Yield> & GetYieldDefinitions();")
+        self.assertEqual(get_yields["evidence"], "template_argument")
+
+
 if __name__ == "__main__":
     unittest.main()

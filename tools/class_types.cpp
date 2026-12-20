@@ -1,5 +1,5 @@
 // Offline LLVM 18 reader. Each line on stdout describes one complete DWARF
-// record. Keep the generated reference data under target/classes/.
+// record. Keep the generated reference data under target/.
 #include <llvm/DebugInfo/DWARF/DWARFContext.h>
 #include <llvm/DebugInfo/DWARF/DWARFDie.h>
 #include <llvm/DebugInfo/DWARF/DWARFTypePrinter.h>
@@ -149,7 +149,8 @@ struct Member {
 struct ClassIndex {
     std::set<string> namespaces{"GameCore", "GameEffects", "Hex"};
     std::map<string, vector<Die>> records;
-    std::map<string, Die> enums;
+    std::map<string, Die> enums, aliases, functions;
+    bool reconstruction = false;
     std::unordered_map<uint64_t, vector<Die>> definitions;
     std::unordered_map<string, std::set<uint64_t>> symbols;
 
@@ -168,22 +169,40 @@ struct ClassIndex {
                 definitions[spec.getOffset()].push_back(d);
             return;
         }
-        if (d.getTag() == DW_TAG_enumeration_type && d.getParent().getTag() == DW_TAG_namespace &&
-            !d.find(DW_AT_declaration)) {
-            enums.emplace(qualified(d.getParent()) + "::" + component(d), d);
-            return;
-        }
-        if (d.getTag() == DW_TAG_namespace || !kind(d).empty()) {
-            if (d.getParent().getTag() == DW_TAG_compile_unit &&
-                !namespaces.contains(nameOf(d))) return;
+        auto tag = d.getTag();
+        if (tag != DW_TAG_compile_unit) {
+            auto parent = d.getParent().getTag();
+            bool global = parent == DW_TAG_compile_unit;
+            if (reconstruction) {
+                // Do not descend into library templates, anonymous scopes or
+                // specializations involving local compiler-generated types.
+                auto name = StringRef(d.getShortName());
+                if (name.empty() || name.starts_with("__") || name.find("(anonymous") != StringRef::npos ||
+                    name.find("(lambda") != StringRef::npos || name.find("(unnamed") != StringRef::npos) return;
+                if (global && tag == DW_TAG_namespace &&
+                    (name == "std" || name == "eastl" || name == "EASTL")) return;
+            } else if (global && !namespaces.count(nameOf(d))) return;
+
+            if (parent == DW_TAG_namespace || (global && reconstruction)) {
+                if (tag == DW_TAG_enumeration_type && !d.find(DW_AT_declaration)) {
+                    enums.emplace((global ? "" : qualified(d.getParent()) + "::") + component(d), d);
+                    return;
+                }
+                if (tag == DW_TAG_typedef && reconstruction) {
+                    aliases.emplace((global ? "" : qualified(d.getParent()) + "::") + component(d), d);
+                    return;
+                }
+            }
+            if (tag != DW_TAG_namespace && kind(d).empty()) return;
             if (!kind(d).empty())
                 records[qualified(d)].push_back(d);
-        } else if (d.getTag() != DW_TAG_compile_unit) return;
+        }
         for (auto child : d.children()) visit(child);
     }
 
     Object method(const Member &m, Object out) const;
-    void emit(const string &name, const vector<Die> &units, raw_ostream &stream) const;
+    void templateArgument(Die d, StringRef expression, Object &out);
+    void emit(const string &name, const vector<Die> &units, raw_ostream &stream);
 };
 
 vector<string> argumentNames(Die d) {
@@ -233,7 +252,7 @@ Object ClassIndex::method(const Member &m, Object out) const {
         if (!addresses.empty()) {
             for (const auto &link : links) {
                 auto it = symbols.find(link);
-                if (it != symbols.end() && it->second.contains(*addresses.begin())) {
+                if (it != symbols.end() && it->second.count(*addresses.begin())) {
                     primary = link;
                     break;
                 }
@@ -291,7 +310,14 @@ Object ClassIndex::method(const Member &m, Object out) const {
         }
         if (!out.get("slot")) out["slot_gap"] = "unsupported vtable expression";
     }
-    string signature = name + "(" + args + ")";
+    StringRef methodName(name);
+    bool conversion = methodName.starts_with("operator ") && !methodName.starts_with("operator new") &&
+                      !methodName.starts_with("operator delete");
+    // Clang appends template arguments after some conversion-type-ids,
+    // e.g. operator const char *<const char>. Keep the producer's name in
+    // the evidence and use the actual return type in the declaration.
+    auto spelling = reconstruction && conversion && typeOf(d) ? "operator " + render(typeOf(d)) : name;
+    string signature = spelling + "(" + args + ")";
     if (isConst) signature += " const";
     if (isVolatile) signature += " volatile";
     if (d.find(DW_AT_reference)) signature += " &";
@@ -299,8 +325,6 @@ Object ClassIndex::method(const Member &m, Object out) const {
     auto owner = nameOf(d.getParent());
     auto base = owner.substr(0, owner.find('<'));
     bool special = name == base || name == "~" + base || name == owner || name == "~" + owner;
-    bool conversion = name.starts_with("operator ") && !name.starts_with("operator new") &&
-                      !name.starts_with("operator delete");
     out["type"] = special ? "" : render(typeOf(d));
     if (!special && !conversion) signature = render(typeOf(d), signature);
     if (isStatic) signature = "static " + signature;
@@ -324,17 +348,68 @@ string childKey(Die d) {
     return key;
 }
 
-void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream &stream) const {
+// Clang records enum and function pointer spellings in the specialization
+// name even when DW_AT_const_value is absent. Require matching DIE arity.
+vector<string> templateArguments(StringRef name, size_t count) {
+    if (!count || !name.ends_with(">")) return {};
+    auto args = name.drop_back().split('<').second;
+    vector<string> result;
+    unsigned depth = 0;
+    size_t start = 0;
+    for (size_t i = 0; i < args.size(); ++i) {
+        switch (args[i]) {
+        case '(': case '<': ++depth; break;
+        case ')': case '>':
+            if (!depth) return {};
+            --depth;
+            break;
+        case ',':
+            if (!depth) {
+                result.push_back(args.slice(start, i).trim().str());
+                start = i + 1;
+            }
+            break;
+        }
+    }
+    if (depth || args.empty() || result.size() + 1 != count) return {};
+    result.push_back(args.substr(start).trim().str());
+    return result;
+}
+
+void ClassIndex::templateArgument(Die d, StringRef expression, Object &out) {
+    bool isValue = d.getTag() == DW_TAG_template_value_parameter;
+    out["parameter_kind"] = isValue ? "value" : "type";
+    if (!isValue) return;
+    if (auto value = constant(d); !value.empty()) out["value"] = value;
+    if (expression.empty()) return;
+    out["expression"] = expression;
+    auto type = typeOf(d);
+    if (!expression.consume_front("&") || !type || type.getTag() != DW_TAG_pointer_type) return;
+    auto function = typeOf(type);
+    if (function && function.getTag() == DW_TAG_subroutine_type)
+        functions.emplace(expression.str(), function);
+}
+
+void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream &stream) {
     auto record = units.front();
     auto ns = record.getParent();
     while (!kind(ns).empty()) ns = ns.getParent();
     std::set<uint64_t> sizes;
     std::unordered_map<string, size_t> seen;
     vector<Member> children;
+    size_t argumentCount = 0;
     for (auto unit : units) {
+        size_t position = 0;
         if (auto size = toUnsigned(unit.find(DW_AT_byte_size))) sizes.insert(*size);
         for (auto d : unit.children()) {
-            auto [it, inserted] = seen.emplace(childKey(d), children.size());
+            auto key = childKey(d);
+            // A specialization can have several unnamed parameters on line zero.
+            if (reconstruction && (d.getTag() == DW_TAG_template_type_parameter ||
+                                   d.getTag() == DW_TAG_template_value_parameter)) {
+                key = "argument:" + std::to_string(position++);
+                argumentCount = std::max(argumentCount, position);
+            }
+            auto [it, inserted] = seen.emplace(key, children.size());
             if (inserted) children.push_back({d, {}});
             auto &child = children[it->second];
             if (!inserted && child.declaration.find(DW_AT_declaration) && !d.find(DW_AT_declaration))
@@ -349,6 +424,8 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
     std::stable_sort(children.begin(), children.end(), [](auto &a, auto &b) {
         return a.declaration.getDeclLine() < b.declaration.getDeclLine();
     });
+    auto arguments = templateArguments(nameOf(record), argumentCount);
+    size_t position = 0;
     Array bases, members;
     for (auto &child : children) {
         auto d = child.declaration;
@@ -405,6 +482,10 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
         case DW_TAG_template_type_parameter:
         case DW_TAG_template_value_parameter:
             out["kind"] = "template";
+            if (reconstruction) {
+                templateArgument(d, arguments.empty() ? StringRef() : StringRef(arguments[position]), out);
+                ++position;
+            }
             out["type"] = render(typeOf(d));
             out["decl"] = "/* template argument " + id + " = " +
                            (d.find(DW_AT_const_value) ? constant(d) : render(typeOf(d))) + " */";
@@ -430,17 +511,22 @@ void ClassIndex::emit(const string &name, const vector<Die> &units, raw_ostream 
 
 int main(int argc, char **argv) {
     ClassIndex index;
-    string enumPath, incompletePath;
+    string enumPath, incompletePath, aliasPath, functionPath;
     for (int i = 2; i < argc; i += 2) {
         auto option = StringRef(argv[i]);
         if (i + 1 == argc) return 1;
         if (option == "--namespace") index.namespaces.insert(argv[i + 1]);
         else if (option == "--incomplete") incompletePath = argv[i + 1];
         else if (option == "--enums") enumPath = argv[i + 1];
-        else return 1;
+        else if (option == "--functions") functionPath = argv[i + 1];
+        else if (option == "--reconstruction") {
+            index.reconstruction = true;
+            aliasPath = argv[i + 1];
+        } else return 1;
     }
     if (argc < 2) {
-        errs() << "usage: class_types libGameCore_XP2.so [--namespace NAME] [--enums PATH] [--incomplete PATH]\n";
+        errs() << "usage: class_types libGameCore_XP2.so [--namespace NAME] [--enums PATH] "
+                  "[--incomplete PATH] [--reconstruction ALIASES] [--functions PATH]\n";
         return 1;
     }
     ExitOnError check;
@@ -481,6 +567,41 @@ int main(int argc, char **argv) {
                        {"file", source(d)}, {"line", d.getDeclLine()}};
             if (auto size = toUnsigned(d.find(DW_AT_byte_size))) out["size"] = *size;
             if (!d.getShortName()) out["anonymous"] = true;
+            stream << json::Value(std::move(out)) << '\n';
+        }
+    }
+    if (!aliasPath.empty()) {
+        std::error_code error;
+        raw_fd_ostream stream(aliasPath, error);
+        if (error) {
+            errs() << aliasPath << ": " << error.message() << '\n';
+            return 1;
+        }
+        for (auto &[name, d] : index.aliases) {
+            auto type = render(typeOf(d));
+            Object out{{"name", name}, {"short_name", nameOf(d)}, {"kind", "typedef"},
+                       {"namespace", qualified(d.getParent())}, {"type", type},
+                       {"decl", "using " + nameOf(d) + " = " + type + ";"},
+                       {"file", source(d)}, {"line", d.getDeclLine()}};
+            stream << json::Value(std::move(out)) << '\n';
+        }
+    }
+    if (!functionPath.empty()) {
+        std::error_code error;
+        raw_fd_ostream stream(functionPath, error);
+        if (error) {
+            errs() << functionPath << ": " << error.message() << '\n';
+            return 1;
+        }
+        // These are dependencies inferred from typed template arguments,
+        // not independent declarations with a known source line or RVA.
+        for (auto &[name, d] : index.functions) {
+            auto parts = StringRef(name).rsplit("::");
+            if (parts.second.empty()) parts = {StringRef(), StringRef(name)};
+            if (index.records.count(parts.first.str())) continue;
+            Object out{{"name", name}, {"short_name", parts.second}, {"kind", "function"},
+                       {"namespace", parts.first}, {"type", render(typeOf(d))},
+                       {"decl", render(d, parts.second) + ";"}, {"evidence", "template_argument"}};
             stream << json::Value(std::move(out)) << '\n';
         }
     }
