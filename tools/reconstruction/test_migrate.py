@@ -3,7 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from instantiate import factories
+from member_access import fields, recover
+from instantiate import factories, member_signatures
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -15,6 +16,31 @@ class MigrationTest(unittest.TestCase):
         method = dict(linkage="D2", linkages=["D2", "D0"])
         self.assertEqual(linkage_at(method, {"D0"}), "D0")
         self.assertIsNone(linkage_at(method, {"D1"}))
+
+    def test_observed_template_signatures(self):
+        name = "GameCore::IndexList<Callback, List, &Get, void>"
+        get = dict(kind="method", name="operator[]", type="int (*&)(int)", const=False,
+                   rvas=[1], params=[dict(type="int")])
+        record = dict(name=name, members=[get, dict(get, artificial=True, name="operator="),
+                                         dict(get, rvas=[], name="Reset"), get])
+        result, = member_signatures([record])
+        self.assertEqual(result["functions"], [f"auto {name}::operator[](int) -> int (*&)(int);"])
+
+    def test_tracked_access_and_direct_store(self):
+        field = dict(kind="field", offset=32, type="FAutoVariable<int, A>", name="m_count")
+        value = dict(type="int", offset=16)
+        members = list(fields(dict(members=[field]), {field["type"]: value}))
+        get = dict(type="int", params=[], static=False, const=True)
+        code = ("mov eax,DWORD PTR [rdi+0x30]", "ret")
+        self.assertEqual(recover(get, code, members, {}), "return m_count.get();")
+        self.assertIsNone(recover(get, code, members + members, {}))
+        self.assertIsNone(recover(get, code + ("ret",), members, {}))
+        put = dict(type="void", params=[dict(type="int")], static=False, const=False)
+        store = ("mov DWORD PTR [rdi+0x30],esi", "ret")
+        self.assertIsNone(recover(put, store, members, {}))
+        direct = [(48, "m_count", "int", False)]
+        self.assertEqual(recover(put, store, direct, {}), "this->m_count = value;")
+        self.assertIsNone(recover(put, store, [(48, "ptr", "int *", False)], {}))
 
     def test_factory_instance(self):
         with TemporaryDirectory() as work:

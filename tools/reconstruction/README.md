@@ -57,10 +57,24 @@ the run and write to `filtered`. Inspect the decision log `ports.jsonl` and
 candidate sources there. Use `--install` to add accepted definitions.
 The installed tree remains the source of truth for manually migrated methods.
 
+Run `python3 -B tools/reconstruction/member_access.py -j 6` to recover simple
+accessors that depend on simulator types or have different field names.
+It checks the full original leaf body, declaration, symbol, field type and
+DWARF offset, including the inner offset for tracked values. It stages
+results under `accessors` and verifies the candidate archive. Use `--owners`
+to restrict the pass and `--install` to publish verified results. Check
+the installed library and individual source files after adding methods.
+For containers with type-dependent operations the generator records only
+observed member signatures in `generated/member-instances.jsonl`.
+
 After a successful build, run `python3 -B tools/reconstruction/progress.py`.
 It checks the archive against the pinned ELF and writes `progress/addresses.tsv`,
 `progress/remaining.tsv` and `progress/summary.json`. Add `--register` to
-record newly confirmed strong symbols in the manifest. Add
+record newly confirmed strong symbols in the manifest. Use the `native`
+and `header` columns to recover original names when the simulator used a
+different owner. The `implicit_linkage` column identifies compiler-generated
+methods emitted by Clang at the same symbol as the original address. These
+remain separate from the source count. Add
 `--pair-destructors` to annotate alternate destructor entry points when the
 original and rebuilt symbols identify one tagged definition. Rebuild after
 installation or registration. `specials.py --probe` can identify implicit

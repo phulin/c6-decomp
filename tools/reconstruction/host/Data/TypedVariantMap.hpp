@@ -32,6 +32,14 @@ public:
     void SetManager(VariantManager*) override;
     virtual const TypedVariant* FindVariant(unsigned int) const;
     virtual TypedVariant* FindVariant(unsigned int);
+    // Imported Civ6 overloads. The result type follows the XP2 setters below.
+    TypedVariant* SetVariant(unsigned int key, bool);
+    TypedVariant* SetVariant(unsigned int key, int);
+    TypedVariant* SetVariant(unsigned int key, unsigned int);
+    TypedVariant* SetVariant(unsigned int key, float);
+    TypedVariant* SetVariant(unsigned int key, const char*);
+    TypedVariant* SetVariant(unsigned int key, const TypedVariant&);
+    TypedVariant* SetVariant(unsigned int key, TypedVariant&&);
     // XP2 declaration 0x24233a0
     // XP2 declaration 0x24233d0
     // XP2 declaration 0x28698c0

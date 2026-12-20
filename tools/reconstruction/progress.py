@@ -165,24 +165,49 @@ def main():
             catalog[row["rva"]] = row
     remaining = catalog.keys() - direct.keys() - shared.keys()
     reasons = {}
+    native_names = defaultdict(set)
+    headers = defaultdict(set)
+    generated = base / "generated"
+    with (generated / "coverage.jsonl").open() as f:
+        homes = {r["name"]: r["header"] for r in map(json.loads, f) if r["header"]}
+    with (generated / "free-functions.jsonl").open() as f:
+        for row in map(json.loads, f):
+            for rva in row.get("rvas", ()):
+                addr = hex(rva)
+                if row["linkage"] in original.get(addr, ()):
+                    native_names[addr].add(row["name"])
+                    if row["header"]:
+                        headers[addr].add(row["header"])
+    implicit = defaultdict(set)
     with (base / "audit/methods.jsonl").open() as f:
         for line in f:
             r = json.loads(line)
             addr = r["rva"]
+            if addr not in catalog:
+                continue
+            native_names[addr].add(r["owner"] + "::" + r["method"])
+            if r["owner"] in homes:
+                headers[addr].add(homes[r["owner"]])
             if addr not in remaining:
                 continue
             if r["native"].get("artificial"):
+                # Only an emitted linkage matching the exact original address
+                # and a generated owner can be attributed to an implicit member.
+                names = set(r["native"].get("linkages", ())) | {r["native"].get("linkage")}
+                if r["owner"] in homes:
+                    implicit[addr].update(names & original[addr] & weak)
                 reason = "compiler_generated"
             elif any(a["body_simulation"] or a["simulation"] for a in r["ast"]):
                 reason = "simulation_dependency"
             else:
                 reason = r["signature"]
             reasons[addr] = reason
+    implicit = {a: v for a, v in implicit.items() if v and len(native_names[a]) == 1}
     statuses = Counter()
     counts = Counter()
     with (out / "addresses.tsv").open("w") as all_rows, (out / "remaining.tsv").open("w") as work:
         for stream in (all_rows, work):
-            print("rva\tstatus\tsource\tsymbol\tpath\treason\timplementation", file=stream)
+            print("rva\tstatus\tsource\tsymbol\tpath\treason\timplementation\tnative\theader\timplicit_linkage", file=stream)
         for addr in sorted(catalog, key=lambda a: int(a, 16)):
             row = catalog[addr]
             state = "direct" if addr in direct else "template" if addr in shared else "remaining"
@@ -190,12 +215,15 @@ def main():
             counts[state, symbol] += 1
             statuses[row["status"]] += 1
             fields = [addr, row["status"], state, symbol, direct.get(addr, shared.get(addr, "")),
-                      reasons.get(addr, "no_method" if state == "remaining" else ""), row["implementation"]]
+                      reasons.get(addr, "no_method" if state == "remaining" else ""), row["implementation"],
+                      " | ".join(sorted(native_names[addr])), " | ".join(sorted(headers[addr])),
+                      " | ".join(sorted(implicit.get(addr, ())))]
             print(*fields, sep="\t", file=all_rows)
             if state == "remaining":
                 print(*fields, sep="\t", file=work)
     summary = dict(records=len(catalog), statuses=statuses, source=len(catalog) - len(remaining),
                    remaining=len(remaining), template_operations=operations,
+                   implicit_emitted=len(implicit),
                    markers_outside_catalog=len((direct.keys() | shared.keys()) - catalog.keys()),
                    emitted={k: {s: counts[k, s] for s in ("strong", "weak", "absent")}
                             for k in ("direct", "template", "remaining")},

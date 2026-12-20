@@ -279,6 +279,25 @@ def _render(record, records, problems, parents, anonymous):
     if "pack" in record:
         lines.append(f'#pragma pack(push, {record["pack"]})')
     lines.append(head + " {")
+    if owner == "Types::HashTable":
+        problems.append(dict(name=owner, reason="inferred public base operations",
+                             witness="0x2bf99c0, 0x2bfa860"))
+        for method in ("begin", "end", "Clear"):
+            lines.append(f"    using ::Types::HashTable_Base<VALUE_T>::{method};")
+    # DWARF preserves access levels but omits the friendship that lets
+    # these callers use their collaborators' nonpublic members.
+    friends = {
+        "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
+        "GameCore::Trade::Vertex": [("Graph", "0x2bfabd0")],
+        "GameCore::Trade::Edge": [("Graph", "0x2bfc690")],
+        "GameCore::Trade::MovementPathFinder": [("Movement", "0x2c106c0")],
+        "GameCore::Reporting::Notification::Instance": [
+            ("PlayerNotifications", "0x2d30b90"), ("Manager", "0x2d2f700")],
+        "GameCore::Reporting::Notification::PlayerNotifications": [("Manager", "0x2d2f640")],
+    }
+    for friend, witness in friends.get(owner, ()):
+        problems.append(dict(name=owner, reason=f"inferred {friend} friendship", witness=witness))
+        lines.append(f"    friend class {friend};")
     if owner in ("GameCore::City::Commands::BaseHandler", "GameCore::Unit::Commands::BaseHandler"):
         # The managers call the protected registration slot on a BaseHandler*.
         witness = "0x281b462" if "::City::" in owner else "0x2d8bcb2"

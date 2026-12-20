@@ -311,6 +311,32 @@ class Tree:
                     self.use(name, self.resolve(target, o["namespace"])[0], True)
             for comparator in re.findall(r"([\w:]+Comparator)\s*[,>]", body):
                 self.use(name, self.resolve(comparator, o["namespace"])[0], True)
+            if name == "Serialization::IStream":
+                # Complete the public calls around the nested DWARF type.
+                # Slot order comes from the Civ6 MemoryIStream vtable at
+                # 0x53cc710, including the original spelling of Recieve.
+                self.use(name, "Platform::Allocator", False)
+                self.use(name, "Platform::MemoryBuffer", False)
+                request = "    struct ReadRequest;"
+                if body.count(request) != 1:
+                    raise ValueError("unexpected IStream::ReadRequest declaration")
+                interface = """public:
+    struct ReadRequest;
+    virtual ~IStream() = default;
+    virtual bool IsOpen() const = 0;
+    virtual size_t GetSize() const = 0;
+    virtual size_t GetOffset() const = 0;
+    virtual void SetOffset(size_t) = 0;
+    virtual void Read(const ReadRequest&, ::Platform::Allocator&, bool) = 0;
+    virtual void Read(const ReadRequest&, void*, size_t) = 0;
+    virtual void Read(const ReadRequest&, ::Platform::MemoryBuffer&, bool) = 0;
+    virtual void Block() = 0;
+    virtual void Recieve(unsigned int) = 0;
+    virtual unsigned int OutstandingRequests() = 0;
+    virtual bool IsMemoryStream() const;"""
+                body = body.replace(request, interface)
+                self.problems.append(dict(name=name, reason="inferred IStream virtual interface",
+                                          witness="Civ6 0x53cc710"))
             if o.get("incomplete"):
                 body = "// Partial DWARF interface. Object layout unknown.\n" + body
             if o.get("internal"):
