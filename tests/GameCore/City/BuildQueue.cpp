@@ -18,7 +18,7 @@
 #include "GameCore/Utilities.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
-#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Commands/NameUnit.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -2742,7 +2742,7 @@ void CheckOperationRegistry() {
     using Expansion = GameCore::City::Operations::XP2::Build;
     auto base = Base::Create();
     auto expansion = Expansion::Create();
-    GameCore::SharedParameters::Instance shared;
+    GameCore::Unit::Commands::NameUnit::ClassParameters shared;
     Check(base->GetHash() == Simulation::CityBuildOperation::hash && expansion->GetHash() == base->GetHash() &&
           base->EditParameters(&shared) == &shared && base->GetParameters(&shared) == &shared &&
           !expansion->GetParameters(nullptr) && !expansion->EditParameters(nullptr), "Build factory and parameter views");
@@ -2799,10 +2799,11 @@ void CheckOperationRegistry() {
     Check(!manager.GetHandlerFromHash(hash) && !view.GetHandlerFromHash(hash) &&
           view.GetHandlerIDFromHash(hash) == -1 && manager.build.GetOperationType() == -1 &&
           view.GetHash(0) == UINT32_MAX, "uninitialization clears vector and hash map");
-    GameCore::City::Operations::BaseHandler other{0x90000000};
-    other.Register(55);
-    Check(other.GetHash() == 0x90000000 && other.GetType() == 55, "handler type stored separately from hash");
-    manager.Register(std::make_unique<GameCore::City::Operations::BaseHandler>(other));
+    auto other = Expansion::Create();
+    other->hash = 0x90000000;
+    other->Register(55);
+    Check(other->GetHash() == 0x90000000 && other->GetType() == 55, "handler type stored separately from hash");
+    manager.Register(std::move(other));
     Simulation::CityBuildOperation::RegisterBase(manager);
     Check(manager.GetHandler(0)->GetType() == 0 && manager.GetHandlerFromHash(hash) == view.GetHandler(1) &&
           !dynamic_cast<const Expansion*>(view.GetHandler(1)) && !view.GetHandler(-1) && view.GetHandlerIDFromHash(hash) == 1 &&
@@ -2824,14 +2825,15 @@ void CheckOperationRegistry() {
           !manager.GetHandler(2) && !manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
           "old request resolves through replacement");
     request.operation = 0;
-    Check(!manager.CanStart(f.queue, request), "unsupported handler cannot build");
+    Check(!manager.CanStart(f.queue, request), "alternate XP2 registration checks the production ban");
+    f.player.banned = Simulation::PurchaseYield::none;
+    Check(manager.CanStart(f.queue, request), "alternate XP2 registration accepts production after the ban");
     request.operation = 17;
     Check(!manager.CanStart(f.queue, request) && !manager.MakeParameters(request), "absent runtime handler");
     manager.Initialize(nullptr);
     Check(!manager.GetHandler(0) && !manager.GetHandlerFromHash(hash), "component initialization precedes registration");
     Simulation::CityBuildOperation::RegisterXP2(manager);
     manager.build.MakeUnit(0, request);
-    f.player.banned = Simulation::PurchaseYield::none;
     f.training.requirements = [&](int, int, bool) { manager.Uninitialize(); return true; };
     Check(!manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
           "handler lookup repeated after validation");

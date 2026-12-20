@@ -1,4 +1,6 @@
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 
@@ -12,6 +14,26 @@ std::unique_ptr<Build> Build::Create() {
 // Linux XP2 RVA 0x2821a10
 Build::Build() {
     hash = Simulation::CityBuildOperation::hash;
+}
+
+void Build::Start(GameCore::City::Instance* city, const Request& request) {
+    if (city && request.parameters) Start({}, city->EditBuildQueue(), request);
+}
+
+bool Build::Write(Serialization::OStream& out, const Operation& order) const {
+    if (!out.city_operations) return false;
+    out.city_operations->WriteBuild(out.bytes, order);
+    return true;
+}
+
+bool Build::Read(Serialization::IStream& in, Operation& order) {
+    if (!in.city_operations) return false;
+    in.city_operations->ReadBuild(in.bytes, order);
+    return true;
+}
+
+std::shared_ptr<Simulation::BuildParameters> Build::MakeParameters() const {
+    return Simulation::CityBuildOperation::MakeParameters();
 }
 
 // Linux XP2 RVA 0x2822a90

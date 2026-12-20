@@ -13,7 +13,7 @@ namespace GameCore::SharedParameters { class Instance; }
 namespace GameCore::City { struct Instance; struct BuildQueue; }
 namespace GameCore::City::Operations { struct Manager; struct Request; }
 
-namespace Simulation { struct ProductionDiagnostics; }
+namespace Simulation { struct ProductionDiagnostics; struct CityBuildOperation; }
 
 namespace GameCore::Phase { class Processor; }
 
@@ -27,17 +27,24 @@ struct BaseHandler {
 
     BaseHandler();
     explicit BaseHandler(std::uint32_t key);
+    // XP2 declaration 0x28216a0
     virtual ~BaseHandler();
 
-    void Register(std::int32_t);
-    [[nodiscard]] std::int32_t GetType() const;
-    [[nodiscard]] std::uint32_t GetHash() const;
-    bool MakeRequest(const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
-    void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest);
-    // XP2 declaration 0x28216a0
-    GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    [[nodiscard]] virtual std::int32_t GetType() const;
+    [[nodiscard]] virtual std::uint32_t GetHash() const;
+    virtual bool CanStart(const Simulation::CityBuildOperation&, const GameCore::City::BuildQueue&,
+                          const Simulation::BuildRequest&, bool, Simulation::ProductionDiagnostics*) const = 0;
+    virtual void Start(GameCore::City::Instance*, const Request&) = 0;
+    virtual bool MakeRequest(const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
+    virtual bool Write(Serialization::OStream&, const Operation&) const = 0;
+    virtual bool Read(Serialization::IStream&, Operation&) = 0;
+    virtual GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual std::shared_ptr<Simulation::BuildParameters> MakeParameters() const = 0;
+    virtual void Register(std::int32_t);
 };
+
+struct Request : Simulation::BuildRequest {};
 
 // Linux XP2 RVA 0x28215f0
 inline void BaseHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request &) {

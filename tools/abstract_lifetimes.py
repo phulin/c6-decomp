@@ -18,6 +18,10 @@ DIRECT = "18b20ba9246c175b24f4db352d89c9a23185d6cb0d11998c8d31f2845b297762"
 # XP2 D0, C++ module and a concrete native descendant. City and Unit each
 # have two abstract layers between the concrete object and ICore.
 BASES = {
+    "GameCore::City::Operations::BaseHandler": (
+        "0x28216a0", "City/Operations/Manager", "GameCore::City::Operations::Build"),
+    "GameCore::SharedParameters::Instance": (
+        "0x2d51cd0", "SharedParameters", "GameCore::Unit::Commands::NameUnit::ClassParameters"),
     "GameCore::AI::IDiplomatic": ("0x206faa0", "AI/IDiplomatic", "GameCore::AI::Diplomatic"),
     "GameCore::AI::PlayerComponent": ("0x2824760", "AI/PlayerComponent", "GameCore::AI::Governors"),
     "GameCore::City::IInstance": ("0x288ce30", "City/IInstance", "GameCore::City::Instance"),
@@ -41,10 +45,8 @@ BASES = {
 # These native entries are equally unreachable, but the simulator still
 # permits concrete base objects or uses different component hierarchies.
 NATIVE_ONLY = {
-    "GameCore::City::Operations::BaseHandler": "0x28216a0",
     "GameCore::Map::IInstance": "0x2a443f0",
     "GameCore::Player::Component::IInstance": "0x2a65390",
-    "GameCore::SharedParameters::Instance": "0x2d51cd0",
     "CoreComponent<GameCore::Game::IInstance>": "0x2976df0",
     "CoreComponent<GameCore::Map::IInstance>": "0x2a42730",
     "CoreComponent<GameCore::Player::IInstance>": "0x2a653d0",
@@ -60,14 +62,18 @@ def deleting_symbol(owner):
 
 def check_source(owner, complete, deleting, module):
     name = owner.split("::")[-1]
-    source = (ROOT / "src/GameCore" / (module + ".cpp")).read_text()
+    implementation = "City/BuildQueue" if module == "City/Operations/Manager" else module
+    source = (ROOT / "src/GameCore" / (implementation + ".cpp")).read_text()
     body = " {" if name in ("IHistoricMomentDispatcher", "ProposeAction") else " = default;"
     require(f"// Linux XP2 RVA {complete}\n// Linux XP2 RVA {deleting}\n{name}::~{name}(){body}" in source,
             f"{owner}: missing paired destructor implementation")
     if owner != "Database::IDatabaseLogger":
         header = (ROOT / "include/GameCore" / (module + ".hpp")).read_text()
+        marker = f"// XP2 declaration {deleting}"
+        if owner == "GameCore::SharedParameters::Instance":
+            marker += f"\n    // XP2 declaration {complete}"
         signature = f"~{name}() override;" if name == "ProposeAction" else f"virtual ~{name}();"
-        require(f"// XP2 declaration {deleting}\n    {signature}" in header, owner)
+        require(f"{marker}\n    {signature}" in header, owner)
 
 
 def check_derived(native, types, tables, edges, owner, derived):
@@ -153,16 +159,21 @@ def verify():
             if owner in NATIVE_ONLY:
                 continue
             _, module, derived = BASES[owner]
-            if owner.startswith("GameCore::Diplomacy::Statement::"):
-                pure = {row["slot"] for row in rows if row["external"] == "__cxa_pure_virtual"}
-                expected = {"0x48"} if owner.endswith("ProposeAction") else {"0x18", "0x48", "0x50", "0x58", "0x60"}
-                require(pure == expected, owner)
+            pure = {int(r["slot"], 16) // 8 for r in rows if r["external"] == "__cxa_pure_virtual"}
+            if owner == "GameCore::City::Operations::BaseHandler":
+                require(pure == {4, 5, 7, 8, 11}, owner)
+            elif owner == "GameCore::SharedParameters::Instance":
+                require(pure == {2, 3, 4}, owner)
+            elif owner == "GameCore::Diplomacy::Statement::Instance":
+                require(pure == {3, 9, 10, 11, 12}, owner)
+            elif owner == "GameCore::Diplomacy::Statement::ProposeAction":
+                require(pure == {9}, owner)
             else:
-                require(rows[2]["external"] == "__cxa_pure_virtual", owner)
+                require(2 in pure, owner)
             if owner != "Database::IDatabaseLogger":
                 dtor, = (m for m in types[owner]["members"] if m["name"].startswith("~"))
                 require(dtor["virtual"] and dtor["slot"] == 0
-                        and list(map(hex, dtor["rvas"])) == [complete, address], owner)
+                        and sorted(map(hex, dtor["rvas"])) == sorted((complete, address)), owner)
             check_source(owner, complete, address, module)
             check_derived(native, types, tables, edges, owner, derived)
     print(f"{len(traps)} abstract XP2 D0 slots verified, "

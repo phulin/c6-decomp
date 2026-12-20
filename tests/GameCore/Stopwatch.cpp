@@ -1,6 +1,6 @@
 #include "Platform/SimpleTimer.hpp"
 #include "GameCore/Stopwatch.hpp"
-#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Commands/NameUnit.hpp"
 #include "GameCore/DatabaseLogger.hpp"
 
 #include <memory>
@@ -109,7 +109,7 @@ int main() {
     timer();
     native_constructors_and_peek();
     database();
-    GameCore::SharedParameters::Instance params;
+    GameCore::Unit::Commands::NameUnit::ClassParameters params;
     params.SetModifiers(0xffffffff);
     check(params.toString() == "uiModifiers: 4294967295");
 }

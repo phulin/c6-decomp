@@ -67,6 +67,10 @@ struct Values {
 struct Codec;
 struct Parameters : GameCore::SharedParameters::Instance {
     Parameters();
+    bool Read(Serialization::IStream&) override;
+    bool Write(Serialization::OStream&) const override;
+    bool Read(const ::Data::TypedVariantMap&) override;
+
     virtual ~Parameters() = default;
     virtual bool Read(const Values&) = 0;
     virtual void WritePayload(std::ostream&, const Codec&) const = 0;

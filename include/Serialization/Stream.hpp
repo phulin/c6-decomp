@@ -16,6 +16,8 @@ namespace GameCore::Reporting::Notification { struct Manager; }
 namespace Simulation::Modifiers::Events { struct ObjectStream; }
 namespace GameCore::AI { struct ValueManager; }
 namespace Simulation::CityTransfer { struct World; }
+namespace Simulation::CityOperations { struct Codec; }
+namespace Simulation::UnitCommands { struct Codec; }
 namespace Simulation::Map { struct Stream; }
 
 namespace Serialization {
@@ -64,6 +66,8 @@ public:
         virtual void Block() = 0;
     };
     Service* service = nullptr;
+    const Simulation::CityOperations::Codec* city_operations = nullptr;
+    const Simulation::UnitCommands::Codec* unit_commands = nullptr;
 
     std::size_t GetSizeLeft() const;
     template<StreamPrimitive T>
@@ -92,6 +96,8 @@ public:
         virtual int Write(const void*, std::size_t) = 0;
     };
     Service* service = nullptr;
+    const Simulation::CityOperations::Codec* city_operations = nullptr;
+    const Simulation::UnitCommands::Codec* unit_commands = nullptr;
 
     // Linux XP2 RVA 0x2a46d30
     ~OStream() = default;

@@ -5,12 +5,9 @@ namespace GameCore::SharedParameters {
 // Linux XP2 RVA 0x28199e0
 bool Instance::Write(::Data::TypedVariantMap&) const { return false; }
 
-// Linux XP2 RVA 0x2d51cd0
 // Linux XP2 RVA 0x2d51fd0
+// Linux XP2 RVA 0x2d51cd0
 Instance::~Instance() = default;
-    /* XP2 assembly
-    0x2d51cd0: ud2
-    */
 
 // Linux XP2 RVA 0x2d51fe0
 std::string Instance::toString() const {
