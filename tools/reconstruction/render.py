@@ -4,6 +4,40 @@ import re
 from textwrap import indent
 
 
+def infer_access(records, problems):
+    """Recover visible nested types where omitted DWARF access fell back to private.
+
+    Friends can name private aliases too, so keep the original observation
+    and a witness for each inference.
+    """
+    aliases = {r["name"] + "::" + m["name"]: (r["name"], m)
+               for r in records for m in r["members"]
+               if m["kind"] in ("typedef", "enum", "nested") and m["access"] == "private"}
+    qualified = re.compile(r"\b\w+(?:::\w+)+")
+    inner = re.compile(r"<[^<>]*>")
+    for record in records:
+        witness = record["name"]
+        for member in record.get("bases", []) + list(record["members"]):
+            if member.get("artificial") or member.get("kind") == "template":
+                continue
+            text = member["decl"]
+            while "::" in text:
+                for name in qualified.findall(text):
+                    if name not in aliases:
+                        continue
+                    owner, alias = aliases[name]
+                    if witness == owner or witness.startswith(owner + "::"):
+                        continue
+                    problems.append(dict(name=owner, reason="inferred public " + alias["kind"] + " " + alias["name"],
+                                         original_access=alias["access"], witness=witness))
+                    alias["access"] = "public"
+                    del aliases[name]
+                # Scan nested references first, then Container<...>::alias.
+                text, count = inner.subn("", text)
+                if not count:
+                    break
+
+
 def _arguments(name):
     """Split an extracted method template-id, respecting nested type arguments."""
     depth = 0
@@ -24,6 +58,8 @@ def _arguments(name):
 def _argument_type(value):
     # DW_AT_name prints these aliases/defaults, whereas the parameter DIE
     # spells the corresponding concrete types out in full.
+    if value in {"long", "unsigned long"}:
+        return "long int" if value == "long" else "long unsigned int"
     if value == "String::BasicT<String::BasicStringAlloc, ASCII>":
         return "String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII>"
     for ns in ("std::__1::", "std::"):
@@ -43,6 +79,9 @@ def _infer_method(record, group, problems):
     # The XP2 allocator and map command wrappers have repeated parameters
     # named args, with both lvalue and rvalue reference instantiations.
     pack = (base == "construct" and record["name"].split("<")[0] == "GameEffects::Memory::Allocator")
+    pack |= record["name"] == "TrackedValue" and base in ("AddStep", "PushArguments") and any(
+        p["name"] == "args" for m in group for p in m.get("params", ())
+    )
     pack |= base == "Do" and any(
         sum(p["name"] == "args" for p in m.get("params", ())) > 1 for m in group
     )
@@ -50,9 +89,26 @@ def _infer_method(record, group, problems):
     for member in group:
         name = member["name"]
         args = _arguments(name)
-        decl = member["decl"].replace(name + "(", base + "(", 1)
+        decl = member["decl"].replace(name, base, 1)
         if base == record["short_name"].split("<")[0]:
-            decl = decl.removeprefix("void ")
+            decl = re.sub(r"^\w+ (?=" + re.escape(base) + r"\()", "", decl)
+            if re.fullmatch("FastDelegate[0-9]+", base) and len(args) == 2:
+                # X and Y are often equal in the observed X::* / Y* pair.
+                # The function signature follows the enclosing delegate.
+                arity = int(base.removeprefix("FastDelegate"))
+                types = ", ".join(f"Param{i+1}" for i in range(arity))
+                if all(t in record.get("template_decl", "") for t in types.split(", ")):
+                    decl = re.sub(r"(?<=function_to_bind\)\()[^()]*", types, decl)
+                decl = decl.replace(args[1] + " * pthis", "MethodT1 * pthis")
+        if (base == "GetAs" and decl.startswith("const ") and args[0].startswith("const ")
+                and decl.endswith("() const;") and not args[0].endswith("*")):
+            args[0] = args[0].removeprefix("const ")
+        if base == "Convert" and len(args) == 3 and "::*" in args[1] and "::*" in args[2]:
+            # The pointer identifier and reference qualifier split the type
+            # spelling. Match both abstract declarators before substitution.
+            for i, (param, qualifier) in enumerate(zip(member["params"][1:], ("", "&")), 1):
+                concrete = args[i].replace("::*)", "::*" + qualifier + " " + param["name"] + ")")
+                decl = decl.replace(concrete, f"MethodT{i} {qualifier}{param['name']}")
         # Unnamed lambda types are printed as bare class specifiers.
         for arg in args:
             if arg.startswith("(lambda at "):
@@ -66,14 +122,22 @@ def _infer_method(record, group, problems):
                 if not first:
                     return None
                 params = first[1] + ", "
+            elif record["name"] == "TrackedValue":
+                last = "arg1" if base == "PushArguments" else "szDescription"
+                fixed, sep, _ = params.partition(last + ", ")
+                if not sep:
+                    return None
+                params = fixed + sep
             else:
                 params = ""
             decl = prefix + base + "(" + params + "MethodArgs &&... args);"
-            args = args[:1]
-        rows.append(([arg if arg in decl else _argument_type(arg) for arg in args], decl))
+            args = [] if base == "AddStep" else args[:1]
+        if member["kind"] == "typedef":
+            args = ["String::BasicT<String::BasicStringAlloc, ASCII>" if a == "String::Basic" else a for a in args]
+        rows.append(([_argument_type(a) if _argument_type(a) in decl else a for a in args], decl))
 
     args, example = rows[0]
-    if not args or any(len(values) != len(args) for values, _ in rows):
+    if (not args and not pack) or any(len(values) != len(args) for values, _ in rows):
         return None
     pattern = re.compile(r"\w+|::|[^\s]")
     tokens = list(pattern.finditer(example))
@@ -85,7 +149,12 @@ def _infer_method(record, group, problems):
         # XP2's unscoped enum constants appear as qualified non-type
         # arguments without their enum type. C++17 can deduce that type.
         non_type = re.fullmatch(r"(?:\w+::)*[A-Z][A-Z0-9]*_[A-Z0-9_]+|-?\d+|true|false", value)
-        params.append(("auto " if non_type else "class ") + var)
+        if value in {"String::UTF8", "String::UTF16", "String::UTF32", "String::ASCII", "String::WIDE_CHAR"}:
+            params.append("String::Encoding " + var)
+        elif value == "SIZE" and record["name"] == "String::Buffer":
+            params.append("unsigned int " + var)
+        else:
+            params.append(("auto " if non_type else "class ") + var)
 
     if pack:
         params.append("class... MethodArgs")
@@ -115,7 +184,9 @@ def _infer_method(record, group, problems):
         return None
     if len(group) == 1 or len(set(args)) < len(args) or pack:
         problems.append({"name": record["name"], "reason": "ambiguous member template inference " + group[0]["name"]})
-    return "template<" + ", ".join(params) + ">\n" + "".join(result)
+    decl = re.sub(r"(?<!typename )\b((?:std::(?:__1::)?underlying_type|String::EncodingTraits)<MethodT\d+>::)",
+                  r"typename \1", "".join(result))
+    return "template<" + ", ".join(params) + ">\n" + re.sub(r"MethodT(\d+) +>", r"MethodT\1>", decl)
 
 
 def _methods(record, members, problems):
@@ -124,7 +195,7 @@ def _methods(record, members, problems):
         if member["kind"] != "method":
             continue
         name = member["name"]
-        if re.match(r"^(?!operator<)\w+<", name):
+        if re.match(r"^(?!operator<)(?:\w+|operator(?:\(\)|\[\]|=))<", name):
             key = (name.split("<")[0], member.get("file"), member.get("line"), member["access"])
             groups.setdefault(key, []).append(member)
         else:
@@ -152,7 +223,7 @@ def enum_decl(decl: str) -> str:
     # An anonymous enum cannot be scoped. The DWARF printer also reports
     # some unsigned enumerators as signed (notably WorldBuilder hashes).
     decl = re.sub(r"^enum class\s+(?=[:{])", "enum ", decl)
-    underlying = re.search(r" : (uint(?:8|16|32|64)?(?:_t)?|unsigned(?: \w+)*) \{", decl)
+    underlying = re.search(r" : (bool|uint(?:8|16|32|64)?(?:_t)?|unsigned(?: \w+)*) \{", decl)
     if underlying:
         target = underlying[1]
         decl = re.sub(r"= (-\d+)(?=\s*[,}])", rf"= static_cast<{target}>(\1)", decl)
@@ -161,7 +232,7 @@ def enum_decl(decl: str) -> str:
 
 def _head(record, anonymous=False):
     prefix = record.get("template_decl") or ""
-    name = "" if anonymous else " " + record["short_name"]
+    name = "" if anonymous else " " + record["short_name"] + record.get("template_suffix", "")
     return (prefix + "\n" if prefix else "") + record["kind"] + name
 
 
@@ -175,7 +246,10 @@ def _render(record, records, problems, parents, anonymous):
     head = _head(record, anonymous)
     if record.get("bases"):
         head += " : " + ", ".join(base["decl"] for base in record["bases"])
-    lines = [head + " {"]
+    lines = []
+    if record.get("template_forward") and not parents:
+        lines.append(record["template_forward"])
+    lines.append(head + " {")
     access = "private" if record["kind"] == "class" else "public"
 
     def emit(member, text):
@@ -185,14 +259,33 @@ def _render(record, records, problems, parents, anonymous):
             lines.append(access + ":")
         lines.append(indent(text, "    "))
 
-    members = [m for m in record["members"] if not m.get("artificial") and m["kind"] != "template"]
+    members = []
+    for member in record["members"]:
+        if member.get("artificial") or member["kind"] == "template":
+            continue
+        if member["kind"] == "nested" and "<" in member["name"]:
+            # An ordinary parent can reference a concrete instance even
+            # after its nested child has been canonicalized.
+            family = owner + "::" + member["name"].split("<")[0]
+            if records.get(family, {}).get("template_decl"):
+                member = dict(member, qualified=family)
+        members.append(member)
     # Methods can precede the definitions of nested types in the merged
     # index. Forward declarations also support mutually referring siblings.
+    # A named data member whose type is an unnamed aggregate declares
+    # the aggregate at its field position, including the trailing identifier.
+    inline = {m["type_name"] for m in members if m["kind"] == "field"
+              and m.get("type_name", "").startswith(owner + "::(anonymous ")}
     nested = {}
+    aliases = {}
     for member in members:
+        if member["kind"] == "typedef" and "<" in member["name"]:
+            aliases.setdefault(member["name"].split("<")[0], []).append(member)
         if member["kind"] != "nested":
             continue
         key = member["qualified"]
+        if key in inline:
+            continue
         child = records.get(key)
         if key in nested:
             continue
@@ -200,12 +293,12 @@ def _render(record, records, problems, parents, anonymous):
         if not child:
             problems.append({"name": owner, "reason": "missing nested definition " + key})
         if member["name"]:
-            emit(member, _head(child) + ";" if child else member["decl"])
+            emit(member, (child.get("template_forward") or _head(child) + ";") if child else member["decl"])
 
     # Keep field order and virtual order. Hoist type declarations so that
     # methods can use aliases regardless of the DIE order.
     methods = {}
-    for member in members:
+    for member in sorted(members, key=lambda m: m["kind"] not in ("typedef", "enum")):
         kind = member["kind"]
         if kind == "nested":
             key = member["qualified"]
@@ -215,8 +308,30 @@ def _render(record, records, problems, parents, anonymous):
                     problems.append({"name": owner, "reason": "recursive nested definition " + key})
                     continue
                 emit(member, _render(child, records, problems, parents + (owner,), not member["name"]))
+        elif kind == "typedef" and "<" in member["name"]:
+            base = member["name"].split("<")[0]
+            group = aliases.pop(base, [])
+            if group:
+                alias = _infer_method(record, group, problems)
+                if alias:
+                    emit(member, alias)
+                else:
+                    problems.append(dict(name=owner, reason="unresolved alias template " + base))
+                    for original in group:
+                        emit(original, original["decl"])
         elif kind == "method":
             continue
+        elif kind == "field" and member.get("type_name") in inline:
+            child = records.get(member["type_name"])
+            if child:
+                body = _render(child, records, problems, parents + (owner,), True)
+                suffix = " " + member["name"] if member["name"] else ""
+                emit(member, body.removesuffix(";") + suffix + ";")
+            else:
+                problems.append(dict(name=owner, reason="missing anonymous type " + member["type_name"]))
+                emit(member, member["decl"])
+        elif kind == "field" and "(anonymous namespace" in member.get("type_name", ""):
+            emit(member, member["decl"].replace("(anonymous namespace)::", ""))
         elif kind == "field" and not member["name"] and "/* anonymous */" in member["decl"]:
             # The accompanying anonymous nested definition declares this field.
             continue
@@ -226,6 +341,14 @@ def _render(record, records, problems, parents, anonymous):
             emit(member, member["decl"])
 
     for decl, group in _methods(record, members, problems):
+        # The FixedPoint specialization and other instances expose the
+        # same Initialize signature on different source lines. Retain
+        # both sets of addresses on the shared declaration.
+        if (owner == "GameCore::AI::Lists::Handler" and group[0]["name"].startswith("Initialize<")
+                and "const GameCore::FixedPoint && defaultVal" in decl):
+            problems.append(dict(name=owner, reason="inferred T for FixedPoint Initialize defaultVal",
+                                 line=group[0].get("line")))
+            decl = decl.replace("const GameCore::FixedPoint && defaultVal", "const T && defaultVal")
         addresses = methods.setdefault((group[0]["access"], decl), set())
         for member in group:
             addresses.update(member.get("rvas", ()))
@@ -233,6 +356,7 @@ def _render(record, records, problems, parents, anonymous):
                 addresses.add(member["rva"])
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
+        decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
         emit({"access": visibility}, markers + decl)
     lines.append("};")
     return "\n".join(lines)
