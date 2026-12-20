@@ -20,7 +20,6 @@ namespace GameCore::Game { class GlobalParameters; }
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
-#include <vector>
 
 namespace GameCore {
 template<class T>
@@ -112,8 +111,8 @@ public:
     WarKnowledgeList m_warKnowledge;  // 0x668
     GameCore::AI::TradeKnowledge m_tradeKnowledge;  // 0x680
     GameCore::PlayerTypes m_owner;  // 0x6e8
-    std::vector<FixedPointT<8>> m_yieldAverage;  // 0x6f0
-    std::vector<FixedPointT<8>> m_yieldError;  // 0x708
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_yieldAverage;  // 0x6f0
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_yieldError;  // 0x708
 };
 
 class CivKnowledge::ArmyUnitInfo {

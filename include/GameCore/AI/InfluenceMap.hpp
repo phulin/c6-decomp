@@ -9,7 +9,6 @@
 #include <iosfwd>
 #include <memory>
 #include <span>
-#include <vector>
 
 namespace Simulation {
 namespace Initialization { struct PlayerStorage; }
@@ -32,9 +31,10 @@ class InfluenceMap {
     friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const InfluenceMap&);
     friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, InfluenceMap&);
 public:
+    using InfluenceVector = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;
     // Supply the game map and access the player's live signed influence cells.
-    std::vector<short>& bindMap(const Map::IInstance& map);
-    std::vector<short>& religiousCells();
+    InfluenceVector& bindMap(const Map::IInstance& map);
+    InfluenceVector& religiousCells();
     // Borrow the same rosters, war table and city strength rules as target collection.
     void bindGeneration(Simulation::DistrictConstruction::World&, const Simulation::Movement::Relations&,
                         const Simulation::CityRangeAttack::DistrictStrength* = nullptr,
@@ -76,8 +76,8 @@ private:
     ::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
     GameCore::Player::Instance * m_player{};  // 0x98
     GameCore::Message::Handle m_unitDiedHandle;  // 0xa0
-    FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
-    FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
+    FAutoVariable<InfluenceVector, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
+    FAutoVariable<InfluenceVector, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
     Simulation::DistrictConstruction::World* sites_{};
     const Simulation::Movement::Relations* relations_{};
     const Simulation::CityRangeAttack::DistrictStrength* strength_{};

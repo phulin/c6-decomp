@@ -179,6 +179,7 @@ struct MilitaryTest {
     static void Update(Military& military) { military.UpdateOps(); }
 };
 struct InfluenceMapTest {
+    static auto& archive(InfluenceMap& map) { return map.m_syncArchive; }
     static constexpr auto allocate = [](InfluenceMap& map) { map.Allocate(); };
     static constexpr auto player = [](const InfluenceMap& map, const auto& p) { return map.ShouldIgnorePlayer(p); };
     static constexpr auto unit = [](const InfluenceMap& map, const auto& u) { return map.ShouldIgnoreUnit(u); };
@@ -654,11 +655,18 @@ void influenceGeneration() {
     Probe::allocate(influence);
     check(!influence.NumCells(), "allocation without a map");
     influence.Initialize(&observer);
+    auto& archive = Probe::archive(influence);
+    auto& ordinary = archive.variables.at(0);
+    auto& religious = archive.variables.at(1);
+    check(archive.GetID() == GameCore::Player::ComponentID{GameCore::PlayerTypes{1}, 0,
+              GameCore::Player::ComponentID::AI_INFLUENCEMAP}.GetBits() && ordinary.dirty && !religious.dirty,
+          "initial detach edits only the ordinary layer before assigning the owner");
+    ordinary.dirty = false;
     influence.bindGeneration(sites, rules.relations, &strength);
     Probe::allocate(influence);
     const auto here = f.p->index;
     const auto near = f.neighbor(0)->index;
-    check(influence.NumCells() == f.map.GetPlotCount() && !influence.front()[near] &&
+    check(ordinary.dirty && religious.dirty && influence.NumCells() == f.map.GetPlotCount() && !influence.front()[near] &&
           influence.religiousCells().size() == influence.NumCells(), "paired zero allocation");
     check(Probe::player(influence, enemy) && Probe::player(influence, observer), "self and peace ignored");
     rules.relations.war_types.front() = 0;
@@ -704,7 +712,10 @@ void influenceGeneration() {
     influence.bindMap(f.map).clear();
     influence.religiousCells().clear();
     Serialization::IStream reader{layers, f.defs, {}};
+    ordinary.dirty = religious.dirty = false;
     reader >> influence;
+    check(ordinary.dirty && religious.dirty, "loading edits both archived layers");
+    ordinary.dirty = religious.dirty = false;
     check(layers.peek() == EOF && influence.GetInfluence(f.p->location) == -32747 &&
           influence.GetReligiousInfluence(near) == -97 && influence.generatesFor(observer),
           "both signed layers and the live generation services survive reload");
@@ -720,10 +731,10 @@ void influenceGeneration() {
     f.config.slots[1].status = 3;
     f.game.turn_state(1).active = false;
     destroyed.Emit(&unit);
-    check(influence.GetInfluence(near) == 29, "inactive human also waits for activation");
+    check(!ordinary.dirty && !religious.dirty && influence.GetInfluence(near) == 29, "inactive human also waits for activation");
     f.config.slots[1].status = status;
     roster.manager.DoTurnActivate(true);
-    check(influence.front() == data && !influence.GetInfluence(near) && !influence.GetInfluence(here) &&
+    check(ordinary.dirty && religious.dirty && influence.front() == data && !influence.GetInfluence(near) && !influence.GetInfluence(here) &&
           locks.size() == 2, "reuse drops delayed death and removed feature without dispatch");
 
     PlotYield::DistrictState enemyState{0, true};
@@ -861,7 +872,7 @@ void influenceGeneration() {
     InfluenceSearch search{pool, rules, {1, 2, 1, 2}};
     influence.bindGeneration(sites, rules.relations, &strength, &capture, &search);
     influence.UpdateInfluenceMap();
-    check(!unit.GetAiPlanner() && influence.bindMap(f.map) == ranged,
+    check(!unit.GetAiPlanner() && std::ranges::equal(influence.bindMap(f.map), ranged),
           "outside the enemy planning turn a fresh search uses its formation and sight");
 
     unit.health.formation = Combat::MilitaryFormation::standard;
@@ -901,7 +912,8 @@ void influenceGeneration() {
     other.operations.unit.ranged_combat = 31;
     other.unit.range = 1;
     f.other(0).feature = 1;
-    AI::UnitInfluenceJob::InfluenceVector pendingCells(f.map.GetPlotCount());
+    AI::UnitInfluenceJob::InfluenceVector pendingCells;
+    pendingCells.resize(f.map.GetPlotCount());
     available[0] = 0;
     AI::UnitInfluenceJob pending;
     pending.bindWorld(sites, &capture, &search, plots);
@@ -916,7 +928,7 @@ void influenceGeneration() {
         pool.SetMaxPathFinders(2);
         pool.Initialize(f.map);
         roster.manager.DoTurnActivate(false);
-        check(available[0] && pendingCells[near] == 20 && serial == influence.bindMap(f.map) &&
+        check(available[0] && pendingCells[near] == 20 && std::ranges::equal(serial, influence.bindMap(f.map)) &&
               !global.AreJobsRunning() && locks == std::vector<bool>{true, false, true, false},
               "reactivation drains the shared queue and joins both workers before unlocking");
     }
@@ -942,7 +954,9 @@ void influenceGeneration() {
           "mixed air and formation jobs recover without consuming gameplay randomness");
     f.config.slots[1].status = 3;
     f.game.turn_state(1).active = true;
+    ordinary.dirty = religious.dirty = false;
     f.cities.DelayedDestroy(&other.unit);
+    check(ordinary.dirty && religious.dirty, "active human death signal edits both layers");
     check(other.unit.operations.IsDelayedDeath() && influence.GetInfluence(next) == 20 &&
           !f.game.game_state_locks && !global.AreJobsRunning() &&
           f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
@@ -955,7 +969,11 @@ void influenceGeneration() {
     check(!influence.GetInfluence(near) && !f.gameplay.calls && !f.game.game_state_locks,
           "peace removes danger without gameplay RNG");
     unit.SetAiPlanner(nullptr);
+    influence.religiousCells().at(near) = -11;
+    ordinary.dirty = religious.dirty = false;
     influence.Uninitialize();
+    check(ordinary.dirty && !religious.dirty && influence.GetReligiousInfluence(near) == -11 &&
+          archive.GetID() == UINT32_MAX, "detach preserves religious data and clears the archive ID");
     check(!influence.NumCells() && !influence.generatesFor(observer) && destroyed.Empty(),
           "detached generation releases unit destruction listener");
 }

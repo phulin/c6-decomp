@@ -198,8 +198,6 @@ void CivKnowledge::Read(Serialization::IStream& in) {
     in >> m_tradeKnowledge;
     m_playerKnowledge.resize(64);
     m_warKnowledge.resize(64);
-    m_yieldAverage.resize(defs::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
-    m_yieldError.resize(defs::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
     readTable(in, m_yieldAverage, defs::GetYieldDefinitions());
     readTable(in, m_yieldError, defs::GetYieldDefinitions());
 }
