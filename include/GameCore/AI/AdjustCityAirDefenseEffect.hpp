@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityAirDefenseEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class AirDefenseData;
-    // XP2 declaration 0x20bf170
+    struct AirDefenseData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20bf2b0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityAirDefenseEffect::AirDefenseData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dd9d0
+struct AdjustCityAirDefenseEffect::AirDefenseData : public GameEffectAnalysis::AnalysisData {
     AirDefenseData();
-    // XP2 declaration 0x20e0dd0
-    virtual ~AirDefenseData();
-private:
+    ~AirDefenseData() override;
     GameCore::FixedPoint m_amount;  // 0x8
 };
 

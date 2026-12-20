@@ -3,6 +3,14 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/SavingType.hpp"
 #include "Serialization/CityBuildStream.hpp"
+#include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
+#include "GameCore/AI/AdjustCityAttacksEffect.hpp"
+#include "GameCore/AI/AdjustCityCombatBonusEffect.hpp"
+#include "GameCore/AI/AdjustCityBorderEffect.hpp"
+#include "GameCore/AI/AdjustCitySiegeProtectionEffect.hpp"
+#include "GameCore/AI/AdjustCitySpyDefenseEffect.hpp"
+#include "GameCore/AI/AdjustCitySpyYieldEffect.hpp"
+#include "GameCore/AI/AdjustCityIgnoreStrategicsEffect.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -6834,6 +6842,11 @@ void strategicUnitPolicies() {
     };
     GameEffects::ObjectPool objects;
     Modifiers::EffectBindings bindings;
+    constexpr auto ignoreType = "MODIFIER_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENT";
+    auto ignoreFactory = std::make_shared<Modifiers::EffectFactory>();
+    ignoreFactory->type = MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS");
+    bindings.modifiers.effects.push_back(ignoreFactory);
+    bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), ignoreFactory->type, MakeHash(ignoreType)});
     for (const auto* key : {"COLLECTION_PLAYER_CITIES", "COLLECTION_PLAYER_UNITS"}) {
         auto collection = std::make_shared<Modifiers::CollectionFactory>();
         collection->type = MakeHash(key);
@@ -6994,6 +7007,26 @@ void strategicUnitPolicies() {
     stock.Stock()[0].reserved = 1;
     check(dispatch(policyMods[2]) == 15 && direct(policyMods[2], {{"Amount", "2"}}) == 30,
           "three unreserved domestic horses at five per copy, ignoring imports");
+    ModifierAnalyzer ignore;
+    auto ignoreDefinition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    ignoreDefinition->id = "IGNORE_STRATEGICS";
+    ignoreDefinition->type = MakeHash(ignoreType);
+    ignoreDefinition->arguments = {{"Ignore", "1"}};
+    check(global.GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(ignoreDefinition), ignore) &&
+          GameEffectAnalyzer::SupportsBuildingModifier(ignore) && !ignore.EffectAnalyzer->InitializeData({}) &&
+          !ignore.EffectAnalyzer->InitializeData({{"Ignore", "0"}}) &&
+          !ignore.EffectAnalyzer->Analyze(analysis, nullptr, changes) && !dispatch(ignore),
+          "strategic exemption requires Ignore and a city to score");
+    check(dynamic_cast<const AdjustCityIgnoreStrategicsEffect::IgnoreData&>(*ignore.EffectAnalyzerData).m_shouldIgnore,
+          "Ignore stored in the registered data");
+    analysis.City = &f.record;
+    check(dispatch(ignore) == 20 && direct(ignore, {{"Ignore", "1"}}) == 20,
+          "one valuable strategic adds five production payments less the turn zero payment");
+    concern.IsObsolete = true;
+    check(!dispatch(ignore), "no strategic gain when the concerned unit is obsolete");
+    concern.IsObsolete = false;
+    analysis.City = nullptr;
     consumption.SetIsAccumulate(false);
     check(!direct(policyMods[2], {{"Amount", "1"}}) && dispatch(policyMods[2]) == 15,
           "only the wildcard checks accumulation metadata");
@@ -10231,6 +10264,139 @@ void placedBuildingValues() {
     f.game.components = nullptr;
     map.terrain_manager = nullptr;
     defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+}
+
+void citySecurityEffects() {
+    using namespace GameCore::AI;
+    constexpr auto airType = "MODIFIER_CITY_ADJUST_AIR_DEFENSE_BONUS";
+    constexpr auto attacksType = "MODIFIER_CITY_ADJUST_ATTACKS_PER_TURN";
+    constexpr auto combatType = "MODIFIER_CITY_ADJUST_CITY_COMBAT_BONUS";
+    constexpr auto borderType = "MODIFIER_SINGLE_CITY_CULTURE_BORDER_EXPANSION";
+    constexpr auto siegeType = "MODIFIER_CITY_ADJUST_SIEGE_PROTECTION";
+    constexpr auto spyType = "MODIFIER_CITY_ADJUST_SPY_BONUS";
+    constexpr auto stealType = "MODIFIER_PLAYER_ADJUST_TARGET_CITY_SPY_YIELD_PERCENT";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS", airType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_ATTACKS_PER_TURN", attacksType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_COMBAT_BONUS", combatType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION", borderType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_SIEGE_PROTECTION", siegeType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_SPY_BONUS", spyType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT", stealType},
+    });
+    rules.defs.addWeight("PSEUDOYIELD_CITY_BASE", 512);
+    ModifierAnalyzer air, attacks, combat, border, siege, spy, steal, informants;
+    check(rules.initialize(air, "AIR_DEFENSE_INITIATIVE_ANTI_AIR_BONUS", airType, "25", "", "", nullptr) &&
+          rules.initialize(attacks, "CITY_DEFENDER_ADJUST_ATTACKS_PER_TURN", attacksType, "1", "", "", nullptr) &&
+          rules.initialize(combat, "GARRISON_COMMANDER_ADJUST_CITY_COMBAT_BONUS", combatType, "5", "", "", nullptr) &&
+          rules.initialize(border, "LAND_ACQUISITION_FASTER_PLOT_ANNEXING", borderType, "20", "", "", nullptr) &&
+          rules.initialize(siege, "DEFENSE_LOGISTICS_SIEGE_PROTECTION", siegeType, "0", "true", "", "Protected") &&
+          !rules.initialize(informants, "LOCAL_INFORMANTS_SPY_DEFENSE_BONUS", spyType, "3", "", "", nullptr) &&
+          rules.initialize(spy, "SPY", spyType, "0", "1", "", "Protected") &&
+          rules.initialize(steal, "STEAL", stealType, "0", "25", "", "Percent"),
+          "stock Local Informants supplies Amount but the registered spy callback reads Protected");
+    check(!dynamic_cast<const AdjustCityAirDefenseEffect::AirDefenseData&>(*air.EffectAnalyzerData).m_amount.raw &&
+          dynamic_cast<const AdjustCityAttacksEffect::CityAttacksData&>(*attacks.EffectAnalyzerData).m_amount == 1 &&
+          dynamic_cast<const AdjustCityCombatBonusEffect::CityCombatData&>(*combat.EffectAnalyzerData).m_amount == 5 &&
+          dynamic_cast<const AdjustCityBorderEffect::CultureYieldData&>(*border.EffectAnalyzerData).m_percentIncrease.raw == 51 &&
+          dynamic_cast<const AdjustCitySiegeProtectionEffect::CitySiegeData&>(*siege.EffectAnalyzerData).m_protect &&
+          dynamic_cast<const AdjustCitySpyDefenseEffect::CitySpyData&>(*spy.EffectAnalyzerData).m_amount.raw == 2 &&
+          dynamic_cast<const AdjustCitySpyYieldEffect::SpyYieldData&>(*steal.EffectAnalyzerData).m_yield == GameCore::YieldTypes{-1},
+          "registered data preserves integer division, Q8 percentages, protection flags and missing yield");
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.ExpectedBonusValue = 7;
+    for (auto* row : {&air, &attacks, &combat, &border, &siege, &spy, &steal}) {
+        const auto& effect = *row->EffectAnalyzer;
+        check(!effect.InitializeData({}) && !effect.Analyze(analysis, nullptr, changes),
+              "missing arguments and missing analysis data");
+        check(effect.Analyze(analysis, row->EffectAnalyzerData, changes) ==
+                  (row == &siege || row == &spy || row == &steal) && analysis.ExpectedBonusValue == 7,
+              "callback-specific player guard");
+        if (row != &steal) check(GameEffectAnalyzer::SupportsBuildingModifier(*row), "city modifier preflight");
+    }
+    check(!air.EffectAnalyzer->InitializeData({{"Amount", "0.5"}}) &&
+          !attacks.EffectAnalyzer->InitializeData({{"Amount", "0"}}) &&
+          !combat.EffectAnalyzer->InitializeData({{"Amount", "0"}}) &&
+          !border.EffectAnalyzer->InitializeData({{"Amount", "0"}}) &&
+          !siege.EffectAnalyzer->InitializeData({{"Protected", "0"}}) &&
+          !spy.EffectAnalyzer->InitializeData({{"Amount", "2"}}) &&
+          !steal.EffectAnalyzer->InitializeData({{"Percent", "0"}, {"YieldType", "YIELD_GOLD"}}),
+          "zero whole amounts, false flags and mismatched keys");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    Targets targets;
+    owner.external_targets = &targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    analysis.Player = &owner;
+    const auto score = [&](const ModifierAnalyzer& row) {
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, row, changes), row.ModifierId.c_str());
+        return analysis.ExpectedBonusValue;
+    };
+    const auto direct = [&](const ModifierAnalyzer& row, const GameEffects::ArgumentList& args) {
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data(row.EffectAnalyzer->InitializeData(args));
+        analysis.ExpectedBonusValue = 7;
+        check(data && row.EffectAnalyzer->Analyze(analysis, data.get(), changes), "direct city security callback");
+        return analysis.ExpectedBonusValue - 7;
+    };
+    check(!score(steal) && direct(steal, {{"Percent", "25"}, {"YieldType", "YIELD_GOLD"}}) == 12 &&
+          direct(steal, {{"Percent", "-1"}, {"YieldType", "YIELD_CULTURE"}}) == -2 &&
+          !direct(steal, {{"Percent", "25"}, {"YieldType", "UNKNOWN"}}),
+          "spy percent quantizes before scaling, missing and unknown yields normalize to zero");
+    check(!score(air) && !score(attacks) && !score(combat) && !score(siege) && !score(spy) && !score(border),
+          "no city gives no city bonus");
+    analysis.City = &f.record;
+    check(!score(air) && !score(attacks) && !score(combat) && !score(siege) && !score(spy),
+          "no observed city gives no defensive value");
+    f.record.yields.emplace(f.rates);
+    f.record.yields->locked = true;
+    f.record.yields->cache = {0, 0, 0, 0, 9 * 256 + 128, 0};
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 5;
+    check(score(border) == 3 && direct(border, {{"Amount", "50"}}) == 9 &&
+          direct(border, {{"Amount", "-50"}}) == -10,
+          "border values half the fractional culture change across four turns");
+    analysis.StartTurn = 5;
+    check(!score(border), "equal border income endpoints cancel");
+    GameCore::Player::CulturalIdentity identity;
+    identity.id = 0;
+    f.world.pressure.alive = {&identity, 1};
+    auto& known = knowledge.m_knownCities.emplace_back();
+    known.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{0}, first);
+    known.m_location = center;
+    known.m_expectedYield.resize(6);
+    known.m_hasBuildings.resize(3);
+    known.m_buildingsInProgress.resize(3);
+    check(f.defs.CityValue(known, &owner, f.building_defs, f.world.pressure).raw == 512 * 256,
+          "observed base value without yields or loyalty pressure");
+    auto& build = f.ai();
+    check(score(air) == 4 && direct(air, {{"Amount", "-250"}}) == 4 && score(attacks) == 4 &&
+          score(siege) == 4 && !score(spy), "fixed one percent share and sub-Q8 spy coefficient");
+    check(!score(combat) && direct(combat, {{"Amount", "-29"}}) == -8 &&
+          direct(combat, {{"Amount", "31"}}) == 12, "combat amount uses signed integer division");
+    Movement::Relations wars{2, {-1}};
+    knowledge.relations = &wars;
+    f.game.map_instance = &city.map;
+    f.game.turn_state(1).valid = f.game.turn_state(1).alive = true;
+    f.game.players[1].id = 1;
+    auto& enemy = knowledge.m_knownCities.emplace_back();
+    enemy.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{1}, first);
+    enemy.m_location = {center.x + 5, center.y};
+    check(score(attacks) == 4, "nearby peaceful city ignored");
+    wars.war_types[0] = 0;
+    check(score(attacks) == 60 && direct(attacks, {{"Amount", "-3"}}) == 60,
+          "distance five multiplies by fifteen irrespective of nonzero amount");
+    auto& closer = knowledge.m_knownCities.emplace_back();
+    closer.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{1}, first + 1);
+    closer.m_location = {center.x + 2, center.y};
+    check(score(attacks) == 72, "nearest wartime city wins");
+    build.setThreatState(Control::ControlPriority{0}, false);
+    check(score(attacks) == 80 && score(siege) == 102 && score(air) == 4 && !f.gameplay.calls,
+          "threat replaces distance and siege uses an independently quantized twenty percent");
+    owner.external_targets = nullptr;
+    f.game.map_instance = nullptr;
 }
 
 void cityOwnerEffects() {
@@ -16012,6 +16178,7 @@ int main(int argc, char** argv) {
     defensiveBuildingValues();
     palaceValues();
     placedBuildingValues();
+    citySecurityEffects();
     cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();

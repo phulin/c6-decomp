@@ -4,6 +4,10 @@
 
 namespace Simulation::AICities {
 
+const GameCore::AI::CityKnowledge* KnownCity(const GameCore::AI::GameModifierAnalysis&);
+GameCore::FixedPoint ObservedCityValue(const GameCore::AI::GameModifierAnalysis&,
+                                      const GameCore::AI::CityKnowledge&);
+
 // The district borrows the defense inputs for one valuation only.
 struct CityDefenseAnalysis {
 private:

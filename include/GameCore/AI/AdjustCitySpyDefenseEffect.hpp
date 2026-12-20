@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCitySpyDefenseEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CitySpyData;
-    // XP2 declaration 0x20c2670
+    struct CitySpyData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c2780
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCitySpyDefenseEffect::CitySpyData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddef0
+struct AdjustCitySpyDefenseEffect::CitySpyData : public GameEffectAnalysis::AnalysisData {
     CitySpyData();
-    // XP2 declaration 0x20e1190
-    virtual ~CitySpyData();
-private:
+    ~CitySpyData() override;
     GameCore::FixedPoint m_amount;  // 0x8
 };
 
