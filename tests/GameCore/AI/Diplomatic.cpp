@@ -11,6 +11,8 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/PlayerComponent.hpp"
+#include <type_traits>
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/Repository.hpp"
@@ -128,6 +130,19 @@ void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai
     check(archive.GetID() == UINT32_MAX && signals.influence_given_to.Empty() && signals.influence_received_from.Empty() &&
           !signals.received_new_contract.count && !signals.start_new_turn.count && game.GetSignals().alliance_ended.Empty(),
           "idempotent teardown detaches archive ID and player and game handlers");
+
+    static_assert(std::is_abstract_v<IDiplomatic> && std::is_abstract_v<PlayerComponent>);
+    struct Component final : PlayerComponent {
+        explicit Component(int& count) : destroyed(count) {}
+        ~Component() override { ++destroyed; }
+        void Initialize(Player::IInstance*) override {}
+        void Uninitialize() override {}
+        int& destroyed;
+    };
+    int destroyed = 0;
+    std::unique_ptr<PlayerComponent> component = std::make_unique<Component>(destroyed);
+    component.reset();
+    check(destroyed == 1, "virtual player component teardown");
 
     auto controller = std::make_unique<Diplomatic>();
     controller->Initialize(&player);

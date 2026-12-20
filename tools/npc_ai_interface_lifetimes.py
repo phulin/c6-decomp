@@ -294,7 +294,7 @@ PlayerComponent::~PlayerComponent() = default;
 
     print(f"Verified {len(native_entries)} XP2 base lifetime entries and "
           f"{len(probe_names) + len(concrete_names)} emitted caller probes; "
-          f"{len(deleting_addresses)} abstract deleting destructors remain pending (XP2 ud2, local delete).")
+          f"{len(deleting_addresses)} unreachable abstract deleting destructors (XP2 ud2, local delete).")
 
 
 def vptr_constructor(body, p):
@@ -315,16 +315,6 @@ def verify():
     entries, deleting = check_native(native)
     check_native_callers(native)
     check_emitted(native, entries, deleting)
-
-
-def proven_pending_abi_variants():
-    """Return the only D0 aliases allowed to retain listings in this family."""
-    native = Native()
-    check_dwarf(native)
-    check_native(native)
-    check_native_callers(native)
-    return {spec["deleting"]: (f"GameCore::AI::{name}", spec["destructor"])
-            for name, spec in INTERFACES.items()}
 
 
 if __name__ == "__main__":

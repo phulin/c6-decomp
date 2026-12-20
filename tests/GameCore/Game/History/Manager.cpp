@@ -1256,7 +1256,6 @@ int main() {
     }
 }
 
-// XP2 test 0x29eda10 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
 
 // XP2 test 0x29dfba0 Moment::toString
 // XP2 test 0x29dfe70 Moment::GenerateInstanceDescription

@@ -952,14 +952,6 @@ void IHistoricMomentDispatcher::Shutdown() {
     endpoints.clear();
 }
 
-// XP2 pending 0x29eda10
-void IHistoricMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29eda10: ud2
-    */
-    ::xp2::unimplemented(0x29eda10);
-}
-
 // XP2 pending 0x29dfba0
 AutoVariableString Moment::toString() const {
     /* XP2 assembly
@@ -2188,6 +2180,7 @@ IHistoricMomentDispatcher::IHistoricMomentDispatcher(Manager& owner) : manager(o
 IHistoricMomentDispatcher::IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other) : IHistoricMomentDispatcher(other.manager) {}
 
 // Linux XP2 RVA 0x29ed790
+// Linux XP2 RVA 0x29eda10
 IHistoricMomentDispatcher::~IHistoricMomentDispatcher() {
     // XP2's libc++ vector destroys handles from the end (0x242f800).
     while (!m_Handles.empty()) m_Handles.pop_back();

@@ -63,6 +63,10 @@ Espionage::Espionage(Simulation::Int id, Simulation::Elimination::Captivity& cap
 
 namespace GameCore::Unit {
 
+Experience::Experience(Instance& owner, const Simulation::Combat::MeleeUnit& combat,
+                       Simulation::PlayerPromotions& promotions, bool& ready, bool& notify)
+    : unit(owner), health(combat), player(promotions), can_promote(ready), notify_needed(notify) {}
+
 // Linux XP2 RVA 0x2c17fe0
 Experience Experience::Create(Instance& unit, Simulation::PlayerPromotions& player,
                                       bool& ready, bool& notify) {

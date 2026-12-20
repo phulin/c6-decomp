@@ -20,7 +20,8 @@ rva	implementation	test	status	limits
 0x2b5a480	GameCore::Player::Operations::StartObserverMode::Start	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Live visibility increments then supplied observer change
 0x2b5a520	GameCore::Player::Operations::StartObserverMode::MakeRequest	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Stores type and copies parameters
 0x2b55fc0	GameCore::Player::Operations::BaseHandler::BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Both 32-bit sentinels and an empty owned parameter map. Derived constructors set the operation hash.
-0x26a4d70	GameCore::Player::Operations::BaseHandler::~BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned parameter map cleanup. Native deleting entry 0x2b56080 traps and stays pending.
+0x26a4d70	GameCore::Player::Operations::BaseHandler::~BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned parameter map cleanup.
+0x2b56080	GameCore::Player::Operations::BaseHandler::~BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_dispatch	implemented	Abstract D0 is unreachable. tools/abstract_lifetimes.py verifies XP2 ud2 and derived deletion. Host code generation varies.
 0x2b55fe0	GameCore::Player::Operations::BaseHandler::Initialize	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Parameter overload copies the ordered map after storing the player.
 0x2b56070	GameCore::Player::Operations::BaseHandler::GetType	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	32-bit operation hash used in MakeRequest.
 0x2b56090	GameCore::Player::Operations::BaseHandler::Start	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native ret. CanStart remains pure virtual.

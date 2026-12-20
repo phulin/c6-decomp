@@ -9,6 +9,7 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include <iostream>
+#include <type_traits>
 #include <stdexcept>
 
 using GameCore::Player::ComponentID;
@@ -44,6 +45,8 @@ struct Fixture {
 };
 
 void ownership() {
+    static_assert(std::is_abstract_v<GameCore::City::IInstance>);
+    static_assert(std::is_abstract_v<GameCore::City::CInstance>);
     struct Concrete final : GameCore::City::CInstance {
         bool& released;
         explicit Concrete(bool& flag) : released(flag) {}
