@@ -1,3 +1,6 @@
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Trade.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -23,11 +26,219 @@ void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
 // Linux XP2 RVA 0x28c8b10
 const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 
-} // namespace GameCore::City
-
-namespace GameCore::City {
-
 // Linux XP2 RVA 0x28c7c20
 Trade::~Trade() = default;
+
+// Linux XP2 RVA 0x28c7e80
+GameCore::FixedPoint Trade::GetFlatYieldBonusToOthersForDomestic(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusToOthersForDomestic.size())
+        return m_axFlatYieldBonusToOthersForDomestic[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c7ed0
+void Trade::ChangeFlatYieldBonusToOthersForDomestic(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusToOthersForDomestic.size())
+        m_axFlatYieldBonusToOthersForDomestic[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c7f10
+GameCore::FixedPoint Trade::GetFlatYieldBonusToOthers(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusToOthers.size())
+        return m_axFlatYieldBonusToOthers[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c7f60
+void Trade::ChangeFlatYieldBonusToOthers(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusToOthers.size())
+        m_axFlatYieldBonusToOthers[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c7fa0
+GameCore::FixedPoint Trade::GetFlatYieldBonusFromOthers(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusFromOthers.size())
+        return m_axFlatYieldBonusFromOthers[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c7ff0
+void Trade::ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusFromOthers.size())
+        m_axFlatYieldBonusFromOthers[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8030
+GameCore::FixedPoint Trade::GetFlatYieldBonusForDomestic(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusForDomestic.size())
+        return m_axFlatYieldBonusForDomestic[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8080
+void Trade::ChangeFlatYieldBonusForDomestic(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusForDomestic.size())
+        m_axFlatYieldBonusForDomestic[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c80c0
+GameCore::FixedPoint Trade::GetFlatYieldBonusForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusForInternational.size())
+        return m_axFlatYieldBonusForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8110
+void Trade::ChangeFlatYieldBonusForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axFlatYieldBonusForInternational.size())
+        m_axFlatYieldBonusForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8150
+GameCore::FixedPoint Trade::GetYieldPerLocalBonusResourceForDomestic(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalBonusResourceForDomestic.size())
+        return m_axYieldPerLocalBonusResourceForDomestic[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c81a0
+void Trade::ChangeYieldPerLocalBonusResourceForDomestic(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalBonusResourceForDomestic.size())
+        m_axYieldPerLocalBonusResourceForDomestic[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c81e0
+GameCore::FixedPoint Trade::GetYieldPerLocalBonusResourceForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalBonusResourceForInternational.size())
+        return m_axYieldPerLocalBonusResourceForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8230
+void Trade::ChangeYieldPerLocalBonusResourceForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalBonusResourceForInternational.size())
+        m_axYieldPerLocalBonusResourceForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8270
+GameCore::FixedPoint Trade::GetYieldPerDestinationLuxuryResourceForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationLuxuryResourceForInternational.size())
+        return m_axYieldPerDestinationLuxuryResourceForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c82c0
+void Trade::ChangeYieldPerDestinationLuxuryResourceForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationLuxuryResourceForInternational.size())
+        m_axYieldPerDestinationLuxuryResourceForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8300
+GameCore::FixedPoint Trade::GetYieldPerLocalLuxuryResourceForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalLuxuryResourceForInternational.size())
+        return m_axYieldPerLocalLuxuryResourceForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8350
+void Trade::ChangeYieldPerLocalLuxuryResourceForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalLuxuryResourceForInternational.size())
+        m_axYieldPerLocalLuxuryResourceForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8390
+GameCore::FixedPoint Trade::GetYieldPerDestinationStrategicResourceForDomestic(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationStrategicResourceForDomestic.size())
+        return m_axYieldPerDestinationStrategicResourceForDomestic[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c83e0
+void Trade::ChangeYieldPerDestinationStrategicResourceForDomestic(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationStrategicResourceForDomestic.size())
+        m_axYieldPerDestinationStrategicResourceForDomestic[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8420
+GameCore::FixedPoint Trade::GetYieldPerDestinationStrategicResourceForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationStrategicResourceForInternational.size())
+        return m_axYieldPerDestinationStrategicResourceForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8470
+void Trade::ChangeYieldPerDestinationStrategicResourceForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerDestinationStrategicResourceForInternational.size())
+        m_axYieldPerDestinationStrategicResourceForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c84b0
+GameCore::FixedPoint Trade::GetYieldPerLocalStrategicResourceForInternational(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalStrategicResourceForInternational.size())
+        return m_axYieldPerLocalStrategicResourceForInternational[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8500
+void Trade::ChangeYieldPerLocalStrategicResourceForInternational(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerLocalStrategicResourceForInternational.size())
+        m_axYieldPerLocalStrategicResourceForInternational[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8540
+GameCore::FixedPoint Trade::GetYieldPerMajorTradePartner(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldPerMajorTradePartner.size())
+        return m_axYieldPerMajorTradePartner[int(eYield)];
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c8590
+void Trade::ChangeYieldPerMajorTradePartner(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldPerMajorTradePartner.size())
+        m_axYieldPerMajorTradePartner[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c87f0
+void Trade::ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
+    if (static_cast<uint>(eYield) < m_axYieldFromForeignRoutesPassingThrough.size())
+        m_axYieldFromForeignRoutesPassingThrough[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c8770
+GameCore::FixedPoint Trade::GetYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes eYield) const {
+    if (static_cast<uint>(eYield) < m_axYieldFromForeignRoutesPassingThrough.size())
+        return m_axYieldFromForeignRoutesPassingThrough[int(eYield)] * FixedPoint(GetNumForeignRoutesPassingThrough());
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28c7ce0
+void Trade::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x28c7d20
+void Trade::IterateOutgoingRoutes(const std::function<void (const GameCore::Trade::Route &)> & fnCallback) const {
+    if (Context::Globals::GetGame())
+        GameCore::Trade::Manager::Get().IterateOutgoingRoutes(GetCity().GetComponentID(), fnCallback);
+}
+
+// Linux XP2 RVA 0x28c7d80
+void Trade::IterateIncomingRoutes(const std::function<void (const GameCore::Trade::Route &)> & fnCallback) const {
+    if (Context::Globals::GetGame())
+        GameCore::Trade::Manager::Get().IterateIncomingRoutes(GetCity().GetComponentID(), fnCallback);
+}
+
+// Linux XP2 RVA 0x28c7de0
+int Trade::CountOutgoingRoutes() const {
+    if (!Context::Globals::GetGame()) return 0;
+    return GameCore::Trade::Manager::Get().CountOutgoingRoutes(GetCity().GetComponentID());
+}
+
+// Linux XP2 RVA 0x28c7e30
+int Trade::CountIncomingRoutes() const {
+    if (!Context::Globals::GetGame()) return 0;
+    return GameCore::Trade::Manager::Get().CountIncomingRoutes(GetCity().GetComponentID());
+}
 
 } // namespace GameCore::City

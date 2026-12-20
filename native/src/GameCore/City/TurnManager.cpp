@@ -31,4 +31,22 @@ TurnManager::TurnManager() = default;
 // Linux XP2 RVA 0x28c8f20
 TurnManager::~TurnManager() = default;
 
+// Linux XP2 RVA 0x28c8f50
+void TurnManager::DoTurnActivate() {
+    if (!m_pCity) return;
+    m_pCity->EditBuildQueue().DoTurnActivate();
+    m_pCity->EditGrowth().DoCityGrowth();
+    m_pCity->EditCulture().DoBorderExpansion();
+    m_pCity->EditCulturalIdentity().DoTurnActivate();
+    m_pCity->EditCitizens().AssignCitizens();
+    m_pCity->EditCombat().Restore();
+    m_pCity->SetProjectProduction(false);
+    m_pCity->EditPower().DoTurnActivate();
+}
+
+// Linux XP2 RVA 0x28c8ff0
+void TurnManager::DoTurnDeactivate() {
+    if (m_pCity) m_pCity->EditBuildQueue().DoTurnDeactivate();
+}
+
 } // namespace GameCore::City
