@@ -42,7 +42,7 @@ rva	implementation	test	status	limits	assembly
 0x216f8e0	GameCore::AI::CityKnowledge::CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy scalar observations, city ID and all seven lists.	-
 0x1ffec70	GameCore::AI::ArmyKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Deallocate the outer vector and nested lists.	-
 0x1fff030	GameCore::AI::ArmyKnowledge::UnitsAt	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	DWARF UnitInfoList with explicit map. Preserve output on missing type, disable age filter on signed-negative limit.	-
-0x1ffdeb0	GameCore::AI::CityKnowledge::CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	No observed population, loyalty or age. Definition-sized lists supplied externally and unused scalars value-initialized.	inline
+0x1ffdeb0	GameCore::AI::CityKnowledge::CityKnowledge	tests/GameCore/AI/Operation/Operation.cpp main, Knowledge	implemented	Default ID and location, zero age, population and loyalty, identity -1. Size both building lists, district and yield counts from active definitions, clear great works and Reset(0) resource indices before sequence input at 0x2008993. Unwritten scalar fields retain safe defaults. Standalone observations without a bound repository start with empty lists.	-
 0x2003a00	GameCore::AI::CityKnowledge::GetId	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return observed city ID by value.	-
 0x2004100	GameCore::AI::CityKnowledge::GetLocation	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow observed location.	-
 0x2004110	GameCore::AI::CityKnowledge::OwnedBy	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Compare stored player.	-

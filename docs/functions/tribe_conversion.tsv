@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x263ce60	GameCore::Barbarian::Instance::GetConversionPoints	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	-
 0x263d6b0	GameCore::Barbarian::UniqueUnitClaimData::UniqueUnitClaimData	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Initialize UnitTypes, tribe index and turn to -1. Rebuilding claims overwrites only the unit type.
 0x26aea90	Simulation::TribeConversion::GetUnitEraAvailable	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Technology and civic era hashes already resolved to indices.
-0x2708f40	Simulation::TribeConversion::GetConversionPointThreshold	tests/GameCore/Barbarian/Conversion.cpp percent_and_era	implemented	-
+0x2708f40	GameCore::Barbarian::ClansManager::GetConversionPointThreshold	tests/GameCore/Barbarian/Conversion.cpp percent_and_era	implemented	Read the signed threshold at 0x104 from the active clan manager.
 0x2825f90	GameCore::Barbarian::Instance::GetTribeNameReference	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Dense tribe name collection.
 0x28281d0	GameCore::Barbarian::Instance::SetConversionEnabled	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Reports supplied.
 0x28284b0	GameCore::Barbarian::Instance::GetConversionPercent	tests/GameCore/Barbarian/Conversion.cpp percent_and_era	implemented	Signed 32-bit multiplication and division.

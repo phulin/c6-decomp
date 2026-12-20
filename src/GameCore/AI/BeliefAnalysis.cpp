@@ -212,32 +212,15 @@ GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
     return m_beliefClass;
 }
 
-// XP2 pending 0x217a9e0
-GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) {
-    /* XP2 assembly
-    0x217a9e0: push   r14
-    0x217a9e2: push   rbx
-    0x217a9e3: push   rax
-    0x217a9e4: mov    rbx,rsi
-    0x217a9e7: mov    r14,rdi
-    0x217a9ea: mov    al,BYTE PTR [rbx+0x10]
-    0x217a9ed: mov    BYTE PTR [r14+0x10],al
-    0x217a9f1: movups xmm0,XMMWORD PTR [rbx]
-    0x217a9f4: movups XMMWORD PTR [r14],xmm0
-    0x217a9f8: lea    rdi,[r14+0x14]
-    0x217a9fc: lea    rsi,[rbx+0x14]
-    0x217aa00: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x217aa05: lea    rdi,[r14+0x18]
-    0x217aa09: add    rbx,0x18
-    0x217aa0d: mov    rsi,rbx
-    0x217aa10: call   1eab8b0 <Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x217aa15: mov    rax,r14
-    0x217aa18: add    rsp,0x8
-    0x217aa1c: pop    rbx
-    0x217aa1d: pop    r14
-    0x217aa1f: ret
-    */
-    xp2::unimplemented(0x217a9e0);
+// Linux XP2 RVA 0x217a9e0
+BeliefAnalysis& BeliefAnalysis::operator=(const BeliefAnalysis& rhs) {
+    m_isTaken = rhs.m_isTaken;
+    m_player = rhs.m_player;
+    m_belief = rhs.m_belief;
+    m_beliefClass = rhs.m_beliefClass;
+    m_expectedBonusValue = rhs.m_expectedBonusValue;
+    m_modAnalyzers = rhs.m_modAnalyzers;
+    return *this;
 }
 
 } // namespace GameCore::AI

@@ -48,12 +48,11 @@ namespace Simulation {
 
 // Linux XP2 RVA 0x2637840
 void TribeConversion::Reset() {
-    lifecycle.rules.manager.EditClansManager()->m_iUniqueUnitClaimCounter = 0;
-    threshold = players.transfers.cities.grants.AdjustForGameSpeed(standard_points);
+    auto& clans = *lifecycle.rules.manager.EditClansManager();
+    clans.m_iUniqueUnitClaimCounter = 0;
+    clans.m_iConversionPointThreshold = standard_points;
+    clans.m_iConversionPointThreshold = players.transfers.cities.grants.AdjustForGameSpeed(clans.m_iConversionPointThreshold);
 }
-
-// Linux XP2 RVA 0x2708f40
-Simulation::Initialization::Id TribeConversion::GetConversionPointThreshold() const { return threshold; }
 
 }
 
@@ -62,7 +61,7 @@ namespace GameCore::Barbarian {
 // Linux XP2 RVA 0x28284b0
 Simulation::Initialization::Id Instance::GetConversionPercent(const Simulation::TribeConversion& clans) const {
     if (!clans.lifecycle.rules.active()) return 0;
-    const Simulation::Initialization::Id limit = clans.GetConversionPointThreshold();
+    const Simulation::Initialization::Id limit = clans.lifecycle.rules.manager.GetClansManager()->GetConversionPointThreshold();
     return limit > 0 ? static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(conversion) * 100) / limit : 0;
 }
 

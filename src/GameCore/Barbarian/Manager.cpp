@@ -2841,7 +2841,7 @@ bool ClansManager::TestBarbarianTribeMapCondition(
 Simulation::Int ClansManager::GetBestTechStealForTribe(Instance*, GameCore::Random& gameplay) const {
     // XP2 excludes technologies known by the barbarian player. The tribe
     // argument is unused, so a previous theft can be selected again.
-    if (!manager || !manager->knowledge) throw std::invalid_argument("missing clan research");
+    if (manager.IsNULL() || !manager->knowledge) throw std::invalid_argument("missing clan research");
     const auto& knowledge = *manager->knowledge;
     const auto& techs = knowledge.technologies;
     GameCore::Utilities::WeightedVector<Simulation::Int, 1> choices;
@@ -3028,69 +3028,23 @@ AutoVariableString ClansManager::toString() const {
 // Linux XP2 RVA 0x283b040
 ClansManager::~ClansManager() = default;
 
-// XP2 pending 0x283b160
-GameCore::Barbarian::ClansManager & ClansManager::Assign(GameCore::Barbarian::ClansManager &&) {
-    /* XP2 assembly
-    0x283b160: push   r14
-    0x283b162: push   rbx
-    0x283b163: push   rax
-    0x283b164: mov    r14,rsi
-    0x283b167: mov    rbx,rdi
-    0x283b16a: lea    rdi,[rbx+0x8]
-    0x283b16e: lea    rsi,[r14+0x8]
-    0x283b172: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b177: lea    rdi,[rbx+0x18]
-    0x283b17b: lea    rsi,[r14+0x18]
-    0x283b17f: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b184: lea    rdi,[rbx+0x28]
-    0x283b188: lea    rsi,[r14+0x28]
-    0x283b18c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b191: lea    rdi,[rbx+0x38]
-    0x283b195: lea    rsi,[r14+0x38]
-    0x283b199: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b19e: lea    rdi,[rbx+0x48]
-    0x283b1a2: lea    rsi,[r14+0x48]
-    0x283b1a6: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1ab: lea    rdi,[rbx+0x58]
-    0x283b1af: lea    rsi,[r14+0x58]
-    0x283b1b3: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1b8: lea    rdi,[rbx+0x68]
-    0x283b1bc: lea    rsi,[r14+0x68]
-    0x283b1c0: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1c5: lea    rdi,[rbx+0x78]
-    0x283b1c9: lea    rsi,[r14+0x78]
-    0x283b1cd: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1d2: lea    rdi,[rbx+0x88]
-    0x283b1d9: lea    rsi,[r14+0x88]
-    0x283b1e0: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1e5: lea    rdi,[rbx+0x98]
-    0x283b1ec: lea    rsi,[r14+0x98]
-    0x283b1f3: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b1f8: lea    rdi,[rbx+0xa8]
-    0x283b1ff: lea    rsi,[r14+0xa8]
-    0x283b206: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b20b: lea    rdi,[rbx+0xb8]
-    0x283b212: lea    rsi,[r14+0xb8]
-    0x283b219: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b21e: lea    rdi,[rbx+0xc8]
-    0x283b225: lea    rsi,[r14+0xc8]
-    0x283b22c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x283b231: lea    rdi,[rbx+0xd8]
-    0x283b238: lea    rsi,[r14+0xd8]
-    0x283b23f: call   1f18f70 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator=(GameCore::ParentPtr<GameCore::Barbarian::Manager> const&)@plt>
-    0x283b244: lea    rdi,[rbx+0xe0]
-    0x283b24b: lea    rsi,[r14+0xe0]
-    0x283b252: call   1edbda0 <eastl::vector<GameCore::Barbarian::UniqueUnitClaimData, eastl::allocator>::operator=(eastl::vector<GameCore::Barbarian::UniqueUnitClaimData, eastl::allocator>&&)@plt>
-    0x283b257: mov    rax,QWORD PTR [r14+0x100]
-    0x283b25e: mov    QWORD PTR [rbx+0x100],rax
-    0x283b265: mov    rax,rbx
-    0x283b268: add    rsp,0x8
-    0x283b26c: pop    rbx
-    0x283b26d: pop    r14
-    0x283b26f: ret
-    */
-    ::xp2::unimplemented(0x283b160);
+// Linux XP2 RVA 0x283b160
+ClansManager& ClansManager::operator=(ClansManager&& rhs) {
+    // The host disconnect callbacks parallel the native handles. Moving a
+    // handle overwrites it without unsubscribing or rebinding the receiver.
+    for (std::size_t i = 0; i + 1 < handles.size(); ++i)
+        handles[i] = std::exchange(rhs.handles[i], {});
+    m_kOnCityBuilt = std::move(rhs.m_kOnCityBuilt);
+    handles.back() = std::exchange(rhs.handles.back(), {});
+    manager = rhs.manager;
+    unique_claims = std::move(rhs.unique_claims);
+    m_iUniqueUnitClaimCounter = rhs.m_iUniqueUnitClaimCounter;
+    m_iConversionPointThreshold = rhs.m_iConversionPointThreshold;
+    return *this;
 }
+
+// Linux XP2 RVA 0x2708f40
+int ClansManager::GetConversionPointThreshold() const { return m_iConversionPointThreshold; }
 
 // XP2 pending 0x2825470
 AutoVariableString Instance::toString() const {
