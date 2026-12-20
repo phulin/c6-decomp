@@ -8,21 +8,16 @@ namespace GameCore::AI {
 class AdjustUnitAttackWallWholeGamePromotionClassEffect : public GameCore::AI::GameEffectAnalysis {
 public:
     class AttackPromotionClassData;
-    // XP2 declaration 0x20cdb70
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cdc70
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
 class AdjustUnitAttackWallWholeGamePromotionClassEffect::AttackPromotionClassData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20defd0
     AttackPromotionClassData();
-    // XP2 declaration 0x20e1a20
-    virtual ~AttackPromotionClassData();
+    ~AttackPromotionClassData() override;
 private:
+    friend class AdjustUnitAttackWallWholeGamePromotionClassEffect;
     bool m_enable;  // 0x8
     GameCore::UnitPromotionClassTypes m_ClassTag;  // 0xc
 };

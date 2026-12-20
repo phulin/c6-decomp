@@ -8,21 +8,16 @@ namespace GameCore::AI {
 class AdjustUnitBypassWallEffect : public GameCore::AI::GameEffectAnalysis {
 public:
     class BypassData;
-    // XP2 declaration 0x20cd2d0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cd390
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
 class AdjustUnitBypassWallEffect::BypassData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20def00
     BypassData();
-    // XP2 declaration 0x20e1990
-    virtual ~BypassData();
+    ~BypassData() override;
 private:
+    friend class AdjustUnitBypassWallEffect;
     bool m_enable;  // 0x8
 };
 

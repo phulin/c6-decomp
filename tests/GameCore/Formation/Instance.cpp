@@ -101,6 +101,15 @@
 
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/AdjustUnitSpyOperationTimeEffect.hpp"
+#include "GameCore/AI/AdjustUnitAttackWallEffect.hpp"
+#include "GameCore/AI/AdjustUnitAttackWallWholeGamePromotionClassEffect.hpp"
+#include "GameCore/AI/AdjustUnitBypassWallEffect.hpp"
+#include "GameCore/AI/AdjustUnitCannotAttackEffect.hpp"
+#include "GameCore/AI/AdjustUnitGrantExperienceEffect.hpp"
+#include "GameCore/AI/AdjustUnitMovement.hpp"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
 #include "GameCore/AI/AllUnitsAnalyzer.hpp"
@@ -5333,6 +5342,155 @@ void unitModifierValues(Fixture& f, Test::DefinitionContext& definitions, GameEf
     analysis.Player = &f.game.players[0];
     analysis.StartTurn = 1;
     analysis.TimeHorizon = 4;
+    {
+        using Data = std::unique_ptr<AI::GameEffectAnalysis::AnalysisData>;
+        AI::GameModifierAnalysis input;
+        input.Player = &f.game.players[0];
+        input.City = &f.city;
+        input.StartTurn = 1;
+        input.TimeHorizon = 4;
+        AI::AdjustUnitMovement movement;
+        Data amount(movement.InitializeData({{"Amount", "2"}}));
+        check(movement.Analyze(input, amount.get(), changes) && input.ExpectedBonusValue == 75,
+              "city fallback multiplies fractional production before three turns of income");
+        input.Unit = &unit;
+        input.City = nullptr;
+        AI::AdjustUnitAttackWallEffect attack;
+        AI::AdjustUnitBypassWallEffect bypass;
+        for (const auto* effect : std::array<const AI::GameEffectAnalysis*, 2>{&attack, &bypass}) {
+            Data disabled(effect->InitializeData({{"Enable", "0"}}));
+            check(!effect->Analyze(input, nullptr, changes) && effect->Analyze(input, disabled.get(), changes) &&
+                  input.ExpectedBonusValue == 75, "wall actions only check for data");
+        }
+
+        auto& classes = const_cast<Def::UnitPromotionClassCollection&>(
+            GameCore::Definitions::GetUnitPromotionClassDefinitions());
+        check(!classes.size(), "temporary wall class catalog");
+        auto melee = std::make_unique<Def::UnitPromotionClass>();
+        melee->SetCollectionIndex(0);
+        melee->SetPromotionClassType("PROMOTION_CLASS_MELEE");
+        classes.push_back(std::move(melee));
+        const Stats::Unit counted[] = {{unit.health, 0, 2}, {scout.health, 1, 2}};
+        f.stats_types[0].promotion_class = 0;
+        f.stats.units = counted;
+        f.player.statistics = &f.stats;
+        AI::AdjustUnitAttackWallWholeGamePromotionClassEffect walls;
+        Data enabled(walls.InitializeData({{"PromotionClass", "PROMOTION_CLASS_MELEE"}}));
+        Data disabled(walls.InitializeData({{"PromotionClass", "PROMOTION_CLASS_MELEE"}, {"Enable", "0"}}));
+        Data unknown(walls.InitializeData({}));
+        check(!walls.Analyze(input, nullptr, changes) && walls.Analyze(input, unknown.get(), changes) &&
+              walls.Analyze(input, disabled.get(), changes) && input.ExpectedBonusValue == 75 &&
+              walls.Analyze(input, enabled.get(), changes) && input.ExpectedBonusValue == 78,
+              "only enabled matching promotion class receives timed combat income");
+        classes.clear();
+        f.stats.units = {};
+        f.player.statistics = nullptr;
+
+        AI::AdjustUnitGrantExperienceEffect grant;
+        Data small(grant.InitializeData({{"Amount", "14"}}));
+        Data full(grant.InitializeData({{"Amount", "1000"}}));
+        Data negative(grant.InitializeData({{"Amount", "-1"}}));
+        auto& level = f.xp(unit).level;
+        const auto saved = level;
+        level = 2;
+        input.ExpectedBonusValue = 0;
+        check(!grant.Analyze(input, nullptr, changes) && grant.Analyze(input, small.get(), changes) &&
+              !input.ExpectedBonusValue && grant.Analyze(input, full.get(), changes) && input.ExpectedBonusValue == 2 &&
+              grant.Analyze(input, negative.get(), changes) && input.ExpectedBonusValue == 4,
+              "experience uses live threshold and caps negative or oversized grants at the level");
+        level = saved;
+        input.Unit = nullptr;
+        input.Unit1 = GameCore::UnitTypes{0};
+        check(grant.Analyze(input, small.get(), changes) && input.ExpectedBonusValue == 4 &&
+              grant.Analyze(input, full.get(), changes) && input.ExpectedBonusValue == 5,
+              "prospective unit scores at level one");
+
+        AI::AdjustUnitCannotAttackEffect pacifist;
+        auto& manager = global.GetReligiousManager();
+        auto& contextPlayer = definitions.game.players[0];
+        const auto previousId = contextPlayer.id;
+        const auto valid = definitions.processor.players[0].valid;
+        contextPlayer.id = 0;
+        definitions.processor.players[0].valid = true;
+        manager.OnPlayerIntroduced(GameCore::PlayerTypes{0});
+        check(!pacifist.InitializeData({}) && pacifist.Analyze(input, nullptr, changes) &&
+              input.ExpectedBonusValue == 5, "no favored religion leaves bonus unchanged");
+        manager.GetReligiousAi(GameCore::PlayerTypes{0}).SetFavoredReligion(GameCore::ReligionTypes{1});
+        Def::TargetTypeCollection types;
+        auto targetType = std::make_unique<Def::TargetType>();
+        targetType->SetCollectionIndex(0);
+        targetType->SetTargetType("TARGET_RELIGIOUS_CIVILIAN");
+        types.push_back(std::move(targetType));
+        targets.targetTypes = &types;
+        auto& cities = targets.EditKnowledgeBase().m_knownCities;
+        for (int i = 0; i < 5; ++i) {
+            auto& city = cities.emplace_back();
+            city.m_turnsSinceObservation = i == 4 ? 3 : 2;
+            city.m_cityReligion = GameCore::ReligionTypes{i == 3 ? 1 : 2};
+        }
+        auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+        AI::AiTarget target;
+        target.TargetType = AI::AiTargetType{1};
+        list.push_back(target);
+        check(pacifist.Analyze(input, nullptr, changes) && input.ExpectedBonusValue == 5,
+              "other targets fail the half-city threshold");
+        target.TargetType = AI::AiTargetType{0};
+        list.push_back(target);
+        input.TimeHorizon = 5;
+        check(pacifist.Analyze(input, nullptr, changes) && input.ExpectedBonusValue == 4,
+              "one target against three recent cities qualifies and discounts a truncated third");
+        input.Unit1 = GameCore::UnitTypes{-1};
+        check(!pacifist.Analyze(input, nullptr, changes), "cannot attack requires unit context");
+        cities.clear();
+        list.clear();
+        targets.targetTypes = nullptr;
+        manager.Destroy();
+        contextPlayer.id = previousId;
+        definitions.processor.players[0].valid = valid;
+
+        auto& operations = const_cast<Def::UnitOperationCollection&>(GameCore::Definitions::GetUnitOperationDefinitions());
+        check(!operations.size(), "temporary spy operations");
+        for (const auto* name : {"UNITOPERATION_SPY_DISRUPT_ROCKETRY", "UNITOPERATION_SPY_GAIN_SOURCES",
+                                 "UNITOPERATION_SPY_GREAT_WORK_HEIST", "UNITOPERATION_SPY_RECRUIT_PARTISANS",
+                                 "UNITOPERATION_SPY_SABOTAGE_PRODUCTION", "UNITOPERATION_SPY_SIPHON_FUNDS",
+                                 "UNITOPERATION_SPY_STEAL_TECH_BOOST"}) {
+            auto row = std::make_unique<Def::UnitOperation>();
+            row->hash = MakeHash(name);
+            row->index = operations.size();
+            row->operation_type = name;
+            operations.push_back(std::move(row));
+        }
+        auto& database = effects.GetDatabaseUtility();
+        const auto rows = database.GetModifierDefinitions(database.GetUnitPromotionModifiersSql(), "PROMOTION_SPY_LINGUIST");
+        check(rows.size() == 7, "all Linguist links");
+        for (const auto& row : rows) {
+            AI::ModifierAnalyzer entry;
+            check(!analyzer.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(row), entry) &&
+                  dynamic_cast<AI::AdjustUnitSpyOperationTimeEffect*>(entry.EffectAnalyzer) &&
+                  entry.CollectionAnalyzer && !entry.EffectAnalyzerData,
+                  "stock Linguist binds but supplies ReductionPercent where XP2 analysis reads Amount");
+        }
+        auto& weights = const_cast<Def::PseudoYieldCollection&>(GameCore::Definitions::GetPseudoYieldDefinitions());
+        auto weight = std::make_unique<Def::PseudoYield>();
+        weight->SetCollectionIndex(weights.size());
+        weight->SetPseudoYieldType("PSEUDOYIELD_UNIT_SPY");
+        weight->SetDefaultValue(20.0f);
+        weights.push_back(std::move(weight));
+        AI::AdjustUnitSpyOperationTimeEffect spy;
+        Data time(spy.InitializeData({{"Amount", "25"}, {"OperationType", "UNITOPERATION_SPY_GAIN_SOURCES"}}));
+        input.Player = nullptr;
+        check(!spy.InitializeData({{"Amount", "25"}}) && !spy.Analyze(input, nullptr, changes) &&
+              spy.Analyze(input, time.get(), changes) && input.ExpectedBonusValue == 4, "operation and spy context gates");
+        input.Unit = &unit;
+        const int prior = unit.operations.espionage_operation;
+        unit.operations.espionage_operation = 0;
+        check(spy.Analyze(input, time.get(), changes) && input.ExpectedBonusValue == 6, "half weight off mission");
+        unit.operations.espionage_operation = 1;
+        check(spy.Analyze(input, time.get(), changes) && input.ExpectedBonusValue == 11 && !changes.size(),
+              "matching operation uses owner and full spy weight");
+        unit.operations.espionage_operation = prior;
+        operations.clear();
+    }
     check(training.GetNext(analysis) && !training.GetNext(analysis), "one visit per training city");
     training.ClearCollection(analysis);
     check(analysis.City == &f.city && analysis.CollectionIndex.FoundItem &&
@@ -5393,7 +5551,25 @@ void unitModifierValues(Fixture& f, Test::DefinitionContext& definitions, GameEf
                          {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
         rates.effects[1].change = 10;
         build.yields = &rates;
-        build.CalculateYields();
+        {
+            const GameCore::UnitTypes none{-1};
+            build.evaluators.clear();
+            check(build.CachedPresentValueOf(none) == Q8{-9999}, "missing plot evaluations precede sentinel");
+            build.evaluators.emplace_back();
+            build.unitValues().clear();
+            for (int value : {0, 1, -1, 2, 0}) build.unitValues().push_back(Q8{value});
+            build.CalculateYields();
+            build.unitValues().clear();
+            check(build.CachedPresentValueOf(none) == Q8{} && build.CachedPresentValueOf(builder) == Q8{},
+                  "unit cache sentinel and zero entry");
+            AI::GameModifierAnalysis input;
+            input.Player = &player;
+            AI::AdjustUnitGrantExperienceEffect grant;
+            std::unique_ptr<AI::GameEffectAnalysis::AnalysisData> data(grant.InitializeData({{"Amount", "15"}}));
+            check(grant.Analyze(input, data.get(), changes) && input.ExpectedBonusValue == 2,
+                  "untyped grants count positive cached unit values once per definition");
+            build.evaluators.clear();
+        }
         analysis.Unit = nullptr;
         analysis.City = &f.city;
         check(analyzer.AnalyzeModifier(analysis, production, changes) && analysis.ExpectedBonusValue == 40,
@@ -5562,6 +5738,21 @@ void promotionMoves(Test::DefinitionContext& definitions) {
         CREATE TABLE UnitPromotionModifiers(UnitPromotionType, ModifierId);
         CREATE TABLE BuildingModifiers(BuildingType, ModifierId);
         INSERT INTO BuildingModifiers VALUES ('BUILDING_BARRACKS','BARRACKS_TRAINED_UNIT_XP_MODIFIER');
+        INSERT INTO DynamicModifiers VALUES
+            ('MODIFIER_PLAYER_UNIT_ADJUST_SPY_OPERATION_TIME','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME');
+        INSERT INTO ModifierArguments VALUES
+            ('SPY_LINGUIST_ROCKETRYTIME','OperationType','UNITOPERATION_SPY_DISRUPT_ROCKETRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_SOURCESTIME','OperationType','UNITOPERATION_SPY_GAIN_SOURCES','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_HEISTTIME','OperationType','UNITOPERATION_SPY_GREAT_WORK_HEIST','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_PARTISANSTIME','OperationType','UNITOPERATION_SPY_RECRUIT_PARTISANS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_SABOTAGETIME','OperationType','UNITOPERATION_SPY_SABOTAGE_PRODUCTION','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_SIPHONTIME','OperationType','UNITOPERATION_SPY_SIPHON_FUNDS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPY_LINGUIST_STEALTECHTIME','OperationType','UNITOPERATION_SPY_STEAL_TECH_BOOST','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO UnitPromotionModifiers SELECT 'PROMOTION_SPY_LINGUIST', ModifierId FROM ModifierArguments;
+        INSERT INTO Modifiers SELECT ModifierId,'MODIFIER_PLAYER_UNIT_ADJUST_SPY_OPERATION_TIME',0,0,0,0,NULL,NULL,NULL,NULL
+            FROM UnitPromotionModifiers;
+        INSERT INTO ModifierArguments SELECT ModifierId,'ReductionPercent','25','ARGTYPE_IDENTITY',NULL,NULL
+            FROM UnitPromotionModifiers;
         INSERT INTO DynamicModifiers VALUES
             ('MODIFIER_PLAYER_UNIT_ADJUST_CLEAR_TERRAIN_START_MOVEMENT','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT'),
             ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_ZOC','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_ZOC'),

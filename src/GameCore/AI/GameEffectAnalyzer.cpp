@@ -39,6 +39,12 @@
 #include "GameCore/AI/SinglePlotYieldsAnalyzer.hpp"
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
+#include "GameCore/AI/AdjustUnitAttackWallEffect.hpp"
+#include "GameCore/AI/AdjustUnitBypassWallEffect.hpp"
+#include "GameCore/AI/AdjustUnitAttackWallWholeGamePromotionClassEffect.hpp"
+#include "GameCore/AI/AdjustUnitSpyOperationTimeEffect.hpp"
+#include "GameCore/AI/AdjustUnitCannotAttackEffect.hpp"
+#include "GameCore/AI/AdjustUnitGrantExperienceEffect.hpp"
 #include "GameCore/AI/AdjustUnitMovement.hpp"
 #include "GameCore/AI/AdjustParadropEffect.hpp"
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
@@ -3295,15 +3301,20 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustUnitXpEffect adjustUnitXp;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), &adjustUnitXp);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BUILD_CHARGES"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BYPASS_WALLS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CANNOT_ATTACK"), nullptr);
+    static AdjustUnitBypassWallEffect bypassWall;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BYPASS_WALLS"), &bypassWall);
+    static AdjustUnitCannotAttackEffect cannotAttack;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CANNOT_ATTACK"), &cannotAttack);
     static AdjustUnitExtraMovesEffect unitExtraMoves;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT"), &unitExtraMoves);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DIRECT_LOYALTY_DAMAGE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"), nullptr);
+    static AdjustUnitAttackWallEffect attackWall;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK"), &attackWall);
+    static AdjustUnitAttackWallWholeGamePromotionClassEffect attackWallWholeGamePromotionClass;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"), &attackWallWholeGamePromotionClass);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE"), nullptr);
+    static AdjustUnitGrantExperienceEffect grantExperience;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE"), &grantExperience);
     static AdjustUnitTerrainEffect ignoreTerrain;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"), &ignoreTerrain);
     static AdjustUnitMovement unitMovement;
@@ -3314,7 +3325,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"), &pillageImprovementModEffect);
     static AdjustSeeThroughEffect unitSeeThrough;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES"), &unitSeeThrough);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"), nullptr);
+    static AdjustUnitSpyOperationTimeEffect spyOperationTime;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"), &spyOperationTime);
     static AdjustUnitStrengthReductionEffect strengthReduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_STRENGTH_REDUCTION_FOR_DAMAGE_MODIFIER"), &strengthReduction);
     static AdjustCityEraTagUnitProductionEffect eraTagProduction;
