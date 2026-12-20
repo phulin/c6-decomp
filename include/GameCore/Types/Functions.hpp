@@ -66,6 +66,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(UnitTypes type);
 [[nodiscard]] UnitTypes GetIndex(UnitTypes type);
 [[nodiscard]] const char* GetName(UnitTypes type);
+[[nodiscard]] const char* GetDisplayName(UnitTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(UnitAbilityTypes type);
 [[nodiscard]] UnitAbilityTypes GetIndex(UnitAbilityTypes type);
@@ -74,6 +75,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(BuildingTypes type);
 [[nodiscard]] BuildingTypes GetIndex(BuildingTypes type);
 [[nodiscard]] const char* GetName(BuildingTypes type);
+[[nodiscard]] const char* GetDisplayName(BuildingTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(CivilizationTypes type);
 [[nodiscard]] CivilizationTypes GetIndex(CivilizationTypes type);
@@ -98,6 +100,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(ResourceTypes type);
 [[nodiscard]] ResourceTypes GetIndex(ResourceTypes type);
 [[nodiscard]] const char* GetName(ResourceTypes type);
+[[nodiscard]] const char* GetDisplayName(ResourceTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(YieldTypes type);
 [[nodiscard]] YieldTypes GetIndex(YieldTypes type);
@@ -174,6 +177,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(TechTypes type);
 [[nodiscard]] TechTypes GetIndex(TechTypes type);
 [[nodiscard]] const char* GetName(TechTypes type);
+[[nodiscard]] const char* GetDisplayName(TechTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(ReligionTypes type);
 [[nodiscard]] ReligionTypes GetIndex(ReligionTypes type);
@@ -186,6 +190,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(AllianceTypes type);
 [[nodiscard]] AllianceTypes GetIndex(AllianceTypes type);
 [[nodiscard]] const char* GetName(AllianceTypes type);
+[[nodiscard]] const char* GetDisplayName(AllianceTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(EmergencyTypes type);
 [[nodiscard]] EmergencyTypes GetIndex(EmergencyTypes type);
@@ -214,6 +219,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(AI::DiplomaticActions type);
 [[nodiscard]] AI::DiplomaticActions GetIndex(AI::DiplomaticActions type);
 [[nodiscard]] const char* GetName(AI::DiplomaticActions type);
+[[nodiscard]] const char* GetDisplayName(AI::DiplomaticActions type);
 
 [[nodiscard]] std::uint32_t GetHash(AI::DiplomaticStates type);
 [[nodiscard]] AI::DiplomaticStates GetIndex(AI::DiplomaticStates type);
@@ -234,6 +240,7 @@ template<class Collection, class T>
 [[nodiscard]] std::uint32_t GetHash(GreatWorkTypes type);
 [[nodiscard]] GreatWorkTypes GetIndex(GreatWorkTypes type);
 [[nodiscard]] const char* GetName(GreatWorkTypes type);
+[[nodiscard]] const char* GetDisplayName(GreatWorkTypes type);
 
 [[nodiscard]] std::uint32_t GetHash(GreatPersonIndividualTypes type);
 [[nodiscard]] GreatPersonIndividualTypes GetIndex(GreatPersonIndividualTypes type);

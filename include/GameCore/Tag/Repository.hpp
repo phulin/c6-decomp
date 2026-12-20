@@ -51,9 +51,8 @@ struct Repository {
     [[nodiscard]] bool HasTag(const char* type, const char* tag) const;
     [[nodiscard]] bool HasTag(const char* type, const std::string& tag) const;
 
-public:
     // XP2 declaration 0x290dfa0
-    void Destruct();
+    ~Repository();
 };
 
 } // namespace GameCore::Tag

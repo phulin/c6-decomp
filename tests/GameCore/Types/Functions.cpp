@@ -80,6 +80,7 @@
 
 #include <concepts>
 #include <stdexcept>
+#include <string_view>
 
 namespace {
 using namespace GameCore;
@@ -106,12 +107,21 @@ void catalog(const Definition::DefinitionCollectionWithTypeIndex<Row>& collectio
         row->SetName("LOC_DISPLAY");
         check(row->GetName() == row->name.c_str(), "borrowed display name");
     }
+    if constexpr (requires { GetDisplayName(key); }) {
+        check(!*GetDisplayName(key), "empty display catalog");
+        row->SetName("LOC_DISPLAY");
+    }
     rows.push_back(std::move(row));
     const auto* first = rows.At(0);
     check(GetHash(key) == first->GetTypeHash() && GetIndex(key) == key &&
           GetName(key) == first->GetTypeName(), "enum overloads use this catalog");
     check(GetHashT<Enum>(0) == first->GetTypeHash() && GetIndexT<Enum>(0) == key &&
           GetNameT<Enum>(0) == first->GetTypeName(), "HashID forwards to the matching overload");
+    if constexpr (requires { GetDisplayName(key); }) {
+        check(GetDisplayName(key) == first->GetName() &&
+              std::string_view(GetDisplayName(key)) == "LOC_DISPLAY" &&
+              !*GetDisplayName(Enum(1)), "display overload borrows the populated field");
+    }
     if constexpr (requires { first->GetName(); })
         check(GetTypeDisplayNameT(rows, key) == first->GetName(), "row display name");
     if constexpr (requires { first->GetDescription(); })
@@ -119,7 +129,36 @@ void catalog(const Definition::DefinitionCollectionWithTypeIndex<Row>& collectio
     rows.clear();
 }
 
+template<class Enum, class Row>
+void expansion_lookup(const Definition::DefinitionCollectionWithTypeIndex<Row>& collection,
+                      void (Row::*set_type)(const char*), const char* name) {
+    auto& rows = mutable_rows(collection);
+    auto row = std::make_unique<Row>();
+    (row.get()->*set_type)(name);
+    row->SetCollectionIndex(17);
+    const auto hash = row->GetTypeHash();
+    const auto* text = row->GetTypeName();
+    rows.push_back(std::move(row));
+    const auto key = Enum(hash);
+    check(hash >= 2048 && GetTypeHashT(rows, Enum(0)) == hash && GetTypeHashT(rows, key) == hash &&
+          GetTypeIndexT(rows, Enum(0)) == Enum(0) && GetTypeIndexT(rows, key) == Enum(17) &&
+          GetTypeNameT(rows, Enum(0)) == text && GetTypeNameT(rows, key) == text,
+          "primary and hashed lookups share the row and distinguish stored index");
+    const auto missing = Enum(hash ^ 1u);
+    check(GetTypeHashT(rows, missing) == (hash ^ 1u) && GetTypeIndexT(rows, missing) == Enum(-1) &&
+          !*GetTypeNameT(rows, missing), "unknown hash survives only hash conversion");
+    check(GetTypeHashT(rows, Enum(1)) == UINT32_MAX && GetTypeIndexT(rows, Enum(1)) == Enum(-1) &&
+          !*GetTypeNameT(rows, Enum(1)), "reject out-of-range small keys");
+    rows.clear();
+}
+
 void catalogs() {
+    expansion_lookup<WMDTypes>(Definitions::GetWMDDefinitions(),
+        &Definition::WMD::SetWeaponType, "WMD_TEST");
+    expansion_lookup<SecretSocietyTypes>(Definitions::GetSecretSocietyDefinitions(),
+        &Definition::SecretSociety::SetSecretSocietyType, "SOCIETY_TEST");
+    expansion_lookup<HeroClassTypes>(Definitions::GetHeroClassDefinitions(),
+        &Definition::HeroClass::SetHeroClassType, "HERO_TEST");
     catalog<AgendaTypes>(Definitions::GetAgendaDefinitions());
     catalog<AI::AiEvent>(Definitions::GetAiEventDefinitions());
     catalog<AI::AiScoutUseType>(Definitions::GetAiScoutUseDefinitions());
@@ -233,7 +272,7 @@ void units() {
           GetName(threshold) == rows.At(0)->GetTypeName(), "enum overloads");
     check(GetHashT<UnitTypes>(0) == 2048 && GetIndexT<UnitTypes>(0x80000000u) == UnitTypes(8) &&
           GetNameT<UnitTypes>(0x80000000u) == rows.At(2)->GetTypeName(), "HashID forwarding");
-    check(GetTypeHashT(rows, high) == 0x80000000u && GetTypeDisplayNameT(rows, high) == rows.At(2)->GetName(),
+    check(GetTypeHashT(rows, high) == 0x80000000u && GetDisplayName(high) == rows.At(2)->GetName(),
           "unsigned key and display field");
     add(2048, 32, "UNIT_SETTLER", "LOC_UNIT_SETTLER_NAME");
     check(GetTypeIndexT(rows, threshold) == UnitTypes(32) &&

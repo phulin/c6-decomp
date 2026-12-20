@@ -30,12 +30,14 @@ rva	implementation	test	status	limits
 0x2951490	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29514b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29514d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29514f0	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	Unit display field from the context repository. No localization.
 0x2951510	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951530	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951550	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951590	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29515b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29515d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29515f0	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	Building display field from the context repository. No localization.
 0x2951610	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951630	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951650	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -54,6 +56,7 @@ rva	implementation	test	status	limits
 0x2951890	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29518b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29518d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29518f0	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	Resource display field from the context repository. No localization.
 0x2951910	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951930	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2951950	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -111,6 +114,7 @@ rva	implementation	test	status	limits
 0x2952210	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952230	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952250	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952270	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	Technology display field from the context repository. No localization.
 0x2952290	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29522b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29522d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -120,6 +124,7 @@ rva	implementation	test	status	limits
 0x2952390	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29523b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29523d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29523f0	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	Alliance display field from the context repository. No localization.
 0x2952410	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952430	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952450	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -141,6 +146,7 @@ rva	implementation	test	status	limits
 0x2952710	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952730	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952750	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952770	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	DiplomaticAction display field from the context repository. No localization.
 0x2952790	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29527b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29527d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -156,6 +162,7 @@ rva	implementation	test	status	limits
 0x2952990	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29529b0	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29529d0	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29529f0	GameCore::Types::GetDisplayName	tests/GameCore/Types/Functions.cpp catalog	implemented	GreatWork display field from the context repository. No localization.
 0x2952a10	GameCore::Types::GetHash	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952a30	GameCore::Types::GetIndex	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2952a50	GameCore::Types::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -337,6 +344,9 @@ rva	implementation	test	status	limits
 0x2956330	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2956390	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2956410	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956490	GameCore::Types::GetTypeHashT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	WMD instantiation of the shared conversion template. Synthetic context rows.
+0x29564f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	WMD instantiation of the shared conversion template. Synthetic context rows.
+0x2956550	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	WMD instantiation of the shared conversion template. Synthetic context rows.
 0x2956650	GameCore::Types::GetTypeHashT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x29566b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2956710	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
@@ -450,6 +460,12 @@ rva	implementation	test	status	limits
 0x2959ab0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2959b10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2959b90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959c10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	SecretSociety instantiation of the shared conversion template. Synthetic context rows.
+0x2959c70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	SecretSociety instantiation of the shared conversion template. Synthetic context rows.
+0x2959cd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	SecretSociety instantiation of the shared conversion template. Synthetic context rows.
+0x2959dd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	HeroClass instantiation of the shared conversion template. Synthetic context rows.
+0x2959e30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	HeroClass instantiation of the shared conversion template. Synthetic context rows.
+0x2959e90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp expansion_lookup	implemented	HeroClass instantiation of the shared conversion template. Synthetic context rows.
 0x2959f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2959ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x295a050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.

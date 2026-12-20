@@ -1343,6 +1343,18 @@ void CheckTagQueries() {
     const Tags::Link links[]{{"C", "ALPHA"}, {"B", "GAMMA"}, {"B", "ALPHA"},
                              {"A", "ALPHA"}, {"B", "ALPHA"}};
     auto repo = Tags::Construct(types, vocabularies, tags, links);
+    {
+        auto copy = repo;
+        Tags::Id index = 42;
+        Check(copy.GetTypeIndex("B", index) && index == 1 &&
+              !copy.GetTypeIndex("BB", index) && index == 1 &&
+              copy.GetTypeIndex(7u, index) && index == 1 &&
+              !copy.GetTypeIndex(8u, index) && index == 1, "first match and interior misses");
+        const auto forward = copy.GetTypeTagRange(index);
+        Check(forward.size() == 3 && forward.data() == copy.type_tags.data() + 1 &&
+              copy.GetTypeTagRange(3).empty(), "forward bounds include duplicate links");
+    }
+    // Dropping a populated copy leaves both indexes of the original alive.
     const auto range = repo.GetTagTypeRange(0);
     const auto gap = repo.GetTagTypeRange(1);
     Check(range.data() == repo.tag_types.data() && range.size() == 4 &&
