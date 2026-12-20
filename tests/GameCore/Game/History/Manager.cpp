@@ -728,7 +728,10 @@ void registry() {
     ResourceClimate fuel;
     UnitPillage::World roads{f.builder, health};
     GameCore::Map::Route::Builder routes{roads, fuel};
-    routes.definitions = {{GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 2}};
+    GameCore::Definition::Route railroad_row;
+    railroad_row.SetRouteType("ROUTE_RAILROAD");
+    railroad_row.SetPlacementValue(2);
+    routes.definitions = {&railroad_row};
     s.routes = &routes;
     GameCore::Congress::Manager congress;
     GameCore::Diplomacy::Manager diplomacy;

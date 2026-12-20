@@ -28,6 +28,7 @@ struct State : Fixture, Combat::HealthEffects {
 
     UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
+    GameCore::Definition::Route road_definition;
     GameCore::Map::Route::Builder routes{pillage, climate};
     GameCore::Map::Instance& world = mapInstance;
     std::vector<Hash> sizes{0x11223344}, continents{0x88776655}, buildings{0x12345678};
@@ -38,7 +39,10 @@ struct State : Fixture, Combat::HealthEffects {
         game.visibility = &sight;
         cities.BindPlotYields(yields);
         harvest.routes = &routes;
-        routes.definitions = {{5000, 0, 0, -1, nullptr, false, false, false, 0.5f}};
+        road_definition.hash = 5000;
+        road_definition.era = 0;
+        road_definition.SetMovementCost(0.5f);
+        routes.definitions = {&road_definition};
         defs.terrains[0].hash = 0x87654321;
         defs.features[0].hash = 0x3210abcd;
         defs.resources.resize(2);

@@ -246,9 +246,16 @@ void placement() {
     across.feature = -1;
     tile.feature = 0;
     check(!f.defs.features[0].IsNoResource() && !allowed(), "no terrain fallback on a feature");
-    f.defs.resource_features = {{"resource_a", "FEATURE_WOODS"}, {"RESOURCE_A", "FEATURE_OTHER"}};
+    GameCore::Definition::Resource_ValidFeature lowercase, other_feature, row;
+    lowercase.SetResourceType("resource_a");
+    lowercase.SetFeatureType("FEATURE_WOODS");
+    other_feature.SetResourceType("RESOURCE_A");
+    other_feature.SetFeatureType("FEATURE_OTHER");
+    f.defs.resource_features = {&lowercase, &other_feature};
     check(!allowed(), "case-sensitive resource name and feature hash");
-    auto& row = f.defs.resource_features.emplace_back("RESOURCE_A", "FEATURE_WOODS");
+    row.SetResourceType("RESOURCE_A");
+    row.SetFeatureType("FEATURE_WOODS");
+    f.defs.resource_features.push_back(&row);
     resource.valid_terrains.clear();
     check(std::string(row.GetResourceType()) == "RESOURCE_A" &&
           std::string(row.GetFeatureType()) == "FEATURE_WOODS" && allowed(),

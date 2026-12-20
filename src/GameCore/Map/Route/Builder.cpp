@@ -304,11 +304,11 @@ bool Builder::CanHaveRoute(const Simulation::Builder::Plot* p, Simulation::Build
     if (type == -1) return true;
     const auto& yields = map.build.yields;
     if (yields.plots.at(p->index).IsWater(yields.defs) || !Simulation::Builder::valid(definitions, type)) return false;
-    const auto& row = definitions[type];
+    const auto& row = *definitions[type];
     const auto& route = map.routes.at(p->index);
     if (row.IsPlacementRequiresRoutePresent() && !route.IsRoute()) return false;
     const Simulation::Builder::Id old = route.GetRouteType();
-    return !Simulation::Builder::valid(definitions, old) || definitions[old].GetPlacementValue() <= row.GetPlacementValue();
+    return !Simulation::Builder::valid(definitions, old) || definitions[old]->GetPlacementValue() <= row.GetPlacementValue();
 }
 
 // Linux XP2 RVA 0x2bcdc10
@@ -324,7 +324,7 @@ Simulation::Builder::Id Builder::GetBestRouteToBuild(const Simulation::Builder::
     const Simulation::Builder::Id plot_owner = map.build.yields.plots.at(p->index).owner;
     Simulation::Builder::Id best = -1, value = -1;
     for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
-        const auto& row = definitions[i];
+        const auto& row = *definitions[i];
         if (row.GetPlacementValue() <= value || !CanHaveRoute(p, i) ||
             (row.IsPlacementRequiresOwnedTile() && plot_owner != owner)) continue;
         if (row.era != -1) {
@@ -345,7 +345,7 @@ Simulation::Builder::Id Builder::GetBestRouteToBuild(const Simulation::Builder::
     // The second scan uses exact placement equality and the last non-unit-only match.
     const Simulation::Builder::Id wanted = Simulation::Builder::Id(Simulation::Builder::Hash(value) + Simulation::Builder::Hash(level));
     for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
-        const auto& row = definitions[i];
+        const auto& row = *definitions[i];
         if ((!row.expansion || !row.expansion->IsBuildOnlyWithUnit()) && row.GetPlacementValue() == wanted) best = i;
     }
     return best;
@@ -377,7 +377,7 @@ void Builder::SetRouteType(const Simulation::Builder::Plot* p, Simulation::Build
         route.movement.cost.reset();
     } else {
         if (!Simulation::Builder::valid(definitions, type)) return;
-        const auto& row = definitions[type];
+        const auto& row = *definitions[type];
         Simulation::Builder::Id era = row.era;
         if (era == -1) {
             const auto& eras = map.build.game.grants.game.config.eras;
@@ -512,7 +512,7 @@ GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(const Simu
 Simulation::Builder::Id Builder::GetBestRoutePossibleInGame() const {
     Simulation::Builder::Id best = -1, value = -1;
     for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
-        const Simulation::Builder::Id placement = definitions[i].GetPlacementValue();
+        const Simulation::Builder::Id placement = definitions[i]->GetPlacementValue();
         if (placement > value) {
             best = i;
             value = placement;
@@ -686,13 +686,13 @@ bool BuildRoute::CanStart(const GameCore::Unit::Operations::Manager& manager, co
         if (visible_only) return true;
         if (route != type) continue;
         const Simulation::Builder::Id charges = Simulation::Builder::GetBuildCharges(unit);
-        const auto* expansion = routes.definitions[type].expansion;
+        const auto* expansion = routes.definitions[type]->expansion;
         const Simulation::Builder::Id cost = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         bool affordable = true;
-        for (const auto& row : routes.costs) {
-            if (row.route != type || !Simulation::Builder::valid(world.yields.defs.resources, row.resource)) continue;
-            const auto amount = Simulation::Builder::account(world, unit.owner).GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned);
-            if (amount < row.GetBuildWithUnitCost()) affordable = false;
+        for (const auto* row : routes.costs) {
+            if (row->route != type || !Simulation::Builder::valid(world.yields.defs.resources, row->resource)) continue;
+            const auto amount = Simulation::Builder::account(world, unit.owner).GetResourceAmount(row->resource, Simulation::ResourceOwnership::Owned);
+            if (amount < row->GetBuildWithUnitCost()) affordable = false;
         }
         return charges >= cost && affordable;
     }
@@ -705,17 +705,17 @@ void BuildRoute::Start(GameCore::Unit::Operations::Manager& manager, const GameC
     auto& unit = Simulation::Builder::actor(world, manager);
     const Simulation::Builder::Id type = PlaceRoute(manager, unit, true);
     if (type != -1) {
-        for (const auto& row : routes.costs) {
-            if (row.route != type || !Simulation::Builder::valid(world.yields.defs.resources, row.resource)) continue;
-            const Simulation::Builder::Id cost = row.GetBuildWithUnitCost();
+        for (const auto* row : routes.costs) {
+            if (row->route != type || !Simulation::Builder::valid(world.yields.defs.resources, row->resource)) continue;
+            const Simulation::Builder::Id cost = row->GetBuildWithUnitCost();
             auto& stock = Simulation::Builder::account(world, unit.owner);
-            if (stock.GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned) < cost) continue;
-            stock.ChangeResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, Simulation::Builder::Id(0u - Simulation::Builder::Hash(cost)),
+            if (stock.GetResourceAmount(row->resource, Simulation::ResourceOwnership::Owned) < cost) continue;
+            stock.ChangeResourceAmount(row->resource, Simulation::ResourceOwnership::Owned, Simulation::Builder::Id(0u - Simulation::Builder::Hash(cost)),
                                        world.players.at(unit.owner).effects);
-            routes.climate.ConsumeResource(unit.owner, row.resource, cost, 2,
+            routes.climate.ConsumeResource(unit.owner, row->resource, cost, 2,
                                           world.game.grants.game.IsMajor(unit.owner));
         }
-        const auto* expansion = routes.definitions[type].expansion;
+        const auto* expansion = routes.definitions[type]->expansion;
         const Simulation::Builder::Id charges = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         SpendCharges(manager, unit, charges);
         data.action = true;
@@ -961,58 +961,8 @@ void Route::SetRouteType(const char* value) {
     hash = value ? GameCore::Utilities::MakeHash(type.c_str()) : 0;
 }
 
-// XP2 pending 0x226d110
-void Route::Construct() {
-    /* XP2 assembly
-    0x226d110: push   r15
-    0x226d112: push   r14
-    0x226d114: push   r13
-    0x226d116: push   r12
-    0x226d118: push   rbx
-    0x226d119: mov    rbx,rdi
-    0x226d11c: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226d121: mov    rax,QWORD PTR [rip+0x18aeb20]        # 3b1bc48 <vtable for GameCore::Definition::Route+0xf48a0>
-    0x226d128: add    rax,0x10
-    0x226d12c: mov    QWORD PTR [rbx],rax
-    0x226d12f: lea    r14,[rbx+0x28]
-    0x226d133: mov    rdi,r14
-    0x226d136: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d13b: lea    r15,[rbx+0x30]
-    0x226d13f: mov    rdi,r15
-    0x226d142: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d147: lea    r13,[rbx+0x38]
-    0x226d14b: mov    rdi,r13
-    0x226d14e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d153: lea    rdi,[rbx+0x40]
-    0x226d157: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226d15c: add    rbx,0x60
-    0x226d160: mov    rdi,rbx
-    0x226d163: pop    rbx
-    0x226d164: pop    r12
-    0x226d166: pop    r13
-    0x226d168: pop    r14
-    0x226d16a: pop    r15
-    0x226d16c: jmp    1fa6a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::DefinitionReferenceCollection()@plt>
-    0x226d171: mov    r12,rax
-    0x226d174: mov    rdi,r13
-    0x226d177: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226d17c: jmp    226d181
-    0x226d17e: mov    r12,rax
-    0x226d181: mov    rdi,r15
-    0x226d184: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226d189: jmp    226d18e
-    0x226d18b: mov    r12,rax
-    0x226d18e: mov    rdi,r14
-    0x226d191: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226d196: jmp    226d19b
-    0x226d198: mov    r12,rax
-    0x226d19b: mov    rdi,rbx
-    0x226d19e: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226d1a3: mov    rdi,r12
-    0x226d1a6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226d110);
-}
+// Linux XP2 RVA 0x226d110
+Route::Route() = default;
 
 // Linux XP2 RVA 0x226d1b0
 void Route::SetDatabaseRowId(std::int32_t value) {
@@ -1044,39 +994,9 @@ void Route::SetIsSupportsBridges(bool value) {
     bridges = value;
 }
 
-// XP2 pending 0x227ffe0
-// XP2 pending 0x2280030
-void Route::Destruct() {
-    /* XP2 assembly
-    0x227ffe0: push   rbx
-    0x227ffe1: mov    rbx,rdi
-    0x227ffe4: mov    rax,QWORD PTR [rip+0x189bc5d]        # 3b1bc48 <vtable for GameCore::Definition::Route+0xf48a0>
-    0x227ffeb: add    rax,0x10
-    0x227ffef: mov    QWORD PTR [rbx],rax
-    0x227fff2: lea    rdi,[rbx+0x60]
-    0x227fff6: call   1fa8250 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::~DefinitionReferenceCollection()@plt>
-    0x227fffb: lea    rdi,[rbx+0x40]
-    0x227ffff: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280004: lea    rdi,[rbx+0x38]
-    0x2280008: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228000d: lea    rdi,[rbx+0x30]
-    0x2280011: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280016: lea    rdi,[rbx+0x28]
-    0x228001a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228001f: mov    rdi,rbx
-    0x2280022: pop    rbx
-    0x2280023: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280030: push   rbx
-    0x2280031: mov    rbx,rdi
-    0x2280034: call   1eead10 <GameCore::Definition::Route::~Route()@plt>
-    0x2280039: mov    rdi,rbx
-    0x228003c: pop    rbx
-    0x228003d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227ffe0);
-}
+// Linux XP2 RVA 0x227ffe0
+// Linux XP2 RVA 0x2280030
+Route::~Route() = default;
 
 // Linux XP2 RVA 0x2300a70
 void Route::SetCollectionIndex(std::uint32_t value) {
@@ -1085,7 +1005,7 @@ void Route::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231e0a0
 void Route::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x23205f0
@@ -1118,38 +1038,8 @@ void Route_ResourceCost::SetRouteType(const char* value) {
     route_type = value ? value : "";
 }
 
-// XP2 pending 0x226d440
-void Route_ResourceCost::Construct() {
-    /* XP2 assembly
-    0x226d440: push   r15
-    0x226d442: push   r14
-    0x226d444: push   rbx
-    0x226d445: mov    rbx,rdi
-    0x226d448: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226d44d: mov    rax,QWORD PTR [rip+0x1899d2c]        # 3b07180 <vtable for GameCore::Definition::Route_ResourceCost+0xdfd98>
-    0x226d454: add    rax,0x10
-    0x226d458: mov    QWORD PTR [rbx],rax
-    0x226d45b: lea    r14,[rbx+0x20]
-    0x226d45f: mov    rdi,r14
-    0x226d462: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d467: lea    rdi,[rbx+0x28]
-    0x226d46b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d470: pop    rbx
-    0x226d471: pop    r14
-    0x226d473: pop    r15
-    0x226d475: ret
-    0x226d476: mov    r15,rax
-    0x226d479: mov    rdi,r14
-    0x226d47c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226d481: jmp    226d486
-    0x226d483: mov    r15,rax
-    0x226d486: mov    rdi,rbx
-    0x226d489: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226d48e: mov    rdi,r15
-    0x226d491: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226d440);
-}
+// Linux XP2 RVA 0x226d440
+Route_ResourceCost::Route_ResourceCost() = default;
 
 // Linux XP2 RVA 0x226d4a0
 void Route_ResourceCost::SetDatabaseRowId(std::int32_t value) {
@@ -1161,33 +1051,9 @@ void Route_ResourceCost::SetBuildWithUnitCost(std::int32_t value) {
     cost = value;
 }
 
-// XP2 pending 0x2280080
-// XP2 pending 0x22800b0
-void Route_ResourceCost::Destruct() {
-    /* XP2 assembly
-    0x2280080: push   rbx
-    0x2280081: mov    rbx,rdi
-    0x2280084: mov    rax,QWORD PTR [rip+0x18870f5]        # 3b07180 <vtable for GameCore::Definition::Route_ResourceCost+0xdfd98>
-    0x228008b: add    rax,0x10
-    0x228008f: mov    QWORD PTR [rbx],rax
-    0x2280092: lea    rdi,[rbx+0x28]
-    0x2280096: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x228009b: lea    rdi,[rbx+0x20]
-    0x228009f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22800a4: mov    rdi,rbx
-    0x22800a7: pop    rbx
-    0x22800a8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x22800b0: push   rbx
-    0x22800b1: mov    rbx,rdi
-    0x22800b4: call   1f55cf0 <GameCore::Definition::Route_ResourceCost::~Route_ResourceCost()@plt>
-    0x22800b9: mov    rdi,rbx
-    0x22800bc: pop    rbx
-    0x22800bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280080);
-}
+// Linux XP2 RVA 0x2280080
+// Linux XP2 RVA 0x22800b0
+Route_ResourceCost::~Route_ResourceCost() = default;
 
 // Linux XP2 RVA 0x2301280
 void Route_ResourceCost::SetCollectionIndex(std::uint32_t value) {
@@ -1229,38 +1095,8 @@ void Route_XP2::SetRouteType(const char* value) {
     hash = value ? GameCore::Utilities::MakeHash(m_RouteType.c_str()) : 0;
 }
 
-// XP2 pending 0x226d930
-void Route_XP2::Construct() {
-    /* XP2 assembly
-    0x226d930: push   r15
-    0x226d932: push   r14
-    0x226d934: push   rbx
-    0x226d935: mov    rbx,rdi
-    0x226d938: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226d93d: mov    rax,QWORD PTR [rip+0x18a3664]        # 3b10fa8 <vtable for GameCore::Definition::Route_XP2+0xe9b40>
-    0x226d944: add    rax,0x10
-    0x226d948: mov    QWORD PTR [rbx],rax
-    0x226d94b: lea    r14,[rbx+0x20]
-    0x226d94f: mov    rdi,r14
-    0x226d952: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226d957: lea    rdi,[rbx+0x28]
-    0x226d95b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226d960: pop    rbx
-    0x226d961: pop    r14
-    0x226d963: pop    r15
-    0x226d965: ret
-    0x226d966: mov    r15,rax
-    0x226d969: mov    rdi,r14
-    0x226d96c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226d971: jmp    226d976
-    0x226d973: mov    r15,rax
-    0x226d976: mov    rdi,rbx
-    0x226d979: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226d97e: mov    rdi,r15
-    0x226d981: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226d930);
-}
+// Linux XP2 RVA 0x226d930
+Route_XP2::Route_XP2() = default;
 
 // Linux XP2 RVA 0x226d990
 void Route_XP2::SetDatabaseRowId(std::int32_t value) {
@@ -1277,33 +1113,9 @@ void Route_XP2::SetBuildWithUnitChargeCost(std::int32_t value) {
     charges = value;
 }
 
-// XP2 pending 0x2280120
-// XP2 pending 0x2280150
-void Route_XP2::Destruct() {
-    /* XP2 assembly
-    0x2280120: push   rbx
-    0x2280121: mov    rbx,rdi
-    0x2280124: mov    rax,QWORD PTR [rip+0x1890e7d]        # 3b10fa8 <vtable for GameCore::Definition::Route_XP2+0xe9b40>
-    0x228012b: add    rax,0x10
-    0x228012f: mov    QWORD PTR [rbx],rax
-    0x2280132: lea    rdi,[rbx+0x28]
-    0x2280136: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x228013b: lea    rdi,[rbx+0x20]
-    0x228013f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280144: mov    rdi,rbx
-    0x2280147: pop    rbx
-    0x2280148: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280150: push   rbx
-    0x2280151: mov    rbx,rdi
-    0x2280154: call   1e1eb10 <GameCore::Definition::Route_XP2::~Route_XP2()@plt>
-    0x2280159: mov    rdi,rbx
-    0x228015c: pop    rbx
-    0x228015d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280120);
-}
+// Linux XP2 RVA 0x2280120
+// Linux XP2 RVA 0x2280150
+Route_XP2::~Route_XP2() = default;
 
 // Linux XP2 RVA 0x23018a0
 void Route_XP2::SetCollectionIndex(std::uint32_t value) {
@@ -1312,7 +1124,7 @@ void Route_XP2::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231e160
 void Route_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e190

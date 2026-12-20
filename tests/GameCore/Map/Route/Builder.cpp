@@ -21,6 +21,7 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
 #include <algorithm>
+#include <deque>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -72,6 +73,25 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
     GameCore::Definition::Route_XP2 rail_rules{};
+    std::deque<GameCore::Definition::Route> route_rows;
+    std::deque<GameCore::Definition::Route_ResourceCost> cost_rows;
+
+    GameCore::Definition::Route& add_route(std::uint32_t hash, Id placement) {
+        auto& row = route_rows.emplace_back();
+        row.hash = hash;
+        row.SetPlacementValue(placement);
+        routes.definitions.push_back(&row);
+        return row;
+    }
+
+    void add_cost(Id route, Id resource, Id amount) {
+        auto& row = cost_rows.emplace_back();
+        row.route = route;
+        row.resource = resource;
+        row.SetBuildWithUnitCost(amount);
+        routes.costs.push_back(&row);
+    }
+
     GameCore::Map::Route::Builder routes{pillage, climate};
     GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 1, 50}, std::nullopt}};
     uo::Definitions operations{{{route_hash}, {forest_hash}, {adjacent_hash}, {remove_hash}}};
@@ -141,7 +161,14 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         build.players[0].stock = &stock;
         rail_rules.SetIsBuildOnlyWithUnit(true);
         rail_rules.SetBuildWithUnitChargeCost(1);
-        routes.definitions = {{0x3333, 1}, {0x4444, 3, 0, 0, &rail_rules, true, true, true, 0.25f}};
+        add_route(0x3333, 1);
+        auto& rail = add_route(0x4444, 3);
+        rail.era = rail.tech = 0;
+        rail.expansion = &rail_rules;
+        rail.SetIsPlacementRequiresRoutePresent(true);
+        rail.SetIsPlacementRequiresOwnedTile(true);
+        rail.SetIsSupportsBridges(true);
+        rail.SetMovementCost(0.25f);
         routes.builders = {{0, 0}, {0, 1}};
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
@@ -405,10 +432,11 @@ void route_selection() {
     Fixture f;
     auto& routes = f.routes;
     auto& road = f.pillage.routes[f.source.index];
-    const auto& rail = routes.definitions[1];
+    const auto& rail = *routes.definitions[1];
+    f.add_cost(1, 0, 5);
     check(rail.GetPlacementValue() == 3 && rail.expansion->IsBuildOnlyWithUnit() && rail.IsSupportsBridges() &&
           rail.IsPlacementRequiresRoutePresent() && rail.IsPlacementRequiresOwnedTile() &&
-          rail.expansion->GetBuildWithUnitChargeCost() == 1 && GameCore::Definition::Route_ResourceCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
+          rail.expansion->GetBuildWithUnitChargeCost() == 1 && routes.costs.back()->GetBuildWithUnitCost() == 5,
           "route definition fields");
     check(routes.GetTypeIndex(0) == 0 && routes.GetTypeIndex(0x4444) == 1 &&
           routes.GetIndex(0x3333) == 0 && routes.GetIndex(77) == -1 && routes.GetIndex(0x9999) == -1,
@@ -449,8 +477,11 @@ void route_selection() {
     routes.SetRouteType(home, 0, 0);
     check(changed.size() == 3 && road.type == 0, "world builder suppresses route signal");
     f.plot.owner = 1;
-    routes.definitions.push_back({0x5555, 3, 0, -1, nullptr, false, true});
-    routes.definitions.push_back({0x6666, 3, 0, -1, nullptr, false, true});
+    for (auto hash : {0x5555u, 0x6666u}) {
+        auto& row = f.add_route(hash, 3);
+        row.era = 0;
+        row.SetIsPlacementRequiresOwnedTile(true);
+    }
     auto& owner = f.grants.State(1);
     GameCore::Player::Influence influence;
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, f.stock};
@@ -519,7 +550,7 @@ void route_upgrades() {
     Fixture f;
     auto& r = f.routes;
     check(r.GetBestRoutePossibleInGame() == 1, "unrestricted maximum includes locked unit routes");
-    r.definitions.push_back({0x5500, 3});
+    f.add_route(0x5500, 3);
     check(r.GetBestRoutePossibleInGame() == 1, "first maximum wins ties");
     auto& roads = f.pillage.routes;
     roads[f.source.index].type = roads[f.target.index].type = roads[0].type = 0;
@@ -541,7 +572,9 @@ void route_upgrades() {
           roads[f.source.index].IsRoutePillaged() && !roads[f.target.index].IsRoutePillaged() &&
           roads[0].type == 0 && !roads[1].IsRoute() && roads[2].type == 0,
           "existing owned roads only, in plot order, preserving pillage");
-    r.definitions = {{1, -1}, {2, -2}};
+    r.definitions.clear();
+    f.add_route(1, -1);
+    f.add_route(2, -2);
     check(r.GetBestRoutePossibleInGame() == -1, "unavailable placements");
     r.definitions.clear();
     check(r.GetBestRoutePossibleInGame() == -1 && f.gameplay.GetCallCount() == 5,
@@ -634,7 +667,7 @@ void radius_routes() {
     f.cities.plots.at(pass).attributes = 1;
     f.cities.plots.at(pass).valid_domains = 5;
     f.yields.plots.at(blocked).impassable = true;
-    roads.definitions.push_back({0x7777, 4});
+    f.add_route(0x7777, 4);
     states.at(equal).type = 1;
     states.at(equal).movement.pillaged = true;
     states.at(high).type = 2;
@@ -897,7 +930,7 @@ void base_route() {
     auto& handler = dynamic_cast<Base&>(*registry.GetHandler(0));
     check(handler.GetType() == 0 && !dynamic_cast<GameCore::Unit::Operations::XP2::BuildRoute*>(&handler), "manager owns base route");
     auto params = handler.MakeParameters();
-    f.routes.definitions[0].SetRouteType("ROUTE_ANCIENT_ROAD");
+    f.route_rows.front().SetRouteType("ROUTE_ANCIENT_ROAD");
     params->modifiers = -1;
     check(dynamic_cast<RouteParameters&>(*params).toString() ==
           "route type: 0 (ROUTE_ANCIENT_ROAD), uiModifiers: 4294967295", "route parameter name");
@@ -905,7 +938,7 @@ void base_route() {
     params.reset();
     check(lifetime.expired(), "route parameters released");
     f.roster().techs.acquired[0] = true;
-    f.routes.costs = {{0, 0, 100}};
+    f.add_cost(0, 0, 100);
     f.routes.builders = {{0, -1}, {-1, 0}, {0, 1}};
     check(!handler.CanStart(m, {}, home, false) && handler.CanStart(m, {}, std::nullopt, true),
           "exclusion allows another route for this unit");
@@ -965,7 +998,11 @@ void route_build() {
     f.routes.builders = {{1, 1}, {0, -1}, {-1, 1}};
     check(!handler.CanStart(m, request, home, true), "unresolved or wrong unit rows");
     f.routes.builders.emplace_back(0, 1);
-    f.routes.costs = {{0, 0, 100}, {1, -1, 20}, {1, 0, 2}, {1, 0, 2}, {1, 1, 1}};
+    f.add_cost(0, 0, 100);
+    f.add_cost(1, -1, 20);
+    f.add_cost(1, 0, 2);
+    f.add_cost(1, 0, 2);
+    f.add_cost(1, 1, 1);
     f.stock.Stock()[0].amounts[0] = 3;
     f.stock.Stock()[0].reserved = 2;
     f.stock.Stock()[1].amounts[0] = 1;
@@ -1220,18 +1257,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x226d110 Route::Route
-// XP2 test 0x227ffe0 Route::~Route
-// XP2 test 0x2280030 Route::~Route
-
-// XP2 test 0x226d440 Route_ResourceCost::Route_ResourceCost
-// XP2 test 0x2280080 Route_ResourceCost::~Route_ResourceCost
-// XP2 test 0x22800b0 Route_ResourceCost::~Route_ResourceCost
-
-// XP2 test 0x226d930 Route_XP2::Route_XP2
-// XP2 test 0x2280120 Route_XP2::~Route_XP2
-// XP2 test 0x2280150 Route_XP2::~Route_XP2
 
 // XP2 test 0x2bce230 Builder::RestoreVisualState
 

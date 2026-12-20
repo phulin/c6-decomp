@@ -150,9 +150,9 @@ bool Builder::CanHaveResource(const Simulation::ResourceReveal::Plot* plot, Simu
 
     if (tile.feature != -1) {
         const auto hash = defs.features.at(tile.feature).hash;
-        for (const auto& row : defs.resource_features) {
-            if (!std::strcmp(row.GetResourceType(), type.GetResourceType()) &&
-                GameCore::Utilities::MakeHash(row.GetFeatureType()) == hash) return true;
+        for (const auto* row : defs.resource_features) {
+            if (!std::strcmp(row->GetResourceType(), type.GetResourceType()) &&
+                GameCore::Utilities::MakeHash(row->GetFeatureType()) == hash) return true;
         }
         return false;
     }
