@@ -51,6 +51,41 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(result["status"], "unverified")
         self.assertEqual(result["bases"][2]["measured"]["bits"], 192)
 
+    def test_virtual_offset_witness(self):
+        self.native["bases"].append(dict(name="V", decl="public virtual V", offset_gap="location expression"))
+        evidence = {("X", "V"): (24, "symbol")}
+        result = layout.check(self.native, self.actual, evidence)
+        self.assertEqual(result["status"], "exact")
+        self.assertEqual(result["bases"][-1]["offset_source"], "symbol")
+        self.actual["bases"][-1]["bits"] = 0
+        self.assertEqual(layout.check(self.native, self.actual, evidence)["mismatches"], ["base V offset"])
+
+    def test_climate_construction_offsets(self):
+        data = layout.CLIMATE + "ClimateData"
+        leaf = layout.CLIMATE + "StormModel"
+        model = layout.CLIMATE + "ClimateDataModel"
+        handler = layout.CLIMATE + "ClimateDataHandler"
+        records = {
+            data: dict(name=data, size=16, bases=[], members=[dict(kind="field", offset=0)]),
+            leaf: dict(name=leaf, size=24, bases=[dict(name=data, decl="protected virtual " + data)],
+                       members=[dict(kind="field", artificial=True, name="_vptr$StormModel", offset=0)]),
+            model: dict(name=model, size=40, bases=[dict(name=leaf, decl="public virtual " + leaf)]),
+            handler: dict(name=handler, size=40, members=[], bases=[dict(name=model, decl="public " + model, offset=0)]),
+        }
+        prefix = "_ZTCN8GameCore4Game7Climate18ClimateDataHandlerE"
+        primary = prefix + "0_NS1_16ClimateDataModelE"
+        secondary = prefix + "32_NS1_10StormModelE"
+        symbols = [primary, secondary]
+        offsets = layout.climate_offsets(records, symbols)
+        self.assertEqual(offsets[model, leaf], (32, secondary))
+        self.assertEqual(offsets[leaf, data][0], 8)
+        self.assertNotIn((model, leaf), layout.climate_offsets(records, [secondary]))
+        ambiguous = symbols + [prefix + "24_NS1_10StormModelE"]
+        self.assertNotIn((model, leaf), layout.climate_offsets(records, ambiguous))
+        records[leaf]["size"] += 8
+        records[handler]["size"] += 8
+        self.assertFalse(layout.climate_offsets(records, symbols))
+
     def test_alias_pairing(self):
         self.native["bases"][0]["name"] = "Other"
         self.assertEqual(layout.check(self.native, self.actual)["status"], "unverified")
