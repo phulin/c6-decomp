@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Game/History/ClimateTrade.hpp"
 #include "GameCore/Game/Initialization.hpp"

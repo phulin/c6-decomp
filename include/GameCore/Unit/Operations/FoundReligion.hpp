@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Simulation/Religion/Faith.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Unit/Religion.hpp"

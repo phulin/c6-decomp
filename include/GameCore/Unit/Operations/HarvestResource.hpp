@@ -9,6 +9,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 
+namespace Simulation { struct DistrictWork; }
 namespace Simulation::Initialization { struct Initializer; struct StartingGrants; }
 namespace GameCore::Map::Route { struct Builder; }
 namespace GameCore::Game { struct NationalParks; }

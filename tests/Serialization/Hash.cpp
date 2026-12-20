@@ -67,7 +67,7 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Techs.hpp"
 
 #include <sstream>

@@ -2,7 +2,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 

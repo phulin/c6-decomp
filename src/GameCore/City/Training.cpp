@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -7,11 +9,13 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
 #include <algorithm>

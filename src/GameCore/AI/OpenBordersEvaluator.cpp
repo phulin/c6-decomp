@@ -1,6 +1,6 @@
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -17,7 +17,7 @@ bool ms_bForceOpenBordersWithHuman = false;
 
 // Linux XP2 RVA 0x208a200
 GameCore::FixedPoint OpenBordersEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_OPEN_BORDERS;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_OPEN_BORDERS;
     auto value = DiploActions::GetActionCost(owner, other, diplo, action);
     value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
     value -= DiploActions::GetTrustValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
@@ -26,7 +26,7 @@ GameCore::FixedPoint OpenBordersEvaluator::Cost(const GameCore::Player::Instance
 
 // Linux XP2 RVA 0x208a2a0
 GameCore::FixedPoint OpenBordersEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_OPEN_BORDERS;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_OPEN_BORDERS;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
     if (ms_bForceOpenBordersWithHuman && !owner.game->IsHuman(owner.GetID()) &&

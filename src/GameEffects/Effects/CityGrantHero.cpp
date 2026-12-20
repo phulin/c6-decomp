@@ -4,6 +4,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Game/HeroesManager.hpp"

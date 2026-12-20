@@ -1,3 +1,13 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/Stats/Units.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Definition/Unit_MODE.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
@@ -90,6 +100,14 @@
 #include "GameCore/AI/CityHasGovernorRequirement.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/DistrictYields.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -3432,7 +3450,7 @@ void cultureTurns() {
         digger.EditArchaeology().home_city = first;
         int digs = 0;
         auto listen = signals.unit_event.SubscribeHandle([&](AiEvent event, GameModifierAnalysis* trigger) {
-            if (event != global.indices.AI_EVENT_MANAGE_ARCHAEOLOGIST) return;
+            if (event != global.indices.events.AI_EVENT_MANAGE_ARCHAEOLOGIST) return;
             check(trigger->Plot && trigger->Plot->plot.index == f.local.center &&
                   trigger->UnitList == std::vector<unsigned>{digger.GetID()}, "closest revealed site with a resource");
             ++digs;
@@ -16612,7 +16630,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
         auto& captures = player.GetSignals().unit_event;
         check(!captures.Empty() && player.GetUnits() && player.GetCities() && city.m_pCityBuildAI,
               "NPC capture listener has the live unit roster and city evaluations");
-        const auto captured = GameCore::AI::GlobalAi::Get().indices.AI_EVENT_UNIT_CAPTURED;
+        const auto captured = GameCore::AI::GlobalAi::Get().indices.events.AI_EVENT_UNIT_CAPTURED;
         GameCore::AI::GameModifierAnalysis analysis;
         captures.Emit(captured, nullptr);
         captures.Emit(captured, &analysis);
@@ -17116,7 +17134,7 @@ void threats() {
     weight("PSEUDOYIELD_CITY_ORIGINAL_CAPITAL", 9);
     GameCore::AI::GlobalAi global;
     treeGame.game.global_ai = &global;
-    global.indices.AI_EVENT_UNIT_CAPTURED = GameCore::AI::AiEvent{7};
+    global.indices.events.AI_EVENT_UNIT_CAPTURED = GameCore::AI::AiEvent{7};
     observe(f, targets);
     auto known = targets.GetKnowledgeBase().GetKnownCity(0);
     known.m_isOriginalCapital = false;
@@ -18425,7 +18443,7 @@ struct StrategicLifetimeTest {
             });
             check(signals.YieldBonus.Dispatch(YieldTypes{2}).raw == -146, "preserve fractional yield contributions");
         }
-        check(global.indices.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{1},
+        check(global.indices.settlement.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{1},
               "the decay index follows the catalog");
         ai.EditSettlementValues()[1] = 7;
         planner.m_expansionScore = INT32_MIN + 10;
@@ -18544,11 +18562,11 @@ struct StrategicLifetimeTest {
         auto& indices = global.indices;
         Game::GlobalParameters parameters;
         Context::Globals::ms_pkParameters = &parameters;
-        indices.SETTLEMENT_CITY_MINIMUM_VALUE = CitySettlementPreferences{0};
-        indices.SETTLEMENT_CITY_VALUE_MULTIPLIER = CitySettlementPreferences{1};
-        indices.PSEUDOYIELD_UNIT_SETTLER = PseudoYieldTypes{0};
-        indices.AI_EVENT_DESIRE_SETTLE = AiEvent{1};
-        indices.AI_EVENT_MANAGE_GREAT_PERSON = AiEvent{2};
+        indices.settlement.SETTLEMENT_CITY_MINIMUM_VALUE = CitySettlementPreferences{0};
+        indices.settlement.SETTLEMENT_CITY_VALUE_MULTIPLIER = CitySettlementPreferences{1};
+        indices.pseudo_yields.PSEUDOYIELD_UNIT_SETTLER = PseudoYieldTypes{0};
+        indices.events.AI_EVENT_DESIRE_SETTLE = AiEvent{1};
+        indices.events.AI_EVENT_MANAGE_GREAT_PERSON = AiEvent{2};
         defs.addWeight("PSEUDOYIELD_UNIT_SETTLER", 1);
         auto& writer = defs.addWeight("PSEUDOYIELD_GPP_WRITER", 1);
         defs.append(GetGreatPersonClassDefinitions()).SetPseudoYieldReference(&writer);
@@ -19222,8 +19240,8 @@ struct StrategicLifetimeTest {
         heldCities.Swap(f.cities.players[0].cities.Slots());
         Homeland homeland;
         check(homeland.Initialize(&player) && homeland.priorities().end() - homeland.priorities().begin() == 1 &&
-              homeland.priorities().begin()->GetType() == global.indices.MOVE_FIRST_TURN_SETTLER &&
-              global.indices.MOVE_FIRST_TURN_SETTLER != MoveType{-1} && f.control.update.size() == 2,
+              homeland.priorities().begin()->GetType() == global.indices.tactics.MOVE_FIRST_TURN_SETTLER &&
+              global.indices.tactics.MOVE_FIRST_TURN_SETTLER != MoveType{-1} && f.control.update.size() == 2,
               "the city manager and inherited First Turn Settler share the live priority loop");
         danger[location] = 5;
         polls = 0;

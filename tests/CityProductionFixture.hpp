@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/City/Transfer.hpp"

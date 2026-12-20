@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

@@ -1,4 +1,26 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
+#include "GameCore/Diplomacy/Statement/Delegation.hpp"
+#include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
+#include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
+#include "GameCore/Diplomacy/Statement/RenewAlliance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/Defeat.hpp"
+#include "GameCore/Diplomacy/Statement/Denounce.hpp"
+#include "GameCore/Diplomacy/Statement/Embassy.hpp"
+#include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
+#include "GameCore/Diplomacy/Statement/Greeting.hpp"
+#include "GameCore/Diplomacy/Statement/MakePeace.hpp"
+#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "GameCore/Diplomacy/Statement/Response.hpp"
+#include "GameCore/Diplomacy/Statement/Warning.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Localization/String.hpp"
+#include "Simulation/Diplomacy/Deal.hpp"
+#include "Simulation/Diplomacy/MeetingEffects.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -2385,6 +2407,12 @@ std::unique_ptr<Instance> CopyStatement(const Instance& source) {
                  RenewAlliance, Response, Warning>();
 }
 } // namespace
+
+StatementOwner::operator bool() const { return bool(value); }
+StatementOwner::Statement& StatementOwner::operator*() { return *value; }
+const StatementOwner::Statement& StatementOwner::operator*() const { return *value; }
+StatementOwner::Statement* StatementOwner::operator->() { return value.get(); }
+const StatementOwner::Statement* StatementOwner::operator->() const { return value.get(); }
 
 StatementOwner::StatementOwner(std::unique_ptr<Statement> source) : value(std::move(source)) {}
 StatementOwner::StatementOwner(const Statement& source) : value(CopyStatement(source)) {}

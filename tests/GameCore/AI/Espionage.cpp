@@ -9,7 +9,7 @@
 #include "DefinitionContext.hpp"
 
 #include "GameCore/AI/Religious.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/GameStream.hpp"
 #include "Serialization/PlayerID.hpp"
 #include <sstream>

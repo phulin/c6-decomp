@@ -1,3 +1,4 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"

@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -303,7 +305,7 @@ void Tactical::RecruitUnits() {
 // Linux XP2 RVA 0x2196510
 void Tactical::AssignMoves() {
     if (priorities().begin() == priorities().end()) return;
-    const auto& indices = GlobalAi::Get().indices;
+    const auto& indices = GlobalAi::Get().indices.tactics;
     for (const auto& move : priorities()) {
         m_UnitsForMove.clear();
         m_usedUnits.clear();

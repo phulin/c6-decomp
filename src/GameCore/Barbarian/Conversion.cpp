@@ -1,4 +1,6 @@
+#include "Simulation/FoundCity/Parameters.hpp"
 #include "GameCore/Barbarian/Conversion.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

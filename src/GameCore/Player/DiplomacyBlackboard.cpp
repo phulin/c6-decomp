@@ -1,5 +1,5 @@
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Random.hpp"
 
 #include <algorithm>

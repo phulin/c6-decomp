@@ -1,6 +1,8 @@
 #pragma once
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/Types.hpp"
+
+namespace GameCore::AI { struct ValueManager; }
 
 namespace Simulation::PlotYield {
 

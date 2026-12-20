@@ -1,6 +1,6 @@
 #include "Simulation/Religion/Types.hpp"
 #include "GameEffects/Effects/Religion.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"

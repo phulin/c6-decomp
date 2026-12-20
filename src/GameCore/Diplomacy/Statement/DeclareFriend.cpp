@@ -1,5 +1,9 @@
 #include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
+#include "GameCore/Diplomacy/Action/SetFriend.hpp"
+#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "Localization/String.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 

@@ -1,3 +1,4 @@
+#include "Simulation/FoundCity/PlotYieldEffect.hpp"
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Game/Instance.hpp"

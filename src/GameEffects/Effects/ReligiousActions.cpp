@@ -1,7 +1,8 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"

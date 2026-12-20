@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "Simulation/Combat/Healing.hpp"
 #include "GameEffects/ProposedCombat.hpp"

@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/RandomValueLessThan.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "FixedPointT.hpp"

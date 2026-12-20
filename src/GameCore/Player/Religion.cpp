@@ -1,11 +1,15 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -94,12 +98,23 @@ bool affordable(Id player, std::uint32_t city, FaithItem kind, Id type, Id forma
 
 namespace GameCore::Player {
 
+Religion::ArchiveValues Religion::Values() {
+    return {*this};
+}
+
+bool Religion::HasReligionStrengthEntries() const {
+    return !m_aUnitsReligionStrengthByReligion.m_value.empty();
+}
+
 Religion::Religion(int player, std::uint32_t civilization, bool major, Simulation::ArchiveSync* sync)
     : id(player), level(civilization), is_major(major), m_syncArchive(*this, "PlayerReligion", sync) {}
 
 Religion::Religion(Instance* owner, int player) : Religion(player) {
     parent = owner;
-    spread_distance = spread_tech = great_person_founder = start_inquisition_charges = 0;
+    m_iStartInquisitionCharges.m_value = 0;
+    m_eGreatPersonFounder.m_value = 0;
+    m_eSpreadEnhancingTech.m_value = 0;
+    m_iSpreadDistance.m_value = 0;
 }
 
 // Linux XP2 RVA 0x2b5d9b0
@@ -164,7 +179,7 @@ void Religion::Initialize(Instance& owner, const Simulation::ReligiousActions::R
     id = GetPlayer().GetID();
     archive_id = ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_RELIGION}.GetBits();
     m_syncArchive.SetID(archive_id);
-    strength_by_religion.assign(actions->lifetime.world.religions.religion_hashes.size(), 0);
+    m_aUnitsReligionStrengthByReligion.m_value.assign(actions->lifetime.world.religions.religion_hashes.size(), 0);
     m_kGreatPersonActivatedHandle.Unsubscribe();
     m_kGreatPersonActivatedHandle = activated.SubscribeHandle([this](const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) {
         OnGreatPersonActivated(unit, person);
@@ -177,37 +192,37 @@ void Religion::Reset(std::size_t promotion_classes) {
     const auto& world = actions->lifetime.world;
     auto& faith = world.grants.faith.players.at(id);
     faith.faith_q8 = 0;
-    faith_rate_change = 0;
+    m_xFaithRateChange.m_value.raw = 0;
     faith.pantheon = Simulation::Religion::none;
-    beliefs_earned = 0;
-    great_person_founder = Simulation::Religion::none;
-    holy_city = Simulation::PlotCoord::Default();
-    belief_yields.clear();
-    worship_modifiers.clear();
-    building_discount = 0;
-    spread_distance = world.religions.rules.adjacent_distance;
-    combat_loss = 0;
-    faith_harvest = 0;
-    faith_chop = 0;
-    faith_barbarian_plunder = 0;
-    adopts_ally_religions = false;
-    ally_capital_as_holy_city = 0;
-    holy_sites_as_holy_cities = 0;
-    launched_inquisition = 0;
-    all_follower_beliefs = false;
-    majority_founder_belief = false;
-    faith_per_peaceful_founder = 0;
-    spread_modifier = 0;
-    spread_tech = Simulation::Religion::none;
-    tech_modifier = 0;
-    natural_wonder_relic = 0;
-    dispersal_faith = 0;
-    great_person_pressure = 0;
+    m_iNumBeliefsEarned.m_value = 0;
+    m_eGreatPersonFounder.m_value = Simulation::Religion::none;
+    m_kHolyCityCoord.m_value = Simulation::PlotCoord::Default();
+    m_BeliefYields.m_value.clear();
+    m_BuildingYieldModifiers.m_value.clear();
+    m_iReligionBuildingDiscount.m_value = 0;
+    m_iSpreadDistance.m_value = world.religions.rules.adjacent_distance;
+    m_iCombatLoss.m_value = 0;
+    m_iAddFaithHarvestModifier.m_value = 0;
+    m_iAddFaithChopModifier.m_value = 0;
+    m_iAddFaithBarbarianPlunderModifier.m_value = 0;
+    m_bAdoptsAllyFoundedReligions.m_value = false;
+    m_bTreatAllyCapitalAsHolyCity.m_value = 0;
+    m_bTreatHolySitesAsHolyCity.m_value = 0;
+    m_bInquisition.m_value = 0;
+    m_bGainsAllFollowerBeliefs.m_value = false;
+    m_bFounderBeliefOfMajorityReligion.m_value = false;
+    m_iFaithPerPeacefulReligionFounder.m_value = 0;
+    m_iSpreadMultiplier.m_value = 0;
+    m_eSpreadEnhancingTech.m_value = Simulation::Religion::none;
+    m_iTechEnabledSpreadMultiplier.m_value = 0;
+    m_iNaturalWonderRelic.m_value = 0;
+    m_iFaithFromDispersal.m_value = 0;
+    m_iReligiousPressurePerGreatPersonActivated.m_value = 0;
     m_aiEnableWallAttackWholeGameSameReligion.edit() = 0;
     m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit().assign(promotion_classes, 0);
-    start_inquisition_charges = Simulation::Religion::none;
-    trade_destination = 0;
-    trade_origin = 0;
+    m_iStartInquisitionCharges.m_value = Simulation::Religion::none;
+    m_iSpreadTradeRoutePressureDestinationModifier.m_value = 0;
+    m_iSpreadTradeRoutePressureOriginModifier.m_value = 0;
 }
 
 // Linux XP2 RVA 0x2b5edc0
@@ -231,15 +246,18 @@ bool Religion::HasReligiousFoundingUnit(std::span<const bool> can_found) const {
 }
 
 // Linux XP2 RVA 0x29ecc30
-Simulation::Religion::Id Religion::GetGreatPersonFounder() const { return great_person_founder; }
+Simulation::Religion::Id Religion::GetGreatPersonFounder() const { return m_eGreatPersonFounder.m_value; }
 
 // Linux XP2 RVA 0x2423f50
 void Religion::ChangeReligiousPressurePerGreatPersonActivated(Simulation::Religion::Id delta) {
-    great_person_pressure = Simulation::Religion::add(great_person_pressure, delta);
+    auto& value = m_iReligiousPressurePerGreatPersonActivated.m_value;
+    value = Simulation::Religion::add(value, delta);
 }
 
 // Linux XP2 RVA 0x2b62490
-Simulation::Religion::Id Religion::GetReligiousPressurePerGreatPersonActivated() const { return great_person_pressure; }
+Simulation::Religion::Id Religion::GetReligiousPressurePerGreatPersonActivated() const {
+    return m_iReligiousPressurePerGreatPersonActivated.m_value;
+}
 
 // Linux XP2 RVA 0x2b5e980
 void Religion::OnGreatPersonActivated(const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) const {
@@ -255,32 +273,41 @@ void Religion::OnGreatPersonActivated(const GameCore::Unit::Instance* unit, Simu
 
 // Linux XP2 RVA 0x2421610
 void Religion::ChangeFaithFromDispersal(Simulation::Religion::Id delta) {
-    dispersal_faith = Simulation::Religion::add(dispersal_faith, delta);
+    m_iFaithFromDispersal.m_value = Simulation::Religion::add(m_iFaithFromDispersal.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2423ed0
-void Religion::ChangeFaithHarvestModifier(Simulation::Religion::Id delta) { faith_harvest = Simulation::Religion::add(faith_harvest, delta); }
+void Religion::ChangeFaithHarvestModifier(Simulation::Religion::Id delta) {
+    auto& value = m_iAddFaithHarvestModifier.m_value;
+    value = Simulation::Religion::add(value, delta);
+}
 
 // Linux XP2 RVA 0x2d9fb70
-Simulation::Religion::Id Religion::GetFaithHarvestModifier() const { return faith_harvest; }
+Simulation::Religion::Id Religion::GetFaithHarvestModifier() const { return m_iAddFaithHarvestModifier.m_value; }
 
 // Linux XP2 RVA 0x2423f00
-void Religion::ChangeFaithChopModifier(Simulation::Religion::Id delta) { faith_chop = Simulation::Religion::add(faith_chop, delta); }
+void Religion::ChangeFaithChopModifier(Simulation::Religion::Id delta) {
+    auto& value = m_iAddFaithChopModifier.m_value;
+    value = Simulation::Religion::add(value, delta);
+}
 
 // Linux XP2 RVA 0x24243a0
-void Religion::SetNaturalWonderRelic(Simulation::Religion::Id delta) { natural_wonder_relic = Simulation::Religion::add(natural_wonder_relic, delta); }
+void Religion::SetNaturalWonderRelic(Simulation::Religion::Id delta) {
+    auto& value = m_iNaturalWonderRelic.m_value;
+    value = Simulation::Religion::add(value, delta);
+}
 
 // Linux XP2 RVA 0x2422220
 void Religion::ChangeReligionBuildingDiscount(Simulation::Religion::Id delta) {
-    building_discount = Simulation::Religion::add(building_discount, delta);
+    m_iReligionBuildingDiscount.m_value = Simulation::Religion::add(m_iReligionBuildingDiscount.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2889760
-Simulation::Religion::Id Religion::GetReligionBuildingDiscount() const { return building_discount; }
+Simulation::Religion::Id Religion::GetReligionBuildingDiscount() const { return m_iReligionBuildingDiscount.m_value; }
 
 // Linux XP2 RVA 0x2b60680
 void Religion::AddReligiousBuildingModifier(Simulation::Religion::Id yield, Simulation::Religion::Id percent, bool founder_only) {
-    worship_modifiers.push_back({yield, percent, founder_only});
+    m_BuildingYieldModifiers.m_value.push_back({yield, percent, founder_only});
 }
 
 // Linux XP2 RVA 0x2b606e0
@@ -290,32 +317,38 @@ Simulation::Religion::Id Religion::GetWorshipBuilding(const GameCore::Game::Reli
 }
 
 // Linux XP2 RVA 0x2b61630
-void Religion::SetTreatHolySitesAsHolyCities(bool value) { holy_sites_as_holy_cities = value; }
+void Religion::SetTreatHolySitesAsHolyCities(bool value) { m_bTreatHolySitesAsHolyCity.m_value = value; }
 
 // Linux XP2 RVA 0x28c5340
-bool Religion::TreatHolySitesAsHolyCities() const { return holy_sites_as_holy_cities != 0; }
+bool Religion::TreatHolySitesAsHolyCities() const { return m_bTreatHolySitesAsHolyCity.m_value != 0; }
 
 // Linux XP2 RVA 0x2b61670
-void Religion::SetTreatAllyCapitalAsHolyCity(bool value) { ally_capital_as_holy_city = value; }
+void Religion::SetTreatAllyCapitalAsHolyCity(bool value) { m_bTreatAllyCapitalAsHolyCity.m_value = value; }
 
 // Linux XP2 RVA 0x28c5330
-bool Religion::TreatAllyCapitalAsHolyCity() const { return ally_capital_as_holy_city != 0; }
+bool Religion::TreatAllyCapitalAsHolyCity() const { return m_bTreatAllyCapitalAsHolyCity.m_value != 0; }
 
 // Linux XP2 RVA 0x242c9f0
 void Religion::ChangeSpreadTradeRoutePressureDestinationModifier(Simulation::Religion::Id delta) {
-    trade_destination = Simulation::Religion::add(trade_destination, delta);
+    auto& value = m_iSpreadTradeRoutePressureDestinationModifier.m_value;
+    value = Simulation::Religion::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242ca10
 void Religion::ChangeSpreadTradeRoutePressureOriginModifier(Simulation::Religion::Id delta) {
-    trade_origin = Simulation::Religion::add(trade_origin, delta);
+    auto& value = m_iSpreadTradeRoutePressureOriginModifier.m_value;
+    value = Simulation::Religion::add(value, delta);
 }
 
 // Linux XP2 RVA 0x2c0d7e0
-Simulation::Religion::Id Religion::GetSpreadTradeRoutePressureDestinationModifier() const { return trade_destination; }
+Simulation::Religion::Id Religion::GetSpreadTradeRoutePressureDestinationModifier() const {
+    return m_iSpreadTradeRoutePressureDestinationModifier.m_value;
+}
 
 // Linux XP2 RVA 0x2c0d7c0
-Simulation::Religion::Id Religion::GetSpreadTradeRoutePressureOriginModifier() const { return trade_origin; }
+Simulation::Religion::Id Religion::GetSpreadTradeRoutePressureOriginModifier() const {
+    return m_iSpreadTradeRoutePressureOriginModifier.m_value;
+}
 
 } // namespace GameCore::Player
 
@@ -328,35 +361,38 @@ bool Religion::IsReligionCreatedBy(Simulation::Religion::Id type, Simulation::Re
 }
 
 // Linux XP2 RVA 0x217a440
-bool Religion::GainsFounderBeliefOfMajorityReligion() const { return majority_founder_belief; }
+bool Religion::GainsFounderBeliefOfMajorityReligion() const { return m_bFounderBeliefOfMajorityReligion.m_value; }
 
 // Linux XP2 RVA 0x2421290
-void Religion::SetFounderBeliefOfMajorityReligion(bool value) { majority_founder_belief = value; }
+void Religion::SetFounderBeliefOfMajorityReligion(bool value) { m_bFounderBeliefOfMajorityReligion.m_value = value; }
 
 // Linux XP2 RVA 0x2b61600
-bool Religion::GainsAllFollowerBeliefs() const { return all_follower_beliefs; }
+bool Religion::GainsAllFollowerBeliefs() const { return m_bGainsAllFollowerBeliefs.m_value; }
 
 // Linux XP2 RVA 0x2b61610
-void Religion::SetGainsAllFollowerBeliefs(bool value) { all_follower_beliefs = value; }
+void Religion::SetGainsAllFollowerBeliefs(bool value) { m_bGainsAllFollowerBeliefs.m_value = value; }
 
 // Linux XP2 RVA 0x28c52b0
-bool Religion::AdoptsAllyFoundedReligions() const { return adopts_ally_religions; }
+bool Religion::AdoptsAllyFoundedReligions() const { return m_bAdoptsAllyFoundedReligions.m_value; }
 
 // Linux XP2 RVA 0x2b61650
-void Religion::SetAdoptsAllyFoundedReligions(bool value) { adopts_ally_religions = value; }
+void Religion::SetAdoptsAllyFoundedReligions(bool value) { m_bAdoptsAllyFoundedReligions.m_value = value; }
 
 // Linux XP2 RVA 0x2b616f0
 void Religion::SetSpreadModifier(Simulation::Religion::Id amount, Simulation::Religion::Id technology, Simulation::Religion::Id extra) {
-    spread_modifier = amount;
-    spread_tech = technology;
-    tech_modifier = extra;
+    m_iSpreadMultiplier.m_value = amount;
+    m_eSpreadEnhancingTech.m_value = technology;
+    m_iTechEnabledSpreadMultiplier.m_value = extra;
 }
 
 // Linux XP2 RVA 0x24222a0
-void Religion::ChangeSpreadDistance(Simulation::Religion::Id delta) { spread_distance = Simulation::Religion::add(spread_distance, delta); }
+void Religion::ChangeSpreadDistance(Simulation::Religion::Id delta) {
+    auto& value = m_iSpreadDistance.m_value;
+    value = Simulation::Religion::add(value, delta);
+}
 
 // Linux XP2 RVA 0x2b625d0
-Simulation::Religion::Id Religion::GetSpreadDistance() const { return spread_distance; }
+Simulation::Religion::Id Religion::GetSpreadDistance() const { return m_iSpreadDistance.m_value; }
 
 } // namespace GameCore::Player
 
@@ -364,22 +400,22 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b61290
 bool Religion::HasLaunchedInquisition() const {
-    return launched_inquisition != 0;
+    return m_bInquisition.m_value != 0;
 }
 
 // Linux XP2 RVA 0x2b612a0
 void Religion::SetLaunchedInquisition(bool value) {
-    launched_inquisition = value;
+    m_bInquisition.m_value = value;
 }
 
 // Linux XP2 RVA 0x2da03f0
 Simulation::Religion::Id Religion::GetStartInquisitionCharges() const {
-    return start_inquisition_charges;
+    return m_iStartInquisitionCharges.m_value;
 }
 
 // Linux XP2 RVA 0x24289b0
 void Religion::SetStartInquisitionCharges(Simulation::Religion::Id value) {
-    start_inquisition_charges = value;
+    m_iStartInquisitionCharges.m_value = value;
 }
 
 // Linux XP2 RVA 0x2b60fc0
@@ -432,13 +468,13 @@ void Religion::ChangeFaithBalance(Simulation::Religion::Q8 delta, Simulation::Wo
 
 // Linux XP2 RVA 0x2b3d450
 Simulation::Religion::Q8 Religion::GetFaithRateChange() const {
-    return faith_rate_change;
+    return m_xFaithRateChange.m_value.raw;
 }
 
 // Linux XP2 RVA 0x2b60d20
 void Religion::SetFaithRateChange(Simulation::Religion::Q8 rate, Simulation::Religion::FaithEffects& effects) {
-    if (faith_rate_change == rate) return;
-    faith_rate_change = rate;
+    if (m_xFaithRateChange.m_value.raw == rate) return;
+    m_xFaithRateChange.m_value.raw = rate;
     effects.Report(id, Simulation::Religion::FaithReport::rate);
 }
 
@@ -474,14 +510,14 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b605b0
 void Religion::AddBeliefYield(Simulation::Religion::BeliefYieldType kind, Simulation::Religion::Id yield, Simulation::Religion::I32 amount,
                                     Simulation::Religion::I32 divisor, Simulation::Religion::Id district) {
-    belief_yields.push_back({kind, yield, amount, divisor, district});
+    m_BeliefYields.m_value.push_back({kind, yield, amount, divisor, district});
 }
 
 // Linux XP2 RVA 0x2b602c0
 Simulation::Religion::Q8 Religion::GetYieldFromBeliefs(Simulation::Religion::Id yield, const GameCore::Game::Religion& game) const {
     const Simulation::Religion::ReligionStats stats{*this, game};
     Simulation::Religion::Q8 total = 0;
-    for (const auto& row : belief_yields) {
+    for (const auto& row : m_BeliefYields.m_value) {
         if (row.yield != yield) continue;
         Simulation::Religion::I32 count = 0;
         switch (row.kind) {
@@ -514,13 +550,14 @@ Simulation::Religion::Q8 Religion::GetYieldFromBeliefs(Simulation::Religion::Id 
 
 // Linux XP2 RVA 0x24210c0
 void Religion::ChangeFaithPerPeacefulReligionFounder(Simulation::Religion::I32 delta) {
-    faith_per_peaceful_founder = Simulation::Religion::add(faith_per_peaceful_founder, delta);
+    auto& value = m_iFaithPerPeacefulReligionFounder.m_value;
+    value = Simulation::Religion::add(value, delta);
 }
 
 // Linux XP2 RVA 0x2b604b0
 Simulation::Religion::I32 Religion::GetFaithFromPeacefulReligionFounders(
     const GameCore::Game::Religion& game, std::span<const Simulation::Religion::MajorDiplomacy> alive_majors) const {
-    const auto rate = faith_per_peaceful_founder;
+    const auto rate = m_iFaithPerPeacefulReligionFounder.m_value;
     if (rate <= 0) return rate;
     Simulation::Religion::I32 count = 0;
     for (const auto& other : alive_majors) {
@@ -656,7 +693,9 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b61690
 Simulation::Religion::I32 Religion::GetSpreadModifier() const {
-    return spread_tech != Simulation::Religion::none && has_spread_tech ? Simulation::Religion::add(spread_modifier, tech_modifier) : spread_modifier;
+    return m_eSpreadEnhancingTech.m_value != Simulation::Religion::none && has_spread_tech
+        ? Simulation::Religion::add(m_iSpreadMultiplier.m_value, m_iTechEnabledSpreadMultiplier.m_value)
+        : m_iSpreadMultiplier.m_value;
 }
 
 } // namespace GameCore::Player

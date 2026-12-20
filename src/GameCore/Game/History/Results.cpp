@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/History/Results.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

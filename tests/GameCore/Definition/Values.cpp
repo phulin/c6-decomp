@@ -217,7 +217,10 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 

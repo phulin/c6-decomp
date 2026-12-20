@@ -1,3 +1,8 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/ProjectProduction.hpp"

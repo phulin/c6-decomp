@@ -1,4 +1,6 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

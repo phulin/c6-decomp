@@ -1,4 +1,9 @@
 #include "GameCore/Definition/Civilization.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/Warning.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
@@ -17,7 +22,6 @@
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

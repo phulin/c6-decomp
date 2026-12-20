@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/Bonuses.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/District.hpp"

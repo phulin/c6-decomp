@@ -2,6 +2,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 #include "Simulation/Components/Game.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Governors.hpp"

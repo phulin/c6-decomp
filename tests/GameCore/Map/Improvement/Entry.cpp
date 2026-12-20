@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "Simulation/Movement/Relations.hpp"
@@ -102,7 +103,7 @@ void properties() {
           "first camp in definition order");
     f.game.players[0].hut_replacements = {-1, 2, -1};
     f.player.dispersal_healing = 5;
-    f.player.religion.dispersal_faith = 4;
+    f.player.religion.Values().dispersal_faith = 4;
     f.player.treasury.ChangeGoldDispersalForImprovement(1, -1);
     check(int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(1))) == 2 &&
           int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(2))) == -1 &&
@@ -196,7 +197,7 @@ void activation() {
     def.on_remove = 0x7002;
     f.place(f.p, 1, 2);
     auto& player = f.player;
-    player.religion.dispersal_faith = 3;
+    player.religion.Values().dispersal_faith = 3;
     player.dispersal_healing = 6;
     player.treasury.ChangeGoldDispersalForImprovement(1, -1);
     f.grants.economic = Economic{150};
@@ -255,7 +256,7 @@ void owner_and_placement() {
     def.dispersal_gold = 10;
     def.on_remove = 0x7002;
     f.grants.economic = Economic{150};
-    f.player.religion.dispersal_faith = 3;
+    f.player.religion.Values().dispersal_faith = 3;
     f.place(f.p, 1, 2);
     check(f.rules.UnitActivateImprovement(nullptr, f.p) && f.plot.improvement == -1 &&
           f.player.treasury.GetGoldBalance() == 2560 && f.faith.players[0].GetFaithBalance() == 768 &&
@@ -274,7 +275,7 @@ void owner_and_placement() {
     hut.remove_on_entry = true;
     hut.dispersal_gold = 0;
     moving.player.dispersal_healing = 4;
-    moving.player.religion.dispersal_faith = 4;
+    moving.player.religion.Values().dispersal_faith = 4;
     moving.unit->health.damage = 10;
     moving.place(moving.p, 1, 2);
     moving.place(moving.neighbor(0), 0, 2);
@@ -388,7 +389,7 @@ void dispersal() {
     movement.remaining_q8 = 512;
     check(action.CanStart(*f.unit), "active camp");
     f.player.dispersal_healing = 3;
-    f.player.religion.dispersal_faith = 3;
+    f.player.religion.Values().dispersal_faith = 3;
     f.grants.economic = Economic{150};
     f.unit->health.damage = 8;
     f.defs.improvements[2].goody = true;

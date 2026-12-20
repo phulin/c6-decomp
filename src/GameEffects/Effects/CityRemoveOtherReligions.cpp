@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityRemoveOtherReligions.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

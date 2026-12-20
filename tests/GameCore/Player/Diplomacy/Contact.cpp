@@ -1,10 +1,14 @@
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include <algorithm>
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "ConstructionFixture.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Trade.hpp"
 

@@ -1,5 +1,5 @@
 #include "GameCore/Utilities/WeightedVectorStream.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include <sstream>
 
 #include <stdexcept>

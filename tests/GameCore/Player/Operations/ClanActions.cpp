@@ -1,4 +1,7 @@
 #include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -49,7 +52,8 @@ struct Fixture : Test::ConstructionFixture {
             diplomacy[i].player = i;
         }
         for (auto& tile : yields.plots) tile.terrain = 0;
-        builder.definitions = {{.camp = true}};
+        builder.definitions.resize(1);
+        builder.definitions[0].camp = true;
         plot.improvement = 0;
         plot.owner = -1;
         plot.city_id = Initialization::none;

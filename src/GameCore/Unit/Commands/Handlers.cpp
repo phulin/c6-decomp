@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"

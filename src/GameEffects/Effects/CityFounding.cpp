@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/PlotYieldEffect.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"

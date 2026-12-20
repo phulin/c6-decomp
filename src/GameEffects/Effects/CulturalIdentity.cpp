@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

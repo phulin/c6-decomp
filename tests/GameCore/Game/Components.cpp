@@ -2,6 +2,7 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Rules/Diplomacy/Functions.hpp"

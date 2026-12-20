@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/WarKnowledge.hpp"

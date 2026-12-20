@@ -4,6 +4,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Yields.hpp"
 
+namespace Simulation { struct WorkerPlot; }
 namespace Simulation {
 
 // One synchronous assignment borrows the caller's scratch storage. Keep

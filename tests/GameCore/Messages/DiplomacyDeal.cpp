@@ -1,4 +1,11 @@
 #include "Serialization/MemoryOStream.hpp"
+#include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/Response.hpp"
+#include "GameCore/Messages/DiplomacyStatement.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 #include "GameCore/Messages/Factory.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
@@ -8,7 +15,7 @@
 #include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 #include <iostream>

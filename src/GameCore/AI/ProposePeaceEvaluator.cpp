@@ -1,4 +1,10 @@
 #include "GameCore/AI/ProposePeaceEvaluator.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -76,7 +82,7 @@ void ProposePeaceEvaluator::TakeAction(GameCore::Player::Instance & owner, const
     auto& ai = owner.GetDiplomaticAI();
     const auto halfValue = [&] { return FixedPoint::FromRaw(Desirability(owner, opponent, &ai).raw / 2); };
     const bool emergency = score.raw < 0 && int(0u - unsigned(score.raw)) > halfValue().raw;
-    const auto worth = DiploActions::GetActionWorth(owner, opponent, &ai, GlobalAi::Get().indices.DIPLOACTION_MAKE_PEACE);
+    const auto worth = DiploActions::GetActionWorth(owner, opponent, &ai, GlobalAi::Get().indices.diplomacy.DIPLOACTION_MAKE_PEACE);
     if (!ai.TryBuildDeal(*deal, halfValue(), worth, emergency, PlayerTypes{-1}, false)) return;
     deal->Validate();
     Simulation::Deals::OfferDeal(owner, opponent, manager, *deal, Simulation::DealMessages::Action::proposed);

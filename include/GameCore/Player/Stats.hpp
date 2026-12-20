@@ -3,83 +3,32 @@
 #include "FAutoArchive.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/Player/ProjectStats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Simulation/Stats/History.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/City/Yields.hpp"
-#include "GameCore/Player/Treasury.hpp"
-
-#include <array>
-#include <cstdint>
+#include <cstddef>
 #include <functional>
 #include <optional>
 #include <span>
 #include <string>
 #include <vector>
 
+namespace GameCore::Game { struct Culture; struct Signals; struct Techs; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace GameCore::Player { struct Congress; class Treasury; }
+namespace Simulation { struct CityYields; class Economic; }
 namespace Simulation::Combat { struct MeleeUnit; }
 namespace Simulation::FoundCity { struct Player; }
 namespace Simulation::Initialization { struct GrantPlayer; }
-namespace GameCore::Game { struct Signals; }
+namespace Simulation::PlotYield { struct Plot; }
 namespace Simulation::Score { struct Player; }
 
 namespace Simulation::Stats {
 
-using Int = std::int32_t;
-using Hash = std::uint32_t;
-
-struct UnitDefinition {
-    Int domain = 2;
-    Int promotion_class = -1;
-    bool exclude_from_strength = false; // property 0x36c125c9
-    std::optional<bool> can_form{}; // nullopt for a missing XP2 row
-    Int combat = 0, ranged = 0, tech = -1, civic = -1;
-    bool must_purchase = false;
-};
-
-// Borrow the live melee, damage and formation state. The other base strengths
-// come from the definition, with zero for a missing row.
-struct Unit {
-    const Combat::MeleeUnit& melee;
-    Int type, domain;
-    Int ranged = 0, bombard = 0, ranged_modifier = 0, bombard_modifier = 0;
-    bool levied = false, no_formation = false; // native -1 vs standard 0
-    Int spread_charges = 0, heal_charges = 0;
-
-    [[nodiscard]] Int GetDamage() const;
-    [[nodiscard]] Int GetRangedCombat() const;
-    [[nodiscard]] Int GetBombardCombat() const;
-};
-
-struct Training {
-    const GameCore::Game::Techs& techs;
-    const GameCore::Game::Culture& culture;
-    std::function<bool(Int type)> can_ever_train;
-};
-
-struct Damage {
-    Int fertility = 0, population = 0, tiles = 0, units = 0;
-    bool operator==(const Damage&) const = default;
-};
-
-struct Observations {
-    using Slots = std::array<Int, 64>;
-    Slots removed{}, parks{}, forests{}, known_wmd{}, camps{}, wars{}, revived{};
-};
-
-struct History {
-    Int max_bombard = 0;
-    Int military = 0, gold_strength = 0;
-    std::array<Int, 3> strength{}; // sea, air, land
-    Int barbarians = 0, camps = 0, revolted = 0, annexed = 0, city_hits = 0;
-    Int lost_disloyalty = 0, gained_disloyalty = 0, alliances = 0, emergency_alliances = 0;
-    Int levy_gold = 0, emergencies = 0, governors = 0, assignments = 0;
-    Int previous_favor = 0, current_favor = 0, favor_gains = 0;
-    Int science_q8 = 0, science_per_turn_q8 = 0;
-    Observations observations{};
-    Damage drought{}, flood{}, storm{}, volcano{};
-};
-
-enum class Signal { transfer, damage };
+struct Training;
+struct Unit;
+struct UnitDefinition;
 
 [[nodiscard]] bool IsMountain(const PlotYield::Plot& plot);
 [[nodiscard]] Int GetDiplomaticFavor(const GameCore::Player::Congress& player);

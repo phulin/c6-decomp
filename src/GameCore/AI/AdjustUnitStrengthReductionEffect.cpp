@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustUnitStrengthReductionEffect.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameComponentFixture.hpp"
 #include "Simulation/Movement/Plot.hpp"
@@ -8,7 +9,8 @@
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

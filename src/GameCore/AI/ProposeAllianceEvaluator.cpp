@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/AI/ProposeAllianceEvaluator.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
@@ -10,7 +11,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
 #include <stdexcept>

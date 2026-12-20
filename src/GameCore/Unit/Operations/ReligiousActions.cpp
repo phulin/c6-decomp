@@ -1,5 +1,7 @@
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -47,10 +49,12 @@ void ReligionData::SetCondemnProhibited(bool value) { condemn_prohibited = value
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b62610
-Simulation::Religion::Id Religion::GetCombatLoss() const { return combat_loss; }
+Simulation::Religion::Id Religion::GetCombatLoss() const { return m_iCombatLoss.m_value; }
 
 // Linux XP2 RVA 0x2422270
-void Religion::ChangeCombatLoss(Simulation::Religion::Id delta) { combat_loss = Simulation::Religion::Id(std::uint32_t(combat_loss) + delta); }
+void Religion::ChangeCombatLoss(Simulation::Religion::Id delta) {
+    m_iCombatLoss.m_value = Simulation::Religion::Id(std::uint32_t(m_iCombatLoss.m_value) + delta);
+}
 
 } // namespace GameCore::Player
 
@@ -70,14 +74,14 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x242cfe0
 void Religion::ChangeUnitsReligionStrengthByReligion(Simulation::Religion::Id index, Simulation::Religion::Id delta) {
-    auto& value = strength_by_religion.at(index);
+    auto& value = m_aUnitsReligionStrengthByReligion.m_value.at(index);
     value = Simulation::Religion::Id(std::uint32_t(value) + delta);
 }
 
 // The caller resolves the definition collection index for a nonempty religion.
 // Linux XP2 RVA 0x2b61740
 Simulation::Religion::Id Religion::GetUnitsReligionStrengthByReligion(Simulation::Religion::Id type, Simulation::Religion::Id index) const {
-    return type == Simulation::Religion::none ? 0 : strength_by_religion.at(index);
+    return type == Simulation::Religion::none ? 0 : m_aUnitsReligionStrengthByReligion.m_value.at(index);
 }
 
 } // namespace GameCore::Player

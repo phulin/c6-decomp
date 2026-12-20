@@ -1,3 +1,5 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameEffects/Effects/EnvoyOrders.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "EnvoyOrdersFixture.hpp"

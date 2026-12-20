@@ -1,7 +1,9 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/AI/CityHasDistrictRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"

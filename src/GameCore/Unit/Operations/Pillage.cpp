@@ -1,4 +1,8 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"

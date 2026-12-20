@@ -1,4 +1,5 @@
 #include "Data/TypedVariantManager.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"

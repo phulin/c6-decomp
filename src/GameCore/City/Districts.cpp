@@ -1,4 +1,8 @@
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"

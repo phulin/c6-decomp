@@ -1,4 +1,10 @@
 #include "Serialization/MessageStream.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/Hash.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -9,7 +15,6 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -58,7 +63,7 @@ bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic & controlle
         return diplomacy && static_cast<unsigned>(enemyId) < diplomacy->at_war.size() && diplomacy->at_war[enemyId];
     };
     const auto& indices = GlobalAi::Get().indices;
-    if (m_action.m_value == indices.DIPLOACTION_DENOUNCE) {
+    if (m_action.m_value == indices.diplomacy.DIPLOACTION_DENOUNCE) {
         if ((diplomacy && diplomacy->HasDenounced(enemyId)) || isAtWar()) {
             CompleteContract();
             return true;
@@ -66,7 +71,7 @@ bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic & controlle
         if (controller.WantsToBefriend(enemy)) FailContract();
         return true;
     }
-    if (m_action.m_value == indices.DIPLOACTION_DECLARE_SURPRISE_WAR) {
+    if (m_action.m_value == indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR) {
         if (isAtWar()) {
             CompleteContract();
             return true;

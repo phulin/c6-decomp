@@ -1,4 +1,6 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "Simulation/Movement/Unit.hpp"
@@ -140,7 +142,7 @@ void religion_choices() {
     check(!ChoosePantheonExpired(f.p) && f.send(f.make(ChoosePantheon)).IsValid(), "faith at cost");
     owner.SetPantheon(6, world);
     check(ChoosePantheonExpired(f.p) && ChooseReligionExpired(f.p), "pantheon chosen, no earned beliefs");
-    owner.beliefs_earned = 2;
+    owner.Values().beliefs_earned = 2;
     check(!ChooseReligionExpired(f.p) && ChooseBeliefExpired(f.p) &&
           f.send(f.make(ChooseReligion)).IsValid(), "unfounded with earned beliefs");
     game.religions.Edit().push_back({1, 0, {1, 2}});

@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
@@ -8,7 +10,9 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 

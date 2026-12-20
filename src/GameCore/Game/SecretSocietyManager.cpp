@@ -1,3 +1,5 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -1,7 +1,8 @@
 #include "GameCore/AI/AdjustCityAmenetiesEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"

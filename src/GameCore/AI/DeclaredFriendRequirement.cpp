@@ -1,8 +1,8 @@
 #include "GameCore/AI/DeclaredFriendRequirement.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {

@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Instance.hpp"
@@ -5,6 +6,7 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

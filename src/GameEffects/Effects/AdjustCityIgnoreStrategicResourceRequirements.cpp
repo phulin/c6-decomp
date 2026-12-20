@@ -1,5 +1,5 @@
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 namespace GameEffects::Effects {
 

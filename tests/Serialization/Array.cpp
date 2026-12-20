@@ -1,7 +1,7 @@
 #include "Serialization/Array.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "Serialization/CultureStream.hpp"
 
 #include <sstream>

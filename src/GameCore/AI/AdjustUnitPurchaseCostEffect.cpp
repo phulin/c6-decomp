@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustUnitPurchaseCostEffect.hpp"
 
 #include "GameCore/Player/Instance.hpp"

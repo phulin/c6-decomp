@@ -1,4 +1,10 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "Simulation/Movement/Player.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
@@ -43,6 +49,13 @@ bool active(const GameCore::Player::Diplomacy& p, Int source, Int duration, Int 
 }
 
 namespace GameCore::Player {
+
+int& Diplomacy::SourceTurns::operator[](std::size_t source) { return *turns.at(source - 1); }
+int Diplomacy::SourceTurns::operator[](std::size_t source) const { return *turns.at(source - 1); }
+
+void Diplomacy::SourceTurns::fill(int value) {
+    for (auto* turn : turns) *turn = value;
+}
 
 // Linux XP2 RVA 0x2aaf2a0
 Simulation::Diplomacy::Int Diplomacy::GetCurrentDiplomaticYieldModifier(Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int turn) const {

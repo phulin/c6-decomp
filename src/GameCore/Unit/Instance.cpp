@@ -1,3 +1,4 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

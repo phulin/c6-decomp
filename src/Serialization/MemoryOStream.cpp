@@ -1,5 +1,5 @@
 #include "Serialization/MemoryOStream.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 
 #include <algorithm>
 

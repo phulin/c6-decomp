@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 

@@ -1,11 +1,12 @@
 #pragma once
 
-#include "TrackedAttributes.hpp"
 #include "GameCore/City/YieldPerTerrainType.hpp"
-#include "GameCore/District/AdjacencyBonusMirror.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/BuildingYields.hpp"
+#include "Simulation/CityYieldEffects.hpp"
 #include "Simulation/Economic.hpp"
-#include "GameCore/Player/Religion.hpp"
+#include "Simulation/WorshipYields.hpp"
+#include "TrackedAttributes.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -13,117 +14,21 @@
 #include <optional>
 #include <vector>
 
-namespace GameCore::Player { struct Diplomacy; }
+namespace GameCore::Player { struct Diplomacy; struct Improvements; }
+namespace GameCore::City {
+struct BuildQueue;
+struct Citizens;
+struct Gold;
+struct Religion;
+struct Resources;
+struct Trade;
+}
+namespace GameCore::Trade { struct Manager; }
 namespace Simulation { struct City; }
 namespace Simulation::Tourism { struct City; }
-namespace GameCore::Player { struct Improvements; }
-
-namespace GameCore::City {
-
-struct Gold;
-struct Trade;
-
-struct Resources;
-
-} // namespace GameCore::City
-
-namespace GameCore::Trade { struct Manager; }
+namespace Simulation::PlotYield { struct CityState; struct DistrictState; }
 
 namespace Simulation {
-
-struct CityYieldEffects {
-    std::int32_t extra_per_population_q8 = 0, per_district = 0;
-    std::int32_t great_works = 0, per_resource_count = 0, per_resource_type = 0;
-    std::int32_t change = 0, project_q8 = 0, from_faith_percent = 0;
-    std::int32_t follower_percent = 0, per_title_percent_q8 = 0;
-    std::int32_t modifier_percent = 0, diplomatic_percent = 0;
-    std::int32_t powered_row_bonus = 0, regional_stacking = 0;
-};
-
-struct DistrictCopy {
-    std::int32_t old_yield, new_yield;
-};
-
-struct DistrictAppeal {
-    std::int32_t yield, minimum, amount;
-};
-
-struct YieldIndexList {
-    std::vector<std::int32_t> values;
-    std::int32_t fallback = 0;
-    [[nodiscard]] std::int32_t& operator[](std::int32_t index);
-    [[nodiscard]] const std::int32_t& operator[](std::int32_t index) const;
-
-};
-
-// Whole units. Changes and modifiers are indexed by the initialized yield collection.
-struct DistrictYields {
-    using Index = std::int32_t;
-    const GameCore::Map::Improvement::Yields& rules;
-    const PlotYield::DistrictState& state;
-    const GameCore::Map::IInstance::Plot& plot;
-    // Only detached district calculations keep local lists. Placed districts use their archive.
-    YieldIndexList changes{std::vector<Index>(rules.defs.yields.empty() ? 6 : rules.defs.yields.size())};
-    YieldIndexList base_changes{std::vector<Index>(changes.values.size())};
-    YieldIndexList adjacency_percent{std::vector<Index>(changes.values.size())};
-    std::vector<DistrictAppeal> appeal{};
-    std::vector<GameCore::District::AdjacencyBonusMirror> mirrors{};
-
-    void AddAppealYieldChange(Index yield, Index minimum, Index amount);
-    void RemoveAppealYieldChange(Index yield, Index minimum, Index amount);
-    [[nodiscard]] std::size_t YieldCount() const;
-    void ChangeYieldChange(Index yield, Index amount);
-    void ChangeBaseYieldChange(Index yield, Index amount);
-    void ChangeAdjacencyYieldModifier(Index yield, Index percent);
-    void AddYieldAdjacencyBonusMirror(Index from, Index to);
-    void RemoveYieldAdjacencyBonusMirror(Index from, Index to);
-    [[nodiscard]] Index GetYieldChange(Index yield) const;
-    [[nodiscard]] Index GetBaseYieldChange(Index yield) const;
-    [[nodiscard]] Index GetAdjacencyYieldModifier(Index yield) const;
-
-    [[nodiscard]] Index GetAppealYield(Index yield) const;
-    [[nodiscard]] Index GetAdjacencyYield(Index yield, bool modified) const;
-    [[nodiscard]] Index GetBaseYield(Index yield) const;
-    [[nodiscard]] Index GetYield(Index yield) const;
-};
-
-struct BuildingYields {
-    std::vector<PlotYield::Change> changes{}, powered{}, per_era{};
-    bool valid = true, wonder = false;
-    std::vector<std::int32_t> replaces{};
-    std::vector<std::optional<DistrictCopy>> copies{};
-    // Resolved GetDistrict(GetBuildDistrict(prerequisite), false).
-    const PlotYield::DistrictState* prerequisite = nullptr;
-    std::int32_t regional_range = 0, cost = 0;
-    std::vector<std::int32_t> mutually_exclusive{};
-};
-
-struct BuildingAdjustment {
-    std::int32_t building, yield, amount;
-};
-
-struct FeatureAdjustment {
-    std::int32_t feature, yield, amount;
-};
-
-struct RegionalDistrict {
-    std::int32_t range = 0;
-    std::vector<PlotYield::Change> extra{};
-};
-
-struct HappinessYield {
-    Happiness happiness;
-    std::int32_t yield, percent;
-    std::int32_t person_class = -1, points = 0;
-};
-
-struct WorshipYields {
-    std::int32_t founder, building;
-    std::span<const WorshipModifier> modifiers{};
-
-    [[nodiscard]] std::int32_t GetReligiousBuildingYieldMultiplier(
-        std::int32_t yield, bool domestic) const;
-};
 
 // Borrow the live components for the duration of the query. Plot and district
 // indices are resolved in city order. Definition rows use collection indices.
@@ -136,7 +41,7 @@ struct CityYields {
     const GameCore::Map::Improvement::Yields& rules;
     const PlotYield::CityState& state;
     std::vector<CityYieldEffects> effects = std::vector<CityYieldEffects>(
-        rules.defs.yields.empty() ? 6 : rules.defs.yields.size());
+        CityYieldCount(rules));
     Index game_era = 0;
     bool fully_powered = false, capital = false;
     Happiness happiness = Happiness::Content;

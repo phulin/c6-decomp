@@ -1,6 +1,6 @@
 #include "GameCore/AI/AdjustCityPopulationGoldEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

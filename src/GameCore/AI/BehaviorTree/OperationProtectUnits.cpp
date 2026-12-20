@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -7,6 +9,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"

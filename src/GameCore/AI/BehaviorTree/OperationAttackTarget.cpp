@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Unit/Activation.hpp"

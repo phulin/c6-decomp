@@ -3,7 +3,6 @@
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
 

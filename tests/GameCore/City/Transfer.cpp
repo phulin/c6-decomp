@@ -1,3 +1,11 @@
+#include "GameCore/AI/Espionage.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "PlotRows.hpp"
@@ -27,6 +35,18 @@
 #include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/CityTransfer/Destroy.hpp"
+#include "Simulation/CityTransfer/Entries.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/FoundCity/CityConstruction.hpp"
+#include "Simulation/FoundCity/Parameters.hpp"
+#include "Simulation/FoundCity/PlotYieldEffect.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -635,8 +655,8 @@ void diplomaticValues() {
         global.Initialize();
         check(global.IsInitialized() && !f.game.GetSignals().war_declared.Empty() &&
               !f.game.GetSignals().player_denounced.Empty(), "global mayhem listeners precede diplomacy");
-        check(global.indices.DIPLO_STATE_AWARE == GameCore::AI::DiplomaticStates{-1} &&
-              global.indices.DIPLO_STATE_MINOR_MINOR_WAR == GameCore::AI::DiplomaticStates{-1},
+        check(global.indices.diplomacy.DIPLO_STATE_AWARE == GameCore::AI::DiplomaticStates{-1} &&
+              global.indices.diplomacy.DIPLO_STATE_MINOR_MINOR_WAR == GameCore::AI::DiplomaticStates{-1},
               "unavailable states do not borrow another definition's index");
         owner.InitializeAiSystems();
         check(&owner.GetDiplomaticAI() == &ai && &std::as_const(owner).GetDiplomaticAI() == &ai &&
@@ -817,6 +837,12 @@ void diplomaticValues() {
         states.m_Definitions[0]->SetDiplomaticYieldBonus(50);
         check(normalized(major) == 339, "active state retains cached bonus");
     }
+    auto& espionage = global.GetEspionageManager().GetEspionageAi(PlayerTypes{0});
+    check(espionage.GetOwner() == PlayerTypes{0} &&
+          !owner.GetSignals().turn_activate.Empty() &&
+          owner.GetSignals().start_new_turn.GetSubscriptionCount() == 2,
+          "player introduction binds espionage independently of the diplomacy roster");
+    espionage.Uninitialize();
     check(!owner.m_pkDiplomaticAi && !ai.GetPlayer() && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
           f.game.GetSignals().players_met.Empty() && !f.game.GetSignals().war_declared.Empty() &&
           f.game.GetSignals().peace_declared.Empty() && !f.game.GetSignals().player_denounced.Empty() &&
@@ -1180,29 +1206,29 @@ void stockContact() {
     global.Initialize();
     const auto& indices = global.indices;
     const DiplomaticStates resolved[] = {
-        indices.DIPLO_STATE_ALLIED,
-        indices.DIPLO_STATE_DECLARED_FRIEND,
-        indices.DIPLO_STATE_FRIENDLY,
-        indices.DIPLO_STATE_NEUTRAL,
-        indices.DIPLO_STATE_UNFRIENDLY,
-        indices.DIPLO_STATE_DENOUNCED,
-        indices.DIPLO_STATE_WAR,
-        indices.DIPLO_STATE_NO_INFLUENCE,
-        indices.DIPLO_STATE_INFLUENTIAL,
-        indices.DIPLO_STATE_MAX_INFLUENCE,
-        indices.DIPLO_STATE_WAR_WITH_MINOR,
-        indices.DIPLO_STATE_AWARE,
-        indices.DIPLO_STATE_PATRON,
-        indices.DIPLO_STATE_PROTECTOR,
-        indices.DIPLO_STATE_WAR_WITH_MAJOR,
-        indices.DIPLO_STATE_MINOR_MINOR,
-        indices.DIPLO_STATE_MINOR_MINOR_WAR,
+        indices.diplomacy.DIPLO_STATE_ALLIED,
+        indices.diplomacy.DIPLO_STATE_DECLARED_FRIEND,
+        indices.diplomacy.DIPLO_STATE_FRIENDLY,
+        indices.diplomacy.DIPLO_STATE_NEUTRAL,
+        indices.diplomacy.DIPLO_STATE_UNFRIENDLY,
+        indices.diplomacy.DIPLO_STATE_DENOUNCED,
+        indices.diplomacy.DIPLO_STATE_WAR,
+        indices.diplomacy.DIPLO_STATE_NO_INFLUENCE,
+        indices.diplomacy.DIPLO_STATE_INFLUENTIAL,
+        indices.diplomacy.DIPLO_STATE_MAX_INFLUENCE,
+        indices.diplomacy.DIPLO_STATE_WAR_WITH_MINOR,
+        indices.diplomacy.DIPLO_STATE_AWARE,
+        indices.diplomacy.DIPLO_STATE_PATRON,
+        indices.diplomacy.DIPLO_STATE_PROTECTOR,
+        indices.diplomacy.DIPLO_STATE_WAR_WITH_MAJOR,
+        indices.diplomacy.DIPLO_STATE_MINOR_MINOR,
+        indices.diplomacy.DIPLO_STATE_MINOR_MINOR_WAR,
     };
     for (int i = 0; i < 17; ++i)
         check(resolved[i] == DiplomaticStates{i}, stockStates[i]);
-    check(indices.DIPLOACTION_VIEW_DEMAND == DiplomaticActions{29} &&
-          indices.DIPLOACTION_DEFENSIVE_PACT == DiplomaticActions{-1} &&
-          indices.DIPLOACTION_ALLIANCE_TEAMUP == DiplomaticActions{-1},
+    check(indices.diplomacy.DIPLOACTION_VIEW_DEMAND == DiplomaticActions{29} &&
+          indices.diplomacy.DIPLOACTION_DEFENSIVE_PACT == DiplomaticActions{-1} &&
+          indices.diplomacy.DIPLOACTION_ALLIANCE_TEAMUP == DiplomaticActions{-1},
           "stock action alias and unavailable actions");
     global.InitializeAnalyzers();
     global.m_defaultAiDiscount = FixedPoint::FromRaw(6);
@@ -1230,13 +1256,13 @@ void stockContact() {
         const auto verify = [&](int id, int strength) {
             const auto& handler = handlers[id];
             check(handler.IsInitialized() && handler.GetOpponent() == PlayerTypes{id} &&
-                  ai.GetDiplomaticStateIndex(PlayerTypes{id}) == int(indices.DIPLO_STATE_AWARE) &&
+                  ai.GetDiplomaticStateIndex(PlayerTypes{id}) == int(indices.diplomacy.DIPLO_STATE_AWARE) &&
                   std::string_view(ai.GetDiplomaticState(PlayerTypes{id})) == "DIPLO_STATE_AWARE" &&
                   handler.GetWarCost() == FixedPoint{strength} && handler.GetWarValue() == FixedPoint{-9999} &&
                   !handler.GetAllianceValue().raw, "contact caches opponent values");
             const auto& registry = global.GetDiplomaticActionEvaluators();
             const auto& index = global.indices;
-            check(!registry.IsReady(index.DIPLOACTION_ALLIANCE_CULTURAL, owner, f.game.players[id], true),
+            check(!registry.IsReady(index.diplomacy.DIPLOACTION_ALLIANCE_CULTURAL, owner, f.game.players[id], true),
                   "typed alliance readiness is false even when prepared");
             for (unsigned i = 0; i < actions.size(); ++i) {
                 const auto action = static_cast<DiplomaticActions>(i);
@@ -1244,20 +1270,20 @@ void stockContact() {
                 const bool bound = name != "DIPLOACTION_PROPOSE_PEACE_DEAL" && name != "DIPLOACTION_RENEW_ALLIANCE";
                 check(DiplomaticContactTest::registered(registry, i, bound), stock[i].name);
                 check(registry.MustReevaluate(action) ==
-                      (action == index.DIPLOACTION_JOINT_WAR || action == index.DIPLOACTION_THIRD_PARTY_WAR),
+                      (action == index.diplomacy.DIPLOACTION_JOINT_WAR || action == index.diplomacy.DIPLOACTION_THIRD_PARTY_WAR),
                       "only joint and third-party wars require a fresh deal evaluation");
                 const auto& other = f.game.players[id];
                 const auto cost = registry.Cost(action, owner, other, &ai);
                 const auto value = registry.Desirability(action, owner, other, &ai);
                 check(DiplomaticContactTest::cached(handler, i, cost, value), stock[i].name);
             }
-            check(DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_PROPOSE_TRADE),
+            check(DiplomaticContactTest::cached(handler, unsigned(index.diplomacy.DIPLOACTION_PROPOSE_TRADE),
                                                 0, FixedPoint::FromRaw(congress[id].favor * 179 * 5)),
                   "trade cache uses the incoming congress balance and stock diplomatic favor weight");
-            check(DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_FORMAL_WAR),
+            check(DiplomaticContactTest::cached(handler, unsigned(index.diplomacy.DIPLOACTION_DECLARE_FORMAL_WAR),
                                                0, FixedPoint{-9999 + strength}) &&
-                  DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_SURPRISE_WAR), 0, 5) &&
-                  DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_THIRD_PARTY_WAR), 0, -9999),
+                  DiplomaticContactTest::cached(handler, unsigned(index.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR), 0, 5) &&
+                  DiplomaticContactTest::cached(handler, unsigned(index.diplomacy.DIPLOACTION_THIRD_PARTY_WAR), 0, -9999),
                   "formal war includes current strength, surprise war uses rank one, no war partner is available");
         };
         check(!handlers.IsReady() && !handlers[1].IsInitialized() && !handlers[2].IsInitialized(),
@@ -1290,14 +1316,14 @@ void stockContact() {
               "turn reset reopens score calculation and preserves contacts");
         auto& signals = f.game.GetSignals();
         signals.war_declared.Emit(1, 2, 0, false);
-        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_AWARE),
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.diplomacy.DIPLO_STATE_AWARE),
               "war elsewhere leaves city-state awareness unchanged");
         signals.war_declared.Emit(1, 0, 0, false);
-        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_WAR_WITH_MAJOR) &&
-              ai.GetDiplomaticStateIndex(PlayerTypes{2}) == int(indices.DIPLO_STATE_AWARE),
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.diplomacy.DIPLO_STATE_WAR_WITH_MAJOR) &&
+              ai.GetDiplomaticStateIndex(PlayerTypes{2}) == int(indices.diplomacy.DIPLO_STATE_AWARE),
               "city-state war trigger selects the declaring major only");
         signals.peace_declared.Emit(0, 1);
-        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.DIPLO_STATE_AWARE),
+        check(ai.GetDiplomaticStateIndex(PlayerTypes{1}) == int(indices.diplomacy.DIPLO_STATE_AWARE),
               "peace restores the city-state start state");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "contact evaluation and activation preserve gameplay RNG");
@@ -1794,9 +1820,9 @@ void influenceModifiers() {
     envoys.players.at(5).capital = &minorCapital.faith;
     owner.GetDiplomaticAI().Initialize(&owner);
     other.GetDiplomaticAI().Initialize(&other);
-    check(other.GetDiplomaticAI().GetActionDesirability(global.indices.DIPLOACTION_DECLARE_SURPRISE_WAR) ==
+    check(other.GetDiplomaticAI().GetActionDesirability(global.indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR) ==
               DiplomaticPreference::DISFAVORED &&
-          other.GetDiplomaticAI().GetActionDesirability(global.indices.DIPLOACTION_GRANT_INFLUENCE_TOKEN) ==
+          other.GetDiplomaticAI().GetActionDesirability(global.indices.diplomacy.DIPLOACTION_GRANT_INFLUENCE_TOKEN) ==
               DiplomaticPreference::NEUTRAL, "inherited minor action preferences with loaded diplomatic handlers");
     global.InitializeAiSystems();
     check(owner.GetReligiousAI().GetOwner() == PlayerTypes{0} && other.GetReligiousAI().GetOwner() == PlayerTypes{5},
@@ -1880,7 +1906,7 @@ void influenceModifiers() {
     influence[0].tokens_per_threshold = 1;
     const auto grant = [&] { return GrantInfluenceEvaluator::Desirability(owner, other, &owner.GetDiplomaticAI()); };
     check(grant() == FixedPoint{58} &&
-          global.GetDiplomaticActionEvaluators().Desirability(global.indices.DIPLOACTION_GRANT_INFLUENCE_TOKEN,
+          global.GetDiplomaticActionEvaluators().Desirability(global.indices.diplomacy.DIPLOACTION_GRANT_INFLUENCE_TOKEN,
               owner, other, &owner.GetDiplomaticAI()) == FixedPoint{58},
           "registered grant values the amphitheater without a takeover on a tie");
     ++influence[0].tokens_to_give;
@@ -4851,7 +4877,7 @@ void disposeCapturedCity() {
     active.global_ai = &context.global_ai;
     auto* savedGame = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
     context.global_ai.Initialize();
-    context.global_ai.indices.DIPLOACTION_LIBERATE_CITY = DiplomaticActions{0};
+    context.global_ai.indices.diplomacy.DIPLOACTION_LIBERATE_CITY = DiplomaticActions{0};
 
     // Player 0 (major conqueror), player 1 (major enemy), player 2 (major ally/third), player 3 (minor city-state).
     f.config.slots[0].level = init::major;

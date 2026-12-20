@@ -1,4 +1,10 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
@@ -42,6 +48,8 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -2384,7 +2392,7 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
     // The separate war-on-target military operation at 0x20626e9 remains pending.
     for (const auto& rule : manager->score_rules) {
         if (rule.score.type != int(emergencyType) || !rule.gold) continue;
-        const auto trade = GlobalAi::Get().indices.DIPLOACTION_PROPOSE_TRADE;
+        const auto trade = GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE;
         if (trade == DiplomaticActions{-1}) continue;
         SetPartnerActionPreference(target, trade, DiplomaticPreference::FAVORED);
         ChangePartnerActionWorth(target, trade, FixedPoint{Context::Globals::GetParameters()->AI_TRADE_VALUE_FOR_AID()});
@@ -2426,7 +2434,7 @@ void Diplomatic::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore
     if (!emergency || !emergency->ContainsPlayerID(m_pPlayer->GetID())) return;
     for (const auto& rule : manager->score_rules) {
         if (rule.score.type != int(emergencyType) || !rule.gold) continue;
-        const auto trade = GlobalAi::Get().indices.DIPLOACTION_PROPOSE_TRADE;
+        const auto trade = GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE;
         if (trade == DiplomaticActions{-1}) continue;
         SetPartnerActionPreference(target, trade, DiplomaticPreference::NEUTRAL);
         ChangePartnerActionWorth(target, trade, FixedPoint{-Context::Globals::GetParameters()->AI_TRADE_VALUE_FOR_AID()});
@@ -2895,7 +2903,7 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::
     }
 
     const auto liberateAction = GlobalAi::IsInstanced()
-        ? GlobalAi::Get().indices.DIPLOACTION_LIBERATE_CITY : DiplomaticActions{-1};
+        ? GlobalAi::Get().indices.diplomacy.DIPLOACTION_LIBERATE_CITY : DiplomaticActions{-1};
     const auto desirability = GetActionDesirability(liberateAction);
     if (desirability != DiplomaticPreference::DISFAVORED) {
         int justConqueredFrom = -1;
@@ -2946,14 +2954,14 @@ GameCore::AI::DiplomaticActions Diplomatic::ConvertDealActionToDiplomaticAction(
     if (!GlobalAi::IsInstanced()) return DiplomaticActions{-1};
     const auto& indices = GlobalAi::Get().indices;
     switch (static_cast<std::uint32_t>(action)) {
-    case 0xb4f62da2u: return indices.DIPLOACTION_THIRD_PARTY_WAR;
-    case 0xd836ccfcu: return indices.DIPLOACTION_RESIDENT_EMBASSY;
-    case 0xf18dfd9au: return indices.DIPLOACTION_OPEN_BORDERS;
-    case 0x209afa81u: return indices.DIPLOACTION_MAKE_PEACE;
-    case 0x236dda8au: return indices.DIPLOACTION_JOINT_WAR;
-    case 0x580f9d64u: return indices.DIPLOACTION_DEFENSIVE_PACT;
-    case 0x607fb415u: return indices.DIPLOACTION_RESEARCH_AGREEMENT;
-    case 0x6932036bu: return indices.DIPLOACTION_ALLIANCE;
+    case 0xb4f62da2u: return indices.diplomacy.DIPLOACTION_THIRD_PARTY_WAR;
+    case 0xd836ccfcu: return indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY;
+    case 0xf18dfd9au: return indices.diplomacy.DIPLOACTION_OPEN_BORDERS;
+    case 0x209afa81u: return indices.diplomacy.DIPLOACTION_MAKE_PEACE;
+    case 0x236dda8au: return indices.diplomacy.DIPLOACTION_JOINT_WAR;
+    case 0x580f9d64u: return indices.diplomacy.DIPLOACTION_DEFENSIVE_PACT;
+    case 0x607fb415u: return indices.diplomacy.DIPLOACTION_RESEARCH_AGREEMENT;
+    case 0x6932036bu: return indices.diplomacy.DIPLOACTION_ALLIANCE;
     default: return DiplomaticActions{-1};
     }
 }
@@ -3071,7 +3079,7 @@ GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::I
         const auto score = m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(PlayerTypes{opponent}).CurrentWarScore();
         const auto& handler = m_diploActionEvaluator.m_value[opponent];
         if (handler.IsInitialized()) {
-            const auto worth = handler.Desirability(GlobalAi::Get().indices.DIPLOACTION_MAKE_PEACE,
+            const auto worth = handler.Desirability(GlobalAi::Get().indices.diplomacy.DIPLOACTION_MAKE_PEACE,
                                                     nullptr, nullptr, DealDirection{0});
             emergency = score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2};
         }
@@ -3145,7 +3153,7 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(const GameCore::Diplomacy
     case Item::Agreements::type: {
         auto action = ConvertDealActionToDiplomaticAction(Item::ActionTypes(int(item.GetSubType())));
         if (action == DiplomaticActions{-1}) return {};
-        if (action == GlobalAi::Get().indices.DIPLOACTION_ALLIANCE) {
+        if (action == GlobalAi::Get().indices.diplomacy.DIPLOACTION_ALLIANCE) {
             const auto* alliance = Definitions::GetAllianceDefinitions().Find(unsigned(dealValueItem));
             if (alliance && alliance->GetActionCollection().GetCount() == 1)
                 action = DiplomaticActions(int((*alliance->GetActionCollection().begin())->GetCollectionIndex()));
@@ -3697,7 +3705,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(GameCore::Dipl
     } else {
         const auto& indices = GlobalAi::Get().indices;
         const auto trade = kDeal.FindItemByType(owner, opponent, Item::Agreements::type, Item::Agreements::peace)
-            ? indices.DIPLOACTION_MAKE_PEACE : indices.DIPLOACTION_PROPOSE_TRADE;
+            ? indices.diplomacy.DIPLOACTION_MAKE_PEACE : indices.diplomacy.DIPLOACTION_PROPOSE_TRADE;
         base = kDeal.GetPlayer1() == owner ? DiploActions::GetActionWorth(*m_pPlayer, *other, this, trade)
                                           : -DiploActions::GetActionCost(*m_pPlayer, *other, this, trade);
         if (action == Action::accepted) {
@@ -3798,10 +3806,10 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(GameCore::Dipl
 
 static DiplomaticActions bilateralAction(std::uint32_t type, const Simulation::AiIndices& indices) {
     switch (type) {
-    case 0xb4f9542du: return indices.DIPLOACTION_OPEN_BORDERS;
-    case 0xc08d3473u: return indices.DIPLOACTION_DIPLOMATIC_DELEGATION;
-    case 0xc0b4a8bfu: return indices.DIPLOACTION_DECLARE_FRIENDSHIP;
-    case 0xe7bac8f1u: return indices.DIPLOACTION_RESIDENT_EMBASSY;
+    case 0xb4f9542du: return indices.diplomacy.DIPLOACTION_OPEN_BORDERS;
+    case 0xc08d3473u: return indices.diplomacy.DIPLOACTION_DIPLOMATIC_DELEGATION;
+    case 0xc0b4a8bfu: return indices.diplomacy.DIPLOACTION_DECLARE_FRIENDSHIP;
+    case 0xe7bac8f1u: return indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY;
     default: return DiplomaticActions{-1};
     }
 }
@@ -3838,16 +3846,16 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(const GameCo
             result = 2;
             break;
         case 0xc298a89cu:
-            diploAction = indices.DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+            diploAction = indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_SPY;
             break;
         case 0xef5ea8c1u:
-            diploAction = indices.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+            diploAction = indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
             break;
         case 0xfadf5055u:
-            diploAction = indices.DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+            diploAction = indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
             break;
         case 0x1347b09fu:
-            diploAction = indices.DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+            diploAction = indices.diplomacy.DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
             break;
         default:
             break;

@@ -13,7 +13,7 @@ GameCore::FixedPoint SurpriseWarEvaluator::Desirability(const GameCore::Player::
         const auto* relations = eval::Relations(owner);
         if (diplomacy && relations && diplomacy->NumMajorCivWars(*relations) >= 2) return -1;
     }
-    const auto preference = eval::Preference(*diplo, other, GlobalAi::Get().indices.DIPLOACTION_DECLARE_SURPRISE_WAR);
+    const auto preference = eval::Preference(*diplo, other, GlobalAi::Get().indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR);
     if (preference == DiplomaticPreference::DISFAVORED) return eval::invalid;
     const PlayerTypes opponent{other.GetID()};
     auto value = ValueManager::Value(WarTypes{Simulation::Diplomacy::War::surprise}, eval::Discount(owner),

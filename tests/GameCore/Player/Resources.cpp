@@ -1,9 +1,13 @@
+#include "GameCore/Player/Religion.hpp"
 #include "PlayerArchiveFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Techs.hpp"
 
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -12,7 +16,8 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "ConstructionFixture.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 
 #include <iostream>
 #include <limits>

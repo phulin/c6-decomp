@@ -1,5 +1,7 @@
 #include "GameCore/AI/AdjustProjectProductionEffect.hpp"
 #include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Definition/Project.hpp"

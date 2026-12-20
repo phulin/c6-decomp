@@ -1,5 +1,5 @@
 #include "Database/Interfaces.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include <memory>
 #include "GameCore/Definition/TerrainCollectionBuilder.hpp"
 

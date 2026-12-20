@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantAllTechBoostByEra.hpp"
 #include "Simulation/ResearchAnalysis.hpp"
 

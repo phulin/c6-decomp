@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/MountainTunnelEffect.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"

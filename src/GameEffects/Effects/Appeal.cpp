@@ -1,8 +1,8 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Transfer.hpp"
 

@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustPlotYieldEffect.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"

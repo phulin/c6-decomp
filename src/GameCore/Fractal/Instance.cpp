@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Fractal/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 

@@ -1,3 +1,8 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"

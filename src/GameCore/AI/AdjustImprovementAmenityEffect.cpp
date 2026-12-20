@@ -2,7 +2,7 @@
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 
 namespace GameCore::AI {
 

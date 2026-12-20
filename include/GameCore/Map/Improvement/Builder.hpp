@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 
 #include "FAutoArchive.hpp"
@@ -11,7 +12,8 @@
 
 #include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/PlotYield/Change.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 #include <set>

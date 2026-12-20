@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

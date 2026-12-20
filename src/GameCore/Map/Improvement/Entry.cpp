@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -120,7 +123,7 @@ std::int32_t Treasury::GetGoldDispersalForImprovmenet(std::int32_t type) const {
 
 // Linux XP2 RVA 0x263d2e0
 std::int32_t Religion::GetFaithFromDispersal() const {
-    return dispersal_faith;
+    return m_iFaithFromDispersal.m_value;
 }
 
 } // namespace GameCore::Player

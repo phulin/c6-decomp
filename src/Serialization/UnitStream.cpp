@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "Serialization/UnitStream.hpp"

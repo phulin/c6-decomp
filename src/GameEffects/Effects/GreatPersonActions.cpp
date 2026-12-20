@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Unit.hpp"

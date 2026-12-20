@@ -1,4 +1,10 @@
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/AI/Control/DiplomaticActionContract.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 
 #include "BehaviorTreeGame.hpp"
 #include "DefinitionContext.hpp"
@@ -6,7 +12,6 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Resources.hpp"
@@ -40,10 +45,10 @@ void TestDiplomaticActionContract() {
     GlobalAi global;
     Simulation::Test::BehaviorTreeGame active(&global);
     global.Initialize();
-    const auto denounce = global.indices.DIPLOACTION_DENOUNCE;
-    const auto surpriseWar = global.indices.DIPLOACTION_DECLARE_SURPRISE_WAR;
-    const auto formalWar = global.indices.DIPLOACTION_DECLARE_FORMAL_WAR;
-    const auto openBorders = global.indices.DIPLOACTION_OPEN_BORDERS;
+    const auto denounce = global.indices.diplomacy.DIPLOACTION_DENOUNCE;
+    const auto surpriseWar = global.indices.diplomacy.DIPLOACTION_DECLARE_SURPRISE_WAR;
+    const auto formalWar = global.indices.diplomacy.DIPLOACTION_DECLARE_FORMAL_WAR;
+    const auto openBorders = global.indices.diplomacy.DIPLOACTION_OPEN_BORDERS;
     check(denounce == DiplomaticActions{0} && surpriseWar == DiplomaticActions{1} &&
           formalWar == DiplomaticActions{2} && openBorders == DiplomaticActions{3},
           "diplomatic contract test indices");

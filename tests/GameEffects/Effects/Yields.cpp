@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/Yields.hpp"
 #include "YieldEffectFixture.hpp"

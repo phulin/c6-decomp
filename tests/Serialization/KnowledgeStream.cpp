@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/Unit.hpp"

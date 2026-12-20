@@ -1,4 +1,5 @@
 #include "Database/Sqlite.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

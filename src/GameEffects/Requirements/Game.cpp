@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Feature.hpp"
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -279,9 +279,9 @@ struct HandlerTest {
 
     static void indices(Game::Instance& first) {
         const auto& original = first.GetGlobalAi().indices;
-        check(original.MOVE_TO_SAFETY == MoveType{0} && original.MOVE_EXPLORE == MoveType{1} &&
-              original.MOVE_END_TURN == MoveType{2} && original.MOVE_PROMOTE_UNIT == MoveType{3} &&
-              original.MOVE_PLUNDER_TRADER == MoveType{4} && original.MOVE_HEAL == MoveType{-1},
+        check(original.tactics.MOVE_TO_SAFETY == MoveType{0} && original.tactics.MOVE_EXPLORE == MoveType{1} &&
+              original.tactics.MOVE_END_TURN == MoveType{2} && original.tactics.MOVE_PROMOTE_UNIT == MoveType{3} &&
+              original.tactics.MOVE_PLUNDER_TRADER == MoveType{4} && original.tactics.MOVE_HEAL == MoveType{-1},
               "global startup uses collection indexes despite sparse row IDs and move values");
 
         auto* previous = Context::Globals::GetContext();
@@ -313,18 +313,18 @@ struct HandlerTest {
         units.push_back(std::move(builder));
         InitializeIndices();
         const auto& ids = GlobalAi::Get().indices;
-        check(ids.MOVE_PROMOTE_UNIT == MoveType{0} && ids.MOVE_ZOMBIE_HORDE == MoveType{1} &&
-              ids.MOVE_HEAL == MoveType{2} && ids.MOVE_TO_SAFETY == MoveType{3} &&
-              ids.MOVE_EXPLORE == MoveType{-1} && original.MOVE_PROMOTE_UNIT == MoveType{3},
+        check(ids.tactics.MOVE_PROMOTE_UNIT == MoveType{0} && ids.tactics.MOVE_ZOMBIE_HORDE == MoveType{1} &&
+              ids.tactics.MOVE_HEAL == MoveType{2} && ids.tactics.MOVE_TO_SAFETY == MoveType{3} &&
+              ids.tactics.MOVE_EXPLORE == MoveType{-1} && original.tactics.MOVE_PROMOTE_UNIT == MoveType{3},
               "reordered independent catalog keeps the first session intact");
-        check(ids.UNIT_BUILDER == UnitTypes{0} && ids.AI_EVENT_GAIN_CIVIC == AiEvent{2} &&
-              ids.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{1}, "literal spelling and case from the pinned image");
+        check(ids.UNIT_BUILDER == UnitTypes{0} && ids.events.AI_EVENT_GAIN_CIVIC == AiEvent{2} &&
+              ids.events.AI_EVENT_MANAGE_GREAT_PERSON == AiEvent{1}, "literal spelling and case from the pinned image");
         moves.clear();
         units.clear();
         events.clear();
         InitializeIndices();
-        check(ids.MOVE_PROMOTE_UNIT == MoveType{-1} && ids.MOVE_ZOMBIE_HORDE == MoveType{-1} &&
-              ids.UNIT_BUILDER == UnitTypes{-1} && ids.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
+        check(ids.tactics.MOVE_PROMOTE_UNIT == MoveType{-1} && ids.tactics.MOVE_ZOMBIE_HORDE == MoveType{-1} &&
+              ids.UNIT_BUILDER == UnitTypes{-1} && ids.events.AI_EVENT_GAIN_CIVIC == AiEvent{-1} &&
               game.gameplay.GetSeed() == seed && game.gameplay.GetCallCount() == draws,
               "empty definitions replace prior indices without gameplay draws");
         Context::Globals::ms_pkCurrentGame = &first;
@@ -416,7 +416,7 @@ struct HandlerTest {
         auto& savings = ai.GetSavingsHandler();
         check(!savings.m_leaderQuery && !savings.m_civilizationQuery && !savings.m_agendaQuery &&
               !savings.m_listQuery && !savings.m_countFcn, "failed startup releases the savings handler");
-        check(failed && !ai.IsInitialized() && ai.indices.MOVE_EXPLORE == MoveType{-1} &&
+        check(failed && !ai.IsInitialized() && ai.indices.tactics.MOVE_EXPLORE == MoveType{-1} &&
               !partial.m_leaderQuery && !partial.m_civilizationQuery &&
               !partial.m_agendaQuery && !partial.m_listQuery, "release partially prepared move queries");
         check(!sqlite3_exec(raw, "ALTER TABLE TempAgendaTraits RENAME TO AgendaTraits", nullptr, nullptr, nullptr),
@@ -523,7 +523,7 @@ struct HandlerTest {
         traversal<String::Basic>();
         traversal<bool>();
         ai.Uninitialize();
-        check(ai.indices.MOVE_EXPLORE == MoveType{-1}, "teardown clears game-scoped indices");
+        check(ai.indices.tactics.MOVE_EXPLORE == MoveType{-1}, "teardown clears game-scoped indices");
         homeland.ExecuteLeaderQuery(priorities, "LEADER_BARBARIAN", barbarian, HandicapTypes{0});
         expect({48, -1, -1, -1, -1});
         Context::Globals::ms_pkCurrentGame = previous;

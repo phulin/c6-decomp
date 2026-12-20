@@ -2,6 +2,7 @@
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"

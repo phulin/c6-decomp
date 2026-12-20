@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 // XP2 test 0x21738b0 Religious::GetBestCityForMissionary
 // XP2 test 0x2174670 Religious::OnReligionCreated
 // XP2 test 0x2174a00 Religious::OnReligiousBeliefAdded
@@ -20,6 +21,9 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -775,7 +779,7 @@ void testDoTurnActivateAndDoTurn() {
     }
 
     AI::GlobalAi global;
-    global.indices.PSEUDOYIELD_UNIT_RELIGIOUS = PseudoYieldTypes{0};
+    global.indices.pseudo_yields.PSEUDOYIELD_UNIT_RELIGIOUS = PseudoYieldTypes{0};
     Simulation::Test::BehaviorTreeGame active(&global);
     cf.game.grants = &cf.grants;
     cf.game.components = &active.components;
@@ -919,7 +923,7 @@ void testDoTurnActivateAndDoTurn() {
     };
     Simulation::Religion::FaithInputs faithInputs{cf.faith};
     cf.faith.players[1].faith_q8 = 150 * 256; // > cost (100) -> -0.25 boost
-    g1.religion.faith_rate_change = 60 * 256; // > cost * 0.5 (50) -> another -0.25 boost
+    g1.religion.Values().faith_rate_change = 60 * 256; // > cost * 0.5 (50) -> another -0.25 boost
     upkeep.faith.emplace(Simulation::FaithUpkeep{g1.religion, *gameRelPtr, faithInputs, cf});
     r1.manager.upkeep = &upkeep;
 
@@ -933,7 +937,7 @@ void testDoTurnActivateAndDoTurn() {
     // Re-running DoTurn cancels previous contract; when faith & rate drop below thresholds, boost stays 0
     auto prevHandle = ai.religiousUnitContract();
     cf.faith.players[1].faith_q8 = 50 * 256;
-    g1.religion.faith_rate_change = 10 * 256;
+    g1.religion.Values().faith_rate_change = 10 * 256;
     require(ai.DoTurn(AI::Control::ControlPriority{2}), "second DoTurn succeeds");
     require(prevHandle->GetProgress() == Simulation::AICities::Progress::CP_CANCELLED,
             "DoTurn cancels prior m_religiousUnitContract");

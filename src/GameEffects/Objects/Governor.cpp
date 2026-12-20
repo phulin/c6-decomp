@@ -2,6 +2,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Objects/Governor.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/Effects/Attachment.hpp"

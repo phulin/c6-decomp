@@ -1,3 +1,4 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/IUnitAbility.hpp"

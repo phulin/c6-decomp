@@ -1,3 +1,6 @@
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/Instance.hpp"
@@ -9,6 +12,7 @@
 
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"

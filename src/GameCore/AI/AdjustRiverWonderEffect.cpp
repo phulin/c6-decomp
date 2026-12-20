@@ -1,6 +1,8 @@
 #include "GameCore/AI/AdjustRiverWonderEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"

@@ -1,6 +1,7 @@
+#include "Simulation/Score/Player.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaAngevinEmpire.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Initialization.hpp"

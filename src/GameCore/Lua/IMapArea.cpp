@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Lua/IMapArea.hpp"
 #include "GameCore/Map/Instance.hpp"
 

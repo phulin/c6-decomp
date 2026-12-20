@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ResourceImprovementAdjacentResourceCollectionPropertyBuilder.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 
 namespace GameCore::Definition {
 

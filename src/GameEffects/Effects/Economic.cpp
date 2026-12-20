@@ -1,5 +1,6 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameEffects/Effects/Economic.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"

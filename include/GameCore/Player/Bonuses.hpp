@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Simulation/Economic.hpp"
 #include "XP2/Types.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/Player/Component/IInstance.hpp"

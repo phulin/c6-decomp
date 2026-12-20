@@ -1,3 +1,5 @@
+#include "GameEffects/PlotYieldData.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include <algorithm>
 #include "GameCore/Exports/ScriptSystemUtility.hpp"
 #include "GameCore/Lua/IEnums.hpp"

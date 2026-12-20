@@ -1,3 +1,5 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -15,7 +17,8 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Utilities/Estimates.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "Simulation/PlotYield/GreatPeople.hpp"
 #include "Types/VectorErase.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -775,7 +778,7 @@ void Techs::SetTech(const GameCore::Game::Techs& game, Simulation::Research::Tec
     if (parent_ && parent_->player_signals) EditPlayer().GetSignals().tech_added.Emit(id);
     emit(player_acquired);
     if (parent_ && parent_->player_signals && AI::GlobalAi::IsInstanced())
-        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.AI_EVENT_GAIN_TECH, nullptr);
+        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.events.AI_EVENT_GAIN_TECH, nullptr);
     emit(ai_gain_tech);
     if (parent_) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());
     emit(unit_costs);

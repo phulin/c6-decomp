@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustCityAttacksEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/CityDefenseAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Diplomatic.hpp"

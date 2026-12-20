@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/DiplomacyAgendaBullMoose.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

@@ -7,6 +7,7 @@
 
 #include <bit>
 #include "Serialization/ObjectStream.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

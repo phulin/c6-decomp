@@ -1,3 +1,8 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -171,7 +176,7 @@ void contents() {
     auto& tile = f.tiles.plots[index];
     auto& rules = f.rules;
     auto& faith = f.units.State(0).religion;
-    faith.natural_wonder_relic = 3;
+    faith.Values().natural_wonder_relic = 3;
     p.capital = PlotCoord{2, 0};
     tile.feature = tile.improvement = tile.continent = 1;
     const auto source = f.add(0, 0x3000, 8);
@@ -207,7 +212,7 @@ void contents() {
     rules.create_relic = [&](Id, PlotCoord location, Hash reason) {
         check(location == *p.capital && reason == 0x28c7ddf5, "relic at capital");
         trace += 'R';
-        faith.natural_wonder_relic = 2;
+        faith.Values().natural_wonder_relic = 2;
     };
     f.sight.ViewPlotContents(0, index, 7, true, State::unknown, source);
     check(trace == "P", "unknown plot reaches diplomacy alone");
@@ -295,7 +300,7 @@ void first_contact() {
 void wonder_relic() {
     Fixture f;
     auto& faith = f.units.State(0).religion;
-    faith.natural_wonder_relic = 2;
+    faith.Values().natural_wonder_relic = 2;
     f.game.players[0].capital = PlotCoord{2, 0};
     f.tiles.plots[index].feature = 1;
     f.tiles.plots[6].feature = 1;

@@ -2,7 +2,7 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/Stream.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/CityOperation.hpp"

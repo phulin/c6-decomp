@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"

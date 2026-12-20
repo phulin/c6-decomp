@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "Serialization/AIRecordStream.hpp"

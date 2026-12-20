@@ -1,4 +1,6 @@
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "Simulation/Components/Map.hpp"

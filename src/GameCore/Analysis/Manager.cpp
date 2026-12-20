@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 
 #include "GameCore/Context/Globals.hpp"

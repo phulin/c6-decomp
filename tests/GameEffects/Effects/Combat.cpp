@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/City/BuildingProduction.hpp"

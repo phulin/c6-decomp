@@ -2,9 +2,9 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+namespace Simulation::PlotYield { struct Player; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace Simulation::Wonders { struct World; }
 

@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "EffectDefinition.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -10,7 +12,8 @@
 #include "Database/Sqlite.hpp"
 #include "GameEffects/Collections/Roster.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"

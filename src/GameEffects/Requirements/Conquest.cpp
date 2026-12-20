@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/Conquest.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

@@ -2,7 +2,6 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
-#include "GameCore/City/Founding.hpp"
 
 namespace GameEffects::Effects {
 

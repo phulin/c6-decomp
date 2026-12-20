@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantCityYieldEffect.hpp"
 
 #include "GameCore/AI/GrandStrategic.hpp"

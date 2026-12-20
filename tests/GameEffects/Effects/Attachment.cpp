@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/MinorCivBonus.hpp"

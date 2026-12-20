@@ -1,10 +1,13 @@
 #pragma once
 
+#include "Simulation/Religion/Faith.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/Congress/Manager.hpp"
 
 #include "GameCore/Unit/Owner.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

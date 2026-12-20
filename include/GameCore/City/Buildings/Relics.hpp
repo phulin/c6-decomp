@@ -6,7 +6,6 @@
 
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Random.hpp"
-#include "GameCore/Player/Religion.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -21,6 +20,7 @@ namespace GameCore::Player {
 struct Culture;
 
 struct Governors;
+struct Religion;
 
 } // namespace GameCore::Player
 

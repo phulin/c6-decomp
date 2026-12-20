@@ -6,6 +6,8 @@
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Training.hpp"

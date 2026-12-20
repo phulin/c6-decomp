@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/Diplomatic.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "DiplomaticSubjects.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"

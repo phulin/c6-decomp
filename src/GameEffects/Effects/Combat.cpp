@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,4 +1,6 @@
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 

@@ -6,7 +6,8 @@
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "Simulation/MapTurn/VolcanoManager.hpp"
 

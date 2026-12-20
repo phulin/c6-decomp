@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "RegisteredEffectFixture.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -76,7 +77,7 @@ void modifiers() {
     auto territory = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligiousCombatBonus>(live, "3.99609375");
     check(ApplyAmount(live, territory, "m_kReligion") && city.GetReligiousCombatBonus() == 2 &&
           RemoveAmount(live, territory, "m_kReligion") && city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
-    founder.strength_by_religion.resize(3);
+    founder.Values().strength_by_religion.resize(3);
     founder.ChangeUnitsReligionStrengthByReligion(1, 7);
     GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType> strength;
     live.definition->arguments = {{"Amount", "-1.00390625"}, {"ReligionType", "FIRST"}};

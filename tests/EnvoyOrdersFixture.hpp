@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"

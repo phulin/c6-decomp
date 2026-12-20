@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "Serialization/SavedText.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Map/Component/IInstance.hpp"

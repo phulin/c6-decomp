@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GreatWorkBuildingInfo.hpp"
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"

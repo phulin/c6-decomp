@@ -1,3 +1,7 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -5,6 +9,9 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"

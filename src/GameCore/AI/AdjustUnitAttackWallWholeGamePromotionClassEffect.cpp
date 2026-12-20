@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustUnitAttackWallWholeGamePromotionClassEffect.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"

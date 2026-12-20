@@ -11,6 +11,11 @@ For `scaffold=partial`, inspect the retained assembly and the limits listed in
 the function record, such as [tree execution](functions/tree_execution.tsv).
 Focused records live in [docs/functions](functions/README.md).
 
+When a header is split by native owner, the [declaration map](scaffold_declarations.tsv)
+records the original scaffold module, DWARF owner and exact new header path
+without the extension. Source and test markers stay in the inventory module.
+Keep each XP2 declaration marker with its declaration when implementing a method.
+
 ## Find and implement a function
 
 1. Select a current candidate from the worklist. Use its source and test

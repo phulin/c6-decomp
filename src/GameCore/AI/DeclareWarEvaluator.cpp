@@ -1,4 +1,7 @@
 #include "GameCore/AI/DeclareWarEvaluator.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"
@@ -19,16 +22,16 @@ GameCore::FixedPoint DeclareWarEvaluator::Desirability(const GameCore::Player::I
     const auto& indices = GlobalAi::Get().indices;
     DiplomaticActions action{-1};
     switch (static_cast<unsigned>(warType)) {
-    case war::formal: action = indices.DIPLOACTION_DECLARE_FORMAL_WAR; break;
-    case war::holy: action = indices.DIPLOACTION_DECLARE_HOLY_WAR; break;
-    case war::liberation: action = indices.DIPLOACTION_DECLARE_LIBERATION_WAR; break;
-    case war::reconquest: action = indices.DIPLOACTION_DECLARE_RECONQUEST_WAR; break;
-    case war::protectorate: action = indices.DIPLOACTION_DECLARE_PROTECTORATE_WAR; break;
-    case war::colonial: action = indices.DIPLOACTION_DECLARE_COLONIAL_WAR; break;
-    case war::territorial: action = indices.DIPLOACTION_DECLARE_TERRITORIAL_WAR; break;
-    case war::golden: action = indices.DIPLOACTION_DECLARE_GOLDEN_AGE_WAR; break;
-    case war::retribution: action = indices.DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION; break;
-    case war::ideological: action = indices.DIPLOACTION_DECLARE_IDEOLOGICAL_WAR; break;
+    case war::formal: action = indices.diplomacy.DIPLOACTION_DECLARE_FORMAL_WAR; break;
+    case war::holy: action = indices.diplomacy.DIPLOACTION_DECLARE_HOLY_WAR; break;
+    case war::liberation: action = indices.diplomacy.DIPLOACTION_DECLARE_LIBERATION_WAR; break;
+    case war::reconquest: action = indices.diplomacy.DIPLOACTION_DECLARE_RECONQUEST_WAR; break;
+    case war::protectorate: action = indices.diplomacy.DIPLOACTION_DECLARE_PROTECTORATE_WAR; break;
+    case war::colonial: action = indices.diplomacy.DIPLOACTION_DECLARE_COLONIAL_WAR; break;
+    case war::territorial: action = indices.diplomacy.DIPLOACTION_DECLARE_TERRITORIAL_WAR; break;
+    case war::golden: action = indices.diplomacy.DIPLOACTION_DECLARE_GOLDEN_AGE_WAR; break;
+    case war::retribution: action = indices.diplomacy.DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION; break;
+    case war::ideological: action = indices.diplomacy.DIPLOACTION_DECLARE_IDEOLOGICAL_WAR; break;
     }
     const auto preference = eval::Preference(*diplo, other, action);
     if (preference == DiplomaticPreference::DISFAVORED) return eval::invalid;

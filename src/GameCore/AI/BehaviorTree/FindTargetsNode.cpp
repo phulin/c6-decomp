@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/Player/Instance.hpp"

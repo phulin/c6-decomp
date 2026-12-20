@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Stats.hpp"

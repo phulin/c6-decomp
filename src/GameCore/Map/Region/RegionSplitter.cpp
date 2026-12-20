@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "Math/Scalar.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"

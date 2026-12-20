@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "Platform/Math.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/Movement/Plot.hpp"
@@ -30,7 +33,6 @@
 #include "Simulation/UnitPlacement.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Progression.hpp"
@@ -43,7 +45,7 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Discovery.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 

@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantFaithFromFeature.hpp"
 
 #include "Simulation/YieldAnalysis.hpp"

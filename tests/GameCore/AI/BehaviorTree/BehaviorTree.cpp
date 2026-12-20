@@ -1,3 +1,8 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "Serialization/AIRecordStream.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"

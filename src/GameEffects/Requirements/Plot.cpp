@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Platform/Math.hpp"
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "Simulation/Requirements/Factory.hpp"

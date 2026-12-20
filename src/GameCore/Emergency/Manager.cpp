@@ -1,3 +1,6 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Movement/Unit.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"

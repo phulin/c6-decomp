@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Lua/IFreeCities.hpp"

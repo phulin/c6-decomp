@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustWmdCountEffect.hpp"
 
 #include "GameCore/Definition/WMD.hpp"

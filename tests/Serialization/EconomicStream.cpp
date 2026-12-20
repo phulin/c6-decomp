@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/EconomicStream.hpp"
 #include "PlotRows.hpp"
 #include "Serialization/StringStream.hpp"

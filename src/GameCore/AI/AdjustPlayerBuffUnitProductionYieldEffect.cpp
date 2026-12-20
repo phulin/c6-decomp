@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustPlayerBuffUnitProductionYieldEffect.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"

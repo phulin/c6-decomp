@@ -1,7 +1,11 @@
 #pragma once
 
+#include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "Serialization/SavedText.hpp"
+#include "Simulation/BuildingName.hpp"
+#include "Simulation/CityBuilding.hpp"
+#include "Simulation/Relics/Extra.hpp"
+#include "Simulation/UnitBuildingPrerequisite.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -17,65 +21,13 @@ namespace Simulation {
 
 using GameCore::PlotCoord;
 
-struct CityBuilding {
-    std::int16_t location = -1;
-    std::int16_t era_created = -1;
-    bool pillaged = false;
-    std::int16_t units_supported = -1;
-};
-
 struct BuildingProduction;
 struct BuildingDefinition;
 struct CityYields;
 namespace Relics { struct Buildings; struct Culture; }
 namespace CityTransfer { struct BuildingEntry; }
 
-struct UnitBuildingPrerequisite {
-    std::int32_t building = -1; // Missing reference.
-    std::int32_t supported = -1;
-};
-
-struct BuildingName {
-    std::int32_t building = -1;
-    SavedText text{};
-};
-
-}
-
-namespace Simulation::Relics {
-
-struct Slot {
-    std::int32_t type, work = -1; // Index into the game list, distinct from GreatWork::type.
-    bool operator==(const Slot&) const = default;
-};
-
-}
-
-namespace GameCore::City {
-
-struct GreatWorkBuilding {
-    // Linux XP2 RVA 0x28634f0
-    GreatWorkBuilding() = default;
-    GreatWorkBuilding(std::int32_t building, std::vector<Simulation::Relics::Slot> slots = {});
-    GreatWorkBuilding(const GreatWorkBuilding&);
-    // Linux XP2 RVA 0x2863560
-    GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
-    // Linux XP2 RVA 0x2868c30
-    ~GreatWorkBuilding() = default;
-
-    std::int32_t building = -1;
-    std::vector<Simulation::Relics::Slot> slots{};
-};
-
-} // namespace GameCore::City
-
-namespace Simulation::Relics {
-
-struct Extra {
-    std::int32_t building, slot, count;
-};
-
-}
+} // namespace Simulation
 
 namespace GameCore::City {
 

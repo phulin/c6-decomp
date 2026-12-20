@@ -1,6 +1,7 @@
 #include "GameCore/AI/AdjustDistrictProductionEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

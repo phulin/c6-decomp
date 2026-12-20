@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "SpyEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "UnitAmountEffectFixture.hpp"

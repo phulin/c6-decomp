@@ -1,3 +1,4 @@
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"

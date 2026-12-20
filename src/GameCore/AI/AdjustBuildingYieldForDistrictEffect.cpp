@@ -1,7 +1,8 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/AdjustBuildingYieldForDistrictEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
 #include "GameCore/Definition/District.hpp"

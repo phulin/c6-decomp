@@ -1,6 +1,8 @@
 #include "GameCore/AI/RecommissionReactorEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"

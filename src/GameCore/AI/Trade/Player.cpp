@@ -1,3 +1,9 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/Trade/Player.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -232,7 +238,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
         analysis.CityId = best->TradeCity;
     }
     if (analysis.Count > 0) {
-        m_player->GetSignals().unit_event.Emit(indices.AI_EVENT_NEEDS_RAILROAD, &analysis);
+        m_player->GetSignals().unit_event.Emit(indices.events.AI_EVENT_NEEDS_RAILROAD, &analysis);
         m_turnsSinceRailroadTree = Simulation::AdjustWholeForGameSpeed(routes->economic, 10);
     }
 }

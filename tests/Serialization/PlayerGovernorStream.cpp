@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "Serialization/PlayerGovernorStream.hpp"
 
 #include "GameCore/City/Transfer.hpp"

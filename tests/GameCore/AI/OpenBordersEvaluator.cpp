@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
@@ -43,10 +45,10 @@ void TestDiplomaticAccessEvaluators() {
     GlobalAi global;
     Simulation::Test::BehaviorTreeGame active(&global);
     auto& indices = global.indices;
-    indices.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{0};
-    indices.DIPLOACTION_DEMAND_TRIBUTE = DiplomaticActions{1};
-    indices.DIPLOACTION_DIPLOMATIC_DELEGATION = DiplomaticActions{2};
-    indices.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{3};
+    indices.diplomacy.DIPLOACTION_OPEN_BORDERS = DiplomaticActions{0};
+    indices.diplomacy.DIPLOACTION_DEMAND_TRIBUTE = DiplomaticActions{1};
+    indices.diplomacy.DIPLOACTION_DIPLOMATIC_DELEGATION = DiplomaticActions{2};
+    indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY = DiplomaticActions{3};
     auto& actions = const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions());
     for (int i = 0; i < 4; ++i) {
         auto action = std::make_unique<def::DiplomaticAction>();
@@ -105,10 +107,10 @@ void TestDiplomaticAccessEvaluators() {
     ai.EditDiplomaticPreferences().resize(4);
     const PlayerTypes target{1};
     check(ai.GetDiplomaticStateIndex(target) == 0, "city-state access contact state");
-    ai.ChangePartnerActionWorth(target, indices.DIPLOACTION_OPEN_BORDERS, FixedPoint::FromRaw(91));
-    ai.ChangePartnerActionWorth(target, indices.DIPLOACTION_DEMAND_TRIBUTE, FixedPoint{-4});
-    ai.ChangePartnerActionWorth(target, indices.DIPLOACTION_DIPLOMATIC_DELEGATION, FixedPoint{-7});
-    ai.ChangePartnerActionWorth(target, indices.DIPLOACTION_RESIDENT_EMBASSY, FixedPoint{3});
+    ai.ChangePartnerActionWorth(target, indices.diplomacy.DIPLOACTION_OPEN_BORDERS, FixedPoint::FromRaw(91));
+    ai.ChangePartnerActionWorth(target, indices.diplomacy.DIPLOACTION_DEMAND_TRIBUTE, FixedPoint{-4});
+    ai.ChangePartnerActionWorth(target, indices.diplomacy.DIPLOACTION_DIPLOMATIC_DELEGATION, FixedPoint{-7});
+    ai.ChangePartnerActionWorth(target, indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY, FixedPoint{3});
     ai.AdjustTrustValue(target, FixedPoint::FromRaw(192));
     const auto seed = world->gameplay.GetSeed();
     const auto draws = world->gameplay.GetCallCount();

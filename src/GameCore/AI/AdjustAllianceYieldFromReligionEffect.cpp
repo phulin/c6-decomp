@@ -1,5 +1,9 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/AdjustAllianceYieldFromReligionEffect.hpp"
 
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/Initialization.hpp"

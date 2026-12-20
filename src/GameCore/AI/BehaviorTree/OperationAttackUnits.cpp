@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

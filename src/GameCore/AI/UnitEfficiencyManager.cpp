@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -27,6 +28,7 @@
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Combat/Melee.hpp"
@@ -34,7 +36,8 @@
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 

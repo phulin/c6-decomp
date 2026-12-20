@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Player/Goody_Hut.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include <stdexcept>

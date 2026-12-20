@@ -11,7 +11,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x208b1d0
 GameCore::FixedPoint RequestAssistanceEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_REQUEST_ASSISTANCE;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_REQUEST_ASSISTANCE;
     auto value = DiploActions::GetActionCost(owner, other, diplo, action);
     const auto* world = DiplomaticRelationsFor(owner);
     int multiplier = 1;
@@ -26,7 +26,7 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Cost(const GameCore::Player::In
 
 // Linux XP2 RVA 0x208b2e0
 GameCore::FixedPoint RequestAssistanceEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_REQUEST_ASSISTANCE;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_REQUEST_ASSISTANCE;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     const auto* world = DiplomaticRelationsFor(owner);
     const auto* diplomacy = owner.GetDiplomacy();

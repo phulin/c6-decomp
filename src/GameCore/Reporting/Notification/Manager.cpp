@@ -1,4 +1,7 @@
 #include "Serialization/Stream.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"

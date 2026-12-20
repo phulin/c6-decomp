@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/BehaviorTree/OperationGarrisonCityNode.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 

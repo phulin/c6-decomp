@@ -1,6 +1,6 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "PlotRows.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 
 #include <sstream>

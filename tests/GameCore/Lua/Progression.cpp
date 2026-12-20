@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Map/Fixture.hpp"
@@ -232,7 +233,7 @@ void exercise() {
         r:SetHolyCity({player=2,type=2,id=65538})
         r:ChangeNumBeliefsEarned('2.9')
     )");
-    check(state.religion.holy_city == PlotCoord{3, 1} && state.religion.GetNumBeliefsEarned() == 2
+    check(state.religion.Values().holy_city == PlotCoord{3, 1} && state.religion.GetNumBeliefsEarned() == 2
           && founding.trace == "holy holy earned earned count choose ", "city resolution and founding signals");
     check(f.gameplay == rng && f.gameplay.GetCallCount() == rng.GetCallCount(), "gameplay RNG unchanged");
 }

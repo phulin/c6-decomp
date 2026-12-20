@@ -1,3 +1,8 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Unit.hpp"

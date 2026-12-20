@@ -1,3 +1,7 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/PlotYield/Plot.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -78,7 +82,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2bc5850
 Simulation::Religion::Id Religion::GetNaturalWonderRelic() const {
-    return natural_wonder_relic;
+    return m_iNaturalWonderRelic.m_value;
 }
 
 } // namespace GameCore::Player

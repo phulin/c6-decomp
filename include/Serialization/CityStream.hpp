@@ -1,9 +1,12 @@
 #pragma once
 
+#include "Simulation/CityYieldEffects.hpp"
+#include "Simulation/PlotYield/TerrainModifier.hpp"
+#include "Simulation/PlotYield/CityState.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "Serialization/BuildQueueStream.hpp"
 #include "Serialization/PropertyStream.hpp"
-#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Turn.hpp"
 
 namespace Simulation::FoundCity { struct CityDistricts; }
 namespace Simulation {

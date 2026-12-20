@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantRandomCivicBoostEffect.hpp"
 #include "Simulation/ResearchAnalysis.hpp"
 

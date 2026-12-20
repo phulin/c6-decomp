@@ -1,3 +1,8 @@
+#include "GameCore/City/Founding.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/Score/Player.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaEndToSuffering.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Transfer.hpp"

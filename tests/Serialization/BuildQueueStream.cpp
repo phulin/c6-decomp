@@ -1,11 +1,14 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Utilities.hpp"
 #include "Serialization/BuildQueueStream.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "Serialization/MessageStream.hpp"
 
 #include <filesystem>

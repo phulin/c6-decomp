@@ -1,6 +1,7 @@
 #include "GameCore/Cache/City/Districts.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 namespace GameCore::Cache::City {

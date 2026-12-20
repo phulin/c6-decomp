@@ -1,3 +1,4 @@
+#include "Simulation/Score/Player.hpp"
 #include "PlayerArchiveFixture.hpp"
 #include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
 #include "GameCore/City/Buildings.hpp"

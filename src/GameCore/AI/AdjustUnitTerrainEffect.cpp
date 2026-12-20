@@ -10,7 +10,7 @@
 #include "Simulation/UnitModifierValue.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 
 namespace GameCore::AI {
 

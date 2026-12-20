@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

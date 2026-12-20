@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"

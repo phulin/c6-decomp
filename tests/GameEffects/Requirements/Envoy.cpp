@@ -1,3 +1,5 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -11,6 +13,7 @@
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Stats.hpp"

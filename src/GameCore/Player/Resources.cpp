@@ -1,4 +1,5 @@
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -10,6 +11,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include "GameCore/City/Power.hpp"

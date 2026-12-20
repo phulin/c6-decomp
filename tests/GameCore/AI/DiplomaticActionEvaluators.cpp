@@ -121,8 +121,8 @@ void TestDiplomaticActionEvaluators() {
     auto& registry = global.GetDiplomaticActionEvaluators();
     constexpr DiplomaticActions denounce{1}, spy{7}, none{-1};
     constexpr PlayerTypes opponent{1};
-    check(global.indices.DIPLOACTION_DENOUNCE == denounce && global.indices.DIPLOACTION_VIEW_DEMAND == DiplomaticActions{6} &&
-          global.indices.DIPLOACTION_RESIDENT_EMBASSY == none, "diplomatic name resolution");
+    check(global.indices.diplomacy.DIPLOACTION_DENOUNCE == denounce && global.indices.diplomacy.DIPLOACTION_VIEW_DEMAND == DiplomaticActions{6} &&
+          global.indices.diplomacy.DIPLOACTION_RESIDENT_EMBASSY == none, "diplomatic name resolution");
     check(registry.MustReevaluate(DiplomaticActions{2}) && registry.MustReevaluate(DiplomaticActions{4}) &&
           !registry.MustReevaluate(denounce), "only registered deal reevaluations");
     int extra = -3;
@@ -328,6 +328,6 @@ void TestDiplomaticActionEvaluators() {
     registry.Initialize();
     check(registry.MustReevaluate(DiplomaticActions{2}), "deal flags restored on registry reuse");
     global.Uninitialize();
-    check(global.indices.DIPLOACTION_DENOUNCE == none && context.gameplay.GetSeed() == seed &&
+    check(global.indices.diplomacy.DIPLOACTION_DENOUNCE == none && context.gameplay.GetSeed() == seed &&
           context.gameplay.GetCallCount() == draws, "registry lifetime clears indices and consumes no gameplay RNG");
 }

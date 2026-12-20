@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Initialization.hpp"

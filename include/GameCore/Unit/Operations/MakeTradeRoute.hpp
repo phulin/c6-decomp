@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"

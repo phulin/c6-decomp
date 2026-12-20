@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Interfaces/IMapImprovement1.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Instance.hpp"
 
 namespace GameCore::Exports {
 

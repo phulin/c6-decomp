@@ -1,4 +1,7 @@
+#include "Simulation/Score/Player.hpp"
 #include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IPlayerDistricts.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

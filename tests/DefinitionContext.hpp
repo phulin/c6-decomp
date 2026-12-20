@@ -9,7 +9,10 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 namespace Simulation::Test {
 

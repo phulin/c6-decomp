@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definition/Era.hpp"

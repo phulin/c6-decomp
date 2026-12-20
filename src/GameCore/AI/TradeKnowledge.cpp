@@ -1,4 +1,5 @@
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/AI/TradeKnowledge.hpp"

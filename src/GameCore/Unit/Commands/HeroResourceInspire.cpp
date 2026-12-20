@@ -1,11 +1,13 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/Commands/HeroResourceInspire.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 
 namespace GameCore::Unit::Commands {
 

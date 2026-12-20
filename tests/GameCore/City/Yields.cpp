@@ -1,3 +1,9 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/DistrictYields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -389,7 +395,7 @@ void CheckModifiers() {
     founder.AddReligiousBuildingModifier(production, 5, true);
     founder.AddReligiousBuildingModifier(production, 2, false);
     founder.AddReligiousBuildingModifier(gold, 15, false);
-    WorshipYields worship{0, 0, founder.worship_modifiers};
+    WorshipYields worship{0, 0, founder.Values().worship_modifiers};
     Check(worship.GetReligiousBuildingYieldMultiplier(production, true) == 7
         && worship.GetReligiousBuildingYieldMultiplier(production, false) == 2, "founder-only bonuses");
     y.worship = [&](Index type) {

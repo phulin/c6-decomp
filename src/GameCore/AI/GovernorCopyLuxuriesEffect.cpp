@@ -1,6 +1,7 @@
 #include "GameCore/AI/GovernorCopyLuxuriesEffect.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "Simulation/YieldAnalysis.hpp"

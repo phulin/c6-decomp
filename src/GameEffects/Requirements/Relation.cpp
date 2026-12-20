@@ -1,4 +1,8 @@
 #include "GameEffects/Requirements/Relation.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -11,7 +15,6 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 namespace Simulation::Requirements {
 

@@ -5,8 +5,10 @@
 
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <algorithm>

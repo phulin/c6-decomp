@@ -1,5 +1,7 @@
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/Initialization.hpp"

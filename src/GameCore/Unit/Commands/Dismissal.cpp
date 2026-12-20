@@ -1,6 +1,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

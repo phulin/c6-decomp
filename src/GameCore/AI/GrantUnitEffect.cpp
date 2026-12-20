@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/GrantUnitEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"

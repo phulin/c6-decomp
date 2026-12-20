@@ -1,3 +1,6 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

@@ -1,3 +1,5 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "Simulation/GameplayNotifications.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"

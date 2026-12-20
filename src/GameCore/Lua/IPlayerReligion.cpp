@@ -1,4 +1,6 @@
 #include "Simulation/Religion/Faith.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

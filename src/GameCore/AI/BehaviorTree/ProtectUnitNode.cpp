@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Game/Initialization.hpp"

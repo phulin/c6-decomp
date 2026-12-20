@@ -1,4 +1,9 @@
 #include "Data/TypedVariant.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Combat/Results.hpp"
 
@@ -12,7 +17,6 @@
 
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Instance.hpp"

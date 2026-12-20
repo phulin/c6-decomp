@@ -1,3 +1,5 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"

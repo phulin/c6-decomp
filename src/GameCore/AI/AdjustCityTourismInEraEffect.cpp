@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustCityTourismInEraEffect.hpp"
 
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Simulation/CityEffectAnalysis.hpp"

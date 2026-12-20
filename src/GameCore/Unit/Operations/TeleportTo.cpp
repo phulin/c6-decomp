@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/FoundCity/Player.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

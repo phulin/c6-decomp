@@ -29,11 +29,11 @@ BASES = {
     "GameCore::Unit::IInstance": ("0x2c1c630", "Unit/IInstance", "GameCore::Unit::Instance"),
     "GameCore::Unit::CInstance": ("0x2c12b40", "Unit/CInstance", "GameCore::Unit::Instance"),
     "GameCore::Diplomacy::Action::Instance": (
-        "0x290e1c0", "Diplomacy/Manager", "GameCore::Diplomacy::Action::StatementResult"),
+        "0x290e1c0", "Diplomacy/Action/Instance", "GameCore::Diplomacy::Action::StatementResult"),
     "GameCore::Diplomacy::Statement::Instance": (
-        "0x2918120", "Diplomacy/Manager", "GameCore::Diplomacy::Statement::DeclareWar"),
+        "0x2918120", "Diplomacy/Statement/Instance", "GameCore::Diplomacy::Statement::DeclareWar"),
     "GameCore::Diplomacy::Statement::ProposeAction": (
-        "0x291b9c0", "Diplomacy/Statement/DeclareWar", "GameCore::Diplomacy::Statement::MakePeace"),
+        "0x291b9c0", "Diplomacy/Statement/ProposeAction", "GameCore::Diplomacy::Statement::MakePeace"),
     "GameCore::Game::History::IHistoricMomentDispatcher": (
         "0x29eda10", "Game/History/Manager", "GameCore::Game::History::DiplomaticVPChanged"),
     "GameCore::Player::Operations::BaseHandler": (
@@ -68,7 +68,12 @@ def deleting_symbol(owner):
 
 def check_source(owner, complete, deleting, module):
     name = owner.split("::")[-1]
-    implementation = "City/BuildQueue" if module == "City/Operations/Manager" else module
+    implementation = {
+        "City/Operations/Manager": "City/BuildQueue",
+        "Diplomacy/Action/Instance": "Diplomacy/Manager",
+        "Diplomacy/Statement/Instance": "Diplomacy/Manager",
+        "Diplomacy/Statement/ProposeAction": "Diplomacy/Statement/DeclareWar",
+    }.get(module, module)
     source = (ROOT / "src/GameCore" / (implementation + ".cpp")).read_text()
     body = " {" if name in ("IHistoricMomentDispatcher", "ProposeAction") else " = default;"
     require(f"// Linux XP2 RVA {complete}\n// Linux XP2 RVA {deleting}\n{name}::~{name}(){body}" in source,

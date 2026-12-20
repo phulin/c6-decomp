@@ -1,3 +1,8 @@
+#include "Simulation/FoundCity/Parameters.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"

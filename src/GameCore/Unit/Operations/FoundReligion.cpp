@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -8,8 +9,10 @@
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/Store.hpp"
@@ -72,7 +75,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b61220
 GameCore::City::Religion* Religion::GetHolyCity(const GameCore::Game::Religion& game) const {
     for (auto* city : game.ever_alive_cities) {
-        if (city->parent->location == holy_city) return city;
+        if (city->parent->location == m_kHolyCityCoord.m_value) return city;
     }
     return nullptr;
 }
@@ -80,27 +83,28 @@ GameCore::City::Religion* Religion::GetHolyCity(const GameCore::Game::Religion& 
 // Linux XP2 RVA 0x2b61230
 void Religion::SetHolyCity(GameCore::City::Religion* city, Simulation::Religion::FoundingEffects& effects) {
     if (!city) return;
-    holy_city = city->parent->location;
+    m_kHolyCityCoord.m_value = city->parent->location;
     effects.ReportHolyCity(*city);
 }
 
 // Linux XP2 RVA 0x2b61200
 void Religion::SetGreatPersonFounder(Simulation::Religion::Id individual) {
-    great_person_founder = individual;
+    m_eGreatPersonFounder.m_value = individual;
 }
 
 // Linux XP2 RVA 0x217a5a0
 Simulation::Religion::Id Religion::GetNumBeliefsEarned() const {
-    return beliefs_earned;
+    return m_iNumBeliefsEarned.m_value;
 }
 
 // Linux XP2 RVA 0x2b610d0
 void Religion::ChangeNumBeliefsEarned(Simulation::Religion::Id delta, const GameCore::Game::Religion& game,
                                             Simulation::Religion::FoundingEffects& effects) {
-    beliefs_earned = Simulation::Religion::Id(Simulation::Religion::Hash(beliefs_earned) + Simulation::Religion::Hash(delta));
+    auto& earned = m_iNumBeliefsEarned.m_value;
+    earned = Simulation::Religion::Id(Simulation::Religion::Hash(earned) + Simulation::Religion::Hash(delta));
     const auto* row = game.GetReligionCreatedByPlayer(id);
-    if (row && row->GetNumBeliefs() > beliefs_earned) {
-        beliefs_earned = row->GetNumBeliefs();
+    if (row && row->GetNumBeliefs() > earned) {
+        earned = row->GetNumBeliefs();
     } else {
         for (Simulation::Religion::Id i = 0; i < delta; ++i) effects.BeliefEarned(id);
     }

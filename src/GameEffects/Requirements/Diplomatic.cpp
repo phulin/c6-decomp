@@ -1,10 +1,12 @@
 #include "Hex/EnumerateNeighborhood.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/Requirements/Diplomatic.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameEffects/Requirements/CityEvent.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/RequirementSystem.hpp"

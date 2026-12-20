@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "Serialization/PlayerEconomyStream.hpp"
 
 #include "GameCore/Game/Initialization.hpp"

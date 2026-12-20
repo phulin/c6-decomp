@@ -1,3 +1,4 @@
+#include "Simulation/FoundCity/PlotYieldEffect.hpp"
 #include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/TypeInfo.hpp"

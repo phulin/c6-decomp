@@ -1,6 +1,7 @@
 #include "GameCore/City/Manager.hpp"
 
 #include "DefinitionContext.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <stdexcept>

@@ -1,3 +1,6 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -7,8 +10,11 @@
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
@@ -199,7 +205,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     void ReportPantheon(Id, Id) override { trace += "pantheon "; }
     void PantheonFounded(Id, Id) override { trace += "founded "; }
     void ReportHolyCity(const GameCore::City::Religion& city) override {
-        check(player().holy_city == city.parent->location, "holy location written before report");
+        check(player().Values().holy_city == city.parent->location, "holy location written before report");
         trace += "holy ";
     }
     void ReportFounding(Id, Id) override { trace += "found "; }
@@ -218,7 +224,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         trace += "activate ";
     }
     void FounderChosen(Id) override {
-        check(unit().operations.IsDelayedDeath() && player().great_person_founder == activated &&
+        check(unit().operations.IsDelayedDeath() && player().Values().great_person_founder == activated &&
               player().GetNumBeliefsEarned() == 0, "founder signal sequence");
         trace += "chosen ";
     }
@@ -259,7 +265,7 @@ void founding() {
 
     Fixture absent;
     auto& other = absent.player();
-    other.holy_city = site;
+    other.Values().holy_city = site;
     absent.game.FoundReligion(other, 2, nullptr, 0, absent);
     absent.game.FoundReligion(absent.player(1), 2, nullptr, 1, absent);
     check(absent.game.GetReligions().size() == 2 &&
@@ -317,12 +323,12 @@ void beliefs_and_counts() {
           f.trace == "earned earned count pantheon? religion? belief? ", "earned count and signals");
     p.ChangeNumBeliefsEarned(-1, game, f);
     check(game.HasBeliefEachType(2, p), "earned plus one equality");
-    p.beliefs_earned = std::numeric_limits<Id>::max();
+    p.Values().beliefs_earned = std::numeric_limits<Id>::max();
     check(!game.HasBeliefEachType(2, p), "signed wrap");
     p.ChangeNumBeliefsEarned(1, game, f);
     check(p.GetNumBeliefsEarned() == 2, "wrapped count clamped");
     p.SetGreatPersonFounder(57);
-    check(p.great_person_founder == 57, "individual assignment");
+    check(p.Values().great_person_founder == 57, "individual assignment");
     f.unchanged_rng();
 }
 
@@ -591,7 +597,7 @@ void unit_operation() {
         {ops::EventType(0xc1300ee7), 0, 0}, {ops::EventType(0x45b4e4f8), 0, 0}}, "unit reports");
     auto& player = f.player();
     check(player.GetNumBeliefsEarned() == 2 && player.GetHolyCity(f.game) == &city.faith &&
-          player.great_person_founder == 41 && !player.HasCreatedReligion(f.game), "pending choice");
+          player.Values().great_person_founder == 41 && !player.HasCreatedReligion(f.game), "pending choice");
     auto commands = f.commands();
     GameCore::Player::Operations::Request choose;
     check(commands.MakeRequest(Operation::found_religion, {{po::Key::religion, 1u}}, choose), "choice");
@@ -606,7 +612,7 @@ void unit_operation() {
                                        GameCore::GreatPersonClassTypes(-1), 0); // Missing class keeps this an ordinary unit.
     other.rules.initial_beliefs = 1;
     other.handler.Start(second, GameCore::Unit::Operations::Node{request}, data);
-    check(other.events.size() == 3 && other.activated == -1 && other.player().great_person_founder == -1 &&
+    check(other.events.size() == 3 && other.activated == -1 && other.player().Values().great_person_founder == -1 &&
           other.player().GetNumBeliefsEarned() == 1 && !other.player().GetHolyCity(other.game),
           "start does not rerun eligibility and permits a non-Great Person");
     other.unchanged_rng();

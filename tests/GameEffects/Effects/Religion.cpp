@@ -1,3 +1,12 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "RegisteredEffectFixture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -180,7 +189,8 @@ void beliefs() {
     const rel::MajorDiplomacy majors[]{{0, false, false}, {1, true, false}};
     check(income->Apply(live.recipient, 0) &&
           p.GetFaithFromPeacefulReligionFounders(game, majors) == 4 &&
-          income->Remove(live.recipient, 0) && p.faith_per_peaceful_founder == 0, "faith per peaceful founder");
+          income->Remove(live.recipient, 0) &&
+          p.Values().faith_per_peaceful_founder == 0, "faith per peaceful founder");
     Test::CheckBoolean<GameEffects::Effects::AdjustGainsAllFollowerBeliefs>(
         live, live.recipient, "Enable", false, [&] { return p.GainsAllFollowerBeliefs(); });
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion>(
@@ -246,7 +256,7 @@ void pressure() {
         live, {{"SpreadMultiplier", "25"}, {"EnhancingTechType", "TECH_PRINTING"},
                {"TechEnabledSpreadMultiplier", "25.00390625"}});
     player.SetSpreadModifier(7, 8, 9);
-    check(strength->Apply(subject, 1) && player.spread_tech == 3 && pressure() == 320,
+    check(strength->Apply(subject, 1) && player.Values().spread_tech == 3 && pressure() == 320,
           "replace prior spread strength");
     player.has_spread_tech = true;
     check(pressure() == 384, "enhancing technology");
@@ -259,10 +269,12 @@ void pressure() {
     auto ignore = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionIgnorePressure>(other, "true", "Enable");
     check(ignore->Apply(other.subject, 0) && pressure() == 0 &&
           ignore->Remove(other.subject, 0) && pressure() == 384, "foreign pressure blocked");
-    check(strength->Remove(subject, 1) && player.spread_tech == -1 && player.tech_modifier == 0 &&
+    check(strength->Remove(subject, 1) &&
+          player.Values().spread_tech == -1 &&
+          player.Values().tech_modifier == 0 &&
           pressure() == 256 && distance->Remove(subject, 1) && pressure() == 0,
           "reset strength and directly reverse distance");
-    player.spread_distance = std::numeric_limits<Id>::max();
+    player.Values().spread_distance = std::numeric_limits<Id>::max();
     player.ChangeSpreadDistance(1);
     check(player.GetSpreadDistance() == std::numeric_limits<Id>::min(), "signed distance wraps");
     f.unchanged_rng();
@@ -384,12 +396,13 @@ void lifecycle() {
     GameCore::XP2::Unit::Commands::Manager commands;
     ReligiousActions::Rules rules{f.lifetime, f, commands};
     rel::GreatPersonActivated first, second;
-    p.strength_by_religion.assign(1, 8);
+    p.Values().strength_by_religion.assign(1, 8);
     p.Initialize(owner, rules, first, 3);
     check(&p.GetPlayer() == &owner && &p.EditPlayer() == &owner && p.id == 1 &&
           p.archive_id == 0x1f0001 && !first.Empty() && !balance.HasCreatedPantheon() &&
           !balance.GetFaithBalance() && f.faith.players[0].GetFaithBalance() == 99 &&
-          std::ranges::equal(p.strength_by_religion, std::vector<Id>(3)) && p.GetSpreadDistance() == 7 &&
+          std::ranges::equal(p.Values().strength_by_religion, std::vector<Id>(3)) &&
+          p.GetSpreadDistance() == 7 &&
           std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>(3)), "initialize live player religion");
     const bool can_found[]{true, false};
     check(!p.HasReligiousFoundingUnit(can_found), "empty roster");
@@ -400,42 +413,69 @@ void lifecycle() {
           "founding capability and live type count");
     p.SetGreatPersonFounder(9);
     check(p.GetGreatPersonFounder() == 9, "stored founder individual");
-    p.beliefs_earned = p.faith_rate_change = p.faith_per_peaceful_founder = 5;
-    p.holy_city = center;
+    p.Values().beliefs_earned = p.Values().faith_rate_change = p.Values().faith_per_peaceful_founder = 5;
+    p.Values().holy_city = center;
     p.AddBeliefYield(rel::BeliefYieldType::cities, 5, 2, 1);
     p.AddReligiousBuildingModifier(1, 2, true);
-    p.building_discount = p.combat_loss = p.faith_harvest = p.faith_chop = p.faith_barbarian_plunder = 6;
-    p.all_follower_beliefs = p.majority_founder_belief = true;
-    p.adopts_ally_religions = 1;
-    p.ally_capital_as_holy_city = p.holy_sites_as_holy_cities = p.launched_inquisition = 1;
+    p.Values().faith_barbarian_plunder = 6;
+    p.Values().faith_chop = 6;
+    p.Values().faith_harvest = 6;
+    p.Values().combat_loss = 6;
+    p.Values().building_discount = 6;
+    p.Values().all_follower_beliefs = p.Values().majority_founder_belief = true;
+    p.Values().adopts_ally_religions = 1;
+    p.Values().ally_capital_as_holy_city = p.Values().holy_sites_as_holy_cities = p.Values().launched_inquisition = 1;
     p.SetSpreadModifier(10, 20, 30);
-    p.natural_wonder_relic = p.dispersal_faith = p.great_person_pressure = 5;
-    p.start_inquisition_charges = p.trade_destination = p.trade_origin = 4;
-    p.strength_by_religion[1] = 7;
+    p.Values().great_person_pressure = 5;
+    p.Values().dispersal_faith = 5;
+    p.Values().natural_wonder_relic = 5;
+    p.Values().trade_origin = 4;
+    p.Values().trade_destination = 4;
+    p.Values().start_inquisition_charges = 4;
+    p.Values().strength_by_religion[1] = 7;
     f.grants.State(1).wall_attack_by_class = {8};
     p.WallAttackCount() = p.WallAttackCountsByClass()[2] = 9;
     f.religions.rules.adjacent_distance = 13;
     balance = {5, 512};
     p.Reset(2);
-    check(!balance.GetFaithBalance() && !balance.HasCreatedPantheon() && p.faith_rate_change == 0 &&
-          p.beliefs_earned == 0 && p.GetGreatPersonFounder() == -1 && !p.holy_city.IsValid() &&
-          p.belief_yields.empty() && p.worship_modifiers.empty() && !p.building_discount &&
-          p.GetSpreadDistance() == 13 && !p.combat_loss && !p.faith_harvest && !p.faith_chop &&
-          !p.faith_barbarian_plunder && !p.faith_per_peaceful_founder, "reset collections and faith");
-    check(!p.adopts_ally_religions && !p.ally_capital_as_holy_city && !p.holy_sites_as_holy_cities &&
-          !p.launched_inquisition && !p.all_follower_beliefs && !p.majority_founder_belief &&
-          !p.spread_modifier && p.spread_tech == -1 && !p.tech_modifier && !p.natural_wonder_relic &&
-          !p.dispersal_faith && !p.great_person_pressure && p.start_inquisition_charges == -1 &&
-          !p.trade_destination && !p.trade_origin && p.strength_by_religion[1] == 7 &&
+    check(!balance.GetFaithBalance() && !balance.HasCreatedPantheon() && p.Values().faith_rate_change == 0 &&
+          p.Values().beliefs_earned == 0 &&
+          p.GetGreatPersonFounder() == -1 &&
+          !p.Values().holy_city.IsValid() &&
+          p.Values().belief_yields.empty() &&
+          p.Values().worship_modifiers.empty() &&
+          !p.Values().building_discount &&
+          p.GetSpreadDistance() == 13 &&
+          !p.Values().combat_loss &&
+          !p.Values().faith_harvest &&
+          !p.Values().faith_chop &&
+          !p.Values().faith_barbarian_plunder &&
+          !p.Values().faith_per_peaceful_founder, "reset collections and faith");
+    check(!p.Values().adopts_ally_religions &&
+          !p.Values().ally_capital_as_holy_city &&
+          !p.Values().holy_sites_as_holy_cities &&
+          !p.Values().launched_inquisition &&
+          !p.Values().all_follower_beliefs &&
+          !p.Values().majority_founder_belief &&
+          !p.Values().spread_modifier &&
+          p.Values().spread_tech == -1 &&
+          !p.Values().tech_modifier &&
+          !p.Values().natural_wonder_relic &&
+          !p.Values().dispersal_faith &&
+          !p.Values().great_person_pressure &&
+          p.Values().start_inquisition_charges == -1 &&
+          !p.Values().trade_destination &&
+          !p.Values().trade_origin &&
+          p.Values().strength_by_religion[1] == 7 &&
           !p.WallAttackCount() && std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>(2)) &&
           f.grants.State(1).wall_attack_by_class == std::vector<Id>{8}, "only initialize clears religion strength");
     p.Initialize(owner, rules, second, 0);
-    check(first.Empty() && !second.Empty() && !p.strength_by_religion[1] &&
+    check(first.Empty() && !second.Empty() && !p.Values().strength_by_religion[1] &&
           p.WallAttackCountsByClass().empty(), "replace subscription and resize");
-    p.dispersal_faith = 7;
+    p.Values().dispersal_faith = 7;
     p.Uninitialize();
     check(p.archive_id == UINT32_MAX && p.parent.IsNULL() && !p.actions && second.Empty() &&
-          p.dispersal_faith == 7, "disconnect without resetting counters");
+          p.Values().dispersal_faith == 7, "disconnect without resetting counters");
     {
         GameCore::Player::Religion temporary{1};
         temporary.Initialize(owner, rules, first, 1);
@@ -515,7 +555,7 @@ void faith_modifiers() {
     auto chop = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>(live, "-1.00390625");
     p.ChangeFaithChopModifier(8);
     check(!chop->Apply(live.recipient, 1) && !chop->SupportsRemove() && !chop->Remove(live.recipient, 1) &&
-          p.faith_chop == 6 && p.GetFaithHarvestModifier() == 32, "independent chop modifier");
+          p.Values().faith_chop == 6 && p.GetFaithHarvestModifier() == 32, "independent chop modifier");
     auto relic = Test::CreateAmount<GameEffects::Effects::NaturalWonderRelic>(live, "1.00390625");
     p.SetNaturalWonderRelic(std::numeric_limits<Id>::max());
     check(!relic->Apply(live.recipient, 1) &&
@@ -675,9 +715,9 @@ void worship() {
     p.AddReligiousBuildingModifier(5, 4, false);
     check(multiplier->Apply(live.recipient, 1) && multiplier->Apply(live.recipient, 1) &&
           !multiplier->SupportsRemove() && !multiplier->Remove(live.recipient, 1), "repeated founder modifier");
-    WorshipYields yields{p.id, p.GetWorshipBuilding(game), p.worship_modifiers};
+    WorshipYields yields{p.id, p.GetWorshipBuilding(game), p.Values().worship_modifiers};
     check(yields.GetReligiousBuildingYieldMultiplier(5, true) == 0 &&
-          yields.GetReligiousBuildingYieldMultiplier(5, false) == 4 && p.worship_modifiers.size() == 3,
+          yields.GetReligiousBuildingYieldMultiplier(5, false) == 4 && p.Values().worship_modifiers.size() == 3,
           "worship bonus reads player rows");
 
     City city{2, 0};
@@ -695,7 +735,7 @@ void worship() {
     rates.worship = [&](Id type) -> std::optional<WorshipYields> {
         const auto* record = game.GetReligion(type);
         if (!record || record->founder != p.id) return {};
-        return WorshipYields{p.id, p.GetWorshipBuilding(game), p.worship_modifiers};
+        return WorshipYields{p.id, p.GetWorshipBuilding(game), p.Values().worship_modifiers};
     };
     multiplier = create<Multiplier>(live, {{"Multiplier", "10"}, {"YieldType", "YIELD_FAITH"}});
     check(multiplier->Apply(live.recipient, 1) &&
@@ -752,11 +792,11 @@ void belief_income() {
     definition(GameCore::Definitions::GetYieldDefinitions(), &def::Yield::SetYieldType, "YIELD_FAITH", 5);
     using Personal = GameEffects::Effects::AddPlayerBeliefYield;
     auto empty = create<Personal>(live, {});
-    check(empty->Apply(live.recipient, 1) && p.belief_yields.size() == 1, "default belief yield");
-    const auto& defaults = p.belief_yields.front();
+    check(empty->Apply(live.recipient, 1) && p.Values().belief_yields.size() == 1, "default belief yield");
+    const auto& defaults = p.Values().belief_yields.front();
     check(defaults.kind == rel::BeliefYieldType(-1) && defaults.district == -1 && defaults.yield == -1 &&
           !defaults.divisor && !defaults.amount, "missing belief arguments");
-    p.belief_yields.clear();
+    p.Values().belief_yields.clear();
 
     Modifiers::ModifierRegistry registry;
     const auto type = GameCore::Utilities::MakeHash("EFFECT_ADD_PLAYER_BELIEF_YIELD");
@@ -781,7 +821,7 @@ void belief_income() {
     check(communal->Apply(live.recipient, 1) && !communal->SupportsRemove() &&
           !communal->Remove(live.recipient, 1), "negative half per follower");
     const rel::FaithInputs faith{f.faith};
-    check(p.belief_yields.size() == 2 && p.GetFaithYield(game, faith) == 640,
+    check(p.Values().belief_yields.size() == 2 && p.GetFaithYield(game, faith) == 640,
           "four faith from districts less one and a half from followers");
     p.DoReligion(game, faith, f);
     check(f.faith.players[0].GetFaithBalance() == 640, "ordered belief grants feed live faith");

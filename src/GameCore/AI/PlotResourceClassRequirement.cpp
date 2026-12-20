@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/AI/PlotResourceClassRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"

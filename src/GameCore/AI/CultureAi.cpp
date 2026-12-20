@@ -6,6 +6,7 @@
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
@@ -38,7 +39,8 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -2354,7 +2356,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
         trigger.UnitList.push_back(unit.GetID());
         const auto plot = map->View(map->GetPlot(best)->index);
         trigger.Plot = &plot;
-        m_player->GetSignals().unit_event.Emit(GlobalAi::Get().indices.AI_EVENT_MANAGE_ARCHAEOLOGIST, &trigger);
+        m_player->GetSignals().unit_event.Emit(GlobalAi::Get().indices.events.AI_EVENT_MANAGE_ARCHAEOLOGIST, &trigger);
     }
 }
 

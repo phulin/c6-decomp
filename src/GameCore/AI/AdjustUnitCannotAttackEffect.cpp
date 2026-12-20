@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustUnitCannotAttackEffect.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/Player/Instance.hpp"

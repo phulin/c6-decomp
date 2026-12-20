@@ -5,7 +5,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "Simulation/UnitModifierValue.hpp"
 

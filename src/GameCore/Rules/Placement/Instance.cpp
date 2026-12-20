@@ -1,13 +1,17 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include "Simulation/RuleListener.hpp"
 
 #include <stdexcept>

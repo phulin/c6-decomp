@@ -1,4 +1,9 @@
 #include "Serialization/PlayerDiplomacyStream.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Simulation/Diplomacy/ProposalEffects.hpp"
+#include "Simulation/Diplomacy/WarContext.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Transfer.hpp"

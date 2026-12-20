@@ -8,7 +8,6 @@
 #include "GameCore/Game/IInstance.hpp"
 
 #include <cstdint>
-#include <iosfwd>
 #include <map>
 #include <vector>
 
@@ -16,17 +15,6 @@ namespace GameEffects { class Instance; }
 namespace GameCore::Phase { class Processor; }
 
 namespace Simulation::Components { struct Game; }
-
-namespace Simulation {
-
-// One tracked variable. A null membership flag represents an unattached variable.
-struct SyncRandomVariable {
-    GameCore::Random& value;
-    bool* changed;
-    GameCore::Random& edit() noexcept;
-};
-
-}
 
 namespace GameCore::Game {
 
@@ -59,7 +47,7 @@ public:
     [[nodiscard]] static bool IsAllowStrategicCommands(const GameCore::Phase::Processor&, std::int32_t player);
     [[nodiscard]] static bool IsAllowTacticalCommands(const GameCore::Phase::Processor&, std::int32_t player);
 
-    Instance() = default;
+    Instance();
     Instance(const Instance& other);
     // XP2 declaration 0x2660bf0
     ~Instance() override;
@@ -95,28 +83,6 @@ public:
     GameCore::GameSummary::Instance & GetGameSummary();
     [[nodiscard]] static GameCore::Game::GameID GetComponentID();
     const GameCore::GameSummary::Instance & GetGameSummary() const;
-};
-
-} // namespace GameCore::Game
-
-namespace Simulation {
-
-// Read and execute one line of externally ordered simulation commands.
-void game_command(std::istream& input, std::ostream& output, GameCore::Game::Instance& game);
-
-}  // namespace Simulation
-
-namespace GameCore::Game {
-
-struct Instance::ComponentEntry {
-    ComponentEntry();
-    ~ComponentEntry();
-    ComponentEntry(ComponentEntry&&);
-    ComponentEntry(const ComponentEntry&);
-
-    unsigned int m_uiID;
-    String::BasicA m_szID;
-    CreateComponentFunc m_kCreator;
 };
 
 } // namespace GameCore::Game

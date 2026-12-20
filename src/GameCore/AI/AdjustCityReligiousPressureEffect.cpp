@@ -3,6 +3,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 
 #include "FixedPointT.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 
 namespace GameEffects::Effects {
 

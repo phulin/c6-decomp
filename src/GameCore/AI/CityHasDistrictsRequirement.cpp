@@ -2,7 +2,7 @@
 #include "GameCore/AI/CityHasDistrictsRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
 
 namespace GameCore::AI {

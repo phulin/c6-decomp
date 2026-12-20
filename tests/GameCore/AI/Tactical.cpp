@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/Tactical.hpp"
 
 // XP2 test 0x2196920 Tactical::PlotBarbarianCampMoves

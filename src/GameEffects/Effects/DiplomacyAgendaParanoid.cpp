@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/DiplomacyAgendaParanoid.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"

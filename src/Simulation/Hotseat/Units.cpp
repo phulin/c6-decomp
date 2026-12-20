@@ -1,3 +1,7 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/Hotseat/Units.hpp"

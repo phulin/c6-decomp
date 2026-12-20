@@ -11,7 +11,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameEffects/Effects/UnitActions.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

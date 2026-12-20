@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Operations/Apostle.hpp"
@@ -50,7 +51,7 @@ struct Scenario : Fixture {
         flags[0].SetIsLaunchInquisition(true);
         religions.religions.Edit().push_back({1, 0, center});
         religions.beliefs.class_count = 4;
-        player.beliefs_earned = 2;
+        player.Values().beliefs_earned = 2;
         rules.failures = &failures;
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
@@ -137,9 +138,9 @@ void admission() {
     f.religions.religions.Edit().front().type = 0;
     check(!can(belief, true) && !can(inquiry, true), "pantheon only");
     f.religions.religions.Edit().front().type = 1;
-    f.player.beliefs_earned = 3;
+    f.player.Values().beliefs_earned = 3;
     check(!can(belief, true) && can(inquiry), "all belief slots earned");
-    f.player.beliefs_earned = 2;
+    f.player.Values().beliefs_earned = 2;
     f.player.SetLaunchedInquisition(true);
     check(can(belief) && !can(inquiry, true), "already launched");
     f.player.SetLaunchedInquisition(false);
@@ -266,12 +267,12 @@ void requests() {
     f.charges(1);
     check(!f.api.CanStart(0, f.unit.id, evangelize, {}, false), "cached rejection");
     request(f, evangelize, ops::Result::rejected_removed);
-    check(!f.unit.operations.IsDelayedDeath() && f.player.beliefs_earned == 2 &&
+    check(!f.unit.operations.IsDelayedDeath() && f.player.Values().beliefs_earned == 2 &&
           f.unit.religion.GetSpreadCharges() == 1 && f.manager.GetQueue().empty(), "rejected queue");
     f.charges(3);
     check(f.api.CanStart(0, f.unit.id, evangelize, {}, false), "cached admission");
     request(f, evangelize, ops::Result::started);
-    check(f.player.beliefs_earned == 3 && f.unit.operations.IsDelayedDeath() &&
+    check(f.player.Values().beliefs_earned == 3 && f.unit.operations.IsDelayedDeath() &&
           f.manager.GetQueue().empty(), "evangelize message");
     f.unchanged_rng();
 

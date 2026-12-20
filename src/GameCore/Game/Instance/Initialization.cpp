@@ -1,3 +1,5 @@
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
+#include "Simulation/SyncRandomVariable.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -13,6 +15,7 @@
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"

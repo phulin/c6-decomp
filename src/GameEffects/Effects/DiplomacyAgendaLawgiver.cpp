@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/DiplomacyAgendaLawgiver.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Happiness.hpp"
 #include "GameCore/Definitions/Functions.hpp"

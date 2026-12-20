@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -13,12 +14,16 @@
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityConstruction.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Governors.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <array>

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"

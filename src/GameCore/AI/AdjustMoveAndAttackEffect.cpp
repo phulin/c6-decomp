@@ -8,7 +8,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "Simulation/UnitModifierValue.hpp"
 

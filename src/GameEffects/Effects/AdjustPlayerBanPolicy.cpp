@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanPolicy.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

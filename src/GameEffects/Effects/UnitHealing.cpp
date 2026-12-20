@@ -1,3 +1,5 @@
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 

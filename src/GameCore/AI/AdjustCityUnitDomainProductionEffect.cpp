@@ -1,4 +1,5 @@
 #include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/AdjustCityUnitDomainProductionEffect.hpp"
 #include "GameCore/Game/Initialization.hpp"

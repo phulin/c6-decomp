@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"

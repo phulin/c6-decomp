@@ -1,3 +1,9 @@
+#include "GameCore/Player/Religion/ArchiveValues.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/DistrictYields.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -253,7 +259,7 @@ void recording() {
     out.clear();
     std::array roster{&f.city.faith};
     f.religions.ever_alive_cities = roster;
-    f.player.religion.holy_city = f.city.view.location;
+    f.player.religion.Values().holy_city = f.city.view.location;
     f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), false, true, 140, 1);
     c.RecordTourismFromDistricts();
     check(out == List{Location(site, 20)}, "holy and flat entries truncate separately");
@@ -537,7 +543,7 @@ void plot_tourism() {
     district.allows_holy_city = true;
     std::array roster{&f.city.faith};
     f.religions.ever_alive_cities = roster;
-    f.player.religion.holy_city = f.city.view.location;
+    f.player.religion.Values().holy_city = f.city.view.location;
     check(at() == 11, "holy city requires a founded religion");
     f.religions.religions.Edit().emplace_back().founder = 0;
     check(at() == 23, "holy city parameter is scaled independently");
@@ -863,7 +869,7 @@ void city_totals() {
     std::array roster{&f.city.faith};
     f.religions.ever_alive_cities = roster;
     check(!c.GetTourism() && !c.GetReligiousTourism(), "no holy city");
-    f.player.religion.holy_city = f.city.view.location;
+    f.player.religion.Values().holy_city = f.city.view.location;
     f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), false, true, 140, 8);
     f.player.culture.ChangeTourismModifier(50);
     check(c.GetReligiousTourism() == 16, "holy city rounds before player percent");
@@ -884,7 +890,7 @@ void city_totals() {
     other.view.location = {0, 0};
     other.faith.Initialize(other.view);
     roster[0] = &other.faith;
-    f.player.religion.holy_city = {0, 0};
+    f.player.religion.Values().holy_city = {0, 0};
     check(c.GetReligiousTourism() == 16, "holy city test compares IDs only");
     auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43},
         f.player.religion).first->second;

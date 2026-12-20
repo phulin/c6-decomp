@@ -1,5 +1,9 @@
 #include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Action/SetAllied.hpp"
+#include "GameCore/Diplomacy/Statement/Greeting.hpp"
+#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "Localization/String.hpp"
+#include "Simulation/Diplomacy/MessageRegistry.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 

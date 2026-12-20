@@ -10,6 +10,7 @@
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation { struct TrainingDefinition; }
 namespace Simulation { struct ResourceClimate; struct PlayerUnitProduction; }
 
 namespace Simulation::UnitUpgrade {

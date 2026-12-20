@@ -1,6 +1,12 @@
+#include "GameCore/City/Transfer.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/CityDefenseAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"

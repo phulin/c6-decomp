@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
 #include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Player/Processor.hpp"

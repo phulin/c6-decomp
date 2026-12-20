@@ -2,7 +2,8 @@
 #include "Serialization/StringStream.hpp"
 #include "Simulation/CityAIStream.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

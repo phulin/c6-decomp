@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"

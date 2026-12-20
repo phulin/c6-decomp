@@ -1,6 +1,8 @@
 #include "GameCore/Cache/City/Growth.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Treasury.hpp"
 
 namespace GameCore::Cache::City {

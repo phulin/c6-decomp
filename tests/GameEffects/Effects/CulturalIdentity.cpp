@@ -1,3 +1,6 @@
+#include "Simulation/FoundCity/Parameters.hpp"
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GrowthProductFixture.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"

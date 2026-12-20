@@ -1,4 +1,6 @@
 #include "Simulation/CityAIStream.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
@@ -15,6 +17,9 @@
 #include "GameCore/Message/Functions.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/FoundCity/CityHexspace.hpp"
+#include "Simulation/YieldIndexList.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,7 +34,8 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -701,8 +707,8 @@ FixedPoint strategicYieldGap(const Player::Instance& player, unsigned yield) {
 
 void strategicExpansion(GrandStrategic& ai, Player::Instance& player, const GlobalAi& global) {
     const auto& indices = global.indices;
-    const auto minimum = unsigned(indices.SETTLEMENT_CITY_MINIMUM_VALUE);
-    const auto multiplier = unsigned(indices.SETTLEMENT_CITY_VALUE_MULTIPLIER);
+    const auto minimum = unsigned(indices.settlement.SETTLEMENT_CITY_MINIMUM_VALUE);
+    const auto multiplier = unsigned(indices.settlement.SETTLEMENT_CITY_VALUE_MULTIPLIER);
     const auto& values = ai.EditSettlementValues();
     if (std::max(minimum, multiplier) >= values.size() || !Context::Globals::GetParameters()) return;
     auto location = PlotCoord::Default();
@@ -729,14 +735,14 @@ void strategicExpansion(GrandStrategic& ai, Player::Instance& player, const Glob
         }
         const auto shift = Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
         const auto penalty = ValueManager::NormalizePseudoYields(FixedPoint{shift},
-            indices.PSEUDOYIELD_GOLDENAGE_POINT, &player, PlayerTypes{-1}).Abs().AsInt();
+            indices.pseudo_yields.PSEUDOYIELD_GOLDENAGE_POINT, &player, PlayerTypes{-1}).Abs().AsInt();
         trigger.Count = int(unsigned((scale * value).AsInt()) - 50u * unsigned(penalty));
-        player.GetSignals().unit_event.Emit(indices.AI_EVENT_DESIRE_SETTLE, &trigger);
+        player.GetSignals().unit_event.Emit(indices.events.AI_EVENT_DESIRE_SETTLE, &trigger);
         ratio = std::max(FixedPoint{1}, FixedPoint{score} / (scale * std::max(cost, FixedPoint{1})));
     }
     auto& adjustments = ai.pseudoYieldAdjustments();
-    if (unsigned(indices.PSEUDOYIELD_UNIT_SETTLER) < adjustments.size())
-        adjustments[unsigned(indices.PSEUDOYIELD_UNIT_SETTLER)] = ratio * FixedPoint{values[multiplier]};
+    if (unsigned(indices.pseudo_yields.PSEUDOYIELD_UNIT_SETTLER) < adjustments.size())
+        adjustments[unsigned(indices.pseudo_yields.PSEUDOYIELD_UNIT_SETTLER)] = ratio * FixedPoint{values[multiplier]};
 }
 
 void strategicPeople(GrandStrategic& ai, Player::Instance& player, const Game::GreatPeople& people) {
@@ -830,7 +836,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
                 if (!grants || (grants->GetGreatPersonEra(unit) != -1 &&
                     int(unsigned(grants->GetGreatPersonEraChronologyIndex(unit)) + 1) >= m_pPlayer->GetEra())) continue;
             }
-            m_pPlayer->GetSignals().unit_event.Emit(global.indices.AI_EVENT_MANAGE_GREAT_PERSON, &trigger);
+            m_pPlayer->GetSignals().unit_event.Emit(global.indices.events.AI_EVENT_MANAGE_GREAT_PERSON, &trigger);
         }
     }
     if (m_commemorateEra.m_value) {
@@ -927,7 +933,7 @@ void GrandStrategic::OnCityConverted(City::Instance* city, ReligionTypes from, R
 
     GameModifierAnalysis trigger;
     trigger.CityId = city->GetComponentID();
-    m_pPlayer->GetSignals().unit_event.Emit(game->GetGlobalAi().indices.AI_EVENT_RELIGIOUS_CITY_CONVERTED, &trigger);
+    m_pPlayer->GetSignals().unit_event.Emit(game->GetGlobalAi().indices.events.AI_EVENT_RELIGIOUS_CITY_CONVERTED, &trigger);
 }
 
 // Linux XP2 RVA 0x2123170
@@ -941,7 +947,7 @@ void GrandStrategic::OnPopulationChanged(const City::Instance* city, int) {
     if (!city || city->GetOwner() != m_pPlayer->GetID()) return;
     auto& planner = GetCityPlanner();
     if (!GlobalAi::IsInstanced()) return;
-    const auto decay = unsigned(GlobalAi::Get().indices.SETTLEMENT_DECAY_AMOUNT);
+    const auto decay = unsigned(GlobalAi::Get().indices.settlement.SETTLEMENT_DECAY_AMOUNT);
     if (decay < m_settlementValues.size())
         planner.ChangeExpansionScore(static_cast<int>(0u - 2u * unsigned(m_settlementValues[decay])));
 }

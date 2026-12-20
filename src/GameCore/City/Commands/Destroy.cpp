@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Destroy.hpp"
 #include "GameCore/City/Commands/Destroy.hpp"
 #include "GameCore/City/Transfer.hpp"
 

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GovernorEffectFixture.hpp"

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Simulation/DistrictYields.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/Culture/TourismModifier.hpp"
 
@@ -9,6 +11,7 @@
 #include <span>
 #include <vector>
 
+namespace Simulation::PlotYield { struct Plot; }
 namespace GameCore::Game { struct NationalParks; }
 namespace Simulation::Deals { struct Treaties; }
 namespace GameCore::City {

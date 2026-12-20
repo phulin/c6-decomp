@@ -1,5 +1,8 @@
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/City/Districts/Production.hpp"
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -31,7 +34,8 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include <algorithm>

@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Formation/Movement.hpp"
@@ -5,6 +6,8 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -188,10 +191,10 @@ void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     if (!m_pPlayer->game->IsBarbarian(m_pPlayer->id) && priorities().begin() != priorities().end()) {
         // Linux XP2 RVA 0x213c2a0
         const auto firstSettler = [](const Move& move) {
-            return move.GetType() == GlobalAi::Get().indices.MOVE_FIRST_TURN_SETTLER;
+            return move.GetType() == GlobalAi::Get().indices.tactics.MOVE_FIRST_TURN_SETTLER;
         };
         // An incomplete host catalog may also use -1 for a missing index.
-        additional = GlobalAi::Get().indices.MOVE_FIRST_TURN_SETTLER != MoveType{-1} &&
+        additional = GlobalAi::Get().indices.tactics.MOVE_FIRST_TURN_SETTLER != MoveType{-1} &&
                      std::any_of(priorities().begin(), priorities().end(), firstSettler) &&
                      m_pPlayer->GetCities()->GetList().empty();
     }
@@ -279,7 +282,7 @@ void Homeland::AssignMoves() {
     const int release = m_pPlayer->GetTargets().GetReleaseTurn();
     const auto& moves = priorities();
     if (moves.begin() == moves.end()) return;
-    const auto& indices = GlobalAi::Get().indices;
+    const auto& indices = GlobalAi::Get().indices.tactics;
     for (auto it = moves.begin(); it != moves.end(); ++it) {
         m_currentMoves.clear();
         const auto move = it->GetType();

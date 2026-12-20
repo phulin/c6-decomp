@@ -1,4 +1,8 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -46,7 +50,6 @@
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
 #include <source_location>
 
 using GameCore::Player::ComponentID;

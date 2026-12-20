@@ -1,3 +1,4 @@
+#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

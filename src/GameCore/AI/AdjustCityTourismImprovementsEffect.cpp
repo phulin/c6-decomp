@@ -1,7 +1,8 @@
 #include "GameCore/AI/AdjustCityTourismImprovementsEffect.hpp"
 
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/CityEffectAnalysis.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

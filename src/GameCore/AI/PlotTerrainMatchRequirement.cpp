@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"

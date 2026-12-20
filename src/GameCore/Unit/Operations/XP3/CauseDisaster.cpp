@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/RandomEvents/Operations.hpp"
 #include "GameCore/Game/Initialization.hpp"

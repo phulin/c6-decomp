@@ -3,7 +3,7 @@
 #include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "Simulation/YieldAnalysis.hpp"

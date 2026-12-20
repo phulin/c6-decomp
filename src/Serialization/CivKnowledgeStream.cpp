@@ -7,7 +7,7 @@
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "Serialization/Array.hpp"
 #include "Serialization/KnowledgeStream.hpp"
 

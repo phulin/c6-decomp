@@ -13,7 +13,7 @@ namespace GameCore::AI {
 GameCore::FixedPoint DeclareFriendEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
     const auto opponent = PlayerTypes{other.GetID()};
     if (diplo->IsMajorThreat(opponent)) return FixedPoint::FromRaw(-Simulation::AICities::invalid_value);
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_DECLARE_FRIENDSHIP;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_DECLARE_FRIENDSHIP;
     auto value = DiploActions::GetActionCost(owner, other, diplo, action);
     value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
     value -= DiploActions::GetTrustValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
@@ -30,7 +30,7 @@ GameCore::FixedPoint DeclareFriendEvaluator::Cost(const GameCore::Player::Instan
 GameCore::FixedPoint DeclareFriendEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
     const auto opponent = PlayerTypes{other.GetID()};
     if (diplo->IsMajorThreat(opponent)) return FixedPoint{};
-    const auto action = GlobalAi::Get().indices.DIPLOACTION_DECLARE_FRIENDSHIP;
+    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_DECLARE_FRIENDSHIP;
     auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
     value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
     value += DiploActions::GetTrustValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);

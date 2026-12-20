@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

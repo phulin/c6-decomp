@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TerrainImprovementCollectionPropertyBuilder.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 namespace GameCore::Definition {
 

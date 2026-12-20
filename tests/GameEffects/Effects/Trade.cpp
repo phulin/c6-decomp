@@ -1,3 +1,4 @@
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "RegisteredEffectFixture.hpp"
 #include "GameEffects/Effects/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"

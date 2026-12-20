@@ -1,3 +1,6 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameplayNotificationFixture.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Congress/Manager.hpp"

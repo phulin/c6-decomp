@@ -1,3 +1,5 @@
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
 #include "Simulation/Components/Context.hpp"

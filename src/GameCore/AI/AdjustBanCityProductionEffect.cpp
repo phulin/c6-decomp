@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustBanCityProductionEffect.hpp"
 
 #include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Project.hpp"

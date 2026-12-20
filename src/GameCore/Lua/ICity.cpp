@@ -1,6 +1,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ICityBuildQueue.hpp"

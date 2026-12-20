@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Simulation/PlotYield/Plot.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 

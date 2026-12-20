@@ -4,7 +4,7 @@
 #include "XP2/Types.hpp"
 #include "FAutoArchive.hpp"
 #include <map>
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/Types.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Database/Interfaces.hpp"

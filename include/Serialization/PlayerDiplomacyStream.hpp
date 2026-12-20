@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Simulation/Diplomacy/PlayerRecords.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/City/WarWeariness.hpp"
 

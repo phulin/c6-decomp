@@ -1,3 +1,4 @@
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Player/Instance.hpp"

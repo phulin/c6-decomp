@@ -1,5 +1,8 @@
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Citizens.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
 #include "GameCore/Game/Initialization.hpp"

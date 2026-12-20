@@ -10,7 +10,7 @@
 #include "GameCore/Definition/GreatWork_YieldChange.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Culture.hpp"
 
 namespace GameCore::AI::GreatWorkScores {

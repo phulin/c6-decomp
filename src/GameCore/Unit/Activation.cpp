@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Player.hpp"
+#include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"

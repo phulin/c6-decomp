@@ -1,7 +1,8 @@
 #include "GameCore/AI/GovernorGrantEnvoysEffect.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

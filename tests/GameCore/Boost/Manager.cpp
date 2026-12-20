@@ -1,3 +1,10 @@
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "Simulation/PlotYield/DistrictState.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Score/Player.hpp"
+#include "Simulation/Stats/Units.hpp"
+#include "GameCore/Game/Instance/ComponentEntry.hpp"
 #include "GameCore/Analysis/GraphPredicates.hpp"
 #include "GameEffects/Requirements/ResearchHashes.hpp"
 #include <unordered_set>

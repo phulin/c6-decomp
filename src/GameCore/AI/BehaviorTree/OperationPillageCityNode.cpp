@@ -1,3 +1,5 @@
+#include "Simulation/CityTransfer/Roster.hpp"
+#include "Simulation/Stats/Units.hpp"
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
