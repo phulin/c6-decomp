@@ -25,26 +25,13 @@ void Manager::RegisterParameters() {
     GameCore::Utilities::RegisterAlias(0xd0aca1c8, GameCore::Utilities::MakeHash("Summary"));
 }
 
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
-
 // Linux XP2 RVA 0x2d2ed70
 Manager::Manager() = default;
-
-} // namespace GameCore::Reporting::Notification
-
-namespace GameCore::Reporting::Notification {
 
 uint Manager::ms_uiComponentIndex;
 uint Manager::ms_uiComponentID;
 
-namespace {
-auto& NotificationCreators() {
-    static eastl::hash_map<uint, NotificationCreatorFunc*> creators;
-    return creators;
-}
-}
+static eastl::hash_map<uint, NotificationCreatorFunc*> ms_kNotificationCreatorMap;
 
 // Linux XP2 RVA 0x2d2ec40
 const Manager& Manager::Get() {
@@ -203,7 +190,7 @@ Instance* Manager::FindType(Notifications::Types eType, PlayerTypes ePlayer) {
 Instance* Manager::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     if (!IsInitialized() || Game::GetInstance().IsUninitializing()) return nullptr;
-    const auto& creators = NotificationCreators();
+    const auto& creators = ms_kNotificationCreatorMap;
     const auto it = creators.find(uint(eType));
     if (it != creators.end() && it->second)
         if (auto* entry = it->second(eType, ePlayer, bIsAuto, pkParameters)) return entry;
@@ -212,7 +199,7 @@ Instance* Manager::Create(Notifications::Types eType, PlayerTypes ePlayer, bool 
 
 // Linux XP2 RVA 0x2d2f7d0
 bool Manager::Register(Notifications::Types eType, NotificationCreatorFunc* pFunc) {
-    NotificationCreators().insert({uint(eType), pFunc});
+    ms_kNotificationCreatorMap.insert({uint(eType), pFunc});
     return true;
 }
 

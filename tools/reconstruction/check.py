@@ -8,7 +8,7 @@ from pathlib import Path
 import shlex
 import subprocess
 
-from eastl_flags import eastl_flags
+from eastl_flags import INCLUDE, eastl_flags
 from instantiate import instances
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,6 +119,15 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         objects.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     if not headers_only:
+        # Use the pinned sources as well as the headers. Fixed containers
+        # and hash maps rely on non-inline functions and shared storage.
+        eastl = INCLUDE.parent / "source"
+        if not (eastl / "fixed_pool.cpp").is_file():
+            raise ValueError(f"missing EASTL sources in {eastl}")
+        for path in sorted(eastl.glob("*.cpp")):
+            obj = "reconstruction/eastl/" + path.stem + ".o"
+            objects.append(obj)
+            ninja += f"build {obj}: object {quote(path)} | {quote(wrapper)}\n"
         for name, source in instances(tree):
             update(work / (name + ".cpp"), source)
             obj = f"reconstruction/{name}.o"

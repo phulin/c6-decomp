@@ -11,7 +11,7 @@ Use the [pinned game image and graph](../../docs/graph.md), the existing
 LLVM 18 development files, libclang 18, GNU binutils and the
 [isolated Clang 6 compiler](clang6.md). Set up the compiler once per checkout
 with `tools/reconstruction/clang6.sh --setup`. Then run
-`python3 -B tools/reconstruction/eastl_flags.py` to install pinned EASTL headers.
+`python3 -B tools/reconstruction/eastl_flags.py` to install the pinned EASTL headers and runtime sources.
 The extractor and AST reader are host tools. The generated C++ is checked by the actual target compiler.
 
 ## Development
