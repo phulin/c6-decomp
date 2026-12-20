@@ -3,37 +3,16 @@
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameCore::AI::Trade {
 
-// XP2 pending 0x1ff1df0
-GameCore::AI::Trade::City & City::operator=(const GameCore::AI::Trade::City &) {
-    /* XP2 assembly
-    0x1ff1df0: push   r14
-    0x1ff1df2: push   rbx
-    0x1ff1df3: push   rax
-    0x1ff1df4: mov    rbx,rsi
-    0x1ff1df7: mov    r14,rdi
-    0x1ff1dfa: movups xmm0,XMMWORD PTR [rbx]
-    0x1ff1dfd: movups XMMWORD PTR [r14],xmm0
-    0x1ff1e01: lea    rdi,[r14+0x10]
-    0x1ff1e05: lea    rsi,[rbx+0x10]
-    0x1ff1e09: call   1e900b0 <Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x1ff1e0e: lea    rdi,[r14+0x28]
-    0x1ff1e12: add    rbx,0x28
-    0x1ff1e16: mov    rsi,rbx
-    0x1ff1e19: call   1eab500 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x1ff1e1e: mov    rax,r14
-    0x1ff1e21: add    rsp,0x8
-    0x1ff1e25: pop    rbx
-    0x1ff1e26: pop    r14
-    0x1ff1e28: ret
-    */
-    xp2::unimplemented(0x1ff1df0);
-}
+// Linux XP2 RVA 0x1ff1df0
+City& City::operator=(const City&) = default;
 
 // Linux XP2 RVA 0x20f3740
 City::const_iterator City::begin() const { return m_tradeConnectedCities.begin(); }
@@ -92,6 +71,21 @@ void City::Initialize(GameCore::City::Instance * city) { this->m_city = city; }
 
 // Linux XP2 RVA 0x21b4a40
 void City::Update(const Simulation::Initialization::Initializer& game) {
+    // Each predicate owns its observation until its algorithm finishes.
+    struct FindConnection {
+        CityKnowledge known;
+        // Linux XP2 RVA 0x21b5ec0
+        bool operator()(const CityTradeConnection& item) const { return item.TradeCity == known.GetId(); }
+        // Linux XP2 RVA 0x21b4e80
+        ~FindConnection() = default;
+    };
+    struct RemoveConnection {
+        CityKnowledge known;
+        // Linux XP2 RVA 0x21b5ef0
+        bool operator()(const CityTradeConnection& item) const { return item.TradeCity == known.GetId(); }
+        // Linux XP2 RVA 0x21b4f20
+        ~RemoveConnection() = default;
+    };
     const auto* player = game.GetPlayer(m_city->GetOwner());
     if (!player || !player->external_targets || !game.visibility) return;
     const auto* active = player->active_upkeep();
@@ -103,8 +97,11 @@ void City::Update(const Simulation::Initialization::Initializer& game) {
     const bool limited = m_tradeConnectedCities.size() != 0;
     int checks = 0;
     for (const auto& known : cities) {
-        auto connection = std::find_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
-            [known](const CityTradeConnection& item) { return item.TradeCity == known.GetId(); });
+        auto connection = m_tradeConnectedCities.begin();
+        {
+            const FindConnection matches{known};
+            connection = std::find_if(connection, m_tradeConnectedCities.end(), std::cref(matches));
+        }
         const auto id = known.GetId();
         if (std::find(m_knownFailedConnections.begin(), m_knownFailedConnections.end(), id)
             != m_knownFailedConnections.end()) continue;
@@ -122,7 +119,13 @@ void City::Update(const Simulation::Initialization::Initializer& game) {
             continue;
         }
         const auto* destination = player->roster->player.world.Find(key);
-        if (destination == m_city || !destination || !visibility.IsRevealed(destination->GetLocation())) continue;
+        if (!destination) {
+            const RemoveConnection missing{known};
+            auto tail = std::remove_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(), std::cref(missing));
+            while (tail != m_tradeConnectedCities.end()) m_tradeConnectedCities.erase(m_tradeConnectedCities.end() - 1);
+            continue;
+        }
+        if (destination == m_city || !visibility.IsRevealed(destination->GetLocation())) continue;
         // The first pass is unlimited. Later passes count both successes and failures.
         if (limited && checks++ >= PATH_CHECKS_PER_TURN) continue;
         if (manager.PathFinders().TestPath(manager, player->GetID(), origin, destination->GetLocation(), 1, nullptr))
@@ -176,9 +179,9 @@ bool City::HasAvailableTradeRoute() const {
 
 // Linux XP2 RVA 0x21b4fa0
 bool City::HasTradePathTo(const GameCore::Player::CityID & city) const {
-    for (const auto& connection : m_tradeConnectedCities)
-        if (connection.TradeCity == city) return true;
-    return false;
+    return std::any_of(begin(), end(),
+        // Linux XP2 RVA 0x21b5f20
+        [city](const CityTradeConnection& connection) { return connection.TradeCity == city; });
 }
 
 // Linux XP2 RVA 0x21b5020

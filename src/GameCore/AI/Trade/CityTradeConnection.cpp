@@ -16,29 +16,8 @@ CityTradeConnection::CityTradeConnection(const GameCore::Player::CityID& id)
 // Linux XP2 RVA 0x21b7210
 CityTradeConnection::CityTradeConnection() : TradeCity(), RailConnection(false), RailValue(0) {}
 
-// XP2 pending 0x21b7230
-GameCore::AI::Trade::CityTradeConnection & CityTradeConnection::operator=(GameCore::AI::Trade::CityTradeConnection &&) {
-    /* XP2 assembly
-    0x21b7230: push   r14
-    0x21b7232: push   rbx
-    0x21b7233: push   rax
-    0x21b7234: mov    rbx,rsi
-    0x21b7237: mov    r14,rdi
-    0x21b723a: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x21b723f: mov    al,BYTE PTR [rbx+0x8]
-    0x21b7242: mov    BYTE PTR [r14+0x8],al
-    0x21b7246: lea    rdi,[r14+0xc]
-    0x21b724a: add    rbx,0xc
-    0x21b724e: mov    rsi,rbx
-    0x21b7251: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21b7256: mov    rax,r14
-    0x21b7259: add    rsp,0x8
-    0x21b725d: pop    rbx
-    0x21b725e: pop    r14
-    0x21b7260: ret
-    */
-    xp2::unimplemented(0x21b7230);
-}
+// Linux XP2 RVA 0x21b7230
+CityTradeConnection& CityTradeConnection::operator=(CityTradeConnection&&) = default;
 
 } // namespace GameCore::AI::Trade
 
