@@ -2719,11 +2719,11 @@ bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDT
         if (!missions && services) missions = services->spies;
         if (!missions) throw std::logic_error("missing espionage manager for blast evacuation");
         auto& spies = *missions;
-        auto& actor = combatActor(*this, *unit);
-        auto& spy = *spies.unit(actor.orders).spy;
         auto& spyOwner = *game.GameGetPlayer(unit->owner);
+        auto& spy = *spies.units.at(unit->owner).at(unit->GetID()).spy;
+        if (&spy.experience.unit != unit) throw std::logic_error("blast spy belongs to another unit");
         const auto operation = Simulation::TeleportOperations::GetOperation(unit->GetEspionage());
-        if (operation != -1) spies.AbortMission(operation, actor.orders);
+        if (operation != -1) spies.AbortMission(operation, combatActor(*this, *unit).orders);
         const int turn = game.GetCurrentGameTurn();
         const auto* capital = Simulation::Elimination::World::GetCapitalCity(spyOwner, map.build.game, unit->owner);
         if (!capital) throw std::logic_error("missing capital for blast evacuation");

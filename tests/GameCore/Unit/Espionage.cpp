@@ -1,4 +1,6 @@
 #include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/AI/Espionage.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -1073,7 +1075,7 @@ struct CityMissionFixture : DistrictFixture {
     GameCore::Player::Espionage rival{2};
     Influence::EnvoyPlayer& recipient_envoys = envoys.players.emplace(0,
         Influence::EnvoyPlayer{influence[0], levy[0], Influence::Kind::minor}).first->second;
-    std::array<Id, 64>& received = recipient_envoys.received;
+    eastl::vector<int>& received = recipient_envoys.received;
     std::vector<std::pair<Id, Id>> changes;
     std::vector<Hash> order_log;
 
@@ -1302,6 +1304,45 @@ void neutralization_effects() {
     f.state.end_turn = 30;
     check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn && !f.gameplay.GetCallCount() &&
           f.notices.back().type == GameCore::Player::Espionage::mission_aborted, "governor disappeared early");
+}
+
+void idle_spy_activation() {
+    Fixture f;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player player{transfers, 1};
+    CityTransfer::Roster roster{player};
+    f.config.slots[1].level = Contact::minor;
+    auto& owner = f.game.players[1];
+    owner.id = 1;
+    owner.game = &f.game;
+    f.game.grants = f.record.roster = &f.grants;
+    int queries = 0, reports = 0;
+    f.grants.experience = [&](auto& unit) -> auto& {
+        check(&unit == &f.record, "activation reads the live spy");
+        ++queries;
+        return f.xp;
+    };
+    roster.processed = [&](Hash id) {
+        check(id == unit_id && f.record.HasProcessedTurn(), "processed flag precedes report");
+        ++reports;
+    };
+    GameCore::AI::Espionage ai;
+    ai.Initialize(&owner);
+    auto activate = [&] { owner.GetSignals().turn_activate.Emit(2, true); };
+    f.config.slots[1].status = 3;
+    activate();
+    f.config.slots[1].status = 2;
+    f.record.controller = 7;
+    activate();
+    f.record.controller = UINT32_MAX;
+    f.operations.location = {6, 99};
+    activate();
+    check(!queries && !reports, "human, controlled and off-map spies skip promotion checks");
+    f.operations.location = here;
+    activate();
+    activate();
+    check(queries == 2 && reports == 1 && !f.gameplay.GetCallCount(),
+          "idle spy with no analyses is processed once without a gameplay roll");
 }
 
 void city_state_detection() {
@@ -3417,6 +3458,7 @@ int main() {
         zombify_handler();
         zombify_outcomes();
         zombify_spawn();
+        idle_spy_activation();
         city_state_detection();
         city_outcomes();
         unit_modifiers();

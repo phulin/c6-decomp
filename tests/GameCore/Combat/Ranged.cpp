@@ -3945,10 +3945,7 @@ void blast_espionage() {
     f.game.players[1].game = &f.game;
     f.game.players[1].id = 1;
     Participant ally{f.grants.State(1), 1, 99, to, f.promotions, f};
-    auto actor = f.combat_world.actor;
-    f.combat_world.actor = [&](const auto& unit) -> Actor& {
-        return &unit == &ally.move ? ally.actor : actor(unit);
-    };
+    // Only the active mission needs orders. The idle ally has no combat actor binding.
     auto& capital = f.cities.players[1].cities.try_emplace(43, WorkerCityID{1, 43},
                                                            f.grants.State(1).religion).first->second;
     capital.identity.location = {3, 3};
@@ -4014,6 +4011,10 @@ void blast_espionage() {
     });
     check(f.combat_world.DetonateWMD(PlayerTypes(0), stock.type, to) && signaled,
           "enemy spy hit and friendly spy evacuated before signal");
+    const auto& evacuated = allied_records.off_map.front();
+    check(evacuated.m_iOldUnitID == 99 && evacuated.m_iReturnTurn == 13 &&
+          evacuated.m_kReturnLocation == capital.GetLocation() && evacuated.m_eReturnCityOwner == PlayerTypes{1},
+          "idle ally returns to its own capital without an operation manager");
     const auto& record = records.off_map.front();
     check(record.m_iOldUnitID == archer && record.m_eUnitTypeHash == 12345 &&
           record.m_iReturnTurn == 13 && record.m_kReturnLocation == f.city.GetLocation() &&

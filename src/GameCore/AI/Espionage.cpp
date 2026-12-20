@@ -4,6 +4,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -342,7 +343,7 @@ void Espionage::InitializeSignals() {
     */
     m_startTurnSignal.Unsubscribe();
     m_turnActivatedSignal.Unsubscribe();
-    if (m_player->ai_control && m_player->game && !m_player->game->GetConfiguration(m_player->GetID()).IsMajor()) {
+    if (m_player->game && !m_player->game->GetConfiguration(m_player->GetID()).IsMajor()) {
         if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
         auto& turns = m_player->GetSignals();
         // Linux XP2 RVA 0x20b3160
@@ -407,364 +408,6 @@ GameCore::UnitOperationTypes Espionage::GetUnitOperationOperationType(GameCore::
 
 // Linux XP2 RVA 0x20b1410
 Espionage::Espionage() {
-    /* XP2 assembly
-    0x20b1410: push   rbp
-    0x20b1411: push   r15
-    0x20b1413: push   r14
-    0x20b1415: push   r13
-    0x20b1417: push   r12
-    0x20b1419: push   rbx
-    0x20b141a: sub    rsp,0xd8
-    0x20b1421: mov    rbx,rdi
-    0x20b1424: lea    rsi,[rip+0xd58b4d]        # 2e09f78 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x48>
-    0x20b142b: lea    rdi,[rsp+0x8]
-    0x20b1430: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b1435: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x20b143a: lea    rdx,[rsp+0x8]
-    0x20b143f: mov    rdi,rbx
-    0x20b1442: mov    rsi,rbx
-    0x20b1445: mov    rcx,rax
-    0x20b1448: call   1ec5ca0 <FAutoArchiveClassContainer<GameCore::AI::Espionage>::FAutoArchiveClassContainer(GameCore::AI::Espionage&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x20b144d: lea    rdi,[rsp+0x8]
-    0x20b1452: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1457: mov    BYTE PTR [rbx+0x98],0x0
-    0x20b145e: mov    QWORD PTR [rbx+0xa0],0x0
-    0x20b1469: lea    rsi,[rip+0xd4b44c]        # 2dfc8bc <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xec>
-    0x20b1470: lea    rdi,[rsp+0x8]
-    0x20b1475: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b147a: lea    r14,[rbx+0xa8]
-    0x20b1481: mov    DWORD PTR [rsp+0x28],0x2
-    0x20b1489: lea    rsi,[rsp+0x8]
-    0x20b148e: lea    rcx,[rsp+0x28]
-    0x20b1493: xor    r8d,r8d
-    0x20b1496: mov    rdi,r14
-    0x20b1499: mov    rdx,rbx
-    0x20b149c: call   1f1d1b0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::ControlPriority&&, bool)@plt>
-    0x20b14a1: lea    rdi,[rsp+0x8]
-    0x20b14a6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b14ab: lea    rsi,[rip+0xd58ad4]        # 2e09f86 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x56>
-    0x20b14b2: lea    rdi,[rsp+0x8]
-    0x20b14b7: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b14bc: lea    r15,[rbx+0xc0]
-    0x20b14c3: lea    rsi,[rsp+0x8]
-    0x20b14c8: mov    rdi,r15
-    0x20b14cb: mov    rdx,rbx
-    0x20b14ce: call   1ee6f60 <FAutoVariable<Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x20b14d3: lea    rdi,[rsp+0x8]
-    0x20b14d8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b14dd: lea    r12,[rbx+0xe8]
-    0x20b14e4: mov    rdi,r12
-    0x20b14e7: call   1f21ea0 <GameCore::AI::EspionageAnalyzer::EspionageAnalyzer()@plt>
-    0x20b14ec: lea    rsi,[rip+0xd58a9e]        # 2e09f91 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x61>
-    0x20b14f3: lea    rdi,[rsp+0x8]
-    0x20b14f8: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b14fd: lea    r13,[rbx+0x120]
-    0x20b1504: lea    rsi,[rsp+0x8]
-    0x20b1509: mov    rdi,r13
-    0x20b150c: mov    rdx,rbx
-    0x20b150f: call   1f1bf60 <FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x20b1514: lea    rdi,[rsp+0x8]
-    0x20b1519: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b151e: lea    rsi,[rip+0xd58a82]        # 2e09fa7 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x77>
-    0x20b1525: lea    rdi,[rsp+0x8]
-    0x20b152a: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b152f: lea    rbp,[rbx+0x148]
-    0x20b1536: lea    rsi,[rsp+0x8]
-    0x20b153b: mov    rdi,rbp
-    0x20b153e: mov    rdx,rbx
-    0x20b1541: call   1e80810 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x20b1546: lea    rdi,[rsp+0x8]
-    0x20b154b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1550: lea    rsi,[rip+0xd58a68]        # 2e09fbf <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x8f>
-    0x20b1557: lea    rdi,[rsp+0x8]
-    0x20b155c: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b1561: lea    rdi,[rbx+0x170]
-    0x20b1568: lea    rsi,[rsp+0x8]
-    0x20b156d: mov    QWORD PTR [rsp+0xd0],rdi
-    0x20b1575: mov    rdx,rbx
-    0x20b1578: call   1e80810 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x20b157d: lea    rdi,[rsp+0x8]
-    0x20b1582: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1587: lea    rsi,[rip+0xd58a45]        # 2e09fd3 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0xa3>
-    0x20b158e: lea    rdi,[rsp+0x8]
-    0x20b1593: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b1598: lea    rdi,[rbx+0x198]
-    0x20b159f: lea    rsi,[rsp+0x8]
-    0x20b15a4: mov    QWORD PTR [rsp+0xc8],rdi
-    0x20b15ac: mov    rdx,rbx
-    0x20b15af: call   1e80810 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x20b15b4: lea    rdi,[rsp+0x8]
-    0x20b15b9: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b15be: lea    rdi,[rbx+0x1c0]
-    0x20b15c5: mov    QWORD PTR [rsp+0xc0],rdi
-    0x20b15cd: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b15d2: lea    rdi,[rbx+0x1d0]
-    0x20b15d9: mov    QWORD PTR [rsp+0xb8],rdi
-    0x20b15e1: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b15e6: lea    rdi,[rbx+0x1e0]
-    0x20b15ed: mov    QWORD PTR [rsp+0xb0],rdi
-    0x20b15f5: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b15fa: lea    rdi,[rbx+0x1f0]
-    0x20b1601: mov    QWORD PTR [rsp+0xa8],rdi
-    0x20b1609: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b160e: lea    rdi,[rbx+0x200]
-    0x20b1615: mov    QWORD PTR [rsp+0xa0],rdi
-    0x20b161d: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b1622: lea    rdi,[rbx+0x210]
-    0x20b1629: mov    QWORD PTR [rsp+0x98],rdi
-    0x20b1631: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b1636: lea    rdi,[rbx+0x220]
-    0x20b163d: mov    QWORD PTR [rsp+0x90],rdi
-    0x20b1645: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b164a: lea    rdi,[rbx+0x230]
-    0x20b1651: mov    QWORD PTR [rsp+0x88],rdi
-    0x20b1659: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b165e: lea    rdi,[rbx+0x240]
-    0x20b1665: mov    QWORD PTR [rsp+0x80],rdi
-    0x20b166d: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b1672: lea    rdi,[rbx+0x250]
-    0x20b1679: mov    QWORD PTR [rsp+0x78],rdi
-    0x20b167e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b1683: lea    rdi,[rbx+0x260]
-    0x20b168a: mov    QWORD PTR [rsp+0x70],rdi
-    0x20b168f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b1694: lea    rdi,[rbx+0x270]
-    0x20b169b: mov    QWORD PTR [rsp+0x68],rdi
-    0x20b16a0: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b16a5: lea    rdi,[rbx+0x280]
-    0x20b16ac: mov    QWORD PTR [rsp+0x60],rdi
-    0x20b16b1: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x20b16b6: lea    rsi,[rip+0xd4b20a]        # 2dfc8c7 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xf7>
-    0x20b16bd: lea    rdi,[rsp+0x8]
-    0x20b16c2: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20b16c7: lea    rdi,[rbx+0x290]
-    0x20b16ce: mov    BYTE PTR [rsp+0x28],0x0
-    0x20b16d3: lea    rsi,[rsp+0x8]
-    0x20b16d8: lea    rcx,[rsp+0x28]
-    0x20b16dd: xor    r8d,r8d
-    0x20b16e0: mov    QWORD PTR [rsp+0x58],rdi
-    0x20b16e5: mov    rdx,rbx
-    0x20b16e8: call   1f5dc40 <FAutoVariable<bool, GameCore::AI::Espionage>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x20b16ed: lea    rdi,[rsp+0x8]
-    0x20b16f2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b16f7: lea    rdi,[rsp+0x8]
-    0x20b16fc: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x20b1701: mov    QWORD PTR [rsp+0x30],rbp
-    0x20b1706: mov    QWORD PTR [rsp+0x38],r13
-    0x20b170b: mov    QWORD PTR [rsp+0x40],r12
-    0x20b1710: mov    QWORD PTR [rsp+0x48],r15
-    0x20b1715: mov    QWORD PTR [rsp+0x50],r14
-    0x20b171a: lea    rdi,[rsp+0x28]
-    0x20b171f: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x20b1724: lea    rsi,[rip+0xd588bf]        # 2e09fea <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0xba>
-    0x20b172b: lea    rdi,[rsp+0x8]
-    0x20b1730: call   1e13c50 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Assign(char const*)@plt>
-    0x20b1735: lea    r15,[rip+0xd7b04e]        # 2e2c78a <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x32a>
-    0x20b173c: lea    r12,[rsp+0x28]
-    0x20b1741: lea    r13,[rsp+0x8]
-    0x20b1746: xor    ebp,ebp
-    0x20b1748: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20b1750: mov    edi,ebp
-    0x20b1752: call   1f342b0 <GameCore::AI::Espionage::GetUnitOperationType(GameCore::AI::EspionageAct)@plt>
-    0x20b1757: mov    r14d,eax
-    0x20b175a: call   1ebfbe0 <GameCore::Definitions::GetUnitOperationDefinitions()@plt>
-    0x20b175f: mov    rdi,rax
-    0x20b1762: mov    esi,r14d
-    0x20b1765: call   1fadec0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::At(unsigned int) const@plt>
-    0x20b176a: test   rax,rax
-    0x20b176d: je     20b179d
-    0x20b176f: mov    rdi,rax
-    0x20b1772: call   1ef7370 <GameCore::Definition::UnitOperation::GetTypeName() const@plt>
-    0x20b1777: mov    rcx,rax
-    0x20b177a: xor    eax,eax
-    0x20b177c: mov    rdi,r12
-    0x20b177f: mov    rsi,r15
-    0x20b1782: mov    rdx,rcx
-    0x20b1785: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x20b178a: mov    rdi,r12
-    0x20b178d: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x20b1792: mov    rdi,r13
-    0x20b1795: mov    rsi,rax
-    0x20b1798: call   1e9bda0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append(char const*)@plt>
-    0x20b179d: add    ebp,0x1
-    0x20b17a0: cmp    ebp,0xb
-    0x20b17a3: jb     20b1750
-    0x20b17a5: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20b17aa: mov    rbp,rax
-    0x20b17ad: mov    rax,QWORD PTR [rbp+0x0]
-    0x20b17b1: mov    r14,QWORD PTR [rax+0x40]
-    0x20b17b5: lea    rdi,[rsp+0x8]
-    0x20b17ba: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x20b17bf: lea    rdx,[rip+0xd5899a]        # 2e0a160 <typeinfo name for GameCore::AI::Espionage::InitializeSignals()::$_9+0x230>
-    0x20b17c6: mov    esi,0x20100190
-    0x20b17cb: xor    ecx,ecx
-    0x20b17cd: mov    rdi,rbp
-    0x20b17d0: mov    r8,rax
-    0x20b17d3: call   r14
-    0x20b17d6: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20b17db: mov    rbp,rax
-    0x20b17de: mov    rax,QWORD PTR [rbp+0x0]
-    0x20b17e2: mov    r14,QWORD PTR [rax+0x28]
-    0x20b17e6: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20b17eb: mov    rcx,QWORD PTR [rax]
-    0x20b17ee: mov    esi,0x10b39140
-    0x20b17f3: mov    rdi,rax
-    0x20b17f6: call   QWORD PTR [rcx+0x20]
-    0x20b17f9: movzx  edx,al
-    0x20b17fc: mov    esi,0x20100190
-    0x20b1801: mov    rdi,rbp
-    0x20b1804: call   r14
-    0x20b1807: lea    rdi,[rsp+0x28]
-    0x20b180c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x20b1811: lea    rdi,[rsp+0x8]
-    0x20b1816: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x20b181b: add    rsp,0xd8
-    0x20b1822: pop    rbx
-    0x20b1823: pop    r12
-    0x20b1825: pop    r13
-    0x20b1827: pop    r14
-    0x20b1829: pop    r15
-    0x20b182b: pop    rbp
-    0x20b182c: ret
-    0x20b182d: mov    QWORD PTR [rsp],rax
-    0x20b1831: jmp    20b19a1
-    0x20b1836: mov    QWORD PTR [rsp],rax
-    0x20b183a: jmp    20b19c4
-    0x20b183f: mov    QWORD PTR [rsp],rax
-    0x20b1843: lea    rdi,[rsp+0x8]
-    0x20b1848: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b184d: jmp    20b19ce
-    0x20b1852: mov    QWORD PTR [rsp],rax
-    0x20b1856: jmp    20b19ce
-    0x20b185b: mov    QWORD PTR [rsp],rax
-    0x20b185f: jmp    20b19d8
-    0x20b1864: mov    QWORD PTR [rsp],rax
-    0x20b1868: jmp    20b19e2
-    0x20b186d: mov    QWORD PTR [rsp],rax
-    0x20b1871: jmp    20b19ec
-    0x20b1876: mov    QWORD PTR [rsp],rax
-    0x20b187a: jmp    20b19f6
-    0x20b187f: mov    QWORD PTR [rsp],rax
-    0x20b1883: jmp    20b1a03
-    0x20b1888: mov    QWORD PTR [rsp],rax
-    0x20b188c: jmp    20b1a10
-    0x20b1891: mov    QWORD PTR [rsp],rax
-    0x20b1895: jmp    20b1a1d
-    0x20b189a: mov    QWORD PTR [rsp],rax
-    0x20b189e: jmp    20b1a2a
-    0x20b18a3: mov    QWORD PTR [rsp],rax
-    0x20b18a7: jmp    20b1a37
-    0x20b18ac: mov    QWORD PTR [rsp],rax
-    0x20b18b0: jmp    20b1a44
-    0x20b18b5: mov    QWORD PTR [rsp],rax
-    0x20b18b9: jmp    20b1a51
-    0x20b18be: mov    QWORD PTR [rsp],rax
-    0x20b18c2: jmp    20b1a5e
-    0x20b18c7: mov    QWORD PTR [rsp],rax
-    0x20b18cb: jmp    20b1a6b
-    0x20b18d0: mov    QWORD PTR [rsp],rax
-    0x20b18d4: lea    rdi,[rsp+0x8]
-    0x20b18d9: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b18de: jmp    20b1a78
-    0x20b18e3: mov    QWORD PTR [rsp],rax
-    0x20b18e7: jmp    20b1a78
-    0x20b18ec: mov    QWORD PTR [rsp],rax
-    0x20b18f0: lea    rdi,[rsp+0x8]
-    0x20b18f5: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b18fa: jmp    20b1a85
-    0x20b18ff: mov    QWORD PTR [rsp],rax
-    0x20b1903: jmp    20b1a85
-    0x20b1908: mov    QWORD PTR [rsp],rax
-    0x20b190c: lea    rdi,[rsp+0x8]
-    0x20b1911: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1916: jmp    20b1a8d
-    0x20b191b: mov    QWORD PTR [rsp],rax
-    0x20b191f: jmp    20b1a8d
-    0x20b1924: mov    rbp,rax
-    0x20b1927: lea    rdi,[rsp+0x8]
-    0x20b192c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1931: jmp    20b1a99
-    0x20b1936: mov    rbp,rax
-    0x20b1939: jmp    20b1a99
-    0x20b193e: mov    rbp,rax
-    0x20b1941: jmp    20b1aa1
-    0x20b1946: mov    rbp,rax
-    0x20b1949: lea    rdi,[rsp+0x8]
-    0x20b194e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1953: jmp    20b1aa9
-    0x20b1958: mov    rbp,rax
-    0x20b195b: jmp    20b1aa9
-    0x20b1960: mov    rbp,rax
-    0x20b1963: lea    rdi,[rsp+0x8]
-    0x20b1968: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b196d: jmp    20b1ab1
-    0x20b1972: mov    rbp,rax
-    0x20b1975: jmp    20b1ab1
-    0x20b197a: jmp    20b1993
-    0x20b197c: mov    rbp,rax
-    0x20b197f: lea    rdi,[rsp+0x8]
-    0x20b1984: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20b1989: mov    rdi,rbp
-    0x20b198c: call   1f76d40 <_Unwind_Resume@plt>
-    0x20b1991: jmp    20b1993
-    0x20b1993: mov    QWORD PTR [rsp],rax
-    0x20b1997: lea    rdi,[rsp+0x28]
-    0x20b199c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x20b19a1: mov    r14,QWORD PTR [rsp+0x50]
-    0x20b19a6: mov    r15,QWORD PTR [rsp+0x48]
-    0x20b19ab: mov    r12,QWORD PTR [rsp+0x40]
-    0x20b19b0: mov    r13,QWORD PTR [rsp+0x38]
-    0x20b19b5: mov    rbp,QWORD PTR [rsp+0x30]
-    0x20b19ba: lea    rdi,[rsp+0x8]
-    0x20b19bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x20b19c4: mov    rdi,QWORD PTR [rsp+0x58]
-    0x20b19c9: call   1f35fe0 <FAutoVariable<bool, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b19ce: mov    rdi,QWORD PTR [rsp+0x60]
-    0x20b19d3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b19d8: mov    rdi,QWORD PTR [rsp+0x68]
-    0x20b19dd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b19e2: mov    rdi,QWORD PTR [rsp+0x70]
-    0x20b19e7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b19ec: mov    rdi,QWORD PTR [rsp+0x78]
-    0x20b19f1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b19f6: mov    rdi,QWORD PTR [rsp+0x80]
-    0x20b19fe: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a03: mov    rdi,QWORD PTR [rsp+0x88]
-    0x20b1a0b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a10: mov    rdi,QWORD PTR [rsp+0x90]
-    0x20b1a18: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a1d: mov    rdi,QWORD PTR [rsp+0x98]
-    0x20b1a25: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a2a: mov    rdi,QWORD PTR [rsp+0xa0]
-    0x20b1a32: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a37: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x20b1a3f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a44: mov    rdi,QWORD PTR [rsp+0xb0]
-    0x20b1a4c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a51: mov    rdi,QWORD PTR [rsp+0xb8]
-    0x20b1a59: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a5e: mov    rdi,QWORD PTR [rsp+0xc0]
-    0x20b1a66: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1a6b: mov    rdi,QWORD PTR [rsp+0xc8]
-    0x20b1a73: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1a78: mov    rdi,QWORD PTR [rsp+0xd0]
-    0x20b1a80: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1a85: mov    rdi,rbp
-    0x20b1a88: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1a8d: mov    rdi,r13
-    0x20b1a90: call   1e66410 <FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1a95: mov    rbp,QWORD PTR [rsp]
-    0x20b1a99: mov    rdi,r12
-    0x20b1a9c: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x20b1aa1: mov    rdi,r15
-    0x20b1aa4: call   1e6de00 <FAutoVariable<Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1aa9: mov    rdi,r14
-    0x20b1aac: call   1e6a700 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1ab1: mov    rdi,rbx
-    0x20b1ab4: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x20b1ab9: mov    rdi,rbp
-    0x20b1abc: call   1f76d40 <_Unwind_Resume@plt>
-    */
     m_syncArchive.loadFields = &loadArchiveFields;
     // The remaining constructor work at 0x20b16f7 builds the logging header.
 }
@@ -1634,6 +1277,8 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     }
     auto* units = m_player->EditUnits();
     if (!units) return;
+    const auto* map = m_player->game->map;
+    if (!map) return;
     const auto* grants = m_player->game->grants;
     for (auto it = units->Begin(); it != units->End(); ++it) {
         auto& unit = it->second;
@@ -1641,9 +1286,11 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
         const auto* row = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
             ? Definitions::GetUnitDefinitions().At(unit.GetType()) : nullptr;
         const auto* type = !row && grants ? unit.GetDefinition(*grants) : nullptr;
-        if (!(row ? row->m_Spy : type && type->spy) || !unit.GetLocation().IsValid()) continue;
-        // 0x20b2496 starts the spy promotion and assignment paths.
-        xp2::unimplemented(0x20b2040);
+        if (!(row ? row->m_Spy : type && type->spy) || !unit.GetPlot(*map)) continue;
+        // With no analyses the best score stays zero and 0x20b2967 skips AI_EVENT_MANAGE_SPY.
+        if (unit.GetExperience().CanPromote() || !m_analyses.m_value.empty())
+            xp2::unimplemented(0x20b2040);
+        m_player->roster->manager.SetProcessedTurn(unit.GetID(), true);
     }
 }
 
