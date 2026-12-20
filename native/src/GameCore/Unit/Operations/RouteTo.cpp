@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/RouteTo.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -15,5 +16,50 @@ namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dab390
 GameCore::Unit::Operations::RouteTo * RouteTo::Create() { return new RouteTo(); }
+
+// Linux XP2 RVA 0x2dab360
+void RouteTo::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dab3d0
+UnitOperationTypes RouteTo::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dab420
+bool RouteTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2dab490
+bool RouteTo::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    return MoveTo::ChangeSelectionCycle(pkUnit);
+}
+
+// Linux XP2 RVA 0x2dab580
+bool RouteTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2dab620
+SharedParameters::InstanceRef RouteTo::MakeParameters() const {
+    return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x2dab6b0
+Types::TypeHash RouteTo::GetOperationHash() {
+    return Types::TypeHash::ROUTE_TO;
+}
+
+// Linux XP2 RVA 0x2dab6e0
+RouteTo::ClassParameters * RouteTo::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2dab6f0
+const RouteTo::ClassParameters * RouteTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
 
 } // namespace GameCore::Unit::Operations

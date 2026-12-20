@@ -16,4 +16,31 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x26a6230
 InciteClan::~InciteClan() = default;
 
+// Linux XP2 RVA 0x26a5960
+InciteClan::InciteClan() {
+    m_eOperationType = Types::TypeHash::INCITE_CLAN;
+}
+
+// Linux XP2 RVA 0x26a5f70
+bool InciteClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x26a60e0
+bool InciteClan::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a60f0
+bool InciteClan::Read(::Serialization::IStream & loadFrom) {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a6100
+BaseHandler * InciteClan::Create() {
+    return new InciteClan();
+}
+
 } // namespace GameCore::Player::Operations

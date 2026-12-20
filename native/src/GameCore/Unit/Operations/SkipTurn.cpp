@@ -51,4 +51,24 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2dac840
 GameCore::Unit::Operations::SkipTurn * SkipTurn::Create() { return new SkipTurn(); }
 
+// Linux XP2 RVA 0x2dac810
+void SkipTurn::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dac880
+UnitOperationTypes SkipTurn::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2daca30
+Request SkipTurn::MakeRequest() {
+    return Request(GetOperationType());
+}
+
+// Linux XP2 RVA 0x2daca50
+Types::TypeHash SkipTurn::GetOperationHash() {
+    return Types::TypeHash::SKIP_TURN;
+}
+
 } // namespace GameCore::Unit::Operations

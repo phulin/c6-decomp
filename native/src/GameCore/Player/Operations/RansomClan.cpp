@@ -16,4 +16,31 @@ namespace GameCore::Player::Operations {
 // Linux XP2 RVA 0x26a6b50
 RansomClan::~RansomClan() = default;
 
+// Linux XP2 RVA 0x26a63a0
+RansomClan::RansomClan() {
+    m_eOperationType = Types::TypeHash::RANSOM_CLAN;
+}
+
+// Linux XP2 RVA 0x26a6900
+bool RansomClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
+    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
+    pkRequest->EditParameters() = kParameters;
+    return true;
+}
+
+// Linux XP2 RVA 0x26a6a20
+bool RansomClan::Write(::Serialization::OStream & saveTo) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a6a30
+bool RansomClan::Read(::Serialization::IStream & loadFrom) {
+    return true;
+}
+
+// Linux XP2 RVA 0x26a6a40
+BaseHandler * RansomClan::Create() {
+    return new RansomClan();
+}
+
 } // namespace GameCore::Player::Operations

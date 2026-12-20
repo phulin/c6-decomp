@@ -1,3 +1,6 @@
+#include "Data/ArrayVariant.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/City/Operations/BaseHandler.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -67,5 +70,27 @@ namespace GameCore::City::Operations {
 
 // Linux XP2 RVA 0x2822940
 BaseHandler::BaseHandler() = default;
+
+// Linux XP2 RVA 0x28215e0
+void BaseHandler::Register(CityOperationTypes eRegistration) {
+    m_eOperationType = eRegistration;
+}
+
+// Linux XP2 RVA 0x2821650
+bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * pkRequest) const {
+    pkRequest->eOperation = GetType();
+    if (const auto *flags = Utilities::FindVariant(kParameters, 0xc65a8ea6u)) {
+        pkRequest->iFlags = flags->GetValue().m_iValue;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2821690
+BaseHandler::~BaseHandler() = default;
+
+// Linux XP2 RVA 0x28216b0
+CityOperationTypes BaseHandler::GetType() const {
+    return m_eOperationType;
+}
 
 } // namespace GameCore::City::Operations

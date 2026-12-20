@@ -21,4 +21,44 @@ GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHash() {
     return Types::TypeHash::INVALID;
 }
 
+// Linux XP2 RVA 0x2d968a0
+void BuildDistrict::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d968d0
+BuildDistrict * BuildDistrict::Create() {
+    return new BuildDistrict();
+}
+
+// Linux XP2 RVA 0x2d96910
+UnitOperationTypes BuildDistrict::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2d96ed0
+DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
+    return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;
+}
+
+// Linux XP2 RVA 0x2d96ee0
+void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOperationRequest, DistrictTypes eDistrictType) {
+    static_cast<ClassParameters *>(pkOperationRequest.get())->eDistrictType = eDistrictType;
+}
+
+// Linux XP2 RVA 0x2d96ef0
+SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
+    return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d97060
+BuildDistrict::ClassParameters * BuildDistrict::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2d97070
+const BuildDistrict::ClassParameters * BuildDistrict::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+
 } // namespace GameCore::Unit::Operations

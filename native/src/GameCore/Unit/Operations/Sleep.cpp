@@ -47,4 +47,19 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2dacab0
 GameCore::Unit::Operations::Sleep * Sleep::Create() { return new Sleep(); }
 
+// Linux XP2 RVA 0x2daca80
+void Sleep::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2dacaf0
+UnitOperationTypes Sleep::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2daccc0
+Types::TypeHash Sleep::GetOperationHash() {
+    return Types::TypeHash::SLEEP;
+}
+
 } // namespace GameCore::Unit::Operations
