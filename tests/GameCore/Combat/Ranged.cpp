@@ -1,3 +1,8 @@
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/Commands/WMDStrike.hpp"
 #include "GameCore/Unit/Operations/WMDStrike.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -3837,6 +3842,236 @@ struct Arsenal {
     }
 };
 
+void blast_infrastructure() {
+    AirFixture f;
+    Arsenal stock{f, 3};
+    stock.weapon->SetBlastRadius(0);
+    stock.weapon->SetIsAffectBuildings(true);
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    transfers.damage = &f;
+    f.tile.owner = 0;
+    f.tile.city_id = f.city.key.id;
+    f.cities.EditCityAttributes(*f.dest).SetOwningCity(f.city.key);
+    f.arena.GetCityPlots().SetWorkingCity(to, f.city.key);
+    auto& rows = const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+    rows.push_back(std::make_unique<GameCore::Definition::District>());
+    auto definition = std::make_unique<GameCore::Definition::District>();
+    auto& district = *definition;
+    district.SetCollectionIndex(1);
+    district.SetIsInternalOnly(true);
+    rows.push_back(std::move(definition));
+    ZoningDefinition zoning[2]{};
+    zoning[1].cost = 20;
+    GameCore::Player::Districts player{zoning, {0, 20}};
+    GameCore::City::Districts districts{player, f.tiles, {}, f.grid.GetPlotIndex(f.city.GetLocation())};
+    DistrictConstruction::World sites{f.arenaLand, zoning};
+    DistrictConstruction::Construction placement{sites, f.city};
+    placement.Bind(districts);
+    f.queue.districts_q8.resize(2);
+    f.queue.district_multipliers_q8.assign(2, 256);
+    f.queue.zoning_plots = {-1, -1};
+    auto* unfinished = placement.Create(to, 1, false, false);
+    check(unfinished, "place unfinished district");
+    f.queue.SetZoningPlot(1, f.dest->index);
+    f.queue.districts_q8[1] = 100;
+    f.queue.entries = {{{ProductionKind::district, 1}, 0, f.dest->index}};
+    const auto strike = [&] { return f.combat_world.DetonateWMD(PlayerTypes(0), stock.type, to); };
+    check(strike() && !f.tile.district && f.queue.entries.empty() && !f.queue.districts_q8[1] &&
+          f.damage_types.empty(), "unfinished district removed with its order and progress");
+    auto* work = placement.Create(to, 1, true, false);
+    check(work && work->combat, "place completed district");
+    work->SetCost(20);
+    f.damage.id = work->GetID();
+    auto& damage = *work->combat;
+    damage.garrison_max = 200;
+    damage.outer_max = 100;
+    BuildingWork construction;
+    BuildingCompletion completion{.buildings = f.city.buildings, .game_era = 0, .work = &construction};
+    BuildingDefinition building{};
+    building.rules.cost = 40;
+    building.completion = &completion;
+    BuildingProduction production{{&building, 1}};
+    f.queue.effects.buildings = &production;
+    f.queue.buildings_q8.resize(1);
+    f.city.buildings.SetBuildingLocation(0, f.dest->index);
+    f.queue.entries = {{{ProductionKind::building, 0}}};
+    check(strike() && f.city.buildings.IsPillaged(0) && !f.queue.buildings_q8[0] &&
+          f.queue.entries.empty() && !work->IsPillaged() && f.damage_types.empty(),
+          "internal district spared after building damage and cancellation");
+    district.SetIsInternalOnly(false);
+    check(strike() && work->IsPillaged() && f.queue.districts_q8[1] == 15 * 256 &&
+          damage.garrison_damage == 200 && damage.outer_damage == 100 &&
+          f.damage_types == std::vector<Hash>{garrison, outer} &&
+          f.gameplay.calls == 601, "complete district pillage and ordered defense damage through owner roster");
+}
+
+void blast_espionage() {
+    AirFixture f;
+    Arsenal stock{f, 1};
+    stock.weapon->SetIsAffectUnits(true);
+    f.processor.turn = 12;
+    Components::Context context;
+    Components::Game components{context, {}};
+    components.AddComponent(std::make_unique<GameCore::Game::DiplomaticRelations>(64), "DiplomaticRelations");
+    components.relations_index = 0;
+    auto& relations = *GameCore::Game::DiplomaticRelations::Edit(components);
+    GameCore::Player::Diplomacy players[2];
+    for (int i : {0, 1}) {
+        players[i].player = i;
+        relations.players[i] = &players[i];
+    }
+    relations.SetIsAllied(0, 1, 0, 10);
+    f.game.components = &components;
+    f.game.allocation.push_back(1);
+    f.processor.players[1].alive = f.processor.players[1].valid = true;
+    f.game.players[1].game = &f.game;
+    f.game.players[1].id = 1;
+    Participant ally{f.grants.State(1), 1, 99, to, f.promotions, f};
+    auto actor = f.combat_world.actor;
+    f.combat_world.actor = [&](const auto& unit) -> Actor& {
+        return &unit == &ally.move ? ally.actor : actor(unit);
+    };
+    auto& capital = f.cities.players[1].cities.try_emplace(43, WorkerCityID{1, 43},
+                                                           f.grants.State(1).religion).first->second;
+    capital.identity.location = {3, 3};
+    capital.identity.capital = true;
+    f.game.players[1].city_order = {43};
+    f.city.identity.capital = true;
+    f.game.players[0].city_order = {42};
+    f.grants.types[0].hash = 12345;
+    TrainingDistricts training{f.grid, {}};
+    TeleportOperations::World placement{f.arenaLand, training};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, f.contacts, sessions, 0};
+    SpyOperations::Types types{f.rows, {}};
+    GameCore::Rules::Espionage::Shared::Instance missions{placement, contacts, types, f.registry, 12, 3};
+    UnitOperations::Worlds worlds{.spies = &missions};
+    f.game.operation_worlds = &worlds;
+    SpyUnit allied{ally.xp};
+    GameCore::Player::Espionage allied_records{1};
+    missions.units[1].try_emplace(99, allied, types);
+    missions.players.emplace(1, allied_records);
+    allied_records.city_at = [&](PlotCoord p) {
+        check(p == capital.GetLocation(), "ally returns to own capital");
+        return std::optional{capital.key};
+    };
+    allied_records.destroy = [&](SpyUnit& unit, bool delayed, Id killer) {
+        check(&unit == &allied && delayed && killer == -1, "allied spy removal");
+    };
+    f.grants.occupants.AddUnit({PlayerTypes(1), 99, ComponentID::UNIT}, to, 2, f.grid);
+    SpyUnit spy{f.a.xp};
+    GameCore::Player::Espionage records{0};
+    auto& mission = missions.units[0].try_emplace(archer, spy, types).first->second;
+    mission.SetOperation(0x10000001);
+    check(f.a.unit.operations.espionage_operation == 1, "active espionage operation");
+    f.a.move.domain = 2;
+    auto& origin = f.tiles.plots.at(f.grid.GetPlotIndex(from));
+    origin.owner = 0;
+    origin.city_id = 42;
+    ops::MoveServices moves{f.a.player, f};
+    f.a.manager.moves = &moves;
+    placement.placement = [&](auto&) -> const GameCore::Rules::Players::Shared::Instance& { return f.placement; };
+    moves.ordinary.report_move = [](auto&, auto) {};
+    moves.ordinary.update_sight = [](auto&, auto) {};
+    moves.ordinary.improvement_moved = [](auto&, auto) {};
+    moves.ordinary.fortification_grants = [](auto) { return std::vector<Id>{}; };
+    moves.ordinary.aftermath = [](auto&, auto, auto) {};
+    missions.players.emplace(0, records);
+    records.city_at = [&](PlotCoord p) {
+        check(p == f.city.GetLocation(), "spy returns to capital");
+        return std::optional{f.city.key};
+    };
+    bool destroyed = false;
+    records.destroy = [&](SpyUnit& unit, bool delayed, Id killer) {
+        destroyed = &unit == &spy && delayed && killer == -1 && records.off_map.size() == 1 &&
+                    f.a.unit.operations.espionage_operation == -1 && !f.events.empty();
+    };
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 2, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 2, f.grid);
+    bool signaled = false;
+    auto used = f.game.GetSignals().nuke_used.Subscribe([&](int, PlotCoord, int) {
+        signaled = destroyed && !f.a.unit.health.damage && f.d.unit.health.IsDead() &&
+                   allied_records.off_map.size() == 1 && !ally.unit.health.damage &&
+                   stock.fallout.GetFalloutTurnsRemaining(f.dest->index) == 4;
+    });
+    check(f.combat_world.DetonateWMD(PlayerTypes(0), stock.type, to) && signaled,
+          "enemy spy hit and friendly spy evacuated before signal");
+    const auto& record = records.off_map.front();
+    check(record.m_iOldUnitID == archer && record.m_eUnitTypeHash == 12345 &&
+          record.m_iReturnTurn == 13 && record.m_kReturnLocation == f.city.GetLocation() &&
+          f.gameplay.calls == 601, "off-map identity and next-turn return without RNG");
+    f.game.operation_worlds = nullptr;
+    f.game.components = nullptr;
+}
+
+void blast_war() {
+    AirFixture f;
+    Arsenal stock{f, 2};
+    GameCore::Diplomacy::Manager sessions;
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    components.AddComponent(std::make_unique<GameCore::Game::Fallout::Manager>(f.grid), "Fallout");
+    components.fallout_index = 0;
+    f.game.components = &components;
+    auto& fallout = *GameCore::Game::Fallout::Manager::GetInstance(components);
+    fallout.OnMapInitialized(&f.arena);
+    GameCore::Player::Diplomacy players[3];
+    Contact::Manager contacts{f.game, f.contacts, sessions, 0};
+    GameCore::Player::Treasury money{0};
+    TreasuryInputs gold;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    Deals::Treaties terms{f.contacts};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState state{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &state;
+    terms.alive = f.game.lists.alive = {0, 1, 2};
+    context.treaties = &terms;
+    f.processor.turn = context.turn = 20;
+    for (int id : f.game.lists.alive) {
+        f.config.slots[id].level = Initialization::major;
+        f.processor.players[id].alive = f.processor.players[id].valid = true;
+        players[id].player = id;
+        f.contacts.players[id] = &players[id];
+        context.players.emplace(id, Deals::Player{money, gold, resources});
+        sessions.players[id] = {};
+    }
+    context.players.at(0).team = context.players.at(2).team = 0;
+    sessions.local_player = 0;
+    sessions.ever_alive = f.game.lists.alive;
+    wars.contacts = &contacts;
+    wars.Bind(sessions);
+    contacts.Meet(0, 1, nullptr, {});
+    f.tile.owner = 1;
+    f.tiles.plots.at(f.grid.GetPlotIndex(from)).owner = 2;
+    auto order = std::make_shared<std::vector<int>>();
+    GameCore::Cache::Dispatcher::Register(0x9cc603a8, [order](auto, auto*, auto*) { order->push_back(2); }, {});
+    wars.declared = [&](int attacker, int defender, unsigned type, bool joint) {
+        check(attacker == 0 && defender == 1 && type == Diplomacy::War::surprise && !joint,
+              "individual surprise war");
+        order->push_back(3);
+    };
+    bool before = false;
+    auto used = f.game.GetSignals().nuke_used.Subscribe([&](int, PlotCoord, int) {
+        order->push_back(1);
+        before = !f.contacts.IsAtWar(0, 1) && fallout.GetFalloutTurnsRemaining(f.dest->index) == 4 &&
+                 stock.fallout.GetFalloutTurnsRemaining(f.dest->index) == 0;
+    });
+    check(f.combat_world.DetonateWMD(PlayerTypes(0), stock.type, to) && before &&
+          f.contacts.IsAtWar(0, 1) && players[0].at_war[1] && players[1].at_war[0] &&
+          !f.contacts.IsAtWar(0, 2) && *order == std::vector<int>{1, 2, 3},
+          "signal then report before surprise war, teammate excluded");
+    check(f.combat_world.DetonateWMD(PlayerTypes(0), stock.type, to) &&
+          f.contacts.war_types.at(f.contacts.index(0, 1)) == int(Diplomacy::War::surprise) &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 0xb3d48262 &&
+          *order == std::vector<int>{1, 2, 3, 1, 2}, "repeat blast retains war and RNG");
+    f.game.player_lifecycle.diplomacy = nullptr;
+    f.game.components = nullptr;
+}
+
 void blast_population() {
     AirFixture f;
     Arsenal arsenal{f, 1};
@@ -4081,6 +4316,9 @@ void icbm_deployments() {
     f.defenders.clear();
     UnitPillage::World pillage{f.arenaBuilder, f};
     auto* previous = std::exchange(f.game.GetSignals().pillage, &pillage);
+    ResourceClimate climate;
+    GameCore::Map::Route::Builder routes{pillage, climate};
+    f.arena.GetTerrainBuilder().world.routes = &routes;
     auto& road = pillage.routes.at(f.dest->index);
     road.type = f.tile.improvement = 0;
     int changes = 0;
@@ -4120,6 +4358,7 @@ void icbm_deployments() {
     check(world.WMDStrikeInto(&site, from, to, stock.type) && resolved == 2 && f.gameplay.calls == 601,
           "unopposed district and unit launches require no damage draws");
     check(changes == 1 && road.IsRoutePillaged(), "district blast cuts the route once");
+    f.arena.GetTerrainBuilder().world.routes = nullptr;
     f.game.GetSignals().pillage = previous;
 }
 
@@ -4503,6 +4742,9 @@ int main() {
         air_units();
         air_districts();
         air_locations();
+        blast_infrastructure();
+        blast_espionage();
+        blast_war();
         blast_population();
         strike_orders();
         icbm_deployments();
