@@ -1,5 +1,5 @@
 #include "GameCore/Game/Gossip/OccurrenceInstance.inl"
-#include "Serialization/IStream.hpp"
+#include "../../../Serialization/WordInput.hpp"
 #include "Serialization/OStream.hpp"
 
 #include <cassert>
@@ -82,8 +82,6 @@ void OccurrenceInstance<WMDData, GossipTypes::GOSSIP_WMD_BUILT>::SendGossipToAi(
 } // namespace GameCore::Game::Gossip
 
 namespace Serialization {
-OStream::~OStream() = default;
-bool OStream::IsMemoryStream() const { return false; }
 
 template<class Stream, class T>
 Stream& record(Stream& io, T& data) {
@@ -180,7 +178,7 @@ void check(bool visible = false) {
     Occurrence& occurrence = *event;
     assert(occurrence.GetOtherPlayer() == (visible ? PlayerTypes{7} : PlayerTypes::NO_PLAYER));
 
-    Serialization::IStream input;
+    Input input{};
     occurrence.Read(input);
     assert(base == event.get() && payload == &event->data && stream == &input);
     payload = base = nullptr;
