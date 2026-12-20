@@ -5288,7 +5288,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     const auto* active = Context::Globals::GetGame();
     const auto* rates = city.m_pCityBuildAI ? city.m_pCityBuildAI->yields : nullptr;
     if (!rates && city.yields) rates = &*city.yields;
-    if (!rates || !active || !active->global_ai || !active->global_ai->m_unitAbilityModifiers ||
+    if (!rates || !active || !active->global_ai ||
         !player.grand_strategic_ai || !player.military_ai) return invalid;
     const auto& lists = active->global_ai->GetUnitAbilityModifierAnalyzers();
     if (index >= lists.size()) return invalid;

@@ -75,7 +75,6 @@ public:
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using UnitAbilityModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
-    const UnitAbilityModifiers* m_unitAbilityModifiers{};
     using DistrictModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
 
 private:
@@ -119,12 +118,18 @@ public:
     TreeModifierLists m_allianceModifiers[4]; // 0x2c60
     BuildingModifiers m_buildingModifiers; // 0x2cc0
 private:
+    TreeModifierLists m_commemorationModifiers; // 0x2cd8
     TreeModifierLists m_congressResolutionOptOneModifiers; // 0x2cf0
     TreeModifierLists m_congressResolutionOptTwoModifiers; // 0x2d08
 public:
     DistrictModifiers m_districtModifiers; // 0x2d20
+    TreeModifierLists m_governorModifiers; // 0x2d38
+    TreeModifierLists m_governorPromotionModifiers; // 0x2d50
     ImprovementModifiers m_improvementModifiers; // 0x2d68
+    TreeModifierLists m_playerModifiers; // 0x2d80
+    TreeModifierLists m_policyModifiers; // 0x2d98
     ProjectModifiers m_projectModifiers; // 0x2db0
+    UnitAbilityModifiers m_unitAbilityModifiers; // 0x2dc8
 
     // Join outstanding workers before tearing down their shared AI state.
     Platform::JobSet m_aiJobs;
@@ -193,10 +198,10 @@ public:
     static bool IsInstanced(const GameCore::Game::IInstance * pkGame);
     // XP2 declaration 0x2118e40
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernorModifierAnalyzers() const;
+    const TreeModifierLists& GetGovernorModifierAnalyzers() const;
     // XP2 declaration 0x2118f90
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorPromotionModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernorPromotionModifierAnalyzers() const;
+    const TreeModifierLists& GetGovernorPromotionModifierAnalyzers() const;
     Lists::Handler<int>& GetWondersHandler();
     Lists::Handler<int>& GetDistrictsHandler();
     Lists::Handler<int>& GetCitySpecializationHandler();
@@ -211,7 +216,7 @@ public:
     Lists::Handler<int>& GetProjectsHandler();
     // XP2 declaration 0x2127d20
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCommemorationModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCommemorationModifierAnalyzers() const;
+    const TreeModifierLists& GetCommemorationModifierAnalyzers() const;
     FixedPointT<8> GetDefaultAiDiscount() const;
     Lists::Handler<int>& GetOperationsHandler();
     Lists::Handler<int>& GetPerWarOperationsHandler();
@@ -238,7 +243,7 @@ public:
     const TreeModifierLists& GetCongressResolutionOptionTwoModifierAnalyzers() const;
     // XP2 declaration 0x21d6310
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyModifierAnalyzers() const;
+    const TreeModifierLists& GetPolicyModifierAnalyzers() const;
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetUnitAbilityModifierAnalyzers() const;
     const UnitAbilityModifiers& GetUnitAbilityModifierAnalyzers() const;
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();

@@ -264,6 +264,14 @@
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/AI/PlayerDistrictsAnalyzer.hpp"
 #include "GameCore/AI/CityPlotYieldAnalyzer.hpp"
+#include "GameCore/AI/AdjustPlotYieldEffect.hpp"
+#include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
+#include "GameCore/AI/AttachModifierEffect.hpp"
+#include "GameCore/AI/PlayerPlotYieldsAnalyzer.hpp"
+#include "GameCore/AI/SinglePlotYieldsAnalyzer.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameEffects/Collections/Diplomatic.hpp"
+#include "GameEffects/Effects/Diplomacy.hpp"
 #include "GameCore/AI/CityHasDistrictRequirement.hpp"
 #include "GameCore/AI/CityHasDistrictsRequirement.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
@@ -1685,7 +1693,7 @@ struct UnitDefinitions {
     } restore;
     Test::DefinitionContext catalog;
     GameCore::Game::Instance active;
-    GameCore::AI::GlobalAi::UnitAbilityModifiers modifiers;
+    GameCore::AI::GlobalAi::UnitAbilityModifiers& modifiers = catalog.global_ai.m_unitAbilityModifiers;
     UnitDefinitions() { initialize(); }
     explicit UnitDefinitions(init::Initializer& live) : catalog(live) { initialize(); }
     void initialize() {
@@ -1695,7 +1703,6 @@ struct UnitDefinitions {
         active.global_ai = &catalog.global_ai;
         catalog.global_ai.m_valueHorizons = {5, 21, 50, 100};
         modifiers.emplace_back();
-        catalog.global_ai.m_unitAbilityModifiers = &modifiers;
         append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
         auto& district = append(GetDistrictDefinitions());
         district.SetIsInternalOnly(true);
@@ -4991,9 +4998,9 @@ void unitValues() {
     f.costs.build_units[0] = -1;
     check(value(2) == invalid_value, "unit replacement table rejects an unavailable unit");
     f.costs.build_units[0] = 0;
-    global.m_unitAbilityModifiers = nullptr;
+    modifiers.clear();
     check(value(2) == invalid_value, "missing ability analyzers do not imply an empty list");
-    global.m_unitAbilityModifiers = &modifiers;
+    modifiers.emplace_back();
     def.domain = 0;
     check(value(2) == invalid_value, "an inland city rejects a sea unit");
     def.domain = 2;
@@ -9828,6 +9835,95 @@ struct YieldModifierRules {
     }
 };
 
+void globalModifierLists() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open analyzer links");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(raw, sqlite3_close);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE CommemorationModifiers(CommemorationType, ModifierId);
+        CREATE TABLE GovernorPromotions(GovernorPromotionType, BaseAbility);
+        CREATE TABLE GovernorPromotionModifiers(GovernorPromotionType, ModifierId);
+        CREATE TABLE GovernorPromotionSets(GovernorType, GovernorPromotion);
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE TraitModifiers(TraitType, ModifierId);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
+        CREATE TABLE UnitAbilities(UnitAbilityType, Inactive);
+        CREATE TABLE UnitAbilityModifiers(UnitAbilityType, ModifierId);
+        CREATE TABLE TypeTags(Type, Tag);
+        INSERT INTO CommemorationModifiers VALUES ('C','MOVE'),('C','MISSING');
+        INSERT INTO GovernorPromotions VALUES ('BASE',1),('OTHER',0);
+        INSERT INTO GovernorPromotionSets VALUES ('G','BASE'),('G','OTHER');
+        INSERT INTO GovernorPromotionModifiers VALUES ('BASE','MOVE'),('OTHER','ZERO');
+        INSERT INTO CivilizationTraits VALUES ('FIRST','A'),('SECOND','B');
+        INSERT INTO TraitModifiers VALUES ('A','MOVE'),('B','ZERO');
+        INSERT INTO PolicyModifiers VALUES ('P','ZERO'),('P','MOVE');
+        INSERT INTO UnitAbilities VALUES ('ACTIVE',0),('DISABLED',1);
+        INSERT INTO UnitAbilityModifiers VALUES ('ACTIVE','MOVE'),('DISABLED','ZERO');
+        INSERT INTO TypeTags VALUES ('U','TAG'),('ACTIVE','TAG'),('DISABLED','TAG');
+    )", nullptr, nullptr, nullptr), "seed analyzer links");
+    YieldModifierRules rules({
+        {"COLLECTION_PLAYER_UNITS", "EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT", "LOGISTICS"},
+        {"COLLECTION_OWNER", "EFFECT_ATTACH_MODIFIER", "ATTACH"},
+        {"COLLECTION_OWNER", "EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE", "TARGET"}
+    });
+    auto& defs = rules.defs;
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    defs.append(GetCommemorationTypeDefinitions()).SetCommemorationType("C");
+    defs.append(GetGovernorDefinitions()).SetGovernorType("G");
+    defs.append(GetGovernorPromotionDefinitions()).SetGovernorPromotionType("OTHER");
+    defs.append(GetPolicyDefinitions()).SetPolicyType("P");
+    defs.append(GetUnitDefinitions()).SetUnitType("U");
+    defs.append(GetUnitDefinitions()).SetUnitType("NO_TAG");
+    defs.append(GetLeaderDefinitions()).SetLeaderType("NO_CIV");
+    auto& leader = defs.append(GetLeaderDefinitions());
+    leader.SetLeaderType("L");
+    GameCore::Definition::CivilizationReferenceCollection civilizations;
+    for (auto name : {"FIRST", "SECOND"}) {
+        auto& civ = defs.append(GetCivilizationDefinitions());
+        civ.SetCivilizationType(name);
+        civilizations.push_back(&civ);
+    }
+    leader.SetCivilizationCollection(std::move(civilizations));
+    for (auto id : {"MOVE", "ZERO"}) {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = id;
+        row->type = MakeHash("LOGISTICS");
+        row->arguments.emplace_back("Amount", row->id == "MOVE" ? "1" : "0");
+        rules.effects->GetModifierSystem().AddModifierDefinition(row);
+    }
+    auto& global = defs.catalog.global_ai;
+    const auto& policies = global.GetPolicyModifierAnalyzers();
+    for (int pass = 0; pass < 2; ++pass) {
+        global.InitializeModifierAnalyzers();
+        const auto move = [](const auto& list) {
+            return list.size() == 1 && list[0].ModifierId == "MOVE" &&
+                   dynamic_cast<const AdjustUnitExtraMovesEffect::MoveData*>(list[0].EffectAnalyzerData);
+        };
+        check(move(global.GetCommemorationModifierAnalyzers().at(0)) &&
+              move(global.GetGovernorModifierAnalyzers().at(0)), "skip unresolved links and non-base promotions");
+        const auto& promotion = global.GetGovernorPromotionModifierAnalyzers().at(0);
+        check(promotion.size() == 1 && promotion[0].ModifierId == "ZERO" && !promotion[0].EffectAnalyzerData &&
+              policies.size() == 1 && policies[0].size() == 2 && policies[0][0].EffectAnalyzerData &&
+              policies[0][1].ModifierId == "ZERO", "policy order and rejected payloads survive reinitialization");
+        check(global.m_playerModifiers.size() == 2 && global.m_playerModifiers[0].empty() &&
+              move(global.m_playerModifiers[1]), "only the first civilization contributes traits");
+        const auto& units = global.GetUnitAbilityModifierAnalyzers();
+        check(units.size() == 2 && move(units[0]) && units[1].empty(), "active abilities match by unit tags");
+    }
+    ModifierAnalyzer base, target, absent;
+    check(rules.initialize(base, "BASE", "ATTACH", "0", "MOVE", "", "ModifierId") &&
+          rules.initialize(target, "TARGET", "TARGET", "0", "MOVE", "", "ModifierId") &&
+          base.EffectAnalyzer == target.EffectAnalyzer &&
+          dynamic_cast<const AttachModifierEffect::ModifierData*>(target.EffectAnalyzerData) &&
+          !rules.initialize(absent, "EMPTY", "TARGET", "0", "", "", nullptr),
+          "player-target attachments share dispatch and require a child ID");
+}
+
 void resolutionScores() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -13547,6 +13643,9 @@ void stockModifierCatalog(const char* path) {
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     check(!result, "open stock gameplay catalog read-only");
     UnitDefinitions::Restore restore;
+    Rules::Catalog catalog(path);
+    GameCore::Game::GlobalParameters parameters(&catalog);
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
     auto fixture = std::make_unique<Test::DefinitionContext>();
     auto& context = fixture->context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
@@ -13557,14 +13656,23 @@ void stockModifierCatalog(const char* path) {
     GameCore::Context::Globals::ms_pkCurrentGame = &active;
     {
         Modifiers::Collections::Roster roster;
+        Simulation::Congress::EmergencyStore emergencies;
+        GameCore::Game::DiplomaticRelations relations{2};
+        Modifiers::Collections::DiplomaticRoster groups{roster, emergencies, relations};
+        Simulation::Diplomacy::DiplomacyEffectContext diplomacy{relations};
+        auto world = std::make_unique<Fixture>();
         Modifiers::EffectBindings bindings;
+        bindings.cities = &world->cities;
+        bindings.diplomacy = &diplomacy;
         std::unique_ptr<Database::IDatabaseQuery1> collections(
             context.m_pGameplayDatabase->Query("SELECT DISTINCT CollectionType FROM DynamicModifiers", -1));
         check(bool(collections), "stock dynamic modifier collections");
         while (collections->Step()) {
             const auto* name = collections->GetText(0);
-            if (auto factory = roster.Factory(GameCore::Utilities::MakeHash(name), name))
-                bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(*factory));
+            const auto type = GameCore::Utilities::MakeHash(name);
+            auto factory = roster.Factory(type, name);
+            if (!factory) factory = groups.Factory(type, name);
+            if (factory) bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(*factory));
         }
         GameEffects::ObjectPool objects;
         GameEffects::Instance effects(objects, std::move(bindings));
@@ -13671,6 +13779,7 @@ void stockModifierCatalog(const char* path) {
             check(lists.size() == size && links == expected, "stock definitions and modifier links");
             std::cout << size << " definitions, " << links << " links, " << paired << " AI pairs, "
                       << missing << " missing dynamic factories, " << pending << " pending registrations\n";
+            check(!pending && !missing, "stock dynamic factories and AI registrations resolved");
         };
         for (const auto level : {Religion::minor_level, init::free_cities}) {
             auto f = std::make_unique<Fixture>();
@@ -13720,6 +13829,26 @@ void stockModifierCatalog(const char* path) {
         count(districts, 28, 15);
         count(improvements, 42, 38);
         count(global.GetProjectModifierAnalyzers(), 34, 15);
+        count(global.GetCommemorationModifierAnalyzers(), 12, 54);
+        count(global.GetGovernorModifierAnalyzers(), 8, 11);
+        count(global.GetGovernorPromotionModifierAnalyzers(), 48, 75);
+        count(global.GetCongressResolutionOptionOneModifierAnalyzers(), 19, 21);
+        count(global.GetCongressResolutionOptionTwoModifierAnalyzers(), 19, 20);
+        count(global.m_playerModifiers, 71, 2404);
+        count(global.GetPolicyModifierAnalyzers(), 140, 418);
+        count(global.GetUnitAbilityModifierAnalyzers(), 116, 170);
+        unsigned cityPlots = 0, playerPlots = 0, singlePlots = 0;
+        for (const auto* lists : {&buildings, &improvements}) {
+            for (const auto& list : *lists) {
+                for (const auto& row : list) {
+                    if (!dynamic_cast<const AdjustPlotYieldEffect*>(row.EffectAnalyzer)) continue;
+                    cityPlots += dynamic_cast<const CityPlotYieldAnalyzer*>(row.CollectionAnalyzer) != nullptr;
+                    playerPlots += dynamic_cast<const PlayerPlotYieldsAnalyzer*>(row.CollectionAnalyzer) != nullptr;
+                    singlePlots += dynamic_cast<const SinglePlotYieldsAnalyzer*>(row.CollectionAnalyzer) != nullptr;
+                }
+            }
+        }
+        check(cityPlots == 14 && playerPlots == 5 && singlePlots == 14, "stock plot yield collection dispatch");
         TreeModifierLists governments;
         governments.reserve(GetGovernmentDefinitions().GetCount());
         const auto* query = GameEffects::DatabaseUtility::GetGovernmentModifiersSql();
@@ -18534,6 +18663,7 @@ int main(int argc, char** argv) {
     strategicUnitPolicies();
     cultureRecords();
     rockBandDestinations();
+    globalModifierLists();
     resolutionScores();
     cultureTurns();
     greatWorkPlanning();
