@@ -1,0 +1,24 @@
+#include "GameCore/AI/GrantUnitEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d6420
+GameEffectAnalysis::AnalysisData* GrantUnitEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 256).AsInt();
+    const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
+    if (!amount || type == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<GrantUnitData>();
+    data->m_amount = amount;
+    data->m_unit = UnitTypes(type);
+    return data.release();
+}
+
+} // namespace GameCore::AI

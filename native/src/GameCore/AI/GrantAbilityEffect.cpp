@@ -1,0 +1,56 @@
+#include "GameCore/AI/GrantAbilityEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityModifier.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "Types/Vector.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d2a50
+GameEffectAnalysis::AnalysisData* GrantAbilityEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto& abilities = Definitions::GetUnitAbilityDefinitions();
+    const auto type = processor.GetDefinitionIndex("AbilityType", abilities, UINT32_MAX);
+    if (type == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<AbilityData>();
+    const auto& modifiers = abilities.At(type)->GetUnitAbilityModifierCollection();
+    data->m_subModifiers.reserve(modifiers.GetCount());
+    for (const auto* row : modifiers) {
+        if (!row) continue;
+        auto* game = Context::Globals::GetGame();
+        const auto definition = game->GetGameEffects()->GetModifierSystem().GetModifierDefinition(row->GetModifierId());
+        if (!definition) continue;
+        game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+            definition, data->m_subModifiers.emplace_back());
+    }
+    return data.release();
+}
+
+// Linux XP2 RVA 0x20d2cb0
+bool GrantAbilityEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    GameModifierAnalysis nested(analysis);
+    for (const auto& modifier : static_cast<const AbilityData*>(baseData)->m_subModifiers) {
+        AiMapChanges changes;
+        if (GameEffectAnalyzer::AnalyzeModifier(nested, modifier, changes))
+            analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(nested.ExpectedBonusValue));
+    }
+    return true;
+}
+
+} // namespace GameCore::AI

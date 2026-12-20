@@ -1,4 +1,5 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

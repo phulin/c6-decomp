@@ -3,6 +3,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -15,6 +16,17 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityFreePowerEffect::Init
     auto* data = new FreePowerData();
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c0d40
+bool AdjustCityFreePowerEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+    if (!analysis.City) return true;
+    const auto value = ValueManager::PowerValue(*analysis.Player, *analysis.City,
+        static_cast<const FreePowerData*>(baseData)->m_amount, FixedPoint{analysis.DiscountRate},
+        analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

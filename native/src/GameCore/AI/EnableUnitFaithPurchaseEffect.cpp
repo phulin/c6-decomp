@@ -14,4 +14,12 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * EnableUnitFaithPurchaseEffect::
     return data.release();
 }
 
+// Linux XP2 RVA 0x20d1b70
+bool EnableUnitFaithPurchaseEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(1));
+    return true;
+}
+
 } // namespace GameCore::AI

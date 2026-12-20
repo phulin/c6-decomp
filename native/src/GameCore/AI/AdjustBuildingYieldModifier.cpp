@@ -1,0 +1,28 @@
+#include "GameCore/AI/AdjustBuildingYieldModifier.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20bea50
+GameEffectAnalysis::AnalysisData* AdjustBuildingYieldModifier::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
+    const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    if (building == UINT32_MAX || yield == UINT32_MAX) return nullptr;
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto data = std::make_unique<BuildingYieldData>();
+    data->m_building = BuildingTypes(int(building));
+    data->m_yield = YieldTypes(int(yield));
+    data->m_amount = amount / 100;
+    return data.release();
+}
+
+} // namespace GameCore::AI

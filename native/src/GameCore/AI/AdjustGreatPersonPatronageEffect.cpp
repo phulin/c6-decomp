@@ -1,0 +1,24 @@
+#include "GameCore/AI/AdjustGreatPersonPatronageEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d3610
+GameEffectAnalysis::AnalysisData* AdjustGreatPersonPatronageEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto data = std::make_unique<PatronageData>();
+    data->yieldType = YieldTypes(int(processor.GetDefinitionIndex(
+        "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX)));
+    data->m_amount = amount;
+    return data.release();
+}
+
+} // namespace GameCore::AI

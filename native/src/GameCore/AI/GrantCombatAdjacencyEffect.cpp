@@ -1,4 +1,5 @@
 #include "GameCore/AI/GrantCombatAdjacencyEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -14,6 +15,20 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::Ini
     auto data = std::make_unique<GrantAdjacencyData>();
     data->m_enable = true;
     return data.release();
+}
+
+// Linux XP2 RVA 0x20d4f20
+bool GrantCombatAdjacencyEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const GrantAdjacencyData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    if (!data->m_enable) return true;
+    const FixedPoint income{analysis.Player->GetStats().GetMilitaryStrength(static_cast<DomainTypes>(-1), false)};
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

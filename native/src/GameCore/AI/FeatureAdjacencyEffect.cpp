@@ -1,0 +1,30 @@
+#include "GameCore/AI/FeatureAdjacencyEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d1c90
+GameEffectAnalysis::AnalysisData* FeatureAdjacencyEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    const auto feature = processor.GetDefinitionIndex("FeatureType", Definitions::GetFeatureDefinitions(), UINT32_MAX);
+    const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    if (!amount || district == UINT32_MAX || feature == UINT32_MAX || yield == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<FeatureData>();
+    data->m_amount = amount;
+    data->m_district = DistrictTypes(int(district));
+    data->m_feature = FeatureTypes(int(feature));
+    data->m_yield = YieldTypes(int(yield));
+    return data.release();
+}
+
+} // namespace GameCore::AI

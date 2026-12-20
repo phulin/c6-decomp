@@ -1,0 +1,23 @@
+#include "GameCore/AI/AdjustDistrictProductionEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20d85d0
+GameEffectAnalysis::AnalysisData* AdjustDistrictProductionEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    if (!amount || district == UINT32_MAX) return nullptr;
+    auto data = std::make_unique<DistrictProductionData>();
+    data->ProductionModifier = amount;
+    data->DistrictType = DistrictTypes(int(district));
+    return data.release();
+}
+
+} // namespace GameCore::AI

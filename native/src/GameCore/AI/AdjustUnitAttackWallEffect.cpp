@@ -12,4 +12,10 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitAttackWallEffect::Ini
     return data.release();
 }
 
+// Linux XP2 RVA 0x20cdb60
+bool AdjustUnitAttackWallEffect::Analyze(
+    GameModifierAnalysis&, const AnalysisData* baseData, AiMapChanges&) const {
+    return baseData != nullptr;
+}
+
 } // namespace GameCore::AI

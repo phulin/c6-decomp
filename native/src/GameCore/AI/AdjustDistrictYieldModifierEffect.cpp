@@ -1,6 +1,7 @@
 #include "GameCore/AI/AdjustDistrictYieldModifierEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.hpp"
@@ -21,6 +22,20 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictYieldModifierEffe
     data->m_multiplier = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;
+}
+
+// Linux XP2 RVA 0x20c5fc0
+bool AdjustDistrictYieldModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const YieldModifierData*>(baseData);
+    if (!data) return false;
+    if (!analysis.DistrictInstance) return true;
+    const float scale = float(data->m_multiplier) * 0.01f;
+    const int current = analysis.DistrictInstance->GetYield(data->m_yield);
+    const auto stream = ValueManager::NormalizeYields(FixedPoint{float(current) * scale}, data->m_yield, nullptr);
+    const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
+    const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    return true;
 }
 
 } // namespace GameCore::AI

@@ -19,4 +19,10 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect:
     return data.release();
 }
 
+// Linux XP2 RVA 0x20bd990
+bool AddReligiousBuildingMultEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    return baseData && analysis.Player;
+}
+
 } // namespace GameCore::AI
