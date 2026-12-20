@@ -268,9 +268,8 @@ void Economic::Read(Serialization::IStream& stream) {
         if (tradeManager().m_player != player) throw std::runtime_error("foreign economic trade AI");
         goldYield = YieldTypes{yields.FindIndex("YIELD_GOLD")};
         people = player->game->components ? Game::GreatPeople::Get(*player->game->components) : timeline;
-        if (player->game->IsMinor(player->GetID()) && (m_savings.m_value.size() != accounts ||
-            !m_totalSavingWeight.m_value || int(goldYield) < 0 || !people))
-            throw std::runtime_error("missing city-state savings inputs");
+        // A city-state with no personality or leader can save an empty list.
+        // Spending prerequisites are checked on activation, just as on a new game.
         m_Initialized = true;
     } catch (...) {
         m_Initialized = true;

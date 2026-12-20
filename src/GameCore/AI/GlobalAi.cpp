@@ -1,3 +1,5 @@
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -1331,6 +1333,11 @@ void GlobalAi::Initialize() {
     m_barbarianLeader = -1;
     try {
         InitializeIndices();
+        // A detached game can load its component registry later, in Factory::Initialize.
+        auto* components = Context::Globals::GetGame()->components;
+        if (components && dynamic_cast<BehaviorTree::Factory*>(
+                components->EditComponentByIndex(components->behavior_tree_factory_index)))
+            BehaviorTree::InitializeBehaviorTreeNodeIndices();
         Operation::OperationEvaluator::StartupGame();
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
@@ -1589,6 +1596,8 @@ void GlobalAi::Initialize() {
         m_congressSupport.Uninitialize();
         m_diplomaticSupport.Uninitialize();
         m_diplomaticActionEvaluators.reset();
+        m_yieldAdvantage.edit().clear();
+        m_yieldError.edit().clear();
         indices = {};
         m_citySettlementQuery = {};
         m_favoredAgendaQuery = {};
@@ -1734,103 +1743,6 @@ void GlobalAi::InitializeModifierAnalyzers() {
 
 // Linux XP2 RVA 0x20fa820
 void GlobalAi::Uninitialize() {
-    /* XP2 assembly
-    0x20fa820: push   r14
-    0x20fa822: push   rbx
-    0x20fa823: push   rax
-    0x20fa824: mov    rbx,rdi
-    0x20fa827: mov    DWORD PTR [rbx+0x2e70],0x3
-    0x20fa831: call   1f4b450 <GameCore::AI::GlobalAi::WaitForJobs()@plt>
-    0x20fa836: lea    rdi,[rbx+0x188]
-    0x20fa83d: call   1eff370 <GameCore::AI::UnitEfficiencyManager::Uninitialize()@plt>
-    0x20fa842: lea    rdi,[rbx+0x2f0]
-    0x20fa849: call   1eaadc0 <GameCore::AI::BoostSupportFunctions::Uninitialize()@plt>
-    0x20fa84e: lea    rdi,[rbx+0x390]
-    0x20fa855: call   1f93550 <GameCore::AI::Operation::OperationConditionFunctions::Uninitialize()@plt>
-    0x20fa85a: lea    rdi,[rbx+0x3b8]
-    0x20fa861: call   1f1aaa0 <GameCore::AI::VictorySupportFunctions::Uninitialize()@plt>
-    0x20fa866: lea    rdi,[rbx+0x368]
-    0x20fa86d: call   1e66c40 <GameCore::AI::CongressSupport::Uninitialize()@plt>
-    0x20fa872: lea    rdi,[rbx+0x318]
-    0x20fa879: call   1e7d460 <GameCore::AI::DiplomaticSupport::Uninitialize()@plt>
-    0x20fa87e: mov    rdi,QWORD PTR [rbx+0x438]
-    0x20fa885: call   1e93fc0 <Platform::JobManager::FreeJobList(unsigned long)@plt>
-    0x20fa88a: mov    QWORD PTR [rbx+0x438],0x0
-    0x20fa895: mov    rdi,QWORD PTR [rbx+0x3e0]
-    0x20fa89c: test   rdi,rdi
-    0x20fa89f: je     20fa8cd
-    0x20fa8a1: call   1e1f740 <GameCore::AI::DiplomaticActionEvaluators::Uninitialize()@plt>
-    0x20fa8a6: mov    r14,QWORD PTR [rbx+0x3e0]
-    0x20fa8ad: mov    QWORD PTR [rbx+0x3e0],0x0
-    0x20fa8b8: test   r14,r14
-    0x20fa8bb: je     20fa8cd
-    0x20fa8bd: mov    rdi,r14
-    0x20fa8c0: call   1f94ad0 <GameCore::AI::DiplomaticActionEvaluators::~DiplomaticActionEvaluators()@plt>
-    0x20fa8c5: mov    rdi,r14
-    0x20fa8c8: call   1e79f60 <operator delete(void*)@plt>
-    0x20fa8cd: lea    rdi,[rbx+0x3e8]
-    0x20fa8d4: call   1e8c100 <GameCore::AI::EspionageManager::Destroy()@plt>
-    0x20fa8d9: lea    rdi,[rbx+0x408]
-    0x20fa8e0: call   1e59ab0 <GameCore::AI::ReligiousManager::Destroy()@plt>
-    0x20fa8e5: lea    rdi,[rbx+0x98]
-    0x20fa8ec: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20fa8f1: mov    rdi,rax
-    0x20fa8f4: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20fa8f9: lea    rdi,[rbx+0xc0]
-    0x20fa900: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20fa905: mov    rdi,rax
-    0x20fa908: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20fa90d: lea    rdi,[rbx+0x590]
-    0x20fa914: call   1f7e320 <GameCore::AI::Lists::Handler<bool>::Uninitialize()@plt>
-    0x20fa919: lea    rdi,[rbx+0x6e0]
-    0x20fa920: call   1f7e320 <GameCore::AI::Lists::Handler<bool>::Uninitialize()@plt>
-    0x20fa925: lea    rdi,[rbx+0xc20]
-    0x20fa92c: call   1f7e320 <GameCore::AI::Lists::Handler<bool>::Uninitialize()@plt>
-    0x20fa931: lea    rdi,[rbx+0xed0]
-    0x20fa938: call   1e3eaa0 <GameCore::AI::Lists::Handler<int>::Uninitialize()@plt>
-    0x20fa93d: lea    rdi,[rbx+0xd70]
-    0x20fa944: call   1e77c50 <GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Uninitialize()@plt>
-    0x20fa949: lea    rdi,[rbx+0x21e0]
-    0x20fa950: call   1e3eaa0 <GameCore::AI::Lists::Handler<int>::Uninitialize()@plt>
-    0x20fa955: lea    rdi,[rbx+0x2330]
-    0x20fa95c: call   1e3eaa0 <GameCore::AI::Lists::Handler<int>::Uninitialize()@plt>
-    0x20fa961: lea    rdi,[rbx+0x2480]
-    0x20fa968: call   1e3eaa0 <GameCore::AI::Lists::Handler<int>::Uninitialize()@plt>
-    0x20fa96d: lea    rdi,[rbx+0x12c0]
-    0x20fa974: call   1e22330 <GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Uninitialize()@plt>
-    0x20fa979: lea    rdi,[rbx+0x2b10]
-    0x20fa980: call   1ef9230 <GameCore::AI::Lists::Handler<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Uninitialize()@plt>
-    0x20fa985: lea    rdi,[rbx+0x1b50]
-    0x20fa98c: call   1f955e0 <GameCore::AI::Lists::Handler<FixedPointT<8u> >::Uninitialize()@plt>
-    0x20fa991: lea    rdi,[rbx+0x1ca0]
-    0x20fa998: call   1f955e0 <GameCore::AI::Lists::Handler<FixedPointT<8u> >::Uninitialize()@plt>
-    0x20fa99d: lea    rdi,[rbx+0x1df0]
-    0x20fa9a4: call   1f955e0 <GameCore::AI::Lists::Handler<FixedPointT<8u> >::Uninitialize()@plt>
-    0x20fa9a9: call   1f2a520 <GameCore::AI::Operation::OperationEvaluator::ShutdownGame()@plt>
-    0x20fa9ae: lea    rdi,[rbx+0x2de0]
-    0x20fa9b5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9ba: lea    rdi,[rbx+0x2e50]
-    0x20fa9c1: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9c6: lea    rdi,[rbx+0x2df0]
-    0x20fa9cd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9d2: lea    rdi,[rbx+0x2e10]
-    0x20fa9d9: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9de: lea    rdi,[rbx+0x2e20]
-    0x20fa9e5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9ea: lea    rdi,[rbx+0x2e30]
-    0x20fa9f1: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20fa9f6: lea    rdi,[rbx+0x2e40]
-    0x20fa9fd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20faa02: lea    rdi,[rbx+0x2e00]
-    0x20faa09: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20faa0e: lea    rdi,[rbx+0x2e60]
-    0x20faa15: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20faa1a: mov    DWORD PTR [rbx+0x2e70],0x0
-    0x20faa24: add    rsp,0x8
-    0x20faa28: pop    rbx
-    0x20faa29: pop    r14
-    0x20faa2b: ret
-    */
     m_eState = InitializationState::UNINITIALIZING;
     std::exception_ptr failure;
     try {
@@ -1868,6 +1780,7 @@ void GlobalAi::Uninitialize() {
     m_playerYieldBonusQuery.Uninitialize();
     m_playerYieldSensitivityQuery.Uninitialize();
     m_unitPreferenceQuery.Uninitialize();
+    Operation::OperationEvaluator::ShutdownGame();
     UnsubscribeEvents();
     indices = {};
     m_eState = InitializationState::UNINITIALIZED;

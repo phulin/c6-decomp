@@ -1351,7 +1351,7 @@ void Initializer::InitializePlayer(Id id) {
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
         player.culture_ai || player.research_ai || player.behavior_trees || player.influence_map ||
-        player.unit_planning || player.grand_strategic_ai || (player.GetCityManager() && player.roster && player.ai_control) ||
+        player.unit_planning || player.grand_strategic_ai || player.GetCityManager() || player.external_targets ||
         GameCore::AI::Governors::Find(player))
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
@@ -2643,11 +2643,10 @@ void Instance::InitializeAiSystems() {
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetDiplomaticAI().Initialize(this);
     }
-    if (cities && cities->IsInitialized() && game) {
-        const auto& slot = game->config.GetPlayerConfiguration(GetID());
-        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
-            GetEconomicAI().Initialize(this);
-    }
+    // Economic is stored with the city pool here, but has its own startup and
+    // player listeners. A roster or city control manager may arrive later.
+    if (cities && game && !game->config.GetPlayerConfiguration(GetID()).IsHuman())
+        GetEconomicAI().Initialize(this);
     // 0x2b30d62 accesses the AI component after Economic, before GrandStrategic.
     if (game) AI::Governors::Attach(*this);
     if (unitAI && grand_strategic_ai && !grand_strategic_ai->boundTo(*this) &&

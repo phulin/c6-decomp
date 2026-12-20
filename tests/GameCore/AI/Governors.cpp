@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "Simulation/YieldAnalysis.hpp"
@@ -71,6 +72,11 @@ struct GovernorsTest {
               &Governors::Edit(slot) == &governors, "all AI accessors share the registered instance");
         auto& job = governors.m_governorAnalyzer;
         auto& signals = owner.GetSignals();
+        auto& economy = owner.GetEconomicAI();
+        check(economy.IsInitialized() && signals.start_new_turn.GetSubscriptionCount() == 2 &&
+              signals.off_turn_processing.GetSubscriptionCount() == 2 && !signals.turn_activate.Empty(),
+              "Economic and Governors each attach once without a city roster");
+        economy.Uninitialize();
         check(governors.boundTo(owner) && governors.m_syncArchive.GetID() == (0x340000u | unsigned(owner.GetID())) &&
               governors.m_syncArchive.variables.size() == 3 && signals.off_turn_processing.GetSubscriptionCount() == 1 &&
               signals.start_new_turn.GetSubscriptionCount() == 1 && signals.received_new_contract.GetSubscriptionCount() == 1 &&
