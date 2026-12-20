@@ -292,12 +292,12 @@ void TestReligion() {
           score.GetRawScore({converted}) == 0, "own majority alone gives no score");
     GameCore::Game::ReligionData founded[]{{3, 3, {1, 1}}, {1, 2, {0, 0}}};
     game.religions = founded;
-    founded[1].beliefs = {2, 4, 6};
+    founded[1].beliefs = {GameCore::BeliefTypes{2}, GameCore::BeliefTypes{4}, GameCore::BeliefTypes{6}};
     Check(a.GetReligionCreated(game) == &founded[1] && stats.GetNumBeliefsInReligion() == 3,
           "beliefs of the founded religion");
     Check(score.GetRawScore({religion}) == 3 && score.GetRawScore({converted}) == 2 &&
           score.GetCategoryScore(3) == 19, "religion score excludes own city from conversions");
-    founded[1].beliefs.push_back(8);
+    founded[1].beliefs.push_back(GameCore::BeliefTypes{8});
     Check(score.GetRawScore({religion}) == 4, "score observes a new belief");
 }
 

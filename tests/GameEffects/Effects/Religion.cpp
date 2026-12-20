@@ -653,14 +653,14 @@ void worship() {
           !building->SupportsRemove() && !building->Remove(belief, 1), "building requires religion");
     game.AddBuilding(1, 2);
     game.AddBuilding(1, 7);
-    check(game.GetReligion(1)->enabled_buildings == std::vector<Id>{7, 2, 7} &&
+    check(game.GetReligion(1)->enabled_buildings == GameCore::Game::ReligiousBuildingList{GameCore::BuildingTypes{7}, GameCore::BuildingTypes{2}, GameCore::BuildingTypes{7}} &&
           p.GetWorshipBuilding(game) == 7 && game.IsEnabledByThisReligion(1, 2),
           "first enabled building is worship and duplicate rows survive");
     auto unit = Test::CreateAmount<GameEffects::Effects::AddReligiousUnit>(live, "UNIT_WARRIOR_MONK", "UnitType");
     check(!unit->Apply(missing, 1) && unit->Apply(belief, 1) &&
           !unit->SupportsRemove() && !unit->Remove(belief, 1), "unit requires religion");
     game.AddUnit(1, 5);
-    check(game.GetReligion(1)->enabled_units == std::vector<Id>{5, 5} &&
+    check(game.GetReligion(1)->enabled_units == GameCore::Game::ReligiousUnitList{GameCore::UnitTypes{5}, GameCore::UnitTypes{5}} &&
           game.IsUnitEnabledByThisReligion(1, 5) && !game.IsUnitEnabledByThisReligion(2, 5) &&
           !game.IsUnitEnabledByThisReligion(1, 7), "unit and building lists are independent");
     using Multiplier = GameEffects::Effects::AddReligiousBuildingMultiplier;

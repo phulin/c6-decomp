@@ -190,7 +190,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     void BeliefAdded(Id owner, Id type, Id belief) override {
         if (type > 0) {
             const auto* row = game.GetReligionCreatedByPlayer(owner);
-            check(row && row->type == type && row->beliefs.back() == belief, "append before signal");
+            check(row && row->type == type && row->beliefs.back() == GameCore::BeliefTypes{belief}, "append before signal");
         }
         added = belief;
         trace += "added ";
@@ -264,7 +264,7 @@ void founding() {
     absent.game.FoundReligion(absent.player(1), 2, nullptr, 1, absent);
     check(absent.game.GetReligions().size() == 2 &&
           absent.game.GetReligion(2)->holy_city == PlotCoord{-9999, -9999} &&
-          absent.game.GetReligion(2)->custom_name.empty(), "unresolved holy city and repeated type");
+          absent.game.GetReligion(2)->custom_name.IsEmpty(), "unresolved holy city and repeated type");
 }
 
 void beliefs_and_counts() {
@@ -305,7 +305,7 @@ void beliefs_and_counts() {
           game.IsNewTypeForReligion(3, 1) && !game.IsNewTypeForReligion(-1, 1), "class queries");
     game.AddBelief(0, 2, f);
     game.AddBelief(1, 1, f);
-    check(row->beliefs == std::vector<Id>{1, 2} && game.HasBeliefOfClass(12, 2),
+    check(row->beliefs == GameCore::Game::BeliefList{GameCore::BeliefTypes{1}, GameCore::BeliefTypes{2}} && game.HasBeliefOfClass(12, 2),
           "addition does not check class, earned count or other religions");
     f.trace.clear();
     p.ChangeNumBeliefsEarned(1, game, f);

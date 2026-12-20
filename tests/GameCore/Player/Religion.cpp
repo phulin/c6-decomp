@@ -43,7 +43,7 @@ GameCore::City::ReligionInCity city_row(Id type, int followers = 0, Q8 pressure 
     return result;
 }
 
-constexpr GameCore::Game::ReligionData religions[] = {
+const GameCore::Game::ReligionData religions[] = {
     {1, 4, {2, 2}, true}, {2, 5, {9, 9}}, {0, 6, {7, 7}}
 };
 
@@ -629,6 +629,28 @@ void religious_ai() {
           !ai.IsReligionComplete() && ai.GetFavoredReligion() == ReligionTypes{-1} &&
           minor.GetSignals().do_turn.size() == 1 && control.update.size() == 1,
           "participant archive and single player and control subscriptions");
+    auto& signals = minor.GetSignals();
+    auto& founded = Game::Religion::Edit(active.components)->religion_founded;
+    check(ai.GetAutoArchive().debug_full_payload_delta_union &&
+          signals.start_new_turn.count == 2 && signals.start_new_turn.Dispatch(Priority{0}) &&
+          signals.received_new_contract.count == 1 && signals.needs_unit_efficiency.count == 1 &&
+          !signals.needs_unit_efficiency.Dispatch(UnitTypes{-1}), "NPC reset and efficiency subscriptions");
+    founded.Emit(1, 7);
+    check(ai.GetFavoredReligion() == ReligionTypes{-1}, "another founder leaves the favored religion intact");
+    founded.Emit(4, 8);
+    check(ai.GetFavoredReligion() == ReligionTypes{8}, "founding signal updates the owner's favored religion");
+    {
+        AI::Religious loaded;
+        loaded.Initialize(&game.players[1]);
+        const auto id = loaded.GetAutoArchive().GetID();
+        loaded.PostAutoArchiveCreate(&minor);
+        check(loaded.player() == &minor && loaded.GetAutoArchive().GetID() == id, "archive binds before owner replacement");
+    }
+    std::unique_ptr<Platform::Job> job = std::make_unique<AI::BeliefAnalysisJob>();
+    auto& analyzer = static_cast<AI::BeliefAnalysisJob&>(*job);
+    analyzer.Initialize(ai.beliefAnalyzers());
+    analyzer.ResetTurn();
+    job.reset();
     manager.OnPlayerIntroduced(PlayerTypes{-1});
     manager.OnPlayerIntroduced(PlayerTypes{4});
     check(&ai == &minor.GetReligiousAI() && control.update.size() == 1, "duplicate introduction keeps the original object");
@@ -655,6 +677,8 @@ void religious_ai() {
     check(tribe.DoTurn(Priority{2}) && !tribe.YieldBonus(YieldTypes{5}).raw, "barbarian ends before major orders");
     auto poll = control.update.front();
     manager.Destroy();
+    check(!signals.received_new_contract.count && !signals.needs_unit_efficiency.count && founded.Empty(),
+          "religious teardown disconnects contracts, hero requests and founding");
     check(manager.empty() && control.update.empty() && minor.GetSignals().do_turn.empty() && poll(2) &&
           !minor.GetSignals().turn_activate.Empty() && minor.GetSignals().start_new_turn.count == 1,
           "religious teardown revokes its cached slots while leaving espionage connected");
@@ -755,7 +779,7 @@ void religion_activation() {
 void construction() {
     auto empty = GameCore::Game::ReligionData::Default();
     check(empty.type == none && empty.founder == none && empty.founded_turn == none &&
-          empty.holy_city == Simulation::PlotCoord::Default() && empty.custom_name.empty() &&
+          empty.holy_city == Simulation::PlotCoord::Default() && empty.custom_name.IsEmpty() &&
           empty.beliefs.empty() && empty.enabled_buildings.empty() && empty.enabled_units.empty() &&
           !empty.awards_envoy && !empty.auto_spreads && !empty.condemn_prohibited &&
           !empty.anyone_condemns_favor && !empty.envoy_pressure, "empty religion record");
@@ -764,9 +788,9 @@ void construction() {
           row.holy_city == Simulation::PlotCoord::Default() && !row.awards_envoy, "founding uses current turn");
     row.custom_name = "One";
     row.holy_city = {2, 3};
-    row.beliefs = {8, 7};
-    row.enabled_buildings = {2};
-    row.enabled_units = {9, 9};
+    row.beliefs = {GameCore::BeliefTypes{8}, GameCore::BeliefTypes{7}};
+    row.enabled_buildings = {GameCore::BuildingTypes{2}};
+    row.enabled_units = {GameCore::UnitTypes{9}, GameCore::UnitTypes{9}};
     row.awards_envoy = row.condemn_prohibited = row.auto_spreads = true;
     row.envoy_pressure = -2;
     row.anyone_condemns_favor = 5;
@@ -775,11 +799,22 @@ void construction() {
     const auto intact = [](const GameCore::Game::ReligionData& r) {
         return r.type == 2 && r.founder == 4 && r.founded_turn == 17 &&
                r.holy_city == Simulation::PlotCoord{2, 3} && r.custom_name == "One" &&
-               r.beliefs == std::vector<Id>{8, 7} && r.enabled_buildings == std::vector<Id>{2} &&
-               r.enabled_units == std::vector<Id>{9, 9} && r.awards_envoy && r.condemn_prohibited &&
+               r.beliefs == GameCore::Game::BeliefList{GameCore::BeliefTypes{8}, GameCore::BeliefTypes{7}} && r.enabled_buildings == GameCore::Game::ReligiousBuildingList{GameCore::BuildingTypes{2}} &&
+               r.enabled_units == GameCore::Game::ReligiousUnitList{GameCore::UnitTypes{9}, GameCore::UnitTypes{9}} && r.awards_envoy && r.condemn_prohibited &&
                r.auto_spreads && r.envoy_pressure == -2 && r.anyone_condemns_favor == 5;
     };
     check(intact(copy), "independent religion copy");
+    empty.custom_name = "Old";
+    check(&(empty = copy) == &empty && intact(empty) &&
+          empty.custom_name.c_str() != copy.custom_name.c_str() && empty.beliefs.data() != copy.beliefs.data() &&
+          empty.enabled_buildings.data() != copy.enabled_buildings.data() && empty.enabled_units.data() != copy.enabled_units.data(),
+          "copy assignment duplicates every owned buffer");
+    row.custom_name = "Replaced";
+    const auto* units = empty.enabled_units.data();
+    check(&(row = std::move(empty)) == &row && intact(row) && row.enabled_units.data() == units &&
+          empty.custom_name == "Replaced" && empty.type == 2, "move assignment transfers lists and exchanges names");
+    row = {};
+    check(row.custom_name.IsEmpty() && row.beliefs.empty(), "reset releases prior values");
     auto moved = GameCore::Game::ReligionData::Move(std::move(copy));
     check(intact(moved) && copy.type == 2 && copy.founded_turn == 17, "move retains source scalars");
 

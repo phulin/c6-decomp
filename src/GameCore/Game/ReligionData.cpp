@@ -71,24 +71,6 @@ bool ReligionData::IsAwardsEnvoy() const { return awards_envoy; }
 void ReligionData::SetAutoSpreadsToNewCities(bool value) { auto_spreads = value; }
 // Linux XP2 RVA 0x2d9e7b0
 bool ReligionData::IsAutoSpreadsToNewCities() const { return auto_spreads; }
-// XP2 pending 0x28c56a0
-void ReligionData::Destruct() {
-    /* XP2 assembly
-    0x28c56a0: push   rbx
-    0x28c56a1: mov    rbx,rdi
-    0x28c56a4: lea    rdi,[rbx+0x60]
-    0x28c56a8: call   1ec90f0 <eastl::vector<GameCore::UnitTypes, eastl::allocator>::~vector()@plt>
-    0x28c56ad: lea    rdi,[rbx+0x40]
-    0x28c56b1: call   1ee1000 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::~vector()@plt>
-    0x28c56b6: lea    rdi,[rbx+0x20]
-    0x28c56ba: call   1f364a0 <eastl::vector<GameCore::BeliefTypes, eastl::allocator>::~vector()@plt>
-    0x28c56bf: add    rbx,0x18
-    0x28c56c3: mov    rdi,rbx
-    0x28c56c6: pop    rbx
-    0x28c56c7: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x28c56a0);
-}
 // XP2 pending 0x2a159f0
 String::Basic ReligionData::GetName() const {
     /* XP2 assembly
@@ -235,80 +217,6 @@ AutoVariableString ReligionData::toString() const {
     0x2a15c29: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2a15b00);
-}
-// XP2 pending 0x2a19de0
-GameCore::Game::ReligionData & ReligionData::Assign(GameCore::Game::ReligionData &&) {
-    /* XP2 assembly
-    0x2a19de0: push   r14
-    0x2a19de2: push   rbx
-    0x2a19de3: push   rax
-    0x2a19de4: mov    r14,rsi
-    0x2a19de7: mov    rbx,rdi
-    0x2a19dea: mov    eax,DWORD PTR [r14+0x8]
-    0x2a19dee: mov    DWORD PTR [rbx+0x8],eax
-    0x2a19df1: mov    rax,QWORD PTR [r14]
-    0x2a19df4: mov    QWORD PTR [rbx],rax
-    0x2a19df7: mov    rax,QWORD PTR [r14+0xc]
-    0x2a19dfb: mov    QWORD PTR [rbx+0xc],rax
-    0x2a19dff: lea    rdi,[rbx+0x18]
-    0x2a19e03: lea    rsi,[r14+0x18]
-    0x2a19e07: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2a19e0c: lea    rdi,[rbx+0x20]
-    0x2a19e10: lea    rsi,[r14+0x20]
-    0x2a19e14: call   1f40be0 <eastl::vector<GameCore::BeliefTypes, eastl::allocator>::operator=(eastl::vector<GameCore::BeliefTypes, eastl::allocator>&&)@plt>
-    0x2a19e19: lea    rdi,[rbx+0x40]
-    0x2a19e1d: lea    rsi,[r14+0x40]
-    0x2a19e21: call   1e69d20 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::operator=(eastl::vector<GameCore::BuildingTypes, eastl::allocator>&&)@plt>
-    0x2a19e26: lea    rdi,[rbx+0x60]
-    0x2a19e2a: lea    rsi,[r14+0x60]
-    0x2a19e2e: call   1f58700 <eastl::vector<GameCore::UnitTypes, eastl::allocator>::operator=(eastl::vector<GameCore::UnitTypes, eastl::allocator>&&)@plt>
-    0x2a19e33: mov    rax,QWORD PTR [r14+0x80]
-    0x2a19e3a: mov    QWORD PTR [rbx+0x80],rax
-    0x2a19e41: mov    eax,DWORD PTR [r14+0x88]
-    0x2a19e48: mov    DWORD PTR [rbx+0x88],eax
-    0x2a19e4e: mov    rax,rbx
-    0x2a19e51: add    rsp,0x8
-    0x2a19e55: pop    rbx
-    0x2a19e56: pop    r14
-    0x2a19e58: ret
-    */
-    ::xp2::unimplemented(0x2a19de0);
-}
-// XP2 pending 0x2a1b070
-GameCore::Game::ReligionData & ReligionData::Assign(const GameCore::Game::ReligionData &) {
-    /* XP2 assembly
-    0x2a1b070: push   r14
-    0x2a1b072: push   rbx
-    0x2a1b073: push   rax
-    0x2a1b074: mov    r14,rsi
-    0x2a1b077: mov    rbx,rdi
-    0x2a1b07a: mov    eax,DWORD PTR [r14+0x10]
-    0x2a1b07e: mov    DWORD PTR [rbx+0x10],eax
-    0x2a1b081: movups xmm0,XMMWORD PTR [r14]
-    0x2a1b085: movups XMMWORD PTR [rbx],xmm0
-    0x2a1b088: lea    rdi,[rbx+0x18]
-    0x2a1b08c: lea    rsi,[r14+0x18]
-    0x2a1b090: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2a1b095: lea    rdi,[rbx+0x20]
-    0x2a1b099: lea    rsi,[r14+0x20]
-    0x2a1b09d: call   1e4a0a0 <eastl::vector<GameCore::BeliefTypes, eastl::allocator>::operator=(eastl::vector<GameCore::BeliefTypes, eastl::allocator> const&)@plt>
-    0x2a1b0a2: lea    rdi,[rbx+0x40]
-    0x2a1b0a6: lea    rsi,[r14+0x40]
-    0x2a1b0aa: call   1ebd6a0 <eastl::vector<GameCore::BuildingTypes, eastl::allocator>::operator=(eastl::vector<GameCore::BuildingTypes, eastl::allocator> const&)@plt>
-    0x2a1b0af: lea    rdi,[rbx+0x60]
-    0x2a1b0b3: lea    rsi,[r14+0x60]
-    0x2a1b0b7: call   1e7a540 <eastl::vector<GameCore::UnitTypes, eastl::allocator>::operator=(eastl::vector<GameCore::UnitTypes, eastl::allocator> const&)@plt>
-    0x2a1b0bc: mov    rax,QWORD PTR [r14+0x80]
-    0x2a1b0c3: mov    QWORD PTR [rbx+0x80],rax
-    0x2a1b0ca: mov    eax,DWORD PTR [r14+0x88]
-    0x2a1b0d1: mov    DWORD PTR [rbx+0x88],eax
-    0x2a1b0d7: mov    rax,rbx
-    0x2a1b0da: add    rsp,0x8
-    0x2a1b0de: pop    rbx
-    0x2a1b0df: pop    r14
-    0x2a1b0e1: ret
-    */
-    ::xp2::unimplemented(0x2a1b070);
 }
 
 } // namespace GameCore::Game

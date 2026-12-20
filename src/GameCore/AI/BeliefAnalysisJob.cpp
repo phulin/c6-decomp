@@ -2,31 +2,11 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x21723e0
-BeliefAnalysisJob::BeliefAnalysisJob() {
-    /* XP2 assembly
-    0x21723e0: push   rbx
-    0x21723e1: mov    rbx,rdi
-    0x21723e4: call   1f4b010 <Platform::Job::Job()@plt>
-    0x21723e9: mov    rax,QWORD PTR [rip+0x19a8ad0]        # 3b1aec0 <vtable for GameCore::AI::BeliefAnalysisJob+0xfbfd0>
-    0x21723f0: add    rax,0x10
-    0x21723f4: mov    QWORD PTR [rbx],rax
-    0x21723f7: mov    QWORD PTR [rbx+0x28],0x0
-    0x21723ff: mov    BYTE PTR [rbx+0x30],0x0
-    0x2172403: pop    rbx
-    0x2172404: ret
-    */
-    xp2::unimplemented(0x21723e0);
-}
+// Linux XP2 RVA 0x21723e0
+BeliefAnalysisJob::BeliefAnalysisJob() = default;
 
-// XP2 pending 0x2172410
-void BeliefAnalysisJob::Initialize(std::vector<GameCore::AI::BeliefAnalysis> & evaluations) {
-    /* XP2 assembly
-    0x2172410: mov    QWORD PTR [rdi+0x28],rsi
-    0x2172414: ret
-    */
-    xp2::unimplemented(0x2172410);
-}
+// Linux XP2 RVA 0x2172410
+void BeliefAnalysisJob::Initialize(Evaluations& evaluations) { m_evaluations = &evaluations; }
 
 // XP2 pending 0x2172420
 void BeliefAnalysisJob::Execute(const uint32_t threadId) {
@@ -61,26 +41,10 @@ void BeliefAnalysisJob::Execute(const uint32_t threadId) {
     xp2::unimplemented(0x2172420);
 }
 
-// XP2 pending 0x217a5d0
-BeliefAnalysisJob::~BeliefAnalysisJob() {
-    /* XP2 assembly
-    0x217a5d0: push   rbx
-    0x217a5d1: mov    rbx,rdi
-    0x217a5d4: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x217a5d9: mov    rdi,rbx
-    0x217a5dc: pop    rbx
-    0x217a5dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x217a5d0);
-}
+// Linux XP2 RVA 0x217a5d0
+BeliefAnalysisJob::~BeliefAnalysisJob() = default;
 
-// XP2 pending 0x21813e0
-void BeliefAnalysisJob::ResetTurn() {
-    /* XP2 assembly
-    0x21813e0: mov    BYTE PTR [rdi+0x30],0x0
-    0x21813e4: ret
-    */
-    xp2::unimplemented(0x21813e0);
-}
+// Linux XP2 RVA 0x21813e0
+void BeliefAnalysisJob::ResetTurn() { m_isUpdated = false; }
 
 } // namespace GameCore::AI

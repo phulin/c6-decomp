@@ -39,12 +39,12 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a15a90
 void ReligionData::SetCustomName(std::string name) {
-    custom_name = std::move(name);
+    custom_name.Assign(name.data(), name.size());
 }
 
 // Linux XP2 RVA 0x2a15aa0
 bool ReligionData::HasBelief(Simulation::Religion::Hash value, const Simulation::Religion::BeliefDefinitions& defs) const {
-    return std::ranges::find(beliefs, defs.GetIndex(value)) != beliefs.end();
+    return std::ranges::find(beliefs, BeliefTypes{defs.GetIndex(value)}) != beliefs.end();
 }
 
 // Linux XP2 RVA 0x2645840
@@ -140,7 +140,7 @@ void Religion::AddBelief(Simulation::Religion::Id player, Simulation::Religion::
     if (!row || row->HasBelief(belief, beliefs)) return;
 
     const auto type = row->type;
-    row->beliefs.push_back(belief);
+    row->beliefs.push_back(BeliefTypes{belief});
     belief_added.Emit(player, type, belief);
     handlers.BeliefAdded(player, type, belief);
     handlers.ReportBelief(player, belief);
@@ -187,7 +187,7 @@ bool Religion::HasBeliefEachType(Simulation::Religion::Id, const GameCore::Playe
 // Linux XP2 RVA 0x2a16f10
 bool Religion::IsInSomeReligion(Simulation::Religion::Id belief) const {
     for (const auto& row : GetReligions()) {
-        if (std::ranges::find(row.beliefs, belief) != row.beliefs.end()) return true;
+        if (std::ranges::find(row.beliefs, BeliefTypes{belief}) != row.beliefs.end()) return true;
     }
     return false;
 }
@@ -203,7 +203,7 @@ bool Religion::HasBeliefOfClass(Simulation::Religion::Hash class_hash, Simulatio
     for (const auto& row : GetReligions()) {
         if (row.type != type) continue;
         for (const auto belief : row.beliefs) {
-            if (Simulation::Religion::classHash(beliefs, belief) == class_hash)
+            if (Simulation::Religion::classHash(beliefs, int(belief)) == class_hash)
                 return true;
         }
     }

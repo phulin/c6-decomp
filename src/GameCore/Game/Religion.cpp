@@ -55,18 +55,18 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a16cc0
 void Religion::AddBuilding(Simulation::Religion::Id type, Simulation::Religion::Id building) {
-    if (auto* data = EditReligion(type)) data->enabled_buildings.push_back(building);
+    if (auto* data = EditReligion(type)) data->enabled_buildings.push_back(BuildingTypes{building});
 }
 
 // Linux XP2 RVA 0x2a16d60
 void Religion::AddUnit(Simulation::Religion::Id type, Simulation::Religion::Id unit) {
-    if (auto* data = EditReligion(type)) data->enabled_units.push_back(unit);
+    if (auto* data = EditReligion(type)) data->enabled_units.push_back(UnitTypes{unit});
 }
 
 // Linux XP2 RVA 0x2a17290
 bool Religion::IsUnitEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id unit) const {
     for (const auto& row : GetReligions()) {
-        if (row.type == type && std::ranges::find(row.enabled_units, unit) != row.enabled_units.end())
+        if (row.type == type && std::ranges::find(row.enabled_units, UnitTypes{unit}) != row.enabled_units.end())
             return true;
     }
     return false;
@@ -82,7 +82,7 @@ const ReligionData* Religion::GetReligion(Simulation::Religion::Id type) const {
 bool Religion::IsEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id building) const {
     for (const auto& row : GetReligions()) {
         if (row.type == type &&
-            std::ranges::find(row.enabled_buildings, building) != row.enabled_buildings.end()) return true;
+            std::ranges::find(row.enabled_buildings, BuildingTypes{building}) != row.enabled_buildings.end()) return true;
     }
     return false;
 }

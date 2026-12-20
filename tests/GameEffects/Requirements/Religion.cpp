@@ -309,7 +309,7 @@ void founders() {
     context.OnReligionFounded(1, 3);
     subject.OnReligionFounded(1, 3);
     check(context.GetState() == GameEffects::RequirementState::NeverMet, "type zero counts as founded");
-    f.game.religions.Edit().front().beliefs = {2, 7};
+    f.game.religions.Edit().front().beliefs = {GameCore::BeliefTypes{2}, GameCore::BeliefTypes{7}};
     f.signals.belief_added.Emit(1, 3, 2);
     check(!belief.IsMet(), "unrelated belief");
     f.signals.belief_added.Emit(62, 0, 7);

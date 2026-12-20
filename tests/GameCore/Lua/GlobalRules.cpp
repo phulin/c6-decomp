@@ -408,7 +408,7 @@ void exercise() {
     religions.beliefs.hashes = hashes;
     religions.religions.Edit().push_back({.type=3, .founder=2});
     auto unsubscribe = religions.belief_added.Subscribe([&](int player, int type, int belief) {
-        check(player == 2 && type == 3 && religions.GetReligions()[0].beliefs.back() == belief,
+        check(player == 2 && type == 3 && religions.GetReligions()[0].beliefs.back() == GameCore::BeliefTypes{belief},
               "belief inserted before signal");
         f.trace += 'S';
     });
@@ -434,7 +434,7 @@ void exercise() {
         assert(select('#',r:AddBuilding(3,7)) == 0)
     )");
     unsubscribe();
-    check(f.trace == "SBRASBRA" && religions.GetReligions()[0].beliefs == std::vector<Id>{0,1},
+    check(f.trace == "SBRASBRA" && religions.GetReligions()[0].beliefs == GameCore::Game::BeliefList{GameCore::BeliefTypes{0}, GameCore::BeliefTypes{1}},
           "invalid, duplicate and signed-hash belief order");
 
     constexpr Hash types[]{0x4001, 0x4002};
@@ -457,8 +457,8 @@ void exercise() {
     using R = GameCore::ReligionTypes;
     using B = GameCore::BeliefTypes;
     auto& game = religions;
-    game.religions.Edit().push_back({.type=0, .founder=4, .beliefs={0}});
-    game.religions.Edit().push_back({.type=3, .founder=5, .beliefs={-1,1,1,42}});
+    game.religions.Edit().push_back({.type=0, .founder=4, .beliefs={GameCore::BeliefTypes{0}}});
+    game.religions.Edit().push_back({.type=3, .founder=5, .beliefs={GameCore::BeliefTypes{-1}, GameCore::BeliefTypes{1}, GameCore::BeliefTypes{1}, GameCore::BeliefTypes{42}}});
     check(game.HasBeenFounded(R(0)) && !game.HasBeenFounded(R(-1)), "exact founded type");
     check(game.GetNumBeliefsOfClass(limit->GetTypeHash(), R(3)) == 4 &&
           game.GetNumBeliefsOfClass(limit->GetTypeHash() + 1, R(3)) == 0,
