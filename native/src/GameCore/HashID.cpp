@@ -15,6 +15,9 @@ HashID::operator uint() const { return ID; }
 
 namespace GameCore {
 
+// Linux XP2 RVA 0x270bb90
+bool HashID::IsHash() const { return ID > MAX_INDEX; }
+
 // Linux XP2 RVA 0x2817890
 void HashID::SetInvalid() { ID = UINT32_MAX; }
 
