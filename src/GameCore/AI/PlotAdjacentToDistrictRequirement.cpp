@@ -7,6 +7,8 @@
 #include "Simulation/PlotRequirements.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ed790
@@ -104,8 +106,12 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::InitializeDa
     const auto found = arguments.find("DistrictType");
     if (found == arguments.end()) return nullptr;
     auto data = std::make_unique<AdjacentDistrictData>();
+    // Linux XP2 RVA 0x20f2470
+    const auto matches = [&found](const Definition::District* const& row) {
+        return found->second == row->GetDistrictType();
+    };
     for (const auto& row : Definitions::GetDistrictDefinitions()) {
-        if (found->second != row->GetDistrictType()) continue;
+        if (!matches(row.get())) continue;
         data->m_district = DistrictTypes(row->GetCollectionIndex());
         return data.release();
     }
@@ -118,11 +124,17 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::InitializeDa
 bool PlotAdjacentToDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
     const auto* data = static_cast<const AdjacentDistrictData*>(baseData);
     if (!data || data->m_district == DistrictTypes{-1}) return false;
-    return Simulation::PlotRequirements::Adjacent(analysis.Plot, changes,
-        [&](const auto& plot, const AiMapChange* proposal) {
-            return (proposal && proposal->AddedDistrict == data->m_district) ||
-                   plot.GetDistrictType() == int(data->m_district);
+    bool matched = false;
+    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
+        // Linux XP2 RVA 0x20f25b0
+        [&matched, &changes, data](const Map::Plot::Instance* plot) {
+            const auto proposal = std::find_if(changes.begin(), changes.end(),
+                // Linux XP2 RVA 0x20f2650
+                [plot](const AiMapChange& change) { return change.PlotIndex == plot->plot.index; });
+            matched |= proposal != changes.end() && proposal->AddedDistrict == data->m_district;
+            matched |= plot->GetDistrictType() == int(data->m_district);
         });
+    return matched;
 }
 
 // Linux XP2 RVA 0x20ed9d0

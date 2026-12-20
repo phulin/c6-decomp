@@ -1,3 +1,9 @@
+#include "GameCore/AI/NearCultureBorderRequirement.hpp"
+#include "GameCore/AI/PlotAppealBetween.hpp"
+#include "GameCore/AI/PlotResourceTagRequirement.hpp"
+#include "GameCore/AI/PlotImprovedResourceClassRequirement.hpp"
+#include "GameCore/AI/PlotResourceClassRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToResourceRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToDistrictRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToImprovementRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToWonderRequirement.hpp"
@@ -3491,7 +3497,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DISTRICT_TYPE_MATCHES"), &districtMatches);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_DENOUNCED"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_HAD_FRIENDLY_MEETING"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NEAR_CULTURE_BORDER"), nullptr);
+    static NearCultureBorderRequirement nearCultureBorderRequirement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_NEAR_CULTURE_BORDER"), &nearCultureBorderRequirement);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_OPPONENT_IS_BARBARIAN"), nullptr);
     static OpponentIsDistrictRequirement opponentIsDistrict;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_OPPONENT_IS_DISTRICT"), &opponentIsDistrict);
@@ -3525,7 +3532,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES"), &adjacentFeature);
     static PlotAdjacentToImprovementRequirement plotAdjacentToImprovement;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES"), &plotAdjacentToImprovement);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
+    static PlotAdjacentToResourceRequirement plotAdjacentToResourceRequirement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES"), &plotAdjacentToResourceRequirement);
     static PlotAdjacentToOwnerRequirement adjacentOwner;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_OWNER"), &adjacentOwner);
     static PlotAdjacentToWonderRequirement plotAdjacentToWonder;
@@ -3544,14 +3552,18 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES"), nullptr);
     static PlotImprovementTypeRequirement plotImprovementType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"), &plotImprovementType);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_APPEAL_BETWEEN"), nullptr);
+    static PlotAppealBetween plotAppealBetween;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_APPEAL_BETWEEN"), &plotAppealBetween);
     static PlotIsCoastRequirement plotIsCoast;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_COAST"), &plotIsCoast);
     static PlotIsHillsRequirement plotIsHills;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_HILLS"), &plotIsHills);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES"), nullptr);
+    static PlotResourceClassRequirement plotResourceClassRequirement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES"), &plotResourceClassRequirement);
+    static PlotImprovedResourceClassRequirement plotImprovedResourceClassRequirement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES"), &plotImprovedResourceClassRequirement);
+    static PlotResourceTagRequirement plotResourceTagRequirement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES"), &plotResourceTagRequirement);
     static PlotResourceTypeRequirement plotResourceType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES"), &plotResourceType);
     static PlotResourceVisibleRequirement plotResourceVisible;

@@ -13,8 +13,12 @@ namespace GameCore::AI {
 GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     const auto found = arguments.find("ImprovementType");
     if (found == arguments.end()) return nullptr;
+    // Linux XP2 RVA 0x20f3000
+    const auto matches = [&found](const Definition::Improvement* const& row) {
+        return found->second == row->GetImprovementType();
+    };
     for (const auto& row : Definitions::GetImprovementDefinitions()) {
-        if (found->second != row->GetImprovementType()) continue;
+        if (!matches(row.get())) continue;
         auto data = std::make_unique<ImprovementTypeData>();
         data->m_improvement = ImprovementTypes(row->GetCollectionIndex());
         return data.release();

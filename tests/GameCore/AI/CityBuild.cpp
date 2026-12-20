@@ -166,6 +166,7 @@
 #include "GameCore/AI/PlotIsCoastRequirement.hpp"
 #include "GameCore/AI/PlotIsHillsRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToFeatureRequirement.hpp"
+#include "GameCore/AI/PlotHasDistrict.hpp"
 #include "GameCore/AI/PlotHasImprovement.hpp"
 #include "GameCore/AI/PlotResourceVisibleRequirement.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
@@ -173,6 +174,12 @@
 #include "HealingFixture.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
+#include "GameCore/AI/NearCultureBorderRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToResourceRequirement.hpp"
+#include "GameCore/AI/PlotAppealBetween.hpp"
+#include "GameCore/AI/PlotImprovedResourceClassRequirement.hpp"
+#include "GameCore/AI/PlotResourceClassRequirement.hpp"
+#include "GameCore/AI/PlotResourceTagRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustTradeRouteCapacityEffect.hpp"
@@ -11043,6 +11050,158 @@ void powerPlotValuation() {
     f.cities.terrain_builder = nullptr;
 }
 
+void resourceAndBorderRequirements() {
+    using namespace GameCore::AI;
+    using GameCore::Utilities::MakeHash;
+    using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+    using Tags = GameCore::Tag::Repository;
+    constexpr auto type = "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE";
+    YieldModifierRules rules({{"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", type}});
+    auto& resource = rules.defs.append(GameCore::Definitions::GetResourceDefinitions());
+    resource.SetResourceType("RESOURCE_RICE");
+    resource.SetResourceClassType("RESOURCECLASS_BONUS");
+    rules.defs.catalog.context.m_pkTags = std::make_unique<Tags>(Tags{
+        {"RESOURCE_RICE"}, {"CLASS_FOOD"}, {{resource.GetTypeHash(), 0}}, {{0, 0}}});
+    Fixture f;
+    MinorCityCenter city(f);
+    rules.defs.catalog.game.map_instance = f.game.map_instance = &city.map;
+    f.defs.resources = {{resource.GetTypeHash(), 500, "RESOURCECLASS_BONUS"}};
+    f.defs.conditions.push_back(py::Condition{resource.GetTypeHash(), true});
+    f.plot_player.unlocked = {true};
+    const auto* site = city.map.BorrowPlot(f.map.GetPlotIndex(13, 8));
+    auto& tile = f.rules.plots.at(site->plot.index);
+    tile.owner = 0;
+    tile.resource = 0;
+    auto& player = f.game.players[0];
+    GameModifierAnalysis analysis;
+    analysis.Player = &player;
+    analysis.Plot = site;
+    AiMapChanges changes;
+    auto& system = rules.effects->GetRequirementSystem();
+    const auto exercise = [&](GameRequirementAnalysis& test, const char* name,
+                              GameEffects::ArgumentList args, auto toggle) {
+        GameEffects::Arguments values;
+        for (const auto& arg : args) values[arg.name] = arg.value;
+        Data data(test.InitializeData(values, args));
+        check(data && !test.MeetsRequirement(analysis, nullptr, changes), "typed data required");
+        Data copy(test.clone(data.get()));
+        check(copy && copy != data, "independent requirement clone");
+        data.reset();
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(name, MakeHash(name));
+        leaf->arguments = args;
+        system.AddRequirementDefinition(leaf);
+        const auto set = std::string(name) + "_SET";
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::vector<std::string>{name}, set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+        ValueManager::ModList rows;
+        check(rules.initialize(rows.emplace_back(), name, type, "4", "YIELD_GOLD", set.c_str()), name);
+        for (bool match : {true, false, true}) {
+            toggle(match);
+            check(test.MeetsRequirement(analysis, copy.get(), changes) == match, name);
+            check(ValueManager::ModifierValue(analysis, rows, changes).raw == (match ? 512 : 0), name);
+        }
+    };
+
+    PlotHasDistrict district;
+    AiMapChanges proposals;
+    proposals.emplace_back().PlotIndex = site->plot.index + 1;
+    proposals.emplace_back().PlotIndex = site->plot.index;
+    auto& later = proposals.emplace_back();
+    later.PlotIndex = site->plot.index;
+    later.AddedDistrict = GameCore::DistrictTypes{1};
+    check(!district.MeetsRequirement(analysis, nullptr, proposals), "only first matching proposal counts");
+    proposals[1].AddedDistrict = GameCore::DistrictTypes{1};
+    check(district.MeetsRequirement(analysis, nullptr, proposals), "proposal for the selected plot");
+
+    PlotResourceClassRequirement byClass;
+    PlotImprovedResourceClassRequirement improved;
+    PlotAdjacentToResourceRequirement adjacent;
+    PlotResourceTagRequirement byTag;
+    const GameEffects::ArgumentList bonus{{"ResourceClassType", "RESOURCECLASS_BONUS"}};
+    check(!byClass.InitializeData({}, bonus) && !improved.InitializeData({}, bonus) &&
+          !adjacent.InitializeData({}, bonus) && !byTag.InitializeData({}, {}), "legacy keys are required");
+    exercise(byClass, "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES", bonus,
+             [&](bool match) { tile.resource = match ? 0 : -1; });
+    exercise(byTag, "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES", {{"Tag", "CLASS_FOOD"}},
+             [&](bool match) { tile.resource = match ? 0 : -1; });
+    Data wrongTag(byTag.InitializeData({{"Tag", "CLASS_OTHER"}}, {}));
+    Data wrongClass(byClass.InitializeData({{"ResourceClassType", "resourceclass_bonus"}}, {}));
+    check(!byTag.MeetsRequirement(analysis, wrongTag.get(), changes) &&
+          !byClass.MeetsRequirement(analysis, wrongClass.get(), changes), "tag and exact class mismatch");
+    tile.improvement = -1;
+    exercise(improved, "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES", bonus,
+             [&](bool match) { f.plot_player.unlocked[0] = match; });
+    f.plot_player.unlocked[0] = false;
+    Data raw(byClass.InitializeData({{"ResourceClassType", "RESOURCECLASS_BONUS"}}, {}));
+    Data visible(improved.InitializeData({{"ResourceClassType", "RESOURCECLASS_BONUS"}}, {}));
+    analysis.Player = nullptr;
+    check(byClass.MeetsRequirement(analysis, raw.get(), changes) &&
+          !improved.MeetsRequirement(analysis, visible.get(), changes), "only improved class needs a player");
+    analysis.Player = &player;
+    exercise(adjacent, "REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES", bonus,
+             [&](bool match) { tile.resource = match ? 0 : -1; });
+    Data neighbors(adjacent.InitializeData({{"ResourceClassType", "RESOURCECLASS_BONUS"}}, {}));
+    tile.resource = -1;
+    f.rules.plots.at(f.map.GetPlotIndex(14, 8)).resource = 0;
+    check(adjacent.MeetsRequirement(analysis, neighbors.get(), changes), "hidden neighbor matches");
+    f.rules.plots.at(f.map.GetPlotIndex(14, 8)).resource = -1;
+    f.rules.plots.at(f.map.GetPlotIndex(15, 8)).resource = 0;
+    check(!adjacent.MeetsRequirement(analysis, neighbors.get(), changes), "second ring excluded");
+    f.rules.plots.at(f.map.GetPlotIndex(15, 8)).resource = -1;
+    // Odd-row offset neighbors differ from raw HEXVec_i translations.
+    analysis.Plot = city.map.BorrowPlot(f.map.GetPlotIndex(13, 9));
+    f.rules.plots.at(f.map.GetPlotIndex(12, 10)).resource = 0;
+    check(adjacent.MeetsRequirement(analysis, neighbors.get(), changes), "raw translated X,Y on odd rows");
+    analysis.Plot = site;
+
+    PlotAppealBetween appeal;
+    exercise(appeal, "REQUIREMENT_PLOT_IS_APPEAL_BETWEEN", {{"MinimumAppeal", "2"}, {"MaximumAppeal", "4"}},
+             [&](bool match) { tile.SetAppeal(match ? 2 : 5); });
+    Data bounds(appeal.InitializeData({}, {{"MinimumAppeal", "2"}, {"MaximumAppeal", "4"}}));
+    tile.SetAppeal(4);
+    check(appeal.MeetsRequirement(analysis, bounds.get(), changes), "inclusive upper appeal limit");
+    tile.SetAppeal(1);
+    check(!appeal.MeetsRequirement(analysis, bounds.get(), changes), "ordered minimum overrides default");
+    Data defaults(appeal.InitializeData({{"MinimumAppeal", "1000"}}, {}));
+    for (int value : {-11, -10, 100, 101}) {
+        tile.SetAppeal(value);
+        check(appeal.MeetsRequirement(analysis, defaults.get(), changes) == (value == -10 || value == 100),
+              "inclusive default appeal bounds from ordered arguments");
+    }
+    analysis.Plot = nullptr;
+    check(!appeal.MeetsRequirement(analysis, defaults.get(), changes) &&
+          !adjacent.MeetsRequirement(analysis, neighbors.get(), changes), "missing plot");
+
+    NearCultureBorderRequirement border;
+    Targets targets;
+    player.external_targets = &targets;
+    auto& army = targets.EditKnowledgeBase().m_playerArmies.at(1).m_armySize;
+    army.resize(2);
+    auto& firstUnit = army[0].emplace_back();
+    firstUnit.Location = site->plot.GetLocation();
+    firstUnit.TurnsSinceObservation = 0;
+    auto& secondUnit = army[1].emplace_back();
+    secondUnit.Location = GameCore::PlotCoord::FromXY(15, 8);
+    Data center(border.InitializeData({{"AllowedDistance", "0"}, {"NumUnits", "1"}}, {}));
+    check(!border.InitializeData({{"AllowedDistance", "1"}}, {}) &&
+          !border.InitializeData({{"NumUnits", "1"}}, {}) &&
+          !border.MeetsRequirement(analysis, center.get(), changes), "both arguments and opponent required");
+    analysis.Opponent = GameCore::PlayerTypes{1};
+    secondUnit.TurnsSinceObservation = 3;
+    check(border.MeetsRequirement(analysis, center.get(), changes), "radius zero includes observed plot");
+    analysis.Plot = site; // The subject effect scores a placement, even though the border check needs no plot.
+    exercise(border, "REQUIREMENT_NEAR_CULTURE_BORDER", {{"AllowedDistance", "2"}, {"NumUnits", "2"}},
+             [&](bool match) { secondUnit.TurnsSinceObservation = match ? 2 : 3; });
+    secondUnit.Location = GameCore::PlotCoord::FromXY(16, 8);
+    Data range(border.InitializeData({{"AllowedDistance", "2"}, {"NumUnits", "2"}}, {}));
+    check(!border.MeetsRequirement(analysis, range.get(), changes), "count units once even near multiple owned tiles");
+    analysis.Player = nullptr;
+    check(!border.MeetsRequirement(analysis, center.get(), changes) && changes.empty() && !f.gameplay.calls,
+          "missing player and no proposal or gameplay RNG mutation");
+    player.external_targets = nullptr;
+    rules.defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+}
+
 void plotYieldRequirements() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -15860,6 +16019,7 @@ int main(int argc, char** argv) {
     adjacentImprovementBids();
     powerPlotValuation();
     plotYieldRequirements();
+    resourceAndBorderRequirements();
     districtIncome();
     districtScoreModifiers();
     archivedOpeningProduction();
