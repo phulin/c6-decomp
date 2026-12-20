@@ -1,3 +1,18 @@
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Player/Stats/Score.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -12,6 +27,34 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::AI {
+
+namespace {
+
+const Game::DiplomaticRelations* victoryRelations(const Player::Instance& player) {
+    if (!player.game) return nullptr;
+    const auto& game = *player.game;
+    const auto* state = game.player_lifecycle.diplomacy;
+    return state ? &state->contacts.relations :
+        game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+}
+
+const Game::Religion* victoryReligion(const Player::Instance& player) {
+    if (const auto* upkeep = player.active_upkeep(); upkeep && upkeep->faith) return &upkeep->faith->game;
+    return player.roster ? &player.roster->player.world.cities.religions : nullptr;
+}
+
+const Player::Scoring* victoryScoring(const Player::Instance& player) {
+    const auto* upkeep = player.active_upkeep();
+    return upkeep ? upkeep->scoring : nullptr;
+}
+
+int victoryCutoff(int count, float proportion) {
+    const float rounded = float(count) * proportion + 0.5f;
+    // CVTTSS2SI returns the indefinite integer on overflow.
+    return rounded >= 2147483648.f || rounded < -2147483648.f ? INT32_MIN : int(rounded);
+}
+
+} // namespace
 
 // Linux XP2 RVA 0x21018a0
 VictorySupportFunctions::~VictorySupportFunctions() = default;
@@ -698,7 +741,52 @@ void VictorySupportFunctions::Initialize() {
     const auto add = [this](const char* name, auto method) {
         m_victoryConditionFunctions[Utilities::MakeHash(name)] = Message::Slot(this, method);
     };
+    m_victoryConditionFunctions[Utilities::MakeHash("Good Faith City")] =
+        // Linux XP2 RVA 0x21dc250
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return GoodYieldCity(player, threshold, YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_FAITH")});
+        };
+    add("Founded Religion", &VictorySupportFunctions::FoundedReligion);
+    add("Unconverted Cities", &VictorySupportFunctions::UnconvertedCities);
+    m_victoryConditionFunctions[Utilities::MakeHash("Good Culture City")] =
+        // Linux XP2 RVA 0x21dc350
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return GoodYieldCity(player, threshold, YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_CULTURE")});
+        };
+    m_victoryConditionFunctions[Utilities::MakeHash("Good Culture")] =
+        // Linux XP2 RVA 0x21dc450
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return GoodYieldEmpire(player, threshold, YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_CULTURE")});
+        };
+    m_victoryConditionFunctions[Utilities::MakeHash("Has Great Writer")] =
+        // Linux XP2 RVA 0x21dc550
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return HasGreatPerson(player, threshold, Definitions::GetGreatPersonClassDefinitions().Find(
+                Utilities::MakeHash("GREAT_PERSON_CLASS_WRITER")));
+        };
+    m_victoryConditionFunctions[Utilities::MakeHash("Has Great Artist")] =
+        // Linux XP2 RVA 0x21dc680
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return HasGreatPerson(player, threshold, Definitions::GetGreatPersonClassDefinitions().Find(
+                Utilities::MakeHash("GREAT_PERSON_CLASS_ARTIST")));
+        };
+    m_victoryConditionFunctions[Utilities::MakeHash("Has Great Musician")] =
+        // Linux XP2 RVA 0x21dc7b0
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return HasGreatPerson(player, threshold, Definitions::GetGreatPersonClassDefinitions().Find(
+                Utilities::MakeHash("GREAT_PERSON_CLASS_MUSICIAN")));
+        };
+    add("Has Great Works", &VictorySupportFunctions::HasGreatWorks);
     add("Has Taken Capital", &VictorySupportFunctions::HasTakenCapital);
+    add("Has Opponents", &VictorySupportFunctions::HasOpponents);
+    add("Leads Military", &VictorySupportFunctions::AheadInMilitary);
+    add("Leads Score", &VictorySupportFunctions::AheadInScore);
+    add("Next Lower Score", &VictorySupportFunctions::LeadsNextPlaceInScore);
+    m_victoryConditionFunctions[Utilities::MakeHash("Good Tech City")] =
+        // Linux XP2 RVA 0x21dc8e0
+        [this](const Player::Instance& player, int threshold, const char*) {
+            return GoodYieldCity(player, threshold, YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_SCIENCE")});
+        };
     // Linux XP2 RVA 0x21dc9e0 0x21dcaf0 0x21dcc00 0x21dcd10 0x21dce20 0x21dcf30 0x21dd040 0x21dd150
     const auto era = [this](const char* name, const char* type) {
         m_victoryConditionFunctions[Utilities::MakeHash(name)] =
@@ -714,126 +802,50 @@ void VictorySupportFunctions::Initialize() {
     era("Is Modern", "ERA_MODERN");
     era("Is Atomic", "ERA_ATOMIC");
     era("Is Information", "ERA_INFORMATION");
+    add("Has Science Wonders", &VictorySupportFunctions::HasScientificWonder);
+    add("Has Tech Lead", &VictorySupportFunctions::HasTechLead);
     add("Finished Space Project", &VictorySupportFunctions::FinishedSpaceProject);
+    add("Lags Military", &VictorySupportFunctions::BehindInMilitary);
     // XP2 binds these three names to HasTakenCapital too (same GOT entry at 0x3b16608).
     add("Has Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
     add("Leads Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
     add("Percentage Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
     add("Has Agenda", &VictorySupportFunctions::HasAgenda);
+    add("Has Settle Spot", &VictorySupportFunctions::CanSeeSettleSpot);
     add("Fewer Cities", &VictorySupportFunctions::FewCities);
+    add("Cities Under Threat", &VictorySupportFunctions::FewCityUnderThreat);
+    add("Major Civ Wars", &VictorySupportFunctions::FewMajorWars);
     add("Is On Island", &VictorySupportFunctions::IsOnIsland);
+    add("Cannot Found Religion", &VictorySupportFunctions::CannotFoundReligion);
     add("Handicap at or below", &VictorySupportFunctions::HandicapBelow);
+    add("Religion Destroyed", &VictorySupportFunctions::ReligionDestroyed);
     add("Is Not Major", &VictorySupportFunctions::IsNotMajorCiv);
 }
 
-// XP2 pending 0x21daab0
+// Linux XP2 RVA 0x21daab0
 bool VictorySupportFunctions::FoundedReligion(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21daab0: push   rax
-    0x21daab1: mov    rdi,rsi
-    0x21daab4: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21daab9: mov    rdi,rax
-    0x21daabc: pop    rax
-    0x21daabd: jmp    1e6bd90 <GameCore::Player::Religion::HasCreatedReligion() const@plt>
-    */
-    xp2::unimplemented(0x21daab0);
+    const auto* faith = player.GetReligion();
+    const auto* game = victoryReligion(player);
+    return faith && game && faith->HasCreatedReligion(*game);
 }
 
-// XP2 pending 0x21daad0
+// Linux XP2 RVA 0x21daad0
 bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21daad0: push   rbp
-    0x21daad1: push   r15
-    0x21daad3: push   r14
-    0x21daad5: push   rbx
-    0x21daad6: push   rax
-    0x21daad7: mov    r14d,edx
-    0x21daada: mov    rdi,rsi
-    0x21daadd: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x21daae2: mov    rdi,rax
-    0x21daae5: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x21daaea: mov    rdi,rax
-    0x21daaed: call   1e99320 <GameCore::AI::CivKnowledge::GetKnownCities() const@plt>
-    0x21daaf2: mov    rbp,rax
-    0x21daaf5: mov    rdi,rbp
-    0x21daaf8: call   1f70f00 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21daafd: mov    rbx,rax
-    0x21dab00: mov    rdi,rbp
-    0x21dab03: call   1e71510 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21dab08: mov    r15,rax
-    0x21dab0b: xor    ebp,ebp
-    0x21dab0d: cmp    rbx,r15
-    0x21dab10: je     21dab3d
-    0x21dab12: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21dab20: mov    rdi,rbx
-    0x21dab23: call   1ea0be0 <GameCore::AI::CityKnowledge::GetReligion() const@plt>
-    0x21dab28: xor    ecx,ecx
-    0x21dab2a: test   eax,eax
-    0x21dab2c: setle  cl
-    0x21dab2f: add    ebp,ecx
-    0x21dab31: add    rbx,0xe0
-    0x21dab38: cmp    r15,rbx
-    0x21dab3b: jne    21dab20
-    0x21dab3d: cmp    ebp,r14d
-    0x21dab40: setge  al
-    0x21dab43: add    rsp,0x8
-    0x21dab47: pop    rbx
-    0x21dab48: pop    r14
-    0x21dab4a: pop    r15
-    0x21dab4c: pop    rbp
-    0x21dab4d: ret
-    */
-    xp2::unimplemented(0x21daad0);
+    if (!player.external_targets) return false;
+    int count = 0;
+    for (const auto& city : player.GetTargets().GetKnowledgeBase().GetKnownCities())
+        if (int(city.GetReligion()) <= 0) ++count;
+    return count >= threshold;
 }
 
-// XP2 pending 0x21dac90
+// Linux XP2 RVA 0x21dac90
 bool VictorySupportFunctions::HasGreatWorks(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dac90: push   rbp
-    0x21dac91: push   r15
-    0x21dac93: push   r14
-    0x21dac95: push   r13
-    0x21dac97: push   r12
-    0x21dac99: push   rbx
-    0x21dac9a: push   rax
-    0x21dac9b: mov    r14d,edx
-    0x21dac9e: mov    r15,rsi
-    0x21daca1: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
-    0x21daca6: mov    rdi,rax
-    0x21daca9: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
-    0x21dacae: mov    rbx,rax
-    0x21dacb1: mov    rdi,rbx
-    0x21dacb4: call   1eb35b0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::begin() const@plt>
-    0x21dacb9: mov    rbp,rax
-    0x21dacbc: mov    rdi,rbx
-    0x21dacbf: call   1f5c4f0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::end() const@plt>
-    0x21dacc4: mov    r12,rax
-    0x21dacc7: xor    ebx,ebx
-    0x21dacc9: cmp    rbp,r12
-    0x21daccc: je     21dacef
-    0x21dacce: xchg   ax,ax
-    0x21dacd0: mov    r13d,DWORD PTR [rbp+0x4]
-    0x21dacd4: mov    rdi,r15
-    0x21dacd7: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dacdc: xor    ecx,ecx
-    0x21dacde: cmp    r13d,eax
-    0x21dace1: sete   cl
-    0x21dace4: add    ebx,ecx
-    0x21dace6: add    rbp,0x18
-    0x21dacea: cmp    r12,rbp
-    0x21daced: jne    21dacd0
-    0x21dacef: cmp    ebx,r14d
-    0x21dacf2: setge  al
-    0x21dacf5: add    rsp,0x8
-    0x21dacf9: pop    rbx
-    0x21dacfa: pop    r12
-    0x21dacfc: pop    r13
-    0x21dacfe: pop    r14
-    0x21dad00: pop    r15
-    0x21dad02: pop    rbp
-    0x21dad03: ret
-    */
-    xp2::unimplemented(0x21dac90);
+    const auto* collection = civicRules(player).works;
+    int count = 0;
+    if (collection)
+        for (const auto& work : collection->works)
+            if (work.player == player.GetID()) ++count;
+    return count >= threshold;
 }
 
 // XP2 pending 0x21dad10
@@ -916,430 +928,103 @@ bool VictorySupportFunctions::HasTakenCapital(const GameCore::Player::Instance &
     return taken >= threshold;
 }
 
-// XP2 pending 0x21dae90
+// Linux XP2 RVA 0x21dae90
 bool VictorySupportFunctions::HasOpponents(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dae90: push   rbp
-    0x21dae91: push   r15
-    0x21dae93: push   r14
-    0x21dae95: push   r12
-    0x21dae97: push   rbx
-    0x21dae98: mov    r14d,edx
-    0x21dae9b: mov    rdi,rsi
-    0x21dae9e: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21daea3: mov    r12,rax
-    0x21daea6: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21daeab: mov    rdi,rax
-    0x21daeae: call   1f67580 <GameCore::Player::Manager::GetAliveMajorIDs() const@plt>
-    0x21daeb3: mov    r15,rax
-    0x21daeb6: mov    rdi,r15
-    0x21daeb9: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21daebe: mov    rbp,rax
-    0x21daec1: mov    rdi,r15
-    0x21daec4: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21daec9: mov    r15,rax
-    0x21daecc: xor    ebx,ebx
-    0x21daece: cmp    rbp,r15
-    0x21daed1: je     21daf1c
-    0x21daed3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21daee0: mov    esi,DWORD PTR [rbp+0x0]
-    0x21daee3: mov    rdi,r12
-    0x21daee6: call   1ec31a0 <GameCore::Player::Diplomacy::HasDenounced(GameCore::PlayerTypes) const@plt>
-    0x21daeeb: test   al,al
-    0x21daeed: jne    21daf10
-    0x21daeef: mov    esi,DWORD PTR [rbp+0x0]
-    0x21daef2: mov    rdi,r12
-    0x21daef5: call   1e083b0 <GameCore::Player::Diplomacy::HasBeenDenouncedBy(GameCore::PlayerTypes) const@plt>
-    0x21daefa: test   al,al
-    0x21daefc: jne    21daf10
-    0x21daefe: mov    esi,DWORD PTR [rbp+0x0]
-    0x21daf01: mov    rdi,r12
-    0x21daf04: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21daf09: test   al,al
-    0x21daf0b: je     21daf13
-    0x21daf0d: nop    DWORD PTR [rax]
-    0x21daf10: add    ebx,0x1
-    0x21daf13: add    rbp,0x4
-    0x21daf17: cmp    r15,rbp
-    0x21daf1a: jne    21daee0
-    0x21daf1c: cmp    ebx,r14d
-    0x21daf1f: setge  al
-    0x21daf22: pop    rbx
-    0x21daf23: pop    r12
-    0x21daf25: pop    r14
-    0x21daf27: pop    r15
-    0x21daf29: pop    rbp
-    0x21daf2a: ret
-    */
-    xp2::unimplemented(0x21dae90);
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto* relations = victoryRelations(player);
+    if (!diplomacy || !relations) return false;
+    int count = 0;
+    for (int id : player.game->GetAliveMajorIDs()) {
+        if (diplomacy->HasDenounced(id) || diplomacy->HasBeenDenouncedBy(id, *relations) ||
+            relations->IsAtWar(player.GetID(), id)) ++count;
+    }
+    return count >= threshold;
 }
 
-// XP2 pending 0x21daf30
+// Linux XP2 RVA 0x21daf30
 bool VictorySupportFunctions::AheadInMilitary(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21daf30: push   rbp
-    0x21daf31: push   r15
-    0x21daf33: push   r14
-    0x21daf35: push   r12
-    0x21daf37: push   rbx
-    0x21daf38: mov    r12d,edx
-    0x21daf3b: mov    rbp,rsi
-    0x21daf3e: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21daf43: mov    rdi,rax
-    0x21daf46: call   1fb9790 <GameCore::Player::Manager::GetAliveMajorsCount() const@plt>
-    0x21daf4b: mov    ebx,eax
-    0x21daf4d: mov    rdi,rbp
-    0x21daf50: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21daf55: mov    esi,0xffffffff
-    0x21daf5a: mov    edx,0x1
-    0x21daf5f: mov    rdi,rax
-    0x21daf62: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21daf67: mov    r14d,eax
-    0x21daf6a: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21daf6f: mov    rdi,rax
-    0x21daf72: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21daf77: mov    r15,rax
-    0x21daf7a: mov    rdi,r15
-    0x21daf7d: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21daf82: mov    rbp,rax
-    0x21daf85: mov    rdi,r15
-    0x21daf88: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21daf8d: mov    r15,rax
-    0x21daf90: cmp    rbp,r15
-    0x21daf93: je     21daff1
-    0x21daf95: cvtsi2ss xmm0,r12d
-    0x21daf9a: mulss  xmm0,DWORD PTR [rip+0xc22be2]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21dafa2: cvtsi2ss xmm1,ebx
-    0x21dafa6: mulss  xmm1,xmm0
-    0x21dafaa: addss  xmm1,DWORD PTR [rip+0xc213a2]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21dafb2: cvttss2si r12d,xmm1
-    0x21dafb7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21dafc0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21dafc4: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21dafc9: mov    esi,0xffffffff
-    0x21dafce: mov    edx,0x1
-    0x21dafd3: mov    rdi,rax
-    0x21dafd6: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21dafdb: cmp    eax,r14d
-    0x21dafde: jle    21dafe8
-    0x21dafe0: add    ebx,0xffffffff
-    0x21dafe3: cmp    ebx,r12d
-    0x21dafe6: jle    21daff5
-    0x21dafe8: add    rbp,0x8
-    0x21dafec: cmp    r15,rbp
-    0x21dafef: jne    21dafc0
-    0x21daff1: xor    eax,eax
-    0x21daff3: jmp    21daff7
-    0x21daff5: mov    al,0x1
-    0x21daff7: pop    rbx
-    0x21daff8: pop    r12
-    0x21daffa: pop    r14
-    0x21daffc: pop    r15
-    0x21daffe: pop    rbp
-    0x21dafff: ret
-    */
-    xp2::unimplemented(0x21daf30);
+    const auto* stats = player.GetStats();
+    if (!player.game || !stats) return false;
+    int rank = int(player.game->GetAliveMajorsCount());
+    const auto strength = stats->GetMilitaryStrength(-1, true);
+    const int cutoff = victoryCutoff(rank, float(threshold) * 0.01f);
+    for (int id : player.game->GetAliveMajors()) {
+        const auto* rival = player.game->players.at(id).GetStats();
+        if (!rival) return false;
+        if (rival->GetMilitaryStrength(-1, true) > strength && --rank <= cutoff) return true;
+    }
+    return false;
 }
 
-// XP2 pending 0x21db000
+// Linux XP2 RVA 0x21db000
 bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db000: push   rbp
-    0x21db001: push   r15
-    0x21db003: push   r14
-    0x21db005: push   r12
-    0x21db007: push   rbx
-    0x21db008: mov    r12d,edx
-    0x21db00b: mov    rbp,rsi
-    0x21db00e: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db013: mov    rdi,rax
-    0x21db016: call   1fb9790 <GameCore::Player::Manager::GetAliveMajorsCount() const@plt>
-    0x21db01b: mov    ebx,eax
-    0x21db01d: mov    rdi,rbp
-    0x21db020: call   1e3d8c0 <GameCore::Player::Instance::GetScore() const@plt>
-    0x21db025: mov    r14d,eax
-    0x21db028: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db02d: mov    rdi,rax
-    0x21db030: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21db035: mov    r15,rax
-    0x21db038: mov    rdi,r15
-    0x21db03b: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21db040: mov    rbp,rax
-    0x21db043: mov    rdi,r15
-    0x21db046: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21db04b: mov    r15,rax
-    0x21db04e: cmp    rbp,r15
-    0x21db051: je     21db09f
-    0x21db053: cvtsi2ss xmm0,r12d
-    0x21db058: mulss  xmm0,DWORD PTR [rip+0xc22b24]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21db060: cvtsi2ss xmm1,ebx
-    0x21db064: mulss  xmm1,xmm0
-    0x21db068: addss  xmm1,DWORD PTR [rip+0xc212e4]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21db070: cvttss2si r12d,xmm1
-    0x21db075: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db080: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db084: call   1e3d8c0 <GameCore::Player::Instance::GetScore() const@plt>
-    0x21db089: cmp    eax,r14d
-    0x21db08c: jle    21db096
-    0x21db08e: add    ebx,0xffffffff
-    0x21db091: cmp    ebx,r12d
-    0x21db094: jle    21db0a3
-    0x21db096: add    rbp,0x8
-    0x21db09a: cmp    r15,rbp
-    0x21db09d: jne    21db080
-    0x21db09f: xor    eax,eax
-    0x21db0a1: jmp    21db0a5
-    0x21db0a3: mov    al,0x1
-    0x21db0a5: pop    rbx
-    0x21db0a6: pop    r12
-    0x21db0a8: pop    r14
-    0x21db0aa: pop    r15
-    0x21db0ac: pop    rbp
-    0x21db0ad: ret
-    */
-    xp2::unimplemented(0x21db000);
+    const auto* scoring = victoryScoring(player);
+    if (!player.game || !scoring) return false;
+    int rank = int(player.game->GetAliveMajorsCount());
+    const int turn = player.game->GetCurrentGameTurn();
+    const int score = scoring->GetScore(turn);
+    const int cutoff = victoryCutoff(rank, float(threshold) * 0.01f);
+    for (int id : player.game->GetAliveMajors()) {
+        const auto* rival = victoryScoring(player.game->players.at(id));
+        if (!rival) return false;
+        if (rival->GetScore(turn) > score && --rank <= cutoff) return true;
+    }
+    return false;
 }
 
-// XP2 pending 0x21db0b0
+// Linux XP2 RVA 0x21db0b0
 bool VictorySupportFunctions::LeadsNextPlaceInScore(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db0b0: push   rbp
-    0x21db0b1: push   r15
-    0x21db0b3: push   r14
-    0x21db0b5: push   r12
-    0x21db0b7: push   rbx
-    0x21db0b8: mov    r14d,edx
-    0x21db0bb: mov    rbx,rsi
-    0x21db0be: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db0c3: mov    rdi,rax
-    0x21db0c6: call   1fb9790 <GameCore::Player::Manager::GetAliveMajorsCount() const@plt>
-    0x21db0cb: mov    rdi,rbx
-    0x21db0ce: call   1e3d8c0 <GameCore::Player::Instance::GetScore() const@plt>
-    0x21db0d3: mov    r15d,eax
-    0x21db0d6: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db0db: mov    rdi,rax
-    0x21db0de: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21db0e3: mov    rbp,rax
-    0x21db0e6: mov    rdi,rbp
-    0x21db0e9: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21db0ee: mov    rbx,rax
-    0x21db0f1: mov    rdi,rbp
-    0x21db0f4: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21db0f9: mov    r12,rax
-    0x21db0fc: mov    ebp,0xffffffff
-    0x21db101: cmp    rbx,r12
-    0x21db104: je     21db134
-    0x21db106: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db110: mov    rdi,QWORD PTR [rbx]
-    0x21db113: call   1e3d8c0 <GameCore::Player::Instance::GetScore() const@plt>
-    0x21db118: cmp    eax,r15d
-    0x21db11b: jge    21db12b
-    0x21db11d: cmp    eax,ebp
-    0x21db11f: mov    ecx,ebp
-    0x21db121: cmovge ecx,eax
-    0x21db124: test   ebp,ebp
-    0x21db126: cmovs  ecx,eax
-    0x21db129: mov    ebp,ecx
-    0x21db12b: add    rbx,0x8
-    0x21db12f: cmp    r12,rbx
-    0x21db132: jne    21db110
-    0x21db134: add    ebp,r14d
-    0x21db137: cmp    ebp,r15d
-    0x21db13a: setl   al
-    0x21db13d: pop    rbx
-    0x21db13e: pop    r12
-    0x21db140: pop    r14
-    0x21db142: pop    r15
-    0x21db144: pop    rbp
-    0x21db145: ret
-    */
-    xp2::unimplemented(0x21db0b0);
+    const auto* scoring = victoryScoring(player);
+    if (!player.game || !scoring) return false;
+    const int turn = player.game->GetCurrentGameTurn();
+    const int score = scoring->GetScore(turn);
+    int next = -1;
+    for (int id : player.game->GetAliveMajors()) {
+        const auto* rival = victoryScoring(player.game->players.at(id));
+        if (!rival) return false;
+        const int other = rival->GetScore(turn);
+        if (other < score && (next < 0 || other >= next)) next = other;
+    }
+    return int(unsigned(next) + unsigned(threshold)) < score;
 }
 
-// XP2 pending 0x21db390
+// Linux XP2 RVA 0x21db390
 bool VictorySupportFunctions::HasScientificWonder(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db390: push   rbp
-    0x21db391: push   r15
-    0x21db393: push   r14
-    0x21db395: push   r13
-    0x21db397: push   r12
-    0x21db399: push   rbx
-    0x21db39a: sub    rsp,0x28
-    0x21db39e: mov    DWORD PTR [rsp+0xc],edx
-    0x21db3a2: mov    QWORD PTR [rsp+0x10],rsi
-    0x21db3a7: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x21db3ac: mov    rbx,rax
-    0x21db3af: mov    rdi,rbx
-    0x21db3b2: call   1eceb00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::begin() const@plt>
-    0x21db3b7: mov    rbp,rax
-    0x21db3ba: mov    rdi,rbx
-    0x21db3bd: call   1e09660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::end() const@plt>
-    0x21db3c2: mov    r14,rax
-    0x21db3c5: xor    r12d,r12d
-    0x21db3c8: cmp    rbp,r14
-    0x21db3cb: je     21db506
-    0x21db3d1: lea    r15,[rsp+0x20]
-    0x21db3d6: mov    QWORD PTR [rsp],r14
-    0x21db3da: jmp    21db490
-    0x21db3df: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21db3e4: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21db3e9: mov    rbx,rax
-    0x21db3ec: mov    rdi,rbx
-    0x21db3ef: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21db3f4: mov    QWORD PTR [rsp+0x20],rax
-    0x21db3f9: mov    rdi,rbx
-    0x21db3fc: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21db401: mov    QWORD PTR [rsp+0x18],rax
-    0x21db406: mov    r15,r13
-    0x21db409: mov    rdi,r15
-    0x21db40c: lea    r13,[rsp+0x18]
-    0x21db411: mov    rsi,r13
-    0x21db414: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21db419: test   al,al
-    0x21db41b: je     21db480
-    0x21db41d: mov    r14,QWORD PTR [rsp]
-    0x21db421: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db430: mov    rdi,r15
-    0x21db433: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21db438: mov    rdi,rax
-    0x21db43b: call   1f64d60 <GameCore::City::Instance::GetBuildings() const@plt>
-    0x21db440: mov    rbx,rax
-    0x21db443: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db447: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
-    0x21db44c: mov    rdi,rbx
-    0x21db44f: mov    esi,eax
-    0x21db451: call   1fb8bc0 <GameCore::City::Buildings::HasBuilding(GameCore::BuildingTypes) const@plt>
-    0x21db456: movzx  eax,al
-    0x21db459: add    r12d,eax
-    0x21db45c: test   al,al
-    0x21db45e: jne    21db4fd
-    0x21db464: mov    rdi,r15
-    0x21db467: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21db46c: mov    rdi,r15
-    0x21db46f: mov    rsi,r13
-    0x21db472: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21db477: test   al,al
-    0x21db479: jne    21db430
-    0x21db47b: jmp    21db4fd
-    0x21db480: mov    r14,QWORD PTR [rsp]
-    0x21db484: jmp    21db4fd
-    0x21db486: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db490: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db494: call   1ea0f80 <GameCore::Definition::Building::IsIsWonder() const@plt>
-    0x21db499: test   al,al
-    0x21db49b: je     21db4fd
-    0x21db49d: mov    r13,r15
-    0x21db4a0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db4a4: call   1e83100 <GameCore::Definition::Building::GetYieldChanges() const@plt>
-    0x21db4a9: mov    rbx,rax
-    0x21db4ac: mov    rdi,rbx
-    0x21db4af: call   1f35f60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_YieldChange>::begin() const@plt>
-    0x21db4b4: mov    r14,rax
-    0x21db4b7: mov    rdi,rbx
-    0x21db4ba: call   1f0b770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_YieldChange>::end() const@plt>
-    0x21db4bf: mov    r15,rax
-    0x21db4c2: cmp    r14,r15
-    0x21db4c5: je     21db4f6
-    0x21db4c7: mov    rbx,QWORD PTR [rip+0x193857a]        # 3b13a48 <GameCore::YIELD_SCIENCE-0xf3ebc>
-    0x21db4ce: xchg   ax,ax
-    0x21db4d0: mov    rdi,QWORD PTR [r14]
-    0x21db4d3: test   rdi,rdi
-    0x21db4d6: je     21db4ed
-    0x21db4d8: call   1f9e8d0 <GameCore::Definition::Building_YieldChange::GetYieldReference() const@plt>
-    0x21db4dd: mov    rdi,rax
-    0x21db4e0: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x21db4e5: cmp    eax,DWORD PTR [rbx]
-    0x21db4e7: je     21db3df
-    0x21db4ed: add    r14,0x8
-    0x21db4f1: cmp    r15,r14
-    0x21db4f4: jne    21db4d0
-    0x21db4f6: mov    r14,QWORD PTR [rsp]
-    0x21db4fa: mov    r15,r13
-    0x21db4fd: add    rbp,0x8
-    0x21db501: cmp    rbp,r14
-    0x21db504: jne    21db490
-    0x21db506: cmp    r12d,DWORD PTR [rsp+0xc]
-    0x21db50b: setge  al
-    0x21db50e: add    rsp,0x28
-    0x21db512: pop    rbx
-    0x21db513: pop    r12
-    0x21db515: pop    r13
-    0x21db517: pop    r14
-    0x21db519: pop    r15
-    0x21db51b: pop    rbp
-    0x21db51c: ret
-    */
-    xp2::unimplemented(0x21db390);
+    const auto science = Definitions::GetYieldDefinitions().FindIndex("YIELD_SCIENCE");
+    int count = 0;
+    for (const auto& building : Definitions::GetBuildingDefinitions()) {
+        if (!building->IsIsWonder()) continue;
+        for (const auto* change : building->GetYieldChanges()) {
+            if (!change || !change->GetYieldReference() ||
+                int(change->GetYieldReference()->GetCollectionIndex()) != science) continue;
+            if (const auto* cities = player.GetCities()) {
+                for (const auto& [id, city] : cities->GetList()) {
+                    if (city.GetBuildings().HasBuilding(int(building->GetCollectionIndex()))) {
+                        ++count;
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+    }
+    return count >= threshold;
 }
 
-// XP2 pending 0x21db520
+// Linux XP2 RVA 0x21db520
 bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db520: push   rbp
-    0x21db521: push   r15
-    0x21db523: push   r14
-    0x21db525: push   r13
-    0x21db527: push   r12
-    0x21db529: push   rbx
-    0x21db52a: push   rax
-    0x21db52b: mov    r12d,edx
-    0x21db52e: mov    rbx,rsi
-    0x21db531: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db536: mov    rdi,rax
-    0x21db539: call   1fb9790 <GameCore::Player::Manager::GetAliveMajorsCount() const@plt>
-    0x21db53e: mov    r13d,eax
-    0x21db541: mov    rdi,rbx
-    0x21db544: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21db549: mov    rdi,rax
-    0x21db54c: call   1f0d930 <GameCore::Player::Stats::GetNumTechsResearched() const@plt>
-    0x21db551: mov    r15d,eax
-    0x21db554: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db559: mov    rdi,rax
-    0x21db55c: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21db561: mov    rbx,rax
-    0x21db564: mov    rdi,rbx
-    0x21db567: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21db56c: mov    rbp,rax
-    0x21db56f: mov    rdi,rbx
-    0x21db572: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21db577: mov    r14,rax
-    0x21db57a: mov    al,0x1
-    0x21db57c: cmp    rbp,r14
-    0x21db57f: je     21db5dd
-    0x21db581: cvtsi2ss xmm0,r12d
-    0x21db586: mulss  xmm0,DWORD PTR [rip+0xc225f6]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21db58e: cvtsi2ss xmm1,r13d
-    0x21db593: mulss  xmm1,xmm0
-    0x21db597: addss  xmm1,DWORD PTR [rip+0xc20db5]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21db59f: cvttss2si r12d,xmm1
-    0x21db5a4: xor    ebx,ebx
-    0x21db5a6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db5b0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db5b4: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21db5b9: mov    rdi,rax
-    0x21db5bc: call   1f0d930 <GameCore::Player::Stats::GetNumTechsResearched() const@plt>
-    0x21db5c1: cmp    eax,r15d
-    0x21db5c4: jle    21db5ce
-    0x21db5c6: cmp    ebx,r12d
-    0x21db5c9: jge    21db5db
-    0x21db5cb: add    ebx,0x1
-    0x21db5ce: add    rbp,0x8
-    0x21db5d2: cmp    r14,rbp
-    0x21db5d5: jne    21db5b0
-    0x21db5d7: mov    al,0x1
-    0x21db5d9: jmp    21db5dd
-    0x21db5db: xor    eax,eax
-    0x21db5dd: add    rsp,0x8
-    0x21db5e1: pop    rbx
-    0x21db5e2: pop    r12
-    0x21db5e4: pop    r13
-    0x21db5e6: pop    r14
-    0x21db5e8: pop    r15
-    0x21db5ea: pop    rbp
-    0x21db5eb: ret
-    */
-    xp2::unimplemented(0x21db520);
+    const auto* stats = player.GetStats();
+    if (!player.game || !stats) return false;
+    const int count = int(player.game->GetAliveMajorsCount());
+    const int techs = stats->GetNumTechsResearched();
+    const int cutoff = victoryCutoff(count, float(threshold) * 0.01f);
+    int ahead = 0;
+    for (int id : player.game->GetAliveMajors()) {
+        const auto* rival = player.game->players.at(id).GetStats();
+        if (!rival) return false;
+        if (rival->GetNumTechsResearched() > techs && ahead++ >= cutoff) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x21db5f0
@@ -1353,77 +1038,20 @@ bool VictorySupportFunctions::FinishedSpaceProject(const GameCore::Player::Insta
     return finished >= threshold;
 }
 
-// XP2 pending 0x21db680
+// Linux XP2 RVA 0x21db680
 bool VictorySupportFunctions::BehindInMilitary(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db680: push   rbp
-    0x21db681: push   r15
-    0x21db683: push   r14
-    0x21db685: push   r13
-    0x21db687: push   r12
-    0x21db689: push   rbx
-    0x21db68a: push   rax
-    0x21db68b: mov    r15d,edx
-    0x21db68e: mov    rbx,rsi
-    0x21db691: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db696: mov    rdi,rax
-    0x21db699: call   1fb9790 <GameCore::Player::Manager::GetAliveMajorsCount() const@plt>
-    0x21db69e: mov    r12d,eax
-    0x21db6a1: mov    rdi,rbx
-    0x21db6a4: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21db6a9: mov    ebp,0x1
-    0x21db6ae: mov    esi,0xffffffff
-    0x21db6b3: mov    edx,0x1
-    0x21db6b8: mov    rdi,rax
-    0x21db6bb: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21db6c0: mov    r14d,eax
-    0x21db6c3: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21db6c8: mov    rdi,rax
-    0x21db6cb: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21db6d0: mov    r13,rax
-    0x21db6d3: mov    rdi,r13
-    0x21db6d6: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21db6db: mov    rbx,rax
-    0x21db6de: mov    rdi,r13
-    0x21db6e1: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21db6e6: mov    r13,rax
-    0x21db6e9: cmp    rbx,r13
-    0x21db6ec: je     21db750
-    0x21db6ee: cvtsi2ss xmm0,r15d
-    0x21db6f3: mulss  xmm0,DWORD PTR [rip+0xc2f6e1]        # 2e0addc <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x3c>
-    0x21db6fb: addss  xmm0,DWORD PTR [rip+0xc1f569]        # 2dfac6c <_fini+0xc98>
-    0x21db703: cvtsi2ss xmm1,r12d
-    0x21db708: mulss  xmm1,xmm0
-    0x21db70c: addss  xmm1,DWORD PTR [rip+0xc20c40]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21db714: cvttss2si r15d,xmm1
-    0x21db719: nop    DWORD PTR [rax+0x0]
-    0x21db720: mov    rdi,QWORD PTR [rbx]
-    0x21db723: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21db728: mov    esi,0xffffffff
-    0x21db72d: mov    edx,0x1
-    0x21db732: mov    rdi,rax
-    0x21db735: call   1ee8610 <GameCore::Player::Stats::GetMilitaryStrength(GameCore::DomainTypes, bool) const@plt>
-    0x21db73a: cmp    eax,r14d
-    0x21db73d: jle    21db747
-    0x21db73f: add    ebp,0x1
-    0x21db742: cmp    ebp,r15d
-    0x21db745: jge    21db754
-    0x21db747: add    rbx,0x8
-    0x21db74b: cmp    r13,rbx
-    0x21db74e: jne    21db720
-    0x21db750: xor    eax,eax
-    0x21db752: jmp    21db756
-    0x21db754: mov    al,0x1
-    0x21db756: add    rsp,0x8
-    0x21db75a: pop    rbx
-    0x21db75b: pop    r12
-    0x21db75d: pop    r13
-    0x21db75f: pop    r14
-    0x21db761: pop    r15
-    0x21db763: pop    rbp
-    0x21db764: ret
-    */
-    xp2::unimplemented(0x21db680);
+    const auto* stats = player.GetStats();
+    if (!player.game || !stats) return false;
+    const int count = int(player.game->GetAliveMajorsCount());
+    const auto strength = stats->GetMilitaryStrength(-1, true);
+    const int cutoff = victoryCutoff(count, 1.0f - float(threshold) * 0.01f);
+    int rank = 1;
+    for (int id : player.game->GetAliveMajors()) {
+        const auto* rival = player.game->players.at(id).GetStats();
+        if (!rival) return false;
+        if (rival->GetMilitaryStrength(-1, true) > strength && ++rank >= cutoff) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x21db770
@@ -1434,39 +1062,11 @@ bool VictorySupportFunctions::HasAgenda(const GameCore::Player::Instance & playe
     return std::find(agendas.begin(), agendas.end(), index) != agendas.end();
 }
 
-// XP2 pending 0x21db7f0
+// Linux XP2 RVA 0x21db7f0
 bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db7f0: push   rbp
-    0x21db7f1: push   r15
-    0x21db7f3: push   r14
-    0x21db7f5: push   rbx
-    0x21db7f6: sub    rsp,0x18
-    0x21db7fa: mov    r15d,edx
-    0x21db7fd: mov    rbx,rsi
-    0x21db800: lea    r14,[rsp+0x10]
-    0x21db805: mov    rdi,r14
-    0x21db808: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x21db80d: mov    rdi,rbx
-    0x21db810: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x21db815: mov    rbx,rax
-    0x21db818: lea    rbp,[rsp+0x8]
-    0x21db81d: mov    rdi,rbp
-    0x21db820: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x21db825: mov    rdi,rbx
-    0x21db828: mov    rsi,r14
-    0x21db82b: mov    rdx,rbp
-    0x21db82e: call   1e7dbc0 <GameCore::AI::GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord&, GameCore::PlotCoord) const@plt>
-    0x21db833: cmp    eax,r15d
-    0x21db836: setge  al
-    0x21db839: add    rsp,0x18
-    0x21db83d: pop    rbx
-    0x21db83e: pop    r14
-    0x21db840: pop    r15
-    0x21db842: pop    rbp
-    0x21db843: ret
-    */
-    xp2::unimplemented(0x21db7f0);
+    auto location = PlotCoord::Default();
+    return player.grand_strategic_ai &&
+        player.GetGrandStrategicAI().GetBestSettleLocation(location, PlotCoord::Default()) >= threshold;
 }
 
 // Linux XP2 RVA 0x21db850
@@ -1474,79 +1074,22 @@ bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & playe
     return player.GetCities() && static_cast<int>(player.GetCities()->Size()) <= threshold;
 }
 
-// XP2 pending 0x21db870
+// Linux XP2 RVA 0x21db870
 bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db870: push   rbp
-    0x21db871: push   r15
-    0x21db873: push   r14
-    0x21db875: push   rbx
-    0x21db876: sub    rsp,0x18
-    0x21db87a: mov    r14d,edx
-    0x21db87d: mov    rdi,rsi
-    0x21db880: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21db885: mov    rbx,rax
-    0x21db888: mov    rdi,rbx
-    0x21db88b: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21db890: mov    QWORD PTR [rsp+0x10],rax
-    0x21db895: mov    rdi,rbx
-    0x21db898: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21db89d: mov    QWORD PTR [rsp+0x8],rax
-    0x21db8a2: lea    rdi,[rsp+0x10]
-    0x21db8a7: lea    rsi,[rsp+0x8]
-    0x21db8ac: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21db8b1: test   al,al
-    0x21db8b3: je     21db90b
-    0x21db8b5: xor    ebp,ebp
-    0x21db8b7: lea    rbx,[rsp+0x10]
-    0x21db8bc: lea    r15,[rsp+0x8]
-    0x21db8c1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db8d0: mov    rdi,rbx
-    0x21db8d3: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21db8d8: mov    rdi,rax
-    0x21db8db: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x21db8e0: mov    rdi,rax
-    0x21db8e3: call   1e066f0 <GameCore::AI::CityBuild::IsUnderThreat() const@plt>
-    0x21db8e8: test   al,al
-    0x21db8ea: je     21db8f4
-    0x21db8ec: cmp    ebp,r14d
-    0x21db8ef: jge    21db918
-    0x21db8f1: add    ebp,0x1
-    0x21db8f4: mov    rdi,rbx
-    0x21db8f7: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21db8fc: mov    rdi,rbx
-    0x21db8ff: mov    rsi,r15
-    0x21db902: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21db907: test   al,al
-    0x21db909: jne    21db8d0
-    0x21db90b: mov    al,0x1
-    0x21db90d: add    rsp,0x18
-    0x21db911: pop    rbx
-    0x21db912: pop    r14
-    0x21db914: pop    r15
-    0x21db916: pop    rbp
-    0x21db917: ret
-    0x21db918: xor    eax,eax
-    0x21db91a: jmp    21db90d
-    */
-    xp2::unimplemented(0x21db870);
+    const auto* cities = player.GetCities();
+    if (!cities) return false;
+    int threatened = 0;
+    for (const auto& [id, city] : cities->GetList())
+        if (city.HasCityBuildAI() && city.GetCityBuildAI().IsUnderThreat() && threatened++ >= threshold)
+            return false;
+    return true;
 }
 
-// XP2 pending 0x21db920
+// Linux XP2 RVA 0x21db920
 bool VictorySupportFunctions::FewMajorWars(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db920: push   rbx
-    0x21db921: mov    ebx,edx
-    0x21db923: mov    rdi,rsi
-    0x21db926: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21db92b: mov    rdi,rax
-    0x21db92e: call   1e4d620 <GameCore::Player::Diplomacy::NumMajorCivWars() const@plt>
-    0x21db933: cmp    eax,ebx
-    0x21db935: setle  al
-    0x21db938: pop    rbx
-    0x21db939: ret
-    */
-    xp2::unimplemented(0x21db920);
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto* relations = victoryRelations(player);
+    return diplomacy && relations && diplomacy->NumMajorCivWars(*relations) <= threshold;
 }
 
 // XP2 pending 0x21db940
@@ -1646,77 +1189,20 @@ bool VictorySupportFunctions::IsOnIsland(const GameCore::Player::Instance & play
     return player.GetGrandStrategicAI().IsOnIsland();
 }
 
-// XP2 pending 0x21dba70
+// Linux XP2 RVA 0x21dba70
 bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dba70: push   rbp
-    0x21dba71: push   r15
-    0x21dba73: push   r14
-    0x21dba75: push   r12
-    0x21dba77: push   rbx
-    0x21dba78: mov    r14,rsi
-    0x21dba7b: mov    rdi,r14
-    0x21dba7e: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21dba83: mov    rdi,rax
-    0x21dba86: call   1e6bd90 <GameCore::Player::Religion::HasCreatedReligion() const@plt>
-    0x21dba8b: test   al,al
-    0x21dba8d: je     21dba97
-    0x21dba8f: xor    r15d,r15d
-    0x21dba92: jmp    21dbb3c
-    0x21dba97: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x21dba9c: mov    rbp,rax
-    0x21dba9f: mov    rdi,rbp
-    0x21dbaa2: call   1e21bd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::begin() const@plt>
-    0x21dbaa7: mov    rbx,rax
-    0x21dbaaa: mov    rdi,rbp
-    0x21dbaad: call   1e37620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::end() const@plt>
-    0x21dbab2: mov    rbp,rax
-    0x21dbab5: mov    r15b,0x1
-    0x21dbab8: cmp    rbx,rbp
-    0x21dbabb: je     21dbb3c
-    0x21dbabd: mov    r12,QWORD PTR [rip+0x192c8cc]        # 3b08390 <GameCore::PSEUDOYIELD_GPP_PROPHET-0xf8354>
-    0x21dbac4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21dbad0: mov    rdi,QWORD PTR [rbx]
-    0x21dbad3: call   1e81aa0 <GameCore::Definition::GreatPersonClass::GetPseudoYieldReference() const@plt>
-    0x21dbad8: test   rax,rax
-    0x21dbadb: je     21dbaf3
-    0x21dbadd: mov    rdi,QWORD PTR [rbx]
-    0x21dbae0: call   1e81aa0 <GameCore::Definition::GreatPersonClass::GetPseudoYieldReference() const@plt>
-    0x21dbae5: mov    rdi,rax
-    0x21dbae8: call   1f413b0 <GameCore::Definition::PseudoYield::GetCollectionIndex() const@plt>
-    0x21dbaed: cmp    eax,DWORD PTR [r12]
-    0x21dbaf1: je     21dbafe
-    0x21dbaf3: add    rbx,0x8
-    0x21dbaf7: cmp    rbp,rbx
-    0x21dbafa: jne    21dbad0
-    0x21dbafc: jmp    21dbb3c
-    0x21dbafe: call   1ee6b80 <GameCore::Game::GreatPeople::Get()@plt>
-    0x21dbb03: mov    rbp,rax
-    0x21dbb06: mov    rdi,QWORD PTR [rbx]
-    0x21dbb09: call   1e0b030 <GameCore::Definition::GreatPersonClass::GetCollectionIndex() const@plt>
-    0x21dbb0e: mov    ebx,eax
-    0x21dbb10: mov    rdi,rbp
-    0x21dbb13: mov    esi,ebx
-    0x21dbb15: call   1fb9128 <GameCore::Game::GreatPeople::IsClassAvailable(GameCore::GreatPersonClassTypes) const@plt>
-    0x21dbb1a: test   al,al
-    0x21dbb1c: jne    21dba8f
-    0x21dbb22: mov    rdi,r14
-    0x21dbb25: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dbb2a: mov    rdi,rbp
-    0x21dbb2d: mov    esi,ebx
-    0x21dbb2f: mov    edx,eax
-    0x21dbb31: call   1e88440 <GameCore::Game::GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes, GameCore::PlayerTypes) const@plt>
-    0x21dbb36: test   eax,eax
-    0x21dbb38: sete   r15b
-    0x21dbb3c: mov    eax,r15d
-    0x21dbb3f: pop    rbx
-    0x21dbb40: pop    r12
-    0x21dbb42: pop    r14
-    0x21dbb44: pop    r15
-    0x21dbb46: pop    rbp
-    0x21dbb47: ret
-    */
-    xp2::unimplemented(0x21dba70);
+    if (FoundedReligion(player, threshold, nullptr)) return false;
+    const auto prophet = Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_GPP_PROPHET");
+    for (const auto& type : Definitions::GetGreatPersonClassDefinitions()) {
+        const auto* yield = type->GetPseudoYieldReference();
+        if (!yield || int(yield->GetCollectionIndex()) != prophet) continue;
+        if (!player.game || !player.game->components) return false;
+        const auto* people = Game::GreatPeople::Get(*player.game->components);
+        const int index = int(type->GetCollectionIndex());
+        return people && !people->IsClassAvailable(GreatPersonClassTypes{index}) &&
+            !people->past.CountPeopleReceivedByPlayer(index, player.GetID());
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x21dbb50
@@ -1724,89 +1210,18 @@ bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & p
     return player.difficulty <= threshold;
 }
 
-// XP2 pending 0x21dbb70
+// Linux XP2 RVA 0x21dbb70
 bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dbb70: push   rbp
-    0x21dbb71: push   r15
-    0x21dbb73: push   r14
-    0x21dbb75: push   r13
-    0x21dbb77: push   r12
-    0x21dbb79: push   rbx
-    0x21dbb7a: sub    rsp,0x18
-    0x21dbb7e: mov    rbx,rsi
-    0x21dbb81: mov    rdi,rbx
-    0x21dbb84: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21dbb89: mov    rdi,rax
-    0x21dbb8c: call   1e6bd90 <GameCore::Player::Religion::HasCreatedReligion() const@plt>
-    0x21dbb91: test   al,al
-    0x21dbb93: je     21dbc6c
-    0x21dbb99: mov    rdi,rbx
-    0x21dbb9c: call   1e76360 <GameCore::Player::Instance::GetReligion() const@plt>
-    0x21dbba1: mov    rdi,rax
-    0x21dbba4: call   1fb8ea0 <GameCore::Player::Religion::GetReligionTypeCreated() const@plt>
-    0x21dbba9: mov    ebx,eax
-    0x21dbbab: cmp    ebx,0xffffffff
-    0x21dbbae: je     21dbc6c
-    0x21dbbb4: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21dbbb9: mov    rdi,rax
-    0x21dbbbc: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x21dbbc1: mov    rbp,rax
-    0x21dbbc4: mov    rdi,rbp
-    0x21dbbc7: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21dbbcc: mov    r12,rax
-    0x21dbbcf: mov    rdi,rbp
-    0x21dbbd2: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21dbbd7: mov    r14b,0x1
-    0x21dbbda: mov    QWORD PTR [rsp],rax
-    0x21dbbde: cmp    r12,rax
-    0x21dbbe1: je     21dbc6f
-    0x21dbbe7: lea    rbp,[rsp+0x10]
-    0x21dbbec: lea    r13,[rsp+0x8]
-    0x21dbbf1: mov    rdi,QWORD PTR [r12]
-    0x21dbbf5: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21dbbfa: mov    r15,rax
-    0x21dbbfd: mov    rdi,r15
-    0x21dbc00: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21dbc05: mov    QWORD PTR [rsp+0x10],rax
-    0x21dbc0a: mov    rdi,r15
-    0x21dbc0d: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21dbc12: mov    QWORD PTR [rsp+0x8],rax
-    0x21dbc17: jmp    21dbc28
-    0x21dbc19: nop    DWORD PTR [rax+0x0]
-    0x21dbc20: mov    rdi,rbp
-    0x21dbc23: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21dbc28: mov    rdi,rbp
-    0x21dbc2b: mov    rsi,r13
-    0x21dbc2e: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21dbc33: test   al,al
-    0x21dbc35: je     21dbc60
-    0x21dbc37: mov    rdi,rbp
-    0x21dbc3a: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21dbc3f: mov    rdi,rax
-    0x21dbc42: call   1f105c0 <GameCore::City::Instance::GetReligion() const@plt>
-    0x21dbc47: mov    rdi,rax
-    0x21dbc4a: call   1fb8f20 <GameCore::City::Religion::GetMajorityReligion() const@plt>
-    0x21dbc4f: cmp    eax,ebx
-    0x21dbc51: jne    21dbc20
-    0x21dbc53: jmp    21dbc6c
-    0x21dbc55: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21dbc60: add    r12,0x8
-    0x21dbc64: cmp    r12,QWORD PTR [rsp]
-    0x21dbc68: jne    21dbbf1
-    0x21dbc6a: jmp    21dbc6f
-    0x21dbc6c: xor    r14d,r14d
-    0x21dbc6f: mov    eax,r14d
-    0x21dbc72: add    rsp,0x18
-    0x21dbc76: pop    rbx
-    0x21dbc77: pop    r12
-    0x21dbc79: pop    r13
-    0x21dbc7b: pop    r14
-    0x21dbc7d: pop    r15
-    0x21dbc7f: pop    rbp
-    0x21dbc80: ret
-    */
-    xp2::unimplemented(0x21dbb70);
+    if (!player.game || !FoundedReligion(player, threshold, nullptr)) return false;
+    const auto created = player.GetReligion()->GetReligionTypeCreated(*victoryReligion(player));
+    if (created == -1) return false;
+    for (int id : player.game->GetAlive()) {
+        const auto* cities = player.game->players.at(id).GetCities();
+        if (!cities) continue;
+        for (const auto& [cityId, city] : cities->GetList())
+            if (city.GetReligion().GetMajorityReligion() == created) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x21dbc90
@@ -1819,212 +1234,47 @@ void VictorySupportFunctions::Uninitialize() {
     m_victoryConditionFunctions.clear();
 }
 
-// XP2 pending 0x21dbcb0
+// Linux XP2 RVA 0x21dbcb0
 bool VictorySupportFunctions::GoodYieldCity(const GameCore::Player::Instance & player, int threshold, GameCore::YieldTypes yield) {
-    /* XP2 assembly
-    0x21dbcb0: push   rbp
-    0x21dbcb1: push   r15
-    0x21dbcb3: push   r14
-    0x21dbcb5: push   r13
-    0x21dbcb7: push   r12
-    0x21dbcb9: push   rbx
-    0x21dbcba: sub    rsp,0x28
-    0x21dbcbe: mov    r14d,ecx
-    0x21dbcc1: mov    r15d,edx
-    0x21dbcc4: mov    rdi,rsi
-    0x21dbcc7: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21dbccc: mov    rdi,rax
-    0x21dbccf: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x21dbcd4: mov    rbx,rax
-    0x21dbcd7: mov    rdi,rbx
-    0x21dbcda: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x21dbcdf: mov    QWORD PTR [rsp+0x10],rax
-    0x21dbce4: mov    rdi,rbx
-    0x21dbce7: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x21dbcec: mov    QWORD PTR [rsp+0x8],rax
-    0x21dbcf1: lea    rdi,[rsp+0x10]
-    0x21dbcf6: lea    rsi,[rsp+0x8]
-    0x21dbcfb: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21dbd00: test   al,al
-    0x21dbd02: je     21dbd71
-    0x21dbd04: lea    rbx,[rsp+0x10]
-    0x21dbd09: lea    r12,[rsp+0x20]
-    0x21dbd0e: lea    rbp,[rsp+0x18]
-    0x21dbd13: lea    r13,[rsp+0x8]
-    0x21dbd18: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21dbd20: mov    rdi,rbx
-    0x21dbd23: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21dbd28: mov    rdi,rax
-    0x21dbd2b: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x21dbd30: xor    ecx,ecx
-    0x21dbd32: mov    rdi,r12
-    0x21dbd35: mov    rsi,rax
-    0x21dbd38: mov    edx,r14d
-    0x21dbd3b: call   1eee2d0 <GameCore::AI::CityBuild::YieldAdvantage(GameCore::YieldTypes, bool) const@plt>
-    0x21dbd40: mov    rdi,rbp
-    0x21dbd43: mov    esi,r15d
-    0x21dbd46: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21dbd4b: mov    rdi,r12
-    0x21dbd4e: mov    rsi,rbp
-    0x21dbd51: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x21dbd56: test   al,al
-    0x21dbd58: jne    21dbd75
-    0x21dbd5a: mov    rdi,rbx
-    0x21dbd5d: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21dbd62: mov    rdi,rbx
-    0x21dbd65: mov    rsi,r13
-    0x21dbd68: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21dbd6d: test   al,al
-    0x21dbd6f: jne    21dbd20
-    0x21dbd71: xor    eax,eax
-    0x21dbd73: jmp    21dbd77
-    0x21dbd75: mov    al,0x1
-    0x21dbd77: add    rsp,0x28
-    0x21dbd7b: pop    rbx
-    0x21dbd7c: pop    r12
-    0x21dbd7e: pop    r13
-    0x21dbd80: pop    r14
-    0x21dbd82: pop    r15
-    0x21dbd84: pop    rbp
-    0x21dbd85: ret
-    */
-    xp2::unimplemented(0x21dbcb0);
+    const auto* cities = player.GetCities();
+    if (!cities || yield == YieldTypes{-1}) return false;
+    for (const auto& [id, city] : cities->GetList()) {
+        if (city.HasCityBuildAI() && city.GetCityBuildAI().YieldAdvantage(yield, false) >= FixedPoint{threshold})
+            return true;
+    }
+    return false;
 }
 
-// XP2 pending 0x21dbd90
+// Linux XP2 RVA 0x21dbd90
 bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance & player, int threshold, GameCore::YieldTypes yield) {
-    /* XP2 assembly
-    0x21dbd90: push   rbp
-    0x21dbd91: push   r15
-    0x21dbd93: push   r14
-    0x21dbd95: push   r13
-    0x21dbd97: push   r12
-    0x21dbd99: push   rbx
-    0x21dbd9a: sub    rsp,0x28
-    0x21dbd9e: mov    ebx,ecx
-    0x21dbda0: mov    DWORD PTR [rsp+0x8],edx
-    0x21dbda4: mov    rbp,rsi
-    0x21dbda7: mov    rdi,rbp
-    0x21dbdaa: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21dbdaf: mov    rdi,rsp
-    0x21dbdb2: mov    ecx,0x1
-    0x21dbdb7: mov    rsi,rax
-    0x21dbdba: mov    DWORD PTR [rsp+0xc],ebx
-    0x21dbdbe: mov    edx,ebx
-    0x21dbdc0: call   1eba5f0 <GameCore::Player::Stats::GetYield(GameCore::YieldTypes, bool) const@plt>
-    0x21dbdc5: mov    QWORD PTR [rsp+0x18],rbp
-    0x21dbdca: mov    rdi,rbp
-    0x21dbdcd: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x21dbdd2: mov    QWORD PTR [rsp+0x10],rax
-    0x21dbdd7: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21dbddc: mov    rdi,rax
-    0x21dbddf: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x21dbde4: mov    rbx,rax
-    0x21dbde7: mov    rdi,rbx
-    0x21dbdea: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21dbdef: mov    rbp,rax
-    0x21dbdf2: mov    rdi,rbx
-    0x21dbdf5: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21dbdfa: mov    r13,rax
-    0x21dbdfd: cmp    rbp,r13
-    0x21dbe00: je     21dbe9f
-    0x21dbe06: xor    r14d,r14d
-    0x21dbe09: xor    r12d,r12d
-    0x21dbe0c: nop    DWORD PTR [rax+0x0]
-    0x21dbe10: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21dbe14: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dbe19: mov    r15d,eax
-    0x21dbe1c: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21dbe21: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dbe26: cmp    r15d,eax
-    0x21dbe29: jne    21dbe40
-    0x21dbe2b: add    r14d,0x1
-    0x21dbe2f: add    r12d,0x1
-    0x21dbe33: jmp    21dbe90
-    0x21dbe35: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21dbe40: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21dbe44: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dbe49: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21dbe4e: mov    esi,eax
-    0x21dbe50: call   1fb9448 <GameCore::Player::Diplomacy::HasMet(GameCore::PlayerTypes) const@plt>
-    0x21dbe55: test   al,al
-    0x21dbe57: je     21dbe90
-    0x21dbe59: add    r12d,0x1
-    0x21dbe5d: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21dbe61: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21dbe66: mov    ecx,0x1
-    0x21dbe6b: lea    rbx,[rsp+0x20]
-    0x21dbe70: mov    rdi,rbx
-    0x21dbe73: mov    rsi,rax
-    0x21dbe76: mov    edx,DWORD PTR [rsp+0xc]
-    0x21dbe7a: call   1eba5f0 <GameCore::Player::Stats::GetYield(GameCore::YieldTypes, bool) const@plt>
-    0x21dbe7f: mov    rdi,rbx
-    0x21dbe82: mov    rsi,rsp
-    0x21dbe85: call   1f09140 <FixedPointT<8u>::operator<=(FixedPointT<8u> const&) const@plt>
-    0x21dbe8a: movzx  eax,al
-    0x21dbe8d: add    r14d,eax
-    0x21dbe90: add    rbp,0x8
-    0x21dbe94: cmp    r13,rbp
-    0x21dbe97: jne    21dbe10
-    0x21dbe9d: jmp    21dbea5
-    0x21dbe9f: xor    r12d,r12d
-    0x21dbea2: xor    r14d,r14d
-    0x21dbea5: imul   r12d,DWORD PTR [rsp+0x8]
-    0x21dbeab: movsxd rax,r12d
-    0x21dbeae: imul   rax,rax,0x51eb851f
-    0x21dbeb5: mov    rcx,rax
-    0x21dbeb8: shr    rcx,0x3f
-    0x21dbebc: sar    rax,0x25
-    0x21dbec0: add    eax,ecx
-    0x21dbec2: cmp    r14d,eax
-    0x21dbec5: setge  al
-    0x21dbec8: add    rsp,0x28
-    0x21dbecc: pop    rbx
-    0x21dbecd: pop    r12
-    0x21dbecf: pop    r13
-    0x21dbed1: pop    r14
-    0x21dbed3: pop    r15
-    0x21dbed5: pop    rbp
-    0x21dbed6: ret
-    */
-    xp2::unimplemented(0x21dbd90);
+    const auto* stats = player.GetStats();
+    if (!player.game || !stats || yield == YieldTypes{-1}) return false;
+    const auto own = stats->GetYield(int(yield), true);
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto& game = *player.game;
+    const auto* relations = victoryRelations(player);
+    int known = 0, atOrBelow = 0;
+    for (int id : game.GetAliveMajors()) {
+        const auto& other = game.players.at(id);
+        if (other.GetID() == player.GetID()) {
+            ++known;
+            ++atOrBelow;
+        } else if (diplomacy && relations && diplomacy->HasMet(other.GetID(), *relations)) {
+            ++known;
+            const auto* rival = other.GetStats();
+            if (!rival) return false;
+            if (rival->GetYield(int(yield), true) <= own) ++atOrBelow;
+        }
+    }
+    return atOrBelow >= int(unsigned(known) * unsigned(threshold)) / 100;
 }
 
-// XP2 pending 0x21dbee0
+// Linux XP2 RVA 0x21dbee0
 bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & player, int threshold, const GameCore::Definition::GreatPersonClass * gpType) {
-    /* XP2 assembly
-    0x21dbee0: push   rbp
-    0x21dbee1: push   r15
-    0x21dbee3: push   r14
-    0x21dbee5: push   rbx
-    0x21dbee6: push   rax
-    0x21dbee7: mov    r14d,edx
-    0x21dbeea: mov    rbx,rsi
-    0x21dbeed: test   rcx,rcx
-    0x21dbef0: je     21dbf22
-    0x21dbef2: mov    rdi,rcx
-    0x21dbef5: call   1e0b030 <GameCore::Definition::GreatPersonClass::GetCollectionIndex() const@plt>
-    0x21dbefa: mov    r15d,eax
-    0x21dbefd: call   1ee6b80 <GameCore::Game::GreatPeople::Get()@plt>
-    0x21dbf02: mov    rbp,rax
-    0x21dbf05: mov    rdi,rbx
-    0x21dbf08: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dbf0d: mov    rdi,rbp
-    0x21dbf10: mov    esi,r15d
-    0x21dbf13: mov    edx,eax
-    0x21dbf15: call   1e88440 <GameCore::Game::GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes, GameCore::PlayerTypes) const@plt>
-    0x21dbf1a: cmp    eax,r14d
-    0x21dbf1d: setge  al
-    0x21dbf20: jmp    21dbf24
-    0x21dbf22: xor    eax,eax
-    0x21dbf24: add    rsp,0x8
-    0x21dbf28: pop    rbx
-    0x21dbf29: pop    r14
-    0x21dbf2b: pop    r15
-    0x21dbf2d: pop    rbp
-    0x21dbf2e: ret
-    */
-    xp2::unimplemented(0x21dbee0);
+    if (!gpType || !player.game || !player.game->components) return false;
+    const auto index = gpType->GetCollectionIndex();
+    const auto* people = Game::GreatPeople::Get(*player.game->components);
+    return people && people->past.CountPeopleReceivedByPlayer(int(index), player.GetID()) >= threshold;
 }
 
 // Linux XP2 RVA 0x21dbf30
