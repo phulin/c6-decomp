@@ -145,7 +145,7 @@ rva	implementation	test	status	limits
 0x231c500	GameCore::Definition::Governor_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c500	implemented	-
 0x21fb740	GameCore::Definition::GovernorCannotAssign::SetGovernorType	tests/GameCore/Definition/IProperties.cpp check_rows 0x21fb740	implemented	Standard string storage.
 0x231c590	GameCore::Definition::GovernorCannotAssign::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c590	implemented	Standard string storage.
-0x231c560	GameCore::Definition::GovernorCannotAssign::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c560	implemented	Simulator view shares its definition properties.
+0x231c560	GameCore::Definition::GovernorCannotAssign::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c560	implemented	Calls IProperties::_ResolveProperties with GetTypeName() on the owning row.
 0x231c5c0	GameCore::Definition::GovernorModifiers::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c5c0	implemented	Native body is a single ret.
 0x231c5d0	GameCore::Definition::GovernorPromotion::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c5d0	implemented	-
 0x231c610	GameCore::Definition::GovernorPromotionCondition::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231c610	implemented	-
@@ -284,7 +284,7 @@ rva	implementation	test	status	limits
 0x231e250	GameCore::Definition::ScoringCategory::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e250	implemented	-
 0x22172c0	GameCore::Definition::ScoringLineItem::SetLineItemType	tests/GameCore/Definition/IProperties.cpp check_rows 0x22172c0	implemented	Standard string storage.
 0x231e2e0	GameCore::Definition::ScoringLineItem::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e2e0	implemented	Standard string storage.
-0x231e2b0	GameCore::Definition::ScoringLineItem::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e2b0	implemented	Simulator view shares its definition properties.
+0x231e2b0	GameCore::Definition::ScoringLineItem::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e2b0	implemented	Calls IProperties::_ResolveProperties with GetTypeName() on the owning row.
 0x231e310	GameCore::Definition::Season::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e310	implemented	-
 0x231e370	GameCore::Definition::SecretSociety::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e370	implemented	-
 0x231e3d0	GameCore::Definition::SettlementPreference::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e3d0	implemented	-

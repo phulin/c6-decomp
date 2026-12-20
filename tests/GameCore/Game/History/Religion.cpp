@@ -250,6 +250,7 @@ void city_changes_religion() {
 struct GovernorFixture : Fixture {
     GameCore::Player::CulturalIdentity owner{0};
     Identity::Context context{.map = &map};
+    GameCore::Definition::GovernorCannotAssign allowed, blocked;
     Governors::Rules rules;
     GameCore::Player::Governors roster{owner, context, rules};
     GameCore::Game::Signals& signals = game.GetSignals();
@@ -258,8 +259,10 @@ struct GovernorFixture : Fixture {
         rules.governors = {{.hash = 501, .promotions = {0, 1}}, {.hash = 502, .promotions = {2, 3}},
                            {.hash = 503}, {.hash = 504, .trait = 1000}};
         rules.promotions = {{.base = true}, {.prerequisites = {0}}, {.base = true}, {.prerequisites = {2}}};
-        rules.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{502, false},
-                                  GameCore::Definition::GovernorCannotAssign{503, true}};
+        allowed.hash = 502;
+        blocked.hash = 503;
+        blocked.SetIsCannotAssign(true);
+        rules.assignment_rules = {nullptr, &allowed, &blocked};
         roster.maximum = roster.points = 4;
         roster.game_eras = &ages;
         relations.sources[0].governors = &roster;

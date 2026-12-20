@@ -7,6 +7,7 @@
 #include "RecycledIDContainer.hpp"
 
 #include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 #include "GameEffects/Effects/CityYields.hpp"
@@ -161,9 +162,13 @@ public:
     SecretSocietyReferenceCollection m_SecretSocietyCollection{};
 };
 
-struct GovernorCannotAssign {
-    Simulation::Governors::Hash hash;
-    bool disabled;
+struct GovernorCannotAssign : IProperties {
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
+    Simulation::Governors::Hash hash{};
+    std::string m_GovernorType{};
+    bool disabled{};
+
     Simulation::Governors::Hash GetGovernorTypeHash() const;
     bool IsCannotAssign() const;
 
@@ -171,20 +176,15 @@ public:
     std::uint32_t GetTypeHash() const;
     void SetGovernorType(const char * governorType);
     // XP2 declaration 0x2236c00
-    static std::unique_ptr<GovernorCannotAssign> Create();
+    GovernorCannotAssign();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsCannotAssign(bool value);
     // XP2 declaration 0x227c850
     // XP2 declaration 0x227c880
-    ~GovernorCannotAssign();
+    ~GovernorCannotAssign() override;
     void SetCollectionIndex(std::uint32_t value);
-    std::string m_GovernorType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-
-    std::int32_t database_row_id{};
-    std::uint32_t collection_index{};
 };
 
 } // namespace GameCore::Definition
@@ -198,7 +198,7 @@ struct Rules {
     std::vector<Modifier> modifiers{};
     std::vector<std::pair<Int, Int>> replacements{}; // Base and replacement row index.
     Int base_turns = 5, max_appointments = 8;
-    std::vector<std::optional<GameCore::Definition::GovernorCannotAssign>> assignment_rules{};
+    std::vector<const GameCore::Definition::GovernorCannotAssign*> assignment_rules{}; // Borrowed, nullable rows.
     std::uint32_t size() const;
     std::uint32_t GetCount() const;
     const GameCore::Definition::Governor* At(std::uint32_t index) const;

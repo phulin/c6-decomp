@@ -102,11 +102,19 @@ World::World(CityTransfer::World& world, TurnEffects& effects)
     world_builder = game.config.world_builder;
     // Stock ScoringLineItems in definition order. The host can supply a
     // replacement span when it supplies different scoring rules.
-    static const GameCore::Definition::ScoringLineItem lines[] = {
-        {{Score::civics, 3}, 100}, {{Score::cities, 5}, 90}, {{Score::districts, 2}, 80},
-        {{Score::population}, 70}, {{Score::great_people, 5}, 60}, {{Score::religion, 5}, 50},
-        {{Score::techs, 2}, 40}, {{Score::wonders, 15}, 30}, {{Score::buildings}, 1030},
-        {{Score::converted, 2}, 1020}, {{Score::era_score}, 1010},
+    using GameCore::Definition::ScoringLineItem;
+    static const ScoringLineItem lines[] = {
+        ScoringLineItem{{Score::civics, 3}, 100},
+        ScoringLineItem{{Score::cities, 5}, 90},
+        ScoringLineItem{{Score::districts, 2}, 80},
+        ScoringLineItem{{Score::population}, 70},
+        ScoringLineItem{{Score::great_people, 5}, 60},
+        ScoringLineItem{{Score::religion, 5}, 50},
+        ScoringLineItem{{Score::techs, 2}, 40},
+        ScoringLineItem{{Score::wonders, 15}, 30},
+        ScoringLineItem{{Score::buildings}, 1030},
+        ScoringLineItem{{Score::converted, 2}, 1020},
+        ScoringLineItem{{Score::era_score}, 1010},
     };
     teams.tie_breakers = lines;
 }

@@ -388,12 +388,6 @@ void check_views() {
     governor->SetSecretSocietyCollection(std::move(societies));
     release_view(std::move(governor));
 
-    auto rule = GovernorCannotAssign::Create();
-    if (rule->hash || rule->disabled || !rule->m_GovernorType.empty())
-        throw std::runtime_error("governor restriction defaults");
-    rule->m_GovernorType = text;
-    release_view(std::move(rule));
-
     Building building;
     auto project = Project::Create();
     if (project->GetVisualBuildingReference() || project->visual_building != -1 ||
@@ -405,18 +399,45 @@ void check_views() {
     project->visual_building_type = text;
     release_view(std::move(project));
 
-    auto line = ScoringLineItem::Create();
-    if (line->flags || line->priority || line->multiplier || line->category_reference)
-        throw std::runtime_error("scoring defaults");
-    line->category = text;
-    release_view(std::move(line));
-
     auto era = StartEra::Create();
     if (era->type || era->year || era->starting_housing_capital || era->starting_housing_other_cities ||
         era->starting_population_capital || era->starting_population_other_cities || era->era_reference)
         throw std::runtime_error("start era defaults");
     era->era_type = text;
     release_view(std::move(era));
+}
+
+void check_owned_rows() {
+    static_assert(!std::is_copy_constructible_v<ScoringLineItem>);
+    static_assert(!std::is_copy_constructible_v<GovernorCannotAssign>);
+    const std::string text(128, 'x');
+    ScoringCategory category;
+    category.SetCategoryType("CATEGORY");
+    auto line = std::make_unique<ScoringLineItem>();
+    if (line->flags || line->priority || line->multiplier || line->category_reference ||
+        !line->category.empty() || !line->name.empty() || !line->m_LineItemType.empty())
+        throw std::runtime_error("scoring defaults");
+    line->SetCategory(text.c_str());
+    line->SetLineItemType(text.c_str());
+    line->SetName(text.c_str());
+    line->SetCategoryReference(&category);
+    std::unique_ptr<IProperties> owner = std::move(line);
+    auto* item = dynamic_cast<ScoringLineItem*>(owner.get());
+    if (!item || item->category != text || item->m_LineItemType != text ||
+        item->name != text || item->category_reference != &category)
+        throw std::runtime_error("scoring row ownership");
+    owner.reset();
+    if (category.m_CategoryType != "CATEGORY") throw std::runtime_error("borrowed category");
+
+    auto rule = std::make_unique<GovernorCannotAssign>();
+    if (rule->hash || rule->disabled || !rule->m_GovernorType.empty())
+        throw std::runtime_error("governor restriction defaults");
+    rule->SetGovernorType(text.c_str());
+    rule->SetIsCannotAssign(true);
+    owner = std::move(rule);
+    auto* restriction = dynamic_cast<GovernorCannotAssign*>(owner.get());
+    if (!restriction || restriction->m_GovernorType != text || !restriction->IsCannotAssign())
+        throw std::runtime_error("restriction row ownership");
 }
 
 template<class Row>
@@ -433,6 +454,7 @@ void check_row() {
 
 int main() {
     check_views();
+    check_owned_rows();
     check_row<Adjacency_YieldChange>();
     check_row<Adjacent_AppealYieldChange>();
     check_row<Agenda>();

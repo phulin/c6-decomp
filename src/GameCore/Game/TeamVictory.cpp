@@ -137,13 +137,12 @@ GameEffects::RequirementState TeamHasHighestScore::Test() {
     if (!ContainsTeam(tied, team_)) return GameEffects::RequirementState::NotMet;
     if (tied.size() == 1) return GameEffects::RequirementState::Met;
 
-    std::vector<GameCore::Definition::ScoringLineItem> items(world_.tie_breakers.begin(), world_.tie_breakers.end());
+    std::vector<const GameCore::Definition::ScoringLineItem*> items;
+    for (const auto& item : world_.tie_breakers) items.push_back(&item);
     std::ranges::sort(items,
         // Linux XP2 RVA 0x2408970
-        [](const GameCore::Definition::ScoringLineItem& a, const GameCore::Definition::ScoringLineItem& b) {
-            return a.GetTieBreakerPriority() > b.GetTieBreakerPriority();
-        });
-    for (const auto& item : items) {
+        [](const auto* a, const auto* b) { return a->GetTieBreakerPriority() > b->GetTieBreakerPriority(); });
+    for (const auto* item : items) {
         // XP2 captures the subject team at 0x239387a. Each tuple keeps its
         // original ID but receives the subject's raw subtotal for this item.
         std::ranges::transform(tied, tied.begin(),
@@ -152,7 +151,7 @@ GameEffects::RequirementState TeamHasHighestScore::Test() {
                 score.score_q8 = 0;
                 for (Simulation::Victory::Id player : majors) {
                     if (game.GetTeam(player) == team_) {
-                        const Simulation::Victory::Id raw = world_.GetScoring(player).GetRawScore(item);
+                        const Simulation::Victory::Id raw = world_.GetScoring(player).GetRawScore(*item);
                         score.score_q8 = Simulation::Victory::AddScore(score.score_q8, raw);
                     }
                 }
@@ -283,50 +282,10 @@ void ScoringLineItem::SetName(const char* value) {
 }
 
 // Linux XP2 RVA 0x226de60
-std::unique_ptr<ScoringLineItem> ScoringLineItem::Create() {
-    /* XP2 assembly
-    0x226de60: push   r15
-    0x226de62: push   r14
-    0x226de64: push   r12
-    0x226de66: push   rbx
-    0x226de67: push   rax
-    0x226de68: mov    rbx,rdi
-    0x226de6b: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226de70: mov    rax,QWORD PTR [rip+0x18a8391]        # 3b16208 <vtable for GameCore::Definition::ScoringLineItem+0xeeca0>
-    0x226de77: add    rax,0x10
-    0x226de7b: mov    QWORD PTR [rbx],rax
-    0x226de7e: lea    r14,[rbx+0x28]
-    0x226de82: mov    rdi,r14
-    0x226de85: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226de8a: lea    r12,[rbx+0x30]
-    0x226de8e: mov    rdi,r12
-    0x226de91: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226de96: lea    rdi,[rbx+0x38]
-    0x226de9a: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226de9f: add    rsp,0x8
-    0x226dea3: pop    rbx
-    0x226dea4: pop    r12
-    0x226dea6: pop    r14
-    0x226dea8: pop    r15
-    0x226deaa: ret
-    0x226deab: mov    r15,rax
-    0x226deae: mov    rdi,r12
-    0x226deb1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226deb6: jmp    226debb
-    0x226deb8: mov    r15,rax
-    0x226debb: mov    rdi,r14
-    0x226debe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226dec3: jmp    226dec8
-    0x226dec5: mov    r15,rax
-    0x226dec8: mov    rdi,rbx
-    0x226decb: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226ded0: mov    rdi,r15
-    0x226ded3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    auto row = std::make_unique<ScoringLineItem>();
-    row->multiplier = 0;
-    return row;
-}
+ScoringLineItem::ScoringLineItem() : LineItem{0, 0} {}
+
+ScoringLineItem::ScoringLineItem(Simulation::Score::LineItem item, Simulation::Victory::Id priority)
+    : LineItem(item), priority(priority) {}
 
 // Linux XP2 RVA 0x226dee0
 void ScoringLineItem::SetDatabaseRowId(std::int32_t value) {
@@ -454,30 +413,6 @@ void ScoringLineItem::SetIsWonders(bool value) {
 // Linux XP2 RVA 0x22802c0
 // Linux XP2 RVA 0x2280300
 ScoringLineItem::~ScoringLineItem() = default;
-    /* XP2 assembly
-    0x22802c0: push   rbx
-    0x22802c1: mov    rbx,rdi
-    0x22802c4: mov    rax,QWORD PTR [rip+0x1895f3d]        # 3b16208 <vtable for GameCore::Definition::ScoringLineItem+0xeeca0>
-    0x22802cb: add    rax,0x10
-    0x22802cf: mov    QWORD PTR [rbx],rax
-    0x22802d2: lea    rdi,[rbx+0x38]
-    0x22802d6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22802db: lea    rdi,[rbx+0x30]
-    0x22802df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22802e4: lea    rdi,[rbx+0x28]
-    0x22802e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22802ed: mov    rdi,rbx
-    0x22802f0: pop    rbx
-    0x22802f1: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280300: push   rbx
-    0x2280301: mov    rbx,rdi
-    0x2280304: call   1f5c110 <GameCore::Definition::ScoringLineItem::~ScoringLineItem()@plt>
-    0x2280309: mov    rdi,rbx
-    0x228030c: pop    rbx
-    0x228030d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x2303420
 void ScoringLineItem::SetCollectionIndex(std::uint32_t value) {
@@ -491,7 +426,7 @@ std::uint32_t ScoringLineItem::GetTypeHash() const {
 
 // Linux XP2 RVA 0x231e2b0
 void ScoringLineItem::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e2e0

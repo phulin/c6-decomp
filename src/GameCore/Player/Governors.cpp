@@ -1408,30 +1408,7 @@ void GovernorCannotAssign::SetGovernorType(const char* value) {
 }
 
 // Linux XP2 RVA 0x2236c00
-std::unique_ptr<GovernorCannotAssign> GovernorCannotAssign::Create() {
-    /* XP2 assembly
-    0x2236c00: push   r14
-    0x2236c02: push   rbx
-    0x2236c03: push   rax
-    0x2236c04: mov    rbx,rdi
-    0x2236c07: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2236c0c: mov    rax,QWORD PTR [rip+0x18e9f7d]        # 3b20b90 <vtable for GameCore::Definition::GovernorCannotAssign+0xfb7a8>
-    0x2236c13: add    rax,0x10
-    0x2236c17: mov    QWORD PTR [rbx],rax
-    0x2236c1a: lea    rdi,[rbx+0x20]
-    0x2236c1e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2236c23: add    rsp,0x8
-    0x2236c27: pop    rbx
-    0x2236c28: pop    r14
-    0x2236c2a: ret
-    0x2236c2b: mov    r14,rax
-    0x2236c2e: mov    rdi,rbx
-    0x2236c31: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2236c36: mov    rdi,r14
-    0x2236c39: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    return std::make_unique<GovernorCannotAssign>();
-}
+GovernorCannotAssign::GovernorCannotAssign() = default;
 
 // Linux XP2 RVA 0x2236c40
 void GovernorCannotAssign::SetDatabaseRowId(std::int32_t value) {
@@ -1446,26 +1423,6 @@ void GovernorCannotAssign::SetIsCannotAssign(bool value) {
 // Linux XP2 RVA 0x227c850
 // Linux XP2 RVA 0x227c880
 GovernorCannotAssign::~GovernorCannotAssign() = default;
-    /* XP2 assembly
-    0x227c850: push   rbx
-    0x227c851: mov    rbx,rdi
-    0x227c854: mov    rax,QWORD PTR [rip+0x18a4335]        # 3b20b90 <vtable for GameCore::Definition::GovernorCannotAssign+0xfb7a8>
-    0x227c85b: add    rax,0x10
-    0x227c85f: mov    QWORD PTR [rbx],rax
-    0x227c862: lea    rdi,[rbx+0x20]
-    0x227c866: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227c86b: mov    rdi,rbx
-    0x227c86e: pop    rbx
-    0x227c86f: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227c880: push   rbx
-    0x227c881: mov    rbx,rdi
-    0x227c884: call   1ef1820 <GameCore::Definition::GovernorCannotAssign::~GovernorCannotAssign()@plt>
-    0x227c889: mov    rdi,rbx
-    0x227c88c: pop    rbx
-    0x227c88d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x22d50b0
 void GovernorCannotAssign::SetCollectionIndex(std::uint32_t value) {
@@ -1474,7 +1431,7 @@ void GovernorCannotAssign::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231c560
 void GovernorCannotAssign::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c590
