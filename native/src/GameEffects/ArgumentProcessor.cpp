@@ -1,6 +1,15 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 
+#include "FixedPointT.inl"
+#include "GameEffects/ArgumentFunction.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+
+#include <algorithm>
 #include <cctype>
 
 namespace GameEffects {
@@ -8,6 +17,18 @@ namespace GameEffects {
 // Linux XP2 RVA 0x2326130
 ArgumentProcessor::ArgumentProcessor(const ArgumentList& arguments, const ModifierObjectReference& owner)
     : m_Arguments(&arguments), m_Owner(owner) {}
+
+// Linux XP2 RVA 0x2326160
+ArgumentProcessor::ArgumentProcessor(const EffectParameters& parameters) {
+    m_Arguments = &parameters.Definition->GetArguments();
+    m_Owner = parameters.Owner;
+}
+
+// Linux XP2 RVA 0x2326200
+ArgumentProcessor::ArgumentProcessor(const RequirementParameters& parameters) {
+    m_Arguments = &parameters.Definition->GetArguments();
+    m_Owner = parameters.Context;
+}
 
 // Linux XP2 RVA 0x20dd310
 // Linux XP2 RVA 0x20e0c60
@@ -20,12 +41,109 @@ const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) con
     return nullptr;
 }
 
+// Linux XP2 RVA 0x23262a0
+bool ArgumentProcessor::GetArgumentDependencies(ArgumentName name, bool& depends_on_owner) const {
+    const auto* arg = FindArgument(name);
+    if (!arg) return false;
+    depends_on_owner = false;
+    if (!arg->Function.empty()) {
+        const auto& functions = ArgumentFunction::GetFunctions();
+        const auto fn = std::find_if(functions.begin(), functions.end(),
+            [&](const ArgumentFunction* f) { return arg->Function == f->GetTypeName(); });
+        if (fn != functions.end()) depends_on_owner = (*fn)->DependsOnOwner();
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23263c0
+bool ArgumentProcessor::TryGetValue(ArgumentName name, bool& out_value) const {
+    const auto* arg = FindArgument(name);
+    return arg && Parse(arg->Value, out_value);
+}
+
+// Linux XP2 RVA 0x23263f0
+bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
+    if (from.empty()) return false;
+    switch (from.front()) {
+        case '0': case 'F': case 'f': to = false; return true;
+        case '1': case 'T': case 't': to = true; return true;
+        default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x2326460
+bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentNumeric& out_value) const {
+    const auto* arg = FindArgument(name);
+    if (!arg) return false;
+    ArgumentNumeric base(0);
+    if (!Parse(arg->Value, base)) return false;
+    out_value = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+    return true;
+}
+
+// Linux XP2 RVA 0x23264e0
+bool ArgumentProcessor::Parse(const ArgumentString& from, ArgumentNumeric& to) {
+    using LexicalConversion::LexicalType;
+    const auto type = LexicalConversion::GetLexicalType(from);
+    if (type != LexicalType::Integer && type != LexicalType::Real) return false;
+    float value = 0;
+    LexicalConversion::Convert(from, value);
+    to = value;
+    return true;
+}
+
+// Linux XP2 RVA 0x2326530
+ArgumentNumeric ArgumentProcessor::ProcessNumeric(const ArgumentString& function,
+    const ArgumentNumeric& base, const ArgumentString& extra, const ArgumentString& secondExtra) const {
+    if (!function.empty()) {
+        const auto& functions = ArgumentFunction::GetFunctions();
+        const auto fn = std::find_if(functions.begin(), functions.end(),
+            [&](const ArgumentFunction* f) { return function == f->GetTypeName(); });
+        if (fn != functions.end()) {
+            ArgumentNumeric result;
+            if ((*fn)->Apply(base, extra, secondExtra, result, m_Owner)) return result;
+        }
+    }
+    return base;
+}
+
 // Linux XP2 RVA 0x2326620
 bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentString& out_value) const {
     const auto* arg = FindArgument(name);
     if (!arg) return false;
     out_value = arg->Value;
     return true;
+}
+
+// Linux XP2 RVA 0x2326650
+bool ArgumentProcessor::GetBooleanValue(ArgumentName name, bool default_value) const {
+    const auto* arg = FindArgument(name);
+    bool result;
+    return arg && Parse(arg->Value, result) ? result : default_value;
+}
+
+// Linux XP2 RVA 0x2326690
+ArgumentNumeric ArgumentProcessor::GetNumericValue(
+    ArgumentName name, const ArgumentNumeric& default_value) const {
+    if (const auto* arg = FindArgument(name)) {
+        ArgumentNumeric base(0);
+        if (Parse(arg->Value, base))
+            return ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+    }
+    return default_value;
+}
+
+// Linux XP2 RVA 0x2326720
+ArgumentString ArgumentProcessor::GetStringValue(
+    ArgumentName name, const ArgumentString& default_value) const {
+    const auto* arg = FindArgument(name);
+    return arg ? arg->Value : default_value;
+}
+
+// Linux XP2 RVA 0x2326760
+ArgumentString ArgumentProcessor::GetStringValue(ArgumentName name, const char* default_value) const {
+    if (const auto* arg = FindArgument(name)) return arg->Value;
+    return default_value ? default_value : "";
 }
 
 // Linux XP2 RVA 0x2326ea0
@@ -46,6 +164,41 @@ void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::strin
         out.push_back(std::move(token));
         start = text.find_first_not_of(',', end);
     }
+}
+
+// Linux XP2 RVA 0x23267d0
+auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& values) const
+    -> ArgumentBoolList::iterator {
+    auto out = values.begin();
+    if (const auto* arg = FindArgument(name)) {
+        std::vector<std::string> tokens;
+        tokens.reserve(MAX_ARGUMENT_ITEMS);
+        Tokenize(arg->Value, tokens);
+        for (const auto& token : tokens) {
+            if (out == values.end()) break;
+            bool value;
+            if (Parse(token, value)) *out++ = value;
+        }
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2326b90
+auto ArgumentProcessor::GetNumericValues(ArgumentName name, ArgumentNumericList& values) const
+    -> ArgumentNumericList::iterator {
+    auto out = values.begin();
+    if (const auto* arg = FindArgument(name)) {
+        std::vector<std::string> tokens;
+        tokens.reserve(MAX_ARGUMENT_ITEMS);
+        Tokenize(arg->Value, tokens);
+        for (const auto& token : tokens) {
+            if (out == values.end()) break;
+            ArgumentNumeric base;
+            if (Parse(token, base))
+                *out++ = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+        }
+    }
+    return out;
 }
 
 // Linux XP2 RVA 0x2326cd0

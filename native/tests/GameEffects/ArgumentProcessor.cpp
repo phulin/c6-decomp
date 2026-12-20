@@ -1,0 +1,68 @@
+#include "FixedPointT.inl"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentFunction.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+
+#include <cassert>
+#include <stdexcept>
+
+using namespace GameEffects;
+
+int main() {
+    using namespace LexicalConversion;
+    assert(GetLexicalType("") == LexicalType::Null);
+    assert(GetLexicalType("nuLLable") == LexicalType::Null);
+    assert(GetLexicalType("-") == LexicalType::Integer);
+    assert(GetLexicalType("-.5") == LexicalType::Real);
+    for (const char* bad : {"+2", "2.", "2.3.4", "1e2", " 4"})
+        assert(GetLexicalType(bad) == LexicalType::Text);
+
+    ArgumentNumeric value(-3);
+    assert(value.GetRaw() == -768 && value.AsInt() == -3);
+    assert(!ArgumentProcessor::Parse("NULL", value) && value.AsInt() == -3);
+    try {
+        ArgumentProcessor::Parse("-", value);
+        assert(false);
+    } catch (const std::invalid_argument&) {
+        assert(value.AsInt() == -3);
+    }
+    assert(ArgumentProcessor::Parse("-.1", value));
+    assert(value.GetRaw() == -26 && value.AsInt() == -1);
+    assert(ArgumentProcessor::Parse("16777217", value) && value.GetRaw() == 0);
+
+    ArgumentDefinition empty;
+    assert(empty == ArgumentDefinition("", ""));
+    ArgumentDefinition amount("Amount", "-1.25", "Unknown", "X", "Y");
+    auto changed = amount;
+    changed.SecondExtra.clear();
+    assert(!(amount == changed));
+    ArgumentList arguments{amount, {"Amount", "20"}, {"Flag", "true"}, {"Bad", "bad"},
+                           {"Flags", " 0, Foo, 1x,, yes, true "}, {"Numbers", " 8, bad, , -.5 "}};
+    ArgumentProcessor processor(arguments, {});
+    bool flag = true;
+    assert(!processor.GetArgumentDependencies("Missing", flag) && flag);
+    assert(processor.GetArgumentDependencies("Amount", flag) && !flag);
+    assert(processor.TryGetValue("Flag", flag) && flag);
+    assert(!processor.TryGetValue("Bad", flag) && flag);
+    assert(processor.GetBooleanValue("Flag", false));
+    assert(processor.GetBooleanValue("Bad", true));
+    assert(processor.GetNumericValue("Amount", 9).AsInt() == -2);
+    assert(processor.GetNumericValue("amount", 9).AsInt() == 9);
+    assert(processor.TryGetValue("Amount", value) && value.GetRaw() == -320);
+    assert(!processor.TryGetValue("Bad", value) && value.GetRaw() == -320);
+    assert(processor.GetStringValue("Amount", "fallback") == "-1.25");
+    assert(processor.GetStringValue("Missing", nullptr).empty());
+    assert(processor.GetStringValue("Missing", std::string("Y")) == "Y");
+
+    std::array<bool, 32> flags{};
+    assert(processor.GetBooleanValues("Flags", flags) == flags.begin() + 4);
+    assert(!flags[0] && !flags[1] && flags[2] && flags[3]);
+    std::array<ArgumentNumeric, 32> numbers;
+    assert(processor.GetNumericValues("Numbers", numbers) == numbers.begin() + 2);
+    assert(numbers[0].AsInt() == 8 && numbers[1].GetRaw() == -128);
+    std::array<std::string, 32> strings;
+    assert(processor.GetStringValues("Numbers", strings) == strings.begin() + 4);
+    assert(strings[0] == "8" && strings[2].empty() && strings[3] == "-.5");
+}

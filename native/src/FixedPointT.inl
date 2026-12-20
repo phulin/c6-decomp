@@ -70,3 +70,15 @@ template<unsigned int Precision>
 void FixedPointT<Precision>::SetRaw(int rawValue) {
     m_rawValue = rawValue;
 }
+
+// Linux XP2 RVA 0x1fcc8b0
+template<unsigned int Precision>
+FixedPointT<Precision>::FixedPointT(int source) {
+    *this = source;
+}
+
+// Linux XP2 RVA 0x1fccdb0
+template<unsigned int Precision>
+int FixedPointT<Precision>::AsInt() const {
+    return m_rawValue >> Precision;
+}
