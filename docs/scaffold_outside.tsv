@@ -316,8 +316,8 @@ rva	disposition	owner	home	evidence
 0x2d4c040	scaffold	GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)	src/GameCore/Reporting/Notification.cpp	Reporting_Notification.cpp:266 returns class GameCore::Player::ComponentID
 0x2d4c1e0	scaffold	GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Data::TypedVariantVectorMap const&)	src/GameCore/Reporting/Notification.cpp	Reporting_Notification.cpp:288 returns class GameCore::Player::ComponentID
 0x2d4c260	scaffold	GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, Data::TypedVariantVectorMap const&)	src/GameCore/Reporting/Notification.cpp	Reporting_Notification.cpp:302 returns class GameCore::Player::ComponentID
-0x2d53810	lambda	GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const	src/GameCore/City/BuildQueue.cpp#0x2d52da0	game-access closure in enclosing symbol
-0x2d538a0	lambda	GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const	src/GameCore/City/BuildQueue.cpp#0x2d52da0	game-access closure in enclosing symbol
+0x2d53810	lambda	GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const	src/GameCore/Tag/Repository.cpp#0x2d52da0	game-access closure in enclosing symbol
+0x2d538a0	lambda	GameCore::Tag::Repository::GetTagIndex(char const*, unsigned int&) const	src/GameCore/Tag/Repository.cpp#0x2d52da0	game-access closure in enclosing symbol
 0x2d57760	scaffold	GameCore::Utilities::GetLazyHasher()	src/GameCore/Utilities.cpp	Utilities.cpp:19 returns class Crypto::CRC &
 0x2d57820	scaffold	GameCore::Utilities::GetChecksumSeed()	src/GameCore/Utilities.cpp	Utilities.cpp:61 returns uint
 0x2d57830	scaffold	GameCore::Utilities::MakeChecksum(void const*, unsigned int, unsigned int)	src/GameCore/Utilities.cpp	Utilities.cpp:67 returns uint

@@ -94,6 +94,11 @@ const char* GetName(UnitTypes type) {
     return GetTypeNameT(Definitions::GetUnitDefinitions(), type);
 }
 
+// Linux XP2 RVA 0x29514f0
+const char* GetDisplayName(UnitTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetUnitDefinitions(), type);
+}
+
 // Linux XP2 RVA 0x2951510
 std::uint32_t GetHash(UnitAbilityTypes type) {
     return GetTypeHashT(Definitions::GetUnitAbilityDefinitions(), type);
@@ -122,6 +127,11 @@ BuildingTypes GetIndex(BuildingTypes type) {
 // Linux XP2 RVA 0x29515d0
 const char* GetName(BuildingTypes type) {
     return GetTypeNameT(Definitions::GetBuildingDefinitions(), type);
+}
+
+// Linux XP2 RVA 0x29515f0
+const char* GetDisplayName(BuildingTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetBuildingDefinitions(), type);
 }
 
 // Linux XP2 RVA 0x2951610
@@ -212,6 +222,11 @@ ResourceTypes GetIndex(ResourceTypes type) {
 // Linux XP2 RVA 0x29518d0
 const char* GetName(ResourceTypes type) {
     return GetTypeNameT(Definitions::GetResourceDefinitions(), type);
+}
+
+// Linux XP2 RVA 0x29518f0
+const char* GetDisplayName(ResourceTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetResourceDefinitions(), type);
 }
 
 // Linux XP2 RVA 0x2951910
@@ -439,6 +454,16 @@ const char* GetName(MomentTypes type) {
     return GetTypeNameT(Definitions::GetMomentDefinitions(), type);
 }
 
+// Linux XP2 RVA 0x2956490
+template std::uint32_t GetTypeHashT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::WMD>&, WMDTypes);
+// Linux XP2 RVA 0x29564f0
+template WMDTypes GetTypeIndexT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::WMD>&, WMDTypes);
+// Linux XP2 RVA 0x2956550
+template const char* GetTypeNameT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::WMD>&, WMDTypes);
+
 // Linux XP2 RVA 0x2952090
 std::uint32_t GetHash(WMDTypes type) {
     return GetTypeHashT(Definitions::GetWMDDefinitions(), type);
@@ -499,6 +524,11 @@ const char* GetName(TechTypes type) {
     return GetTypeNameT(Definitions::GetTechnologyDefinitions(), type);
 }
 
+// Linux XP2 RVA 0x2952270
+const char* GetDisplayName(TechTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetTechnologyDefinitions(), type);
+}
+
 // Linux XP2 RVA 0x2952290
 std::uint32_t GetHash(ReligionTypes type) {
     return GetTypeHashT(Definitions::GetReligionDefinitions(), type);
@@ -542,6 +572,11 @@ AllianceTypes GetIndex(AllianceTypes type) {
 // Linux XP2 RVA 0x29523d0
 const char* GetName(AllianceTypes type) {
     return GetTypeNameT(Definitions::GetAllianceDefinitions(), type);
+}
+
+// Linux XP2 RVA 0x29523f0
+const char* GetDisplayName(AllianceTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetAllianceDefinitions(), type);
 }
 
 // Linux XP2 RVA 0x2952410
@@ -649,6 +684,11 @@ const char* GetName(AI::DiplomaticActions type) {
     return GetTypeNameT(Definitions::GetDiplomaticActionDefinitions(), type);
 }
 
+// Linux XP2 RVA 0x2952770
+const char* GetDisplayName(AI::DiplomaticActions type) {
+    return GetTypeDisplayNameT(Definitions::GetDiplomaticActionDefinitions(), type);
+}
+
 // Linux XP2 RVA 0x2952790
 std::uint32_t GetHash(AI::DiplomaticStates type) {
     return GetTypeHashT(Definitions::GetDiplomaticStateDefinitions(), type);
@@ -722,6 +762,11 @@ GreatWorkTypes GetIndex(GreatWorkTypes type) {
 // Linux XP2 RVA 0x29529d0
 const char* GetName(GreatWorkTypes type) {
     return GetTypeNameT(Definitions::GetGreatWorkDefinitions(), type);
+}
+
+// Linux XP2 RVA 0x29529f0
+const char* GetDisplayName(GreatWorkTypes type) {
+    return GetTypeDisplayNameT(Definitions::GetGreatWorkDefinitions(), type);
 }
 
 // Linux XP2 RVA 0x2952a10
@@ -979,6 +1024,16 @@ const char* GetName(LoyaltyLevels type) {
     return GetTypeNameT(Definitions::GetLoyaltyLevelDefinitions(), type);
 }
 
+// Linux XP2 RVA 0x2959c10
+template std::uint32_t GetTypeHashT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::SecretSociety>&, SecretSocietyTypes);
+// Linux XP2 RVA 0x2959c70
+template SecretSocietyTypes GetTypeIndexT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::SecretSociety>&, SecretSocietyTypes);
+// Linux XP2 RVA 0x2959cd0
+template const char* GetTypeNameT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::SecretSociety>&, SecretSocietyTypes);
+
 // Linux XP2 RVA 0x2953290
 std::uint32_t GetHash(SecretSocietyTypes type) {
     return GetTypeHashT(Definitions::GetSecretSocietyDefinitions(), type);
@@ -993,6 +1048,16 @@ SecretSocietyTypes GetIndex(SecretSocietyTypes type) {
 const char* GetName(SecretSocietyTypes type) {
     return GetTypeNameT(Definitions::GetSecretSocietyDefinitions(), type);
 }
+
+// Linux XP2 RVA 0x2959dd0
+template std::uint32_t GetTypeHashT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::HeroClass>&, HeroClassTypes);
+// Linux XP2 RVA 0x2959e30
+template HeroClassTypes GetTypeIndexT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::HeroClass>&, HeroClassTypes);
+// Linux XP2 RVA 0x2959e90
+template const char* GetTypeNameT(
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::HeroClass>&, HeroClassTypes);
 
 // Linux XP2 RVA 0x2953310
 std::uint32_t GetHash(HeroClassTypes type) {
