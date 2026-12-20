@@ -12,8 +12,11 @@ class JobSet;
 // and access follow the reconstruction in include/Platform/Job.hpp.
 class Job {
 public:
+    // XP2 declaration 0x1fe2190
     Job();
+    // XP2 declaration 0x2048fb0
     Job(const Job&);
+    // XP2 declaration 0x203d010
     Job& operator=(const Job&);
     virtual ~Job();
     virtual void Execute(unsigned int nThreadID) = 0;

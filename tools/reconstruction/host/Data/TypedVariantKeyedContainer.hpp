@@ -13,6 +13,7 @@ class TypedVariantKeyedContainer : public VariantContainer {
 public:
     TypedVariantKeyedContainer();
     ~TypedVariantKeyedContainer() override;
+    // XP2 declaration 0x27bde40
     virtual TypedVariantManager* GetManager();
 };
 

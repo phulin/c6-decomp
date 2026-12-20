@@ -29,7 +29,10 @@ class HostTest(unittest.TestCase):
         cls.records = {}
         with TYPES.open() as rows:
             for row in rows:
-                if "FAutoArchiveClassContainer" in row or "FAutoVariable<Data::" in row or "Platform::Job" in row:
+                if any(token in row for token in (
+                    "FAutoArchiveClassContainer", "FAutoVariable<Data::", "Platform::Job",
+                    "GameEffectAnalysis", "GameRequirementAnalysis", "GameCollectionAnalysis",
+                )):
                     record = json.loads(row)
                     cls.records[record["name"]] = record
 
@@ -45,6 +48,27 @@ class HostTest(unittest.TestCase):
             record = self.records[f"FAutoVariable<{name}, GameCore::City::IInstance>"]
             value = next(m for m in record["members"] if m["name"] == "m_value")
             self.assertEqual(asserted_size(name), record["size"] - value["offset"])
+
+    def test_declaration_addresses(self):
+        with TYPES.with_name("incomplete.jsonl").open() as rows:
+            outer = {record["name"]: record for record in map(json.loads, rows)}
+        for name in ("FAutoArchive", "Platform::Job", "Data::VariantMap", "Data::TypedVariantMap",
+                     "Data::TypedVariantKeyedContainer", "Data::TypedVariantVectorMap",
+                     "GameCore::AI::GameEffectAnalysis", "GameCore::AI::GameRequirementAnalysis"):
+            nested = self.records.get(name + "::AnalysisData", {})
+            expected = {rva for record in (outer[name], nested)
+                        for member in record.get("members", []) for rva in member.get("rvas", [])}
+            actual = re.findall(r"// XP2 declaration (0x[0-9a-f]+)", header(name))
+            self.assertCountEqual((int(r, 16) for r in actual), expected, name)
+
+    def test_analysis_slots(self):
+        for family in ("Effect", "Requirement", "Collection"):
+            base = f"GameCore::AI::Game{family}Analysis"
+            methods = re.findall(r"^    virtual [^()]*?(\w+)\(", header(base), re.M)
+            slots = {(member["slot"], member["name"]) for record in self.records.values()
+                     if any(b["name"] == base for b in record["bases"])
+                     for member in record["members"] if member.get("virtual")}
+            self.assertEqual(set(enumerate(methods)), slots, base)
 
     def test_virtual_order(self):
         owner = "GameCore::AI::BehaviorTree::BehaviorTree"

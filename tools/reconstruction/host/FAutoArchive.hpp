@@ -28,8 +28,11 @@ public:
 
     // Inline methods retained by XP2 DWARF.
     void touch(FAutoVariableBase&);
+    // XP2 declaration 0x1fe9980
     std::uint64_t GetID() const;
+    // XP2 declaration 0x1fe5c40
     FAutoArchiveHeader& getHeader();
+    // XP2 declaration 0x1fe9950
     FGameSyncInterface* GetGameSyncManager();
 
     void add(FAutoVariableBase&);
