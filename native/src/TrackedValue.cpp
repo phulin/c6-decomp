@@ -1,0 +1,107 @@
+#include "GameAttribute.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Optional.inl"
+#include "Localization/String.hpp"
+#include "Platform/Math.inl"
+
+#include <algorithm>
+
+// Imported from the host at XP2 PLT 0x1efe2d0.
+namespace Localization {
+String Lookup(const char* key);
+}
+
+// Linux XP2 RVA 0x1fe7290
+FixedPointT<8> TrackedValue::Value() const {
+    auto result = m_Value;
+    if (m_MaximumValue.IsValid()) result = Platform::Min(result, m_MaximumValue.Get());
+    if (m_MinimumValue.IsValid()) result = Platform::Max(result, m_MinimumValue.Get());
+    return result;
+}
+
+// Linux XP2 RVA 0x2424640
+FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
+    FixedPointT<8> removed{};
+    const auto end = std::remove_if(m_Steps.begin(), m_Steps.end(), [&](const TrackedStep& step) {
+        if (std::get<2>(step) != id) return false;
+        removed += std::get<0>(step).Value();
+        return true;
+    });
+    m_Steps.erase(end, m_Steps.end());
+    if (recursive)
+        for (auto& step : m_Steps) removed += std::get<0>(step).DeleteSteps(id, true);
+    m_Value -= removed;
+    return removed;
+}
+
+// Linux XP2 RVA 0x2126b20
+void TrackedValue::AddStep(FixedPointT<8> value, const char* key) {
+    AddStep(TrackedValue(false, value), 0, 0, key);
+}
+
+// Linux XP2 RVA 0x289c070
+void TrackedValue::AddStep(TrackedValue&& value, const char* key) {
+    AddStep(std::move(value), 0, 0, key);
+}
+
+// Linux XP2 RVA 0x2128a70
+void TrackedValue::AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority, const char* key) {
+    if (m_IncludeSteps && value.Value() != FixedPointT<8>{0})
+        AddStep(std::move(value), id, priority, Localization::Lookup(key));
+    else
+        m_Value += value.Value();
+}
+
+// Linux XP2 RVA 0x2a804d0
+void TrackedValue::AddStep(const char* key) {
+    AddStep(0, 0, key);
+}
+
+// Linux XP2 RVA 0x2a81dc0
+void TrackedValue::AddStep(TrackedValueId id, TrackedValuePriority priority, const char* key) {
+    if (m_IncludeSteps) AddStep(id, priority, Localization::Lookup(key));
+}
+
+// Linux XP2 RVA 0x2128b40
+void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
+    m_Value += value.Value();
+    if (!m_IncludeSteps || value.Value() == FixedPointT<8>{0}) return;
+    const auto pos = std::lower_bound(m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
+    m_Steps.emplace(pos, value, label, id, priority);
+}
+
+// Linux XP2 RVA 0x2a81e30
+void TrackedValue::AddStep(unsigned int id, int priority, Localization::String&& label) {
+    if (!m_IncludeSteps) return;
+    const auto pos = std::lower_bound(m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
+    m_Steps.emplace(pos, TrackedValue(false, {}), label, id, priority);
+}
+
+// Linux XP2 RVA 0x2128a20
+TrackedValue::TrackedValue(bool includeSteps, FixedPointT<8> value)
+    : m_Value(value), m_IncludeSteps(includeSteps) {}
+
+// Linux XP2 RVA 0x1fe5470
+void TrackedValue::SetMinValue(const FixedPointT<8>& value) { m_MinimumValue = value; }
+
+// Linux XP2 RVA 0x1fe5480
+void TrackedValue::SetMaxValue(const FixedPointT<8>& value) { m_MaximumValue = value; }
+
+// Linux XP2 RVA 0x289cfe0
+bool TrackedValue::IncludeSteps() const { return m_IncludeSteps; }
+
+// Linux XP2 RVA 0x271c0f0
+const TrackedValue::TrackedSteps& TrackedValue::Steps() const { return m_Steps; }
+
+// Linux XP2 RVA 0x289c040
+void TrackedValue::ReserveSteps(unsigned int count) {
+    if (IncludeSteps()) m_Steps.reserve(count);
+}
+
+// Linux XP2 RVA 0x289c250
+void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
+
+// Linux XP2 RVA 0x2128eb0
+bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
+    return std::get<3>(step) < priority;
+}
