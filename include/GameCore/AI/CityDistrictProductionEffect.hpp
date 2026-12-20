@@ -7,22 +7,22 @@ namespace GameCore::AI {
 
 class CityDistrictProductionEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class DistrictProductionData;
     // XP2 declaration 0x20bd1c0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     // XP2 declaration 0x20bd310
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+private:
+    struct DistrictProductionData;
 };
 
-class CityDistrictProductionEffect::DistrictProductionData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+struct CityDistrictProductionEffect::DistrictProductionData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
     // XP2 declaration 0x20dd2e0
     DistrictProductionData();
     // XP2 declaration 0x20e0c20
     virtual ~DistrictProductionData();
-private:
     GameCore::FixedPoint m_multiplier;  // 0x8
 };
 

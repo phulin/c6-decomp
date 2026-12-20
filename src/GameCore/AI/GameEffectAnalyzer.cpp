@@ -1,3 +1,18 @@
+#include "GameCore/AI/TerrainAdjacencyEffect.hpp"
+#include "GameCore/AI/GrantInfluenceWonderEffect.hpp"
+#include "GameCore/AI/GrantBuildingEffect.hpp"
+#include "GameCore/AI/FeatureAdjacencyEffect.hpp"
+#include "GameCore/AI/CityDistrictProductionEffect.hpp"
+#include "GameCore/AI/AdjustWonderFeaturesEffect.hpp"
+#include "GameCore/AI/AdjustRiverWonderEffect.hpp"
+#include "GameCore/AI/AdjustRiverDistrictEffect.hpp"
+#include "GameCore/AI/AdjustPurchasePlotEffect.hpp"
+#include "GameCore/AI/AdjustPlayerValidBuildingEffect.hpp"
+#include "GameCore/AI/AdjustDistrictYieldAppealEffect.hpp"
+#include "GameCore/AI/AdjustDistrictFeaturesEffect.hpp"
+#include "GameCore/AI/AdjustDistrictCreationEffect.hpp"
+#include "GameCore/AI/AdjustBuildingYieldModifier.hpp"
+#include "GameCore/AI/AdjustBanCityProductionEffect.hpp"
 #include "GameCore/AI/AdjustCivicBoostEffect.hpp"
 #include "GameCore/AI/AdjustEraScoreCivicBoostEffect.hpp"
 #include "GameCore/AI/AdjustEraScoreTechBoostEffect.hpp"
@@ -3166,7 +3181,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     // Constructor literals in registration order. A present null entry is a
     // native handler still pending reconstruction. An absent key has no XP2
     // handler and must not stop analysis of the remaining modifiers.
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION"), nullptr);
+    static CityDistrictProductionEffect cityDistrictProductionEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION"), &cityDistrictProductionEffect);
     static AttachModifierEffect attach;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER"), &attach);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE"), nullptr);
@@ -3179,7 +3195,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_PRODUCTION"), &buildingProduction);
     static AdjustBuildingYieldEffect buildingYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE"), &buildingYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIER"), nullptr);
+    static AdjustBuildingYieldModifier adjustBuildingYieldModifier;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIER"), &adjustBuildingYieldModifier);
     static AdjustBuildingYieldForDistrictEffect buildingYieldForDistrict;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"), &buildingYieldForDistrict);
     static AdjustCityAirDefenseEffect cityAirDefense;
@@ -3285,7 +3302,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustDistrictProductionEffect districtProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_PRODUCTION"), &districtProduction);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_PROPERTY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL"), nullptr);
+    static AdjustDistrictYieldAppealEffect adjustDistrictYieldAppealEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL"), &adjustDistrictYieldAppealEffect);
     static AdjustDistrictBaseYieldEffect districtBaseYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE"), &districtBaseYield);
     static AdjustDistrictYieldChangeEffect districtYieldChange;
@@ -3302,7 +3320,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"), &adjustEraScoreTechBoostEffect);
     static AdjustPlayerResourceStockpileCapEffect resourceStockpile;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"), &resourceStockpile);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_VALID_BUILDING"), nullptr);
+    static AdjustPlayerValidBuildingEffect adjustPlayerValidBuildingEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_VALID_BUILDING"), &adjustPlayerValidBuildingEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_EXTRA_UNIT_COPY"), nullptr);
     static AdjustGreatPersonBonusEffect flatBonus;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FLAT_BONUS"), &flatBonus);
@@ -3323,12 +3342,14 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_TO_FAVOR"), nullptr);
     static AdjustPlayerTradeRouteFavorEffect routeFavor;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR"), &routeFavor);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"), nullptr);
+    static AdjustBanCityProductionEffect adjustBanCityProductionEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"), &adjustBanCityProductionEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_RESOURCE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), nullptr);
     static AdjustDiplomaticBuildingFavorPerTurnEffect adjustDiplomaticBuildingFavorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), &adjustDiplomaticBuildingFavorPerTurn);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), nullptr);
+    static AdjustDistrictCreationEffect adjustDistrictCreationEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), &adjustDistrictCreationEffect);
     static AdjustDiplomaticPointsEffect diplomaticPoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), &diplomaticPoints);
     static AdjustDiplomaticFavorEffect favorGrant;
@@ -3376,7 +3397,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"), &tokenYield);
     static AdjustPlayerYieldPerTributaryModEffect tributaryMultiplier;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"), &tributaryMultiplier);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_PURCHASE_COST"), nullptr);
+    static AdjustPurchasePlotEffect adjustPurchasePlotEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_PURCHASE_COST"), &adjustPurchasePlotEffect);
     static AdjustPlotYieldEffect plotYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), &plotYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PROJECT_PRODUCTION"), &adjustProjectProductionEffect);
@@ -3388,8 +3410,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_AMENITY"), &policyAmenity);
     static AdjustPolicyHousingEffect policyHousing;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_HOUSING"), &policyHousing);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"), nullptr);
+    static AdjustRiverDistrictEffect adjustRiverDistrictEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"), &adjustRiverDistrictEffect);
+    static AdjustRiverWonderEffect adjustRiverWonderEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"), &adjustRiverWonderEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), &adjustSpaceRaceProductionEffect);
     static AdjustTradeRouteCapacityEffect tradeCapacity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"), &tradeCapacity);
@@ -3458,8 +3482,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustUnitSightEffect unitSight;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SIGHT"), &unitSight);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_WMD_COUNT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_DISTRICTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_WONDERS"), nullptr);
+    static AdjustDistrictFeaturesEffect adjustDistrictFeaturesEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_DISTRICTS"), &adjustDistrictFeaturesEffect);
+    static AdjustWonderFeaturesEffect adjustWonderFeaturesEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_WONDERS"), &adjustWonderFeaturesEffect);
     static AdjustPlayerWarWearinessModEffect playerWarWearinessModEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_WAR_WEARINESS"), &playerWarWearinessModEffect);
     static AdjustAllianceEnvoysEffect adjustAllianceEnvoys;
@@ -3485,7 +3511,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_DISABLE_PLAYER_GRIEVANCE_DECAY"), &disableGrievanceDecay);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ENABLE_UNIT_FAITH_PURCHASE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_EXPLORE_ENTIRE_MAP"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_FEATURE_ADJACENCY"), nullptr);
+    static FeatureAdjacencyEffect featureAdjacencyEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_FEATURE_ADJACENCY"), &featureAdjacencyEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_COPY_LUXURIES_FOR_IMPORT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_COPY_STRATEGICS_FOR_IMPORT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED"), nullptr);
@@ -3493,8 +3520,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static GrantAbilityEffect grantAbility;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ABILITY"), &grantAbility);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"), &grantAllTechBoostByEra);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_BUILDING_IN_CITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"), nullptr);
+    static GrantBuildingEffect grantBuildingEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_BUILDING_IN_CITY"), &grantBuildingEffect);
+    static GrantInfluenceWonderEffect grantInfluenceWonderEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"), &grantInfluenceWonderEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST"), nullptr);
     static GrantCombatAdjacencyEffect combatAdjacency;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_COMBAT_ADJACENCY"), &combatAdjacency);
@@ -3514,7 +3543,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE"), nullptr);
     static MountainTunnelEffect mountainTunnel;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_MOUNTAIN_PORTAL"), &mountainTunnel);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_TERRAIN_ADJACENCY"), nullptr);
+    static TerrainAdjacencyEffect terrainAdjacencyEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_TERRAIN_ADJACENCY"), &terrainAdjacencyEffect);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_CITIES"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_DISTRICTS"), nullptr);
     static AllCitiesAnalyzer allCities;
@@ -4035,6 +4065,10 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
     if (!analyzer.EffectAnalyzer)
         return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
     if (SupportsPlotYield(analyzer)) return true;
+    if (analyzer.EffectAnalyzerData && dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer) &&
+        (dynamic_cast<const TerrainAdjacencyEffect*>(analyzer.EffectAnalyzer) ||
+         dynamic_cast<const FeatureAdjacencyEffect*>(analyzer.EffectAnalyzer)))
+        return !analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash);
     if (IsOwnerBuildingEffect(analyzer))
         return !analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash);
     const bool production = dynamic_cast<const AdjustCityProductionBuilding*>(analyzer.EffectAnalyzer) ||

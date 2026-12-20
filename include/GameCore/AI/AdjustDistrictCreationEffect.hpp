@@ -7,22 +7,22 @@ namespace GameCore::AI {
 
 class AdjustDistrictCreationEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class DistrictCreationData;
     // XP2 declaration 0x20c6df0
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
     // XP2 declaration 0x20c7020
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
     virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+private:
+    struct DistrictCreationData;
 };
 
-class AdjustDistrictCreationEffect::DistrictCreationData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+struct AdjustDistrictCreationEffect::DistrictCreationData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
     // XP2 declaration 0x20de8b0
     DistrictCreationData();
     // XP2 declaration 0x20e1550
     virtual ~DistrictCreationData();
-private:
     GameCore::YieldTypes m_yield;  // 0x8
     GameCore::DistrictTypes m_district;  // 0xc
     int m_amount;  // 0x10
