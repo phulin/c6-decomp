@@ -1,6 +1,0 @@
-#include "GameCore/Congress/ResolutionPolicyTarget.hpp"
-
-// XP2 test 0x2c5a700 ResolutionPolicyTarget::GetTargetStringForUI
-// XP2 test 0x2c5a860 ResolutionPolicyTarget::GetPossibleResolutionTargetStrings
-// XP2 test 0x2c5a920 ResolutionPolicyTarget::GetPossibleResolutionTargetStringsForUI
-// XP2 test 0x2c5ab90 ResolutionPolicyTarget::GetChosenTargetNames

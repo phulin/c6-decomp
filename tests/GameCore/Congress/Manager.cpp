@@ -784,6 +784,81 @@ void test_targets() {
     }
 }
 
+void test_target_strings() {
+    using GameCore::ResolutionTypes;
+    const auto ballot = static_cast<ResolutionTypes>(0x80000303u);
+    for (const auto& entry : kinds) {
+        const auto kind = static_cast<TargetKind>(entry.kind);
+        const bool player = kind == TargetKind::player;
+        const bool religion = kind == TargetKind::religion;
+        const bool operation = kind == TargetKind::unit_operation;
+        auto m = fixture();
+        m.definitions = {{3, 0x80000303u}};
+        m.resolutions.emplace_back(4, kind);
+        m.resolutions.emplace_back(3, kind);
+        m.resolutions.emplace_back(3, kind);
+        auto& r = m.resolutions[1];
+        auto& target = *r.target;
+        auto& rows = m.target_definitions[kind];
+        rows = {{501, "TYPE_A", "Name A", "Action A"}, {502, "TYPE_B", "Name B", "Action B"},
+                {503, "TYPE_C", "Name C", "Action C"}};
+        m.civilization_names = {{PlayerTypes{1}, "CIV_B"}, {PlayerTypes{0}, "CIV_A"}};
+        m.religions = {1, 0};
+        m.religion_names[GameCore::ReligionTypes{1}] = "Custom B";
+        target.FindResolutionOptions(m);
+        const Hash ids[]{1, 2, 0, 1, UINT32_MAX};
+        target.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{2}, ids);
+        if (!religion) rows.pop_back(); // Make option 2 stale.
+
+        ResolutionTarget::Options<String::Basic> out;
+        out.emplace_back("stale");
+        m.GetPossibleResolutionTargets(PlayerTypes{2}, ballot, out);
+        const char* a = operation ? "Action A" : "Name A";
+        const char* b = operation ? "Action B" : religion ? "Custom B" : "Name B";
+        if (player) {
+            check(out.size() == 5 && out[0] == "CIV_B" && out[1] == "Unknown Civ" &&
+                  out[2] == "CIV_A" && out[3] == "CIV_B" && out[4] == "Unknown Civ",
+                  "player targets use civilization names and preserve missing players");
+        } else {
+            const bool named = religion || kind == TargetKind::resource;
+            check(out.size() == 3 && out[0] == (named ? b : "TYPE_B") &&
+                  out[1] == (named ? a : "TYPE_A") && out[2] == out[0],
+                  "first ballot match, ordinary target strings in order");
+        }
+        m.GetPossibleResolutionTargetsForUI(PlayerTypes{2}, ballot, out);
+        if (player)
+            check(out.size() == 5 && out[0] == "1" && out[1] == "2" && out[2] == "0" &&
+                  out[3] == "1" && out[4] == "4294967295", "player options use unsigned decimal");
+        else
+            check(out.size() == 3 && out[0] == b && out[1] == a && out[2] == b,
+                  "display strings skip stale or unfounded entries");
+        m.GetPossibleResolutionTargetsForUI(PlayerTypes{2}, ResolutionTypes{99}, out);
+        check(out[0] == (player ? "1" : b), "missing ballot preserves strings");
+        target.GetPossibleResolutionTargetStrings(m, PlayerTypes{63}, out);
+        check(out.size() == 0, "empty option list clears output");
+
+        target.SetFinalTarget(1);
+        check(target.GetTargetStringForUI(m) == (player ? "1" : b), "final target by index");
+        target.SetFinalTarget(502);
+        check(target.GetTargetStringForUI(m) == (player ? "502" : religion ? "" : b),
+              "only definition-backed final names accept hashes");
+        target.SetFinalTarget(UINT32_MAX);
+        check(target.GetTargetStringForUI(m) == (player ? "-1" : ""), "missing final target");
+
+        r.SubmitTargetAndOption(m, 0, kind, 502, 1);
+        r.SubmitTargetAndOption(m, 1, kind, 2, 1);
+        r.SubmitTargetAndOption(m, 63, kind, player ? -2 : 1, 1);
+        ResolutionTarget::Names names;
+        names.fill("stale");
+        target.GetChosenTargetNames(m, names);
+        check(names[0] == (player ? "502" : "") && names[1] == (player ? "2" : "") &&
+              names[2] == "" && names[63] == (player ? "4294967294" : b),
+              "chosen slots use indices, clear misses and skip the -1 sentinel");
+        for (int i = 3; i < 63; ++i)
+            check(names[i] == (player ? "0" : a), "inactive zero-valued slots are also written");
+    }
+}
+
 void test_resolution_lookup() {
     auto m = fixture();
     m.definitions = {{7, 1}, {1, 0xfa321234}, {6, 0x7ff}, {2, 0x800}};
@@ -1492,15 +1567,15 @@ void test_resolution_target_strings_and_special_members() {
         std::vector<std::string> ui_targets;
         const char* GetResolutionTypeString() const override { return "MOCK"; }
         std::string GetTargetTypeString(const GameCore::Congress::Manager&) const override { return "MOCK"; }
-        String::Basic GetTargetStringForUI() const override { return String::Basic("MOCK"); }
+        String::Basic GetTargetStringForUI(const GameCore::Congress::Manager&) const override { return String::Basic("MOCK"); }
         void FindResolutionOptions(const GameCore::Congress::Manager&) override {}
-        void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Options<String::Basic>& out) const override {
+        void GetPossibleResolutionTargetStrings(const GameCore::Congress::Manager&, GameCore::PlayerTypes player, Options<String::Basic>& out) const override {
             received = &out;
             out.clear();
             for (const auto& name : targets) out.emplace_back(name.c_str());
             out.emplace_back(("P" + std::to_string(static_cast<int>(player))).c_str());
         }
-        void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Options<String::Basic>& out) const override {
+        void GetPossibleResolutionTargetStringsForUI(const GameCore::Congress::Manager&, GameCore::PlayerTypes player, Options<String::Basic>& out) const override {
             received = &out;
             out.clear();
             for (const auto& name : ui_targets) out.emplace_back(name.c_str());
@@ -1510,7 +1585,7 @@ void test_resolution_target_strings_and_special_members() {
         void SetPlayerChoiceToDefault(GameCore::PlayerTypes) override {}
         void GetPossibleResolutionTargetHashesFor(const GameCore::Congress::Manager&, GameCore::PlayerTypes, std::vector<std::uint32_t>&) override {}
         void SetPossibleResolutionTargetsByHashFor(const GameCore::Congress::Manager&, GameCore::PlayerTypes, std::span<const std::uint32_t>) override {}
-        void GetChosenTargetNames(std::array<std::string, 64>&) const override {}
+        void GetChosenTargetNames(const GameCore::Congress::Manager&, Names&) const override {}
         int GetChosenTargetIndices(Indices&, const GameCore::Congress::Manager*) const override { return 0; }
         std::uint32_t GetFinalTargetIndex() const override { return 0; }
         Serialization::OStream& Write(Serialization::OStream& s) const override { return s; }
@@ -1528,24 +1603,24 @@ void test_resolution_target_strings_and_special_members() {
     ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>> out;
     out.emplace_back("STALE");
     r.target.reset();
-    r.GetResolutionTargets<String::Basic>(GameCore::PlayerTypes{0}, out);
-    r.GetResolutionTargetsForUI(GameCore::PlayerTypes{0}, out);
+    r.GetResolutionTargets<String::Basic>(m, GameCore::PlayerTypes{0}, out);
+    r.GetResolutionTargetsForUI(m, GameCore::PlayerTypes{0}, out);
     check(out.size() == 1 && std::string(out[0].c_str()) == "STALE", "null resolution target preserves output");
     r.target = mock;
-    r.GetResolutionTargets<String::Basic>(GameCore::PlayerTypes{-1}, out);
-    r.GetResolutionTargets<String::Basic>(GameCore::PlayerTypes{64}, out);
+    r.GetResolutionTargets<String::Basic>(m, GameCore::PlayerTypes{-1}, out);
+    r.GetResolutionTargets<String::Basic>(m, GameCore::PlayerTypes{64}, out);
     check(out.size() == 1 && std::string(out[0].c_str()) == "STALE", "invalid player preserves resolution target output");
 
-    r.GetResolutionTargets<String::Basic>(GameCore::PlayerTypes{2}, out);
+    r.GetResolutionTargets<String::Basic>(m, GameCore::PlayerTypes{2}, out);
     check(out.size() == 3 && std::string(out[0].c_str()) == "ALPHA" &&
           std::string(out[1].c_str()) == "BETA" && std::string(out[2].c_str()) == "P2",
           "Resolution::GetResolutionTargets<String::Basic>");
 
     decltype(out) ui_out;
     ui_out.emplace_back("KEEP");
-    r.GetResolutionTargetsForUI(GameCore::PlayerTypes{64}, ui_out);
+    r.GetResolutionTargetsForUI(m, GameCore::PlayerTypes{64}, ui_out);
     check(ui_out.size() == 1 && std::string(ui_out[0].c_str()) == "KEEP", "invalid player preserves UI target strings");
-    r.GetResolutionTargetsForUI(GameCore::PlayerTypes{1}, ui_out);
+    r.GetResolutionTargetsForUI(m, GameCore::PlayerTypes{1}, ui_out);
     check(ui_out.size() == 3 && std::string(ui_out[0].c_str()) == "Alpha Name" &&
           std::string(ui_out[2].c_str()) == "UI1", "Resolution::GetResolutionTargetsForUI");
 
@@ -1616,6 +1691,7 @@ int main() {
         test_resolution();
         test_target_lifetimes();
         test_targets();
+        test_target_strings();
         test_resolution_lookup();
         test_decisions();
         test_stock_targets();
@@ -1638,12 +1714,12 @@ int main() {
 // XP2 test 0x2c4e4d0 Discussion::LogVotes
 // XP2 test 0x2c4fec0 Discussion::LogOptionsChosen
 
-// XP2 test 0x280cdc0 Resolution::GetTargetStringForUI
 // XP2 test 0x2c56780 Resolution::LogVotes
 // XP2 test 0x2c56820 Resolution::LogBids
 // XP2 test 0x2c568c0 Resolution::LogOptionsChosen
-// XP2 test 0x2c58460 Resolution::GetChosenTargetsForUI
 
 // XP2 test 0x272ecf0 Instance::GetStatus
 
 // XP2 test 0x2a66f70 Congress::toString
+// XP2 test 0x280cdc0 Resolution::GetTargetStringForUI
+// XP2 test 0x2c58460 Resolution::GetChosenTargetsForUI

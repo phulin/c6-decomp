@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Congress/Manager.hpp"
+#include <algorithm>
 
 namespace Simulation::Congress {
 
@@ -18,6 +19,43 @@ class TypedResolutionTarget : public GameCore::Congress::ResolutionTarget {
     T m_finalTarget;
     std::array<T, 64> m_chosenTargets;
     std::array<Options<T>, 64> m_possibleTargets;
+
+    // Religion lookups go through the current game list even for the final
+    // target. Only ordinary definition-backed final targets use Find.
+    static const char* display_name(const Manager& manager, std::span<const TargetDefinition> rows, T value) {
+        if constexpr (Kind == TargetKind::religion) {
+            if (std::ranges::find(manager.religions, static_cast<Int>(value)) == manager.religions.end())
+                return nullptr;
+            const auto it = manager.religion_names.find(value);
+            if (it != manager.religion_names.end()) return it->second.c_str();
+        }
+        const auto index = static_cast<Hash>(value);
+        if (index >= rows.size()) return nullptr;
+        if constexpr (Kind == TargetKind::unit_operation) return rows[index].description.c_str();
+        return rows[index].name.c_str();
+    }
+
+    template<bool ForUI>
+    void write_options(const Manager& manager, PlayerTypes player, Options<String::Basic>& output) const {
+        output.clear();
+        std::span<const TargetDefinition> rows;
+        if constexpr (Kind != TargetKind::player) rows = catalog(manager, Kind);
+        for (T value : m_possibleTargets.at(static_cast<Int>(player))) {
+            const auto index = static_cast<Hash>(value);
+            if constexpr (Kind == TargetKind::player) {
+                if constexpr (ForUI) {
+                    output.emplace_back(std::to_string(index).c_str());
+                } else {
+                    const auto it = manager.civilization_names.find(value);
+                    output.emplace_back(it == manager.civilization_names.end() ? "Unknown Civ" : it->second.c_str());
+                }
+            } else if constexpr (ForUI || Kind == TargetKind::resource || Kind == TargetKind::religion) {
+                if (const char* name = display_name(manager, rows, value)) output.emplace_back(name);
+            } else if (index < rows.size()) {
+                output.emplace_back(rows[index].type.c_str());
+            }
+        }
+    }
 
 protected:
     Serialization::OStream& WriteTarget(Serialization::OStream&) const;
@@ -260,6 +298,113 @@ public:
         const auto rows = catalog(manager, Kind);
         if (auto index = target_index(rows, static_cast<Hash>(m_finalTarget))) return rows[*index].type;
         return {};
+    }
+
+    // Linux XP2 RVA 0x2c584f0
+    // Linux XP2 RVA 0x2c58b80
+    // Linux XP2 RVA 0x2c59250
+    // Linux XP2 RVA 0x2c59920
+    // Linux XP2 RVA 0x2c5a010
+    // Linux XP2 RVA 0x2c5a700
+    // Linux XP2 RVA 0x2c5adf0
+    // Linux XP2 RVA 0x2c5b4e0
+    // Linux XP2 RVA 0x2c5bbd0
+    // Linux XP2 RVA 0x2c5c2c0
+    // Linux XP2 RVA 0x2c5c9b0
+    // Linux XP2 RVA 0x2c5d0a0
+    // Linux XP2 RVA 0x2c5d790
+    // Linux XP2 RVA 0x2c5de80
+    // Linux XP2 RVA 0x2c5e570
+    // Linux XP2 RVA 0x2c5ec60
+    String::Basic GetTargetStringForUI(const Manager& manager) const override {
+        if constexpr (Kind == TargetKind::player) {
+            return String::Basic(std::to_string(static_cast<Int>(m_finalTarget)).c_str());
+        } else {
+            const auto rows = catalog(manager, Kind);
+            T value = m_finalTarget;
+            if constexpr (Kind != TargetKind::religion) {
+                const auto index = target_index(rows, static_cast<Hash>(value));
+                if (!index) return {};
+                value = static_cast<T>(*index);
+            }
+            const char* name = display_name(manager, rows, value);
+            return name ? String::Basic(name) : String::Basic{};
+        }
+    }
+
+    // Linux XP2 RVA 0x2c58620
+    // Linux XP2 RVA 0x2c58ca0
+    // Linux XP2 RVA 0x2c593b0
+    // Linux XP2 RVA 0x2c59a80
+    // Linux XP2 RVA 0x2c5a170
+    // Linux XP2 RVA 0x2c5a860
+    // Linux XP2 RVA 0x2c5af50
+    // Linux XP2 RVA 0x2c5b640
+    // Linux XP2 RVA 0x2c5bd30
+    // Linux XP2 RVA 0x2c5c420
+    // Linux XP2 RVA 0x2c5cb10
+    // Linux XP2 RVA 0x2c5d200
+    // Linux XP2 RVA 0x2c5d8f0
+    // Linux XP2 RVA 0x2c5dfe0
+    // Linux XP2 RVA 0x2c5e6d0
+    // Linux XP2 RVA 0x2c5edc0
+    void GetPossibleResolutionTargetStrings(
+            const Manager& manager, PlayerTypes player, Options<String::Basic>& output) const override {
+        write_options<false>(manager, player, output);
+    }
+
+    // Linux XP2 RVA 0x2c586e0
+    // Linux XP2 RVA 0x2c58d60
+    // Linux XP2 RVA 0x2c59470
+    // Linux XP2 RVA 0x2c59b40
+    // Linux XP2 RVA 0x2c5a230
+    // Linux XP2 RVA 0x2c5a920
+    // Linux XP2 RVA 0x2c5b010
+    // Linux XP2 RVA 0x2c5b700
+    // Linux XP2 RVA 0x2c5bdf0
+    // Linux XP2 RVA 0x2c5c4e0
+    // Linux XP2 RVA 0x2c5cbd0
+    // Linux XP2 RVA 0x2c5d2c0
+    // Linux XP2 RVA 0x2c5d9b0
+    // Linux XP2 RVA 0x2c5e0a0
+    // Linux XP2 RVA 0x2c5e790
+    // Linux XP2 RVA 0x2c5ee80
+    void GetPossibleResolutionTargetStringsForUI(
+            const Manager& manager, PlayerTypes player, Options<String::Basic>& output) const override {
+        write_options<true>(manager, player, output);
+    }
+
+    // Linux XP2 RVA 0x2c58910
+    // Linux XP2 RVA 0x2c58fd0
+    // Linux XP2 RVA 0x2c596e0
+    // Linux XP2 RVA 0x2c59db0
+    // Linux XP2 RVA 0x2c5a4a0
+    // Linux XP2 RVA 0x2c5ab90
+    // Linux XP2 RVA 0x2c5b280
+    // Linux XP2 RVA 0x2c5b970
+    // Linux XP2 RVA 0x2c5c060
+    // Linux XP2 RVA 0x2c5c750
+    // Linux XP2 RVA 0x2c5ce40
+    // Linux XP2 RVA 0x2c5d530
+    // Linux XP2 RVA 0x2c5dc20
+    // Linux XP2 RVA 0x2c5e310
+    // Linux XP2 RVA 0x2c5ea00
+    // Linux XP2 RVA 0x2c5f0f0
+    void GetChosenTargetNames(const Manager& manager, Names& output) const override {
+        std::span<const TargetDefinition> rows;
+        if constexpr (Kind != TargetKind::player) rows = catalog(manager, Kind);
+        for (std::size_t i = 0; i < m_chosenTargets.size(); ++i) {
+            const T value = m_chosenTargets[i];
+            if (value == static_cast<T>(-1)) {
+                output[i].Empty();
+            } else if constexpr (Kind == TargetKind::player) {
+                output[i] = std::to_string(static_cast<Hash>(value)).c_str();
+            } else if (const char* name = display_name(manager, rows, value)) {
+                output[i] = name;
+            } else {
+                output[i].Empty();
+            }
+        }
     }
 };
 
