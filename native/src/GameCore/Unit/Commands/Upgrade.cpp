@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/Upgrade.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -27,5 +29,44 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d91830
 GameCore::Unit::Commands::Upgrade * Upgrade::Create() { return new Upgrade(); }
+
+// Linux XP2 RVA 0x2d917b0
+void Upgrade::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d91890
+Upgrade::Upgrade() {
+    m_uiCommandTypeHash = Types::UPGRADE;
+}
+
+// Linux XP2 RVA 0x2d918b0
+bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    return pkUnit && pkUnit->CanMove() &&
+           GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(pkUnit, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x2d91fa0
+SharedParameters::InstanceRef Upgrade::MakeParameters() const {
+    return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d91870
+GameCore::UnitCommandTypes Upgrade::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::UPGRADE);
+}
+
+// Linux XP2 RVA 0x2d91f10
+bool Upgrade::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::UPGRADE);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d92030
+Upgrade::ClassParameters* Upgrade::EditParameters(SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters*>(pkParameters.get());
+}
 
 } // namespace GameCore::Unit::Commands

@@ -1,4 +1,12 @@
 #include "GameCore/City/Commands/ManageCitizen.hpp"
+#include "GameCore/SharedParameters/SingleLocation.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/Commands/Types/TypeHash.hpp"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +33,82 @@ namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281a7c0
 GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() { return new ManageCitizen(); }
+
+// Linux XP2 RVA 0x281ac10
+ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281a790
+void ManageCitizen::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x281a800
+ManageCitizen::ManageCitizen() {
+    m_uiCommandTypeHash = Types::MANAGE;
+}
+
+// Linux XP2 RVA 0x281a990
+bool ManageCitizen::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance* pkDistrict, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    const auto* parameters = GetParameters(kRequest.pkParameters.get());
+    return parameters && parameters->eDirective == 5 && pkCity->GetManagedPlots(pkResults);
+}
+
+// Linux XP2 RVA 0x281aab0
+SharedParameters::InstanceRef ManageCitizen::MakeParameters() const {
+    return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x281ad00
+bool ManageCitizen::UpdatesEndTurnBlockingState() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x281ad10
+ManageCitizen::ClassParameters* ManageCitizen::EditParameters(SharedParameters::Instance* pkParameters) const {
+    return static_cast<ClassParameters*>(pkParameters);
+}
+
+// Linux XP2 RVA 0x281ad20
+const ManageCitizen::ClassParameters* ManageCitizen::GetParameters(const SharedParameters::Instance* pkParameters) const {
+    return static_cast<const ClassParameters*>(pkParameters);
+}
+
+// Linux XP2 RVA 0x281ab30
+void ManageCitizen::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
+    auto* parameters = EditParameters(pkParameters);
+    parameters->eDirective = 5;
+    parameters->SetAsLocation(kLocation);
+}
+
+// Linux XP2 RVA 0x281ab60
+bool ManageCitizen::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
+    const auto* handler = static_cast<const ManageCitizen*>(Manager::Get().GetHandlerFromHash(Types::MANAGE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
+    return true;
+}
+
+// Linux XP2 RVA 0x281a9d0
+void ManageCitizen::Start(GameCore::City::Instance* city, District::Instance* district, const Command& request) {
+    const auto* parameters = GetParameters(request.pkParameters.get());
+    if (!parameters || parameters->eDirective != 5) return;
+    const auto* map = Context::Globals::GetMap();
+    const auto location = parameters->AsLocation();
+    city->EditCitizens().ForceWorkerToPlot(map->GetPlot(location));
+    const Reporting::Event::Type event(0xc2f385c0u, 0x15d11e18u);
+    const auto id = city->GetComponentID();
+    Reporting::Event::Send(event, id, city->GetLocation());
+    BaseHandler::Start(city, district, request);
+}
+
+// Linux XP2 RVA 0x281a8c0
+bool ManageCitizen::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
+    if (parameters.FindVariant(0x3e129982u)) eDirective = 5;
+    else if (parameters.FindVariant(0xd17440aeu)) eDirective = 4;
+    else eDirective = 0;
+    return SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
+}
 
 } // namespace GameCore::City::Commands

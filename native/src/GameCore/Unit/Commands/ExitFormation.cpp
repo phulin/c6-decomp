@@ -1,0 +1,43 @@
+#include "GameCore/Unit/Commands/ExitFormation.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+
+namespace GameCore::Unit::Commands {
+
+// Linux XP2 RVA 0x2d83160
+void ExitFormation::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2d831e0
+ExitFormation* ExitFormation::Create() {
+    return new ExitFormation();
+}
+
+// Linux XP2 RVA 0x2d83240
+ExitFormation::ExitFormation() {
+    m_uiCommandTypeHash = Types::EXIT_FORMATION;
+}
+
+// Linux XP2 RVA 0x2d83260
+bool ExitFormation::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
+    return pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() > 1;
+}
+
+// Linux XP2 RVA 0x2d83220
+GameCore::UnitCommandTypes ExitFormation::GetCommandType() {
+    return Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
+}
+
+// Linux XP2 RVA 0x2d83320
+bool ExitFormation::MakeRequests(Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
+    request->pkParameters.reset();
+    return true;
+}
+
+} // namespace GameCore::Unit::Commands
