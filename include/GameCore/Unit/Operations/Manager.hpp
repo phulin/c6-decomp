@@ -315,7 +315,7 @@ struct Codec {
 // substitution argument for a localization layer outside the simulation.
 struct Results {
     struct Report {
-        enum class Reason { goody_hut, formation, danger, promotion, foreign_disaster, no_disaster, no_sacrifice };
+        enum class Reason { goody_hut, formation, danger, promotion, foreign_disaster, no_disaster, no_sacrifice, no_warheads, too_damaged };
         Reason reason;
         Id improvement = -1;
         bool operator==(const Report&) const = default;

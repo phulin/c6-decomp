@@ -293,7 +293,7 @@ void registration() {
         CityCommand::destroy, 0x28a1a8d9, CityCommand::swap_tile_owner, 0xd79111d4};
     for (Int i = 0; i < 8; ++i) check(stock.GetHash(i) == hashes[i], "stock register order");
     check(!f.commands.CanStart(CityCommand{5}, true) && !f.commands.Start(CityCommand{5}),
-        "unsupported handler is explicit");
+        "strike requires parameters and launch district");
 }
 
 void indexing() {

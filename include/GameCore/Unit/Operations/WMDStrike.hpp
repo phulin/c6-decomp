@@ -1,59 +1,44 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-#include "GameCore/SharedParameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 
 namespace GameCore::Unit::Operations {
 
-class WMDStrike : public GameCore::Unit::Operations::BaseHandler {
+class WMDStrike final : public Simulation::UnitOperations::PreviewHandler {
 public:
-    class ClassParameters;
-    // XP2 declaration 0x2db93b0
-    static void Register();
-    // XP2 declaration 0x2db93e0
-    static GameCore::Unit::Operations::WMDStrike * Create();
-    // XP2 declaration 0x2db9420
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2db95c0
-    static void Construct();
-    // XP2 declaration 0x2db95f0
-    virtual bool Update(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::ProcessingData & kCallerData);
-    // XP2 declaration 0x2db96a0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2db9ad0
-    static bool MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kTargetLocation, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2db9bc0
-    virtual std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const;
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    ~WMDStrike() override;
-    // XP2 declaration 0x2db9f90
-    // DWARF: virtual GameCore::Unit::Operations::WMDStrike::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x2db9fa0
-    // DWARF: virtual const GameCore::Unit::Operations::WMDStrike::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-};
+    struct ClassParameters final : Simulation::SkipTurn::Parameters {
+        ClassParameters();
+        ~ClassParameters() override;
+        bool Write(Serialization::OStream&) const;
+        bool Read(Serialization::IStream&);
+        bool Read(const ::Data::TypedVariantMap&);
+        bool Read(const Simulation::UnitOperations::Arguments&) override;
+        void WriteStream(std::ostream&) const override;
+        void ReadStream(std::istream&) override;
+        // XP2 declaration 0x2db9550
+        std::string toString() const;
 
-class WMDStrike::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2db9450
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2db94a0
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2db94f0
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
-    // XP2 declaration 0x2db9550
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2db9eb0
-    ClassParameters();
-    // XP2 declaration 0x2db9f50
-    virtual ~ClassParameters();
+        WMDTypes eWMDType;
+    };
+
+    static bool Register(Simulation::UnitOperations::Registry&, Combat::Manager&);
+    static std::unique_ptr<WMDStrike> Create(Combat::Manager&);
+    // XP2 declaration 0x2db9420
+    static UnitOperationTypes GetOperationType();
+    explicit WMDStrike(Combat::Manager&);
+    bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<PlotCoord>,
+                  bool, Simulation::UnitOperations::Results*) const override;
+    // XP2 declaration 0x2db9ad0
+    static bool MakeRequest(WMDTypes, const PlotCoord&, Request*);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    static Types::TypeHash GetOperationHash();
+    ~WMDStrike() override;
+    ClassParameters* EditParameters(Simulation::SkipTurn::Parameters*) const;
+    const ClassParameters* GetParameters(const Simulation::SkipTurn::Parameters*) const;
 private:
-    GameCore::WMDTypes eWMDType;  // 0x14
+    Combat::Manager& world;
 };
 
 } // namespace GameCore::Unit::Operations

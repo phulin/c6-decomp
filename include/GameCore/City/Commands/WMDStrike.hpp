@@ -1,62 +1,47 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-#include "GameCore/City/Commands/BaseHandler.hpp"
-#include "GameCore/SharedParameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-#include "GameCore/SharedParameters/Location1.hpp"
+#include "GameCore/Messages/CityCommand.hpp"
 
 namespace GameCore::City::Commands {
 
-class WMDStrike : public GameCore::City::Commands::BaseHandler {
+class WMDStrike final : public BaseHandler {
 public:
-    class ClassParameters;
-    // XP2 declaration 0x281f180
-    static void Register();
-    // XP2 declaration 0x281f1b0
-    static GameCore::City::Commands::WMDStrike * Create();
-    // XP2 declaration 0x281f1f0
-    WMDStrike();
-    // XP2 declaration 0x281f3d0
-    virtual bool CanStart(const GameCore::City::Instance * pkCity, const GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::City::Commands::ResultsType * pkResults);
-    // XP2 declaration 0x281f7b0
-    virtual void Start(GameCore::City::Instance * pkCity, GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest);
-    // XP2 declaration 0x281f8c0
-    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;
-    // XP2 declaration 0x281f940
-    virtual void SetParameters(const GameCore::PlotCoord & kLocation, GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x281f960
-    static bool MakeRequest(const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x281fdb0
-    virtual ~WMDStrike();
-    // XP2 declaration 0x281fdd0
-    virtual bool UpdatesEndTurnBlockingState() const;
-    // XP2 declaration 0x281fde0
-    // DWARF: virtual GameCore::City::Commands::WMDStrike::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x281fdf0
-    // DWARF: virtual const GameCore::City::Commands::WMDStrike::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-};
+    struct ClassParameters final : Payload {
+        ClassParameters();
+        ~ClassParameters() override;
+        bool Read(const Simulation::CityCommandRequests::Inputs&) override;
+        bool Read(const ::Data::TypedVariantMap&);
+        bool Write(Serialization::OStream&) const;
+        bool Read(Serialization::IStream&);
+        bool Write(std::ostream&) const override;
+        bool Read(std::istream&) override;
+        Simulation::CityCommand::Payload Decode(const Map::IInstance*) const override;
+        // XP2 declaration 0x281f340
+        std::string toString() const override;
 
-class WMDStrike::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Location1, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x281f210
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x281f270
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x281f2d0
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
-    // XP2 declaration 0x281f340
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281fce0
-    ClassParameters();
-    // XP2 declaration 0x281fd90
-    virtual ~ClassParameters();
-private:
-    GameCore::WMDTypes eWMDType;  // 0x1c
+        PlotCoord source, target;
+        WMDTypes eWMDType;
+    private:
+        bool ReadArguments(const Simulation::CityCommandRequests::Arguments&);
+    };
+
+    static void Register(Manager&);
+    static std::unique_ptr<WMDStrike> Create();
+    WMDStrike();
+    ~WMDStrike() override;
+    bool Supported() const override;
+    bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool,
+                  Simulation::CityCommandResults*) const override;
+    bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const override;
+    SharedParameters::InstanceRef MakeParameters() const;
+    std::shared_ptr<Payload> NewParameters() const override;
+    void SetParameters(const PlotCoord&, SharedParameters::Instance*) const;
+    // XP2 declaration 0x281f960
+    static bool MakeRequest(const PlotCoord&, Request*);
+    bool UpdatesEndTurnBlockingState() const;
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
+    ClassParameters* EditParameters(SharedParameters::Instance*) const;
+    const ClassParameters* GetParameters(const SharedParameters::Instance*) const;
 };
 
 } // namespace GameCore::City::Commands
