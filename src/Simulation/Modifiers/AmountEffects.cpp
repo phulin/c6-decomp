@@ -36,6 +36,18 @@
 #include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaTurtler.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBullMoose.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEthiopianHighlands.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaFlatEarther.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaKaitiakitanga.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLordMines.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaOptimusPrinceps.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaPatronArts.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaQueenNile.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaExploitative.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
@@ -409,6 +421,18 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaShortLifeGlory>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaTrieuDefender>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaTurtler>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaArchipelagicState>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaBullMoose>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaEnvironment>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaEthiopianHighlands>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaFlatEarther>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaHammurabiDistricts>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaKaitiakitanga>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaLordMines>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaMagnificences>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaOptimusPrinceps>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaPatronArts>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaQueenNile>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaBushido>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaExploitative>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>(registry, game);

@@ -1,5 +1,18 @@
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
+#include "GameComponentFixture.hpp"
+#include "MapComponentFixture.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -153,6 +166,18 @@ struct Game {
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaShortLifeGlory::GetTypeName()), 117});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaTrieuDefender::GetTypeName()), 118});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaTurtler::GetTypeName()), 119});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaArchipelagicState::GetTypeName()), 120});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaBullMoose::GetTypeName()), 121});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaEnvironment::GetTypeName()), 122});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaEthiopianHighlands::GetTypeName()), 123});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaFlatEarther::GetTypeName()), 124});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaHammurabiDistricts::GetTypeName()), 125});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaKaitiakitanga::GetTypeName()), 126});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaLordMines::GetTypeName()), 127});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaMagnificences::GetTypeName()), 128});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::GetTypeName()), 129});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaPatronArts::GetTypeName()), 130});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaQueenNile::GetTypeName()), 131});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaExploitative::GetTypeName()), 93});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
         return bindings;
@@ -503,6 +528,249 @@ void AgendaValues() {
     }
     MilitaryAgendas(f, owner, subject, transfers, city);
     Check(!f.gameplay.calls, "agenda values consume no gameplay RNG");
+}
+
+void LandAgendas() {
+    using namespace GameEffects::Effects;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    namespace deal = GameCore::Diplomacy::Deal;
+    auto fixture = std::make_unique<Game>();
+    auto& f = *fixture;
+    auto& w = f.world;
+    w.game.grants = &w.grants;
+    w.game.lists.majors = {0, 1};
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    Simulation::Test::DefinitionContext catalog(w.game);
+    catalog.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    GameCore::Map::Instance map(w.map, w.world);
+    w.game.map_instance = &map;
+    w.cities.BindPlotYields(w.yields);
+    AgendaPlayer owner(w, 0), subject(w, 1);
+    owner.stats.player = &w.grants.State(0);
+    subject.stats.player = &w.grants.State(1);
+    owner.congress.id = 0;
+    subject.congress.id = 1;
+    Simulation::CityTransfer::World transfers{w.cities};
+    w.cities.transfers = &transfers;
+    auto& city = w.cities.players[1].cities.try_emplace(12, Simulation::WorkerCityID{1, 12},
+        w.grants.State(1).religion).first->second;
+    city.identity.location = w.p->location;
+    Simulation::CityTransfer::Player source{transfers, 0}, target{transfers, 1};
+    Simulation::CityTransfer::Roster first{source}, second{target};
+    first.manager.upkeep = &owner.upkeep;
+    second.manager.upkeep = &subject.upkeep;
+    auto& system = f.effects.GetModifierSystem();
+    system.SetNextModifierId(200);
+    const auto score = [&](DiplomacyBaseEffect& effect, int type, int expected, std::string_view suffix) {
+        effect.BeforeUpdate(type);
+        Check(effect.Apply(f.subject, type), "agenda apply");
+        const int actual = effect.GetCurrentValue(other_player);
+        if (actual != expected || !std::string_view(effect.GetEffectNameTextKey(other_player)).ends_with(suffix))
+            throw std::runtime_error("agenda " + std::to_string(type) + " score " + std::to_string(actual));
+    };
+    const auto registered = [&](DiplomacyBaseEffect& effect, int type, int expected,
+                                GameEffects::ArgumentList args = {}, bool removes = false) {
+        Check(effect.Remove(f.subject, type) && f.board.trackers[1][type].IsActive() != removes,
+              "direct agenda removal");
+        auto definition = f.Definition(std::move(args));
+        definition->type = type;
+        const auto id = system.GetNextModifierId();
+        const auto attached = system.AttachModifier(f.owner, definition, true);
+        if (!attached.modifier || f.board.GetDiplomaticModifierFrom(1, -1, id) != expected * 256)
+            throw std::runtime_error("registered land agenda " + std::to_string(type));
+        attached.modifier->Deactivate();
+        Check(f.board.trackers[1][id].IsActive() != removes && system.ClearModifier(id), "release land agenda");
+    };
+
+    DiplomacyAgendaArchipelagicState islands;
+    Check(islands.Initialize(f.Parameters()), "islands");
+    auto* mass = map.EditLandmasses().Add();
+    mass->Initialize(mass->GetID(), false);
+    w.cities.plots.at(w.p->index).landmass = mass->GetID();
+    w.cities.plots.at(w.map.GetPlotIndex(w.city.identity.location)).landmass = mass->GetID();
+    mass->ChangePlotCount(38);
+    score(islands, 120, 8, "_ARCHIPELAGIC_STATE");
+    mass->ChangePlotCount(-31);
+    score(islands, 120, -8, "_ARCHIPELAGIC_STATE");
+    registered(islands, 120, -8);
+
+    DiplomacyAgendaBullMoose moose;
+    Check(moose.Initialize(f.Parameters()), "moose");
+    w.plot.owner = 1;
+    w.plot.SetAppeal(1);
+    score(moose, 121, -8, "_NEGATIVE_APPEAL");
+    w.plot.SetAppeal(4);
+    score(moose, 121, 0, "_NEGATIVE_APPEAL");
+    w.other(0).owner = 1;
+    w.other(0).SetAppeal(4);
+    score(moose, 121, 8, "_POSITIVE_APPEAL");
+    registered(moose, 121, 8);
+
+    auto& observed = owner.stats.history.observations;
+    DiplomacyAgendaEnvironment environment;
+    Check(environment.Initialize(f.Parameters()), "environment");
+    f.p[0].met_era[1] = 1;
+    w.game.players[0].era = 2;
+    observed.removed[1] = 7;
+    score(environment, 122, 0, "_ENVIRONMENT");
+    observed.removed[1] = 8;
+    score(environment, 122, -4, "_ENVIRONMENT");
+    observed.forests[1] = 9;
+    score(environment, 122, 0, "_ENVIRONMENT");
+    observed.parks[1] = 1;
+    score(environment, 122, 6, "_ENVIRONMENT");
+    registered(environment, 122, 6, {}, true);
+
+    DiplomacyAgendaEthiopianHighlands hills;
+    GameEffects::ArgumentList hillArgs{{"MinWarLengthTuns", "5"}, {"NearHillsPenalty", "5"}};
+    auto targets = std::make_unique<GameCore::AI::Targets>();
+    w.game.players[0].external_targets = targets.get();
+    Check(hills.Initialize(f.Parameters(hillArgs)), "highlands");
+    score(hills, 123, 0, "_HIGHLANDS");
+    targets->EditKnowledgeBase().m_knownCities.emplace_back().m_id = GameCore::Player::CityID(other_player, 12);
+    w.defs.terrains[1].hills = true;
+    w.other(0).terrain = w.other(1).terrain = 1;
+    score(hills, 123, 5, "_HIGHLANDS_POSITIVE");
+    w.other(2).terrain = 1;
+    score(hills, 123, -5, "_HIGHLANDS_NEGATIVE");
+    registered(hills, 123, -5, hillArgs, true);
+
+    Simulation::ZoningDefinition types[1]{};
+    types[0].requires_population = true;
+    Simulation::DistrictConstruction::World sites{w.world, types};
+    GameCore::Player::Districts player;
+    player.definitions = types;
+    GameCore::City::Districts districts{player, w.yields, {}};
+    Simulation::DistrictConstruction::Construction site{sites, city};
+    site.Bind(districts);
+    DiplomacyAgendaFlatEarther flat;
+    Check(flat.Initialize(f.Parameters()), "flat earth");
+    score(flat, 124, 0, "_FLAT_EARTHER");
+    auto spaceport = std::make_unique<def::District>();
+    spaceport->SetDistrictType("DISTRICT_SPACEPORT");
+    spaceport->SetCollectionIndex(0);
+    const_cast<def::DistrictCollection&>(rows::GetDistrictDefinitions()).push_back(std::move(spaceport));
+    auto project = std::make_unique<def::Project>();
+    project->SetIsSpaceRace(true);
+    project->SetCollectionIndex(0);
+    const_cast<def::ProjectCollection&>(rows::GetProjectDefinitions()).push_back(std::move(project));
+    subject.stats.projects.counts = {0};
+    score(flat, 124, 8, "_FLAT_EARTHER");
+    f.other->SetHasCircumnavigatedWorld(true);
+    subject.stats.projects.IncrementNumProjectsAdvanced(0);
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork port{state, 6};
+    districts.districts = {&port};
+    score(flat, 124, -4, "_FLAT_EARTHER");
+    state.pillaged = true;
+    score(flat, 124, -3, "_FLAT_EARTHER");
+    registered(flat, 124, -3);
+
+    DiplomacyAgendaHammurabiDistricts spread;
+    Check(spread.Initialize(f.Parameters()), "district spread");
+    score(spread, 125, -3, "_DISTRICT_NEGATIVE");
+    state.complete = false;
+    score(spread, 125, 5, "_DISTRICT_POSITIVE");
+    districts.ChangeExtraDistricts(4);
+    score(spread, 125, -2, "_DISTRICT_NEGATIVE");
+    registered(spread, 125, -2);
+
+    DiplomacyAgendaKaitiakitanga parks;
+    Check(parks.Initialize(f.Parameters()), "kaitiakitanga");
+    observed = {};
+    score(parks, 126, 0, "_KAITIAKITANGA");
+    observed.removed[1] = 1;
+    score(parks, 126, -8, "_KAITIAKITANGA");
+    observed.parks[1] = 1;
+    score(parks, 126, 8, "_KAITIAKITANGA");
+    Simulation::ResourceClimate resources;
+    resources.definitions[1] = {4, 500};
+    Simulation::Components::Context components;
+    GameCore::XP2::Game::Instance active{components, [](auto, auto) -> Simulation::Components::Factory {
+        return [] { return std::make_unique<Simulation::Components::Component>(); };
+    }};
+    active.resolve_game = Simulation::Test::GameFactory;
+    active.RegisterComponents();
+    GameCore::Game::Climate::Manager::RegisterComponent(active, "GameClimate", [&] {
+        return GameCore::Game::Climate::Manager::CreateComponent(resources).release();
+    });
+    active.resolve_map = Simulation::Test::MapFactory;
+    active.CreateComponents();
+    w.game.components = &active;
+    observed.parks[1] = 0;
+    resources.ConsumeResource(0, 1, 3, 0, true);
+    score(parks, 126, 8, "_KAITIAKITANGA");
+    resources.ConsumeResource(1, 1, 3, 0, true);
+    score(parks, 126, -8, "_KAITIAKITANGA");
+    registered(parks, 126, -8);
+    w.game.components = nullptr;
+
+    DiplomacyAgendaLordMines mines;
+    Check(mines.Initialize(f.Parameters()), "mines");
+    score(mines, 127, 6, "_LORD_OF_MINES");
+    Simulation::TreasuryInputs gold;
+    gold.tokens_q8 = 1;
+    (void)w.grants.State(0).treasury.DoTaxForGold(gold);
+    score(mines, 127, -6, "_LORD_OF_MINES");
+    registered(mines, 127, -6);
+
+    DiplomacyAgendaMagnificences luxury;
+    f.sessions.deal_manager = &catalog.deals;
+    Check(luxury.Initialize(f.Parameters()), "magnificences");
+    score(luxury, 128, -9, "_NEGATIVE_TRADE");
+    auto silk = std::make_unique<def::Resource>();
+    silk->SetResourceClassType("RESOURCECLASS_LUXURY");
+    const_cast<def::ResourceCollection&>(rows::GetResourceDefinitions()).push_back(std::move(silk));
+    catalog.deal_context.definitions = &w.defs;
+    auto trade = catalog.deals.CreateDeal(0, 1);
+    auto item = deal::Item::Resources::Create(catalog.deal_context);
+    item->SetPlayers(1, 0);
+    item->SetResource(0);
+    trade->AddItem(std::move(item));
+    catalog.deals.AddDeal(std::move(trade));
+    score(luxury, 128, 3, "_POSITIVE_TRADE");
+    registered(luxury, 128, 3);
+
+    DiplomacyAgendaOptimusPrinceps territory;
+    Check(territory.Initialize(f.Parameters()), "territory");
+    score(territory, 129, 5, "_OPTIMUS_PRINCEPS");
+    w.other(0).owner = w.plot.owner = 0;
+    score(territory, 129, -13, "_OPTIMUS_PRINCEPS");
+    registered(territory, 129, -13);
+
+    Simulation::Relics::Rules rules;
+    rules.definitions = {{1}};
+    Simulation::Relics::Culture art{w.gameplay, rules};
+    art.works.emplace_back(0, 0, "", 1);
+    Simulation::Tourism::Rules tourism{w.cities};
+    tourism.great_works = &art;
+    Simulation::Relics::Buildings gallery{city.identity, city.buildings, {{7, {{4, 0}}}}};
+    const std::array works{Simulation::Tourism::City{city, tourism, &gallery}};
+    Simulation::Tourism::Player collector{1, works}, empty{0};
+    subject.congress.visitor_stats = &collector;
+    owner.congress.visitor_stats = &empty;
+    DiplomacyAgendaPatronArts arts;
+    Check(arts.Initialize(f.Parameters()), "arts");
+    score(arts, 130, -8, "_PATRON_OF_ARTS");
+    std::swap(owner.congress.visitor_stats, subject.congress.visitor_stats);
+    score(arts, 130, 8, "_PATRON_OF_ARTS");
+    registered(arts, 130, 8);
+
+    DiplomacyAgendaQueenNile queen;
+    Check(queen.Initialize(f.Parameters()), "queen");
+    owner.stats.history.military = 100;
+    subject.stats.history.military = 121;
+    score(queen, 131, 5, "_QUEEN_NILE");
+    subject.stats.history.gold_strength = 1;
+    score(queen, 131, 0, "_QUEEN_NILE");
+    subject.stats.history.gold_strength = 42;
+    score(queen, 131, -13, "_QUEEN_NILE");
+    registered(queen, 131, -13);
+    w.config.slots[1].level = Simulation::Initialization::barbarian;
+    score(queen, 131, 0, "_QUEEN_NILE");
+    Check(!f.gameplay.calls, "land agendas consume no gameplay RNG");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void ShieldAgenda() {
@@ -1384,6 +1652,7 @@ int main() {
     try {
         Agendas();
         AgendaValues();
+        LandAgendas();
         ShieldAgenda();
         Labels();
         Base();

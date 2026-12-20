@@ -1,8 +1,3 @@
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
 
-// XP2 test 0x2361b20 DiplomacyAgendaEnvironment::CalculateScore
-// XP2 test 0x2361c40 DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize
-// XP2 test 0x2361eb0 DiplomacyAgendaEnvironment::Apply
-// XP2 test 0x2361ef0 DiplomacyAgendaEnvironment::Remove
 // XP2 test 0x2361f10 DiplomacyAgendaEnvironment::PushTextArguments
-// XP2 test 0x2433d90 DiplomacyAgendaEnvironment::GetEffectNameTextKey
