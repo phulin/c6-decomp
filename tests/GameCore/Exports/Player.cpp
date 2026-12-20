@@ -2,15 +2,11 @@
 
 // XP2 test 0x2c8c2c0 Player::operator delete
 // XP2 test 0x2c8c2d0 Player::operator new
-// XP2 test 0x2c8c2e0 Player::Player
-// XP2 test 0x2c8c340 Player::Player
-// XP2 test 0x2c8c380 Player::~Player
 // XP2 test 0x2c8c3c0 Player::QueryInterface
 // XP2 test 0x2c8c550 Player::Destroy
 // XP2 test 0x2c8c560 Player::GetScore
 // XP2 test 0x2c8c580 Player::GetEra
 // XP2 test 0x2c8c5a0 Player::GetCivilization
-// XP2 test 0x2c8c5c0 Player::GetID
 // XP2 test 0x2c8c5e0 Player::GetTeam
 // XP2 test 0x2c8c600 Player::IsTurnActive
 // XP2 test 0x2c8c620 Player::IsSimultaneousTurns

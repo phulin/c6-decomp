@@ -17,10 +17,10 @@ rva	implementation	test	status	limits
 0x2a53cb0	Simulation::Initialization::PlayerStream::ReadPath	tests/GameCore/Game/Initialization.cpp test_formation_stream	implemented	Replaces the cached path with the decoded node sequence.
 0x2a562e0	Simulation::Initialization::PlayerStream::WriteBonuses	tests/GameCore/Game/Initialization.cpp test_player_fields	implemented	Version 4. Uses the initialized government bonus order.
 0x2a56330	Simulation::Initialization::PlayerStream::ReadBonuses	tests/GameCore/Game/Initialization.cpp test_player_fields	implemented	Version 4 only. Resets amounts in the initialized bonus table before applying hash/value pairs.
-0x2a65360	GameCore::Player::Component::IInstance::IInstance	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Core initialization with C++ ownership.
-0x2a65380	GameCore::Player::Component::IInstance::~IInstance	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Non-deleting destructor.
-0x2a653a0	Simulation::Components::CorePlayerComponent::CorePlayerComponent	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Borrowed parent and initial active flag.
-0x2a653c0	Simulation::Components::CorePlayerComponent::~CorePlayerComponent	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Empty native body.
+0x2a65360	GameCore::Player::Component::IInstance::IInstance	tests/GameCore/Game/Components.cpp core_lifetimes	implemented	Core initialization with C++ ownership.
+0x2a65380	GameCore::Player::Component::IInstance::~IInstance	tests/GameCore/Game/Components.cpp core_lifetimes	implemented	Non-deleting destructor.
+0x2a653a0	CoreComponent<GameCore::Player::IInstance>::CoreComponent	tests/GameCore/Game/Components.cpp core_lifetimes	implemented	Borrowed parent and initial active flag.
+0x2a653c0	CoreComponent<GameCore::Player::IInstance>::~CoreComponent	tests/GameCore/Game/Components.cpp core_lifetimes	implemented	Empty native body.
 0x2aee400	Simulation::Initialization::PlayerStream::WriteEras	tests/GameCore/Game/Initialization.cpp test_player_fields	implemented	Version 2. Configuration supplies era hashes for both player fields.
 0x2aee450	Simulation::Initialization::PlayerStream::ReadEras	tests/GameCore/Game/Initialization.cpp test_player_fields	implemented	Version 2 only. Uses configured era definitions for both fields.
 0x2b04d70	Simulation::Initialization::PlayerStream::WriteFormations	tests/GameCore/Game/Initialization.cpp test_formation_stream	implemented	Version 1 and the recycled ID container.

@@ -100,8 +100,11 @@ Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, GameCore:
     return dynamic_cast<Bonuses*>(player.EditComponentByIndex(manager.bonuses_index));
 }
 
+void Bonuses::Initialize(Instance& owner) { Initialize(&owner); }
+
 // Linux XP2 RVA 0x2a567c0
-void Bonuses::Initialize(Instance& owner) {
+void Bonuses::Initialize(GameCore::Player::IInstance* playerInterface) {
+    auto& owner = *static_cast<Instance*>(playerInterface);
     m_pPlayer = &owner;
     m_syncArchive.SetID(owner.IsScratch() ? UINT32_MAX
         : ComponentID{GameCore::PlayerTypes(owner.GetID()), 0, ComponentID::PLAYER_BONUSES}.GetBits());

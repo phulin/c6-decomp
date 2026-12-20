@@ -38,6 +38,8 @@ BASES = {
         "0x29eda10", "Game/History/Manager", "GameCore::Game::History::DiplomaticVPChanged"),
     "GameCore::Player::Operations::BaseHandler": (
         "0x2b56080", "Player/Operations/Manager", "GameCore::Player::Operations::StartObserverMode"),
+    "GameCore::Player::Component::IInstance": (
+        "0x2a65390", "Player/Component/IInstance", "GameCore::Player::Governors"),
     "Database::IDatabaseLogger": ("0x2d32a50", "DatabaseLogger", "GameCore::DatabaseLogger"),
 }
 
@@ -46,10 +48,14 @@ BASES = {
 # permits concrete base objects or uses different component hierarchies.
 NATIVE_ONLY = {
     "GameCore::Map::IInstance": "0x2a443f0",
-    "GameCore::Player::Component::IInstance": "0x2a65390",
-    "CoreComponent<GameCore::Game::IInstance>": "0x2976df0",
-    "CoreComponent<GameCore::Map::IInstance>": "0x2a42730",
-    "CoreComponent<GameCore::Player::IInstance>": "0x2a653d0",
+}
+
+# The global templates are outside the GameCore catalog. DWARF DIEs
+# 0x783ece3, 0x836d318 and 0x851fdd6 declare the same pure slots 2..4.
+CORES = {
+    "Game": ("0x2976df0", "GameCore::Game::Stats"),
+    "Map": ("0x2a42730", "GameCore::Map::Feature::Manager"),
+    "Player": ("0x2a653d0", "GameCore::Player::Governors"),
 }
 
 
@@ -72,14 +78,14 @@ def check_source(owner, complete, deleting, module):
         marker = f"// XP2 declaration {deleting}"
         if owner == "GameCore::SharedParameters::Instance":
             marker += f"\n    // XP2 declaration {complete}"
-        signature = f"~{name}() override;" if name == "ProposeAction" else f"virtual ~{name}();"
+        signature = f"~{name}() override;" if name == "ProposeAction" or owner == "GameCore::Player::Component::IInstance" else f"virtual ~{name}();"
         require(f"{marker}\n    {signature}" in header, owner)
 
 
 def check_derived(native, types, tables, edges, owner, derived):
     current = derived
     while current != owner:
-        base, = types[current]["bases"]
+        base, = [b for b in types[current]["bases"] if b["offset"] == 0]
         require(base["decl"] == "public " + base["name"] and base["offset"] == 0, current)
         current = base["name"]
     rows = tables[derived]
@@ -95,6 +101,24 @@ def check_derived(native, types, tables, edges, owner, derived):
     require(native.body(deleting) == (
         "push rbx", "mov rbx,rdi", f'call {call["operand"][2:]} <{native.symbols[complete][0]}@plt>',
         "mov rdi,rbx", "pop rbx", "jmp 1e79f60 <operator delete(void*)@plt>"), deleting)
+
+
+def check_core(types, tables, owner, derived):
+    header = (ROOT / "include/CoreComponent.hpp").read_text()
+    rows = tables[owner]
+    require(len(rows) == 5 and all(r["external"] == "__cxa_pure_virtual" for r in rows[2:]), owner)
+    require(all(f'// Linux XP2 RVA {r["target"]}\n' in header for r in rows[:2])
+            and "virtual ~CoreComponent() = default;" in header, owner)
+    parent = owner[len("CoreComponent<"):-1]
+    interface = parent.replace("::IInstance", "::Component::IInstance")
+    require(types[interface]["size"] == 24 and types[interface]["bases"][0]["name"] == owner, interface)
+    for slot, method in enumerate(("Initialize", "Uninitialize", "Reset"), 2):
+        entry, = (m for m in types[derived]["members"] if m.get("slot") == slot)
+        require(entry["name"] == method and entry["virtual"]
+                and list(map(hex, entry["rvas"])) == [tables[derived][slot]["target"]]
+                and tables[interface][slot]["external"] == "__cxa_pure_virtual", derived)
+        if slot == 2:
+            require(f"Initialize({parent} *" in entry["decl"], derived)
 
 
 def check_logger(native, types, tables):
@@ -128,8 +152,12 @@ def verify():
     require(digest(catalog) == TYPES and digest(graph / "slots.tsv") == SLOTS
             and digest(graph / "direct.tsv") == DIRECT, "wrong DWARF, vtable or direct edge index")
     descendants = {derived for _, _, derived in BASES.values()}
+    cores = {f"CoreComponent<GameCore::{scope}::IInstance>": pair for scope, pair in CORES.items()}
+    descendants.update(derived for _, derived in cores.values())
+    descendants.add("GameCore::Player::Instance")
     addresses = NATIVE_ONLY | {owner: entry[0] for owner, entry in BASES.items()}
-    owners = addresses.keys() | descendants
+    addresses.update({owner: pair[0] for owner, pair in cores.items()})
+    owners = addresses.keys() | descendants | {f"GameCore::{scope}::Component::IInstance" for scope in CORES}
     with catalog.open() as stream:
         types = {t["name"]: t for t in map(json.loads, stream) if t["name"] in owners}
     tables = defaultdict(list)
@@ -147,6 +175,9 @@ def verify():
         if row["source"] in paths:
             edges[row["source"]].append(row)
     check_logger(native, types, tables)
+    player = "GameCore::Player::Instance"
+    require(tables[player][1]["target"] == "0x2b2f4a0", player)
+    check_derived(native, types, tables, edges, "GameCore::Player::IInstance", player)
     with native.image.open("rb") as image:
         for owner, address in addresses.items():
             rows = tables[owner]
@@ -158,11 +189,16 @@ def verify():
                     and image.read(2) == b"\x0f\x0b" and native.body(address) == ("ud2",), owner)
             if owner in NATIVE_ONLY:
                 continue
+            if owner in cores:
+                _, derived = cores[owner]
+                check_core(types, tables, owner, derived)
+                check_derived(native, types, tables, edges, owner, derived)
+                continue
             _, module, derived = BASES[owner]
             pure = {int(r["slot"], 16) // 8 for r in rows if r["external"] == "__cxa_pure_virtual"}
             if owner == "GameCore::City::Operations::BaseHandler":
                 require(pure == {4, 5, 7, 8, 11}, owner)
-            elif owner == "GameCore::SharedParameters::Instance":
+            elif owner in ("GameCore::SharedParameters::Instance", "GameCore::Player::Component::IInstance"):
                 require(pure == {2, 3, 4}, owner)
             elif owner == "GameCore::Diplomacy::Statement::Instance":
                 require(pure == {3, 9, 10, 11, 12}, owner)
@@ -177,7 +213,7 @@ def verify():
             check_source(owner, complete, address, module)
             check_derived(native, types, tables, edges, owner, derived)
     print(f"{len(traps)} abstract XP2 D0 slots verified, "
-          f"{len(BASES)} paired C++ definitions and {len(paths)} derived deletion paths")
+          f"{len(BASES) + len(cores)} paired C++ definitions and {len(paths)} derived deletion paths")
 
 
 if __name__ == "__main__":

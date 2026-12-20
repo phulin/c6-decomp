@@ -2111,8 +2111,8 @@ NameManager& Instance::EditNameManager() {
     return *state->name_manager;
 }
 
-// XP2 pending 0x2b2f4a0
-void Instance::Destruct() {
+// Linux XP2 RVA 0x2b2f4a0
+Instance::~Instance() = default;
     /* XP2 assembly
     0x2b2f4a0: push   rbx
     0x2b2f4a1: mov    rbx,rdi
@@ -2121,8 +2121,6 @@ void Instance::Destruct() {
     0x2b2f4ac: pop    rbx
     0x2b2f4ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
-    ::xp2::unimplemented(0x2b2f4a0);
-}
 
 // XP2 pending 0x2b312f0
 bool Instance::RestoreVisualState() {

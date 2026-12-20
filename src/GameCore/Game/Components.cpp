@@ -359,16 +359,6 @@ void Manager::Uninitialize() {
 
 } // namespace GameCore::Rules
 
-namespace GameCore::Player::Component {
-
-// Linux XP2 RVA 0x2a65360
-IInstance::IInstance() = default;
-
-// Linux XP2 RVA 0x2a65380
-IInstance::~IInstance() = default;
-
-} // namespace GameCore::Player::Component
-
 namespace Simulation::Components {
 
 PlayerManager* Game::ActiveManager() const {

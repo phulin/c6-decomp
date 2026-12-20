@@ -412,9 +412,10 @@ struct Governors : Component::IInstance {
     Simulation::Governors::Site* find(Simulation::Governors::CityID) const;
     void sync();
     void Initialize() override;
-    void Initialize(Instance&);
+    void Initialize(Instance& owner);
+    void Initialize(GameCore::Player::IInstance*) override;
     void Uninitialize() override;
-    void Reset();
+    void Reset() override;
     void ResetPlayer() override;
     [[nodiscard]] const GovernorList& GetGovernors() const;
     [[nodiscard]] GovernorList::const_iterator begin() const;
@@ -493,6 +494,8 @@ namespace Simulation::Governors {
 struct GovernorComponent final : GameCore::Player::Component::IInstance {
     explicit GovernorComponent(GameCore::Player::Governors& state);
     GameCore::Player::Governors& state;
+    void Initialize(GameCore::Player::IInstance*) override;
+    void Reset() override;
     void InitializePlayer(Int) override;
     void ResetPlayer() override;
     void Uninitialize() override;

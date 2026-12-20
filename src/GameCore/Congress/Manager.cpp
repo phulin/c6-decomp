@@ -67,6 +67,12 @@ void emit(GameCore::Congress::Manager& manager, Signal signal, Int value = -1) {
 }
 } // namespace
 
+void PlayerBinding::Initialize(GameCore::Player::IInstance* owner) {
+    InitializePlayer(static_cast<GameCore::Player::Instance*>(owner)->GetID());
+}
+
+void PlayerBinding::Reset() { if (state) state->Reset(); }
+
 void PlayerBinding::InitializePlayer(Int owner) {
     state = &session.players[owner];
     state->id = owner;
@@ -133,8 +139,11 @@ Congress* Congress::Edit(Simulation::Components::PlayerManager& manager, Player:
     return dynamic_cast<Congress*>(slot);
 }
 
+void Congress::Initialize(Instance& owner) { Initialize(&owner); }
+
 // Linux XP2 RVA 0x2a66450
-void Congress::Initialize(Instance& owner) {
+void Congress::Initialize(GameCore::Player::IInstance* playerInterface) {
+    auto& owner = *static_cast<Instance*>(playerInterface);
     m_pPlayer = &owner;
     id = owner.GetID();
     m_syncArchive.SetID(owner.IsParticipant() ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CONGRESS}.GetBits() : UINT32_MAX);

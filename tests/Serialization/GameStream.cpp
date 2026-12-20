@@ -5217,6 +5217,8 @@ void instance_destruction() {
     using Log = std::vector<std::string>;
     Log log;
     struct Release final : GameCore::Player::Component::IInstance {
+        void Initialize(GameCore::Player::IInstance* owner) override { parent = owner; }
+        void Reset() override {}
         Log& log;
         std::string name;
         Release(Log& trace, std::string name) : log(trace), name(std::move(name)) {}

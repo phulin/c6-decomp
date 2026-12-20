@@ -2,20 +2,8 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c8d150
-IPlayer1::IPlayer1() {
-    /* XP2 assembly
-    0x2c8d150: push   rbx
-    0x2c8d151: mov    rbx,rdi
-    0x2c8d154: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c8d159: mov    rax,QWORD PTR [rip+0xe88598]        # 3b156f8 <vtable for GameCore::Interfaces::IPlayer1+0x26b70>
-    0x2c8d160: add    rax,0x10
-    0x2c8d164: mov    QWORD PTR [rbx],rax
-    0x2c8d167: pop    rbx
-    0x2c8d168: ret
-    */
-    xp2::unimplemented(0x2c8d150);
-}
+// Linux XP2 RVA 0x2c8d150
+IPlayer1::IPlayer1() = default;
 
 // XP2 pending 0x2c8d170
 ::Types::GUID IPlayer1::GetInterfaceId() {

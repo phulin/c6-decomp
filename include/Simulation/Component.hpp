@@ -28,18 +28,4 @@ struct Game;
 struct PlayerManager;
 using Factory = std::function<std::unique_ptr<Component>()>;
 
-template<class Parent>
-struct CoreComponent : Component {
-    Parent* parent;
-    bool active;
-
-    // Linux XP2 RVA 0x2a653a0
-    // Linux XP2 RVA 0x2a42700
-    explicit CoreComponent(Parent* owner = nullptr) : parent(owner), active(true) {}
-    // Linux XP2 RVA 0x2a653c0, 0x2a42720
-    ~CoreComponent() override = default;
-};
-
-using CorePlayerComponent = CoreComponent<GameCore::Player::Instance>;
-
 } // namespace Simulation::Components

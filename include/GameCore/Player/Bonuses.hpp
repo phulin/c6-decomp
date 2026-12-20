@@ -47,7 +47,8 @@ struct Bonuses final : GameCore::Player::Component::IInstance {
     static Bonuses* Create();
     using GameCore::Player::Component::IInstance::Initialize;
     void Initialize(Instance& owner);
-    void Reset();
+    void Initialize(GameCore::Player::IInstance*) override;
+    void Reset() override;
     void ResetPlayer() override;
     void Uninitialize() override;
 
