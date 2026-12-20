@@ -189,7 +189,7 @@ rva	implementation	test	status	limits
 0x2433500	GameEffects::Effects::AdjustUnitProduction::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
 0x2433510	GameEffects::Effects::AdjustUnitProduction::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	-
 0x26afa70	GameCore::Unit::Manager::GetEra	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Start chronology from the active configuration. Technology and civic era references use collection indices in this simulator.
-0x28527b0	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	City center, map and river crossing query from the district binding.
+0x28527b0	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Uses the parent city center and live terrain crossing toward the adjacent construction plot. Missing city or terrain gives unity. XP2 spelling Calclulated.
 0x28588f0	GameCore::City::BuildQueue::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
 0x285f5e0	GameCore::City::BuildQueue::GetBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x285f600	GameCore::City::BuildQueue::GetBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.

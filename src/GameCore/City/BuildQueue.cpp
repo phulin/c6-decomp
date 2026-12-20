@@ -309,7 +309,7 @@ ProductionRules BuildingModifiers(const GameCore::City::BuildQueue& queue, std::
     } else {
         if (queue.effects.buildings || queue.GetBuildingNonWonderProductionModifier() != one)
             rules.non_wonder_q8 = queue.GetBuildingNonWonderProductionModifier();
-        if (queue.effects.districts)
+        if (queue.parent || queue.effects.districts)
             rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(index);
     }
     return rules;
@@ -841,18 +841,31 @@ std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() cons
     return adjacent_city_river_district_q8;
 }
 
+namespace {
+bool crosses_city_river(const Instance& city, std::int32_t target, std::int32_t fallback = -1) {
+    const auto* world = city.districts.world;
+    if (!world || !world->grants.game.map) return false;
+    const auto& map = *world->grants.game.map;
+    const auto* plot = map.GetPlot(target);
+    if (!plot && fallback != -1) plot = map.GetPlot(fallback);
+    const auto* center = city.GetPlot(map);
+    if (!center || !plot || map.GetPlotDistance(plot->location, center->location) != 1) return false;
+
+    const auto direction = map.GetDirectionToPlot(center->location, plot->location);
+    const auto* instance = world->grants.game.map_instance;
+    const auto* terrain = instance ? &instance->GetTerrainBuilder() : world->terrain_builder;
+    if (!terrain || &terrain->world.build.game != world) return false;
+    const auto edge = terrain->edges.find(center->index);
+    return edge != terrain->edges.end() && edge->second.IsRiverCrossing(direction);
+}
+} // namespace
+
 // Linux XP2 RVA 0x2853480
 std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
     std::int32_t index, std::int32_t fallback_plot) const {
     const auto multiplier = GetAdjacentCityRiverDistrictProductionMultiplier();
-    if (multiplier <= Simulation::one) return Simulation::one;
-    const auto& work = *effects.districts;
-    const auto& map = work.Yields().map;
-    auto* plot = map.GetPlot(GetZoningPlot(index));
-    if (!plot) plot = map.GetPlot(fallback_plot);
-    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return Simulation::one;
-    const auto direction = map.GetDirectionToPlot(work.center, plot->index);
-    return work.river_crossing && work.river_crossing(direction) ? multiplier : Simulation::one;
+    if (multiplier <= Simulation::one || !parent) return Simulation::one;
+    return crosses_city_river(GetCity(), GetZoningPlot(index), fallback_plot) ? multiplier : Simulation::one;
 }
 
 // Linux XP2 RVA 0x285cd30
@@ -3475,13 +3488,8 @@ std::int32_t BuildQueue::GetBuildingProductionModifier() const noexcept {
 // Linux XP2 RVA 0x28527b0
 std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const {
     const auto multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
-    if (multiplier <= Simulation::one || !effects.districts) return Simulation::one;
-    const auto& work = *effects.districts;
-    const auto& map = work.Yields().map;
-    const auto* plot = map.GetPlot(GetConstructionPlot(index));
-    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return Simulation::one;
-    const auto direction = map.GetDirectionToPlot(work.center, plot->index);
-    return work.river_crossing && work.river_crossing(direction) ? multiplier : Simulation::one;
+    if (multiplier <= Simulation::one || !parent) return Simulation::one;
+    return crosses_city_river(GetCity(), GetConstructionPlot(index)) ? multiplier : Simulation::one;
 }
 
 // Linux XP2 RVA 0x241ff60

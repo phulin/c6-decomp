@@ -2,6 +2,8 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "Simulation/CityTransfer/Player.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
@@ -222,8 +224,16 @@ void CheckCityYields() {
 
 void CheckPlotEffects() {
     Test::CityProductionFixture live;
-    Fixture f{&live.queue};
-    auto& q = f.queue;
+    GameCore::Map::Instance map{live.map, live.world};
+    live.game.map_instance = &map;
+    live.city.districts.world = &live.cities;
+    auto& terrain = map.GetTerrainBuilder();
+    const auto* center = live.city.GetPlot(live.map);
+    auto& q = live.queue;
+    q.parent = &live.city;
+    q.building_multipliers_q8.assign(4, 256);
+    q.buildings_q8.resize(4);
+    q.construction_plots.assign(4, -1);
     auto river = Test::CreateAmount<GameEffects::Effects::AdjustRiverDistrictProduction>(live, "25.00390625");
     auto river_wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustRiverWonderProduction>(live, "25.00390625");
     auto wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustWonderProduction>(live, "25.00390625");
@@ -239,23 +249,30 @@ void CheckPlotEffects() {
         district_crossing->Apply(live.subject, 0) &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 320 &&
         q.GetAdjacentCityRiverBuildingProductionMultiplier() == 320, "two city edge factors");
-    int calls = 0;
-    f.districts.river_crossing = [&](int direction) {
-        ++calls;
-        return direction == f.map.GetDirectionToPlot(502, 503);
-    };
-    q.SetConstructionPlot(1, 504);
-    q.SetConstructionPlot(2, 501);
-    q.SetConstructionPlot(3, 503);
+    const auto east = live.p->index;
+    q.SetConstructionPlot(1, east + 1);
+    q.SetConstructionPlot(2, center->index - 1);
+    q.SetConstructionPlot(3, east);
+    terrain.SetWOfRiver(*live.p, true, 0);
+    Check(q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 256,
+          "river on the far side of the building does not cross the city edge");
+    terrain.SetWOfRiver(*center, true, 0);
     Check(q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(0) == 256 &&
-        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(1) == 256 && calls == 0 &&
+        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(1) == 256 &&
         q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(2) == 256 &&
-        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 320 && calls == 2,
+        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 320,
         "building location must be adjacent and across the correct city edge");
+    q.SetConstructionPlot(0, 999);
+    Check(q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(0) == 256,
+          "out-of-map construction site");
     q.ChangeProductionModifier(GameCore::BuildingTypes(3), 50);
     q.ChangeBuildingNonWonderProductionModifier(25);
     const ProductionItem item{ProductionKind::building, 3};
     Check(q.GetTurnsLeft(item, {.cost = 7}, 256) == 3, "estimate includes building, non-wonder and edge factors");
+    terrain.SetWOfRiver(*center, false, -1);
+    Check(q.GetTurnsLeft(item, {.cost = 7}, 256) == 4 && !live.gameplay.calls,
+          "removal immediately changes the building estimate without RNG");
+    terrain.SetWOfRiver(*center, true, 0);
     ProgressUpdateParameters update;
     update.amount_q8 = 256;
     q.UpdateBuildingProgress({item}, {}, update, nullptr);
@@ -265,7 +282,7 @@ void CheckPlotEffects() {
     q.UpdateBuildingProgress({item}, {.wonder = true}, update, nullptr);
     Check(update.amount_q8 == 480 && q.buildings_q8[3] == 1080, "wonder skips ordinary edge and non-wonder bonuses");
     Check(crossing->Remove(live.subject, 0) && district_crossing->Remove(live.subject, 0) &&
-        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 256 && calls == 4 &&
+        q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 256 &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 256, "neutral factor bypasses crossing queries");
     Check(river->Remove(live.subject, 0) && river_wonder->Remove(live.subject, 0) && wonder->Remove(live.subject, 0) && resources->Remove(live.subject, 0) &&
         q.river_district_q8 == 256 && q.river_wonder_q8 == 256 && q.wonder_q8 == 256 &&
