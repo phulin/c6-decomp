@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "FixedPointT.hpp"
@@ -42,10 +43,17 @@ private:
     FAutoVariable<YieldValues, GlobalAi> m_yieldAdvantage{"m_yieldAdvantage", m_syncArchive};
     FAutoVariable<YieldValues, GlobalAi> m_yieldError{"m_yieldError", m_syncArchive};
     FAutoVariable<unsigned int, GlobalAi> m_numStartingCities{"m_numStartingCities", m_syncArchive};
+    FAutoVariable<int, GlobalAi> m_processingAis{"m_processingAis", m_syncArchive, 0};
+    FAutoVariable<FixedPoint, GlobalAi> discount{"m_defaultAiDiscount", m_syncArchive, FixedPoint{2}};
+    FAutoVariable<std::vector<int>, GlobalAi> horizons{"m_valueHorizons", m_syncArchive};
     FAutoVariable<MayhemTracker, GlobalAi> m_mayhemTracker{"m_mayhemTracker", m_syncArchive}; // 0x158
     FAutoVariable<Control::Factory, GlobalAi> m_controlFactory{"m_controlFactory", m_syncArchive};
 public:
     UnitEfficiencyManager m_unitEfficiencies;
+    GameEffectAnalyzer m_effectAnalyzer;
+private:
+    BoostSupportFunctions m_boostSupport;
+public:
     DiplomaticSupport m_diplomaticSupport; // 0x318
 private:
     CongressSupport m_congressSupport; // 0x368
@@ -57,7 +65,6 @@ private:
     EspionageManager m_espionageManager; // 0x3e8
     ReligiousManager m_religiousManager; // 0x408
 public:
-    GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
     Simulation::AiIndices indices;
@@ -65,11 +72,11 @@ public:
     Platform::JobListHandle m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};
     bool m_bJobsReleasedGameCoreLock{};
-    std::int32_t work_count = 0;
+    int& work_count = m_processingAis.m_value;
     // Values after speed adjustment at 0x20f6c40. An empty list means
     // the host has not supplied initialization state for valuation yet.
-    FixedPointT<8> m_defaultAiDiscount{};
-    std::vector<int> m_valueHorizons{};
+    FixedPoint& m_defaultAiDiscount = discount.m_value;
+    std::vector<int>& m_valueHorizons = horizons.m_value;
     using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
     using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
@@ -91,7 +98,6 @@ private:
     Lists::Handler<int> m_favoredWonderQuery;
     Lists::Handler<int> m_favoredDistrictQuery;
     Lists::Handler<int> m_favoredCommemorationsQuery;
-    BoostSupportFunctions m_boostSupport;
     Lists::Handler<BoostSupport> m_techBoostSupportQuery;
     Lists::Handler<DiplomaticPreference> m_favoredAllianceQuery;
     Lists::Handler<int> m_favoredDiploActionQuery;
@@ -131,6 +137,14 @@ public:
     ProjectModifiers m_projectModifiers; // 0x2db0
     UnitAbilityModifiers m_unitAbilityModifiers; // 0x2dc8
 
+private:
+    // Keep standalone signal endpoints alive even when the game stream resets first.
+    std::shared_ptr<Message::ISignal> endpoints[9];
+    Message::Handle combat, denouncement, nuclearLaunch, buildingPillage, districtPillage,
+                    improvementPillage, playerDestruction, warDeclaration, playerIntroduction;
+    void SubscribeEvents();
+    void UnsubscribeEvents();
+public:
     // Join outstanding workers before tearing down their shared AI state.
     Platform::JobSet m_aiJobs;
     [[nodiscard]] bool IsProcessingAi() const noexcept;
@@ -163,9 +177,9 @@ public:
     void Write(Serialization::OStream & stream) const;
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x20f59a0
-    static void Construct();
+    GlobalAi();
     // XP2 declaration 0x20f6760
-    void Destruct();
+    ~GlobalAi();
     void Initialize();
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
     void InitArchive();

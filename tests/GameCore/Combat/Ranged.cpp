@@ -1,3 +1,6 @@
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -4677,12 +4680,105 @@ void air_locations() {
           "successful execution consumes attack even when support blocks pillage");
 }
 
+void globalEvents() {
+    using GameCore::Context::Globals;
+    auto* previous = Globals::GetContext();
+    auto* previousGame = Globals::GetGame();
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    auto& repo = context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::Instance active;
+    Globals::ms_pkCurrentGame = &active;
+    auto& ai = context.global_ai;
+    active.global_ai = &ai;
+    auto& signals = f.game.GetSignals();
+    auto& slot = f.config.slots[0];
+    slot.level = Religion::minor_level;
+    f.config.slots[barbarian].level = Initialization::barbarian;
+    for (int id : {0, barbarian}) {
+        f.game.players[id].game = &f.game;
+        f.game.players[id].id = id;
+    }
+    const auto calls = f.gameplay.GetCallCount();
+    const auto seed = f.gameplay.GetSeed();
+    auto speed = std::make_unique<GameCore::Definition::GameSpeed>();
+    speed->hash = f.config.GetGameSpeedType();
+    speed->cost_multiplier = 150;
+    const_cast<GameCore::Definition::GameSpeedCollection&>(repo->GetGameSpeedDefinitions()).push_back(std::move(speed));
+    auto agenda = std::make_unique<GameCore::Definition::Agenda>();
+    agenda->SetAgendaType("AGENDA_STARTUP");
+    agenda->SetCollectionIndex(0);
+    const auto hash = agenda->GetTypeHash();
+    const_cast<GameCore::Definition::AgendaCollection&>(repo->GetAgendaDefinitions()).push_back(std::move(agenda));
+    for (auto missing : {0u, UINT32_MAX, hash + 1}) {
+        slot.agenda = missing;
+        check(int(ai.GetHistoricalAgenda(&f.game.players[0])) == -1, "unknown agenda");
+    }
+    slot.agenda = f.config.slots[barbarian].agenda = hash;
+    check(int(ai.GetHistoricalAgenda(&f.game.players[0])) == 0 &&
+          int(ai.GetHistoricalAgenda(&f.game.players[barbarian])) == -1, "configured agenda and barbarian exclusion");
+    Initialization::AgendaRules rules;
+    rules.agendas.resize(1);
+    f.game.agenda_rules = &rules;
+    f.game.lists.majors = {0};
+    slot.level = Initialization::major;
+    f.game.InitializePlayerHistoricalAgendas();
+    check(f.game.players[0].GetAgendas().at(0) == 0 && f.game.players[0].agenda_visibility.at(0) == 0,
+          "historical agenda applied from active catalog");
+    check(ai.m_syncArchive.variables.size() == 8 && ai.GetDefaultAiDiscount() == FixedPointT<8>{2} &&
+          !ai.IsInitialized() && !ai.IsProcessingAi(), "global construction");
+    GameCore::AI::Operation::OperationEvaluator::StartupGame();
+    ai.ProcessAi();
+    ai.Initialize();
+    ai.Initialize();
+    check(ai.GetDefaultAiDiscount().GetRaw() == 341 && ai.m_valueHorizons == std::vector<int>{75, 150, 300, 50},
+          "inverse discount and three scaled horizons");
+    auto total = [&] { return ai.GetMayhemTracker().GetMayhem(); };
+    signals.building_pillage_changed.Emit(nullptr, 0, false);
+    check(!ai.IsProcessingAi() && total() == 0, "startup and building repair");
+    signals.building_pillage_changed.Emit(nullptr, 0, true);
+    signals.district_pillaged.Emit(nullptr);
+    signals.improvement_pillaged.Emit(nullptr, 0);
+    check(total() == 5, "district uses building weight");
+    signals.unit_wmd_strike.Emit(nullptr, nullptr, 0);
+    signals.player_denounced.Emit(&f.game.players[0], &f.game.players[barbarian]);
+    signals.player_destroyed.Emit(barbarian);
+    signals.war_declared.Emit(0, barbarian, 0, false);
+    check(total() == 11, "launch and denouncement, barbarian exclusions");
+    GameCore::Combat::Results result{&f.a.actor, &f.d.actor};
+    signals.combat_occurred.Emit(result);
+    check(total() == 11.5f, "barbarian combat");
+    f.d.unit.health.damage = f.d.unit.health.max_damage;
+    signals.combat_occurred.Emit(result);
+    check(total() == 12.5f, "barbarian death");
+    result.SetUnit(Slot::attacker, nullptr);
+    result.SetDistrict(Slot::attacker, &f.district);
+    signals.combat_occurred.Emit(result);
+    check(total() == 14, "district killing a barbarian uses the full unit death weight");
+    f.config.slots[barbarian].level = Religion::minor_level;
+    signals.player_destroyed.Emit(barbarian);
+    signals.war_declared.Emit(0, barbarian, 0x73b8c966, true);
+    signals.war_declared.Emit(0, barbarian, 0x4396d725, false);
+    signals.war_declared.Emit(0, barbarian, 0, false);
+    check(total() == 24, "destruction and half, double, standard declarations");
+    ai.Uninitialize();
+    signals.building_pillage_changed.Emit(nullptr, 0, true);
+    check(total() == 24 && signals.player_introduced.Empty(), "global event teardown");
+    ai.Initialize();
+    signals.district_pillaged.Emit(nullptr);
+    check(total() == 2 && seed == f.gameplay.GetSeed() && calls == f.gameplay.GetCallCount(),
+          "restart resets mayhem and subscribes once without random draws");
+    ai.Uninitialize();
+    Globals::ms_pkCurrentGame = previousGame;
+    Globals::ms_pkCurrentContext = previous;
+}
 } // namespace
 int main() {
     const PromotionClasses classes{{9, 11}};
     check(classes.size() == 2 && classes.GetCount() == 2 && classes.At(1) == &classes.hashes[1] &&
           !classes.At(2) && !classes.At(UINT32_MAX) && !PromotionClasses{}.GetCount(), "promotion class rows");
     try {
+        globalEvents();
         registration();
         actor_fields();
         legality();

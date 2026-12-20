@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "Simulation/Religion/Types.hpp"
@@ -997,6 +999,15 @@ void Initializer::InitializeComponents() {
 // Linux XP2 RVA 0x2661530
 bool Initializer::IsInitialized() const noexcept { return initialized; }
 
+namespace {
+GameCore::AI::GlobalAi* boundGlobalAi(Initializer& game) {
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* context = GameCore::Context::Globals::GetContext();
+    if (!active || !active->HasGlobalAi() || !context || &context->GetStream().game != &game) return nullptr;
+    return &active->EditGlobalAi();
+}
+} // namespace
+
 // Linux XP2 RVA 0x2661150
 bool Initializer::InitializeGame() {
     if (IsInitialized()) return true;
@@ -1037,9 +1048,16 @@ bool Initializer::InitializeGame() {
     else effects.Run(Step::subscribe_map_initialized);
     effects.Run(Step::formation_movement);
     effects.Run(Step::trade_movement);
-    effects.Run(Step::uninitialize_global_ai);
-    if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive())
-        effects.Run(Step::initialize_global_ai);
+    auto* ai = boundGlobalAi(*this);
+    if (ai) ai->Uninitialize();
+    else effects.Run(Step::uninitialize_global_ai);
+    if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive()) {
+        const auto* definitions = ai ? GameCore::Context::Globals::GetDefinitions() : nullptr;
+        // Archive hosts can supply a database interface without gameplay rules.
+        if (ai && definitions && (!GameCore::Context::Globals::GetGameplayDatabase() ||
+                                  definitions->GetAllowedMoveDefinitions().GetCount())) ai->Initialize();
+        else effects.Run(Step::initialize_global_ai);
+    }
     if (map_instance) map_instance->Initialize();
     else effects.Run(Step::initialize_map_manager);
     InitializeProcessor();
@@ -1332,7 +1350,8 @@ void Initializer::InitializePlayer(Id id) {
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.culture_ai || player.research_ai || player.behavior_trees || (player.GetCityManager() && player.roster && player.ai_control) ||
+        player.culture_ai || player.research_ai || player.behavior_trees || player.influence_map ||
+        player.unit_planning || player.grand_strategic_ai || (player.GetCityManager() && player.roster && player.ai_control) ||
         GameCore::AI::Governors::Find(player))
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
@@ -1346,10 +1365,12 @@ void Initializer::InitializePlayers() {
     for (Id id = 0; id < 64; ++id) {
         if (config.slots[id].IsParticipant()) InitializePlayer(id);
     }
-    effects.Run(Step::wait_ai_jobs);
+    if (auto* ai = boundGlobalAi(*this)) ai->WaitForJobs();
+    else effects.Run(Step::wait_ai_jobs);
     for (Id id = 0; id < 64; ++id) {
         if (config.slots[id].IsParticipant() && processor.players[id].valid) {
             effects.Run(Step::player_signal, id);
+            GetSignals().player_initialized.Emit(&players[id]);
         }
     }
     InitializeLists();
@@ -1633,7 +1654,11 @@ void Initializer::InitializePlayerRandomAgendas(Id count, const std::vector<Id>&
 // Linux XP2 RVA 0x29f6d10
 void Initializer::InitializePlayerHistoricalAgendas() {
     for (Id id : lists.majors) {
-        const Id agenda = effects.HistoricalAgenda(id);
+        const auto* context = GameCore::Context::Globals::GetContext();
+        const bool live = context && &context->GetStream().game == this && context->GetDefinitions() &&
+                          context->GetDefinitions()->GetAgendaDefinitions().GetCount() && players[id].game == this;
+        const Id agenda = live ? int(GameCore::AI::GlobalAi::GetHistoricalAgenda(&players[id]))
+                               : effects.HistoricalAgenda(id);
         if (agenda == -1) continue;
         if (agenda_rules) players[id].AddAgenda(agenda, 0);
         else effects.Run(Step::historical_agenda, id, agenda);
@@ -2593,7 +2618,8 @@ void Instance::InitializeAiSystems() {
                           districts->sites && game && game->map_instance && game->visibility;
     const bool startCities = cities && roster && !cities->IsInitialized();
     bool unitAI = false;
-    if (game && ai_control && (startCities || grand_strategic_ai || m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
+    if (game && ai_control && (unit_planning || influence_map || startCities || grand_strategic_ai ||
+                               m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
                                      IsFreeCities(game->config));
@@ -2603,6 +2629,7 @@ void Instance::InitializeAiSystems() {
             if (control.owner && control.owner != this) throw std::logic_error("foreign AI control manager");
             if (!control.IsInitialized()) control.Initialize(this);
             if (unit_planning) EditUnitPlanning().Initialize(this);
+            if (influence_map && !influence_map->boundTo(*this)) influence_map->Initialize(this);
             if (startCities) cities->Initialize(this);
         }
     }

@@ -4943,6 +4943,8 @@ void unitControllerStartup(Fixture& f) {
     auto& slot = f.config.slots[2];
     player.game = &f.game;
     player.id = 2;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
     AI::Control::Manager control;
     AI::Homeland homeland;
     AI::Tactical tactical;
@@ -4955,12 +4957,12 @@ void unitControllerStartup(Fixture& f) {
     slot.SetAsHuman();
     slot.level = Religion::minor_level;
     player.InitializeAiSystems();
-    check(!control.IsInitialized() && !homeland.IsInitialized() && !tactical.IsInitialized(),
+    check(!influence.boundTo(player) && !control.IsInitialized() && !homeland.IsInitialized() && !tactical.IsInitialized(),
           "external players never register automated unit orders");
     slot.SetAsAI();
     player.InitializeAiSystems();
     player.InitializeAiSystems();
-    check(control.IsInitialized() && control.owner == &player && control.m_syncArchive.GetID() == UINT32_MAX &&
+    check(influence.boundTo(player) && control.IsInitialized() && control.owner == &player && control.m_syncArchive.GetID() == UINT32_MAX &&
           &player.GetHomelandAI() == &homeland && &player.GetTacticalAI() == &tactical &&
           control.controllers.size() == 2 && control.Find(0x10000) && control.Find(0x20001) &&
           control.Find(0x10000)->run_priority == AI::Control::ControlPriority{0} &&
@@ -4975,7 +4977,7 @@ void unitControllerStartup(Fixture& f) {
     auto finish = control.finish.front();
     player.initialized = true;
     f.game.UninitializePlayerInstance(2);
-    check(!player.player_signals && !player.ai_control && !player.m_pkHomelandAI && !player.m_pkTacticalAI &&
+    check(!player.influence_map && !influence.boundTo(player) && !player.player_signals && !player.ai_control && !player.m_pkHomelandAI && !player.m_pkTacticalAI &&
           !homeland.IsInitialized() && !tactical.IsInitialized() && !control.IsInitialized() &&
           control.controllers.empty() && control.update.empty() && control.finish.empty() && poll(1),
           "player shutdown disconnects cached slots before destroying its signals");
@@ -7126,6 +7128,7 @@ void cityStateOpening(int monumentCulture) {
     definitions.global_ai.InitializeAnalyzers();
     definitions.global_ai.m_unitAbilityModifiers.resize(2);
     definitions.global_ai.m_valueHorizons = {10, 100};
+    definitions.global_ai.m_defaultAiDiscount = 0; // Compare undiscounted full turns of income.
     player.era = 0;
     f.stats.player = &f.player;
     f.player.statistics = &f.stats;
@@ -7196,8 +7199,8 @@ void cityStateOpening(int monumentCulture) {
     player.external_targets = &targets;
     targets.EditKnowledgeBase().Initialize(&player);
     AI::InfluenceMap influence;
+    influence.Initialize(&player);
     influence.bindMap(f.map).resize(f.map.GetPlotCount());
-    player.influence_map = &influence;
     auto a = f.add(0);
     auto& unit = a.unit;
     const auto id = unit.GetID();
