@@ -10,6 +10,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +26,22 @@ void CultureBombed::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23782a0
 CultureBombed::~CultureBombed() {
     m_OnCultureBombedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2378190
+bool CultureBombed::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCultureBombedHandle = parameters.GameEffects.GetSignals().OnPlotAcquiredFromCultureBomb.Subscribe(
+        // Linux XP2 RVA 0x23fedf0
+        [this](
+            GameCore::PlayerTypes eConqueror,
+            const GameCore::PlotCoord&,
+            const GameCore::PlotCoord&,
+            GameCore::BuildingTypes,
+            GameCore::ImprovementTypes,
+            GameCore::PlayerTypes eFormerOwner) {
+            OnCultureBombed(eConqueror, eFormerOwner);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

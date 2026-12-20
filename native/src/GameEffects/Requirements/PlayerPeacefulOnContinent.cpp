@@ -10,6 +10,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +34,16 @@ void PlayerPeacefulOnContinent::OnPeaceDeclared(
     const GameEffects::PlayerReference & b) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c2500
+bool PlayerPeacefulOnContinent::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPeaceDeclaredHandle = parameters.GameEffects.GetSignals().OnPeaceDeclared.Subscribe(
+        // Linux XP2 RVA 0x2416050
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+            OnPeaceDeclared(a, b);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

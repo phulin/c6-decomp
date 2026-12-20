@@ -6,6 +6,10 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +25,20 @@ PlayerHasScienceVP::~PlayerHasScienceVP() {
 // Linux XP2 RVA 0x23f3380
 const char* PlayerHasScienceVP::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_SCIENCE_VICTORY_POINTS";
+}
+
+// Linux XP2 RVA 0x23f3680
+RequirementState PlayerHasScienceVP::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* player = view->GetPlayer();
+    return player->GetStats().GetScienceVictoryPoints() >= player->GetStats().GetScienceVictoryPointsTotalNeeded()
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23f3700
+void PlayerHasScienceVP::OnScienceVPEarned(GameCore::PlayerTypes player) {
+    if (m_PlayerId == player) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

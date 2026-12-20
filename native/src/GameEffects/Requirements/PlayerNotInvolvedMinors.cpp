@@ -12,6 +12,8 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -53,6 +55,32 @@ void PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken(
     int) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c19e0
+bool PlayerNotInvolvedMinors::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x2415b10
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+            OnWarDeclared(a, b, warType);
+        });
+    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
+        // Linux XP2 RVA 0x2415bf0
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+            OnPeaceDeclared(a, b);
+        });
+    m_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe(
+        // Linux XP2 RVA 0x2415cd0
+        [this](
+            GameCore::Player::Instance* a,
+            GameCore::Player::Instance* b,
+            int iTokensReceived,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

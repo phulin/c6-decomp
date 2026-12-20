@@ -17,6 +17,8 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +32,16 @@ void PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2385250
 PlayerHasSameGovernment::~PlayerHasSameGovernment() {
     m_OnGovernmentChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2385140
+bool PlayerHasSameGovernment::OnInitialize(const RequirementParameters& parameters) {
+    m_OnGovernmentChangedEventHandle = parameters.GameEffects.GetSignals().OnGovernmentEnacted.Subscribe(
+        // Linux XP2 RVA 0x2403b10
+        [this](GameCore::Player::Instance* player, GameCore::GovernmentTypes government) {
+            OnGovernmentChanged(player, government);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

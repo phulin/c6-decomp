@@ -35,4 +35,12 @@ const char* PlotAdjacentToNaturalWonder::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TO_NATURAL_WONDER";
 }
 
+// Linux XP2 RVA 0x238bd90
+RequirementState PlotAdjacentToNaturalWonder::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    const bool matches = plot->IsNaturalWonder();
+    if (IsFixedPlot()) return matches ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    return matches ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

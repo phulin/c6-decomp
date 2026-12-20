@@ -10,6 +10,11 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Influence.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +28,25 @@ void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23f3d80
 PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
     m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f3c70
+bool PlayerIsSuzerainBonusEnabled::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle = parameters.GameEffects.GetSignals().OnPlayerSuzerainUniqueBonusDisableChanged.Subscribe(
+        // Linux XP2 RVA 0x241a980
+        [this](GameCore::Player::Instance* affectedMinorPlayer, bool) {
+            OnPlayerSuzerainUniqueBonusDisableChanged(affectedMinorPlayer, false);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23f3da0
+RequirementState PlayerIsSuzerainBonusEnabled::Test() {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    if (!player) return RequirementState::NeverMet;
+    return !player->GetInfluence().IsSuzerainUniqueBonusDisabled()
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -51,4 +51,10 @@ void PlotHasAnyFeature::OnFeatureChanged(const GameCore::Map::Plot::Instance * p
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 
+// Linux XP2 RVA 0x23c74b0
+RequirementState PlotHasAnyFeature::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

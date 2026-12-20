@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -24,6 +26,22 @@ void PlayerIsNeighbor::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerIsNeighbor::~PlayerIsNeighbor() {
     m_OnCityBuiltHandle.Unsubscribe();
     m_OnCityDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23865e0
+bool PlayerIsNeighbor::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x2404420
+        [this](GameCore::City::Instance* a, bool) {
+            OnCityChanged(a);
+        });
+    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2404510
+        [this](GameCore::City::Instance* a) {
+            OnCityChanged(a);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

@@ -9,6 +9,9 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +38,17 @@ void DemandReceived::OnDemandReceived(
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();
+}
+
+// Linux XP2 RVA 0x2378d70
+bool DemandReceived::OnInitialize(const RequirementParameters& parameters) {
+    m_OnDemandHandle = parameters.GameEffects.GetSignals().OnDemandReceived.Subscribe(
+        // Linux XP2 RVA 0x23ff390
+        [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
+            OnDemandReceived(const_cast<GameCore::Player::Instance*>(sender),
+                const_cast<GameCore::Player::Instance*>(sendee));
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

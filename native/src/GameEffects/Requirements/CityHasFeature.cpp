@@ -15,6 +15,8 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +34,14 @@ CityHasFeature::~CityHasFeature() {
     m_OnPlotAnnexedHandle.Unsubscribe();
     m_OnCityBuiltHandle.Unsubscribe();
     m_OnCityDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2376410
+void CityHasFeature::OnCityChanged(const CityReference& city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view || !city) return;
+    const auto* subject = view->GetCity();
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

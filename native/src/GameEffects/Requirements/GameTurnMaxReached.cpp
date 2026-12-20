@@ -7,6 +7,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +36,27 @@ void GameTurnMaxReached::OnGameTurnIncremented() {
 // Linux XP2 RVA 0x237a9b0
 GameTurnMaxReached::~GameTurnMaxReached() {
     m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237a8a0
+bool GameTurnMaxReached::OnInitialize(const RequirementParameters& parameters) {
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23ffc90
+        [this](GameCore::Player::Instance*) {
+            OnGameTurnIncremented();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a840
+RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* game = view->GetGame();
+    const int turn = game->GetCurrentGameTurn();
+    const int end = game->GetGameEndTurn();
+    if (end <= 0) return RequirementState::NeverMet;
+    return turn >= end ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

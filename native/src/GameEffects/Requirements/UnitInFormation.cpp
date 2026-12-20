@@ -22,6 +22,9 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Formation/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -43,6 +46,26 @@ const char* UnitInFormation::GetTypeName() {
 void UnitInFormation::OnUnitFormationChanged(const GameCore::Unit::Instance * pUnit) {
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23973a0
+bool UnitInFormation::OnInitialize(const RequirementParameters& parameters) {
+    if (!GetSubject()->TryQueryInterface<IUnitInterface>()) return true;
+    m_OnUnitFormationChangedEventHandle = parameters.GameEffects.GetSignals().OnUnitFormationChanged.Subscribe(
+        // Linux XP2 RVA 0x2409ad0
+        [this](const GameCore::Unit::Instance* pUnit) {
+            OnUnitFormationChanged(pUnit);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23974e0
+RequirementState UnitInFormation::Test() {
+    const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    const auto* formation = unit ? unit->GetFormation() : nullptr;
+    return formation && formation->GetUnitCount() > 1
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

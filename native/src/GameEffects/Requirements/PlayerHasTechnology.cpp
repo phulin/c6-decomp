@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,20 @@ void PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23858b0
 PlayerHasTechnology::~PlayerHasTechnology() {
     m_OnTechnologyResearchedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23858d0
+RequirementState PlayerHasTechnology::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && m_Technology != GameCore::TechTypes::NO_TECH &&
+           player->GetTechs().HasTech(m_Technology)
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2385930
+void PlayerHasTechnology::OnTechnologyResearched(const GameCore::Player::Instance* player, GameCore::TechTypes tech) {
+    if (m_Technology == tech && m_PlayerId == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

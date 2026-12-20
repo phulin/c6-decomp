@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +27,23 @@ PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors() {
     m_OnWarDeclaredHandle.Unsubscribe();
     m_OnPeaceDeclaredHandle.Unsubscribe();
     m_OnPlayerMetHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bec60
+bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x2414be0
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+            OnWarDeclared(a, b, warType);
+        });
+    // Linux XP2 RVA 0x2414cc0
+    const auto changed = [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+        OnPeaceDeclared(a, b);
+    };
+    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(changed);
+    m_OnPlayerMetHandle = signals.OnPlayersMet.Subscribe(changed);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

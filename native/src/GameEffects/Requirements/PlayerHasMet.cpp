@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +25,16 @@ void PlayerHasMet::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23836b0
 PlayerHasMet::~PlayerHasMet() {
     m_OnHasMetEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23835a0
+bool PlayerHasMet::OnInitialize(const RequirementParameters& parameters) {
+    m_OnHasMetEventHandle = parameters.GameEffects.GetSignals().OnPlayersMet.Subscribe(
+        // Linux XP2 RVA 0x2403330
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+            OnPlayersMet(a, b);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

@@ -35,4 +35,9 @@ const char* PlotIsFreshWater::GetTypeName() {
     return "REQUIREMENT_PLOT_IS_FRESH_WATER";
 }
 
+// Linux XP2 RVA 0x238e750
+RequirementState PlotIsFreshWater::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->IsFreshWater() ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

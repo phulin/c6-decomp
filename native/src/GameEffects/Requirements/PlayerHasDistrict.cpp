@@ -18,6 +18,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Districts.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +34,15 @@ void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23bcee0
 PlayerHasDistrict::~PlayerHasDistrict() {
     m_OnDistrictConstructedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bcf00
+RequirementState PlayerHasDistrict::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && m_eDistrict != GameCore::DistrictTypes::NO_DISTRICT &&
+           player->GetDistricts().GetNumDistrictsOfType(m_eDistrict, false, false) > 0
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

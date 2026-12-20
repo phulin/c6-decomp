@@ -6,6 +6,13 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +29,36 @@ Denounced::~Denounced() {
 // Linux XP2 RVA 0x2379010
 const char* Denounced::GetTypeName() {
     return "REQUIREMENT_DENOUNCED";
+}
+
+// Linux XP2 RVA 0x2379200
+RequirementState Denounced::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasDenounced(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2379030
+bool Denounced::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerDenouncedHandle = parameters.GameEffects.GetSignals().OnPlayerDenounced.Subscribe(
+        // Linux XP2 RVA 0x23ff490
+        [this](const GameCore::Player::Instance* denouncer, const GameCore::Player::Instance* denouncee) {
+            OnPlayerDenounced(const_cast<GameCore::Player::Instance*>(denouncer),
+                const_cast<GameCore::Player::Instance*>(denouncee));
+        });
+    m_OnPlayerDenounceEndedHandle = parameters.GameEffects.GetSignals().OnDenounceEnded.Subscribe(
+        // Linux XP2 RVA 0x23ff580
+        [this](const GameCore::Player::Instance* denouncer, const GameCore::Player::Instance* denouncee) {
+            OnPlayerDenounceEnded(const_cast<GameCore::Player::Instance*>(denouncer),
+                const_cast<GameCore::Player::Instance*>(denouncee));
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

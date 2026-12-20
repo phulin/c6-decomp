@@ -15,6 +15,12 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameCore/Game/NationalParks.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +34,24 @@ void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23766c0
 CityHasNationalPark::~CityHasNationalPark() {
     m_OnNationalParkBuiltHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23765b0
+bool CityHasNationalPark::OnInitialize(const RequirementParameters& parameters) {
+    m_OnNationalParkBuiltHandle = parameters.GameEffects.GetSignals().OnNationalParkConstructed.Subscribe(
+        // Linux XP2 RVA 0x23fe4d0
+        [this](GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation) {
+            OnNationalParkBuilt(ePlayer, kLocation);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23766e0
+RequirementState CityHasNationalPark::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    return city && GameCore::Game::NationalParks::Get().GetParkTourismForCity(city) > 0
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

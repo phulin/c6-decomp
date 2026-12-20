@@ -35,4 +35,12 @@ const char* PlotAdjacentToMountain::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TO_MOUNTAIN";
 }
 
+// Linux XP2 RVA 0x238bd30
+RequirementState PlotAdjacentToMountain::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    const bool matches = plot->IsMountain();
+    if (IsFixedPlot()) return matches ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    return matches ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

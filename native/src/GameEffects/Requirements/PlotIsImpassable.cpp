@@ -35,4 +35,9 @@ const char* PlotIsImpassable::GetTypeName() {
     return "REQUIREMENT_PLOT_IS_IMPASSABLE";
 }
 
+// Linux XP2 RVA 0x23c7b70
+RequirementState PlotIsImpassable::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->IsImpassable() ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

@@ -9,6 +9,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +31,24 @@ FoundedNoReligion::~FoundedNoReligion() {
 // Linux XP2 RVA 0x2379db0
 void FoundedNoReligion::OnReligionFounded(GameCore::PlayerTypes, GameCore::ReligionTypes) {
     Invalidate();
+}
+
+// Linux XP2 RVA 0x2379c30
+bool FoundedNoReligion::OnInitialize(const RequirementParameters& parameters) {
+    m_OnReligionFoundedHandle = parameters.GameEffects.GetSignals().OnReligionFounded.Subscribe(
+        // Linux XP2 RVA 0x23ff910
+        [this](GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion) {
+            OnReligionFounded(ePlayer, eReligion);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2379d60
+RequirementState FoundedNoReligion::Test() {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && player->GetReligion().GetReligionTypeCreated() != GameCore::ReligionTypes::NO_RELIGION
+        ? RequirementState::NeverMet : RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

@@ -18,6 +18,9 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -46,6 +49,16 @@ RequirementState CityIsPowered::Test() {
     const auto* subject = view ? view->GetCity() : nullptr;
     return subject && subject->GetPower().IsFullyPowered()
         ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23f2120
+bool CityIsPowered::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityPowerChanged = parameters.GameEffects.GetSignals().OnCityPowerChanged.Subscribe(
+        // Linux XP2 RVA 0x241a360
+        [this](const GameCore::City::Instance* city, bool) {
+            OnCityPowerChanged(city, false);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

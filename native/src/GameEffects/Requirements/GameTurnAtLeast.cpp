@@ -16,6 +16,9 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +44,14 @@ GameTurnAtLeast::~GameTurnAtLeast() {
 // Linux XP2 RVA 0x237a3c0
 const char* GameTurnAtLeast::GetTypeName() {
     return "REQUIREMENT_GAME_TURN_ATLEAST";
+}
+
+// Linux XP2 RVA 0x237a4a0
+bool GameTurnAtLeast::IsTurnAtLeast() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (!view) return false;
+    const int turn = view->GetGame()->GetCurrentGameTurn();
+    return turn - view->GetGame()->GetGameStartTurn() >= m_MinGameTurn;
 }
 
 } // namespace GameEffects::Requirements

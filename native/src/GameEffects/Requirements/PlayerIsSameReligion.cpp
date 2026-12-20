@@ -9,6 +9,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -24,6 +27,19 @@ PlayerIsSameReligion::~PlayerIsSameReligion() {
 // Linux XP2 RVA 0x23bf730
 const char* PlayerIsSameReligion::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_SAME_RELIGION";
+}
+
+// Linux XP2 RVA 0x23bf750
+bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityConvertedHandle = parameters.GameEffects.GetSignals().OnCityConverted.Subscribe(
+        // Linux XP2 RVA 0x2415040
+        [this](
+            GameCore::Player::Instance* pkConvertingPlayer,
+            GameCore::Player::Instance* pkConvertedPlayer,
+            const GameCore::City::Instance&) {
+            OnCityConverted(pkConvertingPlayer, pkConvertedPlayer);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

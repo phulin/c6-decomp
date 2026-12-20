@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,20 @@ void PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23801b0
 PlayerHasCivic::~PlayerHasCivic() {
     m_OnCivicCompletedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23801d0
+RequirementState PlayerHasCivic::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && m_eCivic != GameCore::CivicTypes::NO_CIVIC &&
+           player->GetCulture().HasCivic(m_eCivic)
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2380230
+void PlayerHasCivic::OnCivicCompleted(const GameCore::Player::Instance* player, GameCore::CivicTypes eCivic) {
+    if (m_eCivic == eCivic && m_PlayerId == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

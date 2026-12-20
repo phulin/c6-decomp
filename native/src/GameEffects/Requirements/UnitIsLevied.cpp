@@ -18,6 +18,10 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -38,6 +42,25 @@ const char* UnitIsLevied::GetTypeName() {
 // Linux XP2 RVA 0x23f4510
 void UnitIsLevied::OnUnitChanged(GameCore::Unit::Instance *) {
     Invalidate();
+}
+
+// Linux XP2 RVA 0x23f4390
+bool UnitIsLevied::OnInitialize(const RequirementParameters& parameters) {
+    if (!GetSubject()->TryQueryInterface<IUnitInterface>()) return true;
+    m_OnUnitLeviedEventHandle = parameters.GameEffects.GetSignals().OnUnitLevied.Subscribe(
+        // Linux XP2 RVA 0x241ab50
+        [this](GameCore::Unit::Instance* pUnit) {
+            OnUnitChanged(pUnit);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23f44d0
+RequirementState UnitIsLevied::Test() {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    return unit && unit->IsLevied()
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

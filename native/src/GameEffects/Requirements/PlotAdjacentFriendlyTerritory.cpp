@@ -16,6 +16,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +34,20 @@ PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory() {
 // Linux XP2 RVA 0x23c4ae0
 const char* PlotAdjacentFriendlyTerritory::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_TERRITORY";
+}
+
+// Linux XP2 RVA 0x23c4b00
+bool PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    m_PlotAnnexedEventHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+        // Linux XP2 RVA 0x2417150
+        [this](
+            GameCore::PlayerTypes,
+            GameCore::City::Instance*,
+            GameCore::Map::Plot::Instance* pkPlot,
+            GameCore::Player::CityID) {
+            OnPlotAnnexed(pkPlot);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

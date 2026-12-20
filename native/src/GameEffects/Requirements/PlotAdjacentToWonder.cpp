@@ -30,6 +30,9 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -80,6 +83,27 @@ void PlotAdjacentToWonder::OnBuildingPillageChanged(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
+}
+
+// Linux XP2 RVA 0x238c370
+bool PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x2405f40
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+            OnBuildingConstructed(city, eBuilding);
+        });
+    m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2406020
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+            OnBuildingDestroyed(city, eBuilding);
+        });
+    m_OnBuildingPillagedHandle = signals.OnBuildingPillageChanged.Subscribe(
+        // Linux XP2 RVA 0x2406100
+        [this](const GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, bool) {
+            OnBuildingPillageChanged(city, eBuilding);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

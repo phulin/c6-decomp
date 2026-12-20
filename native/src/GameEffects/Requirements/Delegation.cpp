@@ -9,6 +9,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +40,36 @@ void Delegation::OnDelegationEstablished(
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();
+}
+
+// Linux XP2 RVA 0x2378c20
+RequirementState Delegation::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasDelegationAt(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2378a50
+bool Delegation::OnInitialize(const RequirementParameters& parameters) {
+    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnDelegationEstablished.Subscribe(
+        // Linux XP2 RVA 0x23ff190
+        [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
+            OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),
+                const_cast<GameCore::Player::Instance*>(sendee));
+        });
+    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnDelegationEnded.Subscribe(
+        // Linux XP2 RVA 0x23ff290
+        [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
+            OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),
+                const_cast<GameCore::Player::Instance*>(sendee));
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

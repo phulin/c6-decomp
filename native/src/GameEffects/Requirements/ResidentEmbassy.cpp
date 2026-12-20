@@ -9,6 +9,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +40,31 @@ void ResidentEmbassy::OnResidentEmbassyEstablished(
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();
+}
+
+// Linux XP2 RVA 0x2391680
+RequirementState ResidentEmbassy::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasEmbassyAt(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23914d0
+bool ResidentEmbassy::OnInitialize(const RequirementParameters& parameters) {
+    // Linux XP2 RVA 0x2407d80
+    const auto changed = [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
+        OnResidentEmbassyEstablished(const_cast<GameCore::Player::Instance*>(sender),
+                const_cast<GameCore::Player::Instance*>(sendee));
+    };
+    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnEmbassyEstablished.Subscribe(changed);
+    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnEmbassyEnded.Subscribe(changed);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

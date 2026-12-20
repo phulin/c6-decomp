@@ -3,6 +3,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Resources.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +29,22 @@ CityHasResourceTypeImproved::~CityHasResourceTypeImproved() {
 // Linux XP2 RVA 0x23767d0
 const char* CityHasResourceTypeImproved::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED";
+}
+
+// Linux XP2 RVA 0x2376e50
+RequirementState CityHasResourceTypeImproved::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    return city && city->GetResources().CountLocalResourceTypes(m_ResourceType, true) > 0
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2376f20
+void CityHasResourceTypeImproved::OnCityChanged(const CityReference& city) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view || !city) return;
+    const auto* subject = view->GetCity();
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

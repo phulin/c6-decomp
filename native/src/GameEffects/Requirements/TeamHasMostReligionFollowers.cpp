@@ -4,6 +4,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +25,24 @@ TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() {
 // Linux XP2 RVA 0x2394660
 const char* TeamHasMostReligionFollowers::GetTypeName() {
     return "REQUIREMENT_TEAM_HAS_MOST_RELIGION_FOLLOWERS";
+}
+
+// Linux XP2 RVA 0x23947d0
+bool TeamHasMostReligionFollowers::OnInitialize(const RequirementParameters& parameters) {
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x24091a0
+        [this](unsigned int) {
+            OnGameTurnStarted();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2394910
+RequirementState TeamHasMostReligionFollowers::Test() {
+    Victory::TeamListPtrVec tied;
+    int count;
+    return CheckFollowerCount(count, tied) && tied.size() == 0
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

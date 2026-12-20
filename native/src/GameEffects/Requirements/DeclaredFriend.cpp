@@ -9,6 +9,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +35,35 @@ const char* DeclaredFriend::GetTypeName() {
 void DeclaredFriend::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23785c0
+RequirementState DeclaredFriend::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasDeclaredFriendship(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23783e0
+bool DeclaredFriend::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23feed0
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStart(player);
+        });
+    m_OnDeclaredFriendHandle = signals.OnFriendshipDeclared.Subscribe(
+        // Linux XP2 RVA 0x23fefb0
+        [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB) {
+            OnDeclareFriendship(playerA, playerB);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements
