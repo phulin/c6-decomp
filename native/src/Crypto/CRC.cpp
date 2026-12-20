@@ -1,0 +1,35 @@
+#include "Crypto/CRC.hpp"
+
+namespace Crypto {
+
+// Linux Civ6 VA 0x3950850
+CRC::CRC(unsigned int polynomial) : m_polynomial(polynomial) {
+    InitTable(polynomial);
+}
+
+// Linux Civ6 VA 0x395085c
+void CRC::InitTable(unsigned int polynomial) {
+    for (unsigned int i = 0; i < 256; ++i) {
+        auto crc = i;
+        for (int j = 0; j < 8; ++j)
+            crc = (crc >> 1) ^ ((crc & 1) ? polynomial : 0);
+        m_table[i] = crc;
+    }
+
+    // The host computes the CRC of four zero bytes after filling the table.
+    m_magic = UINT32_MAX;
+    for (int i = 0; i < 4; ++i)
+        m_magic = (m_magic >> 8) ^ m_table[m_magic & 255];
+}
+
+// Linux Civ6 VA 0x39508c8
+CRC::~CRC() = default;
+
+// Linux Civ6 VA 0x39508ee
+unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
+    while (*text)
+        seed = (seed >> 8) ^ m_table[(seed ^ static_cast<unsigned char>(*text++)) & 255];
+    return seed;
+}
+
+} // namespace Crypto
