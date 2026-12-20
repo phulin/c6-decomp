@@ -29,4 +29,12 @@ PlotIsAppealBetween::~PlotIsAppealBetween() {
     m_plotAppealEventHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x238e620
+RequirementState PlotIsAppealBetween::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    if (!plot) return RequirementState::NotMet;
+    const int appeal = plot->GetAppeal();
+    return appeal >= m_iMinAppeal && appeal <= m_iMaxAppeal
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

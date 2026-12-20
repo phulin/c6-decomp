@@ -18,6 +18,8 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +35,16 @@ PlotUnitEmbarked::~PlotUnitEmbarked() {
 // Linux XP2 RVA 0x23c8da0
 const char* PlotUnitEmbarked::GetTypeName() {
     return "REQUIREMENT_PLOT_UNIT_EMBARKED";
+}
+
+// Linux XP2 RVA 0x23c8dc0
+bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x2419010
+        [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+            OnUnitMoved(pUnit, from, to);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

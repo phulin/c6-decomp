@@ -17,6 +17,8 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +35,13 @@ PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
     m_OnLastCityOccupiedHandle.Unsubscribe();
     m_OnCityBuiltHandle.Unsubscribe();
     m_OnCityDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bc3d0
+RequirementState PlayerHasAtLeastNumCities::Test() {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    return view && view->GetPlayer()->GetStats().GetNumCities() >= m_iNumCities
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

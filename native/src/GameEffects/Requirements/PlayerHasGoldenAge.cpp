@@ -17,6 +17,8 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +32,16 @@ void PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23bd670
 PlayerHasGoldenAge::~PlayerHasGoldenAge() {
     m_OnPlayerGoldenAgeChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bd560
+bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerGoldenAgeChanged = parameters.GameEffects.GetSignals().OnPlayerGoldenAgeChanged.Subscribe(
+        // Linux XP2 RVA 0x2414240
+        [this](GameCore::PlayerTypes player, bool) {
+            OnPlayerGoldenAgeChanged(player, false);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

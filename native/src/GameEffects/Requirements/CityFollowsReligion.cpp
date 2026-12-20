@@ -12,6 +12,8 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +37,16 @@ void CityFollowsReligion::OnCityChangedReligion(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetID() == city->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2374d90
+bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+        // Linux XP2 RVA 0x23fd920
+        [this](GameCore::City::Instance* city, GameCore::ReligionTypes eBefore, GameCore::ReligionTypes eAfter) {
+            OnCityChangedReligion(city, eBefore, eAfter);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

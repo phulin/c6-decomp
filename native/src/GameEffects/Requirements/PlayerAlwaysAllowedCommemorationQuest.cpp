@@ -28,6 +28,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +44,16 @@ void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo &)
 // Linux XP2 RVA 0x23b72a0
 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() {
     m_OnCommemorationBegun.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b7190
+bool PlayerAlwaysAllowedCommemorationQuest::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCommemorationBegun = parameters.GameEffects.GetSignals().OnCommemorationBegun.Subscribe(
+        // Linux XP2 RVA 0x24117d0
+        [this](GameCore::CommemorationTypes eCommemoration, GameCore::PlayerTypes ePlayer) {
+            OnCommemorationBegun(eCommemoration, ePlayer);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

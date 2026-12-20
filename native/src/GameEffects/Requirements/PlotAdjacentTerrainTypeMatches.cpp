@@ -28,4 +28,11 @@ void PlotAdjacentTerrainTypeMatches::OnPlotChanged(GameCore::Map::Plot::Instance
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 
+// Linux XP2 RVA 0x23c4f10
+RequirementState PlotAdjacentTerrainTypeMatches::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    return plot->GetTerrainType() == m_eTerrainType
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

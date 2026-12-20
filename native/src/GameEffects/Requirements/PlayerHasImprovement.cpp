@@ -3,6 +3,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +25,13 @@ PlayerHasImprovement::~PlayerHasImprovement() {
 // Linux XP2 RVA 0x2383180
 const char* PlayerHasImprovement::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_IMPROVEMENT";
+}
+
+// Linux XP2 RVA 0x2383510
+RequirementState PlayerHasImprovement::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    return player && player->GetStats().GetNumImprovementsOfType(m_eImprovementType) > 0
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

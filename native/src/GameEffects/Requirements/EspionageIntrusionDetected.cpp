@@ -7,6 +7,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +30,16 @@ EspionageIntrusionDetected::~EspionageIntrusionDetected() {
 // Linux XP2 RVA 0x23799d0
 const char* EspionageIntrusionDetected::GetTypeName() {
     return "REQUIREMENT_ESPIONAGE_DETECTED";
+}
+
+// Linux XP2 RVA 0x23799f0
+bool EspionageIntrusionDetected::OnInitialize(const RequirementParameters& parameters) {
+    m_OnEspionageDetectedHandle = parameters.GameEffects.GetSignals().OnSpyDetected.Subscribe(
+        // Linux XP2 RVA 0x23ff830
+        [this](const GameCore::Player::Instance* pkDetectingPlayer, const GameCore::Player::Instance* pkSpyingPlayer) {
+            OnEspionageDetected(pkDetectingPlayer, pkSpyingPlayer);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

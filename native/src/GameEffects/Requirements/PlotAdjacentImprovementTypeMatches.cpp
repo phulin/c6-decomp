@@ -46,4 +46,11 @@ const char* PlotAdjacentImprovementTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES";
 }
 
+// Linux XP2 RVA 0x238b920
+RequirementState PlotAdjacentImprovementTypeMatches::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    return plot->GetImprovementType() == m_eImprovementType && !plot->IsImprovementPillaged()
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

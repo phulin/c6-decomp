@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +28,13 @@ const char * UnitIsCombat::GetTypeName() { return "REQUIREMENT_UNIT_IS_COMBAT"; 
 
 // Linux XP2 RVA 0x23979c0
 void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23979d0
+bool UnitIsCombat::OnInitialize(const RequirementParameters&) {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    SetState(unit && unit->IsCombat() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

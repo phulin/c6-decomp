@@ -23,6 +23,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -47,6 +48,15 @@ void UnitOnCoast::OnUnitMoved(
     const GameCore::PlotCoord &) {
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2398180
+RequirementState UnitOnCoast::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!view) return RequirementState::NeverMet;
+    const auto* plot = view->GetPlot();
+    return plot && m_bWater && (plot->IsShallowWater() || plot->IsCoastalLand(-1))
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

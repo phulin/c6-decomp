@@ -25,6 +25,9 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -40,6 +43,16 @@ PlotResourceVisible::~PlotResourceVisible() {
 // Linux XP2 RVA 0x238fc70
 const char* PlotResourceVisible::GetTypeName() {
     return "REQUIREMENT_PLOT_RESOURCE_VISIBLE";
+}
+
+// Linux XP2 RVA 0x238fc90
+bool PlotResourceVisible::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    m_TileResourceVisibilityChangedEventHandle = parameters.GameEffects.GetSignals().OnTileResourceVisibilityChanged.Subscribe(
+        // Linux XP2 RVA 0x2407740
+        [this](GameCore::Player::Instance* player, GameCore::ResourceTypes eResource) {
+            OnTileResourceVisiblityChanged(player, eResource);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

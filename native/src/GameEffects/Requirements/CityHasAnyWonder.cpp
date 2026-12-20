@@ -7,6 +7,9 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +44,21 @@ void CityHasAnyWonder::OnBuildingDestroyed(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2375050
+bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
+    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x23fda00
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+            OnBuildingConstructed(city, eBuilding);
+        });
+    m_OnBuildingDestroyedHandle = parameters.GameEffects.GetSignals().OnBuildingDestroyed.Subscribe(
+        // Linux XP2 RVA 0x23fdae0
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+            OnBuildingDestroyed(city, eBuilding);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

@@ -32,4 +32,11 @@ void PlayerHasResourceOwned::OnPlayerResourcesChanged(
     if (context == a && m_ResourceType == b) Invalidate();
 }
 
+// Linux XP2 RVA 0x23be5b0
+RequirementState PlayerHasResourceOwned::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    return player && player->GetResources().HasResource(m_ResourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

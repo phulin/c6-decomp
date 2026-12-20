@@ -14,6 +14,8 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +29,23 @@ void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b29e0
 CityHasXPopulation::~CityHasXPopulation() {
     m_OnCityPopulationChangedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b2a00
+RequirementState CityHasXPopulation::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    return city && city->GetPopulation() >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b2a60
+void CityHasXPopulation::OnCityPopulationChanged(const GameCore::City::Instance* city, int) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view || !city) return;
+    const auto* subject = view->GetCity();
+    if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

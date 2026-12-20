@@ -6,6 +6,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +24,16 @@ TouristsExceedStaycationers::~TouristsExceedStaycationers() {
 // Linux XP2 RVA 0x2395b90
 const char* TouristsExceedStaycationers::GetTypeName() {
     return "REQUIREMENT_TOURISTS_EXCEED_STAYCATIONERS";
+}
+
+// Linux XP2 RVA 0x2395bb0
+bool TouristsExceedStaycationers::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerTurnStartedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2409670
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStarted(player);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

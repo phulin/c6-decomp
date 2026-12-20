@@ -6,6 +6,13 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +28,29 @@ HadFriendlyMeeting::~HadFriendlyMeeting() {
 // Linux XP2 RVA 0x237aac0
 const char* HadFriendlyMeeting::GetTypeName() {
     return "REQUIREMENT_HAD_FRIENDLY_MEETING";
+}
+
+// Linux XP2 RVA 0x237ac10
+RequirementState HadFriendlyMeeting::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HadFriendlyMeeting(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237aae0
+bool HadFriendlyMeeting::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayersMetHandle = parameters.GameEffects.GetSignals().OnPlayersMet.Subscribe(
+        // Linux XP2 RVA 0x23ffd70
+        [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB) {
+            OnPlayersMet(playerA, playerB);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

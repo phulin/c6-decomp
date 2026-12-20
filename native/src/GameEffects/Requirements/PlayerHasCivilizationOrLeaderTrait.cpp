@@ -25,4 +25,7 @@ const char * PlayerHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIRE
 // Linux XP2 RVA 0x2380280
 void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2380320
+PlayerHasCivilizationOrLeaderTrait::~PlayerHasCivilizationOrLeaderTrait() = default;
+
 } // namespace GameEffects::Requirements

@@ -6,6 +6,10 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +37,24 @@ void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
 void PlotDistrictIsFunctioning::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c5cc0
+bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x2417b90
+        [this](GameCore::District::Instance* district, bool) {
+            OnDistrictUpdated(district);
+        });
+    // Linux XP2 RVA 0x2417c70
+    const auto changed = [this](GameCore::District::Instance* district) {
+        OnDistrictUpdated(district);
+    };
+    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
+    m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

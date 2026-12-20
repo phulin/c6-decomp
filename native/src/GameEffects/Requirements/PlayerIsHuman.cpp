@@ -22,6 +22,10 @@
 bool GameEffects::Requirements::PlayerIsHuman::IsEphemeral() const {
     return true;
 }
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +40,42 @@ void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerIsHuman::~PlayerIsHuman() {
     m_OnPlayerConnectedHandle.Unsubscribe();
     m_OnPlayerDisconnectedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2386150
+bool PlayerIsHuman::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerConnectedHandle = signals.OnPlayerConnected.Subscribe(
+        // Linux XP2 RVA 0x2404260
+        [this](GameCore::PlayerTypes a) {
+            OnPlayerConnect(a);
+        });
+    m_OnPlayerDisconnectedHandle = signals.OnPlayerDisconnected.Subscribe(
+        // Linux XP2 RVA 0x2404340
+        [this](GameCore::PlayerTypes a) {
+            OnPlayerDisconnect(a);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2386320
+RequirementState PlayerIsHuman::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && player->IsHuman()
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2386360
+void PlayerIsHuman::OnPlayerConnect(const GameCore::PlayerTypes& a) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view && view->GetPlayerId() == a) Invalidate();
+}
+
+// Linux XP2 RVA 0x23863b0
+void PlayerIsHuman::OnPlayerDisconnect(const GameCore::PlayerTypes& a) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view && view->GetPlayerId() == a) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

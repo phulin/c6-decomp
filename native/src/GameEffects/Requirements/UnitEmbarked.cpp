@@ -19,6 +19,12 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +40,32 @@ UnitEmbarked::~UnitEmbarked() {
 // Linux XP2 RVA 0x23c9c80
 const char* UnitEmbarked::GetTypeName() {
     return "REQUIREMENT_UNIT_EMBARKED";
+}
+
+// Linux XP2 RVA 0x23c9ca0
+bool UnitEmbarked::OnInitialize(const RequirementParameters& parameters) {
+    if (!GetSubject()->QueryInterface<IUnitInterface>()) return false;
+    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x24194d0
+        [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+            OnUnitMoved(pUnit, from, to);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c9de0
+RequirementState UnitEmbarked::Test() {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NeverMet;
+    const auto* unit = view->GetUnit();
+    return unit && unit->IsEmbarked()
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23c9e20
+void UnitEmbarked::OnUnitMoved(GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    if (view && view->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

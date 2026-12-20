@@ -12,6 +12,8 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +37,16 @@ void CityFollowsPantheon::OnCityChangedPantheon(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetID() == city->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2374b60
+bool CityFollowsPantheon::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityChangesPantheonEventHandle = parameters.GameEffects.GetSignals().OnCityChangesPantheon.Subscribe(
+        // Linux XP2 RVA 0x23fd840
+        [this](GameCore::City::Instance* city, GameCore::BeliefTypes eBefore, GameCore::BeliefTypes eAfter) {
+            OnCityChangedPantheon(city, eBefore, eAfter);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

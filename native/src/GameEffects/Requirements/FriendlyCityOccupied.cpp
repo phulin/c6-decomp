@@ -12,6 +12,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +37,29 @@ const char* FriendlyCityOccupied::GetTypeName() {
 void FriendlyCityOccupied::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2379f10
+RequirementState FriendlyCityOccupied::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().IsOccupyingOriginalFriendCity(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2379de0
+bool FriendlyCityOccupied::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23ff9f0
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

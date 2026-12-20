@@ -10,6 +10,9 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +32,16 @@ PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer() {
 void PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bd060
+bool PlayerHasEnvoyWithEmergencyPlayer::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2414080
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

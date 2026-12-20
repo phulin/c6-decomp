@@ -10,6 +10,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -53,6 +56,28 @@ void PlayerSharesHomeContinent::OnCityConquered(GameCore::PlayerTypes, const Gam
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
+}
+
+// Linux XP2 RVA 0x23c2ef0
+bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x24163d0
+        [this](GameCore::City::Instance* city, bool) {
+            OnCityBuilt(city);
+        });
+    // Linux XP2 RVA 0x24164b0
+    const auto changed = [this](GameCore::PlayerTypes player, const GameCore::City::Instance* city) {
+        OnCityConquered(player, city);
+    };
+    m_OnCityConqueredHandle = signals.OnCityOccupied.Subscribe(changed);
+    m_OnLastCityConqueredHandle = signals.OnLastCityOccupied.Subscribe(changed);
+    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2416590
+        [this](GameCore::City::Instance* city) {
+            OnCityDestroyed(city);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

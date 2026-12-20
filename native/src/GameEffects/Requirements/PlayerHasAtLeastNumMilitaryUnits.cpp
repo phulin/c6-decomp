@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +33,13 @@ void PlayerHasAtLeastNumMilitaryUnits::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits() {
     m_OnUnitCreated.Unsubscribe();
     m_OnUnitDestroyed.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237fbe0
+RequirementState PlayerHasAtLeastNumMilitaryUnits::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    return player && player->GetStats().GetNumCombatUnits() >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

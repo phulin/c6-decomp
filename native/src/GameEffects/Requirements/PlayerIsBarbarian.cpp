@@ -2,6 +2,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -10,5 +13,14 @@ const char * PlayerIsBarbarian::GetTypeName() { return "REQUIREMENT_PLAYER_IS_BA
 
 // Linux XP2 RVA 0x2385ea0
 void PlayerIsBarbarian::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385eb0
+bool PlayerIsBarbarian::OnInitialize(const RequirementParameters&) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    SetState(player && player->IsBarbarian() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

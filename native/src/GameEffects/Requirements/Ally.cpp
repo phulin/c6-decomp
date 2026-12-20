@@ -9,6 +9,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +34,29 @@ const char* Ally::GetTypeName() {
 void Ally::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2374060
+RequirementState Ally::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasAllied(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2373fb0
+bool Ally::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23fd300
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

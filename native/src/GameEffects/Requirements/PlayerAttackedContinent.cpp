@@ -10,6 +10,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +35,16 @@ void PlayerAttackedContinent::OnWarDeclared(
     GameCore::WarTypes) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7f30
+bool PlayerAttackedContinent::OnInitialize(const RequirementParameters& parameters) {
+    m_OnWarDeclaredHandle = parameters.GameEffects.GetSignals().OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x2411df0
+        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+            OnWarDeclared(a, b, warType);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

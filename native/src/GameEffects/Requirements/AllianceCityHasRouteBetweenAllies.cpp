@@ -6,6 +6,10 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +26,23 @@ AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
 // Linux XP2 RVA 0x23af9d0
 const char* AllianceCityHasRouteBetweenAllies::GetTypeName() {
     return "REQUIREMENT_ALLIANCE_CITY_HAS_TRADE_ROUTE_WITH_ALLY";
+}
+
+// Linux XP2 RVA 0x23af9f0
+bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnRouteStarted = signals.OnTradeRouteStarted.Subscribe(
+        // Linux XP2 RVA 0x240eee0
+        [this](const GameCore::Player::CityID& from, const GameCore::Player::CityID& to) {
+            OnRouteChanged(from, to.GetOwner());
+        });
+    m_OnRouteEnded = signals.OnTradeRouteEnded.Subscribe(
+        // Linux XP2 RVA 0x240f030
+        [this](GameCore::Player::Instance*, GameCore::Player::Instance* destination,
+               const GameCore::Player::CityID& from, const GameCore::Player::CityID&, bool) {
+            OnRouteChanged(from, destination->GetID());
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

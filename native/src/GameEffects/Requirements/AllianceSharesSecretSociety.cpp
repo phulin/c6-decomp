@@ -4,6 +4,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +30,18 @@ void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes p
 AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
     m_OnSecretSocietyLeftHandle.Unsubscribe();
     m_OnSecretSocietyJoinedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23afdc0
+bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x240f250
+    const auto changed = [this](GameCore::PlayerTypes player, GameCore::SecretSocietyTypes eSecretSociety) {
+        OnSecretSocietyChanged(player, eSecretSociety);
+    };
+    m_OnSecretSocietyJoinedHandle = signals.OnPlayerJoinedSecretSociety.Subscribe(changed);
+    m_OnSecretSocietyLeftHandle = signals.OnPlayerLeftSecretSociety.Subscribe(changed);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

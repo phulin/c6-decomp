@@ -2,6 +2,7 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -17,6 +18,17 @@ GameClimateLevelAtLeast::~GameClimateLevelAtLeast() {
 // Linux XP2 RVA 0x23f2520
 const char* GameClimateLevelAtLeast::GetTypeName() {
     return "REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST";
+}
+
+// Linux XP2 RVA 0x23f2700
+RequirementState GameClimateLevelAtLeast::Test() {
+    return GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel() >= m_iClimateLevel
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23f2730
+void GameClimateLevelAtLeast::OnTurnStarted() {
+    if (GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel() >= m_iClimateLevel) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

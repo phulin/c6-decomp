@@ -48,4 +48,10 @@ const char* PlotFeatureTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES";
 }
 
+// Linux XP2 RVA 0x238d230
+RequirementState PlotFeatureTypeMatches::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    if (plot->GetFeatureType() == m_eFeatureType) return RequirementState::Met;
+    return m_CanBeAdded ? RequirementState::NotMet : RequirementState::NeverMet;
+}
+
 } // namespace GameEffects::Requirements

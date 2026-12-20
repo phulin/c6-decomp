@@ -5,6 +5,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IRequirementSet.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 
 namespace GameEffects::Requirements {
 
@@ -16,5 +18,21 @@ void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23393d0
 bool CollectionCountEquals::GetProgress(int &, int &) const { return false; }
+
+// Linux XP2 RVA 0x2339320
+RequirementState CollectionCountEquals::Test() {
+    int count = 0;
+    for (const auto& item : GetRequirements()) {
+        auto set = std::get<1>(item);
+        if (!set || set->IsMet()) ++count;
+    }
+    return count == m_Count ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2339290
+bool CollectionCountEquals::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_Count = ArgumentProcessor(params).GetNumericValue("Count", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Requirements

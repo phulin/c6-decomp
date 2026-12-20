@@ -16,6 +16,10 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Era.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +35,20 @@ GameEraAtLeastExpansion::~GameEraAtLeastExpansion() {
 // Linux XP2 RVA 0x23b4dd0
 const char* GameEraAtLeastExpansion::GetTypeName() {
     return "REQUIREMENT_GAME_ERA_ATLEAST_EXPANSION";
+}
+
+// Linux XP2 RVA 0x23b4fb0
+RequirementState GameEraAtLeastExpansion::Test() {
+    const auto eEra = GameCore::Game::Eras::Get().GetCurrentEra();
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    return era && era->GetChronologyIndex() >= m_minGameEraChronIndex
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b5000
+void GameEraAtLeastExpansion::OnGameEraChanged(GameCore::EraTypes, GameCore::EraTypes eEra) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

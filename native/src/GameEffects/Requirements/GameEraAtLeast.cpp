@@ -16,6 +16,15 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +45,25 @@ GameEraAtLeast::~GameEraAtLeast() {
 // Linux XP2 RVA 0x2379ff0
 const char* GameEraAtLeast::GetTypeName() {
     return "REQUIREMENT_GAME_ERA_ATLEAST";
+}
+
+// Linux XP2 RVA 0x237a2d0
+void GameEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes eEra) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) Invalidate();
+}
+
+// Linux XP2 RVA 0x237a050
+bool GameEraAtLeast::IsEraReached() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    const auto* game = view ? view->GetGame() : nullptr;
+    if (!game) return false;
+    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+        const auto eEra = player->GetEra();
+        const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+        if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Requirements

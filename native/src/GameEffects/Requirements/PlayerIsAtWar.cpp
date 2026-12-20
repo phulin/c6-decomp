@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -24,6 +26,17 @@ void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerIsAtWar::~PlayerIsAtWar() {
     m_OnWarDeclaredHandle.Unsubscribe();
     m_OnPeaceDeclaredHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bf240
+RequirementState PlayerIsAtWar::Test() {
+    return GameCore::Context::Globals::GetPlayer(m_Player).GetDiplomacy().IsAtWarWithAnyMajorCiv()
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bf270
+void PlayerIsAtWar::OnWar(const PlayerReference& a, const PlayerReference& b) {
+    if (a->GetID() == m_Player || b->GetID() == m_Player) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

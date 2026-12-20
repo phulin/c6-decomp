@@ -10,6 +10,12 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +31,32 @@ CityConverted::~CityConverted() {
 // Linux XP2 RVA 0x23b0010
 const char* CityConverted::GetTypeName() {
     return "REQUIREMENT_CITY_CONVERTED";
+}
+
+// Linux XP2 RVA 0x23b0160
+RequirementState CityConverted::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasCityConvertedBy(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b0030
+bool CityConverted::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityConvertedHandle = parameters.GameEffects.GetSignals().OnCityConverted.Subscribe(
+        // Linux XP2 RVA 0x240f330
+        [this](
+            GameCore::Player::Instance* pkConvertingPlayer,
+            GameCore::Player::Instance* pkConvertedPlayer,
+            const GameCore::City::Instance& city) {
+            OnCityConverted(pkConvertingPlayer, pkConvertedPlayer, city);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

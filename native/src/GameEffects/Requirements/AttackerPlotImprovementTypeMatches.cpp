@@ -48,4 +48,10 @@ void AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
     if (subject && subject->GetIndex() == plot->GetIndex()) SetState(true);
 }
 
+// Linux XP2 RVA 0x2374890
+RequirementState AttackerPlotImprovementTypeMatches::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->GetImprovementType() == m_eImprovementType
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

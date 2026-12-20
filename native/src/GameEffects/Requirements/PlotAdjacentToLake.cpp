@@ -35,4 +35,12 @@ const char* PlotAdjacentToLake::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TO_LAKE";
 }
 
+// Linux XP2 RVA 0x238bcd0
+RequirementState PlotAdjacentToLake::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    const bool matches = plot->IsLake();
+    if (IsFixedPlot()) return matches ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    return matches ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

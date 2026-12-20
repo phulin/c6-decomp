@@ -9,6 +9,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +24,16 @@ void PlayerReligionReceived::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2388c80
 PlayerReligionReceived::~PlayerReligionReceived() {
     m_OnCityChangesReligionEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2388b70
+bool PlayerReligionReceived::OnInitialize(const RequirementParameters& parameters) {
+    m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+        // Linux XP2 RVA 0x2404ec0
+        [this](GameCore::City::Instance* city, GameCore::ReligionTypes eBefore, GameCore::ReligionTypes eAfter) {
+            OnCityChangedReligion(city, eBefore, eAfter);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

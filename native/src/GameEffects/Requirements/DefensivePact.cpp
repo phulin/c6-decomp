@@ -6,6 +6,13 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +29,31 @@ DefensivePact::~DefensivePact() {
 // Linux XP2 RVA 0x2378730
 const char* DefensivePact::GetTypeName() {
     return "REQUIREMENT_DEFENSIVE_PACT";
+}
+
+// Linux XP2 RVA 0x2378900
+RequirementState DefensivePact::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    GameCore::Context::Globals::GetMap();
+    owner->GetID();
+    return player->GetDiplomacy().HasDefensivePact(owner->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2378750
+bool DefensivePact::OnInitialize(const RequirementParameters& parameters) {
+    // Linux XP2 RVA 0x23ff090
+    const auto changed = [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
+        OnDefensivePactEstablished(const_cast<GameCore::Player::Instance*>(sender),
+                const_cast<GameCore::Player::Instance*>(sendee));
+    };
+    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnDefensivePactDeclared.Subscribe(changed);
+    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnDefensivePactEnded.Subscribe(changed);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

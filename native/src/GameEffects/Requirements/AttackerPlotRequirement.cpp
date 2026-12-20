@@ -36,4 +36,9 @@ AttackerPlotRequirement::~AttackerPlotRequirement() {
     m_UnitMovedEventHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x2374b00
+bool AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize(const RequirementParameters&) {
+    return true;
+}
+
 } // namespace GameEffects::Requirements

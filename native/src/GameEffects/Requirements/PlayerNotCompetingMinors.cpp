@@ -12,6 +12,8 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +36,21 @@ void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(
     int) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1720
+bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerGaveInfluenceToken = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+        // Linux XP2 RVA 0x2415a30
+        [this](
+            GameCore::Player::Instance* a,
+            GameCore::Player::Instance* b,
+            int iTokensReceived,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

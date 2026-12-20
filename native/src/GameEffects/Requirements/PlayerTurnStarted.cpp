@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +30,16 @@ PlayerTurnStarted::~PlayerTurnStarted() {
 // Linux XP2 RVA 0x23892a0
 const char* PlayerTurnStarted::GetTypeName() {
     return "REQUIREMENT_PLAYER_TURN_STARTED";
+}
+
+// Linux XP2 RVA 0x23892c0
+bool PlayerTurnStarted::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2405240
+        [this](GameCore::Player::Instance* player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

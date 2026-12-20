@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,19 @@ void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23810f0
 PlayerHasCompletedProject::~PlayerHasCompletedProject() {
     m_OnProjectAdvancedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2381110
+RequirementState PlayerHasCompletedProject::Test() {
+    if (m_Project == GameCore::ProjectTypes::NO_PROJECT) return RequirementState::NeverMet;
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    return view && view->GetPlayer()->GetStats().GetNumProjectsAdvanced(m_Project) >= m_MinimumCompletions.AsInt()
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2381190
+void PlayerHasCompletedProject::OnProjectAdvanced(GameCore::PlayerTypes player, GameCore::ProjectTypes project) {
+    if (m_PlayerId == player && m_Project == project) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

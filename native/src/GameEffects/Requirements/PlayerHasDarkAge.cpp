@@ -17,6 +17,8 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +32,16 @@ void PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23bcc20
 PlayerHasDarkAge::~PlayerHasDarkAge() {
     m_OnPlayerDarkAgeChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bcb10
+bool PlayerHasDarkAge::OnInitialize(const RequirementParameters& parameters) {
+    m_OnPlayerDarkAgeChanged = parameters.GameEffects.GetSignals().OnPlayerDarkAgeChanged.Subscribe(
+        // Linux XP2 RVA 0x2413ec0
+        [this](GameCore::PlayerTypes player, bool) {
+            OnPlayerDarkAgeChanged(player, false);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

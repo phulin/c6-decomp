@@ -35,4 +35,9 @@ const char* PlotIsHills::GetTypeName() {
     return "REQUIREMENT_PLOT_IS_HILLS";
 }
 
+// Linux XP2 RVA 0x238e790
+RequirementState PlotIsHills::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    return plot && plot->IsHills() ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

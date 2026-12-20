@@ -23,6 +23,9 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -47,6 +50,18 @@ void UnitOnHomeContinent::OnUnitMoved(
     const GameCore::PlotCoord &) {
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2398280
+bool UnitOnHomeContinent::OnInitialize(const RequirementParameters& parameters) {
+    const auto& subject = GetSubject();
+    if (!subject->QueryInterface<IPlotInterface>() || !subject->TryQueryInterface<IUnitInterface>()) return true;
+    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x240a110
+        [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+            OnUnitMoved(pUnit, from, to);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

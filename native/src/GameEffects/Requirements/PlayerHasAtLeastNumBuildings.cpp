@@ -8,6 +8,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +27,13 @@ PlayerHasAtLeastNumBuildings::~PlayerHasAtLeastNumBuildings() {
 // Linux XP2 RVA 0x237f530
 const char* PlayerHasAtLeastNumBuildings::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS";
+}
+
+// Linux XP2 RVA 0x237f8b0
+RequirementState PlayerHasAtLeastNumBuildings::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    return player && player->GetStats().GetNumBuildingsOfType(m_eBuilding) >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -16,6 +16,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +43,21 @@ void PlotHasFallout::OnUnitMoved(
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x238d670
+bool PlotHasFallout::OnInitialize(const RequirementParameters& parameters) {
+    m_OnFalloutChangedHandle = parameters.GameEffects.GetSignals().FalloutChanged.Subscribe(
+        // Linux XP2 RVA 0x2406830
+        [this](GameCore::PlotCoord location, int duration, int iPreventsWork) {
+            OnFalloutChanged(location, duration, iPreventsWork);
+        });
+    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x2406930
+        [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+            OnUnitMoved(pUnit, from, to);
+        });
+    return true;
 }
 
 } // namespace GameEffects::Requirements

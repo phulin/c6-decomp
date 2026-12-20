@@ -43,4 +43,15 @@ PlayerDefaultDefeat::~PlayerDefaultDefeat() {
     m_OnUnitDestroyedEventHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x237da90
+void PlayerDefaultDefeat::OnCityDestroyed(GameCore::City::Instance* city) {
+    if (city && city->GetOwner() == m_PlayerId) Invalidate();
+}
+
+// Linux XP2 RVA 0x237dac0
+void PlayerDefaultDefeat::OnUnitDestroyed(GameCore::Unit::Instance* unit) {
+    if (unit && unit->GetOwner() == m_PlayerId &&
+        (m_SettlerType == GameCore::UnitTypes::NO_UNIT || unit->GetType() == m_SettlerType)) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
