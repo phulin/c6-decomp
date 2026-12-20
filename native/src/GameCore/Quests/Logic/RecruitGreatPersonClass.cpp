@@ -1,3 +1,10 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -15,6 +22,68 @@ void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 // Linux XP2 RVA 0x2c97060
 const char * RecruitGreatPersonClass::GetTypeName() const {
     return "QUEST_RECRUIT_GREAT_PERSON_CLASS";
+}
+
+
+// Linux XP2 RVA 0x2c96940
+// Linux XP2 RVA 0x2c969a0
+RecruitGreatPersonClass::~RecruitGreatPersonClass() {
+    m_OnGreatPersonCreated.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c96f70
+void RecruitGreatPersonClass::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
+    Context::Globals::GetPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c96dc0
+bool RecruitGreatPersonClass::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
+    return IsAnyClassValid(eActor);
+}
+
+// Linux XP2 RVA 0x2c96dd0
+bool RecruitGreatPersonClass::IsAnyClassValid(PlayerTypes eActor) const {
+    for (const auto* info : Definitions::GetGreatPersonClassDefinitions()) {
+        if (!info) continue;
+        const auto type = GreatPersonClassTypes(info->GetCollectionIndex());
+        if (IsClassValid(eActor, type)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c96ed0
+void RecruitGreatPersonClass::FindValidClasses(PlayerTypes eActor, Utilities::WeightedVector<GreatPersonClassTypes, 1> & vCandidates) {
+    vCandidates.clear();
+    for (const auto* info : Definitions::GetGreatPersonClassDefinitions()) {
+        if (!info) continue;
+        const auto type = GreatPersonClassTypes(info->GetCollectionIndex());
+        if (IsClassValid(eActor, type)) vCandidates.push_back(type, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2c96fa0
+bool RecruitGreatPersonClass::IsClassValid(PlayerTypes eActor, GreatPersonClassTypes eClass) const {
+    const auto* info = Definitions::GetGreatPersonClassDefinitions().At(uint(eClass));
+    if (!Context::Globals::GetGame() || !info) return false;
+    const auto& people = Game::GreatPeople::Get();
+    if (!people.CanEverEarnClass(eActor, eClass, true, nullptr)) return false;
+    const auto era = Context::Globals::GetPlayer(eActor).GetEra();
+    const auto available = people.GetAvailablePersonEraByClass(eClass);
+    if (int(era) == -1 || int(available) == -1) return false;
+    return Rules::Era::Get().GetMaxEra(era, available) == era || Rules::Era::Get().GetNextEra(era) == available;
+}
+
+// Linux XP2 RVA 0x2c96ce0
+void RecruitGreatPersonClass::OnGreatPersonCreated(Unit::Instance * pkUnit, GreatPersonIndividualTypes eIndividual, YieldTypes ePatronageYield, int iPatronagePercent) {
+    if (!pkUnit || !pkUnit->IsGreatPerson() || !Context::Globals::EditGame()) return;
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType != GetType()) continue;
+        const auto type = GreatPersonClassTypes(q.m_iPrimaryParameter);
+        if (pkUnit->GetOwner() == q.m_eActor && pkUnit->GetGreatPerson().GetClass() == type)
+            CompleteQuest(q);
+        else if (!Game::GreatPeople::Get().IsClassAvailable(type))
+            CancelQuest(q);
+    }
 }
 
 } // namespace GameCore::Quests::Logic

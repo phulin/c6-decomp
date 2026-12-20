@@ -1,3 +1,6 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Logic/SendTradeRoute.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -24,5 +27,31 @@ void SendTradeRoute::WriteParameterData(::Serialization::OStream &, const GameCo
 
 // Linux XP2 RVA 0x2c97b00
 void SendTradeRoute::ReadParameterData(::Serialization::IStream &, GameCore::Quests::QuestData &) {}
+
+
+// Linux XP2 RVA 0x2c97820
+// Linux XP2 RVA 0x2c97880
+SendTradeRoute::~SendTradeRoute() {
+    m_OnTradeRouteStartedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c97a70
+void SendTradeRoute::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
+    Context::Globals::GetPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c97a20
+bool SendTradeRoute::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
+    return Context::Globals::GetGame() && Trade::Manager::Get().CountOutgoingRoutesTo(eActor, eClient) == 0;
+}
+
+// Linux XP2 RVA 0x2c97960
+void SendTradeRoute::OnTradeRouteStarted(const Player::CityID & origin, const Player::CityID & destination) {
+    if (origin.GetOwner() == PlayerTypes::NO_PLAYER || destination.GetOwner() == PlayerTypes::NO_PLAYER) return;
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && origin.GetOwner() == q.m_eActor && destination.GetOwner() == q.m_eClient)
+            CompleteQuest(q);
+    }
+}
 
 } // namespace GameCore::Quests::Logic

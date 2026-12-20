@@ -1,3 +1,8 @@
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -15,6 +20,68 @@ void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 // Linux XP2 RVA 0x2c99440
 const char * TriggerCivicBoost::GetTypeName() const {
     return "QUEST_TRIGGER_CIVIC_BOOST";
+}
+
+
+// Linux XP2 RVA 0x2c98cc0
+// Linux XP2 RVA 0x2c98d30
+TriggerCivicBoost::~TriggerCivicBoost() {
+    m_OnCivicCulturevated.Unsubscribe();
+    m_OnCivicBoosted.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c99380
+void TriggerCivicBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
+    Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c991e0
+bool TriggerCivicBoost::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
+    return IsAnyBoostValid(eActor);
+}
+
+// Linux XP2 RVA 0x2c991f0
+bool TriggerCivicBoost::IsAnyBoostValid(PlayerTypes eActor) const {
+    for (const auto* info : Definitions::GetCivicDefinitions()) {
+        const auto type = CivicTypes(info->GetCollectionIndex());
+        if (IsBoostValid(eActor, type)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c992f0
+void TriggerCivicBoost::FindValidBoosts(PlayerTypes eActor, Utilities::WeightedVector<CivicTypes, 1> & vCandidates) {
+    vCandidates.clear();
+    for (const auto* info : Definitions::GetCivicDefinitions()) {
+        const auto type = CivicTypes(info->GetCollectionIndex());
+        if (IsBoostValid(eActor, type)) vCandidates.push_back(type, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2c993b0
+bool TriggerCivicBoost::IsBoostValid(PlayerTypes eActor, CivicTypes eCivic) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    if (player.GetCulture().HasCivic(eCivic) || player.GetCulture().HasBoostBeenTriggered(eCivic)) return false;
+    const auto* info = Definitions::GetCivicDefinitions().At(uint(eCivic));
+    if (!info || !Boost::Manager::HasBoost(info)) return false;
+    const auto* era = info->GetEraReference();
+    return era && EraTypes(era->GetCollectionIndex()) == player.GetEra();
+}
+
+// Linux XP2 RVA 0x2c990c0
+void TriggerCivicBoost::OnCivicCulturevated(Player::Instance * pPlayer, CivicTypes eCivic) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eCivic))
+            CancelQuest(q);
+    }
+}
+
+// Linux XP2 RVA 0x2c99150
+void TriggerCivicBoost::OnCivicBoosted(Player::Instance * pPlayer, CivicTypes eCivic) {
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eCivic))
+            CompleteQuest(q);
+    }
 }
 
 } // namespace GameCore::Quests::Logic
