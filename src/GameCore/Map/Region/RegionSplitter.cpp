@@ -1,3 +1,4 @@
+#include "Math/Scalar.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
@@ -513,12 +514,12 @@ Simulation::Regions::Id RegionSplitter::MarkPassableAreaTiles_Padded(Simulation:
         if (builder.area(i) != area) {
             if (builder.water(i)) continue;
             auto hex = ToHexFromGrid(map.GetPlotXY(i));
-            Simulation::Regions::Int adjacent = 0;
+            unsigned adjacent = 0;
             for (Simulation::Regions::Int d : {0, 5, 4, 3, 2, 1}) {
                 Simulation::Regions::Int j = index(Simulation::Regions::neighbor(hex, d));
-                if (j >= 0 && builder.area(j) == area) ++adjacent;
+                if (j >= 0 && builder.area(j) == area) adjacent |= 1u << d;
             }
-            if (adjacent <= 4) continue;
+            if (Math::count_bits_set(adjacent) <= 4) continue;
         }
         grid[i] = mark;
         ++count;

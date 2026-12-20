@@ -1,3 +1,4 @@
+#include "Math/Scalar.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -26,6 +27,9 @@ void check(bool ok, const char* message) {
 }
 
 void records() {
+    check(Math::count_bits_set(0) == 0 && Math::count_bits_set(~0u) == 32 &&
+          Math::count_bits_set(0x80000001u) == 2 && Math::count_bits_set(0x55555555u) == 16,
+          "32-bit area mask population");
     GameCore::Map::Region::Instance r;
     check(r.GetPlotCount() == 0 && r.GetArea() == none && !r.chokepoint &&
           r.links.capacity() >= 4 && r.continent == -1, "new instance");

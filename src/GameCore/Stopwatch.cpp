@@ -1,6 +1,6 @@
 #include "GameCore/Stopwatch.hpp"
 
-#include <chrono>
+#include "Platform/SimpleTimer.hpp"
 
 namespace GameCore {
 
@@ -266,8 +266,8 @@ void Stopwatch::SetLoggingDepth(int iDepth) {
 
 // Linux XP2 RVA 0x2d52600
 Stopwatch::TimerValueType Stopwatch::PeekTimer() {
-    static const auto start = std::chrono::steady_clock::now();
-    return std::chrono::duration<TimerValueType>(std::chrono::steady_clock::now() - start).count();
+    static const Platform::SimpleTimer timer;
+    return timer.Peek();
 }
 
 // Linux XP2 RVA 0x2d52610

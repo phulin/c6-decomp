@@ -18063,6 +18063,12 @@ struct StrategicLifetimeTest {
         Context::Globals::ms_pkCurrentGame = &active;
         fixture->global_ai.Initialize();
         auto& game = fixture->game;
+        // Victory strategy reads great work ownership during the activation after reload.
+        Simulation::Components::Context context;
+        Simulation::Components::Game registry{context, {}};
+        Game::Culture::RegisterComponent(registry, "Culture", [] { return new Game::Culture(); });
+        registry.AddComponent(std::make_unique<Game::Culture>(), "Culture");
+        game.components = &registry;
         game.config.slots[63].civilization = Utilities::MakeHash("CIVILIZATION_BARBARIAN");
         game.config.slots[63].level = init::barbarian;
         game.turn_state(63).valid = true;

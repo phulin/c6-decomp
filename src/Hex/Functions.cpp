@@ -1,3 +1,4 @@
+#include "Math/Scalar.hpp"
 #include "Hex/Functions.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 
@@ -8,7 +9,7 @@ HEXVec_i RoundToInt(const HEXVec& pIn) {
     const Simulation::Regions::Cube input{pIn.x, pIn.y, pIn.z};
     Simulation::Regions::Cube rounded;
     Simulation::Regions::RoundArray({&rounded, 1}, {&input, 1});
-    return {int(rounded[0]), int(rounded[1])};
+    return {Math::float_to_int(rounded[0]), Math::float_to_int(rounded[1])};
 }
 
 } // namespace Hex

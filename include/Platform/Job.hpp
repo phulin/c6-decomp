@@ -19,6 +19,10 @@ struct JobID {
 class Job {
 public:
     Job();
+    // Linux XP2 RVA 0x2048fb0
+    Job(const Job&) = default;
+    // Linux XP2 RVA 0x203d010
+    Job& operator=(const Job&) = default;
 
     // Linux Civ6 VA 0x3c3c9cc
     // The host destructor only restores the base vptr.

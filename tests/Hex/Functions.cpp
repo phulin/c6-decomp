@@ -1,3 +1,5 @@
+#include "Math/Scalar.hpp"
+#include <limits>
 #include "Hex/Functions.hpp"
 
 #include "GameCore/Map/Territory/Builder.hpp"
@@ -30,6 +32,11 @@ void bind(T value) {
 } // namespace
 
 void check_grid_helpers() {
+    if (Math::float_to_int(2.9f) != 2 || Math::float_to_int(-2.9f) != -2 ||
+        Math::float_to_int(0x1.fffffep30f) != 2147483520 ||
+        Math::float_to_int(0x1p31f) != INT32_MIN || Math::float_to_int(-0x1.1p31f) != INT32_MIN ||
+        Math::float_to_int(std::numeric_limits<float>::quiet_NaN()) != INT32_MIN)
+        throw std::runtime_error("XP2 scalar truncation");
     static_assert(sizeof(HEXVec) == 16);
     HEXVec zero;
     if (zero.x || zero.y || zero.z || zero.w != 1) throw std::runtime_error("hex origin");
