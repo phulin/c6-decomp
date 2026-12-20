@@ -86,6 +86,7 @@ bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Reque
 }
 
 // Linux XP2 RVA 0x2821690
+// Linux XP2 RVA 0x28216a0
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x28216b0

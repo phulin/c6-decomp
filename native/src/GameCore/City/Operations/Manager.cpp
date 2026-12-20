@@ -20,6 +20,7 @@ void GameCore::City::Operations::Manager::UnregisterOperations() {
 namespace GameCore::City::Operations {
 
 // Linux XP2 RVA 0x2822c80
+// Linux XP2 RVA 0x2822cb0
 Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2822db0

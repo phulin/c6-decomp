@@ -40,6 +40,7 @@ UnitOperationTypes BaseHandler::GetType() const {
 }
 
 // Linux XP2 RVA 0x2d95620
+// Linux XP2 RVA 0x2d96880
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x2d95650

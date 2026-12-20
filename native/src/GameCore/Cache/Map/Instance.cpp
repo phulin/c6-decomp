@@ -347,6 +347,7 @@ Instance::Instance(GameCore::Cache::Game::Instance* pkParent)
       m_uiAllocatedGidSize(0), m_aPlots(nullptr), m_kCityPlots(this) {}
 
 // Linux XP2 RVA 0x27c3030
+// Linux XP2 RVA 0x27c3100
 Instance::~Instance() {
     delete[] m_aPlots;
     m_aPlots = nullptr;
