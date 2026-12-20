@@ -786,8 +786,7 @@ Simulation::Regions::Int Builder::BuildContinents(Simulation::Regions::Int count
             auto pair = std::ranges::find(remaining, area(i), &AreaContinentPair::iArea);
             if (pair == remaining.end()) continue;
             auto hex = splitter.ToHexFromGrid(map.GetPlotXY(i));
-            pair->hiCentroid.i += hex.x;
-            pair->hiCentroid.j += hex.y;
+            pair->hiCentroid += HEXVec_i(hex.x, hex.y);
             ++pair->nPlots;
         }
         for (auto& pair : remaining) {

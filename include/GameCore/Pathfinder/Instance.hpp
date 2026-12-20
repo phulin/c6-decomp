@@ -149,7 +149,7 @@ private:
 public:
     // XP2 declaration 0x2a53e80
     // XP2 declaration 0x2a53ec0
-    void Destruct();
+    ~TwoLayer() override;
 };
 
 } // namespace GameCore::Pathfinder

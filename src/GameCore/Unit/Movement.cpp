@@ -1125,9 +1125,14 @@ bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
     const auto to = location.location;
     const auto layer_id = int32_t(location.GetLayerID());
     bool found = false;
-    map().IterateNeighbors(to.x, to.y, 1, [&](const GameCore::Map::IInstance::Plot* tile) {
-        CheckImprovementZOC(found, player, to, tile->location);
-    });
+    // The shared rules supply the observer's diplomacy and improvement queries.
+    // Linux XP2 RVA 0x2bed2a0
+    // Linux XP2 RVA 0x2beeb90
+    auto visit = [&found, observer = GameCore::PlayerTypes(player), location, this](
+            const GameCore::Map::IInstance::Plot* tile) {
+        CheckImprovementZOC(found, int(observer), location.location, tile->location);
+    };
+    map().IterateNeighbors(to.x, to.y, 1, visit);
     if (found) return true;
 
     // A later exception can cancel a district or unit found in an earlier direction.

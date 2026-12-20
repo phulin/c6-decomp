@@ -832,6 +832,12 @@ bool MapAnalysis::Chain::InChain(const Line* line) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2cf07f0
+PlotCoord operator-(const PlotCoord& lhs, const PlotCoord& rhs) {
+    return PlotCoord::FromXY(int(unsigned(lhs.x) - unsigned(rhs.x)),
+                             int(unsigned(lhs.y) - unsigned(rhs.y)));
+}
+
 // Linux XP2 RVA 0x2cf8d40
 void MapAnalysis::MarkMapCells(const GameCore::Map::Region::Builder& b, Simulation::PlotCoord a, Simulation::PlotCoord z) {
     Simulation::PlotCoord first = a, last = z;

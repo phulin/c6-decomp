@@ -833,9 +833,11 @@ void placement_visitors() {
     data.district = &district;
     int farthest = 0;
     bool blocked = false;
-    m.VisitCampNeighbor(plot.index+1, plot, 2, farthest, blocked);
+    m.VisitCampNeighbor(f.world.map, f.world.map.GetPlotXY(plot.index + 1), plot, 2, m.min_city,
+                        m.min_camp, GameCore::ImprovementTypes(m.improvement), farthest, blocked);
     check(blocked && farthest == 1, "human city blocks inside special radius");
-    m.VisitCampNeighbor(plot.index+3, plot, 2, farthest, blocked);
+    m.VisitCampNeighbor(f.world.map, f.world.map.GetPlotXY(plot.index + 3), plot, 2, m.min_city,
+                        m.min_camp, GameCore::ImprovementTypes(m.improvement), farthest, blocked);
     check(blocked && farthest == 3, "keep measuring after rejection");
     data.district = nullptr;
     data.owner = -1;

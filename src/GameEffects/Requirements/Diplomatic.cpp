@@ -1,3 +1,4 @@
+#include "Hex/EnumerateNeighborhood.hpp"
 #include "GameEffects/Requirements/Diplomatic.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -177,11 +178,11 @@ GameEffects::RequirementState NearCultureBorder::Test() {
             if (unit.age > 2) continue;
             bool close = false;
             // Linux XP2 RVA 0x24115b0
-            const auto visit = [&](Simulation::PlotCoord coord) {
-                const auto* plot = plots.map.GetPlot(coord);
+            const auto visit = [&](const HEXVec_i& coord) {
+                const auto* plot = plots.map.GetPlot(coord.i, coord.j);
                 close |= plot && plots.plots.at(plot->index).GetOwner() == observer;
             };
-            Simulation::Hexspace::EnumerateNeighborhood(unit.location, distance_, visit);
+            Hex::EnumerateNeighborhood({unit.location.x, unit.location.y}, unsigned(distance_), visit);
             if (!close) continue;
             const auto* plot = plots.map.GetPlot(unit.location);
             if (!plot) continue;

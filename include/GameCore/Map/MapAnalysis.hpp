@@ -29,6 +29,8 @@ struct Center {
 
 namespace GameCore::Map {
 
+PlotCoord operator-(const PlotCoord& lhs, const PlotCoord& rhs);
+
 struct RegionCell {
     Simulation::Regions::Center center{};
     Simulation::Regions::Int radius = 0;

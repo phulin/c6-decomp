@@ -1705,6 +1705,33 @@ void CheckPathInitialize() {
 }
 
 void CheckMovementPool() {
+    using GameCore::Formation::Movement;
+    auto& shared = Movement::GetInstance();
+    shared.SetMaxPathFinders(3);
+    Check(&shared == &Movement::GetInstance() && Movement::GetInstance().GetMaxPathFinders() == 3,
+          "formation singleton preserves options");
+    shared.SetMaxPathFinders(1);
+
+    std::weak_ptr<int> delegate;
+    for (bool derived : {false, true}) {
+        std::unique_ptr<GameCore::Pathfinder::Instance> base;
+        if (derived) base = std::make_unique<GameCore::Formation::MovementPathFinder>();
+        else base = std::make_unique<GameCore::Pathfinder::TwoLayer>();
+        auto& finder = static_cast<GameCore::Pathfinder::TwoLayer&>(*base);
+        GameCore::Map::IInstance grid(2, 2, false, false);
+        finder.Initialize(InitializationParameters(grid));
+        auto& parent = finder.normal({0, 0});
+        auto& child = finder.GetPartialMoveNode({1, 1});
+        for (int i = 0; i < 8; ++i) parent.children.emplace_back(1, 1);
+        child.parent = &parent;
+        auto token = std::make_shared<int>();
+        delegate = token;
+        finder.uninitialize = [token](auto&) {};
+        token.reset();
+        Check(!delegate.expired(), "finder owns delegates");
+        base.reset();
+        Check(delegate.expired(), "virtual deletion releases delegates with populated node layers");
+    }
     GameCore::Formation::Movement pool{{false, true}};
     Check(!pool.map && pool.finders.empty() && pool.GetMaxPathFinders() == 1,
           "movement singleton starts with one unallocated finder");

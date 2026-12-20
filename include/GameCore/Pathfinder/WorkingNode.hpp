@@ -64,7 +64,7 @@ struct WorkingNode {
 
 public:
     // XP2 declaration 0x2a545d0
-    void Destruct();
+    ~WorkingNode();
 };
 
 } // namespace GameCore::Pathfinder

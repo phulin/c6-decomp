@@ -1753,20 +1753,22 @@ bool Manager::EvaluateRegionPlot(const GameCore::Map::IInstance::Plot& plot, Cam
 }
 
 // Linux XP2 RVA 0x2831be0
-void Manager::VisitCampNeighbor(Simulation::Int center, const GameCore::Map::IInstance::Plot& plot, Simulation::Int human_limit,
-                                          Simulation::Int& farthest, bool& blocked) const {
+void Manager::VisitCampNeighbor(const GameCore::Map::IInstance& map, GameCore::PlotCoord center,
+                                const GameCore::Map::IInstance::Plot& plot, int human_limit, int city_limit,
+                                int camp_limit, ImprovementTypes camp_type,
+                                Simulation::Int& farthest, bool& blocked) const {
     const auto& world = player->world;
     const auto& data = world.plots.at(plot.index);
-    const Simulation::Int d = world.map.GetPlotDistance(world.map.GetPlotXY(center), plot.location);
+    const Simulation::Int d = map.GetPlotDistance(center, plot.location);
     if (data.IsCity(world.defs)) {
         const auto owner = std::ranges::find(alive_majors, data.owner, &Simulation::NpcMajor::id);
         if (owner != alive_majors.end()) {
             farthest = std::max(farthest, d);
-            blocked |= d < min_city;
-            if (!blocked && human_limit > min_city && owner->human) blocked |= d < human_limit;
+            blocked |= d < city_limit;
+            if (!blocked && human_limit > city_limit && owner->human) blocked |= d < human_limit;
         }
     }
-    if (d <= min_camp && data.GetImprovementType() == improvement) blocked = true;
+    if (d <= camp_limit && data.GetImprovementType() == int(camp_type)) blocked = true;
 }
 
 // Linux XP2 RVA 0x28312a0
@@ -1788,9 +1790,14 @@ bool Manager::EvaluateCampLocation(Simulation::Int plot, CampLocationEvaluation&
     Simulation::Int farthest = 0;
     bool blocked = false;
     const auto center = result.Location;
-    map.IterateNeighbors(center.x, center.y, std::max(human_limit, min_camp), [&](const GameCore::Map::IInstance::Plot* p) {
-        VisitCampNeighbor(plot, *p, human_limit, farthest, blocked);
-    });
+    // Linux XP2 RVA 0x28315d0
+    // Linux XP2 RVA 0x2831ba0
+    auto visit = [&blocked, &farthest, &map, human_limit, city_limit = min_city,
+                  camp_limit = min_camp, camp_type = ImprovementTypes(improvement), center, this](
+                     const GameCore::Map::IInstance::Plot* p) {
+        VisitCampNeighbor(map, center, *p, human_limit, city_limit, camp_limit, camp_type, farthest, blocked);
+    };
+    map.IterateNeighbors(center.x, center.y, std::max(human_limit, min_camp), visit);
     if (blocked) return false;
     Simulation::Int nearest = -1, second = -1;
     for (const auto& tribe : tribes) {
