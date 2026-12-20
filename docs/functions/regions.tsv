@@ -83,3 +83,15 @@ rva	implementation	test	status	limits
 0x2d07140	GameCore::Map::Region::RegionSplitter::~RegionSplitter	tests/GameCore/Map/Region/RegionSplitter.cpp marks	implemented	The host queue vector destructs before the three dynamic grids.
 0x2d075e0	GameCore::Map::Region::RegionSplitter::MarkData::MarkData	tests/Hex/DynamicHexGrid.cpp	implemented	-
 0x2d090a0	GameCore::Map::Region::RegionSplitter::MarkData::MarkData(Mark)	tests/Hex/HexGridData.cpp	implemented	-
+0x2d09710	GameCore::Map::Region::AreaContinentPair::AreaContinentPair	tests/GameCore/Map/Region/RegionSplitter.cpp split	implemented	Initializes the cube centroid only. Caller fills scalar fields.
+0x2d097a0	GameCore::Map::Region::AreaContinentPair::AreaContinentPair	tests/GameCore/Map/Region/RegionSplitter.cpp split	implemented	Move copies the full centroid and scalar fields.
+0x2d08f50	GameCore::Map::Region::ContinentMarking::ContinentMarking	tests/GameCore/Map/Region/RegionSplitter.cpp split	implemented	Invalid plot and zero count. Caller supplies continent type.
+0x2d08ff0	GameCore::Map::Region::ContinentMarking::ContinentMarking	tests/GameCore/Map/Region/RegionSplitter.cpp split	implemented	Move copies the plot, count and type.
+0x2d07cd0	GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData	tests/GameCore/Map/Region/RegionSplitter.cpp marks	implemented	Default cube. Caller supplies count.
+0x2d08ab0	GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData	tests/GameCore/Map/Region/RegionSplitter.cpp marks	implemented	Copy includes the third cube coordinate.
+0x2d08b30	GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData	tests/GameCore/Map/Region/RegionSplitter.cpp marks	implemented	Move preserves source cube.
+0x2d0a2f0	GameCore::Map::Region::Instance::Instance	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	Owns a separate copy of the links using the simulator vector.
+0x2127a30	GameCore::Map::Region::Container::begin() const	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	RecycledIDContainer live list in slot order.
+0x2127a40	GameCore::Map::Region::Container::end() const	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	RecycledIDContainer live list in slot order.
+0x2d06470	GameCore::Map::Region::Container::begin()	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	RecycledIDContainer live list in slot order.
+0x2d06480	GameCore::Map::Region::Container::end()	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	RecycledIDContainer live list in slot order.

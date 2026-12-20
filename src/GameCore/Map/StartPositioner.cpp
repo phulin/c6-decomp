@@ -204,7 +204,7 @@ Simulation::Initialization::Id StartPositioner::GetRegionEdgePenalty(const Plot&
 // Linux XP2 RVA 0x2d0f040
 Simulation::Initialization::Id StartPositioner::GetTooCloseFertilityPenalty(const Plot& plot, Simulation::Initialization::Id region) const {
     Simulation::Initialization::Id zone = exclusion_zone, maximum = 0;
-    for (const auto& start : StartPosInfo{game}.GetStartPositions()) {
+    for (const auto& start : StartPositions{game}.GetStartPositions()) {
         const Simulation::Initialization::Id distance = map.GetPlotDistance(start.first, plot.GetIndex(map));
         // This reduction happens again for each successive plot in tree order.
         if (region < 0 || region > Simulation::Initialization::Id(majors.size())) zone /= 2;
@@ -723,26 +723,8 @@ Simulation::Initialization::Id StartPositioner::PlaceOceanStartCivs(bool reduced
     return Simulation::Initialization::Id(chosen.size());
 }
 
-// XP2 pending 0x2d0cf00
-void StartPositioner::Destruct() {
-    /* XP2 assembly
-    0x2d0cf00: push   rbx
-    0x2d0cf01: mov    rbx,rdi
-    0x2d0cf04: lea    rdi,[rbx+0xa0]
-    0x2d0cf0b: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2d0cf10: lea    rdi,[rbx+0x70]
-    0x2d0cf14: call   1e57530 <eastl::rbtree<int, eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Map::StartPosInfo> >, true, true>::~rbtree()@plt>
-    0x2d0cf19: lea    rdi,[rbx+0x48]
-    0x2d0cf1d: call   1e65260 <eastl::vector<GameCore::Map::StartRegion::Instance, eastl::allocator>::~vector()@plt>
-    0x2d0cf22: lea    rdi,[rbx+0x28]
-    0x2d0cf26: call   1e65260 <eastl::vector<GameCore::Map::StartRegion::Instance, eastl::allocator>::~vector()@plt>
-    0x2d0cf2b: add    rbx,0x8
-    0x2d0cf2f: mov    rdi,rbx
-    0x2d0cf32: pop    rbx
-    0x2d0cf33: jmp    1e2de10 <eastl::vector<GameCore::ContinentStartInfo, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2d0cf00);
-}
+// Linux XP2 RVA 0x2d0cf00
+StartPositioner::~StartPositioner() = default;
 
 // Linux XP2 RVA 0x2d0f550
 Simulation::Initialization::StartPosInfo StartPositioner::GetStartPosInfo(int plot) const {
@@ -824,12 +806,7 @@ bool StartPositioner::RestoreVisualState() {
 
 namespace GameCore::Map::StartRegion {
 
-// XP2 pending 0x2d03de0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2d03de0: ret
-    */
-    ::xp2::unimplemented(0x2d03de0);
-}
+// Linux XP2 RVA 0x2d03de0
+Instance::~Instance() = default;
 
 } // namespace GameCore::Map::StartRegion

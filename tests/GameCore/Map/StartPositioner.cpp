@@ -5,6 +5,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
+#include "GameCore/Map/Generator/Sort.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -151,6 +152,17 @@ void records() {
 
 void lifetime() {
     Fixture f;
+    auto alive = std::make_shared<int>(1);
+    {
+        GameCore::Map::StartPositioner local(f.terrain);
+        local.fresh_water = [alive](const auto&) { return true; };
+        local.majors.emplace_back();
+        local.minors.emplace_back();
+        local.areas.emplace_back();
+        local.ocean.push_back(7);
+        check(alive.use_count() == 2, "live positioner holds callback");
+    }
+    check(alive.use_count() == 1 && f.starts.majors.empty(), "teardown releases owned state only");
     auto& s = f.starts;
     check(&s.GetMajorStartRegions() == &s.majors && &s.GetMinorStartRegions() == &s.minors &&
           &s.map == &f.map && &s.game == &f.game, "manager refers to live map");
@@ -401,7 +413,7 @@ void generation() {
           s.majors.front().fertility == 60 && s.majors.front().bounds.east == 2 &&
           s.majors.back().bounds.west == 3 && s.minors.front().fertility == 80, "major creation");
     s.MarkMajorRegionUsed(0);
-    GameCore::Map::StartPosInfo{f.game}.SetStartPosition(0, 0);
+    GameCore::Map::StartPositions{f.game}.SetStartPosition(0, 0);
     f.visited.clear();
     s.RecomputeRegionFertility();
     check(f.visited == std::vector<Id>{6, 7, 8, 9, 16, 17, 18, 19} &&
@@ -436,6 +448,14 @@ void ocean_moves() {
 }
 
 void ocean() {
+    using Simulation::MapGeneration::median_row;
+    using Positioner = GameCore::Map::StartPositioner;
+    Positioner::OceanCandidate a{0, 7}, b{1, 7}, c{2, 7};
+    check(&median_row(a, b, c, Positioner::MoreDistant) == &b, "equal distances select the middle argument");
+    b.distance = -1;
+    c.distance = 4;
+    check(&median_row(a, b, c, Positioner::MoreDistant) == &c &&
+          &median_row(c, a, b, Positioner::MoreDistant) == &c, "signed median preserves candidate identity");
     Fixture f;
     auto& s = f.starts;
     check(s.FindNearestCiv(0, {}, {}) == std::numeric_limits<Id>::max() &&
@@ -486,7 +506,4 @@ int main() {
     }
 }
 
-// XP2 test 0x2d0cf00 StartPositioner::~StartPositioner
 // XP2 test 0x2d0f750 StartPositioner::RestoreVisualState
-
-// XP2 test 0x2d03de0 Instance::~Instance

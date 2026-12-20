@@ -673,7 +673,9 @@ IStream& operator>>(IStream& in, GameCore::Map::Landmass::Container& lands) {
 // Linux XP2 RVA 0x2d09830
 OStream& operator<<(OStream& out, const GameCore::Map::Region::Container& regions) {
     wire::Write(out.bytes, Id{1});
-    write_slots(out, regions.instances);
+    const auto& slots = regions.instances;
+    write_pool(out, slots.Capacity(), slots.Generation(), slots.FreeIndices(),
+               [&](Hash index) { return slots.GetAtIndex(index); });
     write_slots(out, regions.chokepoints);
     return out;
 }
@@ -681,7 +683,14 @@ OStream& operator<<(OStream& out, const GameCore::Map::Region::Container& region
 // Linux XP2 RVA 0x2d09870
 IStream& operator>>(IStream& in, GameCore::Map::Region::Container& regions) {
     take<Id>(in.bytes);
-    read_slots(in, regions.instances, [&] { regions.instances.clear(); }, [&] { return regions.Add(); });
+    auto& slots = regions.instances;
+    read_pool(in, [&](Hash capacity) {
+        if (capacity != slots.Capacity()) {
+            slots.Destroy();
+            slots.Reserve(capacity);
+        }
+    }, [&](Hash index) { return slots.AddAt(index); }, [&] { return slots.size(); },
+    slots.Generation(), [&](const auto& order) { slots.RestoreFreeIndices(order); });
     read_slots(in, regions.chokepoints, [&] { regions.chokepoints.clear(); }, [&] { return regions.AddChokepoint(); });
     return in;
 }

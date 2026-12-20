@@ -211,11 +211,11 @@ void configuration() {
     check(map.GetMapImportFilename(path, sizeof path) && path == "北🌊.tmx"sv, "UTF-16 import");
     const auto& starts = f.world.GetStartPositioner();
     const auto missing = GameCore::Map::StartPosInfo::None();
-    check(missing.type == init::StartType::empty && missing.index == -1 &&
+    check(missing.type == init::StartType::empty && missing.Index() == -1 &&
           starts.GetStartPosInfo(-1) == missing && int(starts.GetStartPosType(-1)) == 0 &&
           f.game.starts.positions.empty(), "absent start does not insert");
     f.game.starts.positions[8] = GameCore::Map::StartPosInfo::PlayerInfo(3);
-    check(starts.GetStartPosInfo(8).index == 3 && int(starts.GetStartPosType(8)) == 1, "player start");
+    check(starts.GetStartPosInfo(8).Index() == 3 && int(starts.GetStartPosType(8)) == 1, "player start");
     f.game.starts.positions[9] = {init::StartType::leader, 7};
     f.game.starts.positions[10] = {init::StartType::civilization, 4};
     f.game.starts.positions[11] = GameCore::Map::StartPosInfo::RandomMajor();

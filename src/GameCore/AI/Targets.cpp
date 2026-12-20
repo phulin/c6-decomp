@@ -433,8 +433,8 @@ void Targets::CollectTargets() {
     const int release = GetReleaseTurn();
     if (m_mapVisibility.empty()) {
         if (const auto* map = game.map_instance) {
-            for (const auto& region : map->GetRegions().instances.entries)
-                if (region) m_mapVisibility.insert_or_assign(region->GetID(), ExplorationInfo(region->GetPlotCount()));
+            for (const auto& region : map->GetRegions())
+                m_mapVisibility.insert_or_assign(region.GetID(), ExplorationInfo(region.GetPlotCount()));
             int cursor = 0;
             for (auto* area = map->GetAreas().First(cursor); area; area = map->GetAreas().Next(cursor))
                 m_mapAreaVisibility.insert_or_assign(area->GetID(), ExplorationInfo(area->GetPlotCount()));

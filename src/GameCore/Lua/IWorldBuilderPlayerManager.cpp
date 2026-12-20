@@ -1250,7 +1250,7 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State* L) {
     lua_pushstring(L, name);
     lua_setfield(L, -2, "Type");
     if (info.type != random_major && info.type != random_minor) {
-        lua_pushinteger(L, info.index);
+        lua_pushinteger(L, info.Index());
         lua_setfield(L, -2, name);
     }
     return 1;
@@ -1259,7 +1259,7 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State* L) {
 // Linux XP2 RVA 0x2d479f0
 int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State* L) {
     const auto info = startInfoAt(L);
-    lua_pushinteger(L, info.type == Simulation::Initialization::StartType::player ? info.index : -1);
+    lua_pushinteger(L, info.type == Simulation::Initialization::StartType::player ? info.Index() : -1);
     return 1;
 }
 

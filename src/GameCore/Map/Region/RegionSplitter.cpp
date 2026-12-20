@@ -179,12 +179,11 @@ bool Chokepoint::JoinRegion(Simulation::Regions::Id region) {
 Container::Container(const GameCore::Map::IInstance& map) : map(map) { Initialize(); }
 
 // Linux XP2 RVA 0x2d09910
-void Container::Initialize() { instances.reserve(16); }
+void Container::Initialize() { instances.Reserve(16); }
 
 // Linux XP2 RVA 0x2d09940
 void Container::Uninitialize() {
-    for (auto& region : instances.entries)
-        if (region) region->Uninitialize();
+    for (auto& region : *this) region.Uninitialize();
     for (auto& point : chokepoints.entries)
         if (point) point->Uninitialize();
     Clear();
@@ -192,36 +191,38 @@ void Container::Uninitialize() {
 
 // Linux XP2 RVA 0x2d09a30
 void Container::Clear() {
-    instances.clear();
+    instances.Clear();
     chokepoints.clear();
 }
 
 // Linux XP2 RVA 0x2127a20
-Simulation::Regions::Id Container::GetCount() const { return instances.entries.size() - instances.free.size(); }
+Simulation::Regions::Id Container::GetCount() const { return instances.size(); }
 
 // Linux XP2 RVA 0x2d09a50
 Simulation::Regions::Int Container::GetCountOfSize(Simulation::Regions::Int minimum, bool) const {
     Simulation::Regions::Int count = 0;
-    for (auto& region : instances.entries)
-        if (region && region->GetPlotCount() >= minimum) ++count;
+    for (auto region : *this)
+        if (region.GetPlotCount() >= minimum) ++count;
     return count;
 }
 
 // Linux XP2 RVA 0x2d09b10
-const Instance* Container::Get(Simulation::Regions::Int id) const { return instances.find(id); }
+const Instance* Container::Get(Simulation::Regions::Int id) const { return instances.Find(id); }
 
 // Linux XP2 RVA 0x2d09b20
-Instance* Container::Get(Simulation::Regions::Int id) { return instances.find(id); }
+Instance* Container::Get(Simulation::Regions::Int id) { return instances.Find(id); }
 
 // Linux XP2 RVA 0x2d09b30
 Instance* Container::Add() {
-    auto [region, id] = instances.add();
+    Instance* region = nullptr;
+    const auto id = instances.Add(&region);
+    if (!region) return nullptr;
     region->id = id;
     return region;
 }
 
 // Linux XP2 RVA 0x2d09b60
-void Container::Remove(Simulation::Regions::Int id) { instances.remove(id); }
+void Container::Remove(Simulation::Regions::Int id) { instances.Remove(id); }
 
 // Linux XP2 RVA 0x2d09b70
 const Chokepoint* Container::GetChokepoint(Simulation::Regions::Int id) const { return chokepoints.find(id); }
@@ -428,8 +429,7 @@ void Builder::Calculate() {
     }
     for (const auto& point : container.GetChokepoints().entries) {
         if (!point || point->NumRegions() != 1) continue;
-        for (auto& region : container.instances.entries)
-            if (region) region->BreakLinkTo(point->GetID());
+        for (auto& region : container) region.BreakLinkTo(point->GetID());
     }
     finder->SetWrap(grid.wrap_x, grid.wrap_y);
 }
@@ -606,7 +606,7 @@ Simulation::Regions::Id RegionSplitter::ExecuteFloodfill(Grid& grid, Simulation:
 
 // Linux XP2 RVA 0x2d07f00
 void RegionSplitter::FloodfillFromSingularPoints(Grid& grid, std::span<ContinentData> data) {
-    for (Simulation::Regions::Id i = 0; i < data.size(); ++i) SetFloodfillSeedLocation(i, data[i].seed, grid, Mark(i));
+    for (Simulation::Regions::Id i = 0; i < data.size(); ++i) SetFloodfillSeedLocation(i, {data[i].seed.i, data[i].seed.j}, grid, Mark(i));
     ExecuteFloodfill(work, data.size(), ground);
     for (Simulation::Regions::Id i = 0; i < data.size(); ++i) data[i].count = CountMark(grid, i);
 }
@@ -623,7 +623,12 @@ void RegionSplitter::BuildContinentFromMark(Markings& result, Types types,
         ++count;
         builder.set_continent_type(*map.GetPlot(i), type);
     }
-    if (count) result.push_back({{sum.x / count, sum.y / count}, count, type});
+    if (count) {
+        auto& row = result.emplace_back();
+        row.Centroid.set(sum.x / count, sum.y / count);
+        row.NumPlots = count;
+        row.ContinentType = ContinentTypes(type);
+    }
 }
 
 // Linux XP2 RVA 0x2d076f0
@@ -655,12 +660,16 @@ void RegionSplitter::SplitAreaIntoContinents(Markings& result, Simulation::Regio
         CopyMarkGrid(work, marks);
         scratch.SetAll(blank);
         Simulation::Regions::Id size = AppendFloodfillSeedLocationsFromMarkBoundary(0, ground, blank, work, 0);
-        for (auto& seed : seeds) SetFloodfillSeedLocation(size++, seed.seed, work, 0);
+        for (auto& seed : seeds) SetFloodfillSeedLocation(size++, {seed.seed.i, seed.seed.j}, work, 0);
         size = ExecuteFloodfill(work, size, ground);
         if (!size) throw std::logic_error("No boundary for continent split");
         auto last = queue.at(size - 1);
-        if (std::ranges::find(seeds, last, &ContinentData::seed) != seeds.end()) break;
-        seeds.push_back({0, last});
+        if (std::ranges::any_of(seeds, [&](const ContinentData& row) {
+            return row.seed.i == last.x && row.seed.j == last.y;
+        })) break;
+        auto& row = seeds.emplace_back();
+        row.count = 0;
+        row.seed = HEXVec_i(last.x, last.y);
     }
     CopyMarkGrid(work, marks);
     FloodfillFromSingularPoints(work, seeds);
@@ -671,18 +680,18 @@ void RegionSplitter::SplitAreaIntoContinents(Markings& result, Simulation::Regio
 }
 
 // Linux XP2 RVA 0x2d06b80
-void RegionSplitter::AssignAreasToContinents(std::span<Simulation::Regions::AreaContinentPair> areas,
+void RegionSplitter::AssignAreasToContinents(std::span<AreaContinentPair> areas,
                                             const Markings& continents) {
     marks.SetAll(blank);
-    for (Simulation::Regions::Id i = 0; i < continents.size(); ++i) MarkContinentTiles(continents[i].type, marks, Mark(i));
+    for (Simulation::Regions::Id i = 0; i < continents.size(); ++i) MarkContinentTiles(int(continents[i].ContinentType), marks, Mark(i));
     Simulation::Regions::Id seeds = 0;
     for (Simulation::Regions::Id i = 0; i < continents.size(); ++i)
         seeds = AppendFloodfillSeedLocationsFromMarkBoundary(seeds, Mark(i), blank, marks, Mark(i));
     ExecuteFloodfill(marks, seeds, blank);
     for (auto& area : areas) {
-        area.type = -1;
-        Simulation::Regions::Int i = index(area.center);
-        if (i >= 0 && marks[i].mMark < continents.size()) area.type = continents[marks[i].mMark].type;
+        area.eContinent = ContinentTypes(-1);
+        Simulation::Regions::Int i = index({area.hiCentroid.i, area.hiCentroid.j});
+        if (i >= 0 && marks[i].mMark < continents.size()) area.eContinent = continents[marks[i].mMark].ContinentType;
     }
 }
 
@@ -793,30 +802,35 @@ Simulation::Regions::Int Builder::BuildContinents(Simulation::Regions::Int count
     for (auto& a : candidates)
         splitter.SplitAreaIntoContinents(continents, a.area, a.splits, minimum, types);
 
-    std::vector<Simulation::Regions::AreaContinentPair> remaining;
+    std::vector<AreaContinentPair> remaining;
     for (auto& a : areas) {
         if (a.water || a.mountains || a.canyons || !a.plots) continue;
-        if (std::ranges::find(candidates, a.id, &Simulation::Regions::AreaSplits::area) == candidates.end())
-            remaining.push_back({a.id});
+        if (std::ranges::find(candidates, a.id, &Simulation::Regions::AreaSplits::area) == candidates.end()) {
+            auto& pair = remaining.emplace_back();
+            pair.iArea = a.id;
+            pair.eContinent = ContinentTypes(-1);
+            pair.nPlots = 0;
+        }
     }
     if (!remaining.empty()) {
         for (Simulation::Regions::Int i = 0; i < Simulation::Regions::Int(map.GetPlotCount()); ++i) {
             if (area(i) == Simulation::Regions::none) continue;
-            auto pair = std::ranges::find(remaining, area(i), &Simulation::Regions::AreaContinentPair::area);
+            auto pair = std::ranges::find(remaining, area(i), &AreaContinentPair::iArea);
             if (pair == remaining.end()) continue;
-            pair->center += splitter.ToHexFromGrid(map.GetPlotXY(i));
-            ++pair->count;
+            auto hex = splitter.ToHexFromGrid(map.GetPlotXY(i));
+            pair->hiCentroid.i += hex.x;
+            pair->hiCentroid.j += hex.y;
+            ++pair->nPlots;
         }
         for (auto& pair : remaining) {
-            Simulation::Regions::Int divisor = std::ranges::find(areas, pair.area, &Simulation::Regions::Area::id)->plots;
-            pair.center.x /= divisor;
-            pair.center.y /= divisor;
+            Simulation::Regions::Int divisor = std::ranges::find(areas, pair.iArea, &Simulation::Regions::Area::id)->plots;
+            pair.hiCentroid = HEXVec_i(pair.hiCentroid.i / divisor, pair.hiCentroid.j / divisor);
         }
         splitter.AssignAreasToContinents(remaining, continents);
         for (Simulation::Regions::Int i = 0; i < Simulation::Regions::Int(map.GetPlotCount()); ++i) {
             if (water(i) || continent(i) != -1) continue;
-            auto pair = std::ranges::find(remaining, area(i), &Simulation::Regions::AreaContinentPair::area);
-            if (pair != remaining.end()) set_continent_type(*map.GetPlot(i), pair->type);
+            auto pair = std::ranges::find(remaining, area(i), &AreaContinentPair::iArea);
+            if (pair != remaining.end()) set_continent_type(*map.GetPlot(i), int(pair->eContinent));
         }
     }
     if (!types.empty()) splitter.FillRemainingLandTiles(types);
@@ -829,41 +843,17 @@ Builder::~Builder() = default;
 // Linux XP2 RVA 0x2d02bd0
 Chokepoint::~Chokepoint() = default;
 
-// XP2 pending 0x2127a30
-Container::const_iterator Container::begin() const {
-    /* XP2 assembly
-    0x2127a30: add    rdi,0x8
-    0x2127a34: jmp    1f8d100 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin() const@plt>
-    */
-    ::xp2::unimplemented(0x2127a30);
-}
+// Linux XP2 RVA 0x2127a30
+Container::const_iterator Container::begin() const { return instances.begin(); }
 
-// XP2 pending 0x2127a40
-Container::const_iterator Container::end() const {
-    /* XP2 assembly
-    0x2127a40: add    rdi,0x8
-    0x2127a44: jmp    1ebee50 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End() const@plt>
-    */
-    ::xp2::unimplemented(0x2127a40);
-}
+// Linux XP2 RVA 0x2127a40
+Container::const_iterator Container::end() const { return instances.end(); }
 
-// XP2 pending 0x2d06470
-Container::iterator Container::begin() {
-    /* XP2 assembly
-    0x2d06470: add    rdi,0x8
-    0x2d06474: jmp    1ee0cd0 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin()@plt>
-    */
-    ::xp2::unimplemented(0x2d06470);
-}
+// Linux XP2 RVA 0x2d06470
+Container::iterator Container::begin() { return instances.begin(); }
 
-// XP2 pending 0x2d06480
-Container::iterator Container::end() {
-    /* XP2 assembly
-    0x2d06480: add    rdi,0x8
-    0x2d06484: jmp    1f5db30 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End()@plt>
-    */
-    ::xp2::unimplemented(0x2d06480);
-}
+// Linux XP2 RVA 0x2d06480
+Container::iterator Container::end() { return instances.end(); }
 
 // Linux XP2 RVA 0x2d09920
 Container::~Container() = default;
@@ -884,61 +874,17 @@ void Instance::Reset() {}
 // Linux XP2 RVA 0x2d029e0
 Instance::~Instance() = default;
 
-// XP2 pending 0x2d0a2f0
-void Instance::Construct(const GameCore::Map::Region::Instance &) {
-    /* XP2 assembly
-    0x2d0a2f0: push   r14
-    0x2d0a2f2: push   rbx
-    0x2d0a2f3: push   rax
-    0x2d0a2f4: mov    rbx,rsi
-    0x2d0a2f7: mov    r14,rdi
-    0x2d0a2fa: movups xmm0,XMMWORD PTR [rbx]
-    0x2d0a2fd: movups XMMWORD PTR [r14],xmm0
-    0x2d0a301: lea    rdi,[r14+0x10]
-    0x2d0a305: lea    rsi,[rbx+0x10]
-    0x2d0a309: call   1e357a0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2d0a30e: mov    eax,DWORD PTR [rbx+0x28]
-    0x2d0a311: mov    DWORD PTR [r14+0x28],eax
-    0x2d0a315: add    rsp,0x8
-    0x2d0a319: pop    rbx
-    0x2d0a31a: pop    r14
-    0x2d0a31c: ret
-    */
-    ::xp2::unimplemented(0x2d0a2f0);
-}
+// Linux XP2 RVA 0x2d0a2f0
+Instance::Instance(const Instance&) = default;
 
-// XP2 pending 0x2d07cd0
-void RegionSplitter::ContinentData::Construct() {
-    /* XP2 assembly
-    0x2d07cd0: add    rdi,0x4
-    0x2d07cd4: jmp    1ea41d0 <HEXVec_i::HEXVec_i()@plt>
-    */
-    ::xp2::unimplemented(0x2d07cd0);
-}
+// Linux XP2 RVA 0x2d07cd0
+RegionSplitter::ContinentData::ContinentData() = default;
 
-// XP2 pending 0x2d08ab0
-void RegionSplitter::ContinentData::Construct(const RegionSplitter::ContinentData &) {
-    /* XP2 assembly
-    0x2d08ab0: mov    eax,DWORD PTR [rsi]
-    0x2d08ab2: mov    DWORD PTR [rdi],eax
-    0x2d08ab4: add    rdi,0x4
-    0x2d08ab8: add    rsi,0x4
-    0x2d08abc: jmp    1e6fd40 <HEXVec_i::HEXVec_i(HEXVec_i const&)@plt>
-    */
-    ::xp2::unimplemented(0x2d08ab0);
-}
+// Linux XP2 RVA 0x2d08ab0
+RegionSplitter::ContinentData::ContinentData(const ContinentData&) = default;
 
-// XP2 pending 0x2d08b30
-void RegionSplitter::ContinentData::Construct(RegionSplitter::ContinentData &&) {
-    /* XP2 assembly
-    0x2d08b30: mov    eax,DWORD PTR [rsi]
-    0x2d08b32: mov    DWORD PTR [rdi],eax
-    0x2d08b34: add    rdi,0x4
-    0x2d08b38: add    rsi,0x4
-    0x2d08b3c: jmp    1e6fd40 <HEXVec_i::HEXVec_i(HEXVec_i const&)@plt>
-    */
-    ::xp2::unimplemented(0x2d08b30);
-}
+// Linux XP2 RVA 0x2d08b30
+RegionSplitter::ContinentData::ContinentData(ContinentData&&) = default;
 
 bool Builder::PathValid(GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& c) { return RegionValid(p, c); }
 

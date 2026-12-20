@@ -1,6 +1,7 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameCore/Map/Region/AreaContinentPair.hpp"
+#include "GameCore/Map/Region/ContinentMarking.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Hex/DynamicHexGrid.hpp"
 
@@ -48,7 +49,7 @@ public:
     void Reset();
     ~Instance();
     // XP2 declaration 0x2d0a2f0
-    static void Construct(const GameCore::Map::Region::Instance &);
+    Instance(const Instance&);
 };
 
 } // namespace GameCore::Map::Region
@@ -142,7 +143,7 @@ struct Container {
     using const_iterator = RecycledIDContainer<Instance, 8, 16>::const_iterator;
 
     const GameCore::Map::IInstance& map;
-    Simulation::Regions::Slots<Instance> instances{};
+    RecycledIDContainer<Instance> instances{};
     Simulation::Regions::Slots<Chokepoint> chokepoints{};
 
     explicit Container(const GameCore::Map::IInstance&);
@@ -244,18 +245,6 @@ struct AreaSplits {
 const AreaSplits& Median(const AreaSplits&, const AreaSplits&, const AreaSplits&);
 std::size_t Partition(std::span<AreaSplits>, AreaSplits pivot);
 
-struct ContinentMarking {
-    PlotCoord center; // Grid coordinates
-    Int count, type;
-};
-
-struct AreaContinentPair {
-    Id area;
-    Int type = -1;
-    PlotCoord center{}; // Axial coordinates
-    Int count = 0;
-};
-
 }
 
 namespace GameCore::Map::Region {
@@ -268,19 +257,20 @@ struct RegionSplitter {
         Mark mMark;
     };
     using Grid = Hex::DynamicHexGrid<Hex::HexGridData<MarkData>>;
-    using Markings = std::vector<Simulation::Regions::ContinentMarking>;
+    using Markings = std::vector<ContinentMarking>;
     using Types = std::span<const Simulation::Regions::Int>;
     struct ContinentData {
         Simulation::Regions::Id count;
-        Simulation::PlotCoord seed;
+        HEXVec_i seed;
 
     public:
         // XP2 declaration 0x2d07cd0
-        static void Construct();
+        ContinentData();
         // XP2 declaration 0x2d08ab0
-        static void Construct(const RegionSplitter::ContinentData &);
+        ContinentData(const ContinentData&);
         // XP2 declaration 0x2d08b30
-        static void Construct(RegionSplitter::ContinentData &&);
+        ContinentData(ContinentData&&);
+        ContinentData& operator=(const ContinentData&) = default;
     };
     static bool SmallerContinent(const ContinentData&, const ContinentData&);
     static constexpr Mark blank = 254, ground = 255;
@@ -306,7 +296,7 @@ struct RegionSplitter {
     void BuildContinentFromMark(Markings&, Types, const Grid&, Mark);
     void BuildContinentFromArea(Markings&, Simulation::Regions::Id area, Types);
     void SplitAreaIntoContinents(Markings&, Simulation::Regions::Id area, Simulation::Regions::Id splits, Simulation::Regions::Id minimum, Types);
-    void AssignAreasToContinents(std::span<Simulation::Regions::AreaContinentPair>, const Markings&);
+    void AssignAreasToContinents(std::span<AreaContinentPair>, const Markings&);
     void FillRemainingLandTiles(Types);
 
 private:

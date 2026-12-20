@@ -35,6 +35,11 @@ void records() {
     r.JoinTo(4);
     r.JoinTo(9);
     r.Initialize(55);
+    auto copy = r;
+    copy.BreakLinkTo(9);
+    check(copy.links.size() == 1 && copy.GetLink(0) == 4 && r.links.size() == 2 &&
+          copy.GetID() == 55 && copy.GetArea() == r.GetArea() && copy.GetPlotCount() == -3,
+          "region copy owns independent links");
     r.Uninitialize();
     check(r.GetID() == 55 && r.GetArea() == 0x80000001u && r.GetPlotCount() == -3 &&
           r.links.size() == 2 && r.GetLink(1) == 4, "initialize only writes ID");
@@ -47,8 +52,8 @@ void records() {
     GameCore::Map::Region::Container pool(map);
     const auto& read = pool;
     pool.Initialize();
-    check(&read.map == &map && pool.instances.entries.capacity() >= 16 &&
-          !read.GetCount() && !pool.Get(-1), "reserve and empty");
+    check(&read.map == &map && pool.instances.Capacity() >= 16 &&
+          !read.GetCount() && !pool.Get(-1) && read.begin() == read.end() && pool.begin() == pool.end(), "reserve and empty");
     auto* a = pool.Add();
     auto* b = pool.Add();
     a->ChangePlotCount(2);
@@ -56,8 +61,12 @@ void records() {
     check(a->id == 0x10000 && b->id == 0x20001 && pool.Get(1) == b && read.Get(0) == a &&
           pool.GetCount() == 2 && pool.GetCountOfSize(2, false) == 1 &&
           pool.GetCountOfSize(2, true) == 1, "sequential IDs and inclusive counts");
+    auto it = pool.begin();
+    check(&*it == a && &*++it == b && ++it == pool.end(), "live regions in slot order");
     pool.Remove(0);
     pool.Remove(0);
+    auto live = read.begin();
+    check(&*live == b && ++live == read.end(), "const iterator skips vacancy");
     check(!pool.Get(0) && pool.GetCount() == 1, "freed slot");
     a = pool.Add();
     check(a->id == 0x30000 && read.Get(0x10000) == a && a->GetPlotCount() == 0,
@@ -561,7 +570,14 @@ void marks() {
           s.queue[0] == PlotCoord{1, 0} && s.queue[1] == PlotCoord{4, 0},
           "seed boundaries in plot order");
     s.work.SetAll(S::ground);
-    std::array<S::ContinentData, 2> data{{{0, {0, 0}}, {0, {2, 0}}}};
+    std::array<S::ContinentData, 2> data;
+    check(!data[0].seed.i && !data[0].seed.j && !data[0].seed.k, "seed defaults to origin");
+    data[1].seed = HEXVec_i(2, 0);
+    data[1].count = 7;
+    auto copied = data[1];
+    auto moved = std::move(copied);
+    check(moved.count == 7 && moved.seed.i == 2 && moved.seed.k == -2 && copied.seed.k == -2,
+          "seed transfer copies cube coordinates");
     s.FloodfillFromSingularPoints(s.work, data);
     check(data[0].count + data[1].count == 15 && s.work[1].mMark == 0 && s.work[2].mMark == 1,
           "earlier seed wins ties");
@@ -575,29 +591,49 @@ void split() {
     std::array<Int, 4> types{71, 72, 73, 74};
     s.marks[0] = s.marks[10] = s.marks[11] = 4;
     s.BuildContinentFromMark(output, types, s.marks, 4);
-    check(output.size() == 1 && output[0].count == 3 && output[0].type == 71 &&
-          output[0].center == PlotCoord{1, 0} && f.writes.back() == std::pair{11, 71},
+    check(output.size() == 1 && output[0].NumPlots == 3 && int(output[0].ContinentType) == 71 &&
+          output[0].Centroid == PlotCoord{1, 0} && f.writes.back() == std::pair{11, 71},
           "grid centroid and ordered writes");
     s.BuildContinentFromArea(output, 2, types);
     check(output.size() == 1, "no empty continent");
     for (Int i = 0; i < 27; ++i) f.build.tiles[i].area = i / 9 == 1 ? 33 : 22;
     s.BuildContinentFromArea(output, 22, types);
-    check(output.size() == 2 && output[1].count == 18 && b.continent(26) == 72,
+    check(output.size() == 2 && output[1].NumPlots == 18 && b.continent(26) == 72,
           "single area assignment");
     s.SplitAreaIntoContinents(output, 22, 2, 0, types);
-    check(output.size() == 3 && output[2].count == 18, "disconnected fallback");
+    check(output.size() == 3 && output[2].NumPlots == 18, "disconnected fallback");
     for (auto& p : f.yields.plots) p.continent = -1;
     output.clear();
     s.SplitAreaIntoContinents(output, 33, 0, 0, types);
     check(output.empty(), "no splits");
     s.SplitAreaIntoContinents(output, 33, 2, 2, types);
-    check(output.size() == 1 && output[0].count == 9, "duplicate last seed ends narrow split");
+    check(output.size() == 1 && output[0].NumPlots == 9, "duplicate last seed ends narrow split");
     for (auto& p : f.yields.plots) p.continent = -1;
     f.yields.plots[0].continent = 71;
     f.yields.plots[8].continent = 72;
-    std::array<AreaContinentPair, 3> islands{{{1, 4, {4, 0}}, {2, 4, {7, 0}}, {3, 5, {9, 0}}}};
-    s.AssignAreasToContinents(islands, {{{0, 0}, 1, 71}, {{8, 0}, 1, 72}});
-    check(islands[0].type == 71 && islands[1].type == 72 && islands[2].type == -1,
+    std::array<GameCore::Map::Region::AreaContinentPair, 3> islands;
+    check(!islands[0].hiCentroid.k && !islands[0].hiCentroid.i, "area centroid starts at origin");
+    for (unsigned i = 0; i < islands.size(); ++i) {
+        islands[i].iArea = i + 1;
+        islands[i].eContinent = GameCore::ContinentTypes(4);
+        islands[i].hiCentroid = HEXVec_i(std::array{4, 7, 9}[i], 0);
+        islands[i].nPlots = 9;
+    }
+    auto island = std::move(islands[1]);
+    check(island.iArea == 2 && island.nPlots == 9 && island.hiCentroid.k == -7 &&
+          int(island.eContinent) == 4, "area transfer preserves all fields");
+    output.clear();
+    for (int i = 0; i < 2; ++i) {
+        GameCore::Map::Region::ContinentMarking mark;
+        check(mark.Centroid == PlotCoord::Default() && !mark.NumPlots, "empty mark");
+        mark.Centroid.set(i * 8, 0);
+        mark.NumPlots = 1;
+        mark.ContinentType = GameCore::ContinentTypes(71 + i);
+        output.push_back(std::move(mark));
+    }
+    check(output[1].Centroid.x == 8 && output[1].NumPlots == 1, "mark transfer");
+    s.AssignAreasToContinents(islands, output);
+    check(int(islands[0].eContinent) == 71 && int(islands[1].eContinent) == 72 && int(islands[2].eContinent) == -1,
           "centroid assignment with earlier continent tie");
     f.yields.plots[1].terrain = f.yields.plots[2].terrain = 1;
     f.cities.plots[2].landmass = 42;
@@ -619,8 +655,11 @@ void continents() {
     std::array order{a, b, c};
     check(Partition(order, order[1]) == 1 && order.front().area == 3 &&
           order.back().area == 1, "split records around copied pivot");
-    check(GameCore::Map::Region::RegionSplitter::SmallerContinent({2, {}}, {3, {}}) &&
-          !GameCore::Map::Region::RegionSplitter::SmallerContinent({4, {}}, {4, {}}), "strict size order");
+    GameCore::Map::Region::RegionSplitter::ContinentData small, large;
+    small.count = 2;
+    large.count = 3;
+    check(GameCore::Map::Region::RegionSplitter::SmallerContinent(small, large) &&
+          !GameCore::Map::Region::RegionSplitter::SmallerContinent(large, large), "strict size order");
     Fixture equal(6, 1);
     equal.b.areas = {{7, 2, false}, {8, 2, false}, {9, 2, false}};
     for (Int i = 0; i < 6; ++i) equal.build.tiles[i].area = 7 + i / 2;
@@ -780,14 +819,3 @@ int main(int argc, char** argv) try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2127a30 Container::begin
-// XP2 test 0x2127a40 Container::end
-// XP2 test 0x2d06470 Container::begin
-// XP2 test 0x2d06480 Container::end
-
-// XP2 test 0x2d0a2f0 Instance::Instance
-
-// XP2 test 0x2d07cd0 ContinentData::ContinentData
-// XP2 test 0x2d08ab0 ContinentData::ContinentData
-// XP2 test 0x2d08b30 ContinentData::ContinentData

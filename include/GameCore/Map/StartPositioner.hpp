@@ -53,7 +53,7 @@ struct Instance {
 
 public:
     // XP2 declaration 0x2d03de0
-    void Destruct();
+    ~Instance();
 };
 
 } // namespace GameCore::Map::StartRegion
@@ -152,7 +152,7 @@ struct StartPositioner {
 
 public:
     // XP2 declaration 0x2d0cf00
-    void Destruct();
+    ~StartPositioner();
     Simulation::Initialization::StartPosInfo GetStartPosInfo(int iPlot) const;
     GameCore::Map::StartPosType GetStartPosType(int iPlot) const;
     // XP2 declaration 0x2d0f750
