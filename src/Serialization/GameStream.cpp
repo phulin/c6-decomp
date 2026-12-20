@@ -1,3 +1,6 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameEffects/Instance.hpp"
@@ -1595,9 +1598,10 @@ void Instance::Uninitialize() {
     m_pkScriptingManager.reset();
     m_pGameplayDatabase.reset();
     m_pConfigurationDatabase.reset();
+    UnRegisterAutoArchiveTypes();
 }
 
-// XP2 pending 0x290c5d0
+// Linux XP2 RVA 0x290c5d0
 void Instance::UnRegisterAutoArchiveTypes() {
     /* XP2 assembly
     0x290c5d0: push   r15
@@ -1798,7 +1802,9 @@ void Instance::UnRegisterAutoArchiveTypes() {
     0x290c8fd: mov    rdi,rbx
     0x290c900: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x290c5d0);
+    archiveFactories.erase("AI::CityBuild");
+    archiveFactories.erase("BehaviorTree");
+    archiveFactories.erase("AI::Operation");
 }
 
 // Linux XP2 RVA 0x290c910
@@ -2188,6 +2194,7 @@ void Instance::StartupGame() {
         owner.RegisterComponents();
         owner.CreateComponents();
         Globals::ms_pkParameters = &owner.GetParameters();
+        RegisterAutoArchiveTypes();
     } catch (...) {
         ReleaseGame(false);
         throw;
@@ -2211,7 +2218,7 @@ void Instance::LoadCatalogs() {
     indices.Initialize();
 }
 
-// XP2 pending 0x290cfc0
+// Linux XP2 RVA 0x290cfc0
 void Instance::RegisterAutoArchiveTypes() {
     /* XP2 assembly
     0x290cfc0: push   r15
@@ -2432,7 +2439,10 @@ void Instance::RegisterAutoArchiveTypes() {
     0x290d36f: mov    rdi,rbx
     0x290d372: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x290cfc0);
+    using Trees = AI::BehaviorTree::Manager;
+    archiveFactories["AI::CityBuild"] = {AI::CityManager::CreateCityBuildAi, AI::CityManager::DestroyCityBuildAi};
+    archiveFactories["BehaviorTree"] = {Trees::CreateBehaviorTree, Trees::DestroyBehaviorTree};
+    archiveFactories["AI::Operation"] = {AI::Military::CreateOperation, AI::Military::DestroyOperation};
 }
 
 void Instance::ReleaseGame(bool release_rules_first) {

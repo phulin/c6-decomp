@@ -2949,6 +2949,8 @@ void context_lifetime() {
           "failed registration releases the incomplete game before retry");
     context.resolve_game = factories;
     context.StartupGame();
+    check(context.archiveFactories.contains("BehaviorTree") && context.archiveFactories.contains("AI::Operation") &&
+          context.archiveFactories.contains("AI::CityBuild"), "context registered AI archive factories");
     auto* owner = dynamic_cast<GameCore::XP2::Game::Instance*>(context.GetGame());
     check(owner && owner->GetComponentCount() == 34 && owner->rules->entries.size() == 20 &&
           owner->map->GetComponentCount() == 6 && owner->players.HasInstance() &&
@@ -3028,7 +3030,7 @@ void context_lifetime() {
     fresh.InitializeGame();
     previous = fresh.signals;
     context.Uninitialize();
-    check(!previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+    check(context.archiveFactories.empty() && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
           !context.GetGameplayDatabase() && context.GetDefinitions(), "full context release also uninitializes a live game");
 }
 
@@ -6458,12 +6460,10 @@ int main(int argc, char** argv) try {
 // XP2 test 0x290c000 Instance::Instance
 // XP2 test 0x290c200 Instance::~Instance
 // XP2 test 0x290c310 Instance::~Instance
-// XP2 test 0x290c5d0 Instance::UnRegisterAutoArchiveTypes
 // XP2 test 0x290c980 Instance::ValidateDatabase
 // XP2 test 0x290cd10 Instance::GetWorldBuilder
 // XP2 test 0x290cd40 Instance::RestoreVisualState
 // XP2 test 0x290cd60 Instance::InitializeVisualState
-// XP2 test 0x290cfc0 Instance::RegisterAutoArchiveTypes
 // XP2 test 0x290d590 Instance::CreateTutorial
 // XP2 test 0x290d680 Instance::CreateWorldBuilderManager
 // XP2 test 0x290d6f0 Instance::CreateCacheContext

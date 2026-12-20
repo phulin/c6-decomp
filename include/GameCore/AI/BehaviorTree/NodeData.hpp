@@ -29,8 +29,27 @@ enum class NODE_TYPE : int {
     NT_ARCHAEOLOGIST_DIG, NT_ARCHAEOLOGIST_DONATE, NT_CITY_BUILD_RAILROAD, NT_OPERATION_AIR_ATTACK,
     NT_OPERATION_NAVAL_ESCORT, NT_DIPLOMACY, NT_CHOOSE_CITY, NT_BUILDMILITARYIMPROVEMENT, NT_HAS_GREAT_PERSON,
     NT_USE_GREAT_PERSON, NT_WILL_USE_NUKES, NT_OPERATION_LAUNCH_NUKES, NT_SETTLE_ACTION, NT_HAS_VALID_TARGET,
+    NT_RUNTREE, NT_CHOOSE_IMPROVEMENT, NT_HAS_INQUISITION, NT_LAUNCH_INQUISITION,
+    NT_IS_NEAR_FALLOUT, NT_LUA_SCRIPT, NT_OPERATION_MILITARY_FORMATION, NT_USE_SCRIPTED_COMMAND,
     Count
 };
+
+struct RunBehaviorTreeData {
+    SharedData<const String::Basic> BehaviorTreeName, BehaviorTreeDataTag;
+    int ChildTree{};
+    bool Initialized{};
+};
+struct ChooseImprovementData {
+    SharedData<const PriorityList<ImprovementTypes>> ImprovementList;
+    SharedData<PriorityList<UnitTypes>> BuilderList;
+    SharedData<PlotCoord> ImprovementLocation;
+    SharedData<PriorityList<ImprovementTypes>> Improvement;
+    UnitTypes BuilderType{};
+};
+struct HasInquisitionData { SharedData<const int> Unused; };
+struct LaunchInquisitionData { SharedData<const PriorityList<unsigned>> Units; };
+struct IsNearFalloutData { SharedData<int> Range; };
+struct LuaScriptData { SharedData<const String::Basic> FunctionName; };
 
 struct ArcheologistDigData {
     SharedData<const PlotCoord> GoalPlot;
@@ -366,7 +385,9 @@ public:
                  SpyChooseMissionData, SpyDoOperationData, SpyMoveToCityData,
                  ArcheologistDigData, ArcheologistDonateData, CityBuildRailroadData, OperationAirAssaultData,
                  OperationNavalEscortData, DiplomacyData, ChooseCityData, BuildMilitaryImprovementData,
-                 HasGreatPersonData, UseGreatPersonData, LaunchNukesData, SettleActionData> value;
+                 HasGreatPersonData, UseGreatPersonData, LaunchNukesData, SettleActionData,
+                 RunBehaviorTreeData, ChooseImprovementData, HasInquisitionData, LaunchInquisitionData,
+                 IsNearFalloutData, LuaScriptData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

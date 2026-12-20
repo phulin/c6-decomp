@@ -13,6 +13,22 @@ void visitHandles(Data& node, F visit) {
         if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
             visit(d.MaxFailures);
             visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, RunBehaviorTreeData>) {
+            visit(d.BehaviorTreeName);
+            visit(d.BehaviorTreeDataTag);
+        } else if constexpr (std::is_same_v<T, ChooseImprovementData>) {
+            visit(d.ImprovementList);
+            visit(d.BuilderList);
+            visit(d.ImprovementLocation);
+            visit(d.Improvement);
+        } else if constexpr (std::is_same_v<T, HasInquisitionData>) {
+            visit(d.Unused);
+        } else if constexpr (std::is_same_v<T, LaunchInquisitionData>) {
+            visit(d.Units);
+        } else if constexpr (std::is_same_v<T, IsNearFalloutData>) {
+            visit(d.Range);
+        } else if constexpr (std::is_same_v<T, LuaScriptData>) {
+            visit(d.FunctionName);
         } else if constexpr (std::is_same_v<T, ArcheologistDigData>) {
             visit(d.GoalPlot);
         } else if constexpr (std::is_same_v<T, ArcheologistDonateData>) {

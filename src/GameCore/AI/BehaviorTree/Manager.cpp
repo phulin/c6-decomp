@@ -352,56 +352,29 @@ const BehaviorTree * Manager::FindById(unsigned id) const {
     return tree && tree->GetTreeId() == id ? tree : nullptr;
 }
 
-// XP2 pending 0x26e4cf0
-::FAutoArchive * Manager::CreateBehaviorTree(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x26e4cf0: push   r15
-    0x26e4cf2: push   r14
-    0x26e4cf4: push   r12
-    0x26e4cf6: push   rbx
-    0x26e4cf7: push   rax
-    0x26e4cf8: mov    r14,rsi
-    0x26e4cfb: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x26e4d00: mov    r12,rsp
-    0x26e4d03: mov    rdi,r12
-    0x26e4d06: mov    rsi,rax
-    0x26e4d09: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x26e4d0e: mov    rdi,r12
-    0x26e4d11: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x26e4d16: mov    edi,eax
-    0x26e4d18: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x26e4d1d: mov    rdi,rax
-    0x26e4d20: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x26e4d25: mov    r15,rax
-    0x26e4d28: lea    rbx,[r15+0x358]
-    0x26e4d2f: mov    rdi,r12
-    0x26e4d32: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x26e4d37: mov    rdi,rbx
-    0x26e4d3a: mov    esi,eax
-    0x26e4d3c: call   1f6b510 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::AddAt(unsigned int)@plt>
-    0x26e4d41: mov    rbx,rax
-    0x26e4d44: test   rbx,rbx
-    0x26e4d47: je     26e4d75
-    0x26e4d49: mov    rdi,rbx
-    0x26e4d4c: call   1e57750 <GameCore::AI::BehaviorTree::BehaviorTree::GetAutoArchive()@plt>
-    0x26e4d51: mov    rdi,rax
-    0x26e4d54: mov    rsi,r14
-    0x26e4d57: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x26e4d5c: mov    QWORD PTR [rbx+0x230],r15
-    0x26e4d63: mov    rdi,rbx
-    0x26e4d66: call   1e093e0 <GameCore::AI::BehaviorTree::BehaviorTree::SyncDefsToBlackboard()@plt>
-    0x26e4d6b: mov    rdi,rbx
-    0x26e4d6e: call   1e57750 <GameCore::AI::BehaviorTree::BehaviorTree::GetAutoArchive()@plt>
-    0x26e4d73: jmp    26e4d77
-    0x26e4d75: xor    eax,eax
-    0x26e4d77: add    rsp,0x8
-    0x26e4d7b: pop    rbx
-    0x26e4d7c: pop    r12
-    0x26e4d7e: pop    r14
-    0x26e4d80: pop    r15
-    0x26e4d82: ret
-    */
-    xp2::unimplemented(0x26e4cf0);
+// Linux XP2 RVA 0x26e4cf0
+FAutoArchive* Manager::CreateBehaviorTree(FAutoArchiveHeader& header, Serialization::IStream& archiveData) {
+    const Player::ComponentID key{header.GetID()};
+    auto& player = Context::Globals::GetPlayer(key.GetPlayer());
+    auto& manager = player.GetBehaviorTreeManager();
+    auto& slots = manager.m_behaviorTrees;
+    auto* tree = slots.AddAt(key.GetID());
+    if (!tree) return nullptr;
+    auto& archive = tree->GetAutoArchive();
+    try {
+        archive.SetID(header.GetID());
+        archive.load(archiveData);
+        const auto id = tree->GetTreeId();
+        if (id == UINT32_MAX || slots.Slot(id) != slots.Slot(key.GetID()))
+            throw std::invalid_argument("tree archive slot mismatch");
+        archive.SetID(Player::ComponentID{key.GetPlayer(), id, Player::ComponentID::AI_BEHAVIORTREE}.GetBits());
+        tree->m_treeManager = &manager;
+        tree->SyncDefsToBlackboard();
+        return &tree->GetAutoArchive();
+    } catch (...) {
+        slots.Remove(key.GetID());
+        throw;
+    }
 }
 
 // Linux XP2 RVA 0x26e4d90
