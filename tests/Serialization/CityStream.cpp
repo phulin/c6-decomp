@@ -628,8 +628,9 @@ void activate(Fixture& city, Id granary, bool first, GameCore::Random& rng) {
     inputs.production = first ? ProductionRules{65, buildings[1]} : ProductionRules{60, buildings[0]};
     inputs.yield_q8 = inputs.base_q8 = first ? 1024 : 1280;
     std::vector<GameCore::Definition::Building_XP2> rows(r.buildings.entries.size());
-    if (granary == 3) rows[1] = {.housing = 1, .entertainment = 2};
-    rows[granary] = {.housing = 2, .food = {.base = 1}};
+    if (granary == 3) rows[1] = {1, 2, false};
+    rows[granary] = {2, 0, false};
+    rows[granary].food.base = 1;
     inputs.growth = r.growth;
     inputs.growth.buildings = rows;
     inputs.growth.housing.fresh_water = true;

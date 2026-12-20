@@ -27,6 +27,18 @@ public:
     [[nodiscard]] const Property& GetProperty(std::uint32_t id) const;
     [[nodiscard]] const Property* FindProperty(std::uint32_t id) const;
 
+private:
+    // Only simulator catalogs stored by value need independent property copies.
+    friend struct Building_XP2;
+    friend struct GameSpeed;
+    friend struct Governor;
+    friend struct Improvement_XP2;
+    friend struct Resource_Consumption;
+    friend struct StartEra;
+    friend struct UnitOperation;
+    IProperties(const IProperties&);
+    IProperties& operator=(const IProperties&);
+
 protected:
     IProperties(IProperties&&) noexcept = default;
     IProperties& operator=(IProperties&&) noexcept = default;

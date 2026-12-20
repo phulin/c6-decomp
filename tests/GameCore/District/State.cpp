@@ -584,7 +584,7 @@ void regional() {
           d.native->GetExtraEntertainment() == -2 && d.GetExtraRegionalYield(1) == 3, "separate signed counters");
     d.native->ChangeExtraRegionalRange(INT32_MAX);
     const RegionalBuilding copies[]{{.distance = 2, .instance = &d}};
-    const GameCore::Definition::Building_XP2 buildings[]{{.entertainment = 2, .regional_range = 1, .regional_copies = copies}};
+    const GameCore::Definition::Building_XP2 buildings[]{{0, 2, false, false, 0, 1, copies}};
     const DistrictEntertainment local[]{{3, 0, true, false, &d}};
     GrowthSources growth{buildings};
     growth.amenities.district_entertainment = local;

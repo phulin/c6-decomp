@@ -2002,7 +2002,7 @@ void Building_XP2::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231b080
 void Building_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b0b0

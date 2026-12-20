@@ -97,7 +97,10 @@ const Resource* Resource_Consumption::GetResourceReference() const noexcept { re
 void Resource_Consumption::SetResourceReference(const Resource* value) noexcept { resource = value; }
 
 // Linux XP2 RVA 0x2320510
-void Resource_Consumption::SetTechnologyReference(std::optional<std::int32_t> value) noexcept { obsolete_tech = value; }
+void Resource_Consumption::SetTechnologyReference(const Technology* value) noexcept {
+    technology = value;
+    obsolete_tech = value ? std::optional{static_cast<std::int32_t>(value->GetCollectionIndex())} : std::nullopt;
+}
 
 // Linux XP2 RVA 0x2215a80
 void Resource_Consumption::SetObsoleteTech(const char* value) {
@@ -498,8 +501,8 @@ void Resources::ChangeAccumulatedResourcesPerTurn(Simulation::Int id, Simulation
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2b74d60
-std::optional<Simulation::Int> Resource_Consumption::GetTechnologyReference() const noexcept {
-    return obsolete_tech;
+const Technology* Resource_Consumption::GetTechnologyReference() const noexcept {
+    return technology;
 }
 
 } // namespace GameCore::Definition
@@ -509,7 +512,9 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b70200
 bool Resources::IsObsolete(Simulation::Int id) const {
     if (!HasDefinition(id) || !consumption_[id]) return false;
-    const auto tech = consumption_[id]->GetTechnologyReference();
+    const auto* reference = consumption_[id]->GetTechnologyReference();
+    const auto tech = reference ? std::optional{static_cast<Simulation::Int>(reference->GetCollectionIndex())}
+                                : consumption_[id]->obsolete_tech;
     if (tech && player_ && player_->game && player_->game->graphs) {
         if (const auto* research = player_->GetTechs())
             (void)research->HasTech(player_->game->graphs->techs, *tech);
@@ -653,70 +658,20 @@ void Resources::DoTurnDeactivate(const Simulation::ResourceEffects& effects) {
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x226c610
-void Resource_Consumption::Construct() {
-    /* XP2 assembly
-    0x226c610: push   r15
-    0x226c612: push   r14
-    0x226c614: push   rbx
-    0x226c615: mov    rbx,rdi
-    0x226c618: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226c61d: mov    rax,QWORD PTR [rip+0x18ae814]        # 3b1ae38 <vtable for GameCore::Definition::Resource_Consumption+0xf3c90>
-    0x226c624: add    rax,0x10
-    0x226c628: mov    QWORD PTR [rbx],rax
-    0x226c62b: lea    r14,[rbx+0x30]
-    0x226c62f: mov    rdi,r14
-    0x226c632: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226c637: lea    rdi,[rbx+0x38]
-    0x226c63b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226c640: pop    rbx
-    0x226c641: pop    r14
-    0x226c643: pop    r15
-    0x226c645: ret
-    0x226c646: mov    r15,rax
-    0x226c649: mov    rdi,r14
-    0x226c64c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226c651: jmp    226c656
-    0x226c653: mov    r15,rax
-    0x226c656: mov    rdi,rbx
-    0x226c659: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226c65e: mov    rdi,r15
-    0x226c661: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x226c610);
-}
+// Linux XP2 RVA 0x226c610
+Resource_Consumption::Resource_Consumption() = default;
 
-// XP2 pending 0x227fdd0
-// XP2 pending 0x227fe00
-void Resource_Consumption::Destruct() {
-    /* XP2 assembly
-    0x227fdd0: push   rbx
-    0x227fdd1: mov    rbx,rdi
-    0x227fdd4: mov    rax,QWORD PTR [rip+0x189b05d]        # 3b1ae38 <vtable for GameCore::Definition::Resource_Consumption+0xf3c90>
-    0x227fddb: add    rax,0x10
-    0x227fddf: mov    QWORD PTR [rbx],rax
-    0x227fde2: lea    rdi,[rbx+0x38]
-    0x227fde6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227fdeb: lea    rdi,[rbx+0x30]
-    0x227fdef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fdf4: mov    rdi,rbx
-    0x227fdf7: pop    rbx
-    0x227fdf8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227fe00: push   rbx
-    0x227fe01: mov    rbx,rdi
-    0x227fe04: call   1f24470 <GameCore::Definition::Resource_Consumption::~Resource_Consumption()@plt>
-    0x227fe09: mov    rdi,rbx
-    0x227fe0c: pop    rbx
-    0x227fe0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227fdd0);
-}
+Resource_Consumption::Resource_Consumption(bool accumulate, std::int32_t base, std::int32_t improved, std::int32_t cap,
+                         std::optional<std::int32_t> obsolete)
+    : accumulate(accumulate), base_rate(base), improved_rate(improved), stockpile_cap(cap), obsolete_tech(obsolete) {}
+
+// Linux XP2 RVA 0x227fdd0
+// Linux XP2 RVA 0x227fe00
+Resource_Consumption::~Resource_Consumption() = default;
 
 // Linux XP2 RVA 0x231de30
 void Resource_Consumption::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 } // namespace GameCore::Definition

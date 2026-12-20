@@ -1,6 +1,4 @@
 #include "GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/ReferenceIndices.hpp"
-#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 namespace GameCore::Definition {
@@ -15,7 +13,7 @@ const char* Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertyS
 // Linux XP2 RVA 0x2320500
 void Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty(
     Resource_Consumption* row, const Technology* value) {
-    row->SetTechnologyReference(value ? std::optional{GameCore::Definition::reference_index(value)} : std::nullopt);
+    row->SetTechnologyReference(value);
 }
 
 } // namespace GameCore::Definition

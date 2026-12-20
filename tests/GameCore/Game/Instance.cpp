@@ -209,8 +209,9 @@ void test_granary_activation() {
               queue.GetConstructionPlot(granary) == center && !buildings.HasBuilding(granary) &&
               buildings.GetEraCreated(granary) == -1, "Granary state before completion");
     GameCore::Definition::Building_XP2 rows[4]{};
-    rows[palace] = {.housing = 1, .entertainment = 2};
-    rows[granary] = {.housing = 2, .food = {.base = 1}};
+    rows[palace] = {1, 2, false};
+    rows[granary] = {2, 0, false};
+    rows[granary].food.base = 1;
     constexpr std::int32_t plot_food[] = {2, 2, 2};
     Simulation::GrowthSources sources{rows};
     sources.housing.fresh_water = true;

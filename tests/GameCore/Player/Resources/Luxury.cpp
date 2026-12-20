@@ -78,7 +78,7 @@ void CheckCaptures() {
     std::array<GameCore::Definition::Resource, 52> definitions{};
     for (int type : {13, 30, 50}) definitions[type] = resource(luxury_class, 4);
     GameCore::Player::Resources player{definitions};
-    const GameCore::Definition::Building_XP2 palace[]{{.entertainment = 2, .present = true}};
+    const GameCore::Definition::Building_XP2 palace[]{{0, 2, true}};
     LuxuryCity cities[]{{65536, 1, {palace}}, {131073, 1}};
     auto stock = player.Stock();
     stock[13].amounts[0] = 1;

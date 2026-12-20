@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "FAutoArchive.hpp"
 #include "GameCore/ParentPtr.hpp"
 #include "Types/Vector.hpp"
@@ -57,7 +59,7 @@ enum class Mode { ordinary, industry, corporation };
 namespace GameCore::Definition {
 
 // Resolved rows in definition order. Indices are shared with plot_yield and StartingGrants.
-struct Improvement_XP2 {
+struct Improvement_XP2 : IProperties {
     Simulation::Builder::Id tech = -1, civic = -1, trait = -1, fortification = 0;
     Simulation::Builder::Domain domain = Simulation::Builder::Domain::land;
     Simulation::Builder::Mode mode = Simulation::Builder::Mode::ordinary;
@@ -100,7 +102,11 @@ struct Improvement_XP2 {
 public:
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x223d5a0
-    static void Construct();
+    Improvement_XP2();
+    Improvement_XP2(const Improvement_XP2&) = default;
+    Improvement_XP2& operator=(const Improvement_XP2&) = default;
+    Improvement_XP2(Improvement_XP2&&) = default;
+    Improvement_XP2& operator=(Improvement_XP2&&) = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAllowImpassableMovement(bool value);
     void SetIsBuildOnAdjacentPlot(bool value);
@@ -108,10 +114,9 @@ public:
     void SetIsPreventsDrought(bool value);
     // XP2 declaration 0x227d9d0
     // XP2 declaration 0x227da00
-    void Destruct();
+    ~Improvement_XP2() override;
     void SetCollectionIndex(std::uint32_t value);
     std::string m_ImprovementType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

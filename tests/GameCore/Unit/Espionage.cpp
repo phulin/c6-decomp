@@ -877,14 +877,20 @@ using GameCore::Unit::Operations::SpyZombify;
 constexpr Hash zombify = 0x8c676517;
 
 struct ZombieFixture : DistrictFixture {
-    struct Properties : GameCore::Definition::IProperties {
+    struct Operation : GameCore::Definition::UnitOperation {
+        using UnitOperation::UnitOperation;
         void chance(Id value) {
             if (!m_pkProperties) m_pkProperties = std::make_unique<GameCore::Definition::PropertyMap>(nullptr);
             m_pkProperties->SetVariant(GameCore::Utilities::MakeHash("SPY_OPERATION_CHANCE_TO_SPAWN_ZOMBIE"), value);
         }
     };
     GameCore::Definition::District target_district;
-    std::shared_ptr<Properties> props = std::make_shared<Properties>();
+    void chance(Id value) {
+        Operation row;
+        static_cast<GameCore::Definition::UnitOperation&>(row) = *definitions.Find(zombify);
+        row.chance(value);
+        definitions = UnitOperations::Definitions({{ops::skip_hash}, {counter}, row});
+    }
     struct Handler : SpyZombify {
         using SpyZombify::SpyZombify;
         using SpyZombify::SpawnSomeZombies;
@@ -894,16 +900,15 @@ struct ZombieFixture : DistrictFixture {
     ZombieFixture() {
         check(!registry.GetHandlerFromHash(zombify), "absent without mode definition");
         registry.Uninitialize();
-        props->chance(50);
         target_district.SetCollectionIndex(0);
-        GameCore::Definition::UnitOperation row{zombify, true};
+        Operation row{zombify, true};
+        row.chance(50);
         row.SetTargetDistrictReference(&target_district);
         row.SetBaseProbability(15);
         row.SetLevelProbChange(1);
         row.SetEnemyProbChange(3);
         row.SetEnemyLevelProbChange(1);
         row.SetTurns(8);
-        row.definition_properties = props;
         definitions = UnitOperations::Definitions({{ops::skip_hash}, {counter}, row});
         types.turns.clear();
         registry.Initialize();
@@ -1022,9 +1027,9 @@ void zombify_spawn() {
     ZombieFixture f;
     f.city.citizens.plots[0].ordinary = 1;
     f.handler.SpawnSomeZombies(nullptr);
-    f.props->chance(-1);
+    f.chance(-1);
     f.handler.SpawnSomeZombies(&f.actor);
-    f.props->chance(100);
+    f.chance(100);
     f.game.lists.barbarians.clear();
     f.handler.SpawnSomeZombies(&f.actor);
     check(!f.gameplay.GetCallCount(), "invalid actor, chance and missing barbarian skip draw");

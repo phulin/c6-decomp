@@ -5103,8 +5103,9 @@ void SpyZombify::SpawnSomeZombies(GameCore::Unit::Operations::Manager* actor) co
     const auto* city = current_city(world, *actor);
     if (!city) return;
     const auto* row = world.types().definitions.Find(GetHash());
-    if (!row || !row->definition_properties) return;
-    const auto chance = row->definition_properties->GetProperty(0x1e75d8ad).AsInt();
+    const auto* property = row ? row->FindProperty(0x1e75d8ad) : nullptr;
+    if (!property) return;
+    const auto chance = property->AsInt();
     if (chance <= 0) return;
     auto& state = grants(world);
     const auto type = state.FindIndex("UNIT_MODE_ZOMBIE");

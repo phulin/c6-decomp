@@ -100,17 +100,20 @@ struct Promotion {
 
 namespace GameCore::Definition {
 
-struct Governor {
+struct Governor : IProperties {
     Simulation::Governors::Hash hash = 0;
-    std::string name{};
     Simulation::Governors::Int pressure = 8, transition_strength = 100;
     bool city_state = false, foreign_major = false, cannot_assign = false;
     std::vector<Simulation::Governors::Int> promotions{}, societies{};
     std::optional<Simulation::Governors::Hash> trait{};
     std::uint32_t collection_index = 0;
-    std::string short_title{}, title{};
-    std::optional<std::string> trait_type{};
+
     std::string governor_type{};
+    std::string image{};
+    std::optional<std::string> trait_type{};
+    std::string description{};
+    std::string name{};
+    std::string short_title{}, title{};
 
     const char* GetGovernorType() const;
 
@@ -137,6 +140,11 @@ public:
     void SetTitle(const char* value);
     void SetTraitType(const char* value);
     // XP2 declaration 0x2236850
+    Governor();
+    Governor(const Governor&) = default;
+    Governor& operator=(const Governor&) = default;
+    Governor(Governor&&) = default;
+    Governor& operator=(Governor&&) = default;
     static std::unique_ptr<Governor> Create();
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAssignCityState(bool value);
@@ -144,21 +152,19 @@ public:
     void SetTransitionStrength(std::int32_t value);
     // XP2 declaration 0x227c760
     // XP2 declaration 0x227c7d0
-    ~Governor();
+    ~Governor() override;
     std::int32_t GetDatabaseRowId() const;
     void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
     void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     [[nodiscard]] const char* GetTypeName() const;
     const char* GetName() const;
 
     std::int32_t database_row_id{};
-    std::string description{};
-    std::string image{};
 
     // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
+    GovernorPromotionReferenceCollection m_PromotionCollection{};
     SecretSocietyReferenceCollection m_SecretSocietyCollection{};
 };
 

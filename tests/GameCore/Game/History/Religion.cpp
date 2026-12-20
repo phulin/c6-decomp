@@ -256,8 +256,11 @@ struct GovernorFixture : Fixture {
     GameCore::Game::Signals& signals = game.GetSignals();
 
     GovernorFixture() {
-        rules.governors = {{.hash = 501, .promotions = {0, 1}}, {.hash = 502, .promotions = {2, 3}},
-                           {.hash = 503}, {.hash = 504, .trait = 1000}};
+        rules.governors.resize(4);
+        for (unsigned i = 0; i < 4; ++i) rules.governors[i].hash = 501 + i;
+        rules.governors[0].promotions = {0, 1};
+        rules.governors[1].promotions = {2, 3};
+        rules.governors[3].trait = 1000;
         rules.promotions = {{.base = true}, {.prerequisites = {0}}, {.base = true}, {.prerequisites = {2}}};
         allowed.hash = 502;
         blocked.hash = 503;

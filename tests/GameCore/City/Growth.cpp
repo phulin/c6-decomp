@@ -715,14 +715,15 @@ void CheckPopulationEffects() {
 void CheckBuildingFood() {
     using Simulation::City;
     const std::int32_t changes[] = {2, -1};
-    GameCore::Definition::Building_XP2 buildings[] = {
-        {.present = true, .food = {.base = 1, .powered_changes = changes,
-            .per_era = 2, .era_created = 1, .adjustment = 3, .feature = -1,
-            .modifier_percent = 25, .city_states = -2}},
-        {.present = true, .food = {.base = -1}},
-        {.present = true, .pillaged = true, .food = {.base = 7}},
-        {.food = {.base = 8}},
-    };
+    GameCore::Definition::Building_XP2 buildings[4]{};
+    buildings[0].present = buildings[1].present = buildings[2].present = true;
+    buildings[0].food = {.base = 1, .powered_changes = changes,
+        .per_era = 2, .era_created = 1, .adjustment = 3, .feature = -1,
+        .modifier_percent = 25, .city_states = -2};
+    buildings[1].food.base = -1;
+    buildings[2].pillaged = true;
+    buildings[2].food.base = 7;
+    buildings[3].food.base = 8;
     Simulation::GrowthSources sources{buildings};
     const auto& food = buildings[0].food;
     Check(City::CalculateFoodFromBuildingType(food, false, 1) == food_unit &&
@@ -907,8 +908,8 @@ void CheckEntertainment() {
         {1, INT32_MAX, 15}, // Wrapped negative range.
     };
     GameCore::Definition::Building_XP2 buildings[] = {
-        {.entertainment = 1, .power_bonus = 2, .regional_range = 6, .regional_copies = copies},
-        {.entertainment = -2, .present = true, .power_bonus = 1},
+        {0, 1, false, false, 2, 6, copies},
+        {0, -2, true, false, 1},
     };
     const DistrictEntertainment districts[] = {{-5, -1, true, false}};
     Check(buildings[0].GetEntertainmentBonusWithPower() == 2 &&
@@ -1024,7 +1025,8 @@ void CheckAmenitySources() {
 }
 
 void CheckGrowthBuildingDefinition() {
-    GameCore::Definition::Building_XP2 row{.pillaged = true};
+    GameCore::Definition::Building_XP2 row;
+    row.pillaged = true;
     Check(!row.GetResourceTypeConvertedToPowerReference() && !row.IsPillage(),
           "local damage and the pillage flag are independent");
     auto fuel = PlotRows::resource({0x1234, 7, "strategic"});

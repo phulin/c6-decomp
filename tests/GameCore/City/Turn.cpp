@@ -580,8 +580,8 @@ void test_granary() {
           !queue.pending_front && rng.calls == 0, "restore Granary progress and construction without starting again");
 
     GameCore::Definition::Building_XP2 rows[4]{};
-    rows[palace] = {.housing = 1, .entertainment = 2};
-    rows[granary] = {.housing = 2};
+    rows[palace] = {1, 2, false};
+    rows[granary] = {2, 0, false};
     inputs.growth.buildings = rows;
     inputs.growth.housing.fresh_water = true;
     auto& citizens = instance.citizens;
@@ -740,7 +740,10 @@ void test_granary() {
     Governors::Site site{owner.id, loyalty, &rates};
     Governors::Rules appointments;
     appointments.base_turns = 2;
-    appointments.governors = {{.hash = 3212767829u, .name = "Pingala", .promotions = {0}}};
+    appointments.governors.resize(1);
+    appointments.governors[0].hash = 3212767829u;
+    appointments.governors[0].name = "Pingala";
+    appointments.governors[0].promotions = {0};
     appointments.promotions = {{.base = true}};
     for (int type : {types.science, types.culture}) {
         GameEffects::Effects::AdjustCityYieldModifier bonus;
@@ -978,7 +981,8 @@ void test_activation_guards() {
     };
     reject();
     constexpr std::int32_t powered[] = {2};
-    GameCore::Definition::Building_XP2 row{.food = {.powered_changes = powered, .per_era = 1}};
+    GameCore::Definition::Building_XP2 row;
+    row.food = {.powered_changes = powered, .per_era = 1};
     inputs.growth.buildings = {&row, 1};
     GameCore::City::Citizens other_citizens;
     PopulationEffects other{other_citizens};

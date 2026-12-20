@@ -623,9 +623,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2275be0 UnitOperation::UnitOperation
-// XP2 test 0x22816d0 UnitOperation::~UnitOperation
-// XP2 test 0x2281770 UnitOperation::~UnitOperation
 
 // XP2 test 0x2c94280 UnitOperations::operator delete
 // XP2 test 0x2c94290 UnitOperations::operator new
