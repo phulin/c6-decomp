@@ -4,6 +4,7 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/UnitReplace.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2276a90
 void GameCore::Definition::UnitReplace::SetDatabaseRowId(int32 rowId) {

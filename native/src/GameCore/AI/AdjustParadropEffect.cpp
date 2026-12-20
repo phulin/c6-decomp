@@ -3,6 +3,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 

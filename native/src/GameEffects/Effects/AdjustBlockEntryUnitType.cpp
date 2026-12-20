@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBlockEntryUnitType.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -26,6 +27,18 @@ void AdjustBlockEntryUnitType::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ce0d0
+bool AdjustBlockEntryUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eUnitType = static_cast<GameCore::UnitTypes>(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
 }
 
 } // namespace GameEffects::Effects

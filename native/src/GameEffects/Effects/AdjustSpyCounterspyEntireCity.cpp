@@ -11,6 +11,7 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 namespace GameEffects::Effects {
 

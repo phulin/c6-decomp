@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedMountain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2240080
 void GameCore::Definition::NamedMountain::SetDatabaseRowId(int32 rowId) {

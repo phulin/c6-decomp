@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustGovernorIdentityPressure.hpp"
+#include "GameEffects/IGovernorInterface.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

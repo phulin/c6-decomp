@@ -1,6 +1,7 @@
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

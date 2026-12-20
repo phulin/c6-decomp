@@ -1,7 +1,7 @@
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2096b40
 int32 GameCore::Definition::DiplomaticStateTransition::GetThrottleTurns() const {

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustPlayerPostPillageLoyalty.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

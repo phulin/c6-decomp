@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByClass.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -25,5 +27,17 @@ const char * GrantFreeUnitByClass::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_
 
 // Linux XP2 RVA 0x236b000
 void GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236b010
+bool GrantFreeUnitByClass::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("UnitPromotionClassType", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

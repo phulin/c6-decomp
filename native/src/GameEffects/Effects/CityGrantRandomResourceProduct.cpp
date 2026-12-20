@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/CityGrantRandomResourceProduct.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -27,6 +28,18 @@ void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
         .Description("The type of Resource the product is made from.")
         .ArgumentType("text")
         .IsRequired();
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235edf0
+bool CityGrantRandomResourceProduct::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eResourceType = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
 }
 
 } // namespace GameEffects::Effects

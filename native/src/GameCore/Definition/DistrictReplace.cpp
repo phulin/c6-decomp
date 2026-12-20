@@ -1,7 +1,7 @@
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2230010
 void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
@@ -94,6 +95,26 @@ GameCore::ReligionTypes CityKnowledge::GetReligion() const {
 // Linux XP2 RVA 0x21d6690
 int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {
     return m_expectedYield.at(int(yieldType));
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffdeb0
+CityKnowledge::CityKnowledge()
+    : m_currentLoyalty(0), m_loyaltyChangePerTurn(0), m_nextCivIdentity(PlayerTypes{-1}) {
+    // Standalone observations can be constructed before a repository is bound.
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    const auto buildings = Definitions::GetBuildingDefinitions().GetCount();
+    const auto districts = Definitions::GetDistrictDefinitions().GetCount();
+    const auto yields = Definitions::GetYieldDefinitions().GetCount();
+    m_hasBuildings.assign(buildings, false);
+    m_buildingsInProgress.assign(buildings, false);
+    m_cityDistricts.assign(districts, 0);
+    m_expectedYield.assign(yields, 0);
+    m_greatWorksInCity.clear();
+    m_ownedResources.Reset(0);
 }
 
 } // namespace GameCore::AI

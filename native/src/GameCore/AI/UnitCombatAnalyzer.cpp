@@ -4,6 +4,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 

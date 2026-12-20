@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/EnableSpecificBuildingFaithPurchase.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -18,5 +19,17 @@ const char * EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23695e0
 void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23695f0
+bool EnableSpecificBuildingFaithPurchase::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

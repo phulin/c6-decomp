@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2236420
 void GameCore::Definition::GovernmentTier::SetDatabaseRowId(int32 rowId) {

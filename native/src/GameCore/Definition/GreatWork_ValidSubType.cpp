@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2239430
 void GameCore::Definition::GreatWork_ValidSubType::SetDatabaseRowId(int32 rowId) {

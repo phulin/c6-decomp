@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitNoReductionForDamage.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

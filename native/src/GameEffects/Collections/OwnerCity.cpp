@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/OwnerCity.hpp"
+#include "GameEffects/ICityInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/CollectionParameters.hpp"

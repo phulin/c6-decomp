@@ -12,7 +12,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::AI {
 

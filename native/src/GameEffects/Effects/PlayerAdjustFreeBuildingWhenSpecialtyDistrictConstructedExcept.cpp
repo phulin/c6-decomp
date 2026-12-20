@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,17 @@ const char * PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Get
 
 // Linux XP2 RVA 0x2370020
 void PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370030
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

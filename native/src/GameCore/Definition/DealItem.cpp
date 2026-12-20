@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DealItem.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x222b5a0
 void GameCore::Definition::DealItem::SetDatabaseRowId(int32 rowId) {

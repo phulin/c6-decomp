@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2239350
 void GameCore::Definition::GreatWork_ImprovementType::SetDatabaseRowId(int32 rowId) {

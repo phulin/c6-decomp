@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MinorCivBonus.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20e95c0
 uint32 GameCore::Definition::MinorCivBonus::GetTypeHash() const {

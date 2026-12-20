@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2058fe0
 int32 GameCore::Definition::Building_GreatWork::GetNumSlots() const {

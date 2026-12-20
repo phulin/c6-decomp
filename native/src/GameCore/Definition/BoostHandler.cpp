@@ -1,7 +1,7 @@
 #include "GameCore/Definition/BoostHandler.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BoostName.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21136b0
 int32 GameCore::Definition::BoostHandler::GetDatabaseRowId() const {

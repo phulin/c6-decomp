@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Season.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226e240
 void GameCore::Definition::Season::SetDatabaseRowId(int32 rowId) {

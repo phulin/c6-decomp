@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustFeaturePrereq.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -31,5 +32,19 @@ const char * AdjustFeaturePrereq::GetTypeName() { return "EFFECT_ADJUST_FEATURE_
 
 // Linux XP2 RVA 0x234c180
 void AdjustFeaturePrereq::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x234c190
+bool AdjustFeaturePrereq::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eFeature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_eCivic = GameCore::CivicTypes(
+        args.GetDefinitionIndex("CivicType", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

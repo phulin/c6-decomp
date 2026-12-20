@@ -4,6 +4,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Religion.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 

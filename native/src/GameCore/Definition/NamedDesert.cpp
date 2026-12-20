@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedDesert.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223fa40
 void GameCore::Definition::NamedDesert::SetDatabaseRowId(int32 rowId) {

@@ -3,7 +3,7 @@
 #include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 
 namespace GameCore::Cache {

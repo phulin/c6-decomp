@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 #include <algorithm>
 #include <utility>

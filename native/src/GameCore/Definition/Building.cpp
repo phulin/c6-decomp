@@ -8,7 +8,7 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fccc60
 uint32 GameCore::Definition::Building::GetCollectionIndex() const {

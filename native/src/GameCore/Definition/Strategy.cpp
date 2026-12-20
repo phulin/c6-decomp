@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Strategy.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Victory.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20a0f70
 uint32 GameCore::Definition::Strategy::GetCollectionIndex() const {

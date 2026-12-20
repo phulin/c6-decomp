@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Feature_UnitMovement.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2234e00
 void GameCore::Definition::Feature_UnitMovement::SetDatabaseRowId(int32 rowId) {

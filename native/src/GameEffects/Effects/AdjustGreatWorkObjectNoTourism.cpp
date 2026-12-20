@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGreatWorkObjectNoTourism.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,5 +25,17 @@ const char * AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23d12b0
 void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d12c0
+bool AdjustGreatWorkObjectNoTourism::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_greatWorkObjectType = GameCore::GreatWorkObjectTypes(args.GetDefinitionIndex("GreatWorkObjectType", GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), -1));
+    m_noTourism = args.GetBooleanValue("NoTourism", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

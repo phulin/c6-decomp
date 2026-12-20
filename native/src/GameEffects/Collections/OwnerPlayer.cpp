@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/OwnerPlayer.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

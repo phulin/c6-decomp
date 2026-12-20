@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerCapital.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -16,5 +17,19 @@ const char * AdjustPlayerCapital::GetTypeName() { return "EFFECT_ADJUST_PLAYER_C
 
 // Linux XP2 RVA 0x23d3190
 void AdjustPlayerCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d31a0
+bool AdjustPlayerCapital::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_MoveCapitalDistrict = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_MoveCapitalProject = GameCore::ProjectTypes(
+        args.GetDefinitionIndex("ProjectType", GameCore::Definitions::GetProjectDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AddDiploActionOverride.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -30,5 +31,21 @@ const char * AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMAT
 
 // Linux XP2 RVA 0x23a0a00
 void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a0a10
+bool AddDiploActionOverride::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eAction = static_cast<GameCore::AI::DiplomaticActions>(
+        args.GetDefinitionIndex("DiplomaticAction", GameCore::Definitions::GetDiplomaticActionDefinitions(), 0));
+    m_eCivic = static_cast<GameCore::CivicTypes>(
+        args.GetDefinitionIndex("CivicType", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
+    m_eTech = static_cast<GameCore::TechTypes>(
+        args.GetDefinitionIndex("TechnologyType", GameCore::Definitions::GetTechnologyDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

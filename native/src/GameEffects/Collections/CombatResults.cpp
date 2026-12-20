@@ -1,4 +1,6 @@
 #include "GameEffects/Collections/CombatResults.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/CollectionParameters.hpp"

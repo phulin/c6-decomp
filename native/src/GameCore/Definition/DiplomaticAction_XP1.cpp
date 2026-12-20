@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x208edf0
 uint32 GameCore::Definition::DiplomaticAction_XP1::GetTypeHash() const {

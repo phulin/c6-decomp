@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitBypassWalls.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -11,5 +12,16 @@ const char * AdjustUnitBypassWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_B
 
 // Linux XP2 RVA 0x2355a50
 void AdjustUnitBypassWalls::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2355a60
+bool AdjustUnitBypassWalls::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

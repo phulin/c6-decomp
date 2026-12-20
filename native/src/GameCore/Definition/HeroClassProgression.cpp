@@ -1,7 +1,7 @@
 #include "GameCore/Definition/HeroClassProgression.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2239cd0
 void GameCore::Definition::HeroClassProgression::SetDatabaseRowId(int32 rowId) {

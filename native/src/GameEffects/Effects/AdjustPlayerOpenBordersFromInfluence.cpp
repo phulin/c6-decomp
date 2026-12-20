@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/AdjustPlayerOpenBordersFromInfluence.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/EventManager.hpp"

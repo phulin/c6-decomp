@@ -3,7 +3,7 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2059310
 int32 GameCore::Definition::GreatWork::GetTourism() const {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AiOperationType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x206ddd0
 int32 GameCore::Definition::AiOperationType::GetValue() const {

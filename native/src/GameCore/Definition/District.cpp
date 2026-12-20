@@ -3,7 +3,7 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fcccf0
 uint32 GameCore::Definition::District::GetCollectionIndex() const {

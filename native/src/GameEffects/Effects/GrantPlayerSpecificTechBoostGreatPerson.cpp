@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerSpecificTechBoostGreatPerson.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -36,5 +37,19 @@ const char * GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x236bfa0
 void GrantPlayerSpecificTechBoostGreatPerson::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236bfb0
+bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_TechType = GameCore::TechTypes(
+        args.GetDefinitionIndex("TechType", GameCore::Definitions::GetTechnologyDefinitions(), -1));
+    m_bGrantTechIfBoosted = args.GetBooleanValue("GrantTechIfBoosted", false);
+    m_Owner = parameters.Owner;
+    return true;
+}
 
 } // namespace GameEffects::Effects

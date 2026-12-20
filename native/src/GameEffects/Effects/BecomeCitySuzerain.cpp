@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/BecomeCitySuzerain.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -23,5 +25,16 @@ const char * BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZE
 
 // Linux XP2 RVA 0x235e730
 void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235e740
+bool BecomeCitySuzerain::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bRemoveOthers = args.GetBooleanValue("RemoveOthers", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -48,7 +48,7 @@ def main():
     if not args.reuse_dwarf:
         run("../classes.py", "--reconstruction")
     run("generate.py")
-    run("check.py", *jobs)
+    run("check.py", *(["--headers-only"] if args.headers_only else []), *jobs)
     if args.standalone:
         run("standalone.py", *jobs)
     run("layout.py", *([] if args.strict_layout else ["--report-only"]))
@@ -65,7 +65,7 @@ def main():
         stage = Path(work) / "ports"
         run("port.py", "--audit", OUT / "audit", "--include", include, "--out", stage)
         publish(stage, OUT / "ports")
-    run("check.py", "--ports", OUT / "ports", *jobs)
+    run("migrate.py", *jobs)
 
 
 if __name__ == "__main__":

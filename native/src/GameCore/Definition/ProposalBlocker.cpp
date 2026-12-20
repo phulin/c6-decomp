@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ProposalBlocker.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22440d0
 void GameCore::Definition::ProposalBlocker::SetDatabaseRowId(int32 rowId) {

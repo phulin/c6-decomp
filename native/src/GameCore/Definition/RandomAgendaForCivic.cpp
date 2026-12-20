@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Visibility.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2244730
 void GameCore::Definition::RandomAgendaForCivic::SetDatabaseRowId(int32 rowId) {

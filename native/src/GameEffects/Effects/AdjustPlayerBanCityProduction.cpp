@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanCityProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +29,22 @@ const char * AdjustPlayerBanCityProduction::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23d2810
 void AdjustPlayerBanCityProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d2820
+bool AdjustPlayerBanCityProduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    m_eDistrict = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_eProject = GameCore::ProjectTypes(
+        args.GetDefinitionIndex("ProjectType", GameCore::Definitions::GetProjectDefinitions(), -1));
+    m_bDistrictBuildings = args.GetBooleanValue("BanDistrictBuildings", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

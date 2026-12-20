@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22306f0
 void GameCore::Definition::District_CitizenYieldChange::SetDatabaseRowId(int32 rowId) {

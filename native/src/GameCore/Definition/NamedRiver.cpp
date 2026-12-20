@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedRiver.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22406c0
 void GameCore::Definition::NamedRiver::SetDatabaseRowId(int32 rowId) {

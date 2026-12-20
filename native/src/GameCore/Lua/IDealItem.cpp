@@ -1,3 +1,4 @@
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IDealItem.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
@@ -35,6 +36,15 @@ int32 IDealItem::lIsUnacceptable(lua_State * L) {
 // Linux XP2 RVA 0x2caad70
 int32 IDealItem::lSetLocked(lua_State * L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetLocked);
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2caac10
+GameCore::Diplomacy::Deal::Item::Types IDealItem::GetItemType(lua_State * L, int indx) {
+    return static_cast<Diplomacy::Deal::Item::Types>(Utility::GetNumberOrHash(L, indx));
 }
 
 } // namespace GameCore::Lua

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21d6180
 float GameCore::Definition::Project_XP1::GetIdentityPerCitizenChange() const {

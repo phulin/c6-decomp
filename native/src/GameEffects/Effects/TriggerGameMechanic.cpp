@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/TriggerGameMechanic.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Yield.hpp"

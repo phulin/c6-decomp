@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityEntertainmentFromWonderAdjacentNextToLake.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +28,17 @@ const char * AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName() 
 
 // Linux XP2 RVA 0x2346710
 void AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2346720
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eBuildingType = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    return m_eBuildingType != GameCore::BuildingTypes(-1);
+}
 
 } // namespace GameEffects::Effects

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Era_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2232ed0
 void GameCore::Definition::Era_XP1::SetDatabaseRowId(int32 rowId) {

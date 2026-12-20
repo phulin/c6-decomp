@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NodeDefinition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2241010
 void GameCore::Definition::NodeDefinition::SetDatabaseRowId(int32 rowId) {

@@ -14,6 +14,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 namespace GameCore::Game {
 

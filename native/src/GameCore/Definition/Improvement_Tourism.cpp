@@ -3,7 +3,7 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21d5e60
 uint32 GameCore::Definition::Improvement_Tourism::GetTourismSourceHash() const {

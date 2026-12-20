@@ -4,6 +4,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 

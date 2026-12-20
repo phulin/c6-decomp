@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantUnitInEachDistrict.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -34,6 +36,20 @@ void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
         .Description("Whether or not to override with unique units")
         .ArgumentType("bool")
         .DefaultValue("False");
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236e060
+bool GrantUnitInEachDistrict::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bIgnoreCenter = args.GetBooleanValue("IgnoreDefensible", true);
+    m_UnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    m_UniqueOverride = args.GetBooleanValue("UniqueOverride", false);
+    return true;
 }
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantUnitByClassAndApplyAbility.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -23,5 +25,20 @@ const char * GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRA
 
 // Linux XP2 RVA 0x236d8f0
 void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236d900
+bool GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("UnitPromotionClassType", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
+    m_pGameEffects = &parameters.GameEffects;
+    m_Owner = parameters.Owner;
+    m_ModifierId = args.GetStringValue("ModifierId", "");
+    return true;
+}
 
 } // namespace GameEffects::Effects

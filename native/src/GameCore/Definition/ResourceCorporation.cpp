@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ResourceCorporation.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x226c410
 void GameCore::Definition::ResourceCorporation::SetDatabaseRowId(int32 rowId) {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Trait.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22729f0
 void GameCore::Definition::Trait::SetDatabaseRowId(int32 rowId) {

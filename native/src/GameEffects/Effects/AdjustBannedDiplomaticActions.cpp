@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBannedDiplomaticActions.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -25,5 +26,18 @@ const char * AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23cde40
 void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23cde50
+bool AdjustBannedDiplomaticActions::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_DiploAction = static_cast<GameCore::AI::DiplomaticActions>(
+        args.GetDefinitionIndex("DiplomaticActionType", GameCore::Definitions::GetDiplomaticActionDefinitions(), UINT32_MAX));
+    m_Banned = args.GetBooleanValue("Banned", false);
+    return true;
+}
 
 } // namespace GameEffects::Effects

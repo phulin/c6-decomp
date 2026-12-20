@@ -4,6 +4,7 @@
 #include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x27f0e00
 void GameCore::Cache::Player::Treasury::Uninitialize() {

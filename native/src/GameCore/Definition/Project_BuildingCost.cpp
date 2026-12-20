@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Project.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2243040
 void GameCore::Definition::Project_BuildingCost::SetDatabaseRowId(int32 rowId) {

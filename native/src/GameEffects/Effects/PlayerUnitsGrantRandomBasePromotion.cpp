@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerUnitsGrantRandomBasePromotion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -19,5 +20,17 @@ const char * PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x2370e60
 void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370e70
+bool PlayerUnitsGrantRandomBasePromotion::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

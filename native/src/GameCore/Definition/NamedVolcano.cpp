@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedVolcano.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2240d00
 void GameCore::Definition::NamedVolcano::SetDatabaseRowId(int32 rowId) {

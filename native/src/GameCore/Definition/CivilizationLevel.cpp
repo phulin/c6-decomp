@@ -1,6 +1,6 @@
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fe2310
 bool GameCore::Definition::CivilizationLevel::IsCanBuildWonders() const {

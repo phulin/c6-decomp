@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MapTemperature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223e960
 void GameCore::Definition::MapTemperature::SetDatabaseRowId(int32 rowId) {

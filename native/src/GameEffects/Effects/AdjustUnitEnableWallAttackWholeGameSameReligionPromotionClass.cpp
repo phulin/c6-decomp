@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,5 +26,17 @@ const char * AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetT
 
 // Linux XP2 RVA 0x2356f80
 void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2356f90
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = static_cast<GameCore::UnitPromotionClassTypes>(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Civilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x1fce710
 uint32 GameCore::Definition::Civilization::GetTypeHash() const {

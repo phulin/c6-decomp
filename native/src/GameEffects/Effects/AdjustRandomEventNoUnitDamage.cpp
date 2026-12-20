@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustRandomEventNoUnitDamage.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -26,5 +27,18 @@ const char * AdjustRandomEventNoUnitDamage::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23d63e0
 void AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d63f0
+bool AdjustRandomEventNoUnitDamage::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_NoDamage = args.GetBooleanValue("NoDamage", false);
+    m_Event = GameCore::RandomEventTypes(
+        args.GetDefinitionIndex("RandomEventType", GameCore::Definitions::GetRandomEventDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

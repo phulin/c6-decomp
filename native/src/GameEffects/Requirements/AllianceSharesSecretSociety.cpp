@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

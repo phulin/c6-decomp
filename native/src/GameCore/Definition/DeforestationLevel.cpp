@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DeforestationLevel.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x222b7b0
 void GameCore::Definition::DeforestationLevel::SetDatabaseRowId(int32 rowId) {

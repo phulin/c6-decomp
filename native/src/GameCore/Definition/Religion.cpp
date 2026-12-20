@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Religion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x217a490
 uint32 GameCore::Definition::Religion::GetCollectionIndex() const {

@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerAdjustFeatureRequiredForSpecialtyDistricts.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -30,6 +31,18 @@ void PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::
         .ArgumentType("database")
         .DatabaseKind("KIND_FEATURE")
         .IsRequired();
+}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236fee0
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eFeatureType = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    return true;
 }
 
 } // namespace GameEffects::Effects

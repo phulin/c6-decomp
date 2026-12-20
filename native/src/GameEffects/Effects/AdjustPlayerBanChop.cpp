@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanChop.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,5 +29,17 @@ const char * AdjustPlayerBanChop::GetTypeName() { return "EFFECT_ADJUST_PLAYER_B
 
 // Linux XP2 RVA 0x23d2730
 void AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d2740
+bool AdjustPlayerBanChop::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_eFeature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

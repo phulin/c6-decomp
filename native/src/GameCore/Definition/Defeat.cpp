@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Defeat.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x222b660
 void GameCore::Definition::Defeat::SetDatabaseRowId(int32 rowId) {

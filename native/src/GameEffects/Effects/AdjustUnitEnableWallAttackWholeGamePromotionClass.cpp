@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGamePromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -20,5 +21,17 @@ const char * AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { 
 
 // Linux XP2 RVA 0x23d7cb0
 void AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d7cc0
+bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
+    return true;
+}
 
 } // namespace GameEffects::Effects

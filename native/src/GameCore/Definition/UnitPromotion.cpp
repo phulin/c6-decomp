@@ -1,7 +1,7 @@
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20b44c0
 uint32 GameCore::Definition::UnitPromotion::GetCollectionIndex() const {

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2221cc0
 void GameCore::Definition::BarbarianAttackForce::SetDatabaseRowId(int32 rowId) {

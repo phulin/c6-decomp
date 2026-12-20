@@ -1,6 +1,7 @@
 #include "GameCore/Scripting/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Context/Instance.hpp"
 
 // Linux XP2 RVA 0x2d4d180
 void GameCore::Scripting::Manager::StartupGame() {

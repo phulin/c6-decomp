@@ -1,6 +1,6 @@
 #include "GameCore/Definition/War.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2277a60
 void GameCore::Definition::War::SetDatabaseRowId(int32 rowId) {

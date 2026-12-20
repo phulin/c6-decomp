@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedSea.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22409e0
 void GameCore::Definition::NamedSea::SetDatabaseRowId(int32 rowId) {

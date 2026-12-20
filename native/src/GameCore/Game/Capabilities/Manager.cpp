@@ -3,7 +3,7 @@
 #include "GameCore/Game/Capabilities/Instance.hpp"
 #include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
 #include "GameCore/Game/IInstance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Game::Capabilities {
 

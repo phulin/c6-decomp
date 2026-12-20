@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Requirements/PlayerHandicapAtOrAbove.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -25,5 +26,18 @@ const char * PlayerHandicapAtOrAbove::GetTypeName() { return "REQUIREMENT_PLAYER
 
 // Linux XP2 RVA 0x237f460
 void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x237f470
+bool PlayerHandicapAtOrAbove::OnInitialize(const GameEffects::RequirementParameters & params) {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
+    m_handicap = GameCore::HandicapTypes(ArgumentProcessor(params).GetDefinitionIndex(
+        "Handicap", GameCore::Definitions::GetDifficultyDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Requirements

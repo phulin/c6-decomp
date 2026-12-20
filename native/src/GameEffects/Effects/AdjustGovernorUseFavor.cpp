@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"

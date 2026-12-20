@@ -1,3 +1,4 @@
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitBypassWallsPromotionClass.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -20,5 +21,17 @@ const char * AdjustUnitBypassWallsPromotionClass::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23d78a0
 void AdjustUnitBypassWallsPromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d78b0
+bool AdjustUnitBypassWallsPromotionClass::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
+    return true;
+}
 
 } // namespace GameEffects::Effects

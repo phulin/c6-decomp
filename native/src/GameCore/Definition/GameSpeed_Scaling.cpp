@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GameSpeed_Scaling.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x22354e0
 void GameCore::Definition::GameSpeed_Scaling::SetDatabaseRowId(int32 rowId) {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_MODE.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x223c090
 void GameCore::Definition::Improvement_MODE::SetDatabaseRowId(int32 rowId) {

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20368a0
 bool GameCore::Definition::Policy_XP1::IsRequiresDarkAge() const {

@@ -2,7 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2239e80
 void GameCore::Definition::HeroClassUnitCommand::SetDatabaseRowId(int32 rowId) {
