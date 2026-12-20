@@ -1,5 +1,6 @@
 #pragma once
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 
 #include "GameCore/Fractal/Instance.hpp"
@@ -100,7 +101,7 @@ struct MapFixture : init::Effects, Faith, Simulation::Religion::Effects, Combat:
         defs.terrains[0].classes = {17, 13};
         defs.terrains[1].hills = true;
         defs.terrains[3].water = true;
-        defs.features = {{71, true}, {72}};
+        defs.features = PlotRows::features({{71, true}, {72}});
         defs.resources.resize(2);
         defs.resources[1].hash = 0xabcd;
         defs.yields = {{11}, {12}};

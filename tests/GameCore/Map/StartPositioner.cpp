@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -53,7 +54,7 @@ struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Religi
         defs.terrains[0].hash = 6000;
         defs.terrains[1].hash = 0x67ea840f;
         defs.terrains[2].hash = 0x48f29eab;
-        defs.features = {{0x5bec0394}, {6001, true}};
+        defs.features = PlotRows::features({{0x5bec0394}, {6001, true}});
         defs.yields = {{py::food}, {py::production}, {py::gold}};
         defs.terrain_changes = {{6000, {py::food, 2}}, {0x48f29eab, {py::food, 2}}};
         yields.features.fallback = {0, 0, 2};
@@ -191,7 +192,7 @@ void fertility() {
     data.terrain = 0;
     check(score() == 0, "other mountain");
     tile.mountain = false;
-    f.defs.resources = {{8001, 0xa3fcd07b, ""}, {8002, 0xa9f06a65, ""}, {8003, 0xc163880a, ""}};
+    f.defs.resources = PlotRows::resources({{8001, 0xa3fcd07b, ""}, {8002, 0xa9f06a65, ""}, {8003, 0xc163880a, ""}});
     data.resource = 2;
     check(score() == 10, "zero count ignores class");
     tile.resource_count = 2;

@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "AmountEffectFixture.hpp"
@@ -1089,7 +1090,7 @@ void archived(const std::filesystem::path& root) {
         const WorkerPlot plots[]{{{18, 11}}, {{19, 12}}, {.present = false}, {{19, 10}}};
         f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
                          {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
-        f.defs.terrains = {{0x90000001}, {0x90000002}};
+        f.defs.terrains = PlotRows::terrains({{0x90000001}, {0x90000002}});
         f.defs.terrain_changes = {
             {0x90000001, {PlotYield::food, 2}}, {0x90000001, {PlotYield::production, 2}},
             {0x90000002, {PlotYield::food, 2}}, {0x90000002, {PlotYield::production, 2}},

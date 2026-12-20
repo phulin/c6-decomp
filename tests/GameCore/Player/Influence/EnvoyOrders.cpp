@@ -1,4 +1,5 @@
 #include "GameCore/Game/ReligionData.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "Simulation/Religion/City.hpp"
@@ -364,8 +365,8 @@ void resources() {
     auto& o = g.orders;
     auto& p = o.players.at(city);
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
-    defs.resources = {{1, 0, "RESOURCECLASS_LUXURY"}, {2, 0, "RESOURCECLASS_STRATEGIC"},
-                      {3, 0, "RESOURCECLASS_STRATEGIC"}, {4, 0, "RESOURCECLASS_LUXURY"}};
+    defs.resources = PlotRows::resources({{1, 0, "RESOURCECLASS_LUXURY"}, {2, 0, "RESOURCECLASS_STRATEGIC"},
+                      {3, 0, "RESOURCECLASS_STRATEGIC"}, {4, 0, "RESOURCECLASS_LUXURY"}});
     std::vector<std::optional<GameCore::Definition::Resource_Consumption>> rules{
         std::nullopt, GameCore::Definition::Resource_Consumption{true, 0, 0, 100},
         GameCore::Definition::Resource_Consumption{false, 0, 0, 0}, std::nullopt};

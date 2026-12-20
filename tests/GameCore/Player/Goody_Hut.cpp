@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "PlotRows.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -710,7 +711,7 @@ void strategic() {
     Fixture f;
     f.hut.plots = &f.yields;
     const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
-    f.defs.resources = {{0, strategic, "", 0}, {1, strategic, "", 1}, {2, strategic, "", 1}};
+    f.defs.resources = PlotRows::resources({{0, strategic, "", 0}, {1, strategic, "", 1}, {2, strategic, "", 1}});
     f.viewer.unlocked = {true, true, true};
     f.techs.definitions = {{10, 1}, {10, 0}};
     f.techs.eras = {{5}, {3}};

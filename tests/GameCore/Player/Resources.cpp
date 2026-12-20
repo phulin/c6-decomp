@@ -1,4 +1,5 @@
 #include "ResearchFixture.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 #include "GameCore/City/Founding.hpp"
@@ -80,8 +81,8 @@ void ResourceOwner() {
     owner.id = 5;
     PlotYield::Player viewer;
     viewer.unlocked = {true};
-    GameCore::Definition::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}, {.class_name = "RESOURCECLASS_LUXURY", .happiness = 1},
-                                     {.class_name = "RESOURCECLASS_BONUS", .happiness = 0}};
+    GameCore::Definition::Resource definitions[]{PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}), PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}),
+                                     PlotRows::resource({.class_name = "RESOURCECLASS_BONUS", .happiness = 0})};
     GameCore::Player::Resources account{definitions};
     account.Stock()[0].amounts[0] = 12;
     account.Initialize(owner, viewer);
@@ -315,7 +316,7 @@ void Accounts() {
 }
 
 void Lifecycle() {
-    const GameCore::Definition::Resource definitions[]{{}, {.present = false}};
+    const GameCore::Definition::Resource definitions[]{{}, PlotRows::resource({.present = false})};
     GameCore::Player::Resources player{Economic{100}, {iron, std::nullopt}, definitions};
     std::string trace;
     ResourceEffects effects{};
@@ -353,7 +354,7 @@ void Lifecycle() {
 }
 
 void SparseAmounts() {
-    const GameCore::Definition::Resource definitions[]{{}, {.present = false}, {}, {}};
+    const GameCore::Definition::Resource definitions[]{{}, PlotRows::resource({.present = false}), {}, {}};
     GameCore::Player::Resources player{Economic{100}, {iron, iron, std::nullopt, iron}, definitions};
     auto stock = player.Stock();
     stock[0] = {{52, 1}, 2};
@@ -437,7 +438,7 @@ void Extraction() {
 void Obsolescence() {
     static const GameCore::Definition::Resource_Consumption strategic{true, 0, 2, 50, 4};
     static const GameCore::Definition::Resource_Consumption ordinary{false, 9, 0, 0, 6};
-    const GameCore::Definition::Resource definitions[]{{}, {}, {}, {}, {.present = false}};
+    const GameCore::Definition::Resource definitions[]{{}, {}, {}, {}, PlotRows::resource({.present = false})};
     GameCore::Player::Resources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
     Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
     ResourceEffects effects{};
@@ -481,7 +482,7 @@ void Obsolescence() {
 void TerrainAndDiversity() {
     const GameCore::Map::IInstance map{10, 8, true, false};
     GameCore::AI::ValueManager defs{};
-    defs.resources = {{101, 1, "iron"}, {102, 1, "other"}};
+    defs.resources = PlotRows::resources({{101, 1, "iron"}, {102, 1, "other"}});
     GameCore::Map::Improvement::Yields rules{map, defs};
     PlotYield::Player owner;
     owner.unlocked = {true, true};

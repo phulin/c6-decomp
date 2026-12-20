@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
@@ -570,7 +571,7 @@ void resources() {
     Fixture f;
     auto& w = f.w;
     auto& p = f.p;
-    f.defs.resources = {{12, 14, "bonus"}};
+    f.defs.resources = PlotRows::resources({{12, 14, "bonus"}});
     f.owner.unlocked = {true};
     f.plot.resource = 0;
     f.build.tiles[p.index].resource_count = 2;

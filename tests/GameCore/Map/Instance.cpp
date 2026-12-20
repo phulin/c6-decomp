@@ -2131,7 +2131,8 @@ void archive_choices() {
     init::ScriptMap script{f.world};
     Id size;
     std::cin >> size;
-    f.defs.terrains.assign(size, {});
+    f.defs.terrains.clear();
+    f.defs.terrains.resize(size);
     for (Id i = 0; i < size; ++i) {
         auto& row = f.defs.terrains[i];
         bool blocked;
@@ -2139,7 +2140,8 @@ void archive_choices() {
         if (blocked) f.harvest.impassable_terrain.insert(i);
     }
     std::cin >> size;
-    f.defs.features.assign(size, {});
+    f.defs.features.clear();
+    f.defs.features.resize(size);
     f.terrain.features.resize(size);
     for (Id i = 0; i < size; ++i) {
         auto& row = f.defs.features[i];
@@ -2148,7 +2150,8 @@ void archive_choices() {
         if (blocked) f.harvest.impassable_features.insert(i);
     }
     std::cin >> size;
-    f.defs.resources.assign(size, {});
+    f.defs.resources.clear();
+    f.defs.resources.resize(size);
     for (auto& row : f.defs.resources) std::cin >> row.hash;
     f.world.Initialize();
     f.game.DisableVisibilityUpdateMessages(true);
@@ -2217,7 +2220,8 @@ void archive(bool inferred) {
     std::cin.exceptions(std::ios::failbit | std::ios::badbit);
     Fixture f(106, 66);
     auto& w = f.world;
-    f.defs.terrains.assign(17, {});
+    f.defs.terrains.clear();
+    f.defs.terrains.resize(17);
     for (Id i = 1; i < 15; i += 3) f.defs.terrains[i].hills = true;
     f.defs.terrains[15].water = f.defs.terrains[16].water = true;
     w.Initialize();

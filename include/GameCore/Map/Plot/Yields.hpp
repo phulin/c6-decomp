@@ -108,10 +108,10 @@ struct Yield {
 
 namespace GameCore::Definition {
 
-struct Terrain {
-    Simulation::PlotYield::Hash hash;
+struct Terrain : IProperties {
+    Simulation::PlotYield::Hash hash{};
     bool water = false;
-    std::vector<Simulation::PlotYield::Index> classes{};
+    std::vector<Simulation::PlotYield::Index> classes{}; // Synthetic terrain classes.
     Simulation::PlotYield::Index sight_modifier = 0, sight_through_modifier = 0;
 
     [[nodiscard]] bool IsHills() const;
@@ -120,7 +120,6 @@ struct Terrain {
     Simulation::PlotYield::Index appeal = 0;
     [[nodiscard]] Simulation::PlotYield::Index GetAppeal() const;
     bool hills = false;
-    std::string name{};
     [[nodiscard]] const char* GetTerrainType() const;
 
     std::uint32_t collection_index = 0;
@@ -136,7 +135,7 @@ struct Terrain {
     [[nodiscard]] bool IsShallowWater() const;
     [[nodiscard]] Simulation::PlotYield::Hash GetTerrainTypeHash() const;
     [[nodiscard]] bool IsWater() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetTerrainClasses() const;
+    [[nodiscard]] const GameCore::Definition::TerrainClassReferenceCollection& GetTerrainClasses() const;
 
     bool mountain = false;
     void SetTerrainType(const char* value);
@@ -148,7 +147,9 @@ public:
     const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & GetImprovementCollection() const;
     void SetName(const char* value);
     // XP2 declaration 0x2271ee0
-    static void Construct();
+    Terrain();
+    Terrain(Terrain&&) noexcept = default;
+    Terrain& operator=(Terrain&&) noexcept = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetAntiquityPriority(std::int32_t value);
     void SetAppeal(std::int32_t value);
@@ -163,19 +164,14 @@ public:
     void SetIsWater(bool value);
     // XP2 declaration 0x2280d00
     // XP2 declaration 0x2280d70
-    void Destruct();
+    ~Terrain() override;
     std::int32_t GetDatabaseRowId() const;
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection improvement_adjacent_terrain_collection{};
     void SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection);
-    GameCore::Definition::Improvement_ValidTerrainReferenceCollection improvement_collection{};
     void SetImprovementCollection(GameCore::Definition::Improvement_ValidTerrainReferenceCollection && improvementCollection);
-    GameCore::Definition::StartBiasTerrainReferenceCollection start_bias_terrain_collection{};
     void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
     void SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses);
-    GameCore::Definition::ResourceReferenceCollection valid_resources{};
     void SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources);
     const char* GetName() const;
 
@@ -183,13 +179,19 @@ public:
     std::int32_t influence_cost{};
     std::int32_t movement_cost{};
     std::string display_name{};
+    std::string name{};
+    Improvement_ValidAdjacentTerrainReferenceCollection improvement_adjacent_terrain_collection{};
+    Improvement_ValidTerrainReferenceCollection improvement_collection{};
+    StartBiasTerrainReferenceCollection start_bias_terrain_collection{};
+    TerrainClassReferenceCollection terrain_classes{};
+    ResourceReferenceCollection valid_resources{};
 };
 
-struct Feature {
-    Simulation::PlotYield::Hash hash;
+struct Feature : IProperties {
+    Simulation::PlotYield::Hash hash{};
     bool natural_wonder = false;
     bool double_adjacent_terrain = false;
-    std::vector<Simulation::PlotYield::AdjacentYield> adjacent{};
+    std::vector<Simulation::PlotYield::AdjacentYield> adjacent{}; // Synthetic yield changes.
     bool no_resource = false;
     Simulation::PlotYield::Index sight_through_modifier = 0;
 
@@ -200,7 +202,6 @@ struct Feature {
     Simulation::PlotYield::Index appeal = 0;
     [[nodiscard]] Simulation::PlotYield::Index GetAppeal() const;
     bool adds_fresh_water = false;
-    std::string name{};
     bool forest = false;
     [[nodiscard]] const char* GetFeatureType() const;
     [[nodiscard]] bool IsForest() const;
@@ -211,10 +212,6 @@ struct Feature {
     bool coast = false, follow_rules_in_wb = false, impassable = false, lake = false;
     bool no_adjacent_features = false, no_coast = false, no_river = false;
     bool removable = false, requires_river = false, settlement = false;
-    std::optional<std::string> custom_placement{};
-    std::vector<Simulation::PlotYield::Index> adjacent_features{}, adjacent_terrains{}, not_adjacent_terrains{};
-    std::vector<Simulation::PlotYield::Index> not_near_features{}, valid_terrains{};
-    GameCore::Definition::Feature_RemoveReferenceCollection removal_yields{};
     const Technology* remove_tech = nullptr;
 
     [[nodiscard]] std::uint32_t GetCollectionIndex() const;
@@ -242,20 +239,19 @@ struct Feature {
     [[nodiscard]] bool IsRequiresRiver() const;
     [[nodiscard]] bool IsSettlement() const;
     [[nodiscard]] Simulation::PlotYield::Index GetTiles() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetAdjacentFeatures() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetAdjacentTerrains() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::AdjacentYield>& GetAdjacentYields() const;
+    [[nodiscard]] const GameCore::Definition::FeatureReferenceCollection& GetAdjacentFeatures() const;
+    [[nodiscard]] const GameCore::Definition::TerrainReferenceCollection& GetAdjacentTerrains() const;
+    [[nodiscard]] const GameCore::Definition::Feature_AdjacentYieldReferenceCollection& GetAdjacentYields() const;
     [[nodiscard]] const GameCore::Definition::Feature_RemoveReferenceCollection& GetFeatureRemoveCollection() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetNotAdjacentTerrains() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetNotNearFeatures() const;
+    [[nodiscard]] const GameCore::Definition::TerrainReferenceCollection& GetNotAdjacentTerrains() const;
+    [[nodiscard]] const GameCore::Definition::FeatureReferenceCollection& GetNotNearFeatures() const;
     [[nodiscard]] const Technology* GetRemoveTechReference() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetValidTerrains() const;
+    [[nodiscard]] const GameCore::Definition::TerrainReferenceCollection& GetValidTerrains() const;
 
-    std::vector<const GameCore::Definition::Feature_YieldChange*> yield_changes{};
     void SetFeatureType(const char* value);
     void SetIsDoubleAdjacentTerrainYield(bool value);
     void SetIsNaturalWonder(bool value);
-    [[nodiscard]] const std::vector<const GameCore::Definition::Feature_YieldChange*>& GetYieldChanges() const;
+    [[nodiscard]] const GameCore::Definition::Feature_YieldChangeReferenceCollection& GetYieldChanges() const;
 
 public:
     void SetAddCivic(const char* value);
@@ -266,7 +262,9 @@ public:
     void SetQuoteAudio(const char* value);
     void SetRemoveTech(const char* value);
     // XP2 declaration 0x2233700
-    static void Construct();
+    Feature();
+    Feature(Feature&&) noexcept = default;
+    Feature& operator=(Feature&&) noexcept = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAddsFreshWater(bool value);
     void SetIsAdjacent(bool value);
@@ -296,7 +294,7 @@ public:
     void SetTiles(std::int32_t value);
     // XP2 declaration 0x227bce0
     // XP2 declaration 0x227bdd0
-    void Destruct();
+    ~Feature() override;
     std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Civic* add_civic_reference{};
     void SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference);
@@ -307,38 +305,46 @@ public:
     void SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains);
     void SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
     void SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference);
-    GameCore::Definition::StartBiasFeatureReferenceCollection start_bias_feature_collection{};
     void SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
-    GameCore::Definition::Feature_UnitMovementReferenceCollection unit_movements{};
     void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
     void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char* GetName() const;
 
     std::int32_t database_row_id{};
-    std::optional<std::string> add_civic{};
     std::uint32_t add_civic_hash{};
     bool is_adjacent{};
-    std::optional<std::string> description{};
-    std::string display_name{};
     bool not_cliff{};
     bool not_near_feature{};
+    std::uint32_t remove_tech_hash{};
+    std::string name{};
+    std::string display_name{};
+    std::optional<std::string> add_civic{};
+    std::optional<std::string> custom_placement{};
+    std::optional<std::string> description{};
     std::optional<std::string> quote{};
     std::optional<std::string> quote_audio{};
     std::optional<std::string> remove_tech_name{};
-    std::uint32_t remove_tech_hash{};
+    FeatureReferenceCollection adjacent_feature_refs{};
+    TerrainReferenceCollection adjacent_terrain_refs{};
+    Feature_AdjacentYieldReferenceCollection adjacent_yields{};
+    Feature_RemoveReferenceCollection removal_yields{};
+    TerrainReferenceCollection not_adjacent_terrain_refs{};
+    FeatureReferenceCollection not_near_feature_refs{};
+    StartBiasFeatureReferenceCollection start_bias_feature_collection{};
+    Feature_UnitMovementReferenceCollection unit_movements{};
+    TerrainReferenceCollection valid_terrain_refs{};
+    Feature_YieldChangeReferenceCollection yield_changes{};
 };
 
-struct Resource {
-    Simulation::PlotYield::Hash hash;
-    Simulation::PlotYield::Hash class_hash;
-    std::string class_name;
+struct Resource : IProperties {
+    Simulation::PlotYield::Hash hash{};
+    Simulation::PlotYield::Hash class_hash{};
     Simulation::PlotYield::Index tech = -1, civic = -1;
+    // Synthetic maps may supply resolved values instead of catalog references.
     std::vector<std::optional<Simulation::PlotYield::ResourceYield>> changes{};
-    std::string name{};
     std::vector<Simulation::PlotYield::Index> valid_terrains{};
     bool no_river = false, lake_eligible = false, requires_river = false, adjacent_land = false;
 
@@ -353,12 +359,8 @@ struct Resource {
     std::optional<Simulation::PlotYield::Index> peak_chronology{};
     bool present = true;  // False represents a null stockpile definition slot.
     [[nodiscard]] Simulation::PlotYield::Index GetHappinessInEra(std::optional<Simulation::PlotYield::Index> chronology) const noexcept;
-    std::string peak_era{};
-    std::optional<std::string> prereq_tech{}, prereq_civic{};
     const Technology* tech_reference = nullptr;
     const Civic* civic_reference = nullptr;
-    std::vector<const GameCore::Definition::Resource_Harvest*> harvests{};
-    std::vector<const GameCore::Definition::Improvement_ValidResource*> improvements{};
 
     [[nodiscard]] Simulation::PlotYield::Index TechIndex() const;
     [[nodiscard]] Simulation::PlotYield::Index CivicIndex() const;
@@ -385,17 +387,19 @@ struct Resource {
     void SetPrereqTech(const char* value);
     [[nodiscard]] const Technology* GetPrereqTechReference() const;
     void SetPrereqTechReference(const Technology* value);
-    [[nodiscard]] const std::vector<const GameCore::Definition::Resource_Harvest*>& GetHarvests() const;
-    [[nodiscard]] const std::vector<const GameCore::Definition::Improvement_ValidResource*>& GetImprovementCollection() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetValidTerrains() const;
-    [[nodiscard]] const std::vector<std::optional<Simulation::PlotYield::ResourceYield>>& GetYieldChangeCollection() const;
+    [[nodiscard]] const GameCore::Definition::Resource_HarvestReferenceCollection& GetHarvests() const;
+    [[nodiscard]] const GameCore::Definition::Improvement_ValidResourceReferenceCollection& GetImprovementCollection() const;
+    [[nodiscard]] const GameCore::Definition::TerrainReferenceCollection& GetValidTerrains() const;
+    [[nodiscard]] const GameCore::Definition::Resource_YieldChangeReferenceCollection& GetYieldChangeCollection() const;
 
 public:
     [[nodiscard]] const GameCore::Definition::UnitReferenceCollection& GetStrategicUnitCollection() const;
     [[nodiscard]] const GameCore::Definition::ProjectReferenceCollection& GetResourceProjectCollection() const;
     void SetName(const char* value);
     // XP2 declaration 0x226b500
-    static void Construct();
+    Resource();
+    Resource(Resource&&) noexcept = default;
+    Resource& operator=(Resource&&) noexcept = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAdjacentToLand(bool value);
     void SetIsClumped(bool value);
@@ -405,22 +409,16 @@ public:
     void SetRevealedEra(std::int32_t value);
     // XP2 declaration 0x227fb50
     // XP2 declaration 0x227fc10
-    void Destruct();
+    ~Resource() override;
     std::int32_t GetDatabaseRowId() const;
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
-    GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection improvement_adjacent_resource_collection{};
     void SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection);
     void SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection);
-    GameCore::Definition::ProjectReferenceCollection resource_project_collection{};
     void SetResourceProjectCollection(GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection);
-    GameCore::Definition::StartBiasResourceReferenceCollection start_bias_resource_collection{};
     void SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection);
-    GameCore::Definition::UnitReferenceCollection strategic_unit_collection{};
     void SetStrategicUnitCollection(GameCore::Definition::UnitReferenceCollection && strategicUnitCollection);
-    GameCore::Definition::Resource_TradeRouteYieldReferenceCollection trade_route_yield_changes{};
     void SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
     void SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection);
@@ -428,8 +426,22 @@ public:
 
     std::int32_t database_row_id{};
     bool clumped{};
-    std::string display_name{};
     std::int32_t revealed_era{};
+    std::string display_name{};
+    std::string peak_era{};
+    std::string class_name{};
+    std::string name{};
+    std::optional<std::string> prereq_civic{};
+    std::optional<std::string> prereq_tech{};
+    Resource_HarvestReferenceCollection harvests{};
+    Improvement_ValidAdjacentResourceReferenceCollection improvement_adjacent_resource_collection{};
+    Improvement_ValidResourceReferenceCollection improvements{};
+    ProjectReferenceCollection resource_project_collection{};
+    StartBiasResourceReferenceCollection start_bias_resource_collection{};
+    UnitReferenceCollection strategic_unit_collection{};
+    Resource_TradeRouteYieldReferenceCollection trade_route_yield_changes{};
+    TerrainReferenceCollection valid_terrain_refs{};
+    Resource_YieldChangeReferenceCollection yield_change_collection{};
 };
 
 struct Resource_ValidFeature : IProperties {
@@ -1028,7 +1040,7 @@ private:
 
 public:
     using PlotIndexArray = std::vector<int>;
-    class YieldContributions;
+    struct YieldContributions;
     [[nodiscard]] Simulation::PlotYield::Index GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y,
         std::span<const Simulation::PlotYield::MapChange> changes = {}) const;
     [[nodiscard]] Simulation::PlotYield::Index GetYieldFrom(Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y) const;
@@ -1054,15 +1066,13 @@ struct WorkerQuery {
 
 namespace GameCore::Map::Improvement {
 
-class Yields::YieldContributions {
-public:
+struct Yields::YieldContributions {
     // XP2 declaration 0x2a412e0
     YieldContributions();
     // XP2 declaration 0x2a412f0
     ~YieldContributions();
     // XP2 declaration 0x2a41530
     YieldContributions(Yields::YieldContributions &&);
-private:
     unsigned int uiAdjacencyYieldChangeType;  // 0x0
     PlotIndexArray kPlots;  // 0x8
 };

@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -60,7 +61,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Definition/ReferenceIndices.hpp"
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -210,6 +210,18 @@ Index amount(const BaseYieldRow<Definition>& row) {
     return std::get<1>(row.source)->GetYieldChange();
 }
 
+template<class Definition, class Resolved>
+auto yield_rows(const GameCore::Definition::DefinitionReferenceCollection<Definition>& refs,
+                const std::vector<Resolved>& resolved) {
+    const auto count = refs.GetCount() ? refs.m_Items.size() : resolved.size();
+    return std::views::iota(std::size_t{}, count) | std::views::transform(
+        [&refs, &resolved](std::size_t i) -> std::optional<ResolvedYieldRow<Definition>> {
+            if (!refs.GetCount()) return resolved[i];
+            if (const auto* row = refs.m_Items[i]) return ResolvedYieldRow<Definition>{*row};
+            return {};
+        });
+}
+
 template<class Definition>
 std::optional<Index> matching_amount(const ResolvedYieldRow<Definition>& row, Index yield) {
     if (const auto* value = std::get_if<Change>(&row.source)) {
@@ -257,7 +269,7 @@ void Feature::SetIsDoubleAdjacentTerrainYield(bool value) { double_adjacent_terr
 void Feature::SetIsNaturalWonder(bool value) { natural_wonder = value; }
 
 // Linux XP2 RVA 0x21d6720
-const std::vector<const GameCore::Definition::Feature_YieldChange*>& Feature::GetYieldChanges() const {
+const GameCore::Definition::Feature_YieldChangeReferenceCollection& Feature::GetYieldChanges() const {
     return yield_changes;
 }
 
@@ -345,21 +357,23 @@ const Technology* Resource::GetPrereqTechReference() const { return tech_referen
 void Resource::SetPrereqTechReference(const Technology* value) { tech_reference = value; }
 
 // Linux XP2 RVA 0x21d5560
-const std::vector<const GameCore::Definition::Resource_Harvest*>& Resource::GetHarvests() const {
+const GameCore::Definition::Resource_HarvestReferenceCollection& Resource::GetHarvests() const {
     return harvests;
 }
 
 // Linux XP2 RVA 0x2194c70
-const std::vector<const GameCore::Definition::Improvement_ValidResource*>& Resource::GetImprovementCollection() const {
+const GameCore::Definition::Improvement_ValidResourceReferenceCollection& Resource::GetImprovementCollection() const {
     return improvements;
 }
 
 // Linux XP2 RVA 0x2d0cc80
-const std::vector<Simulation::PlotYield::Index>& Resource::GetValidTerrains() const { return valid_terrains; }
+const GameCore::Definition::TerrainReferenceCollection& Resource::GetValidTerrains() const {
+    return valid_terrain_refs;
+}
 
 // Linux XP2 RVA 0x21d6820
-const std::vector<std::optional<Simulation::PlotYield::ResourceYield>>& Resource::GetYieldChangeCollection() const {
-    return changes;
+const GameCore::Definition::Resource_YieldChangeReferenceCollection& Resource::GetYieldChangeCollection() const {
+    return yield_change_collection;
 }
 
 } // namespace GameCore::Definition
@@ -441,7 +455,9 @@ Simulation::PlotYield::Hash Terrain::GetTerrainTypeHash() const { return hash; }
 bool Terrain::IsWater() const { return water; }
 
 // Linux XP2 RVA 0x2427270
-const std::vector<Simulation::PlotYield::Index>& Terrain::GetTerrainClasses() const { return classes; }
+const GameCore::Definition::TerrainClassReferenceCollection& Terrain::GetTerrainClasses() const {
+    return terrain_classes;
+}
 
 // Linux XP2 RVA 0x1fe8250
 std::uint32_t Feature::GetCollectionIndex() const { return collection_index; }
@@ -521,30 +537,40 @@ bool Feature::IsSettlement() const { return settlement; }
 Simulation::PlotYield::Index Feature::GetTiles() const { return tiles; }
 
 // Linux XP2 RVA 0x2d19c70
-const std::vector<Simulation::PlotYield::Index>& Feature::GetAdjacentFeatures() const { return adjacent_features; }
+const GameCore::Definition::FeatureReferenceCollection& Feature::GetAdjacentFeatures() const {
+    return adjacent_feature_refs;
+}
 
 // Linux XP2 RVA 0x2d19c40
-const std::vector<Simulation::PlotYield::Index>& Feature::GetAdjacentTerrains() const { return adjacent_terrains; }
+const GameCore::Definition::TerrainReferenceCollection& Feature::GetAdjacentTerrains() const {
+    return adjacent_terrain_refs;
+}
 
 // Linux XP2 RVA 0x2bf6a90
-const std::vector<Simulation::PlotYield::AdjacentYield>& Feature::GetAdjacentYields() const { return adjacent; }
+const GameCore::Definition::Feature_AdjacentYieldReferenceCollection& Feature::GetAdjacentYields() const {
+    return adjacent_yields;
+}
 
 // Linux XP2 RVA 0x21d6780
 const GameCore::Definition::Feature_RemoveReferenceCollection& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
 
 // Linux XP2 RVA 0x2d19c80
-const std::vector<Simulation::PlotYield::Index>& Feature::GetNotAdjacentTerrains() const {
-    return not_adjacent_terrains;
+const GameCore::Definition::TerrainReferenceCollection& Feature::GetNotAdjacentTerrains() const {
+    return not_adjacent_terrain_refs;
 }
 
 // Linux XP2 RVA 0x2d19ca0
-const std::vector<Simulation::PlotYield::Index>& Feature::GetNotNearFeatures() const { return not_near_features; }
+const GameCore::Definition::FeatureReferenceCollection& Feature::GetNotNearFeatures() const {
+    return not_near_feature_refs;
+}
 
 // Linux XP2 RVA 0x26d1570
 const Technology* Feature::GetRemoveTechReference() const { return remove_tech; }
 
 // Linux XP2 RVA 0x2d19cb0
-const std::vector<Simulation::PlotYield::Index>& Feature::GetValidTerrains() const { return valid_terrains; }
+const GameCore::Definition::TerrainReferenceCollection& Feature::GetValidTerrains() const {
+    return valid_terrain_refs;
+}
 
 } // namespace GameCore::Definition
 
@@ -1053,7 +1079,8 @@ Simulation::PlotYield::Index Yields::GetNumDifferentTerrainTypesForCities(Simula
         }
         const auto type = Simulation::PlotYield::find_type(defs.terrains, plots.at(city.center).terrain);
         if (type != -1) {
-            for (auto index : defs.terrains[type].GetTerrainClasses()) {
+            for (auto index : Simulation::PlotYield::indices(defs.terrains[type].GetTerrainClasses(),
+                                                               defs.terrains[type].classes)) {
                 present.at(index) = true;
             }
         }
@@ -1417,7 +1444,8 @@ Simulation::PlotYield::Index Yields::GetYield(Simulation::PlotYield::PlotInput i
     total = Simulation::PlotYield::add(total, features.GetPlotYield(plot.index, yield));
     const auto visible = GetVisibleResource(player, data.resource);
     if (visible != -1) {
-        for (const auto& entry : defs.resources.at(visible).GetYieldChangeCollection()) {
+        const auto& resource = defs.resources.at(visible);
+        for (const auto& entry : Simulation::PlotYield::yield_rows(resource.GetYieldChangeCollection(), resource.changes)) {
             if (!entry) continue;
             if (const auto change = Simulation::PlotYield::matching_amount(*entry, yield)) {
                 total = Simulation::PlotYield::add(total, *change);
@@ -1466,8 +1494,10 @@ Simulation::PlotYield::Index Yields::GetYield(Simulation::PlotYield::PlotInput i
         }
         const auto& other = plots.at(neighbor->index);
         if (other.feature != -1) {
-            for (const auto& entry : defs.features.at(other.feature).GetAdjacentYields()) {
-                if (const auto change = Simulation::PlotYield::matching_amount(entry, yield)) {
+            const auto& feature = defs.features.at(other.feature);
+            for (const auto& entry : Simulation::PlotYield::yield_rows(feature.GetAdjacentYields(), feature.adjacent)) {
+                if (!entry) continue;
+                if (const auto change = Simulation::PlotYield::matching_amount(*entry, yield)) {
                     total = Simulation::PlotYield::add(total, *change);
                 }
             }
@@ -5549,7 +5579,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::BuildingTypes building, FixedPoi
             if (resource != -1 && rules.GetVisibleResource(city.GetOwner(), resource) != -1) {
                 const auto* def = Definitions::GetResourceDefinitions().At(resource);
                 if (!def) return invalid;
-                if (def->GetHarvests().empty()) return {};
+                if (def->GetHarvests().GetCount() == 0) return {};
                 const auto harvest = HarvestResourceValue(ResourceTypes{resource}, discountRate, startTurn, endTurn, owner);
                 if (harvest == invalid) return invalid;
                 net.raw = add(net.raw, harvest.raw);
@@ -5664,7 +5694,7 @@ FixedPoint ValueManager::HarvestResourceValue(ResourceTypes resource, FixedPoint
     if (!units) return invalid;
     const int extra = units->GetExtraBuildCharges(builder);
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    if (!row || row->GetHarvests().empty()) return {};
+    if (!row || row->GetHarvests().GetCount() == 0) return {};
     FixedPoint total;
     for (const auto* harvest : row->GetHarvests()) {
         if (!harvest) continue;
@@ -5677,7 +5707,7 @@ FixedPoint ValueManager::HarvestResourceValue(ResourceTypes resource, FixedPoint
     if (cost == invalid) return invalid;
     total.raw = add(total.raw, multiply(cost.raw, -1));
     FixedPoint income;
-    for (const auto& entry : row->GetYieldChangeCollection()) {
+    for (const auto& entry : Simulation::PlotYield::yield_rows(row->GetYieldChangeCollection(), row->changes)) {
         if (!entry) continue;
         if (const auto* resolved = std::get_if<Simulation::PlotYield::Change>(&entry->source)) {
             const auto type = YieldTypes{resolved->yield};
@@ -11190,7 +11220,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::DistrictTypes district, FixedPoi
     if (resource != -1) {
         const auto* definition = Definitions::GetResourceDefinitions().At(resource);
         if (!definition) return invalid;
-        if (definition->GetHarvests().empty()) return {};
+        if (definition->GetHarvests().GetCount() == 0) return {};
         const auto harvest = HarvestResourceValue(ResourceTypes{resource}, discountRate, startTurn, endTurn, player);
         if (harvest == invalid) return invalid;
         net.raw = add(net.raw, harvest.raw);
@@ -13866,7 +13896,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
         const auto* def = Definitions::GetResourceDefinitions().At(resource);
         if (!def) return invalid;
         if (harvest) {
-            if (def->GetHarvests().empty()) return {};
+            if (def->GetHarvests().GetCount() == 0) return {};
             const auto amount = HarvestResourceValue(ResourceTypes{resource}, discountRate, startTurn, endTurn, player);
             if (amount == invalid) return invalid;
             net.raw = add(net.raw, amount.raw);
@@ -17322,111 +17352,8 @@ void Feature::SetRemoveTech(const char* value) {
     remove_tech_hash = value ? GameCore::Utilities::MakeHash(remove_tech_name->c_str()) : 0;
 }
 
-// XP2 pending 0x2233700
-void Feature::Construct() {
-    /* XP2 assembly
-    0x2233700: push   rbp
-    0x2233701: push   r15
-    0x2233703: push   r14
-    0x2233705: push   r13
-    0x2233707: push   r12
-    0x2233709: push   rbx
-    0x223370a: sub    rsp,0x18
-    0x223370e: mov    rbx,rdi
-    0x2233711: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2233716: mov    rax,QWORD PTR [rip+0x18d64fb]        # 3b09c18 <vtable for GameCore::Definition::Feature+0xe4df0>
-    0x223371d: add    rax,0x10
-    0x2233721: mov    QWORD PTR [rbx],rax
-    0x2233724: lea    r14,[rbx+0x50]
-    0x2233728: mov    rdi,r14
-    0x223372b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2233730: lea    rbp,[rbx+0x58]
-    0x2233734: mov    rdi,rbp
-    0x2233737: mov    QWORD PTR [rsp+0x10],r14
-    0x223373c: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2233741: lea    r12,[rbx+0x60]
-    0x2233745: mov    rdi,r12
-    0x2233748: mov    QWORD PTR [rsp+0x8],rbp
-    0x223374d: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2233752: lea    r13,[rbx+0x70]
-    0x2233756: mov    rdi,r13
-    0x2233759: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223375e: mov    rbp,rbx
-    0x2233761: sub    rbp,0xffffffffffffff80
-    0x2233765: mov    rdi,rbp
-    0x2233768: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223376d: lea    r14,[rbx+0x90]
-    0x2233774: mov    rdi,r14
-    0x2233777: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223377c: lea    r15,[rbx+0xa0]
-    0x2233783: mov    rdi,r15
-    0x2233786: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x223378b: lea    rdi,[rbx+0xb0]
-    0x2233792: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2233797: lea    rdi,[rbx+0xd0]
-    0x223379e: call   1ee2050 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::DefinitionReferenceCollection()@plt>
-    0x22337a3: lea    rdi,[rbx+0xe8]
-    0x22337aa: call   1fa5ce0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::DefinitionReferenceCollection()@plt>
-    0x22337af: lea    rdi,[rbx+0x100]
-    0x22337b6: call   1ee9340 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_AdjacentYield>::DefinitionReferenceCollection()@plt>
-    0x22337bb: lea    rdi,[rbx+0x118]
-    0x22337c2: call   1e686b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>::DefinitionReferenceCollection()@plt>
-    0x22337c7: lea    rdi,[rbx+0x130]
-    0x22337ce: call   1fa5ce0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::DefinitionReferenceCollection()@plt>
-    0x22337d3: lea    rdi,[rbx+0x148]
-    0x22337da: call   1ee2050 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::DefinitionReferenceCollection()@plt>
-    0x22337df: lea    rdi,[rbx+0x168]
-    0x22337e6: call   1f79930 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>::DefinitionReferenceCollection()@plt>
-    0x22337eb: lea    rdi,[rbx+0x180]
-    0x22337f2: call   1ed8870 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>::DefinitionReferenceCollection()@plt>
-    0x22337f7: lea    rdi,[rbx+0x198]
-    0x22337fe: call   1fa5ce0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::DefinitionReferenceCollection()@plt>
-    0x2233803: add    rbx,0x1b0
-    0x223380a: mov    rdi,rbx
-    0x223380d: add    rsp,0x18
-    0x2233811: pop    rbx
-    0x2233812: pop    r12
-    0x2233814: pop    r13
-    0x2233816: pop    r14
-    0x2233818: pop    r15
-    0x223381a: pop    rbp
-    0x223381b: jmp    1f8e990 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::DefinitionReferenceCollection()@plt>
-    0x2233820: mov    QWORD PTR [rsp],rax
-    0x2233824: mov    rdi,r15
-    0x2233827: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223382c: jmp    2233832
-    0x223382e: mov    QWORD PTR [rsp],rax
-    0x2233832: mov    rdi,r14
-    0x2233835: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x223383a: jmp    2233840
-    0x223383c: mov    QWORD PTR [rsp],rax
-    0x2233840: mov    rdi,rbp
-    0x2233843: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2233848: jmp    223384e
-    0x223384a: mov    QWORD PTR [rsp],rax
-    0x223384e: mov    rdi,r13
-    0x2233851: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2233856: jmp    223385c
-    0x2233858: mov    QWORD PTR [rsp],rax
-    0x223385c: mov    rdi,r12
-    0x223385f: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2233864: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2233869: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x223386e: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2233873: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2233878: mov    rdi,rbx
-    0x223387b: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2233880: mov    rdi,QWORD PTR [rsp]
-    0x2233884: call   1f76d40 <_Unwind_Resume@plt>
-    0x2233889: mov    QWORD PTR [rsp],rax
-    0x223388d: jmp    2233864
-    0x223388f: mov    QWORD PTR [rsp],rax
-    0x2233893: jmp    223386e
-    0x2233895: mov    QWORD PTR [rsp],rax
-    0x2233899: jmp    2233878
-    */
-    ::xp2::unimplemented(0x2233700);
-}
+// Linux XP2 RVA 0x2233700
+Feature::Feature() = default;
 
 // Linux XP2 RVA 0x22338a0
 void Feature::SetDatabaseRowId(std::int32_t value) {
@@ -17563,66 +17490,9 @@ void Feature::SetTiles(std::int32_t value) {
     tiles = value;
 }
 
-// XP2 pending 0x227bce0
-// XP2 pending 0x227bdd0
-void Feature::Destruct() {
-    /* XP2 assembly
-    0x227bce0: push   rbx
-    0x227bce1: mov    rbx,rdi
-    0x227bce4: mov    rax,QWORD PTR [rip+0x188df2d]        # 3b09c18 <vtable for GameCore::Definition::Feature+0xe4df0>
-    0x227bceb: add    rax,0x10
-    0x227bcef: mov    QWORD PTR [rbx],rax
-    0x227bcf2: lea    rdi,[rbx+0x1b0]
-    0x227bcf9: call   1e58ea0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::~DefinitionReferenceCollection()@plt>
-    0x227bcfe: lea    rdi,[rbx+0x198]
-    0x227bd05: call   1e5b120 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::~DefinitionReferenceCollection()@plt>
-    0x227bd0a: lea    rdi,[rbx+0x180]
-    0x227bd11: call   1f06a00 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>::~DefinitionReferenceCollection()@plt>
-    0x227bd16: lea    rdi,[rbx+0x168]
-    0x227bd1d: call   1f48770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>::~DefinitionReferenceCollection()@plt>
-    0x227bd22: lea    rdi,[rbx+0x148]
-    0x227bd29: call   1eaf8d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::~DefinitionReferenceCollection()@plt>
-    0x227bd2e: lea    rdi,[rbx+0x130]
-    0x227bd35: call   1e5b120 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::~DefinitionReferenceCollection()@plt>
-    0x227bd3a: lea    rdi,[rbx+0x118]
-    0x227bd41: call   1f98d60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>::~DefinitionReferenceCollection()@plt>
-    0x227bd46: lea    rdi,[rbx+0x100]
-    0x227bd4d: call   1e4d250 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_AdjacentYield>::~DefinitionReferenceCollection()@plt>
-    0x227bd52: lea    rdi,[rbx+0xe8]
-    0x227bd59: call   1e5b120 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::~DefinitionReferenceCollection()@plt>
-    0x227bd5e: lea    rdi,[rbx+0xd0]
-    0x227bd65: call   1eaf8d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::~DefinitionReferenceCollection()@plt>
-    0x227bd6a: lea    rdi,[rbx+0xb0]
-    0x227bd71: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bd76: lea    rdi,[rbx+0xa0]
-    0x227bd7d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bd82: lea    rdi,[rbx+0x90]
-    0x227bd89: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bd8e: mov    rdi,rbx
-    0x227bd91: sub    rdi,0xffffffffffffff80
-    0x227bd95: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bd9a: lea    rdi,[rbx+0x70]
-    0x227bd9e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bda3: lea    rdi,[rbx+0x60]
-    0x227bda7: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227bdac: lea    rdi,[rbx+0x58]
-    0x227bdb0: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bdb5: lea    rdi,[rbx+0x50]
-    0x227bdb9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227bdbe: mov    rdi,rbx
-    0x227bdc1: pop    rbx
-    0x227bdc2: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227bdd0: push   rbx
-    0x227bdd1: mov    rbx,rdi
-    0x227bdd4: call   1f58ed0 <GameCore::Definition::Feature::~Feature()@plt>
-    0x227bdd9: mov    rdi,rbx
-    0x227bddc: pop    rbx
-    0x227bddd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227bce0);
-}
+// Linux XP2 RVA 0x227bce0
+// Linux XP2 RVA 0x227bdd0
+Feature::~Feature() = default;
 
 // Linux XP2 RVA 0x2281fe0
 std::int32_t Feature::GetDatabaseRowId() const {
@@ -17636,19 +17506,18 @@ void Feature::SetAddCivicReference(const GameCore::Definition::Civic * addCivicR
 
 // Linux XP2 RVA 0x2292a00
 void Feature::SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures) {
-    adjacent_features = GameCore::Definition::reference_indices(adjacentFeatures);
+    adjacent_feature_refs = std::move(adjacentFeatures);
 }
 
 // Linux XP2 RVA 0x2292a30
 void Feature::SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains) {
-    adjacent_terrains = GameCore::Definition::reference_indices(adjacentTerrains);
+    adjacent_terrain_refs = std::move(adjacentTerrains);
 }
 
 // Linux XP2 RVA 0x2292d20
 void Feature::SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields) {
     adjacent.clear();
-    adjacent.reserve(adjacentYields.GetCount());
-    for (auto* row : adjacentYields) adjacent.emplace_back(*row);
+    adjacent_yields = std::move(adjacentYields);
 }
 
 // Linux XP2 RVA 0x22930a0
@@ -17658,12 +17527,12 @@ void Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveRef
 
 // Linux XP2 RVA 0x2293160
 void Feature::SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains) {
-    not_adjacent_terrains = GameCore::Definition::reference_indices(notAdjacentTerrains);
+    not_adjacent_terrain_refs = std::move(notAdjacentTerrains);
 }
 
 // Linux XP2 RVA 0x2293190
 void Feature::SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures) {
-    not_near_features = GameCore::Definition::reference_indices(notNearFeatures);
+    not_near_feature_refs = std::move(notNearFeatures);
 }
 
 // Linux XP2 RVA 0x22931c0
@@ -17683,12 +17552,12 @@ void Feature::SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferen
 
 // Linux XP2 RVA 0x22935a0
 void Feature::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    valid_terrains = GameCore::Definition::reference_indices(validTerrains);
+    valid_terrain_refs = std::move(validTerrains);
 }
 
 // Linux XP2 RVA 0x2293890
 void Feature::SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges) {
-    yield_changes = std::move(yieldChanges.m_Items);
+    yield_changes = std::move(yieldChanges);
 }
 
 // Linux XP2 RVA 0x22cac00
@@ -17698,7 +17567,7 @@ void Feature::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231bf00
 void Feature::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x285fc90
@@ -17721,92 +17590,8 @@ void Resource::SetName(const char* value) {
     display_name = value ? value : "";
 }
 
-// XP2 pending 0x226b500
-void Resource::Construct() {
-    /* XP2 assembly
-    0x226b500: push   rbp
-    0x226b501: push   r15
-    0x226b503: push   r14
-    0x226b505: push   r13
-    0x226b507: push   r12
-    0x226b509: push   rbx
-    0x226b50a: push   rax
-    0x226b50b: mov    rbx,rdi
-    0x226b50e: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x226b513: mov    rax,QWORD PTR [rip+0x18aa276]        # 3b15790 <vtable for GameCore::Definition::Resource+0xee6e8>
-    0x226b51a: add    rax,0x10
-    0x226b51e: mov    QWORD PTR [rbx],rax
-    0x226b521: lea    r14,[rbx+0x30]
-    0x226b525: mov    rdi,r14
-    0x226b528: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226b52d: lea    r15,[rbx+0x38]
-    0x226b531: mov    rdi,r15
-    0x226b534: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226b539: lea    r12,[rbx+0x40]
-    0x226b53d: mov    rdi,r12
-    0x226b540: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226b545: lea    rbp,[rbx+0x48]
-    0x226b549: mov    rdi,rbp
-    0x226b54c: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x226b551: lea    r13,[rbx+0x50]
-    0x226b555: mov    rdi,r13
-    0x226b558: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226b55d: lea    rdi,[rbx+0x60]
-    0x226b561: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x226b566: lea    rdi,[rbx+0x78]
-    0x226b56a: call   1f5b160 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::DefinitionReferenceCollection()@plt>
-    0x226b56f: lea    rdi,[rbx+0x90]
-    0x226b576: call   1f35970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentResource>::DefinitionReferenceCollection()@plt>
-    0x226b57b: lea    rdi,[rbx+0xa8]
-    0x226b582: call   1f3e900 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidResource>::DefinitionReferenceCollection()@plt>
-    0x226b587: lea    rdi,[rbx+0xd0]
-    0x226b58e: call   1f35480 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>::DefinitionReferenceCollection()@plt>
-    0x226b593: lea    rdi,[rbx+0xe8]
-    0x226b59a: call   1e49f80 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>::DefinitionReferenceCollection()@plt>
-    0x226b59f: lea    rdi,[rbx+0x100]
-    0x226b5a6: call   1eff0a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::DefinitionReferenceCollection()@plt>
-    0x226b5ab: lea    rdi,[rbx+0x118]
-    0x226b5b2: call   1f52cd0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_TradeRouteYield>::DefinitionReferenceCollection()@plt>
-    0x226b5b7: lea    rdi,[rbx+0x130]
-    0x226b5be: call   1fa5ce0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::DefinitionReferenceCollection()@plt>
-    0x226b5c3: add    rbx,0x148
-    0x226b5ca: mov    rdi,rbx
-    0x226b5cd: add    rsp,0x8
-    0x226b5d1: pop    rbx
-    0x226b5d2: pop    r12
-    0x226b5d4: pop    r13
-    0x226b5d6: pop    r14
-    0x226b5d8: pop    r15
-    0x226b5da: pop    rbp
-    0x226b5db: jmp    1f21e50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::DefinitionReferenceCollection()@plt>
-    0x226b5e0: mov    QWORD PTR [rsp],rax
-    0x226b5e4: mov    rdi,r13
-    0x226b5e7: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x226b5ec: jmp    226b5f2
-    0x226b5ee: mov    QWORD PTR [rsp],rax
-    0x226b5f2: mov    rdi,rbp
-    0x226b5f5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226b5fa: jmp    226b600
-    0x226b5fc: mov    QWORD PTR [rsp],rax
-    0x226b600: mov    rdi,r12
-    0x226b603: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226b608: jmp    226b60e
-    0x226b60a: mov    QWORD PTR [rsp],rax
-    0x226b60e: mov    rdi,r15
-    0x226b611: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226b616: jmp    226b61c
-    0x226b618: mov    QWORD PTR [rsp],rax
-    0x226b61c: mov    rdi,r14
-    0x226b61f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x226b624: mov    rdi,rbx
-    0x226b627: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x226b62c: mov    rdi,QWORD PTR [rsp]
-    0x226b630: call   1f76d40 <_Unwind_Resume@plt>
-    0x226b635: mov    QWORD PTR [rsp],rax
-    0x226b639: jmp    226b624
-    */
-    ::xp2::unimplemented(0x226b500);
-}
+// Linux XP2 RVA 0x226b500
+Resource::Resource() = default;
 
 // Linux XP2 RVA 0x226b640
 void Resource::SetDatabaseRowId(std::int32_t value) {
@@ -17843,59 +17628,9 @@ void Resource::SetRevealedEra(std::int32_t value) {
     revealed_era = value;
 }
 
-// XP2 pending 0x227fb50
-// XP2 pending 0x227fc10
-void Resource::Destruct() {
-    /* XP2 assembly
-    0x227fb50: push   rbx
-    0x227fb51: mov    rbx,rdi
-    0x227fb54: mov    rax,QWORD PTR [rip+0x1895c35]        # 3b15790 <vtable for GameCore::Definition::Resource+0xee6e8>
-    0x227fb5b: add    rax,0x10
-    0x227fb5f: mov    QWORD PTR [rbx],rax
-    0x227fb62: lea    rdi,[rbx+0x148]
-    0x227fb69: call   1f63060 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::~DefinitionReferenceCollection()@plt>
-    0x227fb6e: lea    rdi,[rbx+0x130]
-    0x227fb75: call   1e5b120 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::~DefinitionReferenceCollection()@plt>
-    0x227fb7a: lea    rdi,[rbx+0x118]
-    0x227fb81: call   1e986b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_TradeRouteYield>::~DefinitionReferenceCollection()@plt>
-    0x227fb86: lea    rdi,[rbx+0x100]
-    0x227fb8d: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x227fb92: lea    rdi,[rbx+0xe8]
-    0x227fb99: call   1f48b70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>::~DefinitionReferenceCollection()@plt>
-    0x227fb9e: lea    rdi,[rbx+0xd0]
-    0x227fba5: call   1e58300 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>::~DefinitionReferenceCollection()@plt>
-    0x227fbaa: lea    rdi,[rbx+0xa8]
-    0x227fbb1: call   1e18170 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidResource>::~DefinitionReferenceCollection()@plt>
-    0x227fbb6: lea    rdi,[rbx+0x90]
-    0x227fbbd: call   1e3a320 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentResource>::~DefinitionReferenceCollection()@plt>
-    0x227fbc2: lea    rdi,[rbx+0x78]
-    0x227fbc6: call   1e83c90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::~DefinitionReferenceCollection()@plt>
-    0x227fbcb: lea    rdi,[rbx+0x60]
-    0x227fbcf: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227fbd4: lea    rdi,[rbx+0x50]
-    0x227fbd8: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x227fbdd: lea    rdi,[rbx+0x48]
-    0x227fbe1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fbe6: lea    rdi,[rbx+0x40]
-    0x227fbea: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fbef: lea    rdi,[rbx+0x38]
-    0x227fbf3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fbf8: lea    rdi,[rbx+0x30]
-    0x227fbfc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x227fc01: mov    rdi,rbx
-    0x227fc04: pop    rbx
-    0x227fc05: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x227fc10: push   rbx
-    0x227fc11: mov    rbx,rdi
-    0x227fc14: call   1ef6400 <GameCore::Definition::Resource::~Resource()@plt>
-    0x227fc19: mov    rdi,rbx
-    0x227fc1c: pop    rbx
-    0x227fc1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x227fb50);
-}
+// Linux XP2 RVA 0x227fb50
+// Linux XP2 RVA 0x227fc10
+Resource::~Resource() = default;
 
 // Linux XP2 RVA 0x2283780
 std::int32_t Resource::GetDatabaseRowId() const {
@@ -17909,12 +17644,12 @@ void Resource::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231dd80
 void Resource::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231fb50
 void Resource::SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests) {
-    this->harvests = std::move(harvests.m_Items);
+    this->harvests = std::move(harvests);
 }
 
 // Linux XP2 RVA 0x231fc10
@@ -17924,7 +17659,7 @@ void Resource::SetImprovementAdjacentResourceCollection(GameCore::Definition::Im
 
 // Linux XP2 RVA 0x231fc40
 void Resource::SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection) {
-    improvements = std::move(improvementCollection.m_Items);
+    improvements = std::move(improvementCollection);
 }
 
 // Linux XP2 RVA 0x231fcd0
@@ -17949,14 +17684,14 @@ void Resource::SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRou
 
 // Linux XP2 RVA 0x23200e0
 void Resource::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    valid_terrains = GameCore::Definition::reference_indices(validTerrains);
+    valid_terrains.clear();
+    valid_terrain_refs = std::move(validTerrains);
 }
 
 // Linux XP2 RVA 0x23203d0
 void Resource::SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection) {
     changes.clear();
-    changes.reserve(yieldChangeCollection.GetCount());
-    for (auto* row : yieldChangeCollection) changes.emplace_back(std::in_place, *row);
+    yield_change_collection = std::move(yieldChangeCollection);
 }
 
 // Linux XP2 RVA 0x264cae0
@@ -17994,13 +17729,9 @@ void Resource_ValidFeature::SetCollectionIndex(std::uint32_t value) {
 // Linux XP2 RVA 0x231df80
 void Resource_ValidFeature::ResolveProperties(Database::IDatabaseQuery1*) {}
 
-// XP2 pending 0x2194cd0
-const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & Terrain::GetImprovementCollection() const {
-    /* XP2 assembly
-    0x2194cd0: lea    rax,[rdi+0x68]
-    0x2194cd4: ret
-    */
-    ::xp2::unimplemented(0x2194cd0);
+// Linux XP2 RVA 0x2194cd0
+const Improvement_ValidTerrainReferenceCollection& Terrain::GetImprovementCollection() const {
+    return improvement_collection;
 }
 
 // Linux XP2 RVA 0x2219be0
@@ -18008,49 +17739,8 @@ void Terrain::SetName(const char* value) {
     display_name = value ? value : "";
 }
 
-// XP2 pending 0x2271ee0
-void Terrain::Construct() {
-    /* XP2 assembly
-    0x2271ee0: push   r15
-    0x2271ee2: push   r14
-    0x2271ee4: push   rbx
-    0x2271ee5: mov    rbx,rdi
-    0x2271ee8: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2271eed: mov    rax,QWORD PTR [rip+0x18af554]        # 3b21448 <vtable for GameCore::Definition::Terrain+0xf98e0>
-    0x2271ef4: add    rax,0x10
-    0x2271ef8: mov    QWORD PTR [rbx],rax
-    0x2271efb: lea    r14,[rbx+0x38]
-    0x2271eff: mov    rdi,r14
-    0x2271f02: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2271f07: lea    rdi,[rbx+0x40]
-    0x2271f0b: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2271f10: lea    rdi,[rbx+0x50]
-    0x2271f14: call   1e7eb80 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>::DefinitionReferenceCollection()@plt>
-    0x2271f19: lea    rdi,[rbx+0x68]
-    0x2271f1d: call   1e8ba40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidTerrain>::DefinitionReferenceCollection()@plt>
-    0x2271f22: mov    rdi,rbx
-    0x2271f25: sub    rdi,0xffffffffffffff80
-    0x2271f29: call   1e839c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>::DefinitionReferenceCollection()@plt>
-    0x2271f2e: lea    rdi,[rbx+0x98]
-    0x2271f35: call   1f3da40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::DefinitionReferenceCollection()@plt>
-    0x2271f3a: add    rbx,0xb0
-    0x2271f41: mov    rdi,rbx
-    0x2271f44: pop    rbx
-    0x2271f45: pop    r14
-    0x2271f47: pop    r15
-    0x2271f49: jmp    1e28940 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource>::DefinitionReferenceCollection()@plt>
-    0x2271f4e: mov    r15,rax
-    0x2271f51: mov    rdi,r14
-    0x2271f54: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2271f59: jmp    2271f5e
-    0x2271f5b: mov    r15,rax
-    0x2271f5e: mov    rdi,rbx
-    0x2271f61: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2271f66: mov    rdi,r15
-    0x2271f69: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2271ee0);
-}
+// Linux XP2 RVA 0x2271ee0
+Terrain::Terrain() = default;
 
 // Linux XP2 RVA 0x2271f70
 void Terrain::SetDatabaseRowId(std::int32_t value) {
@@ -18112,44 +17802,9 @@ void Terrain::SetIsWater(bool value) {
     water = value;
 }
 
-// XP2 pending 0x2280d00
-// XP2 pending 0x2280d70
-void Terrain::Destruct() {
-    /* XP2 assembly
-    0x2280d00: push   rbx
-    0x2280d01: mov    rbx,rdi
-    0x2280d04: mov    rax,QWORD PTR [rip+0x18a073d]        # 3b21448 <vtable for GameCore::Definition::Terrain+0xf98e0>
-    0x2280d0b: add    rax,0x10
-    0x2280d0f: mov    QWORD PTR [rbx],rax
-    0x2280d12: lea    rdi,[rbx+0xb0]
-    0x2280d19: call   1eee030 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource>::~DefinitionReferenceCollection()@plt>
-    0x2280d1e: lea    rdi,[rbx+0x98]
-    0x2280d25: call   1f86690 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::~DefinitionReferenceCollection()@plt>
-    0x2280d2a: mov    rdi,rbx
-    0x2280d2d: sub    rdi,0xffffffffffffff80
-    0x2280d31: call   1e9a980 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>::~DefinitionReferenceCollection()@plt>
-    0x2280d36: lea    rdi,[rbx+0x68]
-    0x2280d3a: call   1f201b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidTerrain>::~DefinitionReferenceCollection()@plt>
-    0x2280d3f: lea    rdi,[rbx+0x50]
-    0x2280d43: call   1e4ef10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>::~DefinitionReferenceCollection()@plt>
-    0x2280d48: lea    rdi,[rbx+0x40]
-    0x2280d4c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280d51: lea    rdi,[rbx+0x38]
-    0x2280d55: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280d5a: mov    rdi,rbx
-    0x2280d5d: pop    rbx
-    0x2280d5e: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280d70: push   rbx
-    0x2280d71: mov    rbx,rdi
-    0x2280d74: call   1eece00 <GameCore::Definition::Terrain::~Terrain()@plt>
-    0x2280d79: mov    rdi,rbx
-    0x2280d7c: pop    rbx
-    0x2280d7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2280d00);
-}
+// Linux XP2 RVA 0x2280d00
+// Linux XP2 RVA 0x2280d70
+Terrain::~Terrain() = default;
 
 // Linux XP2 RVA 0x22821c0
 std::int32_t Terrain::GetDatabaseRowId() const {
@@ -18163,7 +17818,7 @@ void Terrain::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231e980
 void Terrain::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x2322840
@@ -18183,7 +17838,8 @@ void Terrain::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerra
 
 // Linux XP2 RVA 0x2322ed0
 void Terrain::SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses) {
-    classes = GameCore::Definition::reference_indices(terrainClasses);
+    classes.clear();
+    terrain_classes = std::move(terrainClasses);
 }
 
 // Linux XP2 RVA 0x23231f0
@@ -18747,45 +18403,13 @@ String::Basic Yields::GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, Ga
     ::xp2::unimplemented(0x2a409a0);
 }
 
-// XP2 pending 0x2a412e0
-Yields::YieldContributions::YieldContributions() {
-    /* XP2 assembly
-    0x2a412e0: xorps  xmm0,xmm0
-    0x2a412e3: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2a412e7: mov    QWORD PTR [rdi+0x18],0x0
-    0x2a412ef: ret
-    */
-    ::xp2::unimplemented(0x2a412e0);
-}
+// Linux XP2 RVA 0x2a412e0
+Yields::YieldContributions::YieldContributions() = default;
 
-// XP2 pending 0x2a412f0
-Yields::YieldContributions::~YieldContributions() {
-    /* XP2 assembly
-    0x2a412f0: add    rdi,0x8
-    0x2a412f4: jmp    1f5db40 <std::__1::__vector_base<int, std::__1::allocator<int> >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x2a412f0);
-}
+// Linux XP2 RVA 0x2a412f0
+Yields::YieldContributions::~YieldContributions() = default;
 
-// XP2 pending 0x2a41530
-Yields::YieldContributions::YieldContributions(Yields::YieldContributions &&) {
-    /* XP2 assembly
-    0x2a41530: mov    eax,DWORD PTR [rsi]
-    0x2a41532: mov    DWORD PTR [rdi],eax
-    0x2a41534: xorps  xmm0,xmm0
-    0x2a41537: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2a4153b: mov    QWORD PTR [rdi+0x18],0x0
-    0x2a41543: mov    rax,QWORD PTR [rsi+0x8]
-    0x2a41547: mov    QWORD PTR [rdi+0x8],rax
-    0x2a4154b: mov    rax,QWORD PTR [rsi+0x10]
-    0x2a4154f: mov    QWORD PTR [rdi+0x10],rax
-    0x2a41553: mov    rax,QWORD PTR [rsi+0x18]
-    0x2a41557: mov    QWORD PTR [rdi+0x18],rax
-    0x2a4155b: movups XMMWORD PTR [rsi+0x8],xmm0
-    0x2a4155f: mov    QWORD PTR [rsi+0x18],0x0
-    0x2a41567: ret
-    */
-    ::xp2::unimplemented(0x2a41530);
-}
+// Linux XP2 RVA 0x2a41530
+Yields::YieldContributions::YieldContributions(YieldContributions&&) = default;
 
 } // namespace GameCore::Map::Improvement

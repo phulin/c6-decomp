@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Placement/Functions.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -38,7 +39,7 @@ struct Fixture : owner_tests::Fixture {
     std::function<void()> on_charge{};
     Fixture() {
         rules.Bind();
-        defs.features = {{17, true}};
+        defs.features = PlotRows::features({{17, true}});
     }
     void Send(Simulation::Movement::Event event) override { reports.push_back(event); }
     void Send(Id owner, Hash unit, ops::Event event) override {

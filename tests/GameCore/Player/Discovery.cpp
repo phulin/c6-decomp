@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Faith.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -48,7 +49,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     Visibility::Discovery rules{units, tiles, 2};
 
     Fixture() {
-        defs.features = {{1}, {2, true}};
+        defs.features = PlotRows::features({{1}, {2, true}});
         defs.improvements = {{5}, {6, {}, {}, {}, 0, 0, true, true}};
         units.types = {{.hash = 0x3000}, {.hash = 0x4000}, {.hash = 0x5000}};
         game.grants = &units;
@@ -455,7 +456,7 @@ void team_sight() {
 
 void placement_and_resources() {
     Fixture f;
-    f.defs.resources = {{123, 0xa9f06a65, "luxury"}};
+    f.defs.resources = PlotRows::resources({{123, 0xa9f06a65, "luxury"}});
     f.tiles.plots[index].resource = 0;
     PlotYield::Player viewers[2];
     for (Id id : {0, 1}) {

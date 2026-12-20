@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -135,7 +136,7 @@ struct Fixture {
 
     Fixture() {
         defs.types = {0, 1, 2, 3, 4, 5};
-        defs.terrains = {{11}, {12, true}};
+        defs.terrains = PlotRows::terrains({{11}, {12, true}});
         defs.improvements = {{9}};
         defs.districts = {{PlotYield::city_center}};
         defs.terrain_changes = {{11, {PlotYield::food, 2}}};

@@ -1,3 +1,5 @@
+#include "GameCore/Definition/TerrainClass.hpp"
+#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "Registry.hpp"
@@ -77,7 +79,8 @@ bool first_plot(const GameCore::Map::FeatureLayout* layout, Id plot) {
 void InitializeUtilities(const GameCore::AI::ValueManager& defs, std::vector<Id>& classes) {
     classes.resize(defs.terrains.size());
     for (Hash i = 0; i < classes.size(); ++i) {
-        const auto& refs = defs.terrains[i].classes;
+        const auto& terrain = defs.terrains[i];
+        const auto refs = PlotYield::indices(terrain.GetTerrainClasses(), terrain.classes);
         if (!refs.empty()) classes[i] = refs.front();
     }
 }

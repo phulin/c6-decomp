@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Types.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -113,7 +114,7 @@ struct Fixture : owner_tests::Fixture {
             sessions.players[i].ai = !config.slots[i].IsHuman();
             sessions.players[i].major = config.slots[i].IsMajor();
         }
-        defs.terrains = {{100}};
+        defs.terrains = PlotRows::terrains({{100}});
         defs.yields = {{PlotYield::food}};
         defs.terrain_changes = {{100, {PlotYield::food, 1}}};
         cities.yield_rules = &yields;

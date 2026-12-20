@@ -1,4 +1,5 @@
 #include "GameCore/City/Buildings.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -77,7 +78,7 @@ struct WorkerYieldRules {
         auto found = terrain_by_plot.find(plot->index);
         if (found == terrain_by_plot.end()) {
             const auto type = static_cast<py::Hash>(0x10000u + terrain_by_plot.size());
-            defs.terrains.push_back({type});
+            defs.terrains.emplace_back().hash = type;
             found = terrain_by_plot.emplace(plot->index, type).first;
             rules.plots.at(plot->index).terrain = static_cast<py::Index>(defs.terrains.size() - 1);
         }
@@ -88,7 +89,7 @@ struct WorkerYieldRules {
         const auto* plot = map.GetPlot(location);
         if (!plot) throw std::invalid_argument("worker test plot is outside the map");
         const auto type = static_cast<py::Hash>(0x20000u + terrain_by_plot.size());
-        defs.terrains.push_back({type});
+        defs.terrains.emplace_back().hash = type;
         terrain_by_plot[plot->index] = type;
         rules.plots.at(plot->index).terrain = static_cast<py::Index>(defs.terrains.size() - 1);
     }
@@ -1023,7 +1024,7 @@ void CheckGrowthBuildingDefinition() {
     GameCore::Definition::Building_XP2 row{.pillaged = true};
     Check(!row.GetResourceTypeConvertedToPowerReference() && !row.IsPillage(),
           "local damage and the pillage flag are independent");
-    GameCore::Definition::Resource fuel{0x1234, 7, "strategic"};
+    auto fuel = PlotRows::resource({0x1234, 7, "strategic"});
     row.resource_converted_to_power = &fuel;
     row.building_type_hash = 0xf0000001u;
     row.cost_per_sea_level = -53;
@@ -1080,7 +1081,7 @@ void CheckProjectDefinition() {
     const Technology tech{25};
     const Civic civic{12};
     const District district{};
-    const Resource resource{13, 27, "bonus"};
+    const auto resource = PlotRows::resource({13, 27, "bonus"});
     const Building building{};
     row.prereq_tech = &tech;
     row.prereq_civic = &civic;
@@ -1110,7 +1111,7 @@ void CheckGrowthPlots() {
     constexpr std::uint32_t luxury = 0xa9f06a65;
     const GameCore::Map::IInstance map{10, 8, true, false};
     GameCore::AI::ValueManager defs{};
-    defs.resources = {{123, luxury, "luxury"}, {111, luxury, "luxury"}, {222, 42, "bonus"}};
+    defs.resources = PlotRows::resources({{123, luxury, "luxury"}, {111, luxury, "luxury"}, {222, 42, "bonus"}});
     defs.conditions = {PlotYield::Condition{111, true}};
     GameCore::Map::Improvement::Yields rules{map, defs};
     PlotYield::Player owner;
@@ -1221,7 +1222,7 @@ void CheckLiveAmenities() {
         "city weariness wraps before subtraction");
     weariness.entries.pop_back();
 
-    const GameCore::Definition::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 4}};
+    const GameCore::Definition::Resource definitions[]{PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 4})};
     GameCore::Player::Resources resources{definitions};
     GameCore::Player::Treasury treasury{0};
     GameCore::City::Religion faith;

@@ -1963,87 +1963,28 @@ int main() {
            [](const Feature& row) { return row.add_civic_reference; }, &Feature::SetAddCivicReference);
     query(FeatureAdjacentFeaturesPropertyBuilder::GetPropertySql(), false,
           {{"Features", "", "FeatureType"}, {"Feature_AdjacentFeatures", "FeatureTypeAdjacent", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Feature first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        FeatureReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureAdjacentFeaturesPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.adjacent_features == std::vector<std::int32_t>{2, 7, 2}, "FeatureAdjacentFeaturesPropertyBuilder");
-        row.SetAdjacentFeatures({});
-        check(row.adjacent_features.empty(), "FeatureAdjacentFeaturesPropertyBuilder reset");
-    }
+    multiple(&FeatureAdjacentFeaturesPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetAdjacentFeatures(); }, &Feature::SetAdjacentFeatures);
     query(FeatureAdjacentTerrainsPropertyBuilder::GetPropertySql(), false,
           {{"Terrains", "", "TerrainType"}, {"Feature_AdjacentTerrains", "TerrainType", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Terrain first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        TerrainReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureAdjacentTerrainsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.adjacent_terrains == std::vector<std::int32_t>{2, 7, 2}, "FeatureAdjacentTerrainsPropertyBuilder");
-        row.SetAdjacentTerrains({});
-        check(row.adjacent_terrains.empty(), "FeatureAdjacentTerrainsPropertyBuilder reset");
-    }
+    multiple(&FeatureAdjacentTerrainsPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetAdjacentTerrains(); }, &Feature::SetAdjacentTerrains);
     query(FeatureAdjacentYieldsPropertyBuilder::GetPropertySql(), false,
           {{"Feature_AdjacentYields", "", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Feature_AdjacentYield first{}, second{};
-        Feature_AdjacentYieldReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureAdjacentYieldsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.adjacent.size() == 3 && std::get<const Feature_AdjacentYield*>(row.adjacent[0].source) == &second &&
-              std::get<const Feature_AdjacentYield*>(row.adjacent[1].source) == &first && std::get<const Feature_AdjacentYield*>(row.adjacent[2].source) == &second, "FeatureAdjacentYieldsPropertyBuilder");
-        row.SetAdjacentYields({});
-        check(row.adjacent.empty(), "FeatureAdjacentYieldsPropertyBuilder reset");
-    }
+    multiple(&FeatureAdjacentYieldsPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetAdjacentYields(); }, &Feature::SetAdjacentYields);
     query(FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Feature_Removes", "", "FeatureType"}, {"Features", "FeatureType", ""}});
     multiple(&FeatureFeatureRemoveCollectionPropertyBuilder::AssignProperty,
            [](const Feature& row) -> const auto& { return row.GetFeatureRemoveCollection(); }, &Feature::SetFeatureRemoveCollection);
     query(FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql(), false,
           {{"Terrains", "", "TerrainType"}, {"Feature_NotAdjacentTerrains", "TerrainType", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Terrain first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        TerrainReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.not_adjacent_terrains == std::vector<std::int32_t>{2, 7, 2}, "FeatureNotAdjacentTerrainsPropertyBuilder");
-        row.SetNotAdjacentTerrains({});
-        check(row.not_adjacent_terrains.empty(), "FeatureNotAdjacentTerrainsPropertyBuilder reset");
-    }
+    multiple(&FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetNotAdjacentTerrains(); }, &Feature::SetNotAdjacentTerrains);
     query(FeatureNotNearFeaturesPropertyBuilder::GetPropertySql(), false,
           {{"Features", "", "FeatureType"}, {"Feature_NotNearFeatures", "FeatureTypeAvoid", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Feature first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        FeatureReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureNotNearFeaturesPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.not_near_features == std::vector<std::int32_t>{2, 7, 2}, "FeatureNotNearFeaturesPropertyBuilder");
-        row.SetNotNearFeatures({});
-        check(row.not_near_features.empty(), "FeatureNotNearFeaturesPropertyBuilder reset");
-    }
+    multiple(&FeatureNotNearFeaturesPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetNotNearFeatures(); }, &Feature::SetNotNearFeatures);
     query(FeatureRemoveTechReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"Features", "RemoveTech", ""}});
     scalar(&FeatureRemoveTechReferencePropertyBuilder::AssignProperty,
@@ -2058,34 +1999,12 @@ int main() {
            [](const Feature& row) -> const auto& { return row.unit_movements; }, &Feature::SetUnitMovements);
     query(FeatureValidTerrainsPropertyBuilder::GetPropertySql(), false,
           {{"Terrains", "", "TerrainType"}, {"Feature_ValidTerrains", "TerrainType", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Terrain first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        TerrainReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureValidTerrainsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.valid_terrains == std::vector<std::int32_t>{2, 7, 2}, "FeatureValidTerrainsPropertyBuilder");
-        row.SetValidTerrains({});
-        check(row.valid_terrains.empty(), "FeatureValidTerrainsPropertyBuilder reset");
-    }
+    multiple(&FeatureValidTerrainsPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetValidTerrains(); }, &Feature::SetValidTerrains);
     query(FeatureYieldChangesPropertyBuilder::GetPropertySql(), false,
           {{"Feature_YieldChanges", "", "FeatureType"}, {"Features", "FeatureType", ""}});
-    {
-        Feature row{};
-        Feature_YieldChange first{}, second{};
-        Feature_YieldChangeReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        FeatureYieldChangesPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.yield_changes == std::vector<const Feature_YieldChange*>{&second, &first, &second}, "FeatureYieldChangesPropertyBuilder");
-        row.SetYieldChanges({});
-        check(row.yield_changes.empty(), "FeatureYieldChangesPropertyBuilder reset");
-    }
+    multiple(&FeatureYieldChangesPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetYieldChanges(); }, &Feature::SetYieldChanges);
     query(Feature_AdjacentYieldYieldReferencePropertyBuilder::GetPropertySql(), true,
           {{"Yields", "", "YieldType"}, {"Feature_AdjacentYields", "YieldType", ""}});
     scalar(&Feature_AdjacentYieldYieldReferencePropertyBuilder::AssignProperty,
@@ -2848,36 +2767,16 @@ int main() {
     }
     query(ResourceHarvestsPropertyBuilder::GetPropertySql(), false,
           {{"Resource_Harvests", "", "ResourceType"}, {"Resources", "ResourceType", ""}});
-    {
-        Resource row{};
-        Resource_Harvest first{}, second{};
-        Resource_HarvestReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        ResourceHarvestsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.harvests == std::vector<const Resource_Harvest*>{&second, &first, &second}, "ResourceHarvestsPropertyBuilder");
-        row.SetHarvests({});
-        check(row.harvests.empty(), "ResourceHarvestsPropertyBuilder reset");
-    }
+    multiple(&ResourceHarvestsPropertyBuilder::AssignProperty,
+           [](const Resource& row) -> const auto& { return row.GetHarvests(); }, &Resource::SetHarvests);
     query(ResourceImprovementAdjacentResourceCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Improvement_ValidAdjacentResources", "", "ResourceType"}, {"Resources", "ResourceType", ""}});
     multiple(&ResourceImprovementAdjacentResourceCollectionPropertyBuilder::AssignProperty,
            [](const Resource& row) -> const auto& { return row.improvement_adjacent_resource_collection; }, &Resource::SetImprovementAdjacentResourceCollection);
     query(ResourceImprovementCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Improvement_ValidResources", "", "ResourceType"}, {"Resources", "ResourceType", ""}});
-    {
-        Resource row{};
-        Improvement_ValidResource first{}, second{};
-        Improvement_ValidResourceReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        ResourceImprovementCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.improvements == std::vector<const Improvement_ValidResource*>{&second, &first, &second}, "ResourceImprovementCollectionPropertyBuilder");
-        row.SetImprovementCollection({});
-        check(row.improvements.empty(), "ResourceImprovementCollectionPropertyBuilder reset");
-    }
+    multiple(&ResourceImprovementCollectionPropertyBuilder::AssignProperty,
+           [](const Resource& row) -> const auto& { return row.GetImprovementCollection(); }, &Resource::SetImprovementCollection);
     query(ResourcePrereqCivicReferencePropertyBuilder::GetPropertySql(), true,
           {{"Civics", "", "CivicType"}, {"Resources", "PrereqCivic", ""}});
     scalar(&ResourcePrereqCivicReferencePropertyBuilder::AssignProperty,
@@ -2904,35 +2803,12 @@ int main() {
            [](const Resource& row) -> const auto& { return row.trade_route_yield_changes; }, &Resource::SetTradeRouteYieldChanges);
     query(ResourceValidTerrainsPropertyBuilder::GetPropertySql(), false,
           {{"Terrains", "", "TerrainType"}, {"Resource_ValidTerrains", "TerrainType", "ResourceType"}, {"Resources", "ResourceType", ""}});
-    {
-        Resource row{};
-        Terrain first{}, second{};
-        first.collection_index = 7;
-        second.collection_index = 2;
-        TerrainReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        ResourceValidTerrainsPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.valid_terrains == std::vector<std::int32_t>{2, 7, 2}, "ResourceValidTerrainsPropertyBuilder");
-        row.SetValidTerrains({});
-        check(row.valid_terrains.empty(), "ResourceValidTerrainsPropertyBuilder reset");
-    }
+    multiple(&ResourceValidTerrainsPropertyBuilder::AssignProperty,
+           [](const Resource& row) -> const auto& { return row.GetValidTerrains(); }, &Resource::SetValidTerrains);
     query(ResourceYieldChangeCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Resource_YieldChanges", "", "ResourceType"}, {"Resources", "ResourceType", ""}});
-    {
-        Resource row{};
-        Resource_YieldChange first{}, second{};
-        Resource_YieldChangeReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        ResourceYieldChangeCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.changes.size() == 3 && std::get<const Resource_YieldChange*>(row.changes[0]->source) == &second &&
-              std::get<const Resource_YieldChange*>(row.changes[1]->source) == &first && std::get<const Resource_YieldChange*>(row.changes[2]->source) == &second, "ResourceYieldChangeCollectionPropertyBuilder");
-        row.SetYieldChangeCollection({});
-        check(row.changes.empty(), "ResourceYieldChangeCollectionPropertyBuilder reset");
-    }
+    multiple(&ResourceYieldChangeCollectionPropertyBuilder::AssignProperty,
+           [](const Resource& row) -> const auto& { return row.GetYieldChangeCollection(); }, &Resource::SetYieldChangeCollection);
     query(Resource_ConditionResourceReferencePropertyBuilder::GetPropertySql(), true,
           {{"Resources", "", "ResourceType"}, {"Resource_Conditions", "ResourceType", ""}});
     scalar(&Resource_ConditionResourceReferencePropertyBuilder::AssignProperty,
@@ -3350,27 +3226,15 @@ int main() {
     query(TerrainImprovementCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Improvement_ValidTerrains", "", "TerrainType"}, {"Terrains", "TerrainType", ""}});
     multiple(&TerrainImprovementCollectionPropertyBuilder::AssignProperty,
-           [](const Terrain& row) -> const auto& { return row.improvement_collection; }, &Terrain::SetImprovementCollection);
+           [](const Terrain& row) -> const auto& { return row.GetImprovementCollection(); }, &Terrain::SetImprovementCollection);
     query(TerrainStartBiasTerrainCollectionPropertyBuilder::GetPropertySql(), false,
           {{"StartBiasTerrains", "", "TerrainType"}, {"Terrains", "TerrainType", ""}});
     multiple(&TerrainStartBiasTerrainCollectionPropertyBuilder::AssignProperty,
            [](const Terrain& row) -> const auto& { return row.start_bias_terrain_collection; }, &Terrain::SetStartBiasTerrainCollection);
     query(TerrainTerrainClassesPropertyBuilder::GetPropertySql(), false,
           {{"TerrainClasses", "", "TerrainClassType"}, {"TerrainClass_Terrains", "TerrainClassType", "TerrainType"}, {"Terrains", "TerrainType", ""}});
-    {
-        Terrain row{};
-        TerrainClass first{}, second{};
-        first.m_CollectionIndex = 7;
-        second.m_CollectionIndex = 2;
-        TerrainClassReferenceCollection values;
-        values.push_back(&second);
-        values.push_back(&first);
-        values.push_back(&second);
-        TerrainTerrainClassesPropertyBuilder::AssignProperty(&row, std::move(values));
-        check(row.classes == std::vector<std::int32_t>{2, 7, 2}, "TerrainTerrainClassesPropertyBuilder");
-        row.SetTerrainClasses({});
-        check(row.classes.empty(), "TerrainTerrainClassesPropertyBuilder reset");
-    }
+    multiple(&TerrainTerrainClassesPropertyBuilder::AssignProperty,
+           [](const Terrain& row) -> const auto& { return row.GetTerrainClasses(); }, &Terrain::SetTerrainClasses);
     query(TerrainValidResourcesPropertyBuilder::GetPropertySql(), false,
           {{"Resources", "", "ResourceType"}, {"Resource_ValidTerrains", "ResourceType", "TerrainType"}, {"Terrains", "TerrainType", ""}});
     multiple(&TerrainValidResourcesPropertyBuilder::AssignProperty,

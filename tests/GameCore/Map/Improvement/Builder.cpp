@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -127,16 +128,16 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         context.handlers[9] = &handler;
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
-        defs.terrains = {{100}, {101}, {102, true}};
-        defs.features = {{200}, {201, true}};
+        defs.terrains = PlotRows::terrains({{100}, {101}, {102, true}});
+        defs.features = PlotRows::features({{200}, {201, true}});
         defs.districts = {{py::city_center}, {301}};
         defs.yields = {{py::food}, {py::production}, {py::gold}};
         defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_MINE"), {{1, 1}}},
             {GameCore::Utilities::MakeHash("IMPROVEMENT_PLANTATION"), {{0, 0}, {2, 2}}},
             {GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{0, 1}}}};
         defs.resources.resize(52);
-        defs.resources[iron] = {0x4001, 0x5001, "strategic", bronze};
-        defs.resources[tobacco] = {0x4002, 0xa9f06a65, "luxury"};
+        defs.resources[iron] = PlotRows::resource({0x4001, 0x5001, "strategic", bronze});
+        defs.resources[tobacco] = PlotRows::resource({0x4002, 0xa9f06a65, "luxury"});
         viewer.techs = &state.techs;
         viewer.culture = &state.culture;
         viewer.unlocked.resize(52);
@@ -763,7 +764,7 @@ void placement_rows() {
     check(ValidFeature::MatchesTechnology(technology, technology) &&
           !ValidFeature::MatchesTechnology(technology, 0), "feature prerequisite technology hash");
 
-    defs.terrains.push_back({100});
+    defs.terrains.emplace_back().hash = 100;
     const PlacementRow terrains[]{{key, 999}, {key, 100, civic, technology}, {key, 100}};
     const PlacementRow features[]{{0, 200}, {key, 200, civic, technology}, {key, 200}};
     LoadPlacementRows(w, terrains, features, techs);
@@ -1257,7 +1258,8 @@ void build_reports() {
 void plantation_capture() {
     Fixture f;
     std::array<GameCore::Definition::Resource, 52> defs{};
-    defs[tobacco] = defs[50] = {.class_name = "RESOURCECLASS_LUXURY", .happiness = 4};
+    for (int index : {int(tobacco), 50})
+        defs[index] = PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 4});
     GameCore::Player::Resources stock{standard, f.w.consumption, defs};
     const GameCore::Definition::Building_XP2 palace[]{{.entertainment = 2, .present = true}};
     LuxuryCity cities[]{{capital, 1, {palace}}, {second, 1}};

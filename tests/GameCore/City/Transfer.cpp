@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -2728,7 +2729,7 @@ void citizen_transfer() {
     f.defs.types = {0, 1, 2, 3, 4, 5};
     f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
                      {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
-    f.defs.terrains = {{100}, {101}};
+    f.defs.terrains = PlotRows::terrains({{100}, {101}});
     f.defs.terrain_changes = {{100, {PlotYield::food, 4}}, {101, {PlotYield::production, 1}}};
     PlotYield::Player plot_player;
     f.plots.players.slots[1] = {1, &plot_player};
@@ -4725,8 +4726,8 @@ void disposeCapturedCity() {
     namespace rows = GameCore::Definitions;
 
     Fixture f;
-    f.defs.terrains = {{100, false}, {101, true}};
-    f.defs.features = {{200, false}};
+    f.defs.terrains = PlotRows::terrains({{100, false}, {101, true}});
+    f.defs.features = PlotRows::features({{200, false}});
     f.plots.plots.resize(f.map.GetPlotCount());
     for (auto& tile : f.plots.plots) tile.terrain = 0;
     GameCore::Map::Improvement::Builder builder{f.cities, f.plots};
@@ -4918,7 +4919,7 @@ void makePromise() {
     namespace rows = GameCore::Definitions;
 
     Fixture f;
-    f.defs.terrains = {{100, false}};
+    f.defs.terrains = PlotRows::terrains({{100, false}});
     f.plots.plots.resize(f.map.GetPlotCount());
     for (auto& tile : f.plots.plots) tile.terrain = 0;
     GameCore::Map::Improvement::Builder builder{f.cities, f.plots};

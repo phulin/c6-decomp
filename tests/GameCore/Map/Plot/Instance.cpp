@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -68,9 +69,9 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
 
     Fixture() {
         cities.plots.resize(map.GetPlotCount());
-        defs.terrains = {{1}, {2}, {3}, {4, true}};
+        defs.terrains = PlotRows::terrains({{1}, {2}, {3}, {4, true}});
         defs.terrains[1].hills = true;
-        defs.features = {{10}, {11}};
+        defs.features = PlotRows::features({{10}, {11}});
         defs.features[1].adds_fresh_water = true;
         defs.districts = {{py::city_center}, {12, true}};
         for (auto& tile : yields.plots) tile.terrain = 0;
@@ -655,7 +656,7 @@ void adjacency_types() {
     row.resource_class = "RESOURCECLASS_STRATEGIC";
     tile.terrain = 3;
     tile.resource = 0;
-    f.defs.resources = {{1, 123, row.resource_class}, {2, py::artifact_class, "RESOURCECLASS_ARTIFACT"}};
+    f.defs.resources = PlotRows::resources({{1, 123, row.resource_class}, {2, py::artifact_class, "RESOURCECLASS_ARTIFACT"}});
     check(bonus() == NO_ADJACENCY && subtype == 99, "hidden resource, no subtype write");
     f.sight.SetRevealedResourceType(2, neighbor.plot.index, 0);
     check(bonus() == ADJACENCY_SEA_RESOURCE && subtype == 99, "sea before generic resource");

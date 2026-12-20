@@ -1,4 +1,5 @@
 #include "GameCore/Analysis/Manager.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/LocalCommands.hpp"
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
@@ -2155,7 +2156,7 @@ void archived_economy_graphs(const char* catalog) {
     f.defs.resources.clear();
     while (resources.Next()) {
         const auto type = resources.Text(0), category = resources.Text(1);
-        f.defs.resources.push_back({MakeHash(type.c_str()), MakeHash(category.c_str()), category});
+        f.defs.resources.push_back(PlotRows::resource({MakeHash(type.c_str()), MakeHash(category.c_str()), category}));
     }
     Relics::Rules rules;
     Relics::Culture works{f.gameplay, rules};
@@ -2512,7 +2513,7 @@ void world_reload() {
     game.map = &f.map;
     Relics::Culture works{state.gameplay, work_rules};
     state.great_works = &works;
-    f.defs.resources = {{0x92345678u, 0, "A"}, {0x82345678u, 0, "B"}};
+    f.defs.resources = PlotRows::resources({{0x92345678u, 0, "A"}, {0x82345678u, 0, "B"}});
     state.quest_envoys = &envoys;
     game.diplomacy_setup = &setup;
     state.emergency_events = &emergency_events;
@@ -3741,9 +3742,66 @@ void stock_plot_rules(const GameCore::Definition::Repository& repo, GameCore::AI
     defs = GameCore::AI::ValueManager{};
     for (const auto& row : repo.GetGreatPersonClassDefinitions())
         defs.great_person_classes.push_back(Id(row->GetCollectionIndex()));
-    copy(defs.terrains, repo.GetTerrainDefinitions());
-    copy(defs.features, repo.GetFeatureDefinitions());
-    copy(defs.resources, repo.GetResourceDefinitions());
+    // Project plot rules only. The repository owns the properties and all
+    // linked targets throughout the replay.
+    for (const auto& row : repo.GetTerrainDefinitions()) {
+        auto& view = defs.terrains.emplace_back();
+        view.SetTerrainType(row->GetTerrainType());
+        view.SetCollectionIndex(row->GetCollectionIndex());
+        view.water = row->IsWater();
+        view.hills = row->IsHills();
+        view.mountain = row->IsMountain();
+        view.impassable = row->IsImpassable();
+        view.shallow_water = row->IsShallowWater();
+        view.appeal = row->GetAppeal();
+        view.defense_modifier = row->GetDefenseModifier();
+        view.sight_modifier = row->GetSightModifier();
+        view.sight_through_modifier = row->GetSightThroughModifier();
+        view.movement_cost = row->movement_cost;
+        view.terrain_classes = row->GetTerrainClasses();
+    }
+    for (const auto& row : repo.GetFeatureDefinitions()) {
+        auto& view = defs.features.emplace_back();
+        view.SetFeatureType(row->GetFeatureType());
+        view.SetCollectionIndex(row->GetCollectionIndex());
+        view.natural_wonder = row->IsNaturalWonder();
+        view.double_adjacent_terrain = row->IsDoubleAdjacentTerrainYield();
+        view.no_resource = row->IsNoResource();
+        view.appeal = row->GetAppeal();
+        view.adds_fresh_water = row->IsAddsFreshWater();
+        view.forest = row->IsForest();
+        view.impassable = row->IsImpassable();
+        view.removable = row->IsRemovable();
+        view.sight_through_modifier = row->GetSightThroughModifier();
+        view.movement_change = row->GetMovementChange();
+        view.defense_modifier = row->GetDefenseModifier();
+        view.adjacent_yields = row->GetAdjacentYields();
+        view.removal_yields = row->GetFeatureRemoveCollection();
+        view.yield_changes = row->GetYieldChanges();
+        view.remove_tech = row->GetRemoveTechReference();
+        view.adjacent_feature_refs = row->GetAdjacentFeatures();
+        view.adjacent_terrain_refs = row->GetAdjacentTerrains();
+        view.not_adjacent_terrain_refs = row->GetNotAdjacentTerrains();
+        view.not_near_feature_refs = row->GetNotNearFeatures();
+        view.valid_terrain_refs = row->GetValidTerrains();
+    }
+    for (const auto& row : repo.GetResourceDefinitions()) {
+        auto& view = defs.resources.emplace_back();
+        view.SetResourceType(row->GetResourceType());
+        view.SetResourceClassType(row->GetResourceClassType());
+        view.SetCollectionIndex(row->GetCollectionIndex());
+        view.SetPrereqTechReference(row->GetPrereqTechReference());
+        view.SetPrereqCivicReference(row->GetPrereqCivicReference());
+        view.happiness = row->GetHappiness();
+        view.no_river = row->IsNoRiver();
+        view.lake_eligible = row->IsLakeEligible();
+        view.requires_river = row->IsRequiresRiver();
+        view.adjacent_land = row->IsAdjacentToLand();
+        view.harvests = row->GetHarvests();
+        view.improvements = row->GetImprovementCollection();
+        view.valid_terrain_refs = row->GetValidTerrains();
+        view.yield_change_collection = row->GetYieldChangeCollection();
+    }
     copy(defs.terrain_changes, repo.GetTerrain_YieldChangeDefinitions());
     copy(defs.feature_changes, repo.GetFeature_YieldChangeDefinitions());
     defs.terrain_class_count = repo.GetTerrainClassDefinitions().GetCount();

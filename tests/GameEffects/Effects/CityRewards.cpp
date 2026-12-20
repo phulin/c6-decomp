@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/ProductionItem.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -22,7 +23,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : Test::PlayerAmountFixture {
-    GameCore::Definition::Resource luxury[1]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}};
+    GameCore::Definition::Resource luxury[1]{PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 1})};
     Initialization::GrantPlayer& recipientState = grants.State(0);
 
     Fixture() {

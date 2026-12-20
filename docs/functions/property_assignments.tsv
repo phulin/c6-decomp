@@ -435,22 +435,22 @@ rva	implementation	test	status	limits
 0x22929d0	GameCore::Definition::Feature::SetAddCivicReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22929c0	GameCore::Definition::FeatureAddCivicReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22929e0	GameCore::Definition::FeatureAdjacentFeaturesPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2292a00	GameCore::Definition::Feature::SetAdjacentFeatures	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x22929f0	GameCore::Definition::FeatureAdjacentFeaturesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2292a00	GameCore::Definition::Feature::SetAdjacentFeatures	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x22929f0	GameCore::Definition::FeatureAdjacentFeaturesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2292a10	GameCore::Definition::FeatureAdjacentTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2292a30	GameCore::Definition::Feature::SetAdjacentTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2292a20	GameCore::Definition::FeatureAdjacentTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2292a30	GameCore::Definition::Feature::SetAdjacentTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2292a20	GameCore::Definition::FeatureAdjacentTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2292a40	GameCore::Definition::FeatureAdjacentYieldsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2292d20	GameCore::Definition::Feature::SetAdjacentYields	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
-0x2292ad0	GameCore::Definition::FeatureAdjacentYieldsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
+0x2292d20	GameCore::Definition::Feature::SetAdjacentYields	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2292ad0	GameCore::Definition::FeatureAdjacentYieldsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2292dc0	GameCore::Definition::FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2292e50	GameCore::Definition::FeatureFeatureRemoveCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2293140	GameCore::Definition::FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2293160	GameCore::Definition::Feature::SetNotAdjacentTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2293150	GameCore::Definition::FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2293160	GameCore::Definition::Feature::SetNotAdjacentTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2293150	GameCore::Definition::FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2293170	GameCore::Definition::FeatureNotNearFeaturesPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2293190	GameCore::Definition::Feature::SetNotNearFeatures	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2293180	GameCore::Definition::FeatureNotNearFeaturesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2293190	GameCore::Definition::Feature::SetNotNearFeatures	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2293180	GameCore::Definition::FeatureNotNearFeaturesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x22931a0	GameCore::Definition::FeatureRemoveTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22931c0	GameCore::Definition::Feature::SetRemoveTechReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22931b0	GameCore::Definition::FeatureRemoveTechReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -461,8 +461,8 @@ rva	implementation	test	status	limits
 0x22934e0	GameCore::Definition::Feature::SetUnitMovements	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2293290	GameCore::Definition::FeatureUnitMovementsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2293580	GameCore::Definition::FeatureValidTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22935a0	GameCore::Definition::Feature::SetValidTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2293590	GameCore::Definition::FeatureValidTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x22935a0	GameCore::Definition::Feature::SetValidTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2293590	GameCore::Definition::FeatureValidTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x22935b0	GameCore::Definition::FeatureYieldChangesPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2293890	GameCore::Definition::Feature::SetYieldChanges	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2293640	GameCore::Definition::FeatureYieldChangesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -864,11 +864,11 @@ rva	implementation	test	status	limits
 0x2320020	GameCore::Definition::Resource::SetTradeRouteYieldChanges	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x231fdd0	GameCore::Definition::ResourceTradeRouteYieldChangesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23200c0	GameCore::Definition::ResourceValidTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x23200e0	GameCore::Definition::Resource::SetValidTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x23200d0	GameCore::Definition::ResourceValidTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x23200e0	GameCore::Definition::Resource::SetValidTerrains	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x23200d0	GameCore::Definition::ResourceValidTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x23200f0	GameCore::Definition::ResourceYieldChangeCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x23203d0	GameCore::Definition::Resource::SetYieldChangeCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
-0x2320180	GameCore::Definition::ResourceYieldChangeCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
+0x23203d0	GameCore::Definition::Resource::SetYieldChangeCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2320180	GameCore::Definition::ResourceYieldChangeCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2320470	GameCore::Definition::Resource_ConditionResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2320490	GameCore::Definition::Resource_ConditionResourceReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23204b0	GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -1022,8 +1022,8 @@ rva	implementation	test	status	limits
 0x2322be0	GameCore::Definition::Terrain::SetStartBiasTerrainCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322bd0	GameCore::Definition::TerrainStartBiasTerrainCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322bf0	GameCore::Definition::TerrainTerrainClassesPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322ed0	GameCore::Definition::Terrain::SetTerrainClasses	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
-0x2322c80	GameCore::Definition::TerrainTerrainClassesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322ed0	GameCore::Definition::Terrain::SetTerrainClasses	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Moves the typed reference collection. Targets remain borrowed.
+0x2322c80	GameCore::Definition::TerrainTerrainClassesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Forwards the typed collection with its original row order and duplicates.
 0x2322f70	GameCore::Definition::TerrainValidResourcesPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23231f0	GameCore::Definition::Terrain::SetValidResources	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322fb0	GameCore::Definition::TerrainValidResourcesPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-

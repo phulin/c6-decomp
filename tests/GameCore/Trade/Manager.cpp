@@ -1,4 +1,5 @@
 #include "GameCore/Trade/Manager.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 
@@ -14,7 +15,7 @@ void trade_manager_stream() {
     };
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::AI::ValueManager defs;
-    defs.resources = {{0x92345678u, 500, "bonus"}, {0x82345678u, 501, "strategic"}};
+    defs.resources = PlotRows::resources({{0x92345678u, 500, "bonus"}, {0x82345678u, 501, "strategic"}});
     const std::uint32_t yields[] = {101, 102, 103, 104, 105, 106};
     GameCore::Trade::Manager manager{map};
     constexpr CityID from{0, 7}, to{1, 9};

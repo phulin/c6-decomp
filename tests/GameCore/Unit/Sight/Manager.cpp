@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "BehaviorTreeGame.hpp"
@@ -57,8 +58,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Unit::Sight::Manager sight{units, tiles, visibility};
 
     Fixture() {
-        defs.terrains = {{0}, {1, false, {}, 1, 1}, {2, true}, {3, false, {}, 3, 4}};
-        defs.features = {{0}, {1, true}};
+        defs.terrains = PlotRows::terrains({{0}, {1, false, {}, 1, 1}, {2, true}, {3, false, {}, 3, 4}});
+        defs.features = PlotRows::features({{0}, {1, true}});
         defs.features[0].sight_through_modifier = 2;
         units.types = {{.hash = 0x3000, .sight = 2}, {.hash = 0x4000, .domain = 0, .sight = 2}};
         game.visibility = &visibility;

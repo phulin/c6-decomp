@@ -1,4 +1,5 @@
 #include "Simulation/Modifiers/EffectFactory.hpp"
+#include "PlotRows.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/ProductionItem.hpp"
@@ -204,7 +205,7 @@ void city_and_governors() {
     auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"};
     f.world.yield_types = yields;
-    f.defs.resources = {{.name="RESOURCE_LEY_LINE"}};
+    f.defs.resources = PlotRows::resources({{.name="RESOURCE_LEY_LINE"}});
     py::Player view;
     view.unlocked = {true};
     f.yields.players.slots[0] = {0, &view};

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "PlotRows.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -554,12 +555,16 @@ void stock_plot_yields() {
     auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
     f.defs.resources.clear();
     auto resource = [&](const char* name, const char* category) {
-        GameCore::Definition::Resource row{MakeHash(name), MakeHash(category), category};
+        auto row = PlotRows::resource({MakeHash(name), MakeHash(category), category});
         row.name = name;
         row.collection_index = resources.size();
-        resources.push_back(std::make_unique<GameCore::Definition::Resource>(row));
-        f.defs.resources.push_back(row);
-        return int(row.collection_index);
+        const int index = int(row.collection_index);
+        resources.push_back(std::make_unique<GameCore::Definition::Resource>(std::move(row)));
+        auto& local = f.defs.resources.emplace_back();
+        local.SetResourceType(name);
+        local.SetResourceClassType(category);
+        local.SetCollectionIndex(index);
+        return index;
     };
     const int rice = resource("RESOURCE_RICE", "RESOURCECLASS_BONUS");
     const int wheat = resource("RESOURCE_WHEAT", "RESOURCECLASS_BONUS");

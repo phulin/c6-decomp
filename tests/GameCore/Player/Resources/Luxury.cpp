@@ -1,4 +1,5 @@
 #include "GameCore/City/Growth.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -175,7 +176,7 @@ void CheckModifiers() {
 }
 
 void CheckEvents() {
-    const GameCore::Definition::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), {.happiness = 99, .present = false}};
+    const GameCore::Definition::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), PlotRows::resource({.happiness = 99, .present = false})};
     GameCore::Player::Resources stock{defs};
     Simulation::Test::PlayerAmountFixture live{nullptr, &stock};
     auto& player = *live.game.players[0].EditResources();

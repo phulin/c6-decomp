@@ -1,4 +1,5 @@
 #include "EffectDefinition.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -275,8 +276,8 @@ void sight() {
     Sight f;
     auto& unit = *f.grants.Create(0, 0x10002);
     unit.operations.location = {5, 4};
-    f.defs.terrains = {{.hash = 1, .sight_through_modifier = 2}};
-    f.defs.features = {{.hash = 2, .sight_through_modifier = 2}};
+    f.defs.terrains = PlotRows::terrains({{.hash = 1, .sight_through_modifier = 2}});
+    f.defs.features = PlotRows::features({{.hash = 2, .sight_through_modifier = 2}});
     f.tiles.plots.at(f.map.GetPlotIndex(4, 4)).terrain = 0;
     f.tiles.plots.at(f.map.GetPlotIndex(6, 4)).feature = 0;
     const auto& view = f.vis.GetVisibility(0);
@@ -440,7 +441,7 @@ void yields() {
     Test::AddEffectDefinition(GetYieldDefinitions(), &def::Yield::SetYieldType, "GOLD", 2);
     Test::AddEffectDefinition(GetFeatureDefinitions(), &def::Feature::SetFeatureType, "GROVE", 1);
     Test::AddEffectDefinition(GetTerrainDefinitions(), &def::Terrain::SetTerrainType, "RIDGE", 3);
-    live.values.features = {{.hash = 1}, {.hash = 2, .natural_wonder = true}};
+    live.values.features = PlotRows::features({{.hash = 1}, {.hash = 2, .natural_wonder = true}});
     auto& tiles = live.plots;
     auto& treasury = f.grants.State(0).treasury;
     auto& origin = tiles.plots.at(f.map.GetPlotIndex(center));

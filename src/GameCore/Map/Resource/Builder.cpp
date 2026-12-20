@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -156,8 +157,9 @@ bool Builder::CanHaveResource(const Simulation::ResourceReveal::Plot* plot, Simu
         }
         return false;
     }
+    const auto valid = Simulation::PlotYield::indices(type.GetValidTerrains(), type.valid_terrains);
     return Simulation::ResourceReveal::Hash(tile.terrain) < defs.terrains.size() &&
-        std::ranges::find(type.GetValidTerrains(), tile.terrain) != type.GetValidTerrains().end();
+        std::ranges::find(valid, tile.terrain) != valid.end();
 }
 
 } // namespace GameCore::Map::Resource

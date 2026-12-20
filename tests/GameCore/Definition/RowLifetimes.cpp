@@ -409,6 +409,66 @@ void check_views() {
     release_view(std::move(era));
 }
 
+void check_plot_rows() {
+    static_assert(!std::is_copy_constructible_v<Terrain>);
+    static_assert(!std::is_copy_constructible_v<Feature>);
+    static_assert(!std::is_copy_constructible_v<Resource>);
+    const std::string text(128, 'x');
+    Improvement_ValidTerrain improvement;
+    TerrainClass terrain_class;
+    Feature_AdjacentYield adjacent;
+    Feature_YieldChange change;
+    Resource_Harvest harvest;
+    Resource_YieldChange income;
+    auto terrain = std::make_unique<Terrain>();
+    auto feature = std::make_unique<Feature>();
+    auto resource = std::make_unique<Resource>();
+    if (terrain->FindProperty(1) || feature->FindProperty(1) || resource->FindProperty(1) ||
+        terrain->GetImprovementCollection().GetCount() || feature->GetAdjacentYields().GetCount() ||
+        resource->GetHarvests().GetCount() || feature->custom_placement || resource->prereq_civic)
+        throw std::runtime_error("initial plot row storage");
+    terrain->SetTerrainType(text.c_str());
+    terrain->SetName(text.c_str());
+    terrain->terrain_classes.push_back(&terrain_class);
+    terrain->improvement_collection.push_back(&improvement);
+    feature->SetFeatureType(text.c_str());
+    feature->SetName(text.c_str());
+    feature->SetAddCivic(text.c_str());
+    feature->SetCustomPlacement(text.c_str());
+    feature->SetDescription(text.c_str());
+    feature->SetQuote(text.c_str());
+    feature->SetQuoteAudio(text.c_str());
+    feature->SetRemoveTech(text.c_str());
+    feature->adjacent_yields.push_back(&adjacent);
+    feature->yield_changes.push_back(&change);
+    feature->valid_terrain_refs.push_back(terrain.get());
+    resource->SetName(text.c_str());
+    resource->SetPeakEra(text.c_str());
+    resource->SetResourceClassType(text.c_str());
+    resource->SetResourceType(text.c_str());
+    resource->SetPrereqTech(text.c_str());
+    resource->SetPrereqCivic(text.c_str());
+    resource->harvests.push_back(&harvest);
+    resource->valid_terrain_refs.push_back(terrain.get());
+    resource->yield_change_collection.push_back(&income);
+    std::unique_ptr<IProperties> owner = std::move(resource);
+    const auto& deposit = dynamic_cast<const Resource&>(*owner);
+    if (deposit.GetHarvests().At(0) != &harvest || deposit.GetValidTerrains().At(0) != terrain.get() ||
+        deposit.GetYieldChangeCollection().At(0) != &income || deposit.GetPrereqTech() != text)
+        throw std::runtime_error("resource lifetime");
+    owner = std::move(feature);
+    const auto& tile = dynamic_cast<const Feature&>(*owner);
+    if (tile.GetAdjacentYields().At(0) != &adjacent || tile.GetYieldChanges().At(0) != &change ||
+        tile.GetValidTerrains().At(0) != terrain.get() || tile.GetCustomPlacement() != text)
+        throw std::runtime_error("feature lifetime");
+    owner = std::move(terrain);
+    const auto& ground = dynamic_cast<const Terrain&>(*owner);
+    if (ground.GetTerrainClasses().At(0) != &terrain_class || ground.GetName() != text ||
+        ground.GetImprovementCollection().At(0) != &improvement)
+        throw std::runtime_error("terrain lifetime");
+    owner.reset();
+}
+
 void check_map_rows() {
     static_assert(!std::is_copy_constructible_v<Route>);
     static_assert(!std::is_copy_constructible_v<Route_XP2>);
@@ -519,6 +579,7 @@ void check_row() {
 
 int main() {
     check_views();
+    check_plot_rows();
     check_map_rows();
     check_owned_rows();
     check_row<Adjacency_YieldChange>();

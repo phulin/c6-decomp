@@ -16,6 +16,7 @@
 #include "GameCore/AI/RecommissionReactorEffect.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWork_YieldChange.hpp"
@@ -800,7 +801,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         record.growth.food.other_base_q8 = 768;
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
         rules.players.slots[0] = {0, &plot_player};
-        defs.terrains = {{111}, {112}, {113}};
+        defs.terrains = PlotRows::terrains({{111}, {112}, {113}});
         defs.terrain_changes = {{111, {py::production, 2}}, {112, {py::food, 2}}, {113, {py::production, 4}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
         rules.plots.at(map.GetPlotIndex(workers[1].location)).terrain = 1;
@@ -4001,7 +4002,7 @@ void harvestValues() {
     auto& tile = f.rules.plots.at(site->index);
     tile.feature = tile.resource = 0;
     f.defs.features.resize(1);
-    f.defs.resources = {{400, 500, "RESOURCECLASS_BONUS"}};
+    f.defs.resources = PlotRows::resources({{400, 500, "RESOURCECLASS_BONUS"}});
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {true};
     auto& feature = definitions.append(GetFeatureDefinitions());
@@ -4039,11 +4040,13 @@ void harvestValues() {
     food.SetAmount(30);
     goldRow.SetYieldReference(GetYieldDefinitions().At(2));
     goldRow.SetAmount(6);
-    resource.harvests = {&food, nullptr, &goldRow};
+    resource.harvests.m_Items = {&food, nullptr, &goldRow};
     GameCore::Definition::Resource_YieldChange recurring;
     recurring.SetYieldReference(GetYieldDefinitions().At(0));
     recurring.SetYieldChange(2);
-    resource.changes.emplace_back(std::in_place, recurring);
+    GameCore::Definition::Resource_YieldChangeReferenceCollection recurringYields;
+    recurringYields.push_back(&recurring);
+    resource.SetYieldChangeCollection(std::move(recurringYields));
     check(resourceValue() == 6 * 256 && !bid(), "30 food plus three weighted gold less seven production and twenty lost food");
     check(ValueManager::HarvestResourceValue(crop, 2, 1, 1, owner).raw == 26 * 252,
           "equal endpoints cancel the stream and leave the discounted one-time amounts");
@@ -4362,7 +4365,7 @@ void traderValues() {
     other.InitializePlotAnalyzers();
     stock.Stock()[0].amounts[0] = stock.Stock()[0].reserved = 1;
     check(!value(), "reserved strategic stock is unavailable");
-    f.defs.resources = {{400, 500, "strategic"}};
+    f.defs.resources = PlotRows::resources({{400, 500, "strategic"}});
     f.plot_player.unlocked = {true};
     auto& local = f.rules.plots.at(index);
     local.resource = 0;
@@ -5654,7 +5657,7 @@ void growthModifiers() {
     init(list.emplace_back(), rows[4]);
     check(score() == invalid_value, "missing resource plots invalidate the whole bid");
     f.rules.cities.push_back(f.local);
-    f.defs.resources = {{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"}};
+    f.defs.resources = PlotRows::resources({{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"}});
     f.plot_player.unlocked = {true};
     f.record.yields.emplace(f.record.city, f.record.citizens, f.record.queue, f.rules, f.local);
     f.record.resources.Initialize(f.record, f.cities.plots);
@@ -6332,7 +6335,7 @@ void districtValues() {
     f.queue.RemoveModifierValidFeatureDistricts(1, 0);
 
     tile.resource = 0;
-    f.defs.resources = {{400, 500, "RESOURCECLASS_BONUS"}};
+    f.defs.resources = PlotRows::resources({{400, 500, "RESOURCECLASS_BONUS"}});
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {false};
     auto& resource = append(GetResourceDefinitions());
@@ -6343,7 +6346,7 @@ void districtValues() {
     GameCore::Definition::Resource_Harvest crop;
     crop.SetYieldReference(yields.At(0));
     crop.SetAmount(30);
-    resource.harvests = {&crop};
+    resource.harvests.m_Items = {&crop};
     tile.owner = -1;
     check(bid() == (47 + 30 - 10) * 256 - 125 * 384,
           "both harvests and both builder charges accumulate with the signed purchase cost");
@@ -7187,7 +7190,7 @@ void plotEvaluations() {
     append(GetResourceDefinitions(), [](auto&) {});
     append(GetFeatureDefinitions(), [](auto&) {});
     f.defs.features.resize(1);
-    f.defs.resources = {{400, 500, "strategic"}};
+    f.defs.resources = PlotRows::resources({{400, 500, "strategic"}});
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {false};
     f.defs.improvements.resize(2);
@@ -10851,8 +10854,8 @@ void tradeRouteAnalyzers() {
     relations.SetIsAllied(0, 1, 0, 1);
     check(score(incoming) == 23 && score(outgoing) == 15, "one foreign allied route in each direction");
     f.rules.cities.push_back(f.local);
-    f.defs.resources = {{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"},
-                        {401, MakeHash("RESOURCECLASS_STRATEGIC"), "RESOURCECLASS_STRATEGIC"}};
+    f.defs.resources = PlotRows::resources({{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"},
+                        {401, MakeHash("RESOURCECLASS_STRATEGIC"), "RESOURCECLASS_STRATEGIC"}});
     f.plot_player.unlocked = {true, true};
     f.record.yields.emplace(f.record.city, f.record.citizens, f.record.queue, f.rules, f.local);
     f.record.resources.Initialize(f.record, f.cities.plots);
@@ -12697,7 +12700,7 @@ void resourceAndBorderRequirements() {
     Fixture f;
     MinorCityCenter city(f);
     rules.defs.catalog.game.map_instance = f.game.map_instance = &city.map;
-    f.defs.resources = {{resource.GetTypeHash(), 500, "RESOURCECLASS_BONUS"}};
+    f.defs.resources = PlotRows::resources({{resource.GetTypeHash(), 500, "RESOURCECLASS_BONUS"}});
     f.defs.conditions.push_back(py::Condition{resource.GetTypeHash(), true});
     f.plot_player.unlocked = {true};
     const auto* site = city.map.BorrowPlot(f.map.GetPlotIndex(13, 8));
@@ -15016,7 +15019,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     f.grants.State(0).max_melee = 32;
     Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
     f.defs.districts = {{py::city_center}, {301}};
-    f.defs.resources = {{400, 500, "bonus"}, {401, 501, "strategic"}};
+    f.defs.resources = PlotRows::resources({{400, 500, "bonus"}, {401, 501, "strategic"}});
     f.defs.conditions.push_back(py::Condition{401, true});
     f.plot_player.unlocked = {true, false};
     f.rules.cities.push_back(f.local);

@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "UnitAmountEffectFixture.hpp"
@@ -120,9 +121,9 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         context.handlers = {{chop, &remove}, {harvest_id, &harvest}};
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
-        defs.terrains = {{100}};
-        defs.features = {{200}, {201, true}};
-        defs.resources = {{300, 301, "bonus"}};
+        defs.terrains = PlotRows::terrains({{100}});
+        defs.features = PlotRows::features({{200}, {201, true}});
+        defs.resources = PlotRows::resources({{300, 301, "bonus"}});
         defs.districts = {{py::city_center}};
         viewer.unlocked.resize(1);
         yields.players.slots[0] = {0, &viewer};

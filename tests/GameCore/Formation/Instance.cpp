@@ -7042,7 +7042,8 @@ void cityStateOpening(int monumentCulture) {
     slot.civilization = 0;
     append(GetCivilizationDefinitions(), [](auto& row) { row.SetCivilizationType("CIVILIZATION_GENEVA"); });
     auto& grass = append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_GRASS"); });
-    f.defs.terrains[0] = grass;
+    f.defs.terrains[0].SetTerrainType(grass.GetTerrainType());
+    f.defs.terrains[0].SetCollectionIndex(grass.GetCollectionIndex());
     for (auto name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
         auto& yield = append(GetYieldDefinitions(), [name](auto& row) { row.SetYieldType(name); });
         yield.SetDefaultValue(1.0f);
@@ -7493,7 +7494,10 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
         row->SetCollectionIndex(resources.GetCount());
         row->SetResourceClassType(category);
         row->hash = 400 + resources.GetCount();
-        f.defs.resources.at(resources.GetCount()) = *row;
+        auto& view = f.defs.resources.at(resources.GetCount());
+        view.SetCollectionIndex(row->GetCollectionIndex());
+        view.SetResourceClassType(category);
+        view.hash = row->GetTypeHash();
         resources.push_back(std::move(row));
     }
     f.game.grants = &f.grants;

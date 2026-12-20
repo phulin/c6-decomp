@@ -1,4 +1,5 @@
 #include "GameCore/City/Growth.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -305,7 +306,7 @@ void TestAllCandidates() {
     Simulation::Relics::Player author{f.grants.State(0).religion, f.map, culture, {&slots, 1}};
     GameCore::Player::Resources resources{Simulation::Economic{100}, {std::nullopt}};
     resources.ChangeResourceAmount(0, Simulation::ResourceOwnership::Owned, 1);
-    f.defs.resources = {{0xa0123456, 0xa9f06a65, ""}};
+    f.defs.resources = PlotRows::resources({{0xa0123456, 0xa9f06a65, ""}});
     Game g;
     auto& c = g.c;
     c.players.erase(0);
@@ -506,7 +507,7 @@ void TestCities() {
     term->subtype = 2;
     term->id = 6;
     c.definitions = &f.defs;
-    f.defs.resources = {{400,0xa9f06a65,""}, {401,0xc163880a,""}, {402,4,""}};
+    f.defs.resources = PlotRows::resources({{400,0xa9f06a65,""}, {401,0xc163880a,""}, {402,4,""}});
     Check(GameCore::Diplomacy::Deal::Item::Resources::CanTrade(f.defs,0) && GameCore::Diplomacy::Deal::Item::Resources::CanTrade(f.defs,1) &&
           !GameCore::Diplomacy::Deal::Item::Resources::CanTrade(f.defs,2) && !GameCore::Diplomacy::Deal::Item::Resources::CanTrade(f.defs,42), "resource classes");
     trade.extraction = [](auto) { return std::vector<std::pair<Int,Int>>{{0,5},{2,1},{1,2}}; };

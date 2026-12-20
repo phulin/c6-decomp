@@ -28,6 +28,8 @@ public:
     [[nodiscard]] const Property* FindProperty(std::uint32_t id) const;
 
 protected:
+    IProperties(IProperties&&) noexcept = default;
+    IProperties& operator=(IProperties&&) noexcept = default;
     std::unique_ptr<PropertyMap> m_pkProperties;
 
 public:

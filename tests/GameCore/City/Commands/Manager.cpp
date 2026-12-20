@@ -1,4 +1,5 @@
 #include "GameCore/City/Commands/NameCity.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -84,7 +85,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         turns.local_player = 0;
         cities.plots.resize(map.GetPlotCount());
         worker_defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-        worker_defs.terrains = {{111}, {112}};
+        worker_defs.terrains = PlotRows::terrains({{111}, {112}});
         worker_defs.terrain_changes = {{111, {py::food, 2}}, {112, {py::production, 4}}};
         worker_rules.players.slots[0] = {0, &worker_player};
         for (auto& plot : worker_rules.plots) plot.terrain = 0;
@@ -453,7 +454,7 @@ void recorded_citizen() {
     auto& citizens = f.city.citizens;
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-    defs.terrains = {{111}, {112}};
+    defs.terrains = PlotRows::terrains({{111}, {112}});
     defs.terrain_changes = {{111, {py::food, 2}}, {111, {py::production, 2}},
         {112, {py::food, 2}}, {112, {py::production, 2}}, {112, {py::gold, 2}}};
     GameCore::Map::Improvement::Yields rules{f.map, defs};

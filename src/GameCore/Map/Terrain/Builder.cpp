@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "Simulation/Components/Map.hpp"
@@ -89,7 +90,7 @@ bool in_range(const GameCore::Map::IInstance& map, const Plot& origin, Id radius
     return false;
 }
 
-bool contains(const std::vector<Id>& rows, Id type) {
+bool contains(const auto& rows, Id type) {
     return type != -1 && std::ranges::find(rows, type) != rows.end();
 }
 
@@ -1106,6 +1107,7 @@ bool Builder::CanHaveFeature(const Simulation::Terrain::Plot& p, Simulation::Ter
     const auto& plot = rules.plots.at(p.index);
     if (plot.feature != -1 && !options.ignore_existing) return false;
     if (plot.IsCity(rules.defs) || Simulation::Terrain::Hash(param.type) >= rules.defs.features.size()) return false;
+    const auto& row = rules.defs.features[param.type];
     const auto& def = features.at(param.type);
     const auto& config = Simulation::Initialization::MapConfiguration::GetInstance(world.build.game.grants.game.config);
     if (!config.IsWorldBuilder() || def.follow_rules_in_wb) {
@@ -1139,18 +1141,22 @@ bool Builder::CanHaveFeature(const Simulation::Terrain::Plot& p, Simulation::Ter
         const auto matches = [&](const auto& list, auto field) {
             return any([&](const Simulation::Terrain::Plot& other) { return Simulation::Terrain::contains(list, rules.plots.at(other.index).*field); });
         };
-        if (!def.adjacent_terrains.empty() && !matches(def.adjacent_terrains, &Simulation::PlotYield::Plot::terrain))
-            return false;
-        if (!def.adjacent_features.empty() && !matches(def.adjacent_features, &Simulation::PlotYield::Plot::feature))
-            return false;
-        if (matches(def.not_adjacent_terrains, &Simulation::PlotYield::Plot::terrain)) return false;
+        using Simulation::PlotYield::indices;
+        const auto terrains = indices(row.GetAdjacentTerrains(), def.adjacent_terrains);
+        const auto features = indices(row.GetAdjacentFeatures(), def.adjacent_features);
+        if (!terrains.empty() && !matches(terrains, &Simulation::PlotYield::Plot::terrain)) return false;
+        if (!features.empty() && !matches(features, &Simulation::PlotYield::Plot::feature)) return false;
+        if (matches(indices(row.GetNotAdjacentTerrains(), def.not_adjacent_terrains),
+                    &Simulation::PlotYield::Plot::terrain)) return false;
     }
     if (def.tiles >= 2 && options.check_multi_tiled && !CanHaveMultiTiled(p, param, options))
         return false;
-    for (Simulation::Terrain::Id type : def.not_near_features)
+    using Simulation::PlotYield::indices;
+    for (Simulation::Terrain::Id type : indices(row.GetNotNearFeatures(), def.not_near_features))
         if (type != -1 && IsNearFeature(p, type)) return false;
     return Simulation::Terrain::Hash(plot.terrain) >= rules.defs.terrains.size() ||
-           Simulation::Terrain::contains(def.valid_terrains, plot.terrain) || (def.lake && land.IsLake(p));
+           Simulation::Terrain::contains(indices(row.GetValidTerrains(), def.valid_terrains), plot.terrain) ||
+           (def.lake && land.IsLake(p));
 }
 
 // Linux XP2 RVA 0x2d17e70

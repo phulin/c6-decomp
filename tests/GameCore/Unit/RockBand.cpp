@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Unit/Commands/UnitRules.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "Simulation/Religion/City.hpp"
@@ -109,7 +110,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.occupants.AddUnit({PlayerTypes(0), actor_id, ComponentID::UNIT}, location, 0, map);
         grants.layer_zero_counts[44] = 1;
         cities.plots.resize(map.GetPlotCount());
-        defs.features = {{0x5001, true}, {0x5002, true}};
+        defs.features = PlotRows::features({{0x5001, true}, {0x5002, true}});
         defs.districts = {{py::city_center}, {0x5003}};
         defs.buildings = {{hall}, {0x5004}};
         for (Id id = 0; id < 3; ++id) add_city(id, city_id, {2 + id, 3});
