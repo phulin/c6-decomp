@@ -6,6 +6,8 @@
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
@@ -38,6 +40,7 @@
 #include "DefinitionContext.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/MapFiles.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Governors.hpp"
@@ -3576,49 +3579,106 @@ void test_scripted_values() {
         expect(name == "raw.lua", "original path supplied");
         return "maps/test.Civ6Map";
     };
-    bool database = false;
+    GameCore::WorldBuilder::IDatabasePtr database = nullptr;
     Id opens = 0;
-    files.database_open = [&] { return database; };
+    files.database = [&] { return database; };
     files.open = [&](std::string_view file) {
         expect(file == "maps/test.Civ6Map", "resolved path supplied");
         ++opens;
         return true;
     };
     expect(g.ResolveScriptedValues() && opens == 1, "database unavailable after open");
-    database = true;
-    expect(g.OpenWorldBuilderMap() && opens == 1, "reuse open serialization database");
-    f.slot(2, Simulation::Religion::minor_level, 1);
+
+    using Globals = GameCore::Context::Globals;
+    struct RestoreContext {
+        decltype(Globals::ms_pkCurrentContext) previous = Globals::ms_pkCurrentContext;
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto fixture = [](const char* sql) {
+        sqlite3* raw = nullptr;
+        expect(sqlite3_open(":memory:", &raw) == 0, "open scripted player fixture");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        expect(sqlite3_exec(raw, sql, nullptr, nullptr, nullptr) == 0, "prepare scripted player fixture");
+        return db;
+    };
+    auto gameplay = fixture(R"(
+        CREATE TABLE CivilizationLeaders(CivilizationType, LeaderType);
+        INSERT INTO CivilizationLeaders VALUES ('X','A'), ('Y','B'), ('Z','C');
+        CREATE TABLE HistoricalAgendas(LeaderType, AgendaType);
+        INSERT INTO HistoricalAgendas VALUES ('A','DEFAULT_AGENDA');
+        PRAGMA query_only=ON;
+    )");
+    auto map = fixture(R"(
+        CREATE TABLE Players(ID, CivilizationType, LeaderType, CivilizationLevelType,
+                             AgendaType, Status, Handicap, StartingPosition, Color, Initialized);
+        INSERT INTO Players VALUES
+            (0,'UNDEFINED','UNDEFINED','CIVILIZATION_LEVEL_FULL_CIV',NULL,'Human',NULL,NULL,NULL,1),
+            (5,'Z','C','OLD',NULL,'AI',NULL,'5,1',NULL,1),
+            (1,'UNDEFINED','A','OLD','MAP_AGENDA','AI','HANDICAP_MAP','1,7','MAP_COLOR',0),
+            (2,'Z','C','OLD',NULL,'Closed',NULL,NULL,NULL,1),
+            (3,'Y','UNDEFINED','OLD',NULL,'AI',NULL,'3,1',NULL,1),
+            (6,'Z','C','OLD',NULL,'AI',NULL,'6,1',NULL,1);
+        CREATE TABLE PlayerAttributes(ID, Type, Name, Value);
+        INSERT INTO PlayerAttributes VALUES (1,'Era','ERA_MAP',NULL);
+        PRAGMA query_only=ON;
+    )");
+    Test::DefinitionContext live(g);
+    live.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(gameplay.get());
+    namespace Def = GameCore::Definition;
+    auto& repo = live.context.m_pkDefinitions = std::make_unique<Def::Repository>();
+    auto& civs = const_cast<Def::CivilizationCollection&>(repo->GetCivilizationDefinitions());
+    auto& leaders = const_cast<Def::LeaderCollection&>(repo->GetLeaderDefinitions());
+    for (auto [name, leader] : {std::pair{"X", "A"}, {"Y", "B"}, {"Z", "C"}}) {
+        auto civ = std::make_unique<Def::Civilization>();
+        civ->SetCivilizationType(name);
+        civ->SetStartingCivilizationLevelType("CIVILIZATION_LEVEL_CITY_STATE");
+        civ->SetCollectionIndex(civs.size());
+        civs.push_back(std::move(civ));
+        auto row = std::make_unique<Def::Leader>();
+        row->SetLeaderType(leader);
+        row->SetName(leader);
+        row->SetCollectionIndex(leaders.size());
+        leaders.push_back(std::move(row));
+    }
+    Database::SQLiteConnection empty(gameplay.get()), db(map.get());
+    database = &empty;
+    auto& match = c.slots[2];
+    match.SetCivilizationLevelTypeName("CIVILIZATION_LEVEL_CITY_STATE");
+    match.SetCivilizationTypeName("X");
+    match.SetLeaderTypeName("A");
+    match.status = 1;
+    match.team = 11;
+    match.variants.SetVariant(MakeHash("CUSTOM"), 42);
     c.slots[4].status = 0;
-    c.UpdatePlayerLists();
-    files.read_players = [&](GameCore::Configuration::Game::Instance& source) {
-        source.slots[0] = GameCore::Configuration::Player::Instance{1, 100, 100, major};
-        source.slots[1] = c.slots[2];
-        source.slots[1].team = 11;
-        source.slots[3] = GameCore::Configuration::Player::Instance{1, 102, 201, Simulation::Religion::minor_level};
-        source.slots[5] = GameCore::Configuration::Player::Instance{1, 103, 202, Simulation::Religion::minor_level};
-        source.slots[6] = source.slots[5];
-        source.UpdatePlayerLists();
-    };
-    Ids copied;
-    files.copy_values = [&](GameCore::Configuration::Player::Instance& destination, const GameCore::Configuration::Player::Instance& source) {
-        copied.push_back(static_cast<Id>(&destination - c.slots.data()));
-        destination = source;
-    };
+    expect(g.ResolveScriptedValues() && opens == 1 && g.IsPlayerManagerInitialized() &&
+           c.participants == Ids{2} && match.team == 11,
+           "reuse open database and refresh the active configuration even without Players");
+    database = &db;
     c.city_state_count = 0;
-    expect(g.ResolveScriptedValues() && copied.empty(), "zero city state count");
+    expect(g.ResolveScriptedValues() && match.team == 11 && c.participants == Ids{2},
+           "zero city state count");
     c.city_state_count = 2;
-    expect(g.ResolveScriptedValues() && copied == Ids{2, 4} && c.slots[2].team == 11 &&
-           c.slots[4].civilization == 102 && c.participants == Ids{2, 4},
-           "matching slot consumes budget before available slot");
-    copied.clear();
+    expect(g.ResolveScriptedValues() && c.participants == Ids{2, 4} &&
+           match.GetID() == 2 && match.team == -1 && !match.variants.contains(MakeHash("CUSTOM")) &&
+           match.civilization_name == "X" && match.display_name == "A" &&
+           match.agenda_name == "MAP_AGENDA" && match.color == MakeHash("MAP_COLOR") &&
+           match.handicap == MakeHash("HANDICAP_MAP") && match.position == PlotCoord{1, 7} &&
+           match.GetStartingEraTypeID() == MakeHash("ERA_MAP") &&
+           match.variants.contains(MakeHash("STARTING_ERA_TYPE_NAME")) &&
+           c.slots[4].leader_name == "B" && c.slots[4].position == PlotCoord{3, 1},
+           "match defaulted minor before available slot, replace values with map overrides");
     c.city_state_count = -1;
-    expect(g.ResolveScriptedValues() && copied == Ids{2, 4, 0, 1} && c.participants == Ids{0, 1, 2, 4},
-           "unbounded copies refresh participants only after the loop");
+    expect(g.ResolveScriptedValues() && c.participants == Ids{0, 1, 2, 4} &&
+           c.slots[0].position == PlotCoord{5, 1} && c.slots[1].position == PlotCoord{6, 1} &&
+           c.GetParticipants()[2] == &match && opens == 1,
+           "unbounded repeated read only adds newly occupied slots to participants at the end");
+    match.UnInitialize();
+    expect(c.participants == Ids{0, 1, 4}, "copied slot still updates its destination owner");
     c.slots.fill(GameCore::Configuration::Player::Instance{3, 64, 64, major});
     c.UpdatePlayerLists();
-    copied.clear();
-    expect(g.ResolveScriptedValues() && copied.empty() && c.participants.size() == 64,
-           "exhausted destinations are skipped");
+    expect(g.ResolveScriptedValues() && c.participants.size() == 64 &&
+           c.GetParticipatingPlayerCount(true) == 64 && !f.gameplay.calls && !f.map_random.calls,
+           "exhausted destinations are skipped without random draws");
     g.CloseWorldBuilderMap();
     expect(f.calls == Calls{{close_world_builder_map}}, "explicit close after setup");
 }

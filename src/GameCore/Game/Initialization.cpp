@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -28,6 +29,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/MapFiles.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
@@ -2045,7 +2047,7 @@ bool Initializer::ResolveScriptPath(std::string& path) const {
 // Linux XP2 RVA 0x29f5480
 bool Initializer::OpenWorldBuilderMap() {
     if (!map_files) return false;
-    if (map_files->database_open && map_files->database_open()) return true;
+    if (map_files->database && map_files->database()) return true;
     std::string path;
     return ResolveScriptPath(path) && classify_path(path) == Script::world_builder_map &&
            map_files->open && map_files->open(path);
@@ -2058,19 +2060,22 @@ void Initializer::CloseWorldBuilderMap() {
 
 // Linux XP2 RVA 0x29f8300
 bool Initializer::ResolveScriptedValues() {
-    if (!OpenWorldBuilderMap() || !map_files->database_open || !map_files->database_open()) return true;
+    if (!OpenWorldBuilderMap() || !map_files->database) return true;
+    auto* database = map_files->database();
+    if (!database) return true;
     GameCore::Configuration::Game::Instance source;
-    map_files->read_players(source);
-    auto remaining = static_cast<std::uint32_t>(config.city_state_count);
-    for (Id id : source.participants) {
+    GameCore::WorldBuilder::Player::Serializer::ReadConfiguration(database, source);
+    auto remaining = static_cast<std::uint32_t>(config.GetGameValues().city_state_count);
+    for (Id id : source.GetParticipantsIDs()) {
         if (!remaining) continue;
-        const GameCore::Configuration::Player::Instance& slot = source.slots.at(id);
+        const auto& slot = source.GetPlayerConfiguration(id);
         if (!slot.IsMinor()) continue;
         Id destination = config.FindMatchingPlayer(slot);
         --remaining;
         if (destination == -1) destination = config.GetFirstAvailablePlayer();
         if (destination == -1) destination = config.GetFirstNotInUsePlayer();
-        if (destination != -1) map_files->copy_values(config.slots.at(destination), slot);
+        if (destination != -1)
+            config.EditPlayerConfiguration(destination).EditValues() = slot.GetValues();
     }
     config.UpdatePlayerLists();
     return true;

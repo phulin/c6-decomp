@@ -240,8 +240,11 @@ array and call `Configuration::UpdatePlayerLists` after external changes.
 
 * Scripted resolution reuses an open World Builder database or opens a
   resolved `.Civ6Map`. Missing files and unavailable databases are successful
-  no-ops. Supply `MapFiles::read_players` with the deserializer, including
-  the participant list, and `copy_values` with the player variant copy.
+  no-ops. Bind `MapFiles::database` to the host's borrowed serialization
+  connection. The player reader uses the active context for the player manager,
+  definitions and gameplay queries. It builds a temporary configuration from
+  the map. Each selected slot receives a replacement copy of the source values,
+  retaining its destination ID and parent configuration.
   Each minor in the file consumes one unit of `city_state_count`, even
   when all slots are occupied. Zero skips all minors. Missing counts use −1.
   Matching tests level, civilization and leader against the current values

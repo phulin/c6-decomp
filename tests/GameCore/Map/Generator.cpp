@@ -1,6 +1,7 @@
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/MapFiles.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

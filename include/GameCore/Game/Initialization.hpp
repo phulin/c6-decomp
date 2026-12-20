@@ -163,17 +163,7 @@ struct Effects {
 struct StartingGrants;
 struct MapScripts;
 
-// Engine path and serialization services. The caller owns any open database.
-// The close_world_builder_map step closes it even on failed initialization.
-struct MapFiles {
-    std::function<std::optional<std::string>(std::string_view)> resolve;
-    std::function<bool()> database_open;
-    std::function<bool(std::string_view)> open;
-    std::function<void(GameCore::Configuration::Game::Instance&)> read_players;
-    std::function<void(GameCore::Configuration::Player::Instance& target, const GameCore::Configuration::Player::Instance& source)> copy_values;
-    std::function<void(std::string_view path, Hash cause, Hash key)> report_open_error;
-    std::function<void(std::string_view)> load_state;
-};
+struct MapFiles;
 
 struct RandomResolution {
     using Pool = std::vector<std::pair<std::string, std::string>>;
