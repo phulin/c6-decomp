@@ -19,8 +19,8 @@ python3 -B tools/reconstruction/layout.py
 ```
 
 The wrapper selects Clang 6.0.0, C++17, `-O0 -g0` and libc++ 6000 (inline
-namespace `std::__1`) with matching Bionic C headers. It supplies no link
-environment. The setup script verifies the SHA-256 of the upstream archive
+namespace `std::__1`) with matching Bionic C headers. For focused native tests, the host C linker uses the static
+libc++ and libc++abi archives from the isolated compiler installation. The setup script verifies the SHA-256 of the upstream archive
 and unpacks it into `target/reconstruction`. For offline setup, place the
 archive at `target/reconstruction/EASTL-3.05.02.tar.gz` before running it.
 
