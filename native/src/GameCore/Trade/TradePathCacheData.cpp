@@ -14,3 +14,12 @@ bool GameCore::Trade::TradePathCacheData::IsLandRouteAllowed() const { return m_
 
 // Linux XP2 RVA 0x2c10d20
 GameCore::RouteTypes GameCore::Trade::TradePathCacheData::GetBestRoute() const { return m_eBestRoute; }
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2c10d30
+const Map::Player::Visibility::Instance & TradePathCacheData::GetPlayerVisibility() const {
+    return *m_pkPlayerVisibility;
+}
+
+} // namespace GameCore::Trade
