@@ -244,7 +244,6 @@ bool Rebase::PlaceUnit(RebaseMember& member, PlotCoord destination) {
     return status != 0;
 }
 
-// Linux XP2 RVA 0x2c41520
 std::int32_t Rebase::SetAirUnit(RebaseMember& member, PlotCoord destination,
                                 std::uint32_t options, std::uint32_t validate) {
     auto& manager = operations(member);

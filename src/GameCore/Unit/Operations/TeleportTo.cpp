@@ -489,7 +489,6 @@ void ReBase::Start(Manager* actor, const Node& node, Simulation::SkipTurn::Start
 
 namespace Simulation::TeleportOperations {
 
-// Linux XP2 RVA 0x2c41520
 Id World::SetUnit(GameCore::Unit::Operations::Manager& actor, PlotCoord dest, Hash options, Hash validate) const {
     if ((options != 0 && options != 8) || validate != 0)
         throw std::invalid_argument("unexpected teleport placement flags");

@@ -10,4 +10,3 @@ rva	implementation	test	status	limits
 0x2bee230	Simulation::Rebase::GetReBaseLocations	tests/GameCore/Unit/Rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
 0x2beedb0	Simulation::Rebase::InspectImprovement	tests/GameCore/Unit/Rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.
 0x2c291b0	Simulation::RebaseMember::GetAirSlots	tests/GameCore/Unit/Rebase.cpp slots	implemented	Optional definition slots and signed adjustment.
-0x2c41520	Simulation::Rebase::SetAirUnit	tests/GameCore/Unit/Rebase.cpp placement, try_rebase, tests/GameCore/Unit/Operations/Deploy.cpp start, queue_and_return	implemented	Shared UnitPlacement::Set with live turn unit, ground roster, pairing and optional grants. Supply visibility and entry listeners.

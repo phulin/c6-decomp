@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/Relocation.hpp"
+#include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -479,6 +480,39 @@ void placement() {
           f.grants.occupants.GetUnitCount(far) == 1, "layer count updates");
 }
 
+void shared_placement() {
+    using Placement = GameCore::Unit::Placement;
+    Fixture f;
+    auto a = f.add();
+    auto& unit = a.unit;
+    const auto home = unit.GetLocation();
+    f.blocked = f.remote;
+    check(Placement::Set(&unit, far, 1, 0) == Placement::INVALID_LOCATION &&
+          unit.GetLocation() == home && f.grants.occupants.GetUnitCount(home) == 1,
+          "native rejection preserves membership");
+    f.blocked = -1;
+    check(Placement::Set(&unit, far, 1, 0) == Placement::VALID_LOCATION &&
+          a.operations.formation->location == far && unit.trade.plot == f.remote &&
+          f.grants.occupants.GetUnitCount(home) == 0 && f.grants.occupants.GetUnitCount(far) == 1,
+          "native placement updates the operation's live formation");
+    f.grants.plot = [](const Unit&, const auto&) {
+        init::PlacementPlot tile;
+        tile.improvement = true;
+        tile.fortification = 4;
+        return tile;
+    };
+    f.moves.ordinary.fortification_grants = [](auto) -> std::vector<Int> {
+        throw std::runtime_error("improvement excludes building lookup");
+    };
+    f.moves.ordinary.report_move = {};
+    f.moves.ordinary.aftermath = {};
+    check(f.state.SetLandUnit(a.operations, home, 1, 0) == 1 && unit.GetLocation() == home &&
+          unit.operations.fortify_turns == 4 && unit.trade.plot == f.p->index &&
+          f.grants.layer_zero_counts.at(f.remote) == 0 && f.grants.layer_zero_counts.at(f.p->index) == 1 &&
+          f.grants.occupants.GetUnitCount(far) == 0 && f.grants.occupants.GetUnitCount(home) == 1 &&
+          !f.gameplay.calls, "relocation removes the same unit and applies the improvement grant");
+}
+
 void move_to_roster() {
     Fixture f;
     auto a = f.add();
@@ -666,6 +700,7 @@ int main() {
     drop_targets();
     lift_targets();
     placement();
+    shared_placement();
     move_to_roster();
     live_placement();
     starts();
