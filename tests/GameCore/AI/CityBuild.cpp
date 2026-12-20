@@ -6925,7 +6925,8 @@ void districtValues() {
     f.queue.zoning_plots = {-1, -1};
     f.zoning.center = f.local.center;
     f.queue.adjacent_city_river_district_q8 = 512;
-    f.zoning.river_crossing = [](int) { return true; };
+    f.queue.parent = &f.record;
+    f.record.districts.world = &f.cities;
     PlayerBuildingProduction replacements;
     replacements.build_buildings = {0, 1, 2};
     f.buildings.player = &replacements;
@@ -6990,6 +6991,10 @@ void districtValues() {
           "city-state recognizes aqueduct water from the live district row and site crossing");
     terrain.SetWOfRiver(*site, false, -1);
     district.SetIsAqueduct(false);
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == 26 * 256 && !f.gameplay.calls,
+          "without the city crossing the district takes eight turns");
+    terrain.SetNEOfRiver(*site, true, 2);
     evaluator.Execute(0);
     check(planner.GetDistrictPreference(type) == BuildingPreference{0} &&
           ValueManager::Value(type, {}, 4, 21, &plot, f.record, changes).GetRaw() == 34 * 256 &&

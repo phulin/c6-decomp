@@ -40,6 +40,8 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "Simulation/CityTransfer/Player.hpp"
 #include "Simulation/CityTransfer/Roster.hpp"
 #include "Simulation/PlotYield/DistrictState.hpp"
@@ -2041,23 +2043,39 @@ void CheckProductionCosts() {
 }
 
 void CheckDistrictProgress() {
-    DistrictFixture f;
-    auto& q = f.q;
-    auto& work = f.work;
+    Simulation::Test::ConstructionFixture live;
+    GameCore::Map::Instance map{live.map, live.world};
+    live.game.map_instance = &map;
+    live.city.districts.world = &live.cities;
+    auto& terrain = map.GetTerrainBuilder();
+    const auto* center = live.city.GetPlot(live.map);
+    auto& q = live.queue;
+    q.parent = &live.city;
+    const auto site = live.p->index;
+    std::array<Simulation::ZoningDefinition, 3> types{};
+    types[0] = {.type = "fixture", .hash = 123, .cost = 10};
+    GameCore::Player::Districts player{types, {10, 12, 63}};
+    py::DistrictState state{0};
+    Simulation::DistrictWork instance{state, site};
+    GameCore::City::Districts work{player, live.yields, {&instance}, center->index};
+    q.effects.districts = &work;
+    q.entries = {{district, 0, site}};
+    q.districts_q8.resize(3);
+    q.district_multipliers_q8.assign(3, 256);
+    q.zoning_plots.assign(3, -1);
     Check(q.Front()->GetDistrictType() == 0 && q.Front()->GetProjectType() == -1 &&
           !q.HasDistrictBeenPlaced(-1), "district node and invalid zoning");
-    q.SetZoningPlot(0, 65536 + 503);
+    q.SetZoningPlot(0, 65536 + site);
     q.SetZoningPlot(4, 24);
-    Check(q.GetZoningPlot(0) == 503 && q.GetZoningPlot(4) == -1 && q.HasDistrictBeenPlaced(0) &&
-          q.GetDistrictConstructionPlot(0) == 503 && q.GetDistrictConstructionPlot(-1) == -1,
+    Check(q.GetZoningPlot(0) == site && q.GetZoningPlot(4) == -1 && q.HasDistrictBeenPlaced(0) &&
+          q.GetDistrictConstructionPlot(0) == site && q.GetDistrictConstructionPlot(-1) == -1,
           "signed short zoning location");
     q.ChangeRiverDistrictProductionModifier(50);
     q.ChangeAdjacentCityRiverDistrictProductionModifier(25);
-    work.river_crossing = [&](int d) { return d == f.map.GetDirectionToPlot(502, 503); };
+    terrain.SetWOfRiver(*center, true, 0);
     q.district_feature_multipliers_q8 = {384, 128};
-    f.world.plots[503].river = true;
-    f.world.plots[502].feature = f.world.plots[504].feature = 0;
-    f.world.plots[503].feature = 1;
+    live.yields.plots[center->index].feature = live.yields.plots[site + 1].feature = 0;
+    live.yields.plots[site].feature = 1;
     q.district_multipliers_q8[0] = 320;
     Check(q.IsZoningPlotRiver(0) && !q.IsZoningPlotRiver(-1) &&
           q.GetDistrictProductionMultiplier(0) == 320 &&
@@ -2068,18 +2086,29 @@ void CheckDistrictProgress() {
     Check(q.IsZoningPlotValidAdjacentNaturalWonder(0) == 400, "next zoning visit copies updated factors");
     q.district_feature_multipliers_q8[0] = 384;
     Check(q.GetAdjacentCityRiverDistrictProductionMultiplier() == 320 &&
-          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 503) == 320 &&
-          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 504) == 256,
+          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, site) == 320 &&
+          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, site + 1) == 256,
           "city crossing uses fallback only for missing zoned plot");
+    q.SetZoningPlot(1, site + 1);
+    Check(q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, site) == 256,
+          "nonadjacent zoning still supersedes the proposed site");
+    q.SetZoningPlot(1, 999);
+    Check(q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, site) == 320 &&
+          q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1) == 256,
+          "unresolved zoning uses a valid proposal only");
+    terrain.SetWOfRiver(*center, false, -1);
+    Check(q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(0) == 256 && !live.gameplay.calls,
+          "district crossing removed without RNG");
+    terrain.SetWOfRiver(*center, true, 0);
     Check(q.GetTurnsLeft({}, 256) == 2, "bound estimate uses cost, plot and district multiplier");
     Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 256;
     update.multiplier_q8 = 128;
     std::vector<int> log;
-    work.occupied_by_enemy = [](int plot, bool check) { return plot == 503 && check; };
+    work.occupied_by_enemy = [site](int plot, bool check) { return plot == site && check; };
     work.report = [&](Simulation::DistrictEvent event, int index, int plot, int percent) {
         Check(!q.Front() && index == 0, "occupied order popped before credit");
-        if (event == Simulation::DistrictEvent::plot_progress) Check(plot == 503, "original location retained");
+        if (event == Simulation::DistrictEvent::plot_progress) Check(plot == site, "original location retained");
         log.push_back(percent);
     };
     q.overflow_q8 = 256;

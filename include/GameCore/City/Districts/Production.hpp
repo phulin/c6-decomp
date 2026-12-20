@@ -140,7 +140,6 @@ public:
     Districts* const& production = unbound;
     std::vector<Simulation::DistrictWork*> districts; // Resolved city order. The map owns the records.
     std::int32_t center = -1, repair_percent = default_repair_percent;
-    std::function<bool(std::int32_t direction)> river_crossing{};
     std::function<bool(std::int32_t plot, bool)> occupied_by_enemy{};
     std::function<bool(std::int32_t index, std::int32_t plot)> can_zone{};
     std::function<Simulation::DistrictPlacement(std::int32_t index, std::int32_t plot)> placement{};
