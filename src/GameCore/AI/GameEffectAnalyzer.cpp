@@ -127,6 +127,14 @@
 #include "GameCore/AI/CityDistrictsAnalyzer.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/AllCitiesAnalyzer.hpp"
+#include "GameCore/AI/AllianceCitiesAnalyzer.hpp"
+#include "GameCore/AI/AllianceCombatsAnalyzer.hpp"
+#include "GameCore/AI/AlliancePlayersAnalyzer.hpp"
+#include "GameCore/AI/AllianceTradeRoutesAnalyzer.hpp"
+#include "GameCore/AI/AllianceTrainedUnitsAnalyzer.hpp"
+#include "GameCore/AI/AllianceUnitsAnalyzer.hpp"
+#include "GameCore/AI/MajorPlayersAnalyzer.hpp"
 #include "GameCore/AI/AllPlayersAnalyzer.hpp"
 #include "GameCore/AI/AttachModifierEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
@@ -3382,17 +3390,24 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_TERRAIN_ADJACENCY"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_CITIES"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_DISTRICTS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CITIES"), nullptr);
+    static AllCitiesAnalyzer allCities;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CITIES"), &allCities);
     static AllPlayersAnalyzer players;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_PLAYERS"), &players);
     static AllUnitsAnalyzer allUnits;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_UNITS"), &allUnits);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_CITIES"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_COMBATS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_PLAYERS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_TRAINED_UNITS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_TRADEROUTES"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_UNITS"), nullptr);
+    static AllianceCitiesAnalyzer allianceCities;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_CITIES"), &allianceCities);
+    static AllianceCombatsAnalyzer allianceCombats;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_COMBATS"), &allianceCombats);
+    static AlliancePlayersAnalyzer alliancePlayers;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_PLAYERS"), &alliancePlayers);
+    static AllianceTrainedUnitsAnalyzer allianceTrainedUnits;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_TRAINED_UNITS"), &allianceTrainedUnits);
+    static AllianceTradeRoutesAnalyzer allianceTradeRoutes;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_TRADEROUTES"), &allianceTradeRoutes);
+    static AllianceUnitsAnalyzer allianceUnits;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_UNITS"), &allianceUnits);
     static CityDistrictsAnalyzer cityDistricts;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_DISTRICTS"), &cityDistricts);
     static CityPlotYieldAnalyzer cityPlots;
@@ -3400,7 +3415,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static CityTrainedUnitsAnalyzer cityTrainedUnits;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_TRAINED_UNITS"), &cityTrainedUnits);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_MINOR_PLAYERS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_PLAYERS"), nullptr);
+    static MajorPlayersAnalyzer majorPlayers;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_PLAYERS"), &majorPlayers);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MINOR_PLAYERS"), nullptr);
     static OwnerAnalyzer owner;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_OWNER"), &owner);

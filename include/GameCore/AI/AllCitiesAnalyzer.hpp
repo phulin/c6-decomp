@@ -1,18 +1,14 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameCore/AI/GameCollectionAnalysis.hpp"
 
 namespace GameCore::AI {
 
-// Native base: public GameCore::AI::GameCollectionAnalysis
-class AllCitiesAnalyzer {
+class AllCitiesAnalyzer : public GameCollectionAnalysis {
 public:
-    // XP2 declaration 0x20bb910
-    virtual void Reset(GameCore::AI::GameModifierAnalysis & analysis) const;
-    // XP2 declaration 0x20bb940
-    virtual bool GetNext(GameCore::AI::GameModifierAnalysis & analysis) const;
-    // XP2 declaration 0x20bba00
-    virtual void ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const;
+    void Reset(GameModifierAnalysis& analysis) const override;
+    bool GetNext(GameModifierAnalysis& analysis) const override;
+    void ClearCollection(GameModifierAnalysis& analysis) const override;
 };
 
 } // namespace GameCore::AI
