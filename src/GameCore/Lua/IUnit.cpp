@@ -501,7 +501,7 @@ int32_t IUnit::lGetMilitaryFormation(lua_State* L) {
 int32_t IUnit::lSetMilitaryFormation(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const int formation = int(lua_tointeger(L, 2));
-    unitServices(L, *unit).live.SetMilitaryFormation(*unit, formation);
+    unitServices(L, *unit).RequireExecution(unit->GetOwner()).live.SetMilitaryFormation(*unit, formation);
     return 0;
 }
 

@@ -22,6 +22,8 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/AllowedMoveCollectionBuilder.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -330,6 +332,12 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
     handlers.Initialize();
     commands.worlds.formation = &state;
     commands.Initialize();
+    auto& components = *GameCore::Context::Globals::GetGame()->components;
+    using Upgrades = GameCore::Unit::Upgrade::Manager;
+    Upgrades::RegisterComponent(components, "UnitUpgrade", [this] {
+        return new Upgrades(this->end.lifetime, climate, this->end, *this,
+            [this](Unit& unit) -> auto& { return grants.GetExperience(unit); });
+    });
 }
 
 void HotseatScouts::World::initialize() {
@@ -348,6 +356,10 @@ void HotseatScouts::World::initialize() {
     grants.experience = [this](Unit& unit) -> auto& {
         return experience.try_emplace(std::pair{unit.owner, unit.id}, unit, game.gameplay).first->second.state;
     };
+    // The behavior tree factory has already loaded against its scoped database.
+    // Attach the shared registry after the operation pass to avoid reloading it.
+    game.components = GameCore::Context::Globals::GetGame()->components;
+    GameCore::Unit::Upgrade::Manager::Edit(*game.components)->Initialize(game.components);
     start.Bind(roster, messages.effects);
     end.removed = [this](Hash id) {
         start.actors.erase(id);
@@ -424,6 +436,7 @@ HotseatScouts::World::~World() {
     game.operation_worlds = nullptr;
     game.operations = nullptr;
     game.commands = nullptr;
+    game.components = nullptr;
     commands.Uninitialize();
     start.actors.clear();
     actors.clear();

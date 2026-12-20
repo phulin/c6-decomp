@@ -3276,7 +3276,7 @@ bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player
             const int gold = Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD");
             if (!upgrades || gold < 0 || unsigned(base) >= training->player.entries.size() ||
                 unsigned(id) >= training->player.entries.size()) return false;
-            const int cost = upgrades->rules.GetUpgradeCost(upgrades->live.grants, training->player,
+            const int cost = upgrades->rules.GetUpgradeCost(upgrades->grants, training->player,
                 player.GetID(), base, id, 0, -1, nullptr);
             const auto price = ValueManager::NormalizeYields(FixedPoint{cost}, YieldTypes{gold}, &player);
             value += std::max(FixedPoint{20}, sum - price) * FixedPoint{owned};

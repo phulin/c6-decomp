@@ -125,7 +125,7 @@ void NearestCityJob::Execute(const uint32_t) {
         const int domain = unit->GetDefinition(grants)->domain;
         const int resource = upgrade.ResourceForUpgrade(unit);
         if (resource != -1 && !Map::Resource::Manager::CanAccessResourceForUnitUpgrade(
-                upgrade.ignore_strategic, upgrade.training.resources, context->game->GetParameters(),
+                upgrade.ignore_strategic, upgrade.RequireExecution(unit->GetOwner()).training.resources, context->game->GetParameters(),
                 DomainTypes(domain), ResourceTypes(resource))) continue;
 
         auto location = PlotCoord::Copy(city.GetLocation());

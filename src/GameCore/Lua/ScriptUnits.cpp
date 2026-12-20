@@ -20,7 +20,7 @@ Simulation::Initialization::StartingGrants& unitGrants(lua_State* L) {
 GameCore::Unit::Upgrade::Manager& unitServices(lua_State* L, const Unit::Instance& unit) {
     auto& services = ScriptMapBindings::Get(L).upgrades;
     auto it = services.find(unit.owner);
-    if (it == services.end() || !it->second || &it->second->live.grants != &unitGrants(L))
+    if (it == services.end() || !it->second || &it->second->grants != &unitGrants(L))
         luaL_error(L, "Unit effects are not bound to this owner.");
     return *it->second;
 }

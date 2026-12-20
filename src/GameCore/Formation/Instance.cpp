@@ -243,7 +243,7 @@ bool military_candidate(const Initialization::StartingGrants& grants, const Unit
 
 bool military_gate(State& state, const Actor& actor, const GameCore::Unit::Commands::Command& cmd, Values* out, Int rank) {
     const auto& unit = actor.unit;
-    const auto& training = state.military(unit.owner).training;
+    const auto& training = state.military(unit.owner).RequireExecution(unit.owner).training;
     if (!(rank == 1 ? training.corps_command : training.army_command)) return false;
     const auto& moving = actor.operations.unit;
     FormationUnit query{unit.type, moving.domain, unit.military_formation, Fortify::IsCombat(moving),
@@ -287,7 +287,7 @@ void combine(State& state, Unit& unit, Component key, Int rank) {
     auto* other = state.lifetime.EditUnit(key);
     if (!other) throw std::invalid_argument("missing military formation target");
     auto& owner = state.military(unit.owner);
-    owner.live.SetMilitaryFormation(unit, rank);
+    owner.RequireExecution(unit.owner).live.SetMilitaryFormation(unit, rank);
     const auto sum = static_cast<Hash>(unit.health.damage) + static_cast<Hash>(other->health.damage);
     unit.health.SetDamage(static_cast<Int>(sum) / 2, owner.health);
     const Int builds = std::max(Builder::GetBuildCharges(unit), Builder::GetBuildCharges(*other));

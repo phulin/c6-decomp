@@ -12,9 +12,9 @@ Simulation::UnitTraining& rosterTraining(lua_State* L) {
     if (player->unit_manager) return player->unit_manager->training;
     const auto& services = ScriptMapBindings::Get(L).upgrades;
     auto it = services.find(player->treasury.GetPlayer());
-    if (it == services.end() || !it->second || &it->second->live.grants != &unitGrants(L))
+    if (it == services.end() || !it->second || &it->second->grants != &unitGrants(L))
         luaL_error(L, "Unit training is not bound to this owner.");
-    return it->second->training;
+    return it->second->RequireExecution(player->treasury.GetPlayer()).training;
 }
 } // namespace
 

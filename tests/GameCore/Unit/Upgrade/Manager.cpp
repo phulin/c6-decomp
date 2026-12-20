@@ -800,7 +800,8 @@ void registered_managers() {
         return nullptr;
     };
     f.game.InitializeComponents();
-    check(pairs->parent == &game && upgrades->parent == &game && &upgrades->live == &f.live &&
+    check(pairs->parent == &game && upgrades->parent == &game && &upgrades->grants == &f.grants &&
+          &upgrades->RequireExecution(0).live == &f.live &&
           f.game.operations == operations && f.game.commands == commands, "borrow the game-owned managers");
     check(replacements == 1 && commands->GetHandlerIDFromHash(UnitCommands::upgrade) == 15 &&
           dynamic_cast<GameCore::Unit::Commands::XP2::Upgrade*>(commands->GetHandler(15)),
