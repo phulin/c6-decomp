@@ -18,3 +18,12 @@ bool AreaInstance::AddSourceAt(int index) {
 }
 
 } // namespace GameCore::Map::Route::Portal
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bd1100
+const GameCore::Map::Route::Portal::AreaInstance::AreaArray & Route::Portal::AreaInstance::GetAreas() const {
+    return m_kAreas;
+}
+
+} // namespace GameCore::Map

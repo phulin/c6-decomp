@@ -26,3 +26,27 @@ namespace GameCore::Map::Landmass {
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Landmass
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2907710
+int Landmass::Instance::GetID() const {
+    return m_iID;
+}
+
+// Linux XP2 RVA 0x2cefcd0
+void Landmass::Instance::SetID(int iID) {
+    m_iID = iID;
+}
+
+// Linux XP2 RVA 0x2907700
+int Landmass::Instance::GetPlotCount() const {
+    return m_iNumPlots;
+}
+
+// Linux XP2 RVA 0x2d19d20
+const GameCore::PlotCoord & Landmass::Instance::GetCentroid() const {
+    return m_kCentroid;
+}
+
+} // namespace GameCore::Map

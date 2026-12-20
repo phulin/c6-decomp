@@ -65,3 +65,57 @@ namespace GameCore::Map::StartRegion {
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::StartRegion
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ccd6f0
+int StartRegion::Instance::GetLandmassID() const {
+    return m_iLandmassID;
+}
+
+// Linux XP2 RVA 0x2d13020
+void StartRegion::Instance::SetLandmassID(int iID) {
+    m_iLandmassID = iID;
+}
+
+// Linux XP2 RVA 0x2d03e10
+void StartRegion::Instance::ChangePlotCount(int iChange) {
+    if (iChange) m_iNumPlots += iChange;
+}
+
+// Linux XP2 RVA 0x2d03e20
+GameCore::ContinentTypes StartRegion::Instance::GetContinentType() const {
+    return m_eContinentType;
+}
+
+// Linux XP2 RVA 0x2d03e30
+void StartRegion::Instance::SetContinentType(const GameCore::ContinentTypes eContinent) {
+    m_eContinentType = eContinent;
+}
+
+// Linux XP2 RVA 0x2d12f90
+int StartRegion::Instance::GetNumDivisions() const {
+    return m_iNumDivisions;
+}
+
+// Linux XP2 RVA 0x2d13040
+void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
+    m_iNumDivisions += iDelta;
+}
+
+// Linux XP2 RVA 0x2d12f00
+void StartRegion::Instance::SetNumDivisions(int iNewValue) {
+    m_iNumDivisions = iNewValue;
+}
+
+// Linux XP2 RVA 0x2ccd6e0
+const GameCore::Map::Area::Boundaries & StartRegion::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+
+// Linux XP2 RVA 0x2d03e60
+void StartRegion::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {
+    m_Boundaries = newBoundaries;
+}
+
+} // namespace GameCore::Map

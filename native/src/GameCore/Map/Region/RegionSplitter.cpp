@@ -17,3 +17,12 @@ namespace GameCore::Map::Region {
 RegionSplitter::~RegionSplitter() = default;
 
 } // namespace GameCore::Map::Region
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d06b00
+HEXVec_i Region::RegionSplitter::ToHexFromGrid(FGXInt2 i2Pos) {
+    return m_kTerrainGrid.ToHexFromGrid(i2Pos);
+}
+
+} // namespace GameCore::Map

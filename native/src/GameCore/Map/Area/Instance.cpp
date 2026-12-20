@@ -32,3 +32,107 @@ Instance::Instance() = default;
 Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2003570
+int Area::Instance::GetID() const {
+    return m_iID;
+}
+
+// Linux XP2 RVA 0x2cc5470
+bool Area::Instance::IsWater() const {
+    return m_bWater;
+}
+
+// Linux XP2 RVA 0x2bd0eb0
+bool Area::Instance::IsMountains() const {
+    return m_bMountains;
+}
+
+// Linux XP2 RVA 0x2d01530
+void Area::Instance::SetMountains(bool bValue) {
+    m_bMountains = bValue;
+}
+
+// Linux XP2 RVA 0x2cc5480
+bool Area::Instance::IsCanyons() const {
+    return m_bCanyons;
+}
+
+// Linux XP2 RVA 0x2d01540
+void Area::Instance::SetCanyons(bool bValue) {
+    m_bCanyons = bValue;
+}
+
+// Linux XP2 RVA 0x2127c30
+int Area::Instance::GetPlotCount() const {
+    return m_iPlotCount;
+}
+
+// Linux XP2 RVA 0x2d014f0
+void Area::Instance::ChangePlotCount(int iChange) {
+    m_iPlotCount += iChange;
+}
+
+// Linux XP2 RVA 0x2127c40
+int Area::Instance::GetCoastalPlotCount() const {
+    return m_iCoastalPlotCount;
+}
+
+// Linux XP2 RVA 0x2d01500
+void Area::Instance::ChangeCoastalPlotCount(int iChange) {
+    m_iCoastalPlotCount += iChange;
+}
+
+// Linux XP2 RVA 0x2cc5520
+int Area::Instance::GetCoastalHillMountainCount() const {
+    return m_iCoastalHillMtnCount;
+}
+
+// Linux XP2 RVA 0x2d01510
+void Area::Instance::ChangeCoastalHillMountainCount(int iChange) {
+    m_iCoastalHillMtnCount += iChange;
+}
+
+// Linux XP2 RVA 0x2cc5460
+int Area::Instance::GetRiverEdgeCount() const {
+    return m_iRiverEdgeCount;
+}
+
+// Linux XP2 RVA 0x2d01520
+void Area::Instance::ChangeRiverEdgeCount(int iChange) {
+    m_iRiverEdgeCount += iChange;
+}
+
+// Linux XP2 RVA 0x2cc54c0
+int Area::Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
+    return m_aiResourceCount[static_cast<uint>(eResource)];
+}
+
+// Linux XP2 RVA 0x2cc5500
+int Area::Instance::GetTotalNaturalWonders() const {
+    return m_iNaturalWonderCount;
+}
+
+// Linux XP2 RVA 0x2d015e0
+void Area::Instance::ChangeNaturalWonderCount(int iChange) {
+    m_iNaturalWonderCount += iChange;
+}
+
+// Linux XP2 RVA 0x2cc54e0
+int Area::Instance::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
+    return m_aiImprovementCount[static_cast<uint>(eImprovement)];
+}
+
+// Linux XP2 RVA 0x2cc5510
+const GameCore::Map::Area::Boundaries & Area::Instance::GetBoundaries() const {
+    return m_Boundaries;
+}
+
+// Linux XP2 RVA 0x2d015f0
+void Area::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {
+    m_Boundaries = newBoundaries;
+}
+
+} // namespace GameCore::Map

@@ -23,3 +23,15 @@ namespace GameCore::Map::Area {
 Builder::~Builder() = default;
 
 } // namespace GameCore::Map::Area
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cebd40
+Area::Builder::Builder(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent), m_pkAreaFinder(nullptr) {}
+
+// Linux XP2 RVA 0x2ceea90
+GameCore::Pathfinder::Instance * Area::Builder::GetPathfinder() {
+    return m_pkAreaFinder;
+}
+
+} // namespace GameCore::Map

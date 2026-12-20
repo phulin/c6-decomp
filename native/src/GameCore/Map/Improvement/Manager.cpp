@@ -10,3 +10,14 @@ void Manager::Initialize() {
 }
 
 } // namespace GameCore::Map::Improvement
+
+#include "GameCore/Map/Functions.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a3e900
+Data::TypedVariantManager * Improvement::Manager::GetPropertyValueManager() {
+    return Map::GetInstance().GetPropertyValueManager();
+}
+
+} // namespace GameCore::Map

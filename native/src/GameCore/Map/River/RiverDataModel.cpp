@@ -24,3 +24,17 @@ RiverDataModel::~RiverDataModel() {
 }
 
 } // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de4e50
+uint River::RiverDataModel::GetNumRivers() const {
+    return m_aRivers.size();
+}
+
+// Linux XP2 RVA 0x2de5c40
+bool River::RiverDataModel::CanBeFlooded(int iPlotIndex) const {
+    return GetRiverForFloodplain(iPlotIndex) != NamedRiverTypes{-1};
+}
+
+} // namespace GameCore::Map

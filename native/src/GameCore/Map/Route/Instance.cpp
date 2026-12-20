@@ -11,3 +11,17 @@ Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
     : m_pkOwner(pkOwner) {}
 
 } // namespace GameCore::Map::Route
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bcf360
+const GameCore::Map::Route::Instance::PropertyMap & Route::Instance::GetProperties() const {
+    return m_pkOwner->GetDynamicProperties(Properties::Route);
+}
+
+// Linux XP2 RVA 0x2bcf380
+GameCore::Map::Route::Instance::PropertyMap & Route::Instance::EditProperties() {
+    return m_pkOwner->EditDynamicProperties(Properties::Route);
+}
+
+} // namespace GameCore::Map
