@@ -3,6 +3,7 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "Serialization/MessageStream.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace Simulation::PlayerOperations {
@@ -208,6 +209,8 @@ void PlayerOperation::Execute(const Simulation::PlayerOperations::Manager& manag
 
 namespace GameCore::Cache::Player {
 
+static Manager* ms_pkInstance;
+
 // Linux XP2 RVA 0x271c950
 const Instance* Manager::GetPlayer(Simulation::PlayerOperations::Id player) const {
     return Simulation::PlayerOperations::Hash(player) < players.size() ? players[player] : nullptr;
@@ -239,46 +242,14 @@ void RequestPlayerOperation(const GameCore::Cache::Player::Manager& cache, const
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x2715c90
+// Linux XP2 RVA 0x2715c90
 const GameCore::Cache::Player::Instance * Manager::GetValidPlayer(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2715c90: push   rbp
-    0x2715c91: push   rbx
-    0x2715c92: push   rax
-    0x2715c93: mov    ebp,esi
-    0x2715c95: mov    rbx,rdi
-    0x2715c98: call   1fb8f80 <GameCore::Cache::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2715c9d: test   al,al
-    0x2715c9f: je     2715cae
-    0x2715ca1: movsxd rax,ebp
-    0x2715ca4: mov    rcx,QWORD PTR [rbx+0x20]
-    0x2715ca8: mov    rax,QWORD PTR [rcx+rax*8]
-    0x2715cac: jmp    2715cb0
-    0x2715cae: xor    eax,eax
-    0x2715cb0: add    rsp,0x8
-    0x2715cb4: pop    rbx
-    0x2715cb5: pop    rbp
-    0x2715cb6: ret
-    */
-    ::xp2::unimplemented(0x2715c90);
+    return IsValid(ePlayer) ? GetPlayer(int(ePlayer)) : nullptr;
 }
 
-// XP2 pending 0x2715d10
+// Linux XP2 RVA 0x2715d10
 bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2715d10: push   rax
-    0x2715d11: cmp    esi,0x3f
-    0x2715d14: ja     2715d2a
-    0x2715d16: add    rdi,0x1460
-    0x2715d1d: call   1e69250 <eastl::vector<int, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::operator[](unsigned int) const@plt>
-    0x2715d22: cmp    DWORD PTR [rax],0xffffffff
-    0x2715d25: setne  al
-    0x2715d28: jmp    2715d2c
-    0x2715d2a: xor    eax,eax
-    0x2715d2c: pop    rcx
-    0x2715d2d: ret
-    */
-    ::xp2::unimplemented(0x2715d10);
+    return unsigned(ePlayer) < 64 && to_index[unsigned(ePlayer)] != -1;
 }
 
 // XP2 pending 0x2717a60
@@ -344,8 +315,8 @@ GameCore::Cache::Player::Instance & Manager::EditPlayer(GameCore::PlayerTypes eP
     ::xp2::unimplemented(0x27228e0);
 }
 
-// XP2 pending 0x2763c20
-void Manager::Destruct() {
+// Linux XP2 RVA 0x2763c20
+Manager::~Manager() {
     /* XP2 assembly
     0x2763c20: push   rbx
     0x2763c21: mov    rbx,rdi
@@ -386,7 +357,10 @@ void Manager::Destruct() {
     0x2763ce2: pop    rbx
     0x2763ce3: jmp    1eac090 <std::__1::__vector_base<GameCore::Cache::Player::Instance*, std::__1::allocator<GameCore::Cache::Player::Instance*> >::~__vector_base()@plt>
     */
-    ::xp2::unimplemented(0x2763c20);
+    // Standalone cache views can be nested and destroyed independently.
+    auto** link = &ms_pkInstance;
+    while (*link && *link != this) link = &(*link)->previous;
+    if (*link) *link = previous;
 }
 
 // XP2 pending 0x278a3d0
@@ -542,17 +516,13 @@ int Manager::GetAliveBarbariansCount() const {
     ::xp2::unimplemented(0x27a65a0);
 }
 
-// XP2 pending 0x27d3390
+// Linux XP2 RVA 0x27d3390
 bool Manager::IsInitialized() const {
-    /* XP2 assembly
-    0x27d3390: mov    al,BYTE PTR [rdi]
-    0x27d3392: ret
-    */
-    ::xp2::unimplemented(0x27d3390);
+    return initialized;
 }
 
-// XP2 pending 0x27e36e0
-void Manager::Construct() {
+// Linux XP2 RVA 0x27e36e0
+Manager::Manager(std::span<const Instance* const> slots, decltype(broadcast) send, std::span<const int> playerToIndex) {
     /* XP2 assembly
     0x27e36e0: push   rbp
     0x27e36e1: push   r15
@@ -691,7 +661,20 @@ void Manager::Construct() {
     0x27e3907: mov    r13,rax
     0x27e390a: jmp    27e38b6
     */
-    ::xp2::unimplemented(0x27e36e0);
+    players = slots;
+    broadcast = std::move(send);
+    to_index.fill(-1);
+    if (!playerToIndex.empty()) {
+        if (playerToIndex.size() > to_index.size()) throw std::invalid_argument("invalid cached player map");
+        std::copy(playerToIndex.begin(), playerToIndex.end(), to_index.begin());
+    } else {
+        int index = 0;
+        for (std::size_t i = 0; i < players.size() && i < to_index.size(); ++i)
+            if (players[i]) to_index[i] = index++;
+    }
+    initialized = !players.empty();
+    previous = ms_pkInstance;
+    ms_pkInstance = this;
 }
 
 // XP2 pending 0x27e3910
@@ -955,7 +938,7 @@ void Manager::InitializeLists() {
     ::xp2::unimplemented(0x27e3cd0);
 }
 
-// XP2 pending 0x27e3ce0
+// Linux XP2 RVA 0x27e3ce0
 void Manager::Uninitialize() {
     /* XP2 assembly
     0x27e3ce0: push   rbp
@@ -1008,7 +991,9 @@ void Manager::Uninitialize() {
     0x27e3d7b: pop    rbp
     0x27e3d7c: ret
     */
-    ::xp2::unimplemented(0x27e3ce0);
+    players = {};
+    to_index.fill(-1);
+    initialized = false;
 }
 
 // XP2 pending 0x27e3d80
@@ -1450,13 +1435,10 @@ bool Manager::IsMinor(GameCore::PlayerTypes ePlayer) const {
     ::xp2::unimplemented(0x27e42a0);
 }
 
-// XP2 pending 0x27e42e0
+// Linux XP2 RVA 0x27e42e0
 GameCore::Cache::Player::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x27e42e0: mov    rax,QWORD PTR [rip+0x141f179]        # 3c03460 <GameCore::Cache::Player::ms_pkInstance>
-    0x27e42e7: ret
-    */
-    ::xp2::unimplemented(0x27e42e0);
+    if (!ms_pkInstance) throw std::logic_error("no cached player manager");
+    return *ms_pkInstance;
 }
 
 // XP2 pending 0x27e44f0
@@ -1483,13 +1465,9 @@ GameCore::Cache::Player::Instance * Manager::EditValidPlayer(GameCore::PlayerTyp
     ::xp2::unimplemented(0x27e44f0);
 }
 
-// XP2 pending 0x27f5e50
+// Linux XP2 RVA 0x27f5e50
 const int * Manager::GetPlayerToIndex() const {
-    /* XP2 assembly
-    0x27f5e50: add    rdi,0x1460
-    0x27f5e57: jmp    1ed6670 <eastl::vector<int, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::data() const@plt>
-    */
-    ::xp2::unimplemented(0x27f5e50);
+    return to_index.data();
 }
 
 } // namespace GameCore::Cache::Player

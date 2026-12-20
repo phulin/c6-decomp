@@ -1,3 +1,4 @@
+#include "GameCore/City/Manager.hpp"
 #include "Serialization/AIRecordStream.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "Serialization/Hash.hpp"
@@ -160,10 +161,7 @@ std::ostream& PlayerStream::WriteFormation(std::ostream& out, const GameCore::Fo
     return out;
 }
 
-// The logical owner ID replaces the native cached player pointer.
-// Linux XP2 RVA 0x293b560
-std::istream& PlayerStream::ReadFormation(std::istream& in, GameCore::Formation::Instance& group) {
-    read<Id>(in);
+static void readFormationFields(std::istream& in, GameCore::Formation::Instance& group, bool archive) {
     Read(in, group.id);
     Read(in, group.location);
     ReadPlayerID(in, group.owner);
@@ -177,9 +175,22 @@ std::istream& PlayerStream::ReadFormation(std::istream& in, GameCore::Formation:
     Read(in, group.has_moved);
     Read(in, group.moved_into_zoc);
     Read(in, group.ignores_zoc);
-    ReadPath(in, group.cache.path);
+    // Only the sync archive registers the evaluation flag before the path.
+    if (archive) Read(in, group.evaluating);
+    PlayerStream::ReadPath(in, group.cache.path);
     Read(in, group.cache.location);
     read_vector(in, group.members, read<Hash>);
+}
+
+void PlayerStream::LoadFormationArchive(Serialization::IStream& input, GameCore::Formation::Instance& group) {
+    readFormationFields(input.bytes, group, true);
+}
+
+// The logical owner ID replaces the native cached player pointer.
+// Linux XP2 RVA 0x293b560
+std::istream& PlayerStream::ReadFormation(std::istream& in, GameCore::Formation::Instance& group) {
+    read<Id>(in);
+    readFormationFields(in, group, false);
     group.evaluating = false;
     group.GetAutoArchive().SetID(group.GetComponentID().GetBits());
     return in;
@@ -1059,6 +1070,24 @@ void visit_player(const PlayerManagerStream& stream, const Initializer& game,
     visit(records);
 }
 } // namespace
+
+FAutoArchive* PlayerManagerStream::CreateCity(const Initializer& game, FAutoArchiveHeader& header,
+                                               Serialization::IStream& input) const {
+    const GameCore::Player::ComponentID key{header.GetID()};
+    if (!key.IsValid() || key.GetType() != GameCore::Player::ComponentID::CITY || unsigned(key.GetPlayer()) >= 64)
+        return nullptr;
+    auto* player = game.GameGetPlayer(int(key.GetPlayer()));
+    if (!player || !player->IsInitialized()) return nullptr;
+    FAutoArchive* result = nullptr;
+    visit_player(*this, game, *player, [&](const PlayerRecords& records) {
+        if (!records.cities) return;
+        const auto& world = records.cities->overrides.world;
+        if (&world.cities.grants.game != &game || (player->roster && &player->roster->player.world != &world))
+            throw std::invalid_argument("city archive bound to a different game or roster");
+        result = GameCore::City::Manager::CreateCity(*records.cities, header, input.bytes);
+    });
+    return result;
+}
 
 std::ostream& PlayerManagerStream::Write(std::ostream& out, const Initializer& game) const {
     if (&codec.config != &game.config) throw std::invalid_argument("player catalog differs from game");

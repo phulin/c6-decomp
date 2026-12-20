@@ -164,6 +164,19 @@ void dispatch() {
     GameCore::Cache::Player::Manager cache{players, [&](const GameCore::Messages::PlayerOperation& message) { sent.push_back(message); }};
     check(!cache.GetPlayer(0) && cache.GetPlayer(1) == &player && !cache.GetPlayer(2) &&
           !cache.GetPlayer(-1), "cache lookup");
+    using GameCore::PlayerTypes;
+    check(&cache.GetInstance() == &cache && cache.IsInitialized() && !cache.IsValid(PlayerTypes{-1}) &&
+          !cache.IsValid(PlayerTypes{64}) && cache.GetValidPlayer(PlayerTypes{1}) == &player &&
+          cache.GetPlayerToIndex()[1] == 0, "cached global and valid ID bounds");
+    {
+        const int mapping[]{-1, -1};
+        GameCore::Cache::Player::Manager nested{players, {}, mapping};
+        check(&cache.GetInstance() == &nested && nested.GetPlayer(1) && !nested.GetValidPlayer(PlayerTypes{1}),
+              "unmapped cached slot excluded from valid players");
+        nested.Uninitialize();
+        check(!nested.IsInitialized() && !nested.GetPlayer(1), "cache teardown detaches borrowed slots");
+    }
+    check(&cache.GetInstance() == &cache, "nested cache release restores the live manager");
     Reports reports;
     GameCore::Player::Operations::Manager registry;
     registry.RegisterHandler(start_observer_mode, [&] { return std::make_unique<Observer>(reports); });
@@ -253,14 +266,11 @@ int main() {
     }
 }
 
-// XP2 test 0x2715c90 Manager::GetValidPlayer
-// XP2 test 0x2715d10 Manager::IsValid
 // XP2 test 0x2717a60 Manager::GetAliveIDs
 // XP2 test 0x2722890 Manager::GetLocalPlayer
 // XP2 test 0x27228a0 Manager::GetLocalObserver
 // XP2 test 0x27228b0 Manager::ObserverCanSeePlayer
 // XP2 test 0x27228e0 Manager::EditPlayer
-// XP2 test 0x2763c20 Manager::~Manager
 // XP2 test 0x278a3d0 Manager::GetWasEverAlive
 // XP2 test 0x278a430 Manager::GetAlive
 // XP2 test 0x279b5c0 Manager::GetPlayerToID
@@ -278,13 +288,10 @@ int main() {
 // XP2 test 0x27a6580 Manager::GetWasEverAliveMajorsCount
 // XP2 test 0x27a6590 Manager::GetAliveMinorsCount
 // XP2 test 0x27a65a0 Manager::GetAliveBarbariansCount
-// XP2 test 0x27d3390 Manager::IsInitialized
-// XP2 test 0x27e36e0 Manager::Manager
 // XP2 test 0x27e3910 Manager::ClearLists
 // XP2 test 0x27e39b0 Manager::Initialize
 // XP2 test 0x27e3b10 Manager::AllocateInstance
 // XP2 test 0x27e3cd0 Manager::InitializeLists
-// XP2 test 0x27e3ce0 Manager::Uninitialize
 // XP2 test 0x27e3d80 Manager::DeallocateInstance
 // XP2 test 0x27e3e30 Manager::Update
 // XP2 test 0x27e3f00 Manager::UpdateLists
@@ -294,8 +301,6 @@ int main() {
 // XP2 test 0x27e4220 Manager::IsBarbarian
 // XP2 test 0x27e4260 Manager::IsMajor
 // XP2 test 0x27e42a0 Manager::IsMinor
-// XP2 test 0x27e42e0 Manager::GetInstance
 // XP2 test 0x27e44f0 Manager::EditValidPlayer
-// XP2 test 0x27f5e50 Manager::GetPlayerToIndex
 
 // XP2 test 0x2d26de0 PlayerOperation::DebugPrintBody

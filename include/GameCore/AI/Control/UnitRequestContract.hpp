@@ -42,6 +42,8 @@ public:
     // XP2 declaration 0x200bf70
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const override;
 protected:
+    void loadArchiveFields(Serialization::IStream&) override;
+    void readPayload(std::istream&);
     void Read(Serialization::IStream & stream) override;
     void Write(Serialization::OStream & stream) const override;
 private:

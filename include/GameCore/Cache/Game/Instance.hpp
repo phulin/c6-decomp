@@ -25,6 +25,8 @@
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Game/IInstance.hpp"
 
+namespace Simulation::YieldMonitor { struct Context; }
+
 namespace GameCore::Cache::Game {
 
 class Instance : public GameCore::Game::IInstance {
@@ -73,6 +75,8 @@ public:
     static void Fill(const GameCore::Game::Instance * pkGame, GameCore::Game::Reflection::Variants1 * pkData, bool bOnlyChanged);
     // XP2 declaration 0x27633d0
     void Uninitialize();
+    // The standalone game supplies only the live yield monitor and player table.
+    static void Uninitialize(Simulation::YieldMonitor::Context*, GameCore::Cache::Player::Manager*);
     // XP2 declaration 0x2763530
     void Update(const GameCore::Game::Instance * pkGame, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x2763820

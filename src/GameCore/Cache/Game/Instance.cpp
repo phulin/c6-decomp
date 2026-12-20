@@ -1,4 +1,11 @@
 #include "GameCore/Cache/Game/Instance.hpp"
+#include "GameCore/Cache/Game/VictoryManager.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/YieldMonitor/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 
 namespace GameCore::Cache::Game {
 
@@ -643,7 +650,13 @@ void Instance::Fill(const GameCore::Game::Instance * pkGame, GameCore::Game::Ref
     xp2::unimplemented(0x27633c0);
 }
 
-// XP2 pending 0x27633d0
+// Shared prefix for a standalone game with no presentation caches.
+void Instance::Uninitialize(Simulation::YieldMonitor::Context* yields, Player::Manager* players) {
+    if (yields) Simulation::YieldMonitor::EditInstance(*yields).Uninitialize();
+    if (players) players->Uninitialize();
+}
+
+// Linux XP2 RVA 0x27633d0
 void Instance::Uninitialize() {
     /* XP2 assembly
     0x27633d0: push   r14
@@ -719,7 +732,32 @@ void Instance::Uninitialize() {
     0x2763527: pop    r14
     0x2763529: jmp    1faade0 <GameCore::Cache::Dispatcher::Uninitialize()@plt>
     */
-    xp2::unimplemented(0x27633d0);
+    auto* game = GameCore::Context::Globals::GetGame();
+    auto* state = game && game->components ? game->components->state.get() : nullptr;
+    Uninitialize(state ? state->yield_monitor.get() : nullptr, &m_kPlayerManager);
+    m_kTradeManager.Uninitialize();
+    m_kGreatPeople.Uninitialize();
+    m_kQuestsManager.Uninitialize();
+    m_kReligion.Uninitialize();
+    m_kHistoryManager.Uninitialize();
+    m_kEras.Uninitialize();
+    m_pkMap->Uninitialize();
+    m_kObjectPairing.Uninitialize();
+    m_kGossipManager.Uninitialize();
+    m_kFalloutManager.Uninitialize();
+    m_kNationalParks.Uninitialize();
+    m_pkVictoryManager->Uninitialize();
+    m_kGameDiplomacy.Uninitialize();
+    m_kEmergencyManager.Uninitialize();
+    m_kTechs.Uninitialize();
+    m_kCulture.Uninitialize();
+    m_kHeroesManager.Uninitialize();
+    m_kEconomicManager.Uninitialize();
+    m_kBarbarianManager.Uninitialize();
+    m_kProperties.clear();
+    for (unsigned index = 0; index < GetComponentCount(); ++index)
+        EditComponentByIndex(index)->Uninitialize();
+    Dispatcher::Uninitialize();
 }
 
 // XP2 pending 0x2763530

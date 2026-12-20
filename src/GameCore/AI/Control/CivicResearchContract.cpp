@@ -58,6 +58,15 @@ void CivicResearchContract::Read(Serialization::IStream & stream) {
     unsigned version;
     Simulation::MessageStream::Read(in, version);
     if (version != 1) throw std::invalid_argument("unsupported XP2 CivicResearchContract version");
+    readPayload(in);
+}
+
+void CivicResearchContract::loadArchiveFields(Serialization::IStream& stream) {
+    Contract::loadArchiveFields(stream);
+    readPayload(stream.bytes);
+}
+
+void CivicResearchContract::readPayload(std::istream& in) {
     m_goalCivic.edit() = CivicTypes(Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions()));
     m_nextCivic.edit() = CivicTypes(Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions()));
 }

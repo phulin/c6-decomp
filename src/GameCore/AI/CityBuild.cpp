@@ -3682,6 +3682,18 @@ const char * Contract::GetStatusString(ContractProgress progress) const {
     ::xp2::unimplemented(0x2018bd0);
 }
 
+void Contract::loadArchiveFields(Serialization::IStream& stream) {
+    auto& in = stream.bytes;
+    stream >> m_status.m_value;
+    Simulation::MessageStream::Read(in, m_priority.m_value);
+    Simulation::MessageStream::Read(in, m_timeLimit.m_value);
+    Simulation::MessageStream::Read(in, m_timeEstimate.m_value);
+    Simulation::MessageStream::Read(in, m_id.m_value);
+    Simulation::MessageStream::Read(in, m_owner.m_value);
+    Simulation::MessageStream::Read(in, m_player.m_value);
+    Serialization::Read(in, m_extraPresentValue.m_value);
+}
+
 // Linux XP2 RVA 0x2018be0
 void Contract::Read(Serialization::IStream & stream) {
     auto& in = stream.bytes;

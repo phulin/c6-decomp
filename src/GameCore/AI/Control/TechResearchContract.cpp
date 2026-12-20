@@ -146,6 +146,15 @@ void TechResearchContract::Read(Serialization::IStream & stream) {
     unsigned version;
     Simulation::MessageStream::Read(in, version);
     if (version != 2) throw std::invalid_argument("unsupported XP2 TechResearchContract version");
+    readPayload(in);
+}
+
+void TechResearchContract::loadArchiveFields(Serialization::IStream& stream) {
+    Contract::loadArchiveFields(stream);
+    readPayload(stream.bytes);
+}
+
+void TechResearchContract::readPayload(std::istream& in) {
     m_goalTech.edit() = TechTypes(Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions()));
     m_nextTech.edit() = TechTypes(Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions()));
     Simulation::MessageStream::Read(in, m_bestController.m_value);

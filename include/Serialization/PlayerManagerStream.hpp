@@ -20,6 +20,7 @@ struct PlayerManagerStream {
     // A complete v47 participant uses the same definition context for all AI records.
     const GameCore::AI::ValueManager* participant_definitions = nullptr;
 
+    FAutoArchive* CreateCity(const Initializer&, FAutoArchiveHeader&, Serialization::IStream&) const;
     std::ostream& Write(std::ostream&, const Initializer&) const;
     std::istream& Read(std::istream&, Initializer&) const;
 };

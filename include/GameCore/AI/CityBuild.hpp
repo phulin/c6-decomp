@@ -180,6 +180,7 @@ public:
     // XP2 declaration 0x2018bd0
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
     const char * GetStatusString(ContractProgress progress) const;
+    virtual void loadArchiveFields(Serialization::IStream&);
     virtual void Read(Serialization::IStream & stream);
     virtual void Write(Serialization::OStream & stream) const;
     void AddHandle();
