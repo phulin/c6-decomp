@@ -1,0 +1,56 @@
+#pragma once
+
+#include "lua_CFunction.hpp"
+#include "lua_Integer.hpp"
+#include "lua_Number.hpp"
+
+// XP2's C++ Lua entry points. The generated tree supplies the HKS types
+// but omits namespace and global functions.
+int lua_gettop(lua_State*);
+void lua_settop(lua_State*, int);
+void lua_remove(lua_State*, int);
+void lua_pop(lua_State*, int);
+void lua_pushvalue(lua_State*, int);
+void lua_pushnil(lua_State*);
+void lua_pushboolean(lua_State*, int);
+void lua_pushinteger(lua_State*, lua_Integer);
+void lua_pushnumber(lua_State*, lua_Number);
+void lua_pushstring(lua_State*, const char*);
+void lua_pushlightuserdata(lua_State*, void*);
+int lua_type(lua_State*, int);
+int lua_isnil(lua_State*, int);
+int lua_isstring(lua_State*, int);
+const char* lua_tostring(lua_State*, int);
+void* lua_touserdata(lua_State*, int);
+int lua_toboolean(lua_State*, int);
+lua_Integer lua_tointeger(lua_State*, int);
+lua_Number lua_tonumber(lua_State*, int);
+void lua_createtable(lua_State*, int, int);
+void lua_getglobal(lua_State*, const char*);
+void lua_setglobal(lua_State*, const char*);
+void lua_getfield(lua_State*, int, const char*);
+void lua_setfield(lua_State*, int, const char*);
+void lua_rawget(lua_State*, int);
+void lua_rawset(lua_State*, int);
+int lua_setmetatable(lua_State*, int);
+int luaL_error(lua_State*, const char*, ...);
+void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);
+
+namespace Lua::Details {
+void CCallWithErrorHandling(lua_State*, lua_CFunction, void*);
+}
+
+namespace Platform {
+int strcmp(const char*, const char*);
+}
+
+namespace GameCore::Lua {
+void PushScopedInstanceTypeName(lua_State*, int);
+bool CheckScopedInstanceType(lua_State*, int, const char*);
+
+namespace detail {
+inline constexpr int lightUserdata = 2;
+inline constexpr int table = 5;
+void pushGlobalTable(lua_State*, const char*);
+}
+}
