@@ -428,7 +428,12 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
         const Simulation::Int id = world.GetResourceExtractableAt(owner, plot);
         if (id == -1) continue;
         const auto& tile = world.yields.plots.at(index);
-        auto row = std::ranges::find(out, ResourceTypes(id), &ResourceSourceSummary::m_eResource);
+        const ResourceTypes resource{id};
+        // Linux XP2 RVA 0x2b71440
+        const auto matches = [&resource](const ResourceSourceSummary& entry) {
+            return entry.m_eResource == resource;
+        };
+        auto row = std::find_if(out.begin(), out.end(), matches);
         Simulation::Int amount = 0;
         if (Accumulates(id)) {
             amount = consumption_[id]->GetBaseExtractionRate();
@@ -438,7 +443,7 @@ void Resources::GetResourcesExtractedByCity(const GameCore::Map::Improvement::Bu
         } else if (HasDefinition(id)) amount = world.tiles.at(index).GetResourceCount();
         if (row == out.end()) {
             auto& entry = out.emplace_back();
-            entry.m_eResource = ResourceTypes(id);
+            entry.m_eResource = resource;
             entry.m_iResourceAmount = amount;
             entry.m_bAnyPillaged = tile.pillaged;
         } else {
