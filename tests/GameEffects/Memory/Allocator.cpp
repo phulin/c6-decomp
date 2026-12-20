@@ -20,6 +20,9 @@ void check(bool result, const char* reason) {
 
 void lifetimes() {
     using A = Allocator<unsigned>;
+    Allocator<std::shared_ptr<GameEffects::IModifierObject>> objects, other;
+    check(operator==(objects, other) && !operator!=(objects, other) && objects == A{} && !(A{} != objects),
+          "stateless object allocators compare equal across instances and rebound types");
     alignas(A) std::array<unsigned char, sizeof(A)> storage;
     storage.fill(0x5a);
     const auto before = storage;

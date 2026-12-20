@@ -35,15 +35,15 @@ private:
 public:
     // XP2 declaration 0x23ee760
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ee7a0
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23eea30
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     // XP2 declaration 0x23eec20
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject & rhs) const override;
 };
 
 } // namespace GameEffects::Objects

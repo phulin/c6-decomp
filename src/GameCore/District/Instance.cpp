@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -340,21 +343,10 @@ bool Instance::RestoreVisibility() {
     xp2::unimplemented(0x2920a20);
 }
 
-// XP2 pending 0x2920a90
+// Linux XP2 RVA 0x2920a90
 const char * Instance::GetName() const {
-    /* XP2 assembly
-    0x2920a90: push   rax
-    0x2920a91: call   1f017b0 <GameCore::District::Instance::GetDefinition() const@plt>
-    0x2920a96: test   rax,rax
-    0x2920a99: je     2920aa4
-    0x2920a9b: mov    rdi,rax
-    0x2920a9e: pop    rax
-    0x2920a9f: jmp    1f635d0 <GameCore::Definition::District::GetName() const@plt>
-    0x2920aa4: lea    rax,[rip+0x584844]        # 2ea52ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfbbf>
-    0x2920aab: pop    rcx
-    0x2920aac: ret
-    */
-    xp2::unimplemented(0x2920a90);
+    const auto* definition = GameCore::Definitions::GetDistrictDefinitions().At(GetType());
+    return definition ? definition->GetName() : "Unknown Unit";
 }
 
 Instance::Instance(Simulation::DistrictWork& work, Simulation::DistrictConstruction::World* world)

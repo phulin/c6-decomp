@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x2331500	GameEffects::ModifierSystem::GetModifierAffectedByCount	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
 0x23315c0	Simulation::Modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
 0x2331780	Simulation::Modifiers::TrackedSubject::~TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2331890	GameEffects::Modifiers::DynamicModifierComparator::operator()	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	Concrete object order supplied by Less
+0x2331890	GameEffects::Modifiers::DynamicModifierComparator::operator()	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	Virtual IModifierObject::operator< dispatch, with null before non-null.
 0x2331920	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp archive_lifetime	implemented	Disabled load temporary in 0x232ffd0. Same seven archive fields as gameplay. Local archive substitutes for global sync manager, using simulation reference types. Ordered field loading is described at 0x232ffd0 in dynamic_metadata.tsv.
 0x2331e30	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections, archive_lifetime	implemented	Gameplay constructor binds the same archive as the dummy with disabled false. Host supplies concrete object, definition, collection, effect, resolver and removal callback.
 0x2332b90	GameEffects::Modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-

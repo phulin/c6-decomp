@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x23ef290	GameEffects::Objects::ProposedCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef2d0	GameEffects::Objects::ProposedCombat::GetName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef310	GameEffects::Objects::ProposedCombat::QueryInterface	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Optional diagnostic callback for unsupported interfaces.
-0x23ef540	GameEffects::Objects::ProposedCombat::Less	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef540	GameEffects::Objects::ProposedCombat::operator<	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef5d0	GameEffects::Objects::ProposedCombat::Equal	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef630	GameEffects::Objects::ProposedCombat::IsTemporary	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef640	GameEffects::Objects::ProposedCombat::EditCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-

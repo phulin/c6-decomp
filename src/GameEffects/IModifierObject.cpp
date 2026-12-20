@@ -1,5 +1,16 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
+
+namespace GameEffects::Memory {
+using ObjectAllocator = Allocator<std::shared_ptr<IModifierObject>>;
+
+// Linux XP2 RVA 0x2446bc0
+template bool operator==(const ObjectAllocator&, const ObjectAllocator&) noexcept;
+
+// Linux XP2 RVA 0x24469d0
+template bool operator!=(const ObjectAllocator&, const ObjectAllocator&) noexcept;
+} // namespace GameEffects::Memory
 
 namespace Simulation::Modifiers {
 

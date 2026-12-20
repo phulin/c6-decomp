@@ -152,15 +152,14 @@ struct PlotYields final : ModifierObject, ICityInterface, IGameInterface, IPlaye
 public:
     // XP2 declaration 0x23ede40
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ede80
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23ee010
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
-    bool operator<(const GameEffects::IModifierObject& rhs) const;
-    bool Less(const ModifierObject& other) const override;
+    bool operator<(const GameEffects::IModifierObject& rhs) const override;
     ~PlotYields() override;
 };
 

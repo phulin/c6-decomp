@@ -17,7 +17,7 @@ public:
     Governor(GameCore::Player::Governors& manager, const GameCore::Governor::Instance* governor, Simulation::Governors::Int subtype, Simulation::Governors::Int subvalue);
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report) override;
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
-    bool Less(const ModifierObject& other) const override;
+    bool operator<(const GameEffects::IModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
     const GameCore::Governor::Instance* GetGovernor() const override;
     GameCore::Governor::Instance* EditGovernor() override;
@@ -51,10 +51,10 @@ private:
 public:
     // XP2 declaration 0x23ebc40
     // DWARF: virtual std::__1::string GetTypeName() const;
-    std::string GetTypeName() const;
+    std::string GetTypeName() const override;
     // XP2 declaration 0x23ebc80
     // DWARF: virtual std::__1::string GetName() const;
-    std::string GetName() const;
+    std::string GetName() const override;
     // XP2 declaration 0x23ebeb0
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;

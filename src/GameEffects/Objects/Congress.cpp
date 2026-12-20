@@ -36,56 +36,14 @@ Simulation::Modifiers::Events::ObjectInterface* Congress::QueryInterface(const S
     return nullptr;
 }
 
-// XP2 pending 0x23e9a40
+// Linux XP2 RVA 0x23e9a40
 std::string Congress::GetTypeName() const {
-    /* XP2 assembly
-    0x23e9a40: push   r14
-    0x23e9a42: push   rbx
-    0x23e9a43: push   rax
-    0x23e9a44: mov    rbx,rdi
-    0x23e9a47: xorps  xmm0,xmm0
-    0x23e9a4a: movups XMMWORD PTR [rbx],xmm0
-    0x23e9a4d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e9a55: lea    r14,[rip+0xabb5ce]        # 2ea502a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf8fa>
-    0x23e9a5c: mov    rdi,r14
-    0x23e9a5f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e9a64: mov    rdi,rbx
-    0x23e9a67: mov    rsi,r14
-    0x23e9a6a: mov    rdx,rax
-    0x23e9a6d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e9a72: mov    rax,rbx
-    0x23e9a75: add    rsp,0x8
-    0x23e9a79: pop    rbx
-    0x23e9a7a: pop    r14
-    0x23e9a7c: ret
-    */
-    ::xp2::unimplemented(0x23e9a40);
+    return "LOC_MODIFIER_OBJECT_CONGRESS";
 }
 
-// XP2 pending 0x23e9a80
+// Linux XP2 RVA 0x23e9a80
 std::string Congress::GetName() const {
-    /* XP2 assembly
-    0x23e9a80: push   r14
-    0x23e9a82: push   rbx
-    0x23e9a83: push   rax
-    0x23e9a84: mov    rbx,rdi
-    0x23e9a87: xorps  xmm0,xmm0
-    0x23e9a8a: movups XMMWORD PTR [rbx],xmm0
-    0x23e9a8d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23e9a95: lea    r14,[rip+0xabb5ab]        # 2ea5047 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf917>
-    0x23e9a9c: mov    rdi,r14
-    0x23e9a9f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23e9aa4: mov    rdi,rbx
-    0x23e9aa7: mov    rsi,r14
-    0x23e9aaa: mov    rdx,rax
-    0x23e9aad: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23e9ab2: mov    rax,rbx
-    0x23e9ab5: add    rsp,0x8
-    0x23e9ab9: pop    rbx
-    0x23e9aba: pop    r14
-    0x23e9abc: ret
-    */
-    ::xp2::unimplemented(0x23e9a80);
+    return "World Congress";
 }
 
 // XP2 pending 0x23e9b50
@@ -165,43 +123,10 @@ std::string Congress::ToString() const {
     ::xp2::unimplemented(0x23e9b50);
 }
 
-// XP2 pending 0x23e9ca0
-bool Congress::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23e9ca0: push   r15
-    0x23e9ca2: push   r14
-    0x23e9ca4: push   rbx
-    0x23e9ca5: mov    rbx,rsi
-    0x23e9ca8: movabs r14,0xf7dc5fc25faaad8a
-    0x23e9cb2: movabs r15,0x41ea25c94cc798de
-    0x23e9cbc: mov    rax,QWORD PTR [rbx]
-    0x23e9cbf: mov    rdi,rbx
-    0x23e9cc2: call   QWORD PTR [rax+0x10]
-    0x23e9cc5: mov    rdi,rax
-    0x23e9cc8: mov    rsi,rdx
-    0x23e9ccb: mov    rdx,r15
-    0x23e9cce: mov    rcx,r14
-    0x23e9cd1: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23e9cd6: test   al,al
-    0x23e9cd8: je     23e9ce2
-    0x23e9cda: xor    eax,eax
-    0x23e9cdc: pop    rbx
-    0x23e9cdd: pop    r14
-    0x23e9cdf: pop    r15
-    0x23e9ce1: ret
-    0x23e9ce2: mov    rax,QWORD PTR [rbx]
-    0x23e9ce5: mov    rdi,rbx
-    0x23e9ce8: call   QWORD PTR [rax+0x10]
-    0x23e9ceb: mov    rdi,rax
-    0x23e9cee: mov    rsi,rdx
-    0x23e9cf1: mov    rdx,r15
-    0x23e9cf4: mov    rcx,r14
-    0x23e9cf7: pop    rbx
-    0x23e9cf8: pop    r14
-    0x23e9cfa: pop    r15
-    0x23e9cfc: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    */
-    ::xp2::unimplemented(0x23e9ca0);
+// Linux XP2 RVA 0x23e9ca0
+bool Congress::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    return false;
 }
 
 } // namespace GameEffects::Objects

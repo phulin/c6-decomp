@@ -300,64 +300,20 @@ void NoCultureBorderExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 namespace GameEffects::Objects {
 
-bool PlotYields::Less(const ModifierObject& other) const { return *this < other; }
-
 // Linux XP2 RVA 0x23ede20
 Simulation::Modifiers::ObjectTypeId PlotYields::GetTypeId() const {
     return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(
         std::array{0x4003d094d30ce7a4ULL, 0xf7ff8c89c67b0fa9ULL});
 }
 
-// XP2 pending 0x23ede40
+// Linux XP2 RVA 0x23ede40
 std::string PlotYields::GetTypeName() const {
-    /* XP2 assembly
-    0x23ede40: push   r14
-    0x23ede42: push   rbx
-    0x23ede43: push   rax
-    0x23ede44: mov    rbx,rdi
-    0x23ede47: xorps  xmm0,xmm0
-    0x23ede4a: movups XMMWORD PTR [rbx],xmm0
-    0x23ede4d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ede55: lea    r14,[rip+0xab7357]        # 2ea51b3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfa83>
-    0x23ede5c: mov    rdi,r14
-    0x23ede5f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ede64: mov    rdi,rbx
-    0x23ede67: mov    rsi,r14
-    0x23ede6a: mov    rdx,rax
-    0x23ede6d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ede72: mov    rax,rbx
-    0x23ede75: add    rsp,0x8
-    0x23ede79: pop    rbx
-    0x23ede7a: pop    r14
-    0x23ede7c: ret
-    */
-    ::xp2::unimplemented(0x23ede40);
+    return "LOC_MODIFIER_OBJECT_PLOT_YIELDS";
 }
 
-// XP2 pending 0x23ede80
+// Linux XP2 RVA 0x23ede80
 std::string PlotYields::GetName() const {
-    /* XP2 assembly
-    0x23ede80: push   r14
-    0x23ede82: push   rbx
-    0x23ede83: push   rax
-    0x23ede84: mov    rbx,rdi
-    0x23ede87: xorps  xmm0,xmm0
-    0x23ede8a: movups XMMWORD PTR [rbx],xmm0
-    0x23ede8d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ede95: lea    r14,[rip+0xaa8d73]        # 2e96c0f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x14df>
-    0x23ede9c: mov    rdi,r14
-    0x23ede9f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23edea4: mov    rdi,rbx
-    0x23edea7: mov    rsi,r14
-    0x23edeaa: mov    rdx,rax
-    0x23edead: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23edeb2: mov    rax,rbx
-    0x23edeb5: add    rsp,0x8
-    0x23edeb9: pop    rbx
-    0x23edeba: pop    r14
-    0x23edebc: ret
-    */
-    ::xp2::unimplemented(0x23ede80);
+    return "PlotYields";
 }
 
 // XP2 pending 0x23ee010

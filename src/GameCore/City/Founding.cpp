@@ -2073,13 +2073,9 @@ bool Instance::IsKindOf(unsigned int type) const { return type == 0; }
 // Linux XP2 RVA 0x2894380
 bool Instance::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
-// XP2 pending 0x2894b30
+// Linux XP2 RVA 0x2894b30
 const char * Instance::GetName() const {
-    /* XP2 assembly
-    0x2894b30: add    rdi,0x8a8
-    0x2894b37: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2894b30);
+    return name.c_str();
 }
 
 // XP2 pending 0x2894b40

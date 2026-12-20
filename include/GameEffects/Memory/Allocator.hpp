@@ -48,10 +48,15 @@ public:
     void destroy(U* ptr) {
         std::destroy_at(ptr);
     }
-
-    template<class U>
-    bool operator==(const Allocator<U>&) const noexcept { return true; }
 };
+
+template<class T, class U>
+bool operator==(const Allocator<T>&, const Allocator<U>&) noexcept { return true; }
+
+template<class T, class U>
+bool operator!=(const Allocator<T>& lhs, const Allocator<U>& rhs) noexcept {
+    return !(lhs == rhs);
+}
 
 // Keep the nontrivial by-value calling convention of the Linux specializations.
 // Linux XP2 template Allocator.default

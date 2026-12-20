@@ -61,6 +61,14 @@ namespace Simulation::Requirements {
 
 ModifierObject::ModifierObject(std::int32_t id) : instance_id(id) {}
 
+// Synthetic requirement objects have no native display strings.
+std::string ModifierObject::GetName() const { return {}; }
+std::string ModifierObject::GetTypeName() const { return {}; }
+bool ModifierObject::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    return GetInstanceId() < rhs.GetInstanceId();
+}
+
 Simulation::Modifiers::ObjectTypeId ModifierObject::GetTypeId() const { return {}; }
 
 GameEffects::IModifierObjectInterface* ModifierObject::QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) {

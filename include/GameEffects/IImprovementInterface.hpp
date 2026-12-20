@@ -1,14 +1,14 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects {
 
-// Native base: public GameEffects::IModifierObjectInterface
-class IImprovementInterface {
+class IImprovementInterface : public IModifierObjectInterface {
 public:
     // XP2 declaration 0x242fe20
     IImprovementInterface();
+    virtual GameCore::ImprovementTypes GetImprovement() const = 0;
 };
 
 } // namespace GameEffects

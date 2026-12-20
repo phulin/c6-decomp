@@ -52,56 +52,14 @@ Simulation::Modifiers::Events::ObjectInterface* Game::QueryInterface(const Simul
 // Linux XP2 RVA 0x23eb6a0
 Simulation::Modifiers::Object Game::GetPrimaryObject() { return Simulation::Modifiers::Events::MakeGameObject(objects, 0, 0); }
 
-// XP2 pending 0x23eb6c0
+// Linux XP2 RVA 0x23eb6c0
 std::string Game::GetTypeName() const {
-    /* XP2 assembly
-    0x23eb6c0: push   r14
-    0x23eb6c2: push   rbx
-    0x23eb6c3: push   rax
-    0x23eb6c4: mov    rbx,rdi
-    0x23eb6c7: xorps  xmm0,xmm0
-    0x23eb6ca: movups XMMWORD PTR [rbx],xmm0
-    0x23eb6cd: mov    QWORD PTR [rbx+0x10],0x0
-    0x23eb6d5: lea    r14,[rip+0xab9a19]        # 2ea50f5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf9c5>
-    0x23eb6dc: mov    rdi,r14
-    0x23eb6df: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23eb6e4: mov    rdi,rbx
-    0x23eb6e7: mov    rsi,r14
-    0x23eb6ea: mov    rdx,rax
-    0x23eb6ed: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23eb6f2: mov    rax,rbx
-    0x23eb6f5: add    rsp,0x8
-    0x23eb6f9: pop    rbx
-    0x23eb6fa: pop    r14
-    0x23eb6fc: ret
-    */
-    ::xp2::unimplemented(0x23eb6c0);
+    return "LOC_MODIFIER_OBJECT_GAME";
 }
 
-// XP2 pending 0x23eb700
+// Linux XP2 RVA 0x23eb700
 std::string Game::GetName() const {
-    /* XP2 assembly
-    0x23eb700: push   r14
-    0x23eb702: push   rbx
-    0x23eb703: push   rax
-    0x23eb704: mov    rbx,rdi
-    0x23eb707: xorps  xmm0,xmm0
-    0x23eb70a: movups XMMWORD PTR [rbx],xmm0
-    0x23eb70d: mov    QWORD PTR [rbx+0x10],0x0
-    0x23eb715: lea    r14,[rip+0xb7e864]        # 2f69f80 <RecycledIDContainerVersion_Current+0x36c>
-    0x23eb71c: mov    rdi,r14
-    0x23eb71f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23eb724: mov    rdi,rbx
-    0x23eb727: mov    rsi,r14
-    0x23eb72a: mov    rdx,rax
-    0x23eb72d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23eb732: mov    rax,rbx
-    0x23eb735: add    rsp,0x8
-    0x23eb739: pop    rbx
-    0x23eb73a: pop    r14
-    0x23eb73c: ret
-    */
-    ::xp2::unimplemented(0x23eb700);
+    return "Game";
 }
 
 // XP2 pending 0x23eb7d0
@@ -130,61 +88,12 @@ std::string Game::ToString() const {
     ::xp2::unimplemented(0x23eb7d0);
 }
 
-// XP2 pending 0x23eb810
-bool Game::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23eb810: push   r15
-    0x23eb812: push   r14
-    0x23eb814: push   r12
-    0x23eb816: push   rbx
-    0x23eb817: push   rax
-    0x23eb818: mov    rbx,rsi
-    0x23eb81b: mov    r14,rdi
-    0x23eb81e: movabs r15,0xedce29f9916d4987
-    0x23eb828: movabs r12,0x443a48e2c7d95be2
-    0x23eb832: mov    rax,QWORD PTR [rbx]
-    0x23eb835: mov    rdi,rbx
-    0x23eb838: call   QWORD PTR [rax+0x10]
-    0x23eb83b: mov    rdi,rax
-    0x23eb83e: mov    rsi,rdx
-    0x23eb841: mov    rdx,r12
-    0x23eb844: mov    rcx,r15
-    0x23eb847: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23eb84c: test   al,al
-    0x23eb84e: je     23eb86b
-    0x23eb850: mov    ecx,DWORD PTR [r14+0x100]
-    0x23eb857: mov    edx,DWORD PTR [rbx+0x100]
-    0x23eb85d: mov    al,0x1
-    0x23eb85f: cmp    ecx,edx
-    0x23eb861: jl     23eb8a0
-    0x23eb863: cmp    edx,ecx
-    0x23eb865: jge    23eb890
-    0x23eb867: xor    eax,eax
-    0x23eb869: jmp    23eb8a0
-    0x23eb86b: mov    rax,QWORD PTR [rbx]
-    0x23eb86e: mov    rdi,rbx
-    0x23eb871: call   QWORD PTR [rax+0x10]
-    0x23eb874: mov    rdi,rax
-    0x23eb877: mov    rsi,rdx
-    0x23eb87a: mov    rdx,r12
-    0x23eb87d: mov    rcx,r15
-    0x23eb880: add    rsp,0x8
-    0x23eb884: pop    rbx
-    0x23eb885: pop    r12
-    0x23eb887: pop    r14
-    0x23eb889: pop    r15
-    0x23eb88b: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    0x23eb890: mov    eax,DWORD PTR [r14+0x104]
-    0x23eb897: cmp    eax,DWORD PTR [rbx+0x104]
-    0x23eb89d: setl   al
-    0x23eb8a0: add    rsp,0x8
-    0x23eb8a4: pop    rbx
-    0x23eb8a5: pop    r12
-    0x23eb8a7: pop    r14
-    0x23eb8a9: pop    r15
-    0x23eb8ab: ret
-    */
-    ::xp2::unimplemented(0x23eb810);
+// Linux XP2 RVA 0x23eb810
+bool Game::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Game&>(rhs);
+    return std::tie(subtype, value) <
+           std::tie(other.subtype, other.value);
 }
 
 } // namespace GameEffects::Objects

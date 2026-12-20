@@ -341,38 +341,12 @@ unsigned int Instance::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const {
     ::xp2::unimplemented(0x28e5270);
 }
 
-// XP2 pending 0x28e52f0
+// Linux XP2 RVA 0x28e52f0
 Localization::String Instance::GetTeamName(GameCore::TeamTypes eTeam) const {
-    /* XP2 assembly
-    0x28e52f0: push   rbp
-    0x28e52f1: push   rbx
-    0x28e52f2: push   rax
-    0x28e52f3: mov    ebp,edx
-    0x28e52f5: mov    rbx,rdi
-    0x28e52f8: cmp    ebp,0xffffffff
-    0x28e52fb: je     28e5318
-    0x28e52fd: lea    rsi,[rip+0x640371]        # 2f25675 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xb85>
-    0x28e5304: mov    rdi,rbx
-    0x28e5307: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x28e530c: mov    rdi,rbx
-    0x28e530f: mov    esi,ebp
-    0x28e5311: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x28e5316: jmp    28e5327
-    0x28e5318: lea    rsi,[rip+0x640340]        # 2f2565f <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xb6f>
-    0x28e531f: mov    rdi,rbx
-    0x28e5322: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x28e5327: mov    rax,rbx
-    0x28e532a: add    rsp,0x8
-    0x28e532e: pop    rbx
-    0x28e532f: pop    rbp
-    0x28e5330: ret
-    0x28e5331: mov    rbp,rax
-    0x28e5334: mov    rdi,rbx
-    0x28e5337: call   1e2f960 <Localization::String::~String()@plt>
-    0x28e533c: mov    rdi,rbp
-    0x28e533f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28e52f0);
+    if (eTeam == GameCore::TeamTypes(-1)) return Localization::Lookup("LOC_TEAM_UNKNOWN_NAME");
+    auto label = Localization::Lookup("LOC_TEAM_GENERIC_NAME");
+    label << int(eTeam);
+    return label;
 }
 
 // XP2 pending 0x28e5650

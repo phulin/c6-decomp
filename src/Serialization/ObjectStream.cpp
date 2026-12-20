@@ -340,7 +340,7 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::I
     const auto type = object->GetImprovement();
     wire::Write(out, 3u);
     wire::Write(out, plot ? plot->GetIndex(objects.plots.map) : -1);
-    WriteImprovement(out, rows, type);
+    WriteImprovement(out, rows, int(type));
     wire::Write(out, object->GetCityComponentId());
     return WritePlayerID(out, int(object->GetPlayerId()));
 }

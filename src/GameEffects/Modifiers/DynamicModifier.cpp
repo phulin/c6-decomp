@@ -62,8 +62,7 @@ bool ModifierObject::Equal(const ModifierObject& other) const {
 }
 
 bool ModifierObject::Less(const ModifierObject& other) const {
-    if (GetTypeId() != other.GetTypeId()) return other.GetTypeId() < GetTypeId();
-    return instance_id < other.instance_id;
+    return *this < other;
 }
 
 // Linux XP2 RVA 0x2335920
@@ -134,7 +133,7 @@ namespace GameEffects::Modifiers {
 // Linux XP2 RVA 0x2331890
 bool DynamicModifierComparator::operator()(const Simulation::Modifiers::Object& a, const Simulation::Modifiers::Object& b) const {
     if (!a || !b) return !a && b;
-    return a->Less(*b);
+    return *a < *b;
 }
 
 } // namespace GameEffects::Modifiers
