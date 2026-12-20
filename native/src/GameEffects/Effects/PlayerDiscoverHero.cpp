@@ -1,0 +1,29 @@
+#include "GameEffects/Effects/PlayerDiscoverHero.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23707e0
+bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370580
+const char * PlayerDiscoverHero::GetTypeName() { return "EFFECT_PLAYER_DISCOVER_HERO"; }
+
+// Linux XP2 RVA 0x2370590
+void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.Argument("HeroClassType")
+        .Description("The Hero Class to grant.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_HEROCLASS")
+        .IsRequired();
+}
+
+} // namespace GameEffects::Effects

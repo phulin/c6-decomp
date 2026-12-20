@@ -1,0 +1,18 @@
+#include "GameEffects/Effects/AdjustPlayerEraScorePerCurrentCivic.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a67a0
+const char * AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CURRENT_CIVIC"; }
+
+// Linux XP2 RVA 0x23a67b0
+void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

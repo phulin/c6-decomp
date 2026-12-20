@@ -1,0 +1,28 @@
+#include "GameEffects/Effects/GrantFreeGreatPersonClassInCity.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Happiness.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x236ac90
+bool GameEffects::Effects::GrantFreeGreatPersonClassInCity::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236ab40
+const char * GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"; }
+
+// Linux XP2 RVA 0x236ab50
+void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

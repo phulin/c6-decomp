@@ -1,0 +1,42 @@
+#include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22460a0
+void GameCore::Definition::RandomEvent_PillagedDistrict::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22fa540
+void GameCore::Definition::RandomEvent_PillagedDistrict::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2a138d0
+uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetRandomEventTypeHash() const {
+    return m_RandomEventTypeHash;
+}
+
+// Linux XP2 RVA 0x2a138e0
+uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetDistrictTypeHash() const {
+    return m_DistrictTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2209900
+void RandomEvent_PillagedDistrict::SetDistrictType(const char * districtType) {
+    m_DistrictType = districtType ? districtType : "";
+    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
+}
+
+// Linux XP2 RVA 0x2209940
+void RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+}
+
+// Linux XP2 RVA 0x231db70
+void RandomEvent_PillagedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

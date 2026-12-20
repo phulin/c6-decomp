@@ -1,0 +1,56 @@
+#include "GameCore/Definition/NamedSea.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22409e0
+void GameCore::Definition::NamedSea::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a470
+int32 GameCore::Definition::NamedSea::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22ec640
+void GameCore::Definition::NamedSea::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22ecb70
+uint32 GameCore::Definition::NamedSea::GetTypeHash() const {
+    return m_NamedSeaTypeHash;
+}
+
+// Linux XP2 RVA 0x2df2f70
+uint32 GameCore::Definition::NamedSea::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22042d0
+void NamedSea::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x22042f0
+void NamedSea::SetNamedSeaType(const char * namedSeaType) {
+    m_NamedSeaType = namedSeaType ? namedSeaType : "";
+    m_NamedSeaTypeHash = namedSeaType ? GameCore::Utilities::MakeHash(namedSeaType) : 0;
+}
+
+// Linux XP2 RVA 0x231d280
+void NamedSea::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231d2b0
+const char * NamedSea::GetTypeName() const {
+    return m_NamedSeaType.c_str();
+}
+
+// Linux XP2 RVA 0x2df29a0
+const char * NamedSea::GetName() const { return m_Name.c_str(); }
+
+} // namespace GameCore::Definition

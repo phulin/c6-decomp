@@ -1,0 +1,19 @@
+#include "GameCore/WorldBuilder/Unit/Manager.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+
+namespace GameCore::WorldBuilder::Unit {
+
+// Linux XP2 RVA 0x2d74000
+void Manager::Initialize() {
+    return;
+}
+
+// Linux XP2 RVA 0x2d74010
+void Manager::Uninitialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Unit

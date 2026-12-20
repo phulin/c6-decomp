@@ -1,0 +1,26 @@
+#include "GameEffects/Effects/AdjustPlayerValidImprovement.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2352150
+const char * AdjustPlayerValidImprovement::GetTypeName() { return "EFFECT_ADJUST_PLAYER_VALID_IMPROVEMENT"; }
+
+// Linux XP2 RVA 0x2352160
+void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

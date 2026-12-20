@@ -1,0 +1,118 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Area/Builder.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/FeaturePlots.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/InitializationParameters.hpp"
+#include "GameCore/Map/InstanceValues.hpp"
+#include "GameCore/Map/Landmass/Builder.hpp"
+#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Region/Builder.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/StartPositioner.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x2a47f30
+void GameCore::Map::Instance::Setup() {
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a48070
+GameCore::Map::CityPlots & Instance::GetCityPlots() { return m_pkValues->m_kCityPlots; }
+
+// Linux XP2 RVA 0x2a48080
+GameCore::Map::FeaturePlots & Instance::EditFeaturePlots() { return m_pkValues->m_kFeaturePlots; }
+
+// Linux XP2 RVA 0x2a48090
+GameCore::Map::Player::Visibility::Manager & Instance::EditPlayerVisibility() { return m_pkValues->m_kPlayerVisibility; }
+
+// Linux XP2 RVA 0x2a480a0
+GameCore::Map::Area::Builder & Instance::GetAreaBuilder() { return m_pkValues->m_kAreaBuilder; }
+
+// Linux XP2 RVA 0x2a480c0
+GameCore::Map::Region::Builder & Instance::GetRegionBuilder() { return m_pkValues->m_kRegionBuilder; }
+
+// Linux XP2 RVA 0x2a480d0
+GameCore::Map::StartPositioner & Instance::GetStartPositioner() { return m_pkValues->m_kStartPositioner; }
+
+// Linux XP2 RVA 0x2a48370
+GameCore::Map::Continent::Instance * Instance::GetContinentInUse(GameCore::ContinentTypes type) {
+    if (type == GameCore::ContinentTypes{-1}) return nullptr;
+    for (auto& row : EditContinents())
+        if (row.GetContinentType() == type) return &row;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a483e0
+GameCore::Map::Continent::Instance * Instance::AddContinentInUse(GameCore::ContinentTypes type) {
+    if (type == GameCore::ContinentTypes{-1}) return nullptr;
+    if (auto* existing = GetContinentInUse(type)) return existing;
+    Continent::Instance entry;
+    entry.SetContinentType(type);
+    EditContinents().push_back(entry);
+    return &EditContinents().back();
+}
+
+// Linux XP2 RVA 0x2a485f0
+GameCore::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() { return m_pkValues->m_kPlayerVisibility; }
+
+// Linux XP2 RVA 0x2a48730
+const GameCore::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const { return m_pkValues->m_kPlayerVisibility; }
+
+// Linux XP2 RVA 0x2a48760
+const GameCore::Map::CityContainer & Instance::GetCities() const { return m_pkValues->m_kCities; }
+
+// Linux XP2 RVA 0x2a48770
+GameCore::Map::CityContainer & Instance::EditCities() { return m_pkValues->m_kCities; }
+
+// Linux XP2 RVA 0x2a48800
+GameCore::Map::Terrain::Builder & Instance::GetTerrainBuilder() { return m_pkValues->m_kTerrainBuilder; }
+
+// Linux XP2 RVA 0x2a48810
+const GameCore::Map::Terrain::Builder & Instance::GetTerrainBuilder() const { return m_pkValues->m_kTerrainBuilder; }
+
+// Linux XP2 RVA 0x2a48850
+const GameCore::Map::Area::Builder & Instance::GetAreaBuilder() const { return m_pkValues->m_kAreaBuilder; }
+
+// Linux XP2 RVA 0x2a48870
+const GameCore::Map::Region::Builder & Instance::GetRegionBuilder() const { return m_pkValues->m_kRegionBuilder; }
+
+// Linux XP2 RVA 0x2a48880
+const GameCore::Map::StartPositioner & Instance::GetStartPositioner() const { return m_pkValues->m_kStartPositioner; }
+
+// Linux XP2 RVA 0x2a48890
+const GameCore::Map::CityPlots & Instance::GetCityPlots() const { return m_pkValues->m_kCityPlots; }
+
+// Linux XP2 RVA 0x2a488c0
+const GameCore::Map::FeaturePlots & Instance::GetFeaturePlots() const { return m_pkValues->m_kFeaturePlots; }
+
+// Linux XP2 RVA 0x2a496d0
+bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
+
+// Linux XP2 RVA 0x2a496e0
+bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
+
+} // namespace GameCore::Map

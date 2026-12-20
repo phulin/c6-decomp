@@ -1,0 +1,48 @@
+#include "GameCore/Definition/Visibility_XP2.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2277810
+void GameCore::Definition::Visibility_XP2::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2277820
+void GameCore::Definition::Visibility_XP2::SetIsEspionageViewAll(bool espionageViewAll) {
+    this->m_EspionageViewAll = espionageViewAll;
+}
+
+// Linux XP2 RVA 0x2277830
+void GameCore::Definition::Visibility_XP2::SetIsEspionageViewCapital(bool espionageViewCapital) {
+    this->m_EspionageViewCapital = espionageViewCapital;
+}
+
+// Linux XP2 RVA 0x23180e0
+void GameCore::Definition::Visibility_XP2::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2318610
+uint32 GameCore::Definition::Visibility_XP2::GetTypeHash() const {
+    return m_VisibilityTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221f0f0
+void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
+    m_VisibilityType = visibilityType ? visibilityType : "";
+    m_VisibilityTypeHash = visibilityType ? GameCore::Utilities::MakeHash(visibilityType) : 0;
+}
+
+// Linux XP2 RVA 0x231f320
+void Visibility_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231f350
+const char * Visibility_XP2::GetTypeName() const {
+    return m_VisibilityType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -1,0 +1,53 @@
+#include "GameCore/Definition/TurnTimer.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22732a0
+void GameCore::Definition::TurnTimer::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x230e680
+void GameCore::Definition::TurnTimer::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x230ebb0
+uint32 GameCore::Definition::TurnTimer::GetTypeHash() const {
+    return m_TurnTimerTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221aca0
+void TurnTimer::SetDescription(const char * description) {
+    m_Description = description ? description : "";
+}
+
+// Linux XP2 RVA 0x221acc0
+void TurnTimer::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x221ace0
+void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
+    m_TurnTimerType = turnTimerType ? turnTimerType : "";
+    m_TurnTimerTypeHash = turnTimerType ? GameCore::Utilities::MakeHash(turnTimerType) : 0;
+}
+
+// Linux XP2 RVA 0x231ebe0
+void TurnTimer::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231ec10
+const char * TurnTimer::GetTypeName() const {
+    return m_TurnTimerType.c_str();
+}
+
+// Linux XP2 RVA 0x2c85530
+const char * TurnTimer::GetName() const {
+    return m_Name.c_str();
+}
+
+} // namespace GameCore::Definition

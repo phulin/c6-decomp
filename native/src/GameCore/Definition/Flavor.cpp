@@ -1,0 +1,38 @@
+#include "GameCore/Definition/Flavor.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2235090
+void GameCore::Definition::Flavor::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22cd590
+void GameCore::Definition::Flavor::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22cdac0
+uint32 GameCore::Definition::Flavor::GetTypeHash() const {
+    return m_FlavorTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9970
+void Flavor::SetFlavorType(const char * flavorType) {
+    m_FlavorType = flavorType ? flavorType : "";
+    m_FlavorTypeHash = flavorType ? GameCore::Utilities::MakeHash(flavorType) : 0;
+}
+
+// Linux XP2 RVA 0x231c0a0
+void Flavor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231c0d0
+const char * Flavor::GetTypeName() const {
+    return m_FlavorType.c_str();
+}
+
+} // namespace GameCore::Definition

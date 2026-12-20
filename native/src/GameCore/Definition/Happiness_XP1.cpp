@@ -1,0 +1,48 @@
+#include "GameCore/Definition/Happiness_XP1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2239900
+void GameCore::Definition::Happiness_XP1::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2239910
+void GameCore::Definition::Happiness_XP1::SetIdentityPerTurnChange(int32 identityPerTurnChange) {
+    this->m_IdentityPerTurnChange = identityPerTurnChange;
+}
+
+// Linux XP2 RVA 0x22dc240
+void GameCore::Definition::Happiness_XP1::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22dc770
+uint32 GameCore::Definition::Happiness_XP1::GetTypeHash() const {
+    return m_HappinessTypeHash;
+}
+
+// Linux XP2 RVA 0x2be5940
+int32 GameCore::Definition::Happiness_XP1::GetIdentityPerTurnChange() const {
+    return m_IdentityPerTurnChange;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fe680
+void Happiness_XP1::SetHappinessType(const char * happinessType) {
+    m_HappinessType = happinessType ? happinessType : "";
+    m_HappinessTypeHash = happinessType ? GameCore::Utilities::MakeHash(happinessType) : 0;
+}
+
+// Linux XP2 RVA 0x231c9a0
+void Happiness_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231c9d0
+const char * Happiness_XP1::GetTypeName() const {
+    return m_HappinessType.c_str();
+}
+
+} // namespace GameCore::Definition

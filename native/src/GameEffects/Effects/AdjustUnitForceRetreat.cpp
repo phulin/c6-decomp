@@ -1,0 +1,22 @@
+#include "GameEffects/Effects/AdjustUnitForceRetreat.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2357840
+const char * AdjustUnitForceRetreat::GetTypeName() { return "EFFECT_ADJUST_UNIT_FORCE_RETREAT"; }
+
+// Linux XP2 RVA 0x2357850
+void AdjustUnitForceRetreat::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2357860
+bool AdjustUnitForceRetreat::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bForceRetreat = args.GetBooleanValue("ForceRetreat", false);
+    return true;
+}
+
+} // namespace GameEffects::Effects

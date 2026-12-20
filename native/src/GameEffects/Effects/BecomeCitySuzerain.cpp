@@ -1,0 +1,27 @@
+#include "GameEffects/Effects/BecomeCitySuzerain.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x235e8a0
+bool GameEffects::Effects::BecomeCitySuzerain::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235e720
+const char * BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZERAIN"; }
+
+// Linux XP2 RVA 0x235e730
+void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

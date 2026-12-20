@@ -1,0 +1,32 @@
+#include "GameEffects/Effects/GrantCombatAdjacency.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x236a140
+bool GameEffects::Effects::GrantCombatAdjacency::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236a090
+const char * GrantCombatAdjacency::GetTypeName() { return "EFFECT_GRANT_COMBAT_ADJACENCY"; }
+
+// Linux XP2 RVA 0x236a0a0
+void GrantCombatAdjacency::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x236a0b0
+bool GrantCombatAdjacency::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
+    return true;
+}
+
+} // namespace GameEffects::Effects

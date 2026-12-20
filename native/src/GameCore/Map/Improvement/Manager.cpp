@@ -1,0 +1,12 @@
+#include "GameCore/Map/Improvement/Manager.hpp"
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/Map/Instance.hpp"
+
+namespace GameCore::Map::Improvement {
+
+// Linux XP2 RVA 0x2a3e8e0
+void Manager::Initialize() {
+    GetPropertyValueManager()->RegisterKey("Improvement");
+}
+
+} // namespace GameCore::Map::Improvement

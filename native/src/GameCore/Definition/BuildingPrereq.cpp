@@ -1,0 +1,41 @@
+#include "GameCore/Definition/BuildingPrereq.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Building.hpp"
+
+// Linux XP2 RVA 0x2226a30
+void GameCore::Definition::BuildingPrereq::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22874a0
+int32 GameCore::Definition::BuildingPrereq::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22b4550
+void GameCore::Definition::BuildingPrereq::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ed800
+void BuildingPrereq::SetBuilding(const char * building) {
+    m_Building = building ? building : "";
+}
+
+// Linux XP2 RVA 0x21ed820
+void BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
+    m_PrereqBuilding = prereqBuilding ? prereqBuilding : "";
+}
+
+// Linux XP2 RVA 0x22874c0
+void BuildingPrereq::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
+
+// Linux XP2 RVA 0x22874f0
+void BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
+
+// Linux XP2 RVA 0x231b160
+void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

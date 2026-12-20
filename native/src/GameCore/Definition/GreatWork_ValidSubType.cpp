@@ -1,0 +1,61 @@
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2239430
+void GameCore::Definition::GreatWork_ValidSubType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2296930
+int32 GameCore::Definition::GreatWork_ValidSubType::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22da0b0
+void GameCore::Definition::GreatWork_ValidSubType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x297abd0
+uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkSlotTypeHash() const {
+    return m_GreatWorkSlotTypeHash;
+}
+
+// Linux XP2 RVA 0x297abe0
+uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkObjectTypeHash() const {
+    return m_GreatWorkObjectTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x205adf0
+const GameCore::Definition::GreatWorkSlotType * GreatWork_ValidSubType::GetSlotReference() const { return m_SlotReference; }
+
+// Linux XP2 RVA 0x205ae10
+const GameCore::Definition::GreatWorkObjectType * GreatWork_ValidSubType::GetObjectReference() const { return m_ObjectReference; }
+
+// Linux XP2 RVA 0x21fe120
+void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
+}
+
+// Linux XP2 RVA 0x21fe160
+void GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
+    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
+}
+
+// Linux XP2 RVA 0x2296950
+void GreatWork_ValidSubType::SetObjectReference(const GameCore::Definition::GreatWorkObjectType * objectReference) { m_ObjectReference = objectReference; }
+
+// Linux XP2 RVA 0x22969e0
+void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition::GreatWorkSlotType * slotReference) { m_SlotReference = slotReference; }
+
+// Linux XP2 RVA 0x231c840
+void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

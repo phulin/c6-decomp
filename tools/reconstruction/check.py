@@ -1,5 +1,6 @@
 """Check the declaration tree and optionally compile staged bodies with Clang 6."""
 import argparse
+import csv
 from collections import Counter
 import json
 import os
@@ -80,12 +81,12 @@ rule declarations
   deps = gcc
   description = Checking native declarations with Clang 6 and libc++ in C++17 mode
 rule object
-  command = $compiler -fPIC -MD -MF $out.d -MT $out -c $in -o $out
+  command = $compiler -ffunction-sections -fdata-sections -fPIC -MD -MF $out.d -MT $out -c $in -o $out
   depfile = $out.d
   deps = gcc
   description = Compiling $in
 rule link
-  command = cc -o $out $in -pthread -lm -ldl -lgcc_s
+  command = cc -Wl,--gc-sections -o $out $in -pthread -lm -ldl -lgcc_s
   description = Linking $out
 rule archive
   command = ar rcs $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
@@ -94,12 +95,33 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
 """
     targets = ["reconstruction/XP2.stamp"]
     objects = []
+    paths = set()
+    expected = {}
+    table = native / "ports.tsv"
+    if table.exists():
+        with table.open() as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                path = (native / row["output"]).resolve()
+                if not path.is_relative_to(native / "src") or path.suffix != ".cpp":
+                    raise ValueError(f"invalid native source {path}")
+                paths.add(path)
+                if row["linkage"] in expected:
+                    raise ValueError(f"duplicate linkage {row['linkage']}")
+                expected[row["linkage"]] = row["rva"]
     for path in sorted((native / "src").rglob("*.cpp")):
+        if path in paths:
+            continue
         obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
         objects.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     if ports:
-        paths, expected = port_sources(ports)
+        staged, extra = port_sources(ports)
+        if expected.keys() & extra.keys():
+            raise ValueError("staged definitions overlap installed native symbols")
+        expected.update(extra)
+        paths.update(staged)
+    if paths:
+        paths = sorted(paths)
         for i in range(0, len(paths), 60):
             name = f"batch_{i // 60}"
             update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in paths[i:i + 60]))
@@ -107,7 +129,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
             objects.append(obj)
             ninja += f"build {obj}: object reconstruction/{name}.cpp | {quote(wrapper)}\n"
     if objects:
-        archive = "reconstruction/libxp2.a" if ports else "reconstruction/manual.a"
+        archive = "reconstruction/libxp2.a"
         targets.append(archive)
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
     binaries = []
@@ -124,7 +146,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         binaries.append(build / binary)
     update(manifest, ninja)
     rc = subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
-    if not rc and ports:
+    if not rc and expected:
         verify_symbols(work / "libxp2.a", expected)
     if not rc:
         for binary in binaries:

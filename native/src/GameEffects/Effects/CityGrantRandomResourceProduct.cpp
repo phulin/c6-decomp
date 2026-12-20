@@ -1,0 +1,32 @@
+#include "GameEffects/Effects/CityGrantRandomResourceProduct.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x235eeb0
+bool GameEffects::Effects::CityGrantRandomResourceProduct::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235eda0
+const char * CityGrantRandomResourceProduct::GetTypeName() {
+    return "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT";
+}
+
+// Linux XP2 RVA 0x235edb0
+void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.Argument("ResourceType")
+        .Description("The type of Resource the product is made from.")
+        .ArgumentType("text")
+        .IsRequired();
+}
+
+} // namespace GameEffects::Effects

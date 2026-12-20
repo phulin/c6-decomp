@@ -1,0 +1,24 @@
+#include "GameEffects/Effects/GrantPlayerSpecificTechnology.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x236c2e0
+bool GameEffects::Effects::GrantPlayerSpecificTechnology::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236c1f0
+const char * GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECHNOLOGY"; }
+
+// Linux XP2 RVA 0x236c200
+void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

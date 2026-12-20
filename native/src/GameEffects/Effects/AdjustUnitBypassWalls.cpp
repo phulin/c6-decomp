@@ -1,0 +1,15 @@
+#include "GameEffects/Effects/AdjustUnitBypassWalls.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2355a40
+const char * AdjustUnitBypassWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_WALLS"; }
+
+// Linux XP2 RVA 0x2355a50
+void AdjustUnitBypassWalls::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

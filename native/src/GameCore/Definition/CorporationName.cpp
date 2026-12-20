@@ -1,0 +1,34 @@
+#include "GameCore/Definition/CorporationName.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x222b500
+void GameCore::Definition::CorporationName::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x222b510
+void GameCore::Definition::CorporationName::SetID(int32 iD) {
+    this->m_ID = iD;
+}
+
+// Linux XP2 RVA 0x22bafa0
+void GameCore::Definition::CorporationName::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f1a30
+void CorporationName::SetNameType(const char * nameType) {
+    m_NameType = nameType ? nameType : "";
+}
+
+// Linux XP2 RVA 0x21f1a50
+void CorporationName::SetTextKey(const char * textKey) {
+    m_TextKey = textKey ? textKey : "";
+}
+
+// Linux XP2 RVA 0x231b5d0
+void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

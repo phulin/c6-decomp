@@ -1,0 +1,83 @@
+#include "GameCore/Definition/RandomEvent_Yield.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2246220
+void GameCore::Definition::RandomEvent_Yield::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2246230
+void GameCore::Definition::RandomEvent_Yield::SetAmount(int32 amount) {
+    this->m_Amount = amount;
+}
+
+// Linux XP2 RVA 0x2246240
+void GameCore::Definition::RandomEvent_Yield::SetPercentage(int32 percentage) {
+    this->m_Percentage = percentage;
+}
+
+// Linux XP2 RVA 0x2246250
+void GameCore::Definition::RandomEvent_Yield::SetIsReplaceFeature(bool replaceFeature) {
+    this->m_ReplaceFeature = replaceFeature;
+}
+
+// Linux XP2 RVA 0x229d6c0
+int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22fae40
+void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2974b00
+int32 GameCore::Definition::RandomEvent_Yield::GetPercentage() const {
+    return m_Percentage;
+}
+
+// Linux XP2 RVA 0x2974b10
+uint32 GameCore::Definition::RandomEvent_Yield::GetYieldTypeHash() const {
+    return m_YieldTypeHash;
+}
+
+// Linux XP2 RVA 0x2974b20
+int32 GameCore::Definition::RandomEvent_Yield::GetAmount() const {
+    return m_Amount;
+}
+
+// Linux XP2 RVA 0x2974df0
+bool GameCore::Definition::RandomEvent_Yield::IsReplaceFeature() const {
+    return m_ReplaceFeature;
+}
+
+// Linux XP2 RVA 0x2974e00
+uint32 GameCore::Definition::RandomEvent_Yield::GetFeatureTypeHash() const {
+    return m_FeatureTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2209c80
+void RandomEvent_Yield::SetFeatureType(const char * featureType) {
+    m_FeatureType = featureType ? featureType : "";
+    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+}
+
+// Linux XP2 RVA 0x2209cc0
+void RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+}
+
+// Linux XP2 RVA 0x2209d00
+void RandomEvent_Yield::SetYieldType(const char * yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+}
+
+// Linux XP2 RVA 0x231dc00
+void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

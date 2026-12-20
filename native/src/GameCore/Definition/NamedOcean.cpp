@@ -1,0 +1,56 @@
+#include "GameCore/Definition/NamedOcean.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22403a0
+void GameCore::Definition::NamedOcean::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a250
+int32 GameCore::Definition::NamedOcean::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22eafe0
+void GameCore::Definition::NamedOcean::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22eb510
+uint32 GameCore::Definition::NamedOcean::GetTypeHash() const {
+    return m_NamedOceanTypeHash;
+}
+
+// Linux XP2 RVA 0x2df2e30
+uint32 GameCore::Definition::NamedOcean::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2203e30
+void NamedOcean::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x2203e50
+void NamedOcean::SetNamedOceanType(const char * namedOceanType) {
+    m_NamedOceanType = namedOceanType ? namedOceanType : "";
+    m_NamedOceanTypeHash = namedOceanType ? GameCore::Utilities::MakeHash(namedOceanType) : 0;
+}
+
+// Linux XP2 RVA 0x231d1e0
+void NamedOcean::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231d210
+const char * NamedOcean::GetTypeName() const {
+    return m_NamedOceanType.c_str();
+}
+
+// Linux XP2 RVA 0x2df2a30
+const char * NamedOcean::GetName() const { return m_Name.c_str(); }
+
+} // namespace GameCore::Definition

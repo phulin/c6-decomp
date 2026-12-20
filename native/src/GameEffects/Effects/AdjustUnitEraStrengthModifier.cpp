@@ -1,0 +1,20 @@
+#include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x2357210
+bool GameEffects::Effects::AdjustUnitEraStrengthModifier::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2357110
+const char * AdjustUnitEraStrengthModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_ERA_STRENGTH_MODIFIER"; }
+
+// Linux XP2 RVA 0x2357120
+void AdjustUnitEraStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

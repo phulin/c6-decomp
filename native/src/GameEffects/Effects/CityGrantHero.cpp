@@ -1,0 +1,36 @@
+#include "GameEffects/Effects/CityGrantHero.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x235ed90
+bool GameEffects::Effects::CityGrantHero::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x235ebd0
+const char * CityGrantHero::GetTypeName() { return "EFFECT_CITY_GRANT_HERO"; }
+
+// Linux XP2 RVA 0x235ebe0
+void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.Argument("HeroClassType")
+        .Description("The Hero Class to grant.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_HEROCLASS")
+        .IsRequired();
+    info.Argument("LocationBuildingType")
+        .Description("The Building in the city that the Hero will spawn at and be linked with.")
+        .ArgumentType("database")
+        .DatabaseKind("KIND_BUILDING")
+        .IsRequired();
+}
+
+} // namespace GameEffects::Effects

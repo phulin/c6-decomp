@@ -1,0 +1,17 @@
+#include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d7a40
+const char * AdjustUnitDisasterCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_DISASTER_CHARGES"; }
+
+// Linux XP2 RVA 0x23d7a50
+void AdjustUnitDisasterCharges::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

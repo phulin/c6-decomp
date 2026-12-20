@@ -1,0 +1,23 @@
+#include "GameEffects/Effects/ChangeUnitOperationAvailable.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d97e0
+const char * ChangeUnitOperationAvailable::GetTypeName() { return "EFFECT_CHANGE_UNIT_OPERATION_AVAILABILITY"; }
+
+// Linux XP2 RVA 0x23d97f0
+void ChangeUnitOperationAvailable::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

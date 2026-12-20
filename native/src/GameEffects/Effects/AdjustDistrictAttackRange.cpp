@@ -1,0 +1,20 @@
+#include "GameEffects/Effects/AdjustDistrictAttackRange.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23cfe00
+const char * AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_ATTACK_RANGE"; }
+
+// Linux XP2 RVA 0x23cfe10
+void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

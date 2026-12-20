@@ -1,0 +1,64 @@
+#include "GameCore/City/Operations/BaseHandler.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/Operation.hpp"
+#include "GameCore/City/Operations/Request.hpp"
+#include "GameCore/City/Operations/XP2/Build.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Project_YieldConversion.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/SharedParameters/Instance.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x28216c0
+uint GameCore::City::Operations::BaseHandler::GetHash() const {
+    return m_uiOperationTypeHash;
+}
+
+namespace GameCore::City::Operations {
+
+// Linux XP2 RVA 0x28216d0
+GameCore::SharedParameters::Instance * BaseHandler::EditParameters(GameCore::SharedParameters::Instance * p) const {
+    return p;
+}
+
+// Linux XP2 RVA 0x28216e0
+const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const GameCore::SharedParameters::Instance * p) const {
+    return p;
+}
+
+} // namespace GameCore::City::Operations

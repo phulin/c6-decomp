@@ -1,0 +1,44 @@
+#include "GameCore/Definition/TechnologyPrereq.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Technology.hpp"
+
+// Linux XP2 RVA 0x2271b00
+void GameCore::Definition::TechnologyPrereq::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x230ae90
+void GameCore::Definition::TechnologyPrereq::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2322440
+int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22198e0
+void TechnologyPrereq::SetPrereqTech(const char * value) {
+        m_PrereqTech = value ? value : "";
+    }
+
+// Linux XP2 RVA 0x2219900
+void TechnologyPrereq::SetTechnology(const char * value) {
+        m_Technology = value ? value : "";
+    }
+
+// Linux XP2 RVA 0x231e920
+void TechnologyPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x23227a0
+void TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+
+// Linux XP2 RVA 0x23227d0
+void TechnologyPrereq::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
+
+// Linux XP2 RVA 0x252ad50
+const GameCore::Definition::Technology * TechnologyPrereq::GetPrereqTechReference() const { return m_PrereqTechReference; }
+
+} // namespace GameCore::Definition

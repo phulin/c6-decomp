@@ -1,0 +1,27 @@
+#include "GameEffects/Effects/AdjustPlayerSuzerainBonusDisabled.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/AllianceEffect.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23d5180
+bool GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d5110
+const char * AdjustPlayerSuzerainBonusDisabled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SUZERAIN_BONUS_DISABLED"; }
+
+// Linux XP2 RVA 0x23d5120
+void AdjustPlayerSuzerainBonusDisabled::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d5130
+bool AdjustPlayerSuzerainBonusDisabled::Initialize(const GameEffects::EffectParameters &) { return true; }
+
+} // namespace GameEffects::Effects

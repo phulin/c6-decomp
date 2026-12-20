@@ -1,0 +1,23 @@
+#include "GameEffects/Effects/PlayerUnitsGrantRandomBasePromotion.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2370e50
+const char * PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT_GRANT_RANDOM_BASE_PROMOTION"; }
+
+// Linux XP2 RVA 0x2370e60
+void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

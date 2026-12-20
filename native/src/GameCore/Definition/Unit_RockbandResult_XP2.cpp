@@ -1,0 +1,123 @@
+#include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22773a0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22773b0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetAlbumSales(int32 albumSales) {
+    this->m_AlbumSales = albumSales;
+}
+
+// Linux XP2 RVA 0x22773c0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetBaseProbability(int32 baseProbability) {
+    this->m_BaseProbability = baseProbability;
+}
+
+// Linux XP2 RVA 0x22773d0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetIsDies(bool dies) {
+    this->m_Dies = dies;
+}
+
+// Linux XP2 RVA 0x22773e0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetIsExtraPromotion(bool extraPromotion) {
+    this->m_ExtraPromotion = extraPromotion;
+}
+
+// Linux XP2 RVA 0x22773f0
+void GameCore::Definition::Unit_RockbandResult_XP2::SetIsGainsLevel(bool gainsLevel) {
+    this->m_GainsLevel = gainsLevel;
+}
+
+// Linux XP2 RVA 0x2277400
+void GameCore::Definition::Unit_RockbandResult_XP2::SetPerformanceStars(int32 performanceStars) {
+    this->m_PerformanceStars = performanceStars;
+}
+
+// Linux XP2 RVA 0x2277410
+void GameCore::Definition::Unit_RockbandResult_XP2::SetTourismBomb(int32 tourismBomb) {
+    this->m_TourismBomb = tourismBomb;
+}
+
+// Linux XP2 RVA 0x2310d10
+void GameCore::Definition::Unit_RockbandResult_XP2::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2311240
+uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetTypeHash() const {
+    return m_ResultTypeHash;
+}
+
+// Linux XP2 RVA 0x295e1e0
+uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2bf3c70
+int32 GameCore::Definition::Unit_RockbandResult_XP2::GetAlbumSales() const {
+    return m_AlbumSales;
+}
+
+// Linux XP2 RVA 0x2bf3c90
+bool GameCore::Definition::Unit_RockbandResult_XP2::IsExtraPromotion() const {
+    return m_ExtraPromotion;
+}
+
+// Linux XP2 RVA 0x2bf3ca0
+bool GameCore::Definition::Unit_RockbandResult_XP2::IsGainsLevel() const {
+    return m_GainsLevel;
+}
+
+// Linux XP2 RVA 0x2bf3d40
+bool GameCore::Definition::Unit_RockbandResult_XP2::IsDies() const {
+    return m_Dies;
+}
+
+// Linux XP2 RVA 0x2bf3d70
+int32 GameCore::Definition::Unit_RockbandResult_XP2::GetBaseProbability() const {
+    return m_BaseProbability;
+}
+
+// Linux XP2 RVA 0x2dca8e0
+int32 GameCore::Definition::Unit_RockbandResult_XP2::GetTourismBomb() const {
+    return m_TourismBomb;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221e730
+void Unit_RockbandResult_XP2::SetDescription(const char * description) {
+    m_Description = description ? description : "";
+}
+
+// Linux XP2 RVA 0x221e750
+void Unit_RockbandResult_XP2::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x221e770
+void Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
+    m_ResultType = resultType ? resultType : "";
+    m_ResultTypeHash = resultType ? GameCore::Utilities::MakeHash(resultType) : 0;
+}
+
+// Linux XP2 RVA 0x231edb0
+void Unit_RockbandResult_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231ede0
+const char * Unit_RockbandResult_XP2::GetTypeName() const {
+    return m_ResultType.c_str();
+}
+
+// Linux XP2 RVA 0x295e350
+const char * Unit_RockbandResult_XP2::GetName() const {
+    return m_Name.c_str();
+}
+
+} // namespace GameCore::Definition

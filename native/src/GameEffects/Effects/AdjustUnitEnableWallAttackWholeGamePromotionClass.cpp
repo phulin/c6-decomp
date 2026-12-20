@@ -1,0 +1,24 @@
+#include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGamePromotionClass.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
+#include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d7ca0
+const char * AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"; }
+
+// Linux XP2 RVA 0x23d7cb0
+void AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

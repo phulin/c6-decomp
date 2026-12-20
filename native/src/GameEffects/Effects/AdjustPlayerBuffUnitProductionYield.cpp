@@ -1,0 +1,48 @@
+#include "GameEffects/Effects/AdjustPlayerBuffUnitProductionYield.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23d3000
+bool GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d2e10
+const char * AdjustPlayerBuffUnitProductionYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"; }
+
+// Linux XP2 RVA 0x23d2e20
+void AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.CommonName("AdjustPlayerBuffUnitProductionYield");
+    info.Description("Game Effect for reducing the cost when producing units with the specified production yield type (Production, Gold, or Faith)");
+    info.Argument("YieldType")
+        .Description("A text value indicating the YieldType to be banned from player use.")
+        .ArgumentType("text")
+        .DefaultValue("NO_YIELD");
+    info.Argument("Amount")
+        .Description("An integer value indicating the cost discount for the specified yield type.")
+        .ArgumentType("int")
+        .DefaultValue(nullptr);
+}
+
+} // namespace GameEffects::Effects

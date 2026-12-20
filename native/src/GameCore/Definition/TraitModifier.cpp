@@ -1,0 +1,41 @@
+#include "GameCore/Definition/TraitModifier.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2272ba0
+void GameCore::Definition::TraitModifier::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x230d000
+void GameCore::Definition::TraitModifier::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x23233a0
+int32 GameCore::Definition::TraitModifier::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x29156b0
+uint32 GameCore::Definition::TraitModifier::GetModifierIdHash() const {
+    return m_ModifierIdHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x221a380
+void TraitModifier::SetModifierId(const char * modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
+    m_ModifierIdHash = modifierId ? GameCore::Utilities::MakeHash(modifierId) : 0;
+}
+
+// Linux XP2 RVA 0x221a3c0
+void TraitModifier::SetTraitType(const char * traitType) {
+    m_TraitType = traitType ? traitType : "";
+}
+
+// Linux XP2 RVA 0x231eac0
+void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

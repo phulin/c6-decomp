@@ -1,0 +1,25 @@
+#include "GameEffects/Effects/AdjustSettledForeignContinentUnitClass.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23d6c10
+bool GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d6b40
+const char * AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS"; }
+
+// Linux XP2 RVA 0x23d6b50
+void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

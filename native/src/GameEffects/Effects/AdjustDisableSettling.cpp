@@ -1,0 +1,34 @@
+#include "GameEffects/Effects/AdjustDisableSettling.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Collections/AllPlotYields.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23a4a00
+bool GameEffects::Effects::AdjustDisableSettling::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a4930
+const char * AdjustDisableSettling::GetTypeName() { return "EFFECT_ADJUST_DISABLE_SETTLING"; }
+
+// Linux XP2 RVA 0x23a4940
+void AdjustDisableSettling::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a4950
+bool AdjustDisableSettling::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disabled", false);
+    return true;
+}
+
+} // namespace GameEffects::Effects

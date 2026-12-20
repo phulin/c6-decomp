@@ -1,0 +1,12 @@
+#include "GameCore/Player/ResourceSource.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b74a40
+ResourceSource::ResourceSource()
+    : m_eResource(ResourceTypes(-1)),
+      m_iResourceAmount(0),
+      m_uiPlotIndex(0),
+      m_bPillaged(false) {}
+
+} // namespace GameCore::Player

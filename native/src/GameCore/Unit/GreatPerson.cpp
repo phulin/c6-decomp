@@ -1,0 +1,45 @@
+#include "GameCore/Unit/GreatPerson.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Unit/Instance.hpp"
+
+// Linux XP2 RVA 0x2803530
+int GameCore::Unit::GreatPerson::GetActionCharges() const {
+    return m_iActionCharges;
+}
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x203b890
+bool GreatPerson::IsGreatPerson() const {
+    return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
+}
+
+// Linux XP2 RVA 0x2429d50
+GameCore::GreatPersonClassTypes GreatPerson::GetClass() const { return m_eClass; }
+
+// Linux XP2 RVA 0x242a2f0
+GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const { return m_eIndividual; }
+
+// Linux XP2 RVA 0x2c19550
+GreatPerson::GreatPerson()
+    : m_pUnit(nullptr), m_eIndividual(GreatPersonIndividualTypes(-1)),
+      m_eClass(GreatPersonClassTypes(-1)), m_iActionCharges(0) {}
+
+// Linux XP2 RVA 0x2c19570
+void GreatPerson::Reset() {
+    m_eIndividual = GreatPersonIndividualTypes(-1);
+    m_eClass = GreatPersonClassTypes(-1);
+    m_iActionCharges = 0;
+}
+
+// Linux XP2 RVA 0x2c19580
+void GreatPerson::Initialize(GameCore::Unit::Instance * unit) {
+    m_pUnit = unit;
+    Reset();
+}
+
+} // namespace GameCore::Unit

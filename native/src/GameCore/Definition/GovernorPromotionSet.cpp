@@ -1,0 +1,29 @@
+#include "GameCore/Definition/GovernorPromotionSet.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x22373c0
+void GameCore::Definition::GovernorPromotionSet::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22d71f0
+void GameCore::Definition::GovernorPromotionSet::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fbee0
+void GovernorPromotionSet::SetGovernorPromotion(const char * governorPromotion) {
+    m_GovernorPromotion = governorPromotion ? governorPromotion : "";
+}
+
+// Linux XP2 RVA 0x21fbf00
+void GovernorPromotionSet::SetGovernorType(const char * governorType) {
+    m_GovernorType = governorType ? governorType : "";
+}
+
+// Linux XP2 RVA 0x231c6b0
+void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

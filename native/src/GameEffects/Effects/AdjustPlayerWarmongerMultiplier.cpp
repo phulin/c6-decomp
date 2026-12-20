@@ -1,0 +1,26 @@
+#include "GameEffects/Effects/AdjustPlayerWarmongerMultiplier.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23a84c0
+bool GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a83c0
+const char * AdjustPlayerWarmongerMultiplier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_WARMONGER_MULTIPLIER"; }
+
+// Linux XP2 RVA 0x23a83d0
+void AdjustPlayerWarmongerMultiplier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

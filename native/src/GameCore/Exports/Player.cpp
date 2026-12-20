@@ -1,0 +1,27 @@
+#include "GameCore/Exports/Player.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Interfaces/IInfluenceMap1.hpp"
+#include "GameCore/Interfaces/IPlayerCities1.hpp"
+#include "GameCore/Interfaces/IPlayerCulture1.hpp"
+#include "GameCore/Interfaces/IPlayerDiplomacy1.hpp"
+#include "GameCore/Interfaces/IPlayerDistricts1.hpp"
+#include "GameCore/Interfaces/IPlayerGreatPeoplePoints1.hpp"
+#include "GameCore/Interfaces/IPlayerInfluence1.hpp"
+#include "GameCore/Interfaces/IPlayerReligion1.hpp"
+#include "GameCore/Interfaces/IPlayerTechs1.hpp"
+#include "GameCore/Interfaces/IPlayerTrade1.hpp"
+#include "GameCore/Interfaces/IPlayerTreasury1.hpp"
+#include "GameCore/Interfaces/IPlayerUnits1.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Reflection/Constants1.hpp"
+#include "GameCore/Player/Reflection/Variants1.hpp"
+#include "lua_State.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c340
+Player::Player(const GameCore::Cache::Player::Instance * player)
+    : m_pkPlayer(nullptr), m_pkCachePlayer(player), m_uiRefCount(1) {}
+
+} // namespace GameCore::Exports

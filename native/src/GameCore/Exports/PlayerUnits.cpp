@@ -1,0 +1,34 @@
+#include "GameCore/Exports/PlayerUnits.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Interfaces/IUnit1.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91110
+PlayerUnits::PlayerUnits(GameCore::Player::Units * pkPlayerUnits)
+    : m_pkPlayerUnits(pkPlayerUnits), m_pkCachePlayerUnits(nullptr), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c91150
+PlayerUnits::PlayerUnits(const GameCore::Cache::Player::Units * pkPlayerUnits)
+    : m_pkPlayerUnits(nullptr), m_pkCachePlayerUnits(pkPlayerUnits), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c91200
+void PlayerUnits::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c91470
+unsigned int PlayerUnits::IncrementReference() {
+    return ++m_uiRefCount;
+}
+
+// Linux XP2 RVA 0x2c91480
+unsigned int PlayerUnits::DecrementReference() {
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
+}
+
+} // namespace GameCore::Exports

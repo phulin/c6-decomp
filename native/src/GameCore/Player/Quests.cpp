@@ -1,0 +1,51 @@
+#include "GameCore/Player/Quests.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
+#include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
+#include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
+#include "GameCore/Quests/Logic/SendTradeRoute.hpp"
+#include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
+#include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
+#include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
+#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+
+// Linux XP2 RVA 0x2b5cd20
+void GameCore::Player::Quests::Reset() {
+}
+
+// Linux XP2 RVA 0x2b5cd40
+void GameCore::Player::Quests::DoTurn() {
+}
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b5cd30
+void Quests::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2b5cdb0
+const GameCore::Player::Instance & Quests::GetPlayer() const {
+    if (m_pPlayer.IsNULL()) throw std::logic_error("unbound player quests");
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player

@@ -1,0 +1,48 @@
+#include "GameCore/Definition/TargetType.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2169a20
+uint32 GameCore::Definition::TargetType::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2169c40
+uint32 GameCore::Definition::TargetType::GetTypeHash() const {
+    return m_TargetTypeHash;
+}
+
+// Linux XP2 RVA 0x22709b0
+void GameCore::Definition::TargetType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2309660
+void GameCore::Definition::TargetType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x213d7a0
+const char * TargetType::GetTargetType() const {
+    return m_TargetType.c_str();
+}
+
+// Linux XP2 RVA 0x22193e0
+void TargetType::SetTargetType(const char * targetType) {
+    m_TargetType = targetType ? targetType : "";
+    m_TargetTypeHash = targetType ? GameCore::Utilities::MakeHash(targetType) : 0;
+}
+
+// Linux XP2 RVA 0x231e800
+void TargetType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231e830
+const char * TargetType::GetTypeName() const {
+    return m_TargetType.c_str();
+}
+
+} // namespace GameCore::Definition

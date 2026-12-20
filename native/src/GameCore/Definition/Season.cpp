@@ -1,0 +1,48 @@
+#include "GameCore/Definition/Season.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x226e240
+void GameCore::Definition::Season::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2303c50
+void GameCore::Definition::Season::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2304180
+uint32 GameCore::Definition::Season::GetTypeHash() const {
+    return m_SeasonTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2217630
+void Season::SetDescription(const char * description) {
+    m_Description = description ? description : "";
+}
+
+// Linux XP2 RVA 0x2217650
+void Season::SetSeasonType(const char * seasonType) {
+    m_SeasonType = seasonType ? seasonType : "";
+    m_SeasonTypeHash = seasonType ? GameCore::Utilities::MakeHash(seasonType) : 0;
+}
+
+// Linux XP2 RVA 0x231e310
+void Season::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231e340
+const char * Season::GetTypeName() const {
+    return m_SeasonType.c_str();
+}
+
+// Linux XP2 RVA 0x29651f0
+const char * Season::GetDescription() const {
+    return m_Description.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -1,0 +1,63 @@
+#include "GameCore/Definition/RandomEvent_Notification.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2245f90
+void GameCore::Definition::RandomEvent_Notification::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22f9f40
+void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2974c80
+uint32 GameCore::Definition::RandomEvent_Notification::GetRandomEventTypeHash() const {
+    return m_RandomEventTypeHash;
+}
+
+// Linux XP2 RVA 0x2974d00
+uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2974fb0
+uint32 GameCore::Definition::RandomEvent_Notification::GetNotificationTypeHash() const {
+    return m_NotificationTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22094d0
+void RandomEvent_Notification::SetNotificationType(const char * notificationType) {
+    m_NotificationType = notificationType ? notificationType : "";
+    m_NotificationTypeHash = notificationType ? GameCore::Utilities::MakeHash(notificationType) : 0;
+}
+
+// Linux XP2 RVA 0x2209510
+void RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+}
+
+// Linux XP2 RVA 0x2209550
+void RandomEvent_Notification::SetSummary(const char * summary) {
+    m_Summary = summary ? summary : "";
+}
+
+// Linux XP2 RVA 0x2209570
+void RandomEvent_Notification::SetTitle(const char * title) {
+    m_Title = title ? title : "";
+}
+
+// Linux XP2 RVA 0x231db10
+void RandomEvent_Notification::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2974f90
+const char * RandomEvent_Notification::GetTitle() const { return m_Title.c_str(); }
+
+// Linux XP2 RVA 0x2974fa0
+const char * RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
+
+} // namespace GameCore::Definition

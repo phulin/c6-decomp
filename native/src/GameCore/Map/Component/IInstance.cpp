@@ -1,0 +1,26 @@
+#include "GameCore/Map/Component/IInstance.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x2a426a0
+void GameCore::Map::Component::IInstance::DoTurn() {
+}
+
+// Linux XP2 RVA 0x2a426b0
+void GameCore::Map::Component::IInstance::Update() {
+}
+
+namespace GameCore::Map::Component {
+
+// Linux XP2 RVA 0x2a42660
+IInstance::IInstance(GameCore::Map::IInstance * parent)
+    : CoreComponent(parent) {}
+
+// Linux XP2 RVA 0x2a426e0
+bool IInstance::Read(::Serialization::IStream &, uint) { return true; }
+
+// Linux XP2 RVA 0x2a426f0
+bool IInstance::Write(::Serialization::OStream &) const { return true; }
+
+} // namespace GameCore::Map::Component

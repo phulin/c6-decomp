@@ -1,0 +1,50 @@
+#include "GameCore/Definition/BarbarianTribe_ExtraUnit.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2222970
+void GameCore::Definition::BarbarianTribe_ExtraUnit::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2222980
+void GameCore::Definition::BarbarianTribe_ExtraUnit::SetNumber(int32 number) {
+    this->m_Number = number;
+}
+
+// Linux XP2 RVA 0x22ac900
+void GameCore::Definition::BarbarianTribe_ExtraUnit::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x28298b0
+uint32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetTribeTypeHash() const {
+    return m_TribeTypeHash;
+}
+
+// Linux XP2 RVA 0x28298e0
+int32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetNumber() const {
+    return m_Number;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ea630
+void BarbarianTribe_ExtraUnit::SetTribeType(const char * tribeType) {
+    m_TribeType = tribeType ? tribeType : "";
+    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
+}
+
+// Linux XP2 RVA 0x21ea670
+void BarbarianTribe_ExtraUnit::SetUnitType(const char * unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+}
+
+// Linux XP2 RVA 0x231ad60
+void BarbarianTribe_ExtraUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x28298d0
+const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c_str(); }
+
+} // namespace GameCore::Definition
