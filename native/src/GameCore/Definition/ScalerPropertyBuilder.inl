@@ -1,0 +1,27 @@
+#pragma once
+
+#include "GameCore/Definition/ScalerPropertyBuilder.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 template ScalerPropertyBuilder.ResolveReferences
+template<class Derived>
+template<class Bases, class References>
+void ScalerPropertyBuilder<Derived>::ResolveReferences(
+    Database::IDatabaseConnection1* connection, Bases& bases, const References& references) {
+    Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
+    if (!query) return;
+
+    for (auto* base : bases) {
+        query->Bind(1, base->GetDatabaseRowId());
+        if (query->Step()) {
+            if (const auto* value = references.AtRow(query->GetInt(0)))
+                Derived::AssignProperty(base, value);
+        }
+        query->Reset();
+    }
+}
+
+} // namespace GameCore::Definition
