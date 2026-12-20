@@ -148,6 +148,7 @@ public:
     // Simulator callbacks capture a snapshot of the dispatcher. Subscriptions
     // stay with the original owner even when its callback state is copied.
     IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other);
+    // XP2 declaration 0x29eda10
     virtual ~IHistoricMomentDispatcher();
     virtual bool Initialize() = 0;
     virtual void Shutdown();
@@ -179,9 +180,6 @@ public:
         endpoints.push_back(std::move(endpoint));
         m_Handles.push_back(std::move(handle));
     }
-
-    // XP2 declaration 0x29eda10
-    void Destruct();
 };
 
 // Linux XP2 RVA 0x29ef690 0x29ed5b0

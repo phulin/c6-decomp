@@ -2,6 +2,8 @@
 #include "GameCore/SharedParameters.hpp"
 #include "GameCore/DatabaseLogger.hpp"
 
+#include <memory>
+#include <type_traits>
 #include <stdexcept>
 #include <vector>
 
@@ -82,8 +84,13 @@ void database() {
                   flags == 5 && !option);
         },
         [&](auto hash, bool enabled) { check(order++ == 1 && hash == 219963701 && enabled); }};
-    GameCore::DatabaseLogger logger(logging, "rules");
-    check(order == 2 && std::string_view(logger.context) == "rules");
+    static_assert(sizeof(Database::IDatabaseLogger) == 8 && std::is_abstract_v<Database::IDatabaseLogger>);
+    static_assert(sizeof(GameCore::DatabaseLogger) == 16);
+    auto logger = std::make_unique<GameCore::DatabaseLogger>(logging, "rules");
+    check(order == 2 && std::string_view(logger->context) == "rules");
+    std::unique_ptr<Database::IDatabaseLogger> owner = std::move(logger);
+    owner.reset();
+    check(order == 2);
 }
 } // namespace
 

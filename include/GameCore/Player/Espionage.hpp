@@ -128,6 +128,10 @@ namespace GameCore::Unit {
 // Share the unit's citizen name and promotion set. Bind the two flags to
 // UnitStartActor when using the later promotion notification pass.
 struct Experience {
+    Experience(Instance&, const Simulation::Combat::MeleeUnit&, Simulation::PlayerPromotions&, bool&, bool&);
+    // Copying a view retains its bindings. Copy() binds a distinct destination.
+    Experience(const Experience&) = default;
+
     // Existing roster views can also attach to populated units without resetting them.
     static Experience Create(Instance&, Simulation::PlayerPromotions&, bool&, bool&);
     static Experience Copy(const Experience&, Instance&, bool&, bool&);

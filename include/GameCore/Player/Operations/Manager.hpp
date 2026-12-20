@@ -142,26 +142,24 @@ struct Request {
 };
 
 struct BaseHandler {
-    [[nodiscard]] virtual bool CanBeInterrupted() const;
-    virtual bool Deactivate();
     Simulation::PlayerOperations::Operation type;
     Simulation::PlayerOperations::Id player = -1;
     Simulation::PlayerOperations::Parameters parameters{};
 
     BaseHandler();
     explicit BaseHandler(Simulation::PlayerOperations::Operation operation);
+    // XP2 declaration 0x2b56080
     virtual ~BaseHandler();
     Simulation::PlayerOperations::Operation GetType() const;
     void Initialize(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&);
     void Initialize(Simulation::PlayerOperations::Id, const Request&);
-    [[nodiscard]] virtual bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const;
     [[nodiscard]] virtual bool CanStart(bool visible_only, Simulation::PlayerOperations::Parameters* results) const = 0;
+    [[nodiscard]] virtual bool CanBeInterrupted() const;
     virtual void Start();
+    virtual bool Deactivate();
+    [[nodiscard]] virtual bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const;
     virtual bool Write(std::ostream&) const;
     virtual bool Read(std::istream&);
-
-    // XP2 declaration 0x2b56080
-    void Destruct();
 };
 
 } // namespace GameCore::Player::Operations

@@ -1,0 +1,165 @@
+"""Check XP2 abstract deleting destructors and representative concrete deletion paths.
+
+Valid C++ deletion dispatches to a derived D0. Neither an invalid direct call
+to a base D0 nor binary equivalence of host compiler output is required.
+"""
+from collections import defaultdict
+import json
+
+from class_assembly import read_tsv
+from handler_assembly import SLOTS, check_slots, symbol
+from inventory import ROOT, digest, require
+import npc_ai_interface_lifetimes as ai
+from row_lifetimes import TYPES
+from special_members import Native
+
+DIRECT = "18b20ba9246c175b24f4db352d89c9a23185d6cb0d11998c8d31f2845b297762"
+
+# XP2 D0, C++ module and a concrete native descendant. City and Unit each
+# have two abstract layers between the concrete object and ICore.
+BASES = {
+    "GameCore::AI::IDiplomatic": ("0x206faa0", "AI/IDiplomatic", "GameCore::AI::Diplomatic"),
+    "GameCore::AI::PlayerComponent": ("0x2824760", "AI/PlayerComponent", "GameCore::AI::Governors"),
+    "GameCore::City::IInstance": ("0x288ce30", "City/IInstance", "GameCore::City::Instance"),
+    "GameCore::City::CInstance": ("0x286d170", "City/CInstance", "GameCore::City::Instance"),
+    "GameCore::Unit::IInstance": ("0x2c1c630", "Unit/IInstance", "GameCore::Unit::Instance"),
+    "GameCore::Unit::CInstance": ("0x2c12b40", "Unit/CInstance", "GameCore::Unit::Instance"),
+    "GameCore::Diplomacy::Action::Instance": (
+        "0x290e1c0", "Diplomacy/Manager", "GameCore::Diplomacy::Action::StatementResult"),
+    "GameCore::Game::History::IHistoricMomentDispatcher": (
+        "0x29eda10", "Game/History/Manager", "GameCore::Game::History::DiplomaticVPChanged"),
+    "GameCore::Player::Operations::BaseHandler": (
+        "0x2b56080", "Player/Operations/Manager", "GameCore::Player::Operations::StartObserverMode"),
+    "Database::IDatabaseLogger": ("0x2d32a50", "DatabaseLogger", "GameCore::DatabaseLogger"),
+}
+
+
+# These native entries are equally unreachable, but the simulator still
+# permits concrete base objects or uses different component hierarchies.
+NATIVE_ONLY = {
+    "GameCore::City::Operations::BaseHandler": "0x28216a0",
+    "GameCore::Diplomacy::Statement::Instance": "0x2918120",
+    "GameCore::Diplomacy::Statement::ProposeAction": "0x291b9c0",
+    "GameCore::Map::IInstance": "0x2a443f0",
+    "GameCore::Player::Component::IInstance": "0x2a65390",
+    "GameCore::SharedParameters::Instance": "0x2d51cd0",
+    "CoreComponent<GameCore::Game::IInstance>": "0x2976df0",
+    "CoreComponent<GameCore::Map::IInstance>": "0x2a42730",
+    "CoreComponent<GameCore::Player::IInstance>": "0x2a653d0",
+}
+
+
+def deleting_symbol(owner):
+    if owner.startswith("CoreComponent<"):
+        parent = owner.split("::")[1]
+        return f"_ZN13CoreComponentIN8GameCore{len(parent)}{parent}9IInstanceEED0Ev"
+    return symbol(owner, "D0")
+
+
+def check_source(owner, complete, deleting, module):
+    name = owner.split("::")[-1]
+    source = (ROOT / "src/GameCore" / (module + ".cpp")).read_text()
+    body = " {" if name == "IHistoricMomentDispatcher" else " = default;"
+    require(f"// Linux XP2 RVA {complete}\n// Linux XP2 RVA {deleting}\n{name}::~{name}(){body}" in source,
+            f"{owner}: missing paired destructor implementation")
+    if owner != "Database::IDatabaseLogger":
+        header = (ROOT / "include/GameCore" / (module + ".hpp")).read_text()
+        require(f"// XP2 declaration {deleting}\n    virtual ~{name}();" in header, owner)
+
+
+def check_derived(native, types, tables, edges, owner, derived):
+    current = derived
+    while current != owner:
+        base, = types[current]["bases"]
+        require(base["decl"] == "public " + base["name"] and base["offset"] == 0, current)
+        current = base["name"]
+    rows = tables[derived]
+    complete, deleting = rows[0]["target"], rows[1]["target"]
+    check_slots(rows, complete, deleting)
+    require(native.raw[deleting] == [(symbol(derived, "D0"), 18)]
+            and not any(r["external"] == "__cxa_pure_virtual" for r in rows), derived)
+    # Some leaf classes share their base cleanup in slot zero. D0 saves
+    # this across that exact cleanup call and tail jumps to unsized delete.
+    call, release = edges[deleting]
+    require(call["target"] == complete and call["kind"] == "call"
+            and release["kind"] == "jmp" and release["external"] == "_ZdlPv", derived)
+    require(native.body(deleting) == (
+        "push rbx", "mov rbx,rdi", f'call {call["operand"][2:]} <{native.symbols[complete][0]}@plt>',
+        "mov rdi,rbx", "pop rbx", "jmp 1e79f60 <operator delete(void*)@plt>"), deleting)
+
+
+def check_logger(native, types, tables):
+    # Database_Interfaces.h DIE 0xb357c83 is outside the GameCore type
+    # catalog. Its public 8-byte base contributes only a vptr and Log.
+    derived, base = "GameCore::DatabaseLogger", "Database::IDatabaseLogger"
+    logger = types[derived]
+    fields = [(m["name"], m["offset"]) for m in logger["members"]
+              if m["kind"] == "field" and not m["static"]]
+    require(logger["size"] == 16 and fields == [("m_Context", 8)]
+            and len(tables[base]) == len(tables[derived]) == 3
+            and tables[derived][2]["target"] == "0x2d32990", derived)
+    require(native.raw["0x2d32a30"] == [(symbol(base, "C2"), 15)]
+            and native.raw["0x2d32a40"] == [(symbol(base, "D2"), 1)]
+            and sorted(native.raw["0x2d32960"]) == [(symbol(derived, v), 5) for v in ("D1", "D2")], base)
+    ctor = native.body("0x2d32a30")
+    require("vtable for Database::IDatabaseLogger" in ctor[0]
+            and ctor[1:] == ("add rax,0x10", "mov QWORD PTR [rdi],rax", "ret")
+            and native.body("0x2d32a40") == ("ret",)
+            and native.body("0x2d32960") == ("jmp 1f7f4e0 <Database::IDatabaseLogger::~IDatabaseLogger()@plt>",),
+            base)
+
+
+def verify():
+    native = Native()
+    ai.check_dwarf(native)
+    ai.check_native(native)
+    ai.check_native_callers(native)
+    graph = native.folder.parent / "graph"
+    catalog = native.folder / "types.jsonl"
+    require(digest(catalog) == TYPES and digest(graph / "slots.tsv") == SLOTS
+            and digest(graph / "direct.tsv") == DIRECT, "wrong DWARF, vtable or direct edge index")
+    descendants = {derived for _, _, derived in BASES.values()}
+    addresses = NATIVE_ONLY | {owner: entry[0] for owner, entry in BASES.items()}
+    owners = addresses.keys() | descendants
+    with catalog.open() as stream:
+        types = {t["name"]: t for t in map(json.loads, stream) if t["name"] in owners}
+    tables = defaultdict(list)
+    traps = set(addresses.values())
+    for row in read_tsv(graph / "slots.tsv"):
+        if row["target"] in traps:
+            require(row["target"] == addresses.get(row["owner"])
+                    and row["slot"] == "0x8" and row["subobject"] == "0", row["target"])
+        if row["owner"] in owners and row["subobject"] == "0":
+            tables[row["owner"]].append(row)
+    paths = {tables[derived][1]["target"] for derived in descendants}
+    edges = defaultdict(list)
+    for row in read_tsv(graph / "direct.tsv"):
+        require(row["target"] not in traps, f'unexpected direct transfer at {row["site"]}')
+        if row["source"] in paths:
+            edges[row["source"]].append(row)
+    check_logger(native, types, tables)
+    with native.image.open("rb") as image:
+        for owner, address in addresses.items():
+            rows = tables[owner]
+            complete = rows[0]["target"]
+            check_slots(rows, complete, address)
+            image.seek(int(address, 16))
+            require(any(r["external"] == "__cxa_pure_virtual" for r in rows[2:])
+                    and native.raw[address] == [(deleting_symbol(owner), 2)]
+                    and image.read(2) == b"\x0f\x0b" and native.body(address) == ("ud2",), owner)
+            if owner in NATIVE_ONLY:
+                continue
+            _, module, derived = BASES[owner]
+            require(rows[2]["external"] == "__cxa_pure_virtual", owner)
+            if owner != "Database::IDatabaseLogger":
+                dtor, = (m for m in types[owner]["members"] if m["name"].startswith("~"))
+                require(dtor["virtual"] and dtor["slot"] == 0
+                        and list(map(hex, dtor["rvas"])) == [complete, address], owner)
+            check_source(owner, complete, address, module)
+            check_derived(native, types, tables, edges, owner, derived)
+    print(f"{len(traps)} abstract XP2 D0 slots verified, "
+          f"{len(BASES)} paired C++ definitions and {len(paths)} derived deletion paths")
+
+
+if __name__ == "__main__":
+    verify()

@@ -285,10 +285,11 @@ empty bodies. The inspected native derived classes are `Diplomatic` and
 Both native deleting destructor entries are `ud2`. The abstract base's D0
 slot cannot handle a valid complete object: constructors replace the base
 vptr before completion, and virtual deletion dispatches to the derived D0.
-The direct XP2 callers destroy the base subobjects through D2. The local
-compiler emits an operator-delete path for abstract base D0, so those two
-addresses remain pending with their original listings and provenance. This
-does not verify invalid direct calls to those D0 entries.
+The direct XP2 callers destroy the base subobjects through D2. The
+[abstract lifetime check](../tools/abstract_lifetimes.py) verifies the native
+trap bytes, slots and derived deletion paths as part of the inline assembly
+audit. The diplomatic stream test exercises virtual deletion. Host compilers
+can emit different code for the unreachable D0 entries.
 
 ### Configured behavior trees
 

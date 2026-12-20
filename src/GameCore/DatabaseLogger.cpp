@@ -1,23 +1,21 @@
 #include "GameCore/DatabaseLogger.hpp"
 
+namespace Database {
+
+// Linux XP2 RVA 0x2d32a30
+IDatabaseLogger::IDatabaseLogger() = default;
+
+// Linux XP2 RVA 0x2d32a40
+// Linux XP2 RVA 0x2d32a50
+IDatabaseLogger::~IDatabaseLogger() = default;
+
+} // namespace Database
+
 namespace GameCore {
 
-// XP2 pending 0x2d32960
-// XP2 pending 0x2d32970
-void DatabaseLogger::Destruct() {
-    /* XP2 assembly
-    0x2d32960: jmp    1f7f4e0 <Database::IDatabaseLogger::~IDatabaseLogger()@plt>
-    */
-    /* XP2 assembly
-    0x2d32970: push   rbx
-    0x2d32971: mov    rbx,rdi
-    0x2d32974: call   1f6ff60 <GameCore::DatabaseLogger::~DatabaseLogger()@plt>
-    0x2d32979: mov    rdi,rbx
-    0x2d3297c: pop    rbx
-    0x2d3297d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d32960);
-}
+// Linux XP2 RVA 0x2d32960
+// Linux XP2 RVA 0x2d32970
+DatabaseLogger::~DatabaseLogger() = default;
 
 // XP2 pending 0x2d32990
 void DatabaseLogger::Log(const char * szMessage, Database::LogTypes eType) {

@@ -12,6 +12,7 @@
 #include "GameCore/Player/Processor.hpp"
 
 #include <iostream>
+#include <type_traits>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
@@ -237,6 +238,7 @@ struct TraceHandler : GameCore::Player::Operations::BaseHandler {
 };
 
 void handler_dispatch() {
+    static_assert(std::is_abstract_v<GameCore::Player::Operations::BaseHandler>);
     GameCore::Player::Operations::Manager registry;
     Reports reports;
     bool allow = true;
@@ -658,7 +660,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2b56080 BaseHandler::~BaseHandler
 
 // XP2 test 0x2b562f0 Manager::toString
 // XP2 test 0x2b567e0 Manager::GetKeyNameOrNumber

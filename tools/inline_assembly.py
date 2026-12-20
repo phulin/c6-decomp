@@ -5,7 +5,7 @@ import re
 
 from inventory import MODULE, ROOT, digest, require
 from class_assembly import read_tsv
-from npc_ai_interface_lifetimes import proven_pending_abi_variants
+from abstract_lifetimes import verify as verify_abstract_lifetimes
 from xp2 import evidence
 
 BODY = re.compile(
@@ -21,10 +21,6 @@ MARKER = re.compile(r"^// XP2 pending (0x[0-9a-f]+)$", re.M)
 PARTIAL = re.compile(
     r'^(?P<head>// Linux XP2 RVA (?P<addr>0x[0-9a-f]+)\n[^\n]+ \{\n)'
     r'(?:    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)?', re.M | re.S)
-ABI_PENDING = re.compile(
-    r'^(?P<marker>// XP2 pending (?P<addr>0x[0-9a-f]+)\n)'
-    r'(?P<listing>    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)'
-    r'(?P<signature>[^\n]+::~[A-Za-z_]\w*\(\)) = default;\n', re.M | re.S)
 DEFAULTED_PARTIAL = re.compile(
     r'^(?P<markers>(?:// Linux XP2 RVA (?P<addr>0x[0-9a-f]+)\n)+)'
     r'(?P<signature>(?:(?:[A-Za-z_]\w*)::)*(?P<class>[A-Za-z_]\w*)::~(?P=class)\(\) = default;\n)'
@@ -49,13 +45,9 @@ class Listings:
         self.index = meta["index"]
         self.data = (folder / "assembly.txt").read_bytes()
 
-    def render(self, text, path, partials=(), seen=None, abi_pending=None, abi_seen=None):
+    def render(self, text, path, partials=(), seen=None):
         if seen is None:
             seen = set()
-        if abi_pending is None:
-            abi_pending = {}
-        if abi_seen is None:
-            abi_seen = set()
 
         def block(a):
             start, size = self.index[a]
@@ -112,41 +104,8 @@ class Listings:
         result = DEFAULTED_PARTIAL.sub(retain_defaulted, result)
         seen.update(retained_defaulted)
 
-        retained_abi = set()
-
-        def retain_abi(m):
-            address = m["addr"]
-            owner, destructor = abi_pending.get(address, (None, None))
-            require(owner is not None, f"{address}: unproven pending ABI destructor in {path}")
-            require(path == ROOT / "src" / (owner.replace("::", "/") + ".cpp"),
-                    f"{address}: ABI destructor provenance differs in {path}")
-            name = owner.rsplit("::", 1)[1]
-            require(m["signature"].strip() == f"{name}::~{name}()",
-                    f"{address}: pending ABI marker is not on {owner}")
-            previous = text[:m.start()].splitlines()
-            require(previous and previous[-1] == f"// Linux XP2 RVA {destructor}",
-                    f"{address}: missing implemented destructor RVA provenance")
-            instructions = [line.strip() for line in m["listing"].splitlines()
-                            if re.match(r"\s*0x[0-9a-f]+:", line)]
-            require(instructions == [f"{address}: ud2"],
-                    f"{address}: expected the original abstract D0 trap")
-            source_module = owner.replace("::", "/")
-            header = ROOT / "include" / f"{source_module}.hpp"
-            test = ROOT / "tests" / f"{source_module}.cpp"
-            require(f"// XP2 declaration {address}" in header.read_text()
-                    and f"// XP2 test {address}" in test.read_text(),
-                    f"{address}: missing source, declaration, or test provenance")
-            require(address not in retained_abi and address not in abi_seen,
-                    f"{address}: duplicate pending ABI listing")
-            retained_abi.add(address)
-            abi_seen.add(address)
-            return m[0]
-
-        result = ABI_PENDING.sub(retain_abi, result)
-        ordinary_pending = text.count("// XP2 pending ") - len(retained_abi)
-        require(count == ordinary_pending and
-                count + len(retained) + len(retained_defaulted) + len(retained_abi) ==
-                result.count("/* XP2 assembly\n"),
+        require(count == text.count("// XP2 pending ") and
+                count + len(retained) + len(retained_defaulted) == result.count("/* XP2 assembly\n"),
                 f"unmatched pending body or extra listing in {path}")
         return result
 
@@ -156,8 +115,7 @@ def main():
     parser.add_argument("--write", action="store_true", help="insert missing listings or refresh stale ones")
     args = parser.parse_args()
     listings = Listings(evidence())
-    abi_pending = proven_pending_abi_variants()
-    abi_seen = set()
+    verify_abstract_lifetimes()
     # Deleted template copies are represented by operation digests, including
     # every address and every normalized instruction, not by pending blocks.
     import template_assembly
@@ -193,7 +151,7 @@ def main():
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()
-        after = listings.render(before, path, partials, seen, abi_pending, abi_seen)
+        after = listings.render(before, path, partials, seen)
         if after != before:
             require(args.write, f"missing or stale assembly in {path}")
             path.write_text(after)
@@ -201,10 +159,7 @@ def main():
         files += int("// XP2 pending " in after)
         total += after.count("// XP2 pending ")
     require(seen == set(partials), f"missing partial listings {sorted(set(partials) - seen)}")
-    require(abi_seen == set(abi_pending),
-            f"missing pending abstract D0 listings {sorted(set(abi_pending) - abi_seen)}")
     print(f"{len(seen):,} partial listings verified")
-    print(f"{len(abi_seen):,} abstract-base D0 listings retained")
     print(f"{total:,} listings in {files:,} files, {changed:,} changed")
 
 

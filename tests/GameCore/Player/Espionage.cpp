@@ -129,6 +129,11 @@ void constructors() {
     xp.at_threshold = f.ready = true;
     GameCore::Unit::Instance next{2, 0, 10};
     bool ready = false, notify = true;
+    auto bound = xp;
+    bound.points++;
+    check(&bound.unit == &xp.unit && &bound.health == &xp.health && &bound.player == &xp.player &&
+          &bound.can_promote == &f.ready && &bound.notify_needed == &f.notify &&
+          bound.points == 42 && xp.points == 41, "view copy keeps bindings and copies points");
     auto copy = GameCore::Unit::Experience::Copy(xp, next, ready, notify);
     check(ready && !notify && copy.at_threshold && copy.points == 41 && copy.level == 3 &&
           copy.general_q8 == 413 && copy.attacking_q8 == -27 && copy.no_finish_moves == 4 &&

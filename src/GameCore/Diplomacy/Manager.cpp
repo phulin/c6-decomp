@@ -1039,9 +1039,6 @@ namespace GameCore::Diplomacy::Action {
 // Linux XP2 RVA 0x290e1b0
 // Linux XP2 RVA 0x290e1c0
 Instance::~Instance() = default;
-    /* XP2 assembly
-    0x290e1c0: ud2
-    */
 
 } // namespace GameCore::Diplomacy::Action
 

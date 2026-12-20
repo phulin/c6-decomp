@@ -75,6 +75,7 @@ const Simulation::PlayerOperations::Parameters& Request::GetParameters() const {
 BaseHandler::BaseHandler() : type(Simulation::PlayerOperations::Operation(0xffffffff)) {}
 
 // Linux XP2 RVA 0x26a4d70
+// Linux XP2 RVA 0x2b56080
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x2b56070
@@ -654,14 +655,6 @@ bool StartObserverMode::MakeRequest(Simulation::PlayerOperations::Id id, const S
     if (!out || !BaseHandler::MakeRequest(id, params, out)) return false;
     out->parameters = params;
     return true;
-}
-
-// XP2 pending 0x2b56080
-void BaseHandler::Destruct() {
-    /* XP2 assembly
-    0x2b56080: ud2
-    */
-    ::xp2::unimplemented(0x2b56080);
 }
 
 // XP2 pending 0x2b562f0
