@@ -399,13 +399,13 @@ PlayerManager::~PlayerManager() {
         const Id id = *it;
         if (id == -1) continue;
         auto& player = id == Initialization::Initializer::scratch_id ? storage->scratch : storage->players.at(id);
-        if (owner && player.game == owner) {
-            auto& game = *player.game;
-            player.Destroy();
-            game.turn_state(id) = {};
-        } else {
-            player = {};
-        }
+        // Detachment above removes this registry from the game lookup.
+        // Disconnect its AI while the player still owns the signal source.
+        auto* component = roster.at(id).EditAIComponentByIndex(ai_governors_index);
+        if (auto* ai = dynamic_cast<GameCore::AI::Governors*>(component); ai && ai->boundTo(player))
+            ai->Uninitialize();
+        player.Destroy();
+        if (owner) owner->turn_state(id) = {};
         roster.at(id).Clear();
     }
     storage->allocation.clear();
