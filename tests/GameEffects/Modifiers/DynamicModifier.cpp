@@ -9,6 +9,9 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Player/Governors.hpp"
 
+#include "Simulation/Modifiers/EffectFactory.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+
 #include <iostream>
 #include <stdexcept>
 
@@ -30,6 +33,76 @@ Set make_set(const Object& owner, const Object& subject) {
     auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
     set->Initialize({std::make_shared<GameEffects::SimpleRequirementSetDefinition>(), owner, subject, {}});
     return set;
+}
+
+void argument_operations() {
+    using GameEffects::ArgumentDefinition;
+    ArgumentDefinition source{std::string(80, 'k'), "value", "type", "first", std::string(90, 's')};
+    ArgumentDefinition copy, moved{"old", std::string(65, 'v')};
+    check(&(copy = source) == &copy && copy == source, "copy all five argument fields");
+    check(&(moved = std::move(copy)) == &moved && moved == source, "move over owned argument data");
+    std::optional<ArgumentDefinition> stored(moved);
+    stored.reset();
+    check(!stored && moved == source, "release a distinct argument copy");
+
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    using Native = GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaOpportunist>;
+    auto binding = std::make_shared<EffectFactory>(BindEffectFactory(effects, std::make_shared<Native>()));
+    GameEffects::Factories::DynamicModifierFactory factory({}, {}, binding, &effects);
+    auto d = definition();
+    d->arguments = {{"EachSurpriseWarBonus", "7"}, {"recentsurprisewarbonus", "6"}};
+    GameEffects::ModifierDefinitionReference ref = d;
+    GameEffects::Factories::DynamicModifierFactory empty({}, {}, {});
+    check(!empty.ExtendArguments(ref) && d->arguments.size() == 2, "missing effect factory");
+    auto& system = effects.GetModifierSystem();
+    system.Initialize({{}, {}, {binding}, {{system.GetLibrary().owner_type, binding->type, d->type}}});
+    system.AddModifierDefinition(d);
+    check(d->arguments.size() == 2 && factory.ExtendArguments(ref) &&
+          d->arguments == ModifierArguments{{"EachSurpriseWarBonus", "7"}, {"recentsurprisewarbonus", "6"},
+              {"RecentSurpriseWarBonus", "15"}, {"SurpriseWarDegradeTurns", "3"}, {"NeverSurpriseWarPenalty", "-6"}} &&
+          !factory.ExtendArguments(ref) && system.GetModifierDefinition(d->id)->arguments == d->arguments,
+          "extend missing defaults in type order with exact case, once");
+
+    GameEffects::Objects::ModifierObject::LookupKeyHasher hash;
+    constexpr std::uint64_t first = 0x9e3779b9ULL + 4;
+    constexpr auto expected = first ^ (0x9e3779b9ULL + 8 + (first << 6) + (first >> 2));
+    check(hash({4, 8u, "A"}) == expected && hash({4, 8u, "B"}) == expected &&
+          hash({4, 9u, "A"}) != expected, "lookup hash uses only the two numeric fields");
+}
+
+void collection_metadata() {
+    struct Items final : GameEffects::Collections::SimpleCollection {
+        bool GetItems(Objects&) override { return true; }
+        bool GetMetaDataValue(const std::string& key, GameEffects::ModifierObjectReference subject,
+                              int id, GameCore::FixedPoint& value) const override {
+            if (key != "amount" || subject != GetOwner()) return false;
+            value = id;
+            return true;
+        }
+        bool GetMetaDataValue(const std::string& key, GameEffects::ModifierObjectReference subject,
+                              int id, std::string& value) const override {
+            if (key != "text" || subject != GetOwner()) return false;
+            value = std::to_string(id);
+            return true;
+        }
+    };
+    auto owner = object(5);
+    auto items = std::make_shared<Items>();
+    items->Initialize(owner);
+    auto product = std::make_shared<GameEffects::Effects::DoNothing>();
+    std::weak_ptr<GameEffects::IModifierEffect> retained = product;
+    {
+        GameEffects::Modifiers::DynamicModifier modifier(owner, definition(), BindEffect(product), {}, {}, items);
+        product.reset();
+        modifier.SetInstanceId(57);
+        GameCore::FixedPoint amount;
+        std::string text;
+        check(!retained.expired() && modifier.GetMetaDataValue("amount", owner, amount) && amount.AsInt() == 57 &&
+              modifier.GetMetaDataValue("text", owner, text) && text == "57" &&
+              !modifier.GetMetaDataValue("text", {}, text) && text == "57", "collection metadata after effect miss");
+    }
+    check(retained.expired(), "last modifier releases product");
 }
 
 void records() {
@@ -594,6 +667,8 @@ int main() {
         component_lifetimes();
         archive_lifetime();
         system_lifetime();
+        argument_operations();
+        collection_metadata();
         records();
         city_stack();
         reconcile_saved_state();
@@ -611,14 +686,10 @@ int main() {
 
 // XP2 test 0x2327210 SimpleCollection::PushTextArguments
 
-// XP2 test 0x23280c0 DynamicModifierFactory::ExtendArguments
 
-// XP2 test 0x232ffd0 ModifierSystem::CreateDynamicModifier
 
 // XP2 test 0x2333060 DynamicModifier::ToString
 // XP2 test 0x2334270 DynamicModifier::PushTextArguments
-// XP2 test 0x23343d0 DynamicModifier::GetMetaDataValue
-// XP2 test 0x23344e0 DynamicModifier::GetMetaDataValue
 
 // XP2 test 0x23318c0 DynamicModifierComparator::operator()
 // XP2 test 0x23318d0 DynamicModifierComparator::operator()
@@ -626,5 +697,3 @@ int main() {
 // XP2 test 0x23318f0 DynamicModifierComparator::operator()
 // XP2 test 0x2331900 DynamicModifierComparator::operator()
 // XP2 test 0x2331910 DynamicModifierComparator::operator()
-
-// XP2 test 0x2336110 LookupKeyHasher::operator()

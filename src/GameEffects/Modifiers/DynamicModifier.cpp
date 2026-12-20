@@ -4,6 +4,14 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierEffect.hpp"
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "Serialization/ModifierStream.hpp"
+#include "Serialization/ObjectStream.hpp"
+#include "Serialization/Stream.hpp"
+
 #include <bit>
 
 namespace GameEffects {
@@ -265,6 +273,24 @@ namespace GameEffects::Modifiers {
 DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects, DynamicModifierDummy_t)
     : m_IsDisabled("m_IsDisabled", m_syncArchive, true), m_GameEffects(&gameEffects) {
     SubscribeToDesyncCallbacks();
+    m_syncArchive.loadFields = [](void* owner, Serialization::IStream& in) {
+        auto& loaded = *static_cast<DynamicModifier*>(owner);
+        in >> loaded.m_id.m_value >> loaded.m_IsActivated.m_value
+           >> loaded.m_WasActivated.m_value >> loaded.m_IsDisabled.m_value;
+        ModifierObjectReference object;
+        ModifierDefinitionReference definition;
+        in >> object >> definition;
+        loaded.m_Owner.m_value = std::dynamic_pointer_cast<Objects::ModifierObject>(object);
+        loaded.m_Definition.m_value = std::dynamic_pointer_cast<SimpleModifierDefinition>(definition);
+        unsigned count;
+        in >> count;
+        auto& subjects = loaded.m_Subjects.m_value;
+        subjects.clear();
+        while (count--) {
+            in >> object;
+            subjects.push_back(std::dynamic_pointer_cast<Objects::ModifierObject>(object));
+        }
+    };
 }
 
 // Linux XP2 RVA 0x241bd40
@@ -381,7 +407,9 @@ bool DynamicModifier::LoadState(Simulation::Modifiers::Objects subjects, Simulat
                                 bool active, bool was_active) {
     const DynamicModifierComparator less;
     for (auto* list : {&subjects, &tracked}) {
-        std::erase(*list, Simulation::Modifiers::Object{});
+        std::erase_if(*list,
+            // Linux XP2 RVA 0x23f94a0
+            [](const Simulation::Modifiers::Object& object) { return !object; });
         std::sort(list->begin(), list->end(), less);
     }
     for (const auto& object : ignored) if (object) Track(object, true);
@@ -656,118 +684,22 @@ bool SimpleCollection::GetMetaDataValue(const std::string &, GameEffects::Modifi
 
 namespace GameEffects::Factories {
 
-// XP2 pending 0x23280c0
+// Linux XP2 RVA 0x23280c0
 bool DynamicModifierFactory::ExtendArguments(GameEffects::ModifierDefinitionReference & definition) const {
-    /* XP2 assembly
-    0x23280c0: push   rbp
-    0x23280c1: push   r15
-    0x23280c3: push   r14
-    0x23280c5: push   r13
-    0x23280c7: push   r12
-    0x23280c9: push   rbx
-    0x23280ca: sub    rsp,0xc8
-    0x23280d1: mov    rbx,rsi
-    0x23280d4: mov    rbp,rdi
-    0x23280d7: cmp    QWORD PTR [rbp+0x18],0x0
-    0x23280dc: je     2328202
-    0x23280e2: lea    r14,[rsp+0x20]
-    0x23280e7: mov    rdi,r14
-    0x23280ea: call   1e11e60 <GameEffects::TypeInfo::TypeInfo()@plt>
-    0x23280ef: mov    rdi,QWORD PTR [rbp+0x18]
-    0x23280f3: mov    rax,QWORD PTR [rdi]
-    0x23280f6: mov    rsi,r14
-    0x23280f9: call   QWORD PTR [rax+0x20]
-    0x23280fc: mov    rdi,QWORD PTR [rbx]
-    0x23280ff: mov    rax,QWORD PTR [rdi]
-    0x2328102: call   QWORD PTR [rax+0x58]
-    0x2328105: mov    r13,rax
-    0x2328108: lea    rdi,[rsp+0x20]
-    0x232810d: call   1f80930 <GameEffects::TypeInfo::GetArguments() const@plt>
-    0x2328112: mov    rbx,QWORD PTR [rax]
-    0x2328115: mov    r14,QWORD PTR [rax+0x8]
-    0x2328119: cmp    rbx,r14
-    0x232811c: je     2328206
-    0x2328122: mov    rax,r13
-    0x2328125: add    rax,0x10
-    0x2328129: mov    QWORD PTR [rsp+0x18],rax
-    0x232812e: mov    DWORD PTR [rsp+0x4],0x0
-    0x2328136: lea    r12,[rsp+0x10]
-    0x232813b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2328140: mov    rdi,rbx
-    0x2328143: call   1e590c0 <GameEffects::TypeInfoArgument::HasDefaultValue() const@plt>
-    0x2328148: test   al,al
-    0x232814a: je     23281f0
-    0x2328150: mov    rax,r13
-    0x2328153: mov    r13,QWORD PTR [rax]
-    0x2328156: mov    r15,rax
-    0x2328159: mov    rbp,QWORD PTR [rax+0x8]
-    0x232815d: mov    QWORD PTR [rsp+0x10],rbx
-    0x2328162: cmp    r13,rbp
-    0x2328165: je     2328188
-    0x2328167: nop    WORD PTR [rax+rax*1+0x0]
-    0x2328170: mov    rdi,r12
-    0x2328173: mov    rsi,r13
-    0x2328176: call   23f9180 <GameEffects::Factories::DynamicModifierFactory::ExtendArguments(std::__1::shared_ptr<GameEffects::IModifierDefinition>&) const::$_2::operator()(GameEffects::ArgumentDefinition const&) const>
-    0x232817b: test   al,al
-    0x232817d: jne    2328188
-    0x232817f: add    r13,0x78
-    0x2328183: cmp    rbp,r13
-    0x2328186: jne    2328170
-    0x2328188: mov    rax,r15
-    0x232818b: mov    r15,QWORD PTR [rax+0x8]
-    0x232818f: cmp    r13,r15
-    0x2328192: mov    r13,rax
-    0x2328195: jne    23281f0
-    0x2328197: mov    rdi,rbx
-    0x232819a: call   1f00e20 <GameEffects::TypeInfoArgument::GetName() const@plt>
-    0x232819f: mov    QWORD PTR [rsp+0x10],rax
-    0x23281a4: mov    rdi,rbx
-    0x23281a7: call   1f8d010 <GameEffects::TypeInfoArgument::GetDefaultValue() const@plt>
-    0x23281ac: mov    QWORD PTR [rsp+0x8],rax
-    0x23281b1: cmp    r15,QWORD PTR [r13+0x10]
-    0x23281b5: jae    23281d3
-    0x23281b7: mov    rdi,QWORD PTR [rsp+0x18]
-    0x23281bc: mov    rsi,r15
-    0x23281bf: mov    rdx,r12
-    0x23281c2: lea    rcx,[rsp+0x8]
-    0x23281c7: call   1e77cb0 <void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<GameEffects::ArgumentDefinition, char const*, char const*>(GameEffects::ArgumentDefinition*, char const*&&, char const*&&)@plt>
-    0x23281cc: add    QWORD PTR [r13+0x8],0x78
-    0x23281d1: jmp    23281e3
-    0x23281d3: mov    rdi,r13
-    0x23281d6: mov    rsi,r12
-    0x23281d9: lea    rdx,[rsp+0x8]
-    0x23281de: call   1ebb860 <void std::__1::vector<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> >::__emplace_back_slow_path<char const*, char const*>(char const*&&, char const*&&)@plt>
-    0x23281e3: mov    al,0x1
-    0x23281e5: mov    DWORD PTR [rsp+0x4],eax
-    0x23281e9: nop    DWORD PTR [rax+0x0]
-    0x23281f0: add    rbx,0xd0
-    0x23281f7: cmp    rbx,r14
-    0x23281fa: jne    2328140
-    0x2328200: jmp    232820e
-    0x2328202: xor    eax,eax
-    0x2328204: jmp    232821c
-    0x2328206: mov    DWORD PTR [rsp+0x4],0x0
-    0x232820e: lea    rdi,[rsp+0x20]
-    0x2328213: call   1f58080 <GameEffects::TypeInfo::~TypeInfo()@plt>
-    0x2328218: mov    eax,DWORD PTR [rsp+0x4]
-    0x232821c: and    al,0x1
-    0x232821e: add    rsp,0xc8
-    0x2328225: pop    rbx
-    0x2328226: pop    r12
-    0x2328228: pop    r13
-    0x232822a: pop    r14
-    0x232822c: pop    r15
-    0x232822e: pop    rbp
-    0x232822f: ret
-    0x2328230: jmp    2328234
-    0x2328232: jmp    2328234
-    0x2328234: mov    rbx,rax
-    0x2328237: lea    rdi,[rsp+0x20]
-    0x232823c: call   1f58080 <GameEffects::TypeInfo::~TypeInfo()@plt>
-    0x2328241: mov    rdi,rbx
-    0x2328244: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x23280c0);
+    if (!effect || !effect->native || !definition) return false;
+    TypeInfo info;
+    effect->native->GetTypeInfo(info);
+    auto& arguments = definition->EditArguments();
+    bool extended = false;
+    for (const auto& field : info.GetArguments()) {
+        if (!field.HasDefaultValue()) continue;
+        if (std::any_of(arguments.begin(), arguments.end(),
+                // Linux XP2 RVA 0x23f9180
+                [&field](const ArgumentDefinition& arg) { return arg.name == field.GetName(); })) continue;
+        arguments.emplace_back(field.GetName(), field.GetDefaultValue());
+        extended = true;
+    }
+    return extended;
 }
 
 // Linux XP2 RVA 0x2430a70
@@ -787,8 +719,8 @@ ModifierLibrary::~ModifierLibrary() = default;
 // Linux XP2 RVA 0x232f040
 ModifierSystem::~ModifierSystem() = default;
 
-// XP2 pending 0x232ffd0
-FAutoArchive * ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+// Linux XP2 RVA 0x232ffd0
+FAutoArchive * ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader &, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x232ffd0: push   rbp
     0x232ffd1: push   r15
@@ -1044,7 +976,15 @@ FAutoArchive * ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader & archiv
     0x2330402: mov    rdi,rbx
     0x2330405: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x232ffd0);
+    auto& effects = *GameCore::Context::Globals::GetGame()->effects;
+    Modifiers::DynamicModifier loaded(effects, Modifiers::DynamicModifierDummy_t{});
+    loaded.GetAutoArchive().load(archiveData);
+    loaded.GetAutoArchive().SetID(0xffffffffu);
+    auto& system = GameCore::Context::Globals::GetGame()->effects->GetModifierSystem();
+    auto result = system.AttachModifierWithState(loaded.GetOwner(), loaded.GetDefinition(),
+        loaded.GetSubjects(), loaded.GetTrackedObjects(), loaded.GetIgnoredObjects(),
+        loaded.IsActivated(), loaded.WasActivated(), loaded.GetInstanceId());
+    return result.code == 0 ? &result.modifier->GetAutoArchive() : nullptr;
 }
 
 // Linux XP2 RVA 0x23306a0
@@ -1336,174 +1276,18 @@ void DynamicModifier::PushTextArguments(GameEffects::LocalizedString & str, Game
     ::xp2::unimplemented(0x2334270);
 }
 
-// XP2 pending 0x23343d0
+// Linux XP2 RVA 0x23343d0
 bool DynamicModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x23343d0: push   rbp
-    0x23343d1: push   r15
-    0x23343d3: push   r14
-    0x23343d5: push   r13
-    0x23343d7: push   r12
-    0x23343d9: push   rbx
-    0x23343da: sub    rsp,0x28
-    0x23343de: mov    r13,rcx
-    0x23343e1: mov    r14,rdx
-    0x23343e4: mov    r15,rsi
-    0x23343e7: mov    r12,rdi
-    0x23343ea: mov    rbp,QWORD PTR [r12+0x1c0]
-    0x23343f2: mov    rax,QWORD PTR [rbp+0x0]
-    0x23343f6: mov    rbx,QWORD PTR [rax+0x48]
-    0x23343fa: mov    rax,QWORD PTR [r14]
-    0x23343fd: mov    QWORD PTR [rsp+0x18],rax
-    0x2334402: mov    rax,QWORD PTR [r14+0x8]
-    0x2334406: mov    QWORD PTR [rsp+0x20],rax
-    0x233440b: test   rax,rax
-    0x233440e: je     2334419
-    0x2334410: lock add QWORD PTR [rax+0x8],0x1
-    0x2334419: mov    rdi,r12
-    0x233441c: call   1ecd1a0 <GameEffects::Modifiers::DynamicModifier::GetInstanceId() const@plt>
-    0x2334421: lea    rdx,[rsp+0x18]
-    0x2334426: mov    rdi,rbp
-    0x2334429: mov    rsi,r15
-    0x233442c: mov    ecx,eax
-    0x233442e: mov    r8,r13
-    0x2334431: call   rbx
-    0x2334433: mov    ebx,eax
-    0x2334435: lea    rdi,[rsp+0x18]
-    0x233443a: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x233443f: mov    bpl,0x1
-    0x2334442: test   bl,bl
-    0x2334444: jne    23344a7
-    0x2334446: mov    rbp,r13
-    0x2334449: mov    r13,QWORD PTR [r12+0x1b0]
-    0x2334451: test   r13,r13
-    0x2334454: je     23344a5
-    0x2334456: mov    rax,QWORD PTR [r13+0x0]
-    0x233445a: mov    rbx,QWORD PTR [rax+0x30]
-    0x233445e: mov    rax,QWORD PTR [r14]
-    0x2334461: mov    QWORD PTR [rsp+0x8],rax
-    0x2334466: mov    rax,QWORD PTR [r14+0x8]
-    0x233446a: mov    QWORD PTR [rsp+0x10],rax
-    0x233446f: test   rax,rax
-    0x2334472: je     233447d
-    0x2334474: lock add QWORD PTR [rax+0x8],0x1
-    0x233447d: mov    rdi,r12
-    0x2334480: call   1ecd1a0 <GameEffects::Modifiers::DynamicModifier::GetInstanceId() const@plt>
-    0x2334485: lea    rdx,[rsp+0x8]
-    0x233448a: mov    rdi,r13
-    0x233448d: mov    rsi,r15
-    0x2334490: mov    ecx,eax
-    0x2334492: mov    r8,rbp
-    0x2334495: call   rbx
-    0x2334497: mov    ebp,eax
-    0x2334499: lea    rdi,[rsp+0x8]
-    0x233449e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23344a3: jmp    23344a7
-    0x23344a5: xor    ebp,ebp
-    0x23344a7: mov    eax,ebp
-    0x23344a9: add    rsp,0x28
-    0x23344ad: pop    rbx
-    0x23344ae: pop    r12
-    0x23344b0: pop    r13
-    0x23344b2: pop    r14
-    0x23344b4: pop    r15
-    0x23344b6: pop    rbp
-    0x23344b7: ret
-    0x23344b8: mov    rbx,rax
-    0x23344bb: lea    rdi,[rsp+0x8]
-    0x23344c0: jmp    23344ca
-    0x23344c2: mov    rbx,rax
-    0x23344c5: lea    rdi,[rsp+0x18]
-    0x23344ca: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23344cf: mov    rdi,rbx
-    0x23344d2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x23343d0);
+    if (effect_ && effect_->instance &&
+        effect_->instance->GetMetaDataValue(fieldName, subject, GetInstanceId(), value)) return true;
+    return collection_ && collection_->GetMetaDataValue(fieldName, subject, GetInstanceId(), value);
 }
 
-// XP2 pending 0x23344e0
+// Linux XP2 RVA 0x23344e0
 bool DynamicModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const {
-    /* XP2 assembly
-    0x23344e0: push   rbp
-    0x23344e1: push   r15
-    0x23344e3: push   r14
-    0x23344e5: push   r13
-    0x23344e7: push   r12
-    0x23344e9: push   rbx
-    0x23344ea: sub    rsp,0x28
-    0x23344ee: mov    r13,rcx
-    0x23344f1: mov    r14,rdx
-    0x23344f4: mov    r15,rsi
-    0x23344f7: mov    r12,rdi
-    0x23344fa: mov    rbp,QWORD PTR [r12+0x1c0]
-    0x2334502: mov    rax,QWORD PTR [rbp+0x0]
-    0x2334506: mov    rbx,QWORD PTR [rax+0x50]
-    0x233450a: mov    rax,QWORD PTR [r14]
-    0x233450d: mov    QWORD PTR [rsp+0x18],rax
-    0x2334512: mov    rax,QWORD PTR [r14+0x8]
-    0x2334516: mov    QWORD PTR [rsp+0x20],rax
-    0x233451b: test   rax,rax
-    0x233451e: je     2334529
-    0x2334520: lock add QWORD PTR [rax+0x8],0x1
-    0x2334529: mov    rdi,r12
-    0x233452c: call   1ecd1a0 <GameEffects::Modifiers::DynamicModifier::GetInstanceId() const@plt>
-    0x2334531: lea    rdx,[rsp+0x18]
-    0x2334536: mov    rdi,rbp
-    0x2334539: mov    rsi,r15
-    0x233453c: mov    ecx,eax
-    0x233453e: mov    r8,r13
-    0x2334541: call   rbx
-    0x2334543: mov    ebx,eax
-    0x2334545: lea    rdi,[rsp+0x18]
-    0x233454a: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x233454f: mov    bpl,0x1
-    0x2334552: test   bl,bl
-    0x2334554: jne    23345b7
-    0x2334556: mov    rbp,r13
-    0x2334559: mov    r13,QWORD PTR [r12+0x1b0]
-    0x2334561: test   r13,r13
-    0x2334564: je     23345b5
-    0x2334566: mov    rax,QWORD PTR [r13+0x0]
-    0x233456a: mov    rbx,QWORD PTR [rax+0x38]
-    0x233456e: mov    rax,QWORD PTR [r14]
-    0x2334571: mov    QWORD PTR [rsp+0x8],rax
-    0x2334576: mov    rax,QWORD PTR [r14+0x8]
-    0x233457a: mov    QWORD PTR [rsp+0x10],rax
-    0x233457f: test   rax,rax
-    0x2334582: je     233458d
-    0x2334584: lock add QWORD PTR [rax+0x8],0x1
-    0x233458d: mov    rdi,r12
-    0x2334590: call   1ecd1a0 <GameEffects::Modifiers::DynamicModifier::GetInstanceId() const@plt>
-    0x2334595: lea    rdx,[rsp+0x8]
-    0x233459a: mov    rdi,r13
-    0x233459d: mov    rsi,r15
-    0x23345a0: mov    ecx,eax
-    0x23345a2: mov    r8,rbp
-    0x23345a5: call   rbx
-    0x23345a7: mov    ebp,eax
-    0x23345a9: lea    rdi,[rsp+0x8]
-    0x23345ae: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23345b3: jmp    23345b7
-    0x23345b5: xor    ebp,ebp
-    0x23345b7: mov    eax,ebp
-    0x23345b9: add    rsp,0x28
-    0x23345bd: pop    rbx
-    0x23345be: pop    r12
-    0x23345c0: pop    r13
-    0x23345c2: pop    r14
-    0x23345c4: pop    r15
-    0x23345c6: pop    rbp
-    0x23345c7: ret
-    0x23345c8: mov    rbx,rax
-    0x23345cb: lea    rdi,[rsp+0x8]
-    0x23345d0: jmp    23345da
-    0x23345d2: mov    rbx,rax
-    0x23345d5: lea    rdi,[rsp+0x18]
-    0x23345da: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x23345df: mov    rdi,rbx
-    0x23345e2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x23344e0);
+    if (effect_ && effect_->instance &&
+        effect_->instance->GetMetaDataValue(fieldName, subject, GetInstanceId(), value)) return true;
+    return collection_ && collection_->GetMetaDataValue(fieldName, subject, GetInstanceId(), value);
 }
 
 // XP2 pending 0x23318c0
@@ -1558,19 +1342,11 @@ bool DynamicModifierComparator::operator()(std::pair<const std::shared_ptr<GameE
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x2336110
+// Linux XP2 RVA 0x2336110
 size_t ModifierObject::LookupKeyHasher::operator()(const LookupKey& k) const {
-    /* XP2 assembly
-    0x2336110: push   rax
-    0x2336111: mov    QWORD PTR [rsp],0x0
-    0x2336119: mov    edx,DWORD PTR [rsi+0x4]
-    0x233611c: mov    rdi,rsp
-    0x233611f: call   1eee550 <void GameEffects::MakeHash<int, unsigned int>(unsigned long&, int const&, unsigned int)@plt>
-    0x2336124: mov    rax,QWORD PTR [rsp]
-    0x2336128: pop    rcx
-    0x2336129: ret
-    */
-    ::xp2::unimplemented(0x2336110);
+    std::uint64_t seed = 0;
+    MakeHash(seed, std::get<0>(k), std::get<1>(k));
+    return seed;
 }
 
 } // namespace GameEffects::Objects

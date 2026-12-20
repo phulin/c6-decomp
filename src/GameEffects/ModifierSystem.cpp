@@ -227,12 +227,25 @@ void ModifierSystem::SetNextModifierId(Simulation::Modifiers::Id id) { next_ = i
 // Linux XP2 RVA 0x232f090
 ModifierLibrary& ModifierSystem::GetLibrary() { return library_; }
 
+// Registry callers can hold immutable definitions. Only replace the stored
+// reference when the native factory actually adds a default.
+static Simulation::Modifiers::Definition ExtendedDefinition(
+        const Factories::DynamicModifierFactory& factory, Simulation::Modifiers::Definition definition) {
+    if (factory.extend_arguments) factory.extend_arguments(definition);
+    if (factory.effect && factory.effect->native) {
+        auto copy = std::make_shared<SimpleModifierDefinition>(*definition);
+        ModifierDefinitionReference editable = copy;
+        if (factory.ExtendArguments(editable)) return copy;
+    }
+    return definition;
+}
+
 // Linux XP2 RVA 0x232f0a0
 void ModifierSystem::AddModifierDefinition(const Simulation::Modifiers::Definition& definition) {
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
-    if (factory && factory->extend_arguments) factory->extend_arguments(definition);
-    if (definitions_.emplace(definition->GetId(), definition).second)
-        definition_insertion_.push_back(definition);
+    auto stored = factory ? ExtendedDefinition(*factory, definition) : definition;
+    if (definitions_.emplace(stored->GetId(), stored).second)
+        definition_insertion_.push_back(std::move(stored));
 }
 
 // Linux XP2 RVA 0x232f1e0
@@ -276,7 +289,7 @@ AttachModifierResult ModifierSystem::AttachModifierWithState(const Simulation::M
         return AttachModifierResult(4);
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
     if (!factory) return AttachModifierResult(1);
-    if (factory->extend_arguments) factory->extend_arguments(definition);
+    definition = ExtendedDefinition(*factory, definition);
     auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Simulation::Modifiers::Id id) {
         if (!lifetime.expired()) ClearModifier(id);
     });
