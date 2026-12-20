@@ -1,20 +1,64 @@
 #include "GameEffects/Collections/PlayerCombat.hpp"
-#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
 #include "GameEffects/CombatProposals.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x23413c0
-void PlayerCombat::GetTypeInfo(GameEffects::TypeInfo &) {}
-
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
+void PlayerCombat::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x23413b0
-const char * PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
+const char* PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
+
+// Linux XP2 RVA 0x2341330
+// Linux XP2 RVA 0x2341390
+PlayerCombat::~PlayerCombat() {
+    m_CombatProposalAdded.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23413d0
+bool PlayerCombat::GetItems(ModifierObjectReferenceList& items) {
+    if (!m_CombatProposals) return true;
+    const auto& collection = m_CombatProposals->GetCollection();
+    items.reserve(collection.size());
+    for (const auto& object : collection)
+        if (object && ObjectRelevant(object)) items.push_back(object);
+    return true;
+}
+
+// Linux XP2 RVA 0x23414d0
+bool PlayerCombat::OnInitialize(const CollectionParameters& parameters) {
+    m_CombatProposals = nullptr;
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    if (!owner) return false;
+    const auto id = owner->GetPlayerId();
+    if (id == GameCore::PlayerTypes::NO_PLAYER) return false;
+    m_PlayerId = id;
+    m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
+    m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(m_PlayerId,
+        // Linux XP2 RVA 0x23fb8d0
+        [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2341490
+bool PlayerCombat::ObjectRelevant(const ModifierObjectReference& object) const {
+    auto* proposal = object->QueryInterface<IProposedCombatInterface>();
+    if (!proposal) return false;
+    const auto* combat = proposal->GetCombat();
+    return combat->HasPlayer(m_PlayerId);
+}
+
+// Linux XP2 RVA 0x2341740
+void PlayerCombat::OnCombatProposed(const ModifierObjectReference& object) {
+    AddItem(object);
+}
 
 } // namespace GameEffects::Collections

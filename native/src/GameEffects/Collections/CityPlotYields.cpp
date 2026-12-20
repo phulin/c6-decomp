@@ -1,23 +1,58 @@
 #include "GameEffects/Collections/CityPlotYields.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllPlotYields.hpp"
-#include "GameEffects/Memory/Allocator.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/PlotYields.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x233f830
-const char * CityPlotYields::GetTypeName() { return "COLLECTION_CITY_PLOT_YIELDS"; }
+const char* CityPlotYields::GetTypeName() { return "COLLECTION_CITY_PLOT_YIELDS"; }
 
 // Linux XP2 RVA 0x233f840
-void CityPlotYields::GetTypeInfo(GameEffects::TypeInfo &) {}
+void CityPlotYields::GetTypeInfo(TypeInfo&) {}
+
+// Linux XP2 RVA 0x233f7b0
+// Linux XP2 RVA 0x233f810
+CityPlotYields::~CityPlotYields() {
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x233f850
+bool CityPlotYields::GetItems(ModifierObjectReferenceList& items) {
+    if (!m_PlotYields) return true;
+    const auto& collection = m_PlotYields->GetCollection();
+    items.reserve(collection.size());
+    for (const auto& object : collection)
+        if (ObjectRelevant(object)) items.push_back(object);
+    return true;
+}
+
+// Linux XP2 RVA 0x233f940
+bool CityPlotYields::OnInitialize(const CollectionParameters& parameters) {
+    m_PlotYields = nullptr;
+    m_CityId.Reset();
+    if (auto* city = GetOwner()->QueryInterface<ICityInterface>())
+        m_CityId = city->GetCityComponentId();
+    if (!m_CityId.IsValid()) return false;
+    m_PlotYields = &parameters.GameEffects.GetPlotYields();
+    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
+        // Linux XP2 RVA 0x23faaf0
+        [this](ModifierObjectReference& object) {
+            if (ObjectRelevant(object)) AddItem(object);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x233f8f0
+bool CityPlotYields::ObjectRelevant(const ModifierObjectReference& object) const {
+    auto* subject = object->QueryInterface<ICityInterface>();
+    return subject && subject->GetCityComponentId() == m_CityId;
+}
 
 } // namespace GameEffects::Collections

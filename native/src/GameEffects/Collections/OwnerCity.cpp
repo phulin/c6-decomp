@@ -1,36 +1,38 @@
 #include "GameEffects/Collections/OwnerCity.hpp"
-#include "GameEffects/ICityInterface.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2340c10
-void OwnerCity::GetTypeInfo(GameEffects::TypeInfo & info) {
+void OwnerCity::GetTypeInfo(TypeInfo& info) {
     info.Description("A city object that is inferred from the owner rather than the owner itself.  Useful when stacking limitations are necessary.");
     info.ContextInterface<GameEffects::ICityInterface>();
 }
 
-} // namespace GameEffects::Collections
-
-namespace GameEffects::Collections {
-
 // Linux XP2 RVA 0x2340c00
-const char * OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
+const char* OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
+
+// Linux XP2 RVA 0x2340c30
+bool OwnerCity::GetItems(ModifierObjectReferenceList& items) {
+    if (!m_Object) return false;
+    items.reserve(1);
+    items.push_back(m_Object);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340c90
+bool OwnerCity::OnInitialize(const CollectionParameters& parameters) {
+    auto* owner = GetOwner()->QueryInterface<ICityInterface>();
+    if (!owner) return false;
+    const auto* instance = owner->GetCity();
+    if (!instance) return false;
+    m_Object = MakeObject(instance);
+    return m_Object != nullptr;
+}
 
 } // namespace GameEffects::Collections

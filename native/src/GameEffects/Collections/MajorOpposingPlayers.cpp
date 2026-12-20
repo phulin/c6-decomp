@@ -1,25 +1,70 @@
 #include "GameEffects/Collections/MajorOpposingPlayers.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/CollectionParameters.hpp"
-#include "GameEffects/Collections/AllCapitalCities.hpp"
-#include "GameEffects/Collections/AllCapturedCities.hpp"
-#include "GameEffects/Collections/AllTeams.hpp"
-#include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameEffects/Collections/OwnerPlayer.hpp"
-#include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/Collections/PlayerCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCapitalCities.hpp"
-#include "GameEffects/Collections/TeamCapturedCities.hpp"
-#include "GameEffects/Collections/TeamCities.hpp"
-#include "GameEffects/Collections/TeamDistricts.hpp"
-#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x233fd10
-const char * MajorOpposingPlayers::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_PLAYERS"; }
+const char* MajorOpposingPlayers::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_PLAYERS"; }
+
+// Linux XP2 RVA 0x233fd20
+void MajorOpposingPlayers::GetTypeInfo(GameEffects::TypeInfo& info) {
+    info.Description("A collection of all major players EXCEPT those in the owner's team.");
+    info.ContextInterface<GameEffects::ITeamInterface>();
+    info.SubjectInterface<GameEffects::IPlayerInterface>();
+}
+
+// Linux XP2 RVA 0x233fc50
+// Linux XP2 RVA 0x233fcf0
+MajorOpposingPlayers::~MajorOpposingPlayers() {
+    m_OnPlayerRemovedFromGameEventHandle.Unsubscribe();
+    m_OnPlayerAddedToGameEventHandle.Unsubscribe();
+    m_OnPlayerRevivedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x233fd50
+bool MajorOpposingPlayers::GetItems(ModifierObjectReferenceList& items) {
+    const auto& players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    items.reserve(players.size());
+    for (const auto* player : players) {
+        const auto team = player->GetTeam();
+        if (team == m_eTeam) continue;
+        if (!player->IsAlive()) continue;
+        items.push_back(MakeObject(player));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x233fe40
+bool MajorOpposingPlayers::OnInitialize(const CollectionParameters& parameters) {
+    const auto owner = GetOwner();
+    if (!owner) return false;
+    auto* team = owner->QueryInterface<ITeamInterface>();
+    if (!team) return false;
+    m_eTeam = team->GetTeam();
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(
+        // Linux XP2 RVA 0x23fad10
+        [this](GameCore::Player::Instance* player) {
+            if (player->IsMajor() && player->GetTeam() != m_eTeam) RemoveItem(MakeObject(player));
+        });
+    // Linux XP2 RVA 0x23fae50
+    auto added = [this](const GameCore::Player::Instance* player) {
+        if (player->IsMajor() && player->GetTeam() != m_eTeam) AddItem(MakeObject(player));
+    };
+    m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(added);
+    m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(added);
+    return true;
+}
 
 } // namespace GameEffects::Collections
