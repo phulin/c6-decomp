@@ -280,7 +280,7 @@ void manager_lifecycle() {
     game.occupants = &f.grants.occupants;
     int count = 0;
     game.subscribe = [&](NpcGame::Signal, NpcGame::Receiver) {
-        check(f.clans.m_iUniqueUnitClaimCounter == 0 && f.conversion.threshold == 151,
+        check(f.clans.m_iUniqueUnitClaimCounter == 0 && f.clans.GetConversionPointThreshold() == 151,
               "manager resets conversion before subscribing");
         ++count;
         return [&] { --count; };
@@ -477,14 +477,14 @@ void percent_and_era() {
     f.clans.m_iUniqueUnitClaimCounter = 12;
     c.standard_points = 101;
     c.Reset();
-    check(!f.clans.m_iUniqueUnitClaimCounter && c.GetConversionPointThreshold() == 151, "scaled points and counter");
+    check(!f.clans.m_iUniqueUnitClaimCounter && f.clans.GetConversionPointThreshold() == 151, "scaled points and counter");
     t.conversion = 150;
     check(t.GetConversionPercent(c) == 99, "truncated percent");
     t.conversion = 303;
     check(t.GetConversionPercent(c) == 200, "uncapped percent");
-    c.threshold = 0;
+    f.clans.m_iConversionPointThreshold = 0;
     check(!t.GetConversionPercent(c), "threshold guard");
-    c.threshold = 5;
+    f.clans.m_iConversionPointThreshold = 5;
     t.conversion = -1;
     check(t.GetConversionPercent(c) == -20, "signed percent");
     t.conversion = INT32_MAX;

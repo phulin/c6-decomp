@@ -2,6 +2,8 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 #include "GameCore/City/Districts.hpp"
@@ -142,133 +144,19 @@ AutoVariableString CityKnowledge::toString() const {
 }
 
 // Linux XP2 RVA 0x1ffdeb0
-CityKnowledge::CityKnowledge() {
-    /* XP2 assembly
-    0x1ffdeb0: push   rbp
-    0x1ffdeb1: push   r15
-    0x1ffdeb3: push   r14
-    0x1ffdeb5: push   r13
-    0x1ffdeb7: push   r12
-    0x1ffdeb9: push   rbx
-    0x1ffdeba: sub    rsp,0x38
-    0x1ffdebe: mov    rbx,rdi
-    0x1ffdec1: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x1ffdec6: lea    rdi,[rbx+0x8]
-    0x1ffdeca: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1ffdecf: mov    QWORD PTR [rbx+0x18],0x0
-    0x1ffded7: lea    rdi,[rbx+0x20]
-    0x1ffdedb: xor    esi,esi
-    0x1ffdedd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1ffdee2: lea    rdi,[rbx+0x24]
-    0x1ffdee6: xor    esi,esi
-    0x1ffdee8: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1ffdeed: mov    DWORD PTR [rbx+0x28],0xffffffff
-    0x1ffdef4: lea    rdi,[rbx+0x30]
-    0x1ffdef8: mov    QWORD PTR [rsp+0x28],rdi
-    0x1ffdefd: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf02: lea    rbp,[rbx+0x48]
-    0x1ffdf06: mov    rdi,rbp
-    0x1ffdf09: call   1f38cb0 <Types::Vector<GameCore::AI::DistrictDefenses, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf0e: lea    rdi,[rbx+0x60]
-    0x1ffdf12: mov    QWORD PTR [rsp+0x20],rdi
-    0x1ffdf17: mov    QWORD PTR [rsp+0x30],rbp
-    0x1ffdf1c: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf21: lea    rdi,[rbx+0x78]
-    0x1ffdf25: mov    QWORD PTR [rsp+0x18],rdi
-    0x1ffdf2a: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf2f: lea    rbp,[rbx+0x90]
-    0x1ffdf36: mov    rdi,rbp
-    0x1ffdf39: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf3e: lea    r14,[rbx+0xa8]
-    0x1ffdf45: mov    rdi,r14
-    0x1ffdf48: call   1e92f20 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1ffdf4d: add    rbx,0xc0
-    0x1ffdf54: mov    rdi,rbx
-    0x1ffdf57: call   1efc2c0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>::IndexList()@plt>
-    0x1ffdf5c: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1ffdf61: mov    rdi,rax
-    0x1ffdf64: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x1ffdf69: mov    r15d,eax
-    0x1ffdf6c: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1ffdf71: mov    rdi,rax
-    0x1ffdf74: call   1ec7d80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::GetCount() const@plt>
-    0x1ffdf79: mov    r12d,eax
-    0x1ffdf7c: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x1ffdf81: mov    rdi,rax
-    0x1ffdf84: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x1ffdf89: mov    r13d,eax
-    0x1ffdf8c: mov    BYTE PTR [rsp+0xb],0x0
-    0x1ffdf91: lea    rdx,[rsp+0xb]
-    0x1ffdf96: mov    rdi,QWORD PTR [rsp+0x18]
-    0x1ffdf9b: mov    esi,r15d
-    0x1ffdf9e: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x1ffdfa3: mov    BYTE PTR [rsp+0xa],0x0
-    0x1ffdfa8: lea    rdx,[rsp+0xa]
-    0x1ffdfad: mov    rdi,rbp
-    0x1ffdfb0: mov    esi,r15d
-    0x1ffdfb3: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x1ffdfb8: mov    DWORD PTR [rsp+0x14],0x0
-    0x1ffdfc0: lea    rdx,[rsp+0x14]
-    0x1ffdfc5: mov    rdi,QWORD PTR [rsp+0x20]
-    0x1ffdfca: mov    esi,r12d
-    0x1ffdfcd: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x1ffdfd2: mov    DWORD PTR [rsp+0x10],0x0
-    0x1ffdfda: lea    rdx,[rsp+0x10]
-    0x1ffdfdf: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1ffdfe4: mov    esi,r13d
-    0x1ffdfe7: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x1ffdfec: mov    rdi,r14
-    0x1ffdfef: call   1ea47d0 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1ffdff4: mov    DWORD PTR [rsp+0xc],0x0
-    0x1ffdffc: lea    rsi,[rsp+0xc]
-    0x1ffe001: mov    rdi,rbx
-    0x1ffe004: call   1f39eb0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>::Reset(int const&)@plt>
-    0x1ffe009: add    rsp,0x38
-    0x1ffe00d: pop    rbx
-    0x1ffe00e: pop    r12
-    0x1ffe010: pop    r13
-    0x1ffe012: pop    r14
-    0x1ffe014: pop    r15
-    0x1ffe016: pop    rbp
-    0x1ffe017: ret
-    0x1ffe018: jmp    1ffe044
-    0x1ffe01a: jmp    1ffe044
-    0x1ffe01c: jmp    1ffe044
-    0x1ffe01e: jmp    1ffe044
-    0x1ffe020: jmp    1ffe044
-    0x1ffe022: mov    r15,rax
-    0x1ffe025: jmp    1ffe04f
-    0x1ffe027: mov    r15,rax
-    0x1ffe02a: jmp    1ffe057
-    0x1ffe02c: mov    r15,rax
-    0x1ffe02f: jmp    1ffe05f
-    0x1ffe031: mov    r15,rax
-    0x1ffe034: jmp    1ffe069
-    0x1ffe036: mov    r15,rax
-    0x1ffe039: jmp    1ffe073
-    0x1ffe03b: mov    r15,rax
-    0x1ffe03e: jmp    1ffe07d
-    0x1ffe040: jmp    1ffe044
-    0x1ffe042: jmp    1ffe044
-    0x1ffe044: mov    r15,rax
-    0x1ffe047: mov    rdi,rbx
-    0x1ffe04a: call   1e350e0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>::~IndexList()@plt>
-    0x1ffe04f: mov    rdi,r14
-    0x1ffe052: call   1f72b10 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe057: mov    rdi,rbp
-    0x1ffe05a: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe05f: mov    rdi,QWORD PTR [rsp+0x18]
-    0x1ffe064: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe069: mov    rdi,QWORD PTR [rsp+0x20]
-    0x1ffe06e: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe073: mov    rdi,QWORD PTR [rsp+0x30]
-    0x1ffe078: call   1ec6a40 <Types::Vector<GameCore::AI::DistrictDefenses, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe07d: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1ffe082: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1ffe087: mov    rdi,r15
-    0x1ffe08a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    m_nextCivIdentity = PlayerTypes{-1};
+CityKnowledge::CityKnowledge()
+    : m_currentLoyalty(0), m_loyaltyChangePerTurn(0), m_nextCivIdentity(PlayerTypes{-1}) {
+    // Standalone observations can be constructed before a repository is bound.
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    const auto buildings = Definitions::GetBuildingDefinitions().GetCount();
+    const auto districts = Definitions::GetDistrictDefinitions().GetCount();
+    const auto yields = Definitions::GetYieldDefinitions().GetCount();
+    m_hasBuildings.assign(buildings, false);
+    m_buildingsInProgress.assign(buildings, false);
+    m_cityDistricts.assign(districts, 0);
+    m_expectedYield.assign(yields, 0);
+    m_greatWorksInCity.clear();
+    m_ownedResources.Reset(0);
 }
 
 CityKnowledge::CityKnowledge(const Player::CityID& id, const City::Instance& city)

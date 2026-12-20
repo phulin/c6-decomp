@@ -25,6 +25,9 @@
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 
+#include "Serialization/Array.hpp"
+#include "Serialization/Stream.hpp"
+#include <sstream>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -704,6 +707,30 @@ void religious_ai() {
     check(moved.GetBelief() == BeliefTypes{0} && moved.GetBeliefClass() == BeliefClassTypes{3} &&
           moved.GetBonus().raw == -256 && !moved.IsTaken() && analysis.GetBelief() == BeliefTypes{-1},
           "belief owner initialization and move retain class, default bonus and availability");
+    moved.setTaken(true);
+    moved.setBonus(FixedPoint::FromRaw(1025));
+    AI::BeliefAnalysis copied;
+    check(&(copied = moved) == &copied, "belief assignment returns the destination");
+    moved.setBonus(FixedPoint{0});
+    moved.setTaken(false);
+    const auto& same = copied;
+    copied = same;
+    std::stringstream bytes;
+    AI::ValueManager values;
+    Serialization::OStream output{bytes, values, {}};
+    output << copied;
+    int version, playerId;
+    Simulation::MessageStream::Read(bytes, version);
+    Simulation::MessageStream::Read(bytes, playerId);
+    check(version == 1 && playerId == 4 && copied.GetBelief() == BeliefTypes{0} &&
+          copied.GetBeliefClass() == BeliefClassTypes{3} && copied.GetBonus().raw == 1025 && copied.IsTaken(),
+          "assigned belief retains the borrowed player and independent availability and exact bonus");
+    const auto cursor = bytes.tellg();
+    check(Serialization::ReadIndexHashArrayVersioned(bytes, &copied, rows, 0, 1, AI::BeliefAnalysis{},
+              [](std::istream&, AI::BeliefAnalysis&) { throw std::runtime_error("unexpected belief read"); }) &&
+          bytes.tellg() == cursor && copied.GetBelief() == BeliefTypes{-1} &&
+          copied.GetBeliefClass() == BeliefClassTypes{-1} && !copied.IsTaken() && copied.GetBonus().raw == -256,
+          "version fallback assigns the empty analysis without consuming an element");
     global.OnPlayerIntroduced(&minor, PlayerIntroductionTypes{0});
     control.InitializePostLoad();
     control.DoTurnActivate(true, game.gameplay);

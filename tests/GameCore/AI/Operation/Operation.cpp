@@ -1814,6 +1814,26 @@ int main() {
     world.config.slots[0].level = Simulation::Initialization::barbarian;
     Simulation::Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    {
+        using namespace GameCore::Definition;
+        auto& repo = *definitions.context.m_pkDefinitions;
+        const_cast<BuildingCollection&>(repo.GetBuildingDefinitions()).push_back(std::make_unique<Building>());
+        auto& districts = const_cast<DistrictCollection&>(repo.GetDistrictDefinitions());
+        auto& yields = const_cast<YieldCollection&>(repo.GetYieldDefinitions());
+        auto& resources = const_cast<ResourceCollection&>(repo.GetResourceDefinitions());
+        for (int i = 0; i < 2; ++i) districts.push_back(std::make_unique<District>());
+        for (int i = 0; i < 3; ++i) yields.push_back(std::make_unique<Yield>());
+        for (int i = 0; i < 4; ++i) resources.push_back(std::make_unique<Resource>());
+        GameCore::AI::CityKnowledge city;
+        check(city.TimeSinceSeen() == 0 && city.GetPopulation() == 0 && !city.GetLoyalty().raw &&
+              !city.GetLoyaltyChange().raw && city.GetNextHighestIdentity() == GameCore::PlayerTypes{-1} &&
+              city.m_hasBuildings.size() == 1 && !city.m_hasBuildings[0] &&
+              city.m_buildingsInProgress.size() == 1 && !city.m_buildingsInProgress[0] &&
+              city.m_cityDistricts == std::vector<int>(2) && city.m_expectedYield == std::vector<int>(3) &&
+              city.GetOwnedResources().get() == std::vector<int>(4) && city.GetOwnedResources()[9] == 0 &&
+              city.GetCityGreatWorks().empty() && city.m_cityDefenses.empty());
+    }
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     ArchiveLifetime();
     Simulation::Test::CheckTradeKnowledge(*definitions.context.m_pkDefinitions, world.game);
     GameCore::AI::Targets targets;

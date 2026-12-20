@@ -1511,6 +1511,19 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         nested.AnalysisDepth = 2;
         check(ValueManager::ModifierValue(nested, pending, changes).raw == invalid_value,
               "a shallow lookup still requires the active catalog");
+        TreeModifierList source, destination;
+        auto& entry = source.emplace_back();
+        entry.ModifierId = "LONG_BELIEF_MODIFIER_WITH_DISTINCT_STRING_STORAGE";
+        entry.SubjectRequirementHash = 0xfa001234u;
+        entry.CollectionAnalyzer = &collection;
+        entry.EffectAnalyzer = &effect;
+        destination.emplace_back().EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;
+        destination = source;
+        entry.ModifierId.clear();
+        check(destination.size() == 1 && destination[0].ModifierId == "LONG_BELIEF_MODIFIER_WITH_DISTINCT_STRING_STORAGE" &&
+              destination[0].SubjectRequirementHash == 0xfa001234u && destination[0].EffectAnalyzer == &effect &&
+              destination[0].CollectionAnalyzer == &collection && !destination[0].EffectAnalyzerData,
+              "analyzer vector assignment replaces owned destination data and copies identifiers and borrowed handlers");
         ModifierAnalyzer owned;
         owned.EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;
         bool refused = false;

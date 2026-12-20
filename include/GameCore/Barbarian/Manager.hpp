@@ -11,6 +11,7 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Message/Handle.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "Simulation/Economic.hpp"
 #include "Simulation/ResearchEffects.hpp"
 
@@ -416,9 +417,11 @@ struct ClansManager {
     std::function<void(std::int32_t tribe)> destroyed_log{};
     std::array<Simulation::NpcGame::Handle, 12> handles{};
     Message::Handle m_kOnCityBuilt;
-    Manager* manager = nullptr;
+    ParentPtr<Manager> manager;
     eastl::vector<UniqueUnitClaimData> unique_claims{};
     int m_iUniqueUnitClaimCounter = 0; // 0x100
+    int m_iConversionPointThreshold = 0; // 0x104
+    [[nodiscard]] int GetConversionPointThreshold() const;
     Simulation::TribeLifecycle* lifecycle = nullptr;
     Simulation::TribeConversion* conversion = nullptr;
     void Initialize(Manager&);
@@ -450,7 +453,7 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x283b160
-    GameCore::Barbarian::ClansManager & Assign(GameCore::Barbarian::ClansManager &&);
+    ClansManager& operator=(ClansManager&& rhs);
 };
 
 struct Manager : GameCore::Game::Component::IInstance {

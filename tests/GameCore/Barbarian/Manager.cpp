@@ -611,7 +611,7 @@ void clan_lifetime() {
     Requirements::Signal<GameCore::City::Instance*, bool> built;
     {
         GameCore::Barbarian::ClansManager clans;
-        check(!clans.manager && !clans.m_kOnCityBuilt.get() && clans.unique_claims.empty() &&
+        check(clans.manager.IsNULL() && !clans.m_kOnCityBuilt.get() && clans.unique_claims.empty() &&
               std::ranges::none_of(clans.handles, [](const auto& h) { return bool(h); }),
               "empty clan handles, parent and claims");
         clans.unique_claims.emplace_back(UnitTypes{1}, 3, 4);
@@ -621,6 +621,35 @@ void clan_lifetime() {
     }
     check(built.Empty() && !disconnected && owner.use_count() == 1,
           "destruction disconnects the city handle and releases borrowed host callbacks");
+
+    GameCore::Barbarian::Manager parent;
+    GameCore::Barbarian::ClansManager source, target{25, 10, 5};
+    source.manager = &parent;
+    source.unique_claims.emplace_back(UnitTypes{7}, 12, 24);
+    source.m_iUniqueUnitClaimCounter = 9;
+    source.m_iConversionPointThreshold = 151;
+    const auto* claims = source.unique_claims.data();
+    source.m_kOnCityBuilt = built.SubscribeHandle([](auto*, bool) {});
+    const auto token = source.m_kOnCityBuilt.get();
+    std::vector<std::size_t> released;
+    for (std::size_t i = 0; i < source.handles.size(); ++i)
+        source.handles[i] = [&, i] { released.push_back(i); };
+    target.handles[0] = [&] { disconnected = true; };
+    target.unique_claims.emplace_back(UnitTypes{1}, 0, 0);
+    check(&(target = std::move(source)) == &target && target.manager == &parent && source.manager == &parent &&
+          target.unique_claims.data() == claims && target.unique_claims[0].m_iTurnClaimed == 24 &&
+          target.m_iUniqueUnitClaimCounter == 9 && target.GetConversionPointThreshold() == 151 &&
+          !source.m_kOnCityBuilt.get() && target.m_kOnCityBuilt.get() == token && token && !disconnected,
+          "clan move copies parent and counters and transfers handles and claim storage");
+    source.Uninitialize();
+    check(released.empty() && !built.Empty(), "moved-from clan manager releases no listeners");
+    target.Uninitialize();
+    check(built.Empty() && released == std::vector<std::size_t>{0,1,2,3,4,5,6,7,8,9,10,11},
+          "moved handles retain the original disconnect operations");
+    target = GameCore::Barbarian::ClansManager{};
+    check(target.manager.IsNULL() && target.unique_claims.empty() && target.increment_chance == 25 &&
+          !target.m_iUniqueUnitClaimCounter && !target.GetConversionPointThreshold(),
+          "archive reset clears native state and preserves host settings");
 }
 
 void clan_signals() {
@@ -3195,7 +3224,6 @@ int main() try {
 // XP2 test 0x2638560 ClansManager::LogStats
 // XP2 test 0x263c5c0 ClansManager::LogEvent
 // XP2 test 0x263c7a0 ClansManager::toString
-// XP2 test 0x283b160 ClansManager::operator=
 
 // XP2 test 0x2825470 Instance::toString
 // XP2 test 0x2829cf0 ClanPlayerStats::toString

@@ -54,6 +54,7 @@ rva	implementation	test	status	limits	assembly
 0x217a5d0	GameCore::AI::BeliefAnalysisJob::~BeliefAnalysisJob	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Deleting destructor chains to Platform::Job then releases storage.	-
 0x217a5f0	GameCore::AI::IReligious::~IReligious	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Default virtual base destruction.	-
 0x217a600	GameCore::AI::IReligious::~IReligious	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Compiler-generated deleting destructor.	-
+0x217a9e0	GameCore::AI::BeliefAnalysis::operator=	tests/GameCore/Player/Religion.cpp religious_ai, tests/GameCore/AI/CityBuild.cpp improvementValues	implemented	Copy availability, borrowed player, belief, class and Q8 bonus before assigning the modifier vector. ReadIndexHashArrayVersioned at 0x21794c8 assigns the fallback by collection index. Vector assignment at 0x217aaf0 guards self-assignment and clears before copying. Owned analyzer payload copies retain the separate 0x2052df0 limit.	-
 0x21813e0	GameCore::AI::BeliefAnalysisJob::ResetTurn	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Clear only the job update flag. Major off-turn scoring is outside the NPC path.	-
 0x2182a40	GameCore::AI::ReligiousManager::ReligiousManager	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Construct the EASTL vector of unique owners.	-
 0x2182a50	GameCore::AI::ReligiousManager::~ReligiousManager	tests/GameCore/Player/Religion.cpp religious_ai	implemented	Vector destruction releases remaining unique owners.	-
