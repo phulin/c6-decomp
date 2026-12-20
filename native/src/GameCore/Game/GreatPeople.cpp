@@ -1,3 +1,5 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -20,10 +22,29 @@
 
 namespace GameCore::Game {
 
+uint GreatPeople::ms_uiComponentIndex = ~0u;
+uint GreatPeople::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x29ceb30
 void GreatPeople::Uninitialize() {
     Reset();
     UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x29ce140
+const GameCore::Game::GreatPeople & GreatPeople::Get() {
+    return *static_cast<const GreatPeople*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x29ce160
+GameCore::Game::GreatPeople & GreatPeople::Edit() {
+    return *static_cast<GreatPeople*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x29ce180
+void GreatPeople::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 } // namespace GameCore::Game

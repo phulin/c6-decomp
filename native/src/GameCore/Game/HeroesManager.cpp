@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -37,6 +38,9 @@
 
 namespace GameCore::Game {
 
+uint HeroesManager::ms_uiComponentIndex = ~0u;
+uint HeroesManager::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x26567b0
 void HeroesManager::OnGameStarted() {
     RebuildValidHeroClasses();
@@ -54,6 +58,32 @@ HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
 // Linux XP2 RVA 0x265a680
 HeroesManager::HeroTrackingData::HeroTrackingData()
     : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
+
+// Linux XP2 RVA 0x2654b60
+const GameCore::Game::HeroesManager & HeroesManager::Get() {
+    return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2654b80
+GameCore::Game::HeroesManager & HeroesManager::Edit() {
+    return *static_cast<HeroesManager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2654ba0
+void HeroesManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2656090
+const GameCore::Game::Instance * HeroesManager::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x26560a0
+GameCore::Game::Instance * HeroesManager::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
 
 } // namespace GameCore::Game
 

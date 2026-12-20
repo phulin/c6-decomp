@@ -1,3 +1,6 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "AutoVariableString.hpp"
@@ -17,10 +20,29 @@
 
 namespace GameCore::Game::Fallout {
 
+uint Manager::ms_uiComponentIndex = ~0u;
+uint Manager::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x29a8670
 void Manager::DoTurn() {
     UpdateFallout();
     UpdateNuclearReactorStatus();
+}
+
+// Linux XP2 RVA 0x29a8210
+const GameCore::Game::Fallout::Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x29a8230
+GameCore::Game::Fallout::Manager & Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x29a8250
+void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 } // namespace GameCore::Game::Fallout
