@@ -5,6 +5,8 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameEffects/Requirements/PlayerDominationVictory.hpp"
 #include "GameEffects/Requirements/PlayerHasCompStompVictory.hpp"
 #include "GameEffects/Requirements/PlayerHasGoldenHordeVictory.hpp"
@@ -148,34 +150,24 @@ void ScenarioRequirement::Disconnect(std::span<Unsubscribe> handles) {
     for (auto& remove : handles) if (remove) std::exchange(remove, {})();
 }
 
-PlayerStandings ScenarioRequirement::Measure(const ScenarioBindings& data,
-    std::span<const int> players, PlayerMetric metric) {
-    PlayerStandings result;
-    result.reserve(players.size());
-    for (int player : players) result.push_back({player, metric(data, player)});
-    return result;
+int ScenarioRequirement::PlayerID(const GameCore::Player::Instance* player) {
+    return player->GetID();
 }
 
-void ScenarioRequirement::Accumulate(PlayerStandings& points, const PlayerStandings& scores) {
-    for (auto row : scores) {
-        const auto it = std::ranges::find(points, row.player, &PlayerPoints::player);
-        if (it == points.end()) points.push_back(row);
-        else it->points = static_cast<int>(static_cast<unsigned>(it->points) + row.points);
-    }
+GameCore::Player::List ScenarioRequirement::AliveMajors() const {
+    GameCore::Player::List players;
+    for (int id : data_.world.game.GetAliveMajors())
+        players.push_back(&data_.world.game.players.at(id));
+    return players;
 }
 
-void ScenarioRequirement::KeepLeaders(PlayerStandings& scores) {
-    auto best = std::ranges::max_element(scores, {}, &PlayerPoints::points);
-    if (best != scores.end())
-        std::erase_if(scores, [high = best->points](auto row) { return row.points != high; });
-}
-
-bool ScenarioRequirement::Includes(const PlayerStandings& scores, int player) {
-    return std::ranges::find(scores, player, &PlayerPoints::player) != scores.end();
-}
-
-int ScenarioRequirement::LowestId(const PlayerStandings& scores) {
-    return std::ranges::min_element(scores, {}, &PlayerPoints::player)->player;
+void AppendStatusIcon(GameEffects::LocalizedString& str, const char* name, bool leading, std::size_t count) {
+    const auto state = GameEffects::SubRequirementState(leading ? (count == 1 ? 2 : 1) : 0);
+    const char* icon = GameEffects::SubRequirementStateIcon(state);
+    auto& arg = str.arguments.emplace_back();
+    arg.kind = 5;
+    arg.text = std::make_shared<Localization::String>(Localization::Lookup(icon));
+    if (name) arg.name = name;
 }
 
 } // namespace Simulation::Requirements

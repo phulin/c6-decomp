@@ -21,12 +21,12 @@ public:
     static int GetBarbariansKilledNum(const Simulation::Requirements::ScenarioBindings&, int player);
     static int GetBarbariansCampsClearedNum(const Simulation::Requirements::ScenarioBindings&, int player);
     static int GetUnpillagedImprovementNum(const Simulation::Requirements::ScenarioBindings&, int player);
-    // XP2 declaration 0x23822f0
-    void AddStatusIcon(const char * statusName, GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString & str, const GameCore::Player::List & aliveMajorPlayers, GameEffects::Requirements::GetHordeScoreFunction scoringFunction) const;
+    void AddStatusIcon(const char* statusName, GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString& str,
+                       const GameCore::Player::List& aliveMajorPlayers, GetHordeScoreFunction scoringFunction) const;
     static int GetBarbariansKilledScore(const Simulation::Requirements::ScenarioBindings&, int player);
     static int GetBarbariansCampsClearedScore(const Simulation::Requirements::ScenarioBindings&, int player);
     static int GetUnpillagedImprovementScore(const Simulation::Requirements::ScenarioBindings&, int player);
-    void CalculatePoints(Simulation::Requirements::PlayerStandings&, std::span<const int>, Simulation::Requirements::PlayerMetric) const;
+    void CalculatePoints(Simulation::Requirements::PlayerStandings&, const GameCore::Player::List&, GetHordeScoreFunction) const;
     void FilterByHighestScore(Simulation::Requirements::PlayerStandings&) const;
     bool ContainsPlayer(const Simulation::Requirements::PlayerStandings&, int player) const;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

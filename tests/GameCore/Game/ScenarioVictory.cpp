@@ -26,6 +26,7 @@
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
+#include "Localization/String.hpp"
 
 namespace {
 using namespace Simulation;
@@ -340,10 +341,11 @@ void horde() {
     check(zero->IsMet() && zero->Test() == GameEffects::RequirementState::NotMet, "live pillage, cached leaf before turn");
     f.events.turn_started.Emit(5);
     check(!zero->IsMet(), "game turn invalidates");
-    PlayerStandings points{{1, -5}, {2, -4}, {0, -3}};
-    zero->AwardPoints(points, {{2, 1}});
+    auto& players = f.game.players;
+    PlayerStandings points{{&players[1], -5}, {&players[2], -4}, {&players[0], -3}};
+    zero->AwardPoints(points, {{&players[2], 1}});
     zero->FilterByHighestScore(points);
-    check(points == PlayerStandings{{2, -3}, {0, -3}} && !zero->ContainsPlayer(points, 1),
+    check(points == PlayerStandings{{&players[2], -3}, {&players[0], -3}} && !zero->ContainsPlayer(points, 1),
           "stable signed maximum");
     check(zero->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, f.subjects[0]}) &&
           zero->Test() == GameEffects::RequirementState::NotMet, "absent game context");
@@ -373,7 +375,7 @@ void stomp() {
     check(one->Test() == GameEffects::RequirementState::Met, "removed AI no longer blocks");
     captured.queue.effects.delayed_death = true;
     check(one->Test() == GameEffects::RequirementState::NotMet, "departing city excluded");
-    check(one->ScoreTieBreaker({{1, 4}}, 1) == GameEffects::RequirementState::Met && one->ScoreTieBreaker({}, 1) == GameEffects::RequirementState::NotMet,
+    check(one->ScoreTieBreaker({{&f.game.players[1], 4}}, 1) == GameEffects::RequirementState::Met && one->ScoreTieBreaker({}, 1) == GameEffects::RequirementState::NotMet,
           "single and empty tiebreaks");
     one.reset();
     check(f.events.turn_started.Empty() && f.events.city_conquered.Empty(), "stomp disconnects");
@@ -468,6 +470,74 @@ void teams() {
     check(f.events.turn_started.Empty(), "team cleanup");
 }
 
+void scoring_callbacks() {
+    Fixture f;
+    auto* a = &f.game.players[0];
+    auto* b = &f.game.players[1];
+    auto* c = &f.game.players[2];
+    const GameCore::Player::List majors{c, b, a};
+    const auto metric = +[](const GameCore::Player::Instance* p) { return -p->GetID(); };
+    auto exercise = [&](auto& rule) {
+        PlayerStandings points;
+        rule.CalculatePoints(points, majors, metric);
+        check(points == PlayerStandings{{c, -2}, {b, -1}, {a, 0}}, "metric follows roster order");
+        auto* duplicate = &f.game.players[4];
+        duplicate->id = 1;
+        rule.AwardPoints(points, {{duplicate, 4}, {b, 1}, {duplicate, -4}});
+        duplicate->id = 4;
+        check(points == PlayerStandings{{c, -2}, {b, 0}, {a, 0}, {duplicate, 0}},
+              "award by object identity, accumulate repeated entries");
+        rule.FilterByHighestScore(points);
+        check(points.size() == 3 && rule.ContainsPlayer(points, 4) && !rule.ContainsPlayer(points, 2),
+              "filter preserves ties and membership reads live IDs");
+        Localization::String label;
+        label << 7;
+        rule.AddStatusIcon("leader", GameCore::PlayerTypes(0), label, majors, metric);
+        rule.AddStatusIcon("tied", GameCore::PlayerTypes(1), label, majors,
+            +[](const GameCore::Player::Instance*) { return -1; });
+        rule.AddStatusIcon("missing", GameCore::PlayerTypes(3), label, majors, metric);
+        rule.AddStatusIcon("empty", GameCore::PlayerTypes(0), label, {}, {});
+        check(label.arguments.size() == 5 && label.arguments[0].integer == 7 &&
+              label.arguments[1].name == "leader" && label.arguments[1].kind == 5 &&
+              std::string_view(label.arguments[1].text->base.buffer.get()) == "[ICON_CheckSuccess]" &&
+              std::string_view(label.arguments[2].text->base.buffer.get()) == "[ICON_Checkmark]" &&
+              std::string_view(label.arguments[3].text->base.buffer.get()) == "[ICON_Bolt]" &&
+              std::string_view(label.arguments[4].text->base.buffer.get()) == "[ICON_Bolt]",
+              "append named leader, tie and absent player status");
+    };
+    exercise(*f.make<Stomp>(0));
+    exercise(*f.make<Horde>(0));
+
+    const auto& teams = f.game.GetTeamPlayersMap();
+    const auto* home = f.game.GetTeamPlayers(GameCore::TeamTypes(5));
+    const auto* away = f.game.GetTeamPlayers(GameCore::TeamTypes(1));
+    v::TeamScoreVec points{{home, 2}}, category{{away, -3}, {home, -3}};
+    v::AwardPoints(points, category);
+    check(points == v::TeamScoreVec{{home, 3}, {away, 1}}, "each tied roster earns one point");
+    std::vector<int> calls;
+    check(v::CalcTeamPointsSum(home, [&](auto* player) {
+        calls.push_back(player->GetID());
+        return player == c ? ~0u : 2u;
+    }) == 1 && calls == std::vector{2, 0}, "unsigned team sum follows roster order");
+    Localization::String label;
+    v::AddStatusIcon("home", GameCore::TeamTypes(5), label, teams, [](auto*) { return 1u; });
+    v::AddStatusIcon("away", GameCore::TeamTypes(1), label, teams, [](auto*) { return 0u; });
+    v::AddStatusIcon("empty", GameCore::TeamTypes(1), label, {}, {});
+    check(label.arguments.size() == 3 && label.arguments[1].name == "away" &&
+          std::string_view(label.arguments[0].text->base.buffer.get()) == "[ICON_CheckSuccess]" &&
+          std::string_view(label.arguments[1].text->base.buffer.get()) == "[ICON_Checkmark]" &&
+          std::string_view(label.arguments[2].text->base.buffer.get()) == "[ICON_Bolt]",
+          "team status uses category awards");
+    auto highest = f.make<GameEffects::Requirements::PlayerHasHighestScore>(0);
+    GameEffects::Requirements::PlayerHasHighestScore::FixedScores fixed{
+        {a, FixedPointT<8>::FromRaw(-1)}, {b, FixedPointT<8>::FromRaw(-2)}, {c, FixedPointT<8>::FromRaw(-1)}};
+    highest->FilterByHighestScore(fixed);
+    check(fixed.size() == 2 && highest->ContainsPlayer(fixed, 2) && !highest->ContainsPlayer(fixed, 1),
+          "signed fractional ties");
+    f.game.lists.majors.clear();
+    check(highest->Test() == GameEffects::RequirementState::NotMet, "empty major list");
+}
+
 void highest() {
     Fixture f;
     auto zero = f.make<GameEffects::Requirements::PlayerHasHighestScore>(0);
@@ -499,5 +569,6 @@ int main() {
     stomp();
     domination();
     teams();
+    scoring_callbacks();
     highest();
 }

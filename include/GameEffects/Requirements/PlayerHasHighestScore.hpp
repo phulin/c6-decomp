@@ -22,7 +22,7 @@ public:
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     ~PlayerHasHighestScore() override;
     GameEffects::RequirementState Test() override;
-    using FixedScores = std::vector<std::pair<int, FixedPointT<8>>>;
+    using FixedScores = std::vector<std::tuple<const GameCore::Player::Instance*, FixedPointT<8>>>;
     void FilterByHighestScore(FixedScores&) const;
     bool ContainsPlayer(const FixedScores&, int player) const;
     void OnGameTurnIncremented();

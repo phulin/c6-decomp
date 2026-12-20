@@ -19,12 +19,12 @@ public:
     // XP2 declaration 0x2380470
     void PushTextArguments(GameEffects::LocalizedString & str) const;
     static int GetAICitiesCaptured(const Simulation::Requirements::ScenarioBindings&, int player);
-    // XP2 declaration 0x23805f0
-    void AddStatusIcon(const char * statusName, GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString & str, const GameCore::Player::List & aliveMajorPlayers, GameEffects::Requirements::GetCompStompScoreFunction scoringFunction) const;
+    void AddStatusIcon(const char* statusName, GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString& str,
+                       const GameCore::Player::List& aliveMajorPlayers, GetCompStompScoreFunction scoringFunction) const;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     ~PlayerHasCompStompVictory() override;
     GameEffects::RequirementState Test() override;
-    void CalculatePoints(Simulation::Requirements::PlayerStandings&, std::span<const int>, Simulation::Requirements::PlayerMetric) const;
+    void CalculatePoints(Simulation::Requirements::PlayerStandings&, const GameCore::Player::List&, GetCompStompScoreFunction) const;
     void FilterByHighestScore(Simulation::Requirements::PlayerStandings&) const;
     bool ContainsPlayer(const Simulation::Requirements::PlayerStandings&, int player) const;
     GameEffects::RequirementState ScoreTieBreaker(const Simulation::Requirements::PlayerStandings&, int owner);
