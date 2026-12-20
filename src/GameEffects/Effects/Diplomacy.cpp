@@ -1014,120 +1014,25 @@ const char* DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes) co
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHAEOLOGY";
 }
 
-// XP2 pending 0x2366580
+// Linux XP2 RVA 0x2366580
 void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x2366580: push   rbp
-    0x2366581: push   r15
-    0x2366583: push   r14
-    0x2366585: push   r12
-    0x2366587: push   rbx
-    0x2366588: sub    rsp,0x10
-    0x236658c: mov    rbx,rcx
-    0x236658f: mov    r14d,edx
-    0x2366592: mov    r12,rsi
-    0x2366595: mov    rbp,rdi
-    0x2366598: mov    rdi,QWORD PTR [rbx]
-    0x236659b: test   rdi,rdi
-    0x236659e: je     2366615
-    0x23665a0: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23665a5: test   rax,rax
-    0x23665a8: je     2366615
-    0x23665aa: mov    rdi,QWORD PTR [rbx]
-    0x23665ad: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
-    0x23665b2: mov    rcx,QWORD PTR [rax]
-    0x23665b5: mov    rdi,rax
-    0x23665b8: call   QWORD PTR [rcx+0x8]
-    0x23665bb: mov    r15,rax
-    0x23665be: mov    rdi,r15
-    0x23665c1: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x23665c6: mov    rbx,rax
-    0x23665c9: mov    rdi,QWORD PTR [rbp+0x28]
-    0x23665cd: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x23665d2: mov    rdi,rbx
-    0x23665d5: mov    esi,eax
-    0x23665d7: call   1fb89b8 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const@plt>
-    0x23665dc: cmp    eax,DWORD PTR [rbp+0xc]
-    0x23665df: jge    2366641
-    0x23665e1: mov    rdi,r15
-    0x23665e4: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x23665e9: mov    rbx,rax
-    0x23665ec: mov    rdi,QWORD PTR [rbp+0x28]
-    0x23665f0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x23665f5: mov    rdi,rbx
-    0x23665f8: mov    esi,eax
-    0x23665fa: call   1fb89b8 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const@plt>
-    0x23665ff: cmp    eax,DWORD PTR [rbp+0x8]
-    0x2366602: jge    2366668
-    0x2366604: lea    rsi,[rip+0xb34258]        # 2e9a863 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5133>
-    0x236660b: mov    rdi,r12
-    0x236660e: call   1f27430 <Localization::String& operator<< <27u>(Localization::String&, char const (&) [27u])@plt>
-    0x2366613: jmp    2366677
-    0x2366615: mov    rax,QWORD PTR [rbp+0x0]
-    0x2366619: mov    esi,0xffffffff
-    0x236661e: mov    rdi,rbp
-    0x2366621: call   QWORD PTR [rax+0x80]
-    0x2366627: mov    rdi,r12
-    0x236662a: mov    rsi,rax
-    0x236662d: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2366632: xor    esi,esi
-    0x2366634: mov    rdi,rax
-    0x2366637: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x236663c: jmp    23666ef
-    0x2366641: mov    rax,QWORD PTR [rbp+0x0]
-    0x2366645: mov    rbx,QWORD PTR [rax+0x80]
-    0x236664c: mov    rdi,r15
-    0x236664f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2366654: mov    rdi,rbp
-    0x2366657: mov    esi,eax
-    0x2366659: call   rbx
-    0x236665b: mov    rdi,r12
-    0x236665e: mov    rsi,rax
-    0x2366661: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2366666: jmp    2366677
-    0x2366668: lea    rsi,[rip+0xa9d9e8]        # 2e04057 <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x4b7>
-    0x236666f: mov    rdi,r12
-    0x2366672: call   1e6f460 <Localization::String& operator<< <37u>(Localization::String&, char const (&) [37u])@plt>
-    0x2366677: mov    rdi,r12
-    0x236667a: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x236667f: lea    rdx,[rip+0xb341f8]        # 2e9a87e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x514e>
-    0x2366686: mov    rdi,r12
-    0x2366689: mov    esi,eax
-    0x236668b: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x2366690: mov    rdi,QWORD PTR [rbp+0x28]
-    0x2366694: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2366699: mov    rdi,rax
-    0x236669c: call   1f49a30 <GameCore::Player::Diplomacy::GetBlackboard() const@plt>
-    0x23666a1: mov    rbx,rax
-    0x23666a4: mov    rdi,r15
-    0x23666a7: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x23666ac: mov    ecx,DWORD PTR [rbp+0x8]
-    0x23666af: lea    rbp,[rsp+0x8]
-    0x23666b4: mov    rdi,rbp
-    0x23666b7: mov    rsi,rbx
-    0x23666ba: mov    edx,eax
-    0x23666bc: mov    r8d,r14d
-    0x23666bf: call   1ee30f0 <GameCore::Player::DiplomacyBlackboard::GetDiplomaticModifierFrom(GameCore::PlayerTypes, GameCore::DiplomaticVisibilityTypes, unsigned int) const@plt>
-    0x23666c4: mov    rdi,rbp
-    0x23666c7: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23666cc: mov    rdi,r12
-    0x23666cf: mov    esi,eax
-    0x23666d1: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x23666d6: mov    rdi,r12
-    0x23666d9: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x23666de: lea    rdx,[rip+0xb341aa]        # 2e9a88f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x515f>
-    0x23666e5: mov    rdi,r12
-    0x23666e8: mov    esi,eax
-    0x23666ea: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x23666ef: add    rsp,0x10
-    0x23666f3: pop    rbx
-    0x23666f4: pop    r12
-    0x23666f6: pop    r14
-    0x23666f8: pop    r15
-    0x23666fa: pop    rbp
-    0x23666fb: ret
-    */
-    ::xp2::unimplemented(0x2366580);
+    auto* player = subject ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    if (!player) {
+        str << GetEffectNameTextKey(GameCore::PlayerTypes{-1}) << 0;
+        return;
+    }
+    const auto* other = player->GetPlayer();
+    const int visibility = other->GetDiplomacy()->GetVisibilityOn(GetOwner()->GetID());
+    if (visibility >= reason_visibility)
+        str << GetEffectNameTextKey(GameCore::PlayerTypes{other->GetID()});
+    else if (visibility >= score_visibility)
+        str << "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON";
+    else
+        str << "LOC_TOOLTIP_DIPLOMACY_HIDE";
+    str.arguments.back().name = "diplomaticReason";
+    const auto& board = GetOwner()->GetDiplomacy()->GetBlackboard();
+    str << (board.GetDiplomaticModifierFrom(other->GetID(), score_visibility, unsigned(modifierId)) >> 8);
+    str.arguments.back().name = "diplomaticValue";
 }
 
 // Linux XP2 RVA 0x23ac770
@@ -1656,50 +1561,11 @@ const char* DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes) 
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SETTLED_CITIES";
 }
 
-// XP2 pending 0x235f870
+// Linux XP2 RVA 0x235f870
 void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x235f870: push   r14
-    0x235f872: push   rbx
-    0x235f873: sub    rsp,0x18
-    0x235f877: mov    r14,rsi
-    0x235f87a: mov    rbx,rdi
-    0x235f87d: mov    rax,QWORD PTR [rcx]
-    0x235f880: mov    QWORD PTR [rsp+0x8],rax
-    0x235f885: mov    rax,QWORD PTR [rcx+0x8]
-    0x235f889: mov    QWORD PTR [rsp+0x10],rax
-    0x235f88e: test   rax,rax
-    0x235f891: je     235f89c
-    0x235f893: lock add QWORD PTR [rax+0x8],0x1
-    0x235f89c: lea    rcx,[rsp+0x8]
-    0x235f8a1: mov    rdi,rbx
-    0x235f8a4: mov    rsi,r14
-    0x235f8a7: call   1ed3c70 <GameEffects::Effects::DiplomacyBaseEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
-    0x235f8ac: lea    rdi,[rsp+0x8]
-    0x235f8b1: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x235f8b6: add    rbx,0x50
-    0x235f8ba: mov    rdi,rbx
-    0x235f8bd: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x235f8c2: mov    rdi,r14
-    0x235f8c5: mov    rsi,rax
-    0x235f8c8: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x235f8cd: mov    rdi,r14
-    0x235f8d0: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x235f8d5: lea    rdx,[rip+0xb3b1cc]        # 2e9aaa8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5378>
-    0x235f8dc: mov    rdi,r14
-    0x235f8df: mov    esi,eax
-    0x235f8e1: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x235f8e6: add    rsp,0x18
-    0x235f8ea: pop    rbx
-    0x235f8eb: pop    r14
-    0x235f8ed: ret
-    0x235f8ee: mov    rbx,rax
-    0x235f8f1: lea    rdi,[rsp+0x8]
-    0x235f8f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x235f8fb: mov    rdi,rbx
-    0x235f8fe: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x235f870);
+    DiplomacyBaseEffect::PushTextArguments(str, modifierId, subject);
+    str << diplomacy_key.c_str();
+    str.arguments.back().name = "messageKey";
 }
 
 // Linux XP2 RVA 0x2367d70

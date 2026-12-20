@@ -2001,39 +2001,10 @@ std::string Player::GetTypeName() const {
     ::xp2::unimplemented(0x23ed5f0);
 }
 
-// XP2 pending 0x23ed630
+// Linux XP2 RVA 0x23ed630
 std::string Player::GetName() const {
-    /* XP2 assembly
-    0x23ed630: push   r14
-    0x23ed632: push   rbx
-    0x23ed633: push   rax
-    0x23ed634: mov    rbx,rdi
-    0x23ed637: mov    rax,QWORD PTR [rsi]
-    0x23ed63a: mov    rdi,rsi
-    0x23ed63d: call   QWORD PTR [rax+0xf8]
-    0x23ed643: test   rax,rax
-    0x23ed646: je     23ed655
-    0x23ed648: mov    rdi,rax
-    0x23ed64b: call   1e93b50 <GameCore::Player::Instance::GetName() const@plt>
-    0x23ed650: mov    r14,rax
-    0x23ed653: jmp    23ed65c
-    0x23ed655: lea    r14,[rip+0xab7b48]        # 2ea51a4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfa74>
-    0x23ed65c: xorps  xmm0,xmm0
-    0x23ed65f: movups XMMWORD PTR [rbx],xmm0
-    0x23ed662: mov    QWORD PTR [rbx+0x10],0x0
-    0x23ed66a: mov    rdi,r14
-    0x23ed66d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x23ed672: mov    rdi,rbx
-    0x23ed675: mov    rsi,r14
-    0x23ed678: mov    rdx,rax
-    0x23ed67b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x23ed680: mov    rax,rbx
-    0x23ed683: add    rsp,0x8
-    0x23ed687: pop    rbx
-    0x23ed688: pop    r14
-    0x23ed68a: ret
-    */
-    ::xp2::unimplemented(0x23ed630);
+    const auto* instance = GetPlayer();
+    return instance ? instance->GetName() : "Unknown Player";
 }
 
 // XP2 pending 0x23ed780

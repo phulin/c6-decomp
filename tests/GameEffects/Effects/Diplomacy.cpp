@@ -59,9 +59,20 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
+#include "Database/Sqlite.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Localization/String.hpp"
+
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_close(sqlite3*);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
 
 namespace {
 using namespace Simulation::Diplomacy;
@@ -92,9 +103,36 @@ struct Game {
     GameEffects::PlayerReference other = &world.game.players[1];
     DiplomacyEffectContext game{relations, 10};
 
-    Simulation::Modifiers::EffectBindings Bindings() {
+    Simulation::Modifiers::EffectBindings Bindings(bool bindObjects) {
         Simulation::Modifiers::EffectBindings bindings;
         bindings.diplomacy = &game;
+        if (bindObjects) {
+            struct SampleCollection final : GameEffects::Collections::SimpleCollection {
+                bool GetItems(Simulation::Modifiers::Objects& items) override {
+                    items.push_back(GetOwner());
+                    return true;
+                }
+                bool GetMetaDataValue(const std::string& name, GameEffects::ModifierObjectReference target,
+                                      int id, GameCore::FixedPoint& value) const override {
+                    if (name != "DiplomaticValue" || target != GetOwner()) return false;
+                    value = GameCore::FixedPoint::FromRaw(129);
+                    return true;
+                }
+                void PushTextArguments(GameEffects::LocalizedString& text) const override {
+                    text << 17;
+                }
+            };
+            bindings.objects = &objects;
+            auto samples = std::make_shared<Simulation::Modifiers::CollectionFactory>();
+            samples->type = 45;
+            samples->create = [this](const Object&) {
+                auto items = std::make_shared<SampleCollection>();
+                items->Initialize(subject);
+                return items;
+            };
+            bindings.modifiers.collections.push_back(samples);
+            bindings.modifiers.rows.push_back({45, GameCore::Utilities::MakeHash("EFFECT_DO_NOTHING"), 0xffffffefu});
+        }
         auto collection = std::make_shared<Simulation::Modifiers::CollectionFactory>();
         collection->type = 44;
         collection->create = [this](const Object&) {
@@ -119,7 +157,7 @@ struct Game {
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
         return bindings;
     }
-    GameEffects::Instance effects{objects.pool, Bindings()};
+    GameEffects::Instance effects;
     auto Definition(GameEffects::ArgumentList args) {
         auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = "MAKE_PROMISE";
@@ -132,7 +170,7 @@ struct Game {
     }
     GameCore::Player::DiplomacyBlackboard& board = p[0].EditBlackboard();
 
-    Game() {
+    explicit Game(bool bindObjects = false) : effects(objects.pool, Bindings(bindObjects)) {
         world.game.player_lifecycle.diplomacy = &state;
         for (Int i = 0; i < 4; ++i) {
             world.game.players[i].id = i;
@@ -754,6 +792,88 @@ void Simple() {
     Check(!effect.CanSendStatement(other_player, 7) && effect.Remove(f.other, 7) && !effect.GetCurrentValue(other_player), "unmet and removal");
 }
 
+void DiplomaticSamples() {
+    using GameCore::Context::Globals;
+    Game f(true);
+    sqlite3* raw{};
+    Check(!sqlite3_open(":memory:", &raw), "open modifier catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    Check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Types(Type, Hash);
+        CREATE TABLE TypeTags(Type, Tag);
+        CREATE TABLE ModifierStrings(ModifierId, Context, Text);
+        INSERT INTO Types VALUES ('SIMPLE', 91), ('COLLECTION', -17);
+        INSERT INTO TypeTags VALUES ('SIMPLE','DIPLOMACY_MODIFIER'), ('SIMPLE','DIPLOMACY_MODIFIER'),
+                                    ('COLLECTION','DIPLOMACY_MODIFIER');
+        INSERT INTO ModifierStrings VALUES ('POSITIVE','Description','WRONG'), ('POSITIVE','Sample','LOC_SAMPLE'),
+                                         ('FRACTION','Sample','LOC_FRACTION');
+    )", nullptr, nullptr, nullptr), "load modifier catalog");
+    auto context = std::make_unique<Simulation::Test::DefinitionContext>(f.world.game);
+    context->context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    GameCore::Game::Instance active;
+    active.effects = &f.effects;
+    Globals::ms_pkCurrentGame = &active;
+    auto& config = f.world.config;
+    config.slots[0].level = Simulation::Religion::minor_level;
+    for (int i : {0, 1}) {
+        config.slots[i].status = 1;
+        config.slots[i].display_name = i ? "Subject" : "Owner";
+    }
+    auto& owner = f.world.game.players[0];
+    owner.ever_alive = true;
+    GameCore::AI::Diplomatic ai;
+    ai.Initialize(&owner);
+    auto& system = f.effects.GetModifierSystem();
+    auto attach = [&](const char* id, const char* amount) {
+        auto def = f.Definition({{"InitialValue", amount}, {"SimpleModifierDescription", "LOC_REASON"}});
+        def->id = id;
+        auto modifier = system.AttachModifier(f.owner, def, true).modifier;
+        Check(bool(modifier), "attach sample modifier");
+        return modifier;
+    };
+    auto first = attach("POSITIVE", "3.75");
+    attach("ZERO", "0");
+    attach("NEGATIVE", "-2");
+    auto fraction = f.Definition({});
+    fraction->id = "FRACTION";
+    fraction->type = 0xffffffefu;
+    Check(bool(system.AttachModifier(f.owner, fraction, true).modifier), "attach collection score");
+    const auto key = [](const Localization::String& str) {
+        return str.base.buffer ? std::string_view(str.base.buffer.get(), str.base.length) : std::string_view{};
+    };
+    for (int visibility : {0, 1}) {
+        f.p[1].visibility[0] = visibility;
+        const auto rows = ai.GetDiplomaticModifiers(other_player);
+        Check(rows.size() == 3 && rows[0].first.AsInt() == 3 && rows[1].first.AsInt() == -2 &&
+              key(rows[0].second) == "LOC_SAMPLE" && key(rows[1].second) == "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON" &&
+              rows[1].second.arguments.empty(), "ordered nonzero samples and unknown fallback");
+        Check(rows[2].first.GetRaw() == 129 && key(rows[2].second) == "LOC_FRACTION" &&
+              rows[2].second.arguments.size() == 3 && rows[2].second.arguments.back().integer == 17,
+              "signed tag hash and collection fallback retain fractional Q8 score and text argument");
+        const auto& args = rows[0].second.arguments;
+        Check(args.size() == 7 && args[0].name == "InitialValue" && args[0].single == 3.75f &&
+              args[1].name == "SimpleModifierDescription" && key(*args[1].text) == "LOC_REASON" &&
+              args[2].name == "OwnerName" && key(*args[2].text) == "Owner" &&
+              args[3].name == "SubjectName" && key(*args[3].text) == "Subject" &&
+              args[4].name == "diplomaticReason" &&
+              key(*args[4].text) == (visibility ? "LOC_REASON" : "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON") &&
+              args[5].name == "diplomaticValue" && args[5].integer == 3 && args[6].name == "messageKey",
+              "known arguments precede player names and visibility-dependent effect arguments");
+    }
+    Check(ai.GetDiplomaticModifiers(GameCore::PlayerTypes{2}).empty(), "other subject has no score");
+    config.slots[0].level = Simulation::Initialization::barbarian;
+    Check(ai.GetDiplomaticModifiers(other_player).empty(), "barbarian skips samples");
+    config.slots[0].level = Simulation::Religion::minor_level;
+    Check(!sqlite3_exec(raw, "DELETE FROM TypeTags", nullptr, nullptr, nullptr) &&
+          ai.GetDiplomaticModifiers(other_player).empty(), "reset filter observes removed tags");
+    const auto noSubject = f.effects.GetTextProvider().GetText(first, "LOC_SAMPLE", {});
+    Check(noSubject.arguments.size() == 6 && noSubject.arguments[4].integer == 0,
+          "subjectless sample uses unnamed effect reason and zero");
+    ai.Uninitialize();
+    Globals::ms_pkCurrentGame = nullptr;
+    Globals::ms_pkCurrentContext = nullptr;
+}
+
 void WarningAndBinding() {
     Game f;
     GameEffects::ArgumentList args;
@@ -1270,6 +1390,7 @@ int main() {
         FactoryLifetime();
         Metadata();
         Simple();
+        DiplomaticSamples();
         WarningAndBinding();
         Events();
         Incursions();
@@ -1288,7 +1409,6 @@ int main() {
 
 // XP2 test 0x2365e40 DiplomacyArchaeology::PushTextArguments
 
-// XP2 test 0x2366580 DiplomacyBaseEffect::PushTextArguments
 
 // XP2 test 0x23ac900 DiplomacyBrokenPledge::PushTextArguments
 
@@ -1316,7 +1436,6 @@ int main() {
 
 // XP2 test 0x2367c20 DiplomacySettledCities::PushTextArguments
 
-// XP2 test 0x235f870 DiplomacySimpleEffect::PushTextArguments
 
 // XP2 test 0x2369410 DiplomacyThirdPartyEffects::PushTextArguments
 

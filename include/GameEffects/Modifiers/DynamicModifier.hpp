@@ -180,8 +180,7 @@ private:
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&, bool> item_;
 
 public:
-    // XP2 declaration 0x2327210
-    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;
     virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
     virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
 };
@@ -306,7 +305,6 @@ public:
     // DWARF: virtual const std::__1::string & ToString() const;
     const std::string & ToString() const;
     void CheckIntegrity() const;
-    // XP2 declaration 0x2334270
     void PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const override;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const override;

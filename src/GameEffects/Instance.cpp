@@ -1,5 +1,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Validation.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "Localization/String.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -769,65 +771,14 @@ std::string TextProvider::GetTextKeyByContext(std::string id, const std::string&
                          id, context);
 }
 
-// XP2 pending 0x233bbb0
+// Linux XP2 RVA 0x233bbb0
 GameEffects::LocalizedString TextProvider::GetText(GameEffects::ModifierReference modifier, const std::string & key, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x233bbb0: push   r15
-    0x233bbb2: push   r14
-    0x233bbb4: push   r12
-    0x233bbb6: push   rbx
-    0x233bbb7: sub    rsp,0x18
-    0x233bbbb: mov    r14,r8
-    0x233bbbe: mov    rbx,rdx
-    0x233bbc1: mov    r15,rdi
-    0x233bbc4: test   BYTE PTR [rcx],0x1
-    0x233bbc7: lea    rsi,[rcx+0x1]
-    0x233bbcb: cmovne rsi,QWORD PTR [rcx+0x10]
-    0x233bbd0: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x233bbd5: mov    rdi,QWORD PTR [rbx]
-    0x233bbd8: mov    rax,QWORD PTR [rdi]
-    0x233bbdb: call   QWORD PTR [rax+0x20]
-    0x233bbde: mov    r12,rax
-    0x233bbe1: mov    rdi,QWORD PTR [rbx]
-    0x233bbe4: mov    rax,QWORD PTR [rdi]
-    0x233bbe7: call   QWORD PTR [rax+0x28]
-    0x233bbea: mov    rsi,r12
-    0x233bbed: mov    rdx,r15
-    0x233bbf0: mov    rcx,rax
-    0x233bbf3: call   1e9a210 <GameEffects::TextProvider::PushKnownArguments(std::__1::shared_ptr<GameEffects::IModifierDefinition> const&, Localization::String&, std::__1::shared_ptr<GameEffects::IModifierObject> const&) const@plt>
-    0x233bbf8: mov    rdi,QWORD PTR [rbx]
-    0x233bbfb: mov    rax,QWORD PTR [rdi]
-    0x233bbfe: mov    rax,QWORD PTR [rax+0x90]
-    0x233bc05: mov    rcx,QWORD PTR [r14]
-    0x233bc08: mov    QWORD PTR [rsp+0x8],rcx
-    0x233bc0d: mov    rcx,QWORD PTR [r14+0x8]
-    0x233bc11: mov    QWORD PTR [rsp+0x10],rcx
-    0x233bc16: test   rcx,rcx
-    0x233bc19: je     233bc24
-    0x233bc1b: lock add QWORD PTR [rcx+0x8],0x1
-    0x233bc24: lea    rdx,[rsp+0x8]
-    0x233bc29: mov    rsi,r15
-    0x233bc2c: call   rax
-    0x233bc2e: lea    rdi,[rsp+0x8]
-    0x233bc33: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x233bc38: mov    rax,r15
-    0x233bc3b: add    rsp,0x18
-    0x233bc3f: pop    rbx
-    0x233bc40: pop    r12
-    0x233bc42: pop    r14
-    0x233bc44: pop    r15
-    0x233bc46: ret
-    0x233bc47: mov    rbx,rax
-    0x233bc4a: lea    rdi,[rsp+0x8]
-    0x233bc4f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x233bc54: jmp    233bc59
-    0x233bc56: mov    rbx,rax
-    0x233bc59: mov    rdi,r15
-    0x233bc5c: call   1e2f960 <Localization::String::~String()@plt>
-    0x233bc61: mov    rdi,rbx
-    0x233bc64: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x233bbb0);
+    auto str = Localization::Lookup(key.c_str());
+    const auto& dynamic = dynamic_cast<const Modifiers::DynamicModifier&>(*modifier);
+    PushKnownArguments(std::make_shared<Simulation::Modifiers::DefinitionRef>(dynamic.GetDefinition()),
+                       str, dynamic.GetOwner());
+    dynamic.PushTextArguments(str, subject);
+    return str;
 }
 
 // XP2 pending 0x233bc70
@@ -1348,105 +1299,20 @@ GameEffects::LocalizedString TextProvider::GetEffectDescriptionWithSource(GameEf
     ::xp2::unimplemented(0x233c360);
 }
 
-// XP2 pending 0x233c460
+// Linux XP2 RVA 0x233c460
 void TextProvider::PushKnownArguments(const GameEffects::ModifierDefinitionReference & definition, GameEffects::LocalizedString & str, const GameEffects::ModifierObjectReference & owner) const {
-    /* XP2 assembly
-    0x233c460: push   rbp
-    0x233c461: push   r15
-    0x233c463: push   r14
-    0x233c465: push   r13
-    0x233c467: push   r12
-    0x233c469: push   rbx
-    0x233c46a: sub    rsp,0x48
-    0x233c46e: mov    rbx,rcx
-    0x233c471: mov    r14,rdx
-    0x233c474: mov    rdi,QWORD PTR [rsi]
-    0x233c477: test   rdi,rdi
-    0x233c47a: je     233c586
-    0x233c480: mov    rax,QWORD PTR [rdi]
-    0x233c483: call   QWORD PTR [rax+0x50]
-    0x233c486: mov    rbp,rax
-    0x233c489: lea    rdi,[rsp+0x28]
-    0x233c48e: mov    rsi,rbp
-    0x233c491: mov    rdx,rbx
-    0x233c494: call   1f162f0 <GameEffects::ArgumentProcessor::ArgumentProcessor(std::__1::vector<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> > const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&)@plt>
-    0x233c499: mov    rbx,QWORD PTR [rbp+0x0]
-    0x233c49d: mov    rbp,QWORD PTR [rbp+0x8]
-    0x233c4a1: cmp    rbx,rbp
-    0x233c4a4: je     233c57c
-    0x233c4aa: sub    rbp,rbx
-    0x233c4ad: add    rbx,0x18
-    0x233c4b1: lea    r15,[rsp+0x18]
-    0x233c4b6: lea    r12,[rsp+0x8]
-    0x233c4bb: lea    r13,[rsp+0x10]
-    0x233c4c0: mov    rdi,rbx
-    0x233c4c3: call   1e0da00 <GameEffects::LexicalConversion::GetLexicalType(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x233c4c8: add    eax,0xffffffff
-    0x233c4cb: cmp    eax,0x2
-    0x233c4ce: jae    233c4e0
-    0x233c4d0: test   BYTE PTR [rbx-0x18],0x1
-    0x233c4d4: jne    233c4f0
-    0x233c4d6: lea    rsi,[rbx-0x17]
-    0x233c4da: jmp    233c4f4
-    0x233c4dc: nop    DWORD PTR [rax+0x0]
-    0x233c4e0: test   BYTE PTR [rbx],0x1
-    0x233c4e3: jne    233c540
-    0x233c4e5: lea    rsi,[rbx+0x1]
-    0x233c4e9: jmp    233c544
-    0x233c4eb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x233c4f0: mov    rsi,QWORD PTR [rbx-0x8]
-    0x233c4f4: mov    rdi,r15
-    0x233c4f7: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x233c4fc: xor    esi,esi
-    0x233c4fe: mov    rdi,r12
-    0x233c501: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x233c506: mov    rdx,QWORD PTR [rsp+0x18]
-    0x233c50b: mov    rcx,QWORD PTR [rsp+0x20]
-    0x233c510: mov    rdi,r13
-    0x233c513: lea    rsi,[rsp+0x28]
-    0x233c518: mov    r8,r12
-    0x233c51b: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x233c520: mov    rdi,r13
-    0x233c523: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x233c528: mov    rdi,r14
-    0x233c52b: call   1e0aa50 <Localization::String& operator<< <float>(Localization::String&, float)@plt>
-    0x233c530: jmp    233c54c
-    0x233c532: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x233c540: mov    rsi,QWORD PTR [rbx+0x10]
-    0x233c544: mov    rdi,r14
-    0x233c547: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x233c54c: mov    rdi,r14
-    0x233c54f: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x233c554: test   BYTE PTR [rbx-0x18],0x1
-    0x233c558: jne    233c560
-    0x233c55a: lea    rdx,[rbx-0x17]
-    0x233c55e: jmp    233c564
-    0x233c560: mov    rdx,QWORD PTR [rbx-0x8]
-    0x233c564: mov    rdi,r14
-    0x233c567: mov    esi,eax
-    0x233c569: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x233c56e: add    rbx,0x78
-    0x233c572: add    rbp,0xffffffffffffff88
-    0x233c576: jne    233c4c0
-    0x233c57c: lea    rdi,[rsp+0x28]
-    0x233c581: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x233c586: add    rsp,0x48
-    0x233c58a: pop    rbx
-    0x233c58b: pop    r12
-    0x233c58d: pop    r13
-    0x233c58f: pop    r14
-    0x233c591: pop    r15
-    0x233c593: pop    rbp
-    0x233c594: ret
-    0x233c595: jmp    233c599
-    0x233c597: jmp    233c599
-    0x233c599: mov    rbx,rax
-    0x233c59c: lea    rdi,[rsp+0x28]
-    0x233c5a1: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x233c5a6: mov    rdi,rbx
-    0x233c5a9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x233c460);
+    using Lexical = Simulation::Modifiers::LexicalConversion;
+    if (!definition) return;
+    const auto& arguments = definition->GetArguments();
+    ArgumentProcessor processor(arguments, owner);
+    for (const auto& argument : arguments) {
+        const auto type = Lexical::GetLexicalType(argument.value);
+        if (type == Lexical::Integer || type == Lexical::Decimal)
+            str << GameCore::FixedPoint::FromRaw(processor.GetNumericValue(argument.name, 0)).AsFloat();
+        else
+            str << argument.value.c_str();
+        str.arguments.back().name = argument.name;
+    }
 }
 
 // XP2 pending 0x233c5b0

@@ -126,7 +126,7 @@ struct Events {
     Requirements::Signal<const CombatResult&> combat;
     Requirements::Signal<Int, std::optional<Hash>, Int, Int> points;
     Requirements::Signal<const Combat::MeleeUnit&> sacrificed;
-    Requirements::Signal<Int, Int, Int> started, ended;
+    Requirements::Signal<Int, Int, Int> offered, started, ended;
     const Initialization::Initializer* game = nullptr; // Live roster and map for city selection.
 };
 
