@@ -1,6 +1,9 @@
 #include "GameCore/City/Districts/Production.hpp"
 #include "Simulation/Combat/MeleeUnit.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -1026,254 +1029,9 @@ Simulation::Stats::Int Stats::GetNumDistrictsPossible(const Simulation::FoundCit
     return total;
 }
 
-// XP2 pending 0x2b7f0e0
-void Stats::Destruct() {
-    /* XP2 assembly
-    0x2b7f0e0: push   r14
-    0x2b7f0e2: push   rbx
-    0x2b7f0e3: push   rax
-    0x2b7f0e4: mov    rbx,rdi
-    0x2b7f0e7: call   1e6dbd0 <GameCore::Player::Stats::Uninitialize()@plt>
-    0x2b7f0ec: lea    rdi,[rbx+0xe38]
-    0x2b7f0f3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2b7f0f8: lea    rdi,[rbx+0xe28]
-    0x2b7f0ff: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2b7f104: lea    rdi,[rbx+0xe08]
-    0x2b7f10b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f110: lea    rdi,[rbx+0xdf0]
-    0x2b7f117: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f11c: lea    rdi,[rbx+0xdd8]
-    0x2b7f123: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f128: lea    rdi,[rbx+0xdc0]
-    0x2b7f12f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f134: lea    rdi,[rbx+0xda8]
-    0x2b7f13b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f140: lea    rdi,[rbx+0xd90]
-    0x2b7f147: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f14c: lea    rdi,[rbx+0xd78]
-    0x2b7f153: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f158: lea    rdi,[rbx+0xd60]
-    0x2b7f15f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f164: lea    rdi,[rbx+0xd48]
-    0x2b7f16b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f170: lea    rdi,[rbx+0xd30]
-    0x2b7f177: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f17c: lea    rdi,[rbx+0xd18]
-    0x2b7f183: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f188: lea    rdi,[rbx+0xd00]
-    0x2b7f18f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f194: lea    rdi,[rbx+0xce8]
-    0x2b7f19b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1a0: lea    rdi,[rbx+0xcd0]
-    0x2b7f1a7: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1ac: lea    rdi,[rbx+0xcb8]
-    0x2b7f1b3: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1b8: lea    rdi,[rbx+0xca0]
-    0x2b7f1bf: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1c4: lea    rdi,[rbx+0xb68]
-    0x2b7f1cb: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1d0: lea    rdi,[rbx+0xa30]
-    0x2b7f1d7: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1dc: lea    rdi,[rbx+0x8f8]
-    0x2b7f1e3: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1e8: lea    rdi,[rbx+0x7c0]
-    0x2b7f1ef: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f1f4: lea    rdi,[rbx+0x688]
-    0x2b7f1fb: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f200: lea    rdi,[rbx+0x550]
-    0x2b7f207: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f20c: lea    rdi,[rbx+0x418]
-    0x2b7f213: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f218: lea    rdi,[rbx+0x3f0]
-    0x2b7f21f: call   1e4ac10 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f224: lea    rdi,[rbx+0x3c0]
-    0x2b7f22b: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f230: lea    rdi,[rbx+0x390]
-    0x2b7f237: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f23c: lea    rdi,[rbx+0x360]
-    0x2b7f243: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f248: lea    rdi,[rbx+0x348]
-    0x2b7f24f: call   1eff4f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f254: lea    rdi,[rbx+0x330]
-    0x2b7f25b: call   1eff4f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f260: lea    rdi,[rbx+0x318]
-    0x2b7f267: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f26c: lea    rdi,[rbx+0x300]
-    0x2b7f273: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f278: lea    rdi,[rbx+0x2e8]
-    0x2b7f27f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f284: lea    rdi,[rbx+0x2d0]
-    0x2b7f28b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f290: lea    rdi,[rbx+0x2b8]
-    0x2b7f297: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f29c: lea    rdi,[rbx+0x278]
-    0x2b7f2a3: call   1e62cf0 <FAutoVariable<TrackedValue, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2a8: lea    rdi,[rbx+0x260]
-    0x2b7f2af: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2b4: lea    rdi,[rbx+0x248]
-    0x2b7f2bb: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2c0: lea    rdi,[rbx+0x230]
-    0x2b7f2c7: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2cc: lea    rdi,[rbx+0x218]
-    0x2b7f2d3: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2d8: lea    rdi,[rbx+0x200]
-    0x2b7f2df: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2e4: lea    rdi,[rbx+0x1e8]
-    0x2b7f2eb: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2f0: lea    rdi,[rbx+0x1d0]
-    0x2b7f2f7: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f2fc: lea    rdi,[rbx+0x1b8]
-    0x2b7f303: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f308: lea    rdi,[rbx+0x1a0]
-    0x2b7f30f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f314: lea    rdi,[rbx+0x188]
-    0x2b7f31b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f320: lea    rdi,[rbx+0x170]
-    0x2b7f327: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f32c: lea    rdi,[rbx+0x158]
-    0x2b7f333: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f338: lea    rdi,[rbx+0x140]
-    0x2b7f33f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f344: lea    rdi,[rbx+0x128]
-    0x2b7f34b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f350: lea    rdi,[rbx+0x110]
-    0x2b7f357: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f35c: lea    rdi,[rbx+0xf8]
-    0x2b7f363: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f368: lea    rdi,[rbx+0xe0]
-    0x2b7f36f: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f374: lea    rdi,[rbx+0xc8]
-    0x2b7f37b: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f380: lea    rdi,[rbx+0xb0]
-    0x2b7f387: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f38c: lea    rdi,[rbx+0x98]
-    0x2b7f393: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f398: mov    rdi,rbx
-    0x2b7f39b: add    rsp,0x8
-    0x2b7f39f: pop    rbx
-    0x2b7f3a0: pop    r14
-    0x2b7f3a2: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b7f3a7: mov    r14,rax
-    0x2b7f3aa: lea    rdi,[rbx+0xe38]
-    0x2b7f3b1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2b7f3b6: lea    rdi,[rbx+0xe28]
-    0x2b7f3bd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2b7f3c2: lea    rdi,[rbx+0xe08]
-    0x2b7f3c9: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f3ce: lea    rdi,[rbx+0xdf0]
-    0x2b7f3d5: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f3da: lea    rdi,[rbx+0xdd8]
-    0x2b7f3e1: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f3e6: lea    rdi,[rbx+0xdc0]
-    0x2b7f3ed: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f3f2: lea    rdi,[rbx+0xda8]
-    0x2b7f3f9: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f3fe: lea    rdi,[rbx+0xd90]
-    0x2b7f405: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f40a: lea    rdi,[rbx+0xd78]
-    0x2b7f411: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f416: lea    rdi,[rbx+0xd60]
-    0x2b7f41d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f422: lea    rdi,[rbx+0xd48]
-    0x2b7f429: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f42e: lea    rdi,[rbx+0xd30]
-    0x2b7f435: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f43a: lea    rdi,[rbx+0xd18]
-    0x2b7f441: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f446: lea    rdi,[rbx+0xd00]
-    0x2b7f44d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f452: lea    rdi,[rbx+0xce8]
-    0x2b7f459: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f45e: lea    rdi,[rbx+0xcd0]
-    0x2b7f465: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f46a: lea    rdi,[rbx+0xcb8]
-    0x2b7f471: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f476: lea    rdi,[rbx+0xca0]
-    0x2b7f47d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f482: lea    rdi,[rbx+0xb68]
-    0x2b7f489: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f48e: lea    rdi,[rbx+0xa30]
-    0x2b7f495: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f49a: lea    rdi,[rbx+0x8f8]
-    0x2b7f4a1: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4a6: lea    rdi,[rbx+0x7c0]
-    0x2b7f4ad: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4b2: lea    rdi,[rbx+0x688]
-    0x2b7f4b9: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4be: lea    rdi,[rbx+0x550]
-    0x2b7f4c5: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4ca: lea    rdi,[rbx+0x418]
-    0x2b7f4d1: call   1fb4a60 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4d6: lea    rdi,[rbx+0x3f0]
-    0x2b7f4dd: call   1e4ac10 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4e2: lea    rdi,[rbx+0x3c0]
-    0x2b7f4e9: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4ee: lea    rdi,[rbx+0x390]
-    0x2b7f4f5: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f4fa: lea    rdi,[rbx+0x360]
-    0x2b7f501: call   1e24f10 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f506: lea    rdi,[rbx+0x348]
-    0x2b7f50d: call   1eff4f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f512: lea    rdi,[rbx+0x330]
-    0x2b7f519: call   1eff4f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f51e: lea    rdi,[rbx+0x318]
-    0x2b7f525: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f52a: lea    rdi,[rbx+0x300]
-    0x2b7f531: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f536: lea    rdi,[rbx+0x2e8]
-    0x2b7f53d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f542: lea    rdi,[rbx+0x2d0]
-    0x2b7f549: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f54e: lea    rdi,[rbx+0x2b8]
-    0x2b7f555: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f55a: lea    rdi,[rbx+0x278]
-    0x2b7f561: call   1e62cf0 <FAutoVariable<TrackedValue, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f566: lea    rdi,[rbx+0x260]
-    0x2b7f56d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f572: lea    rdi,[rbx+0x248]
-    0x2b7f579: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f57e: lea    rdi,[rbx+0x230]
-    0x2b7f585: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f58a: lea    rdi,[rbx+0x218]
-    0x2b7f591: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f596: lea    rdi,[rbx+0x200]
-    0x2b7f59d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5a2: lea    rdi,[rbx+0x1e8]
-    0x2b7f5a9: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5ae: lea    rdi,[rbx+0x1d0]
-    0x2b7f5b5: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5ba: lea    rdi,[rbx+0x1b8]
-    0x2b7f5c1: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5c6: lea    rdi,[rbx+0x1a0]
-    0x2b7f5cd: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5d2: lea    rdi,[rbx+0x188]
-    0x2b7f5d9: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5de: lea    rdi,[rbx+0x170]
-    0x2b7f5e5: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5ea: lea    rdi,[rbx+0x158]
-    0x2b7f5f1: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f5f6: lea    rdi,[rbx+0x140]
-    0x2b7f5fd: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f602: lea    rdi,[rbx+0x128]
-    0x2b7f609: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f60e: lea    rdi,[rbx+0x110]
-    0x2b7f615: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f61a: lea    rdi,[rbx+0xf8]
-    0x2b7f621: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f626: lea    rdi,[rbx+0xe0]
-    0x2b7f62d: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f632: lea    rdi,[rbx+0xc8]
-    0x2b7f639: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f63e: lea    rdi,[rbx+0xb0]
-    0x2b7f645: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f64a: lea    rdi,[rbx+0x98]
-    0x2b7f651: call   1e26bb0 <FAutoVariable<int, GameCore::Player::Stats>::~FAutoVariable()@plt>
-    0x2b7f656: mov    rdi,rbx
-    0x2b7f659: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2b7f65e: mov    rdi,r14
-    0x2b7f661: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2b7f0e0);
+// Linux XP2 RVA 0x2b7f0e0
+Stats::~Stats() {
+    Uninitialize();
 }
 
 } // namespace GameCore::Player
@@ -1314,36 +1072,14 @@ int Stats::GetNumCitiesOnLandmassOfSize(int minimum, int maximum) const {
     return count;
 }
 
-// XP2 pending 0x2b82050
+// Linux XP2 RVA 0x2b82050
 int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
-    /* XP2 assembly
-    0x2b82050: push   rbp
-    0x2b82051: push   rbx
-    0x2b82052: sub    rsp,0x18
-    0x2b82056: mov    ebp,esi
-    0x2b82058: mov    rbx,rdi
-    0x2b8205b: call   1f62f10 <GameCore::Definitions::GetWMDDefinitions()@plt>
-    0x2b82060: mov    rdi,rbx
-    0x2b82063: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b82068: mov    rdi,rax
-    0x2b8206b: call   1f63ed0 <GameCore::Player::Instance::GetWMDs() const@plt>
-    0x2b82070: mov    rbx,rsp
-    0x2b82073: mov    rdi,rbx
-    0x2b82076: mov    rsi,rax
-    0x2b82079: call   1f7bf60 <GameCore::Player::WMDs::GetWMDs() const@plt>
-    0x2b8207e: movsxd rsi,ebp
-    0x2b82081: mov    rdi,rbx
-    0x2b82084: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2b82089: mov    ebp,DWORD PTR [rax]
-    0x2b8208b: mov    rdi,rbx
-    0x2b8208e: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2b82093: mov    eax,ebp
-    0x2b82095: add    rsp,0x18
-    0x2b82099: pop    rbx
-    0x2b8209a: pop    rbp
-    0x2b8209b: ret
-    */
-    ::xp2::unimplemented(0x2b82050);
+    (void)Definitions::GetWMDDefinitions();
+    const auto& owner = Simulation::Stats::required(GetPlayer());
+    const auto& game = Simulation::Stats::required(owner.grants).game;
+    const auto& instance = Simulation::Stats::required(game.GetPlayer(owner.religion.id));
+    auto counts = instance.GetWMDs().GetWMDs();
+    return counts[static_cast<std::size_t>(eWMD)];
 }
 
 // Linux XP2 RVA 0x2b828b0

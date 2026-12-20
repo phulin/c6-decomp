@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "ThresholdFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/GreatPeople.hpp"

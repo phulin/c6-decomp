@@ -50,7 +50,7 @@ rva	implementation	test	status	limits
 0x2bd93b0	Simulation::RangedOperations::CalculateExperienceEarned	tests/GameCore/Combat/Ranged.cpp experience	implemented	Shared stock rules for units and districts. Ranged and bombard strengths include unit modifiers. Supply XP eligibility, melee values and player categories.
 0x2be01e0	GameCore::Combat::Manager::GetDefenseType	tests/GameCore/Combat/Ranged.cpp districts, tests/GameCore/Combat/Melee.cpp wall_damage	implemented	Live bypass query before damage prevention.
 0x2be0240	GameCore::Combat::Manager::CanAttackTarget(player, Site*, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Player vs district overload.
-0x2be0290	GameCore::Combat::Manager::CanAttackPlayer	tests/GameCore/Combat/Ranged.cpp legality	implemented	Supply declaration permission and both banned-action queries.
+0x2be0290	GameCore::Rules::Combat::Instance::CanAttackPlayer, GameCore::Combat::Manager::CanAttackPlayer	tests/GameCore/Combat/Results.cpp weapons, tests/GameCore/Combat/Ranged.cpp legality	implemented	Combat rules use live treaty relations, declaration and action bans from WarContext. Ranged adapter supplies the equivalent queries.
 0x2be0340	GameCore::Combat::Manager::CanAttackTarget(Actor, Actor, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
 0x2be0720	Simulation::RangedOperations::CanAttackDomain	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
 0x2be11f0	Simulation::RangedOperations::CanFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp legality	implemented	-

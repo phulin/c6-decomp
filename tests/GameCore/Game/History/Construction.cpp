@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "CostGroupFixture.hpp"

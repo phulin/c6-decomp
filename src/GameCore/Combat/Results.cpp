@@ -1235,22 +1235,14 @@ void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Mem
     ::xp2::unimplemented(0x26acd10);
 }
 
-// XP2 pending 0x28e0480
+// Linux XP2 RVA 0x28e0480
 void Results::SetWMDType(GameCore::WMDTypes eWMD) {
-    /* XP2 assembly
-    0x28e0480: mov    DWORD PTR [rdi+0x5c],esi
-    0x28e0483: ret
-    */
-    ::xp2::unimplemented(0x28e0480);
+    wmd = static_cast<std::uint32_t>(eWMD);
 }
 
-// XP2 pending 0x28e0510
+// Linux XP2 RVA 0x28e0510
 GameCore::WMDTypes Results::GetWMDType() const {
-    /* XP2 assembly
-    0x28e0510: mov    eax,DWORD PTR [rdi+0x5c]
-    0x28e0513: ret
-    */
-    ::xp2::unimplemented(0x28e0510);
+    return GameCore::WMDTypes(wmd);
 }
 
 // XP2 pending 0x28e07e0
@@ -1280,13 +1272,9 @@ bool Results::GetAttackerAdvancedVisualization() const {
     ::xp2::unimplemented(0x28e09c0);
 }
 
-// XP2 pending 0x28e0a30
+// Linux XP2 RVA 0x28e0a30
 GameCore::WMDStatus Results::GetWMDStatus() const {
-    /* XP2 assembly
-    0x28e0a30: mov    eax,DWORD PTR [rdi+0x64]
-    0x28e0a33: ret
-    */
-    ::xp2::unimplemented(0x28e0a30);
+    return GameCore::WMDStatus(wmd_status);
 }
 
 // XP2 pending 0x28e3350
@@ -1681,22 +1669,14 @@ bool Results::Read(const ::Data::TypedVariantMap & kFrom) {
     ::xp2::unimplemented(0x28e3660);
 }
 
-// XP2 pending 0x28e3e20
+// Linux XP2 RVA 0x28e3e20
 void Results::SetWMDStrikeRange(int iRange) {
-    /* XP2 assembly
-    0x28e3e20: mov    DWORD PTR [rdi+0x60],esi
-    0x28e3e23: ret
-    */
-    ::xp2::unimplemented(0x28e3e20);
+    wmd_strike_range = iRange;
 }
 
-// XP2 pending 0x28e3e30
+// Linux XP2 RVA 0x28e3e30
 void Results::SetWMDStatus(GameCore::WMDStatus eWMDStatus) {
-    /* XP2 assembly
-    0x28e3e30: mov    DWORD PTR [rdi+0x64],esi
-    0x28e3e33: ret
-    */
-    ::xp2::unimplemented(0x28e3e30);
+    wmd_status = Simulation::RangedOperations::WMDStatus(eWMDStatus);
 }
 
 } // namespace GameCore::Combat

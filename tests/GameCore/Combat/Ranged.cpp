@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"

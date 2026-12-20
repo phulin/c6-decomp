@@ -1,11 +1,11 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/Player/ProjectStats.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Yields.hpp"
-#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Treasury.hpp"
 
 #include <array>
@@ -86,10 +86,6 @@ enum class Signal { transfer, damage };
 [[nodiscard]] Int GetYieldFromDistricts(const CityYields& city, Int yield);
 
 }
-
-namespace GameCore::Player { struct Stats; }
-
-
 
 namespace GameCore::Player {
 
@@ -248,10 +244,8 @@ struct Stats {
     [[nodiscard]] Simulation::Stats::Int GetUnitsKilledByVolcanos() const;
 
 public:
-    // XP2 declaration 0x2b7f0e0
-    void Destruct();
+    ~Stats();
     [[nodiscard]] int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
-    // XP2 declaration 0x2b82050
     int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
     int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;
     // XP2 declaration 0x2b839e0

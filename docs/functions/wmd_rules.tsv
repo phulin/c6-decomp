@@ -1,0 +1,16 @@
+rva	implementation	test	status	limits
+0x28e0480	GameCore::Combat::Results::SetWMDType	tests/GameCore/Combat/Results.cpp weapons	implemented	Full word at +0x5c, stored in the existing unsigned field.
+0x28e0510	GameCore::Combat::Results::GetWMDType	tests/GameCore/Combat/Results.cpp weapons	implemented	Returns the native enum including the unset sentinel.
+0x28e0a30	GameCore::Combat::Results::GetWMDStatus	tests/GameCore/Combat/Results.cpp weapons	implemented	Reads the status word at +0x64.
+0x28e3e20	GameCore::Combat::Results::SetWMDStrikeRange	tests/GameCore/Combat/Results.cpp weapons	implemented	Signed range at +0x60 without clamping.
+0x28e3e30	GameCore::Combat::Results::SetWMDStatus	tests/GameCore/Combat/Results.cpp weapons	implemented	Stores all bits including unknown hashes.
+0x2b7f0e0	GameCore::Player::Stats::~Stats	tests/GameCore/Player/Stats.cpp TestScopeExit	implemented	Uninitialize precedes automatic destruction of the represented archive and containers. No explicit deallocation of borrowed components.
+0x2b82050	GameCore::Player::Stats::GetNumWMDsOfType	tests/GameCore/Player/Stats.cpp TestInventory	implemented	Live grant owner resolves the player instance. As in XP2 the caller supplies a valid inventory index, not a definition hash.
+0x2bd88b0	GameCore::Rules::Combat::Instance::IsKindOf	tests/GameCore/Combat/Results.cpp weapons	implemented	Accepts zero and the combat type hash.
+0x2bd88d0	GameCore::Rules::Combat::Instance::IsFinalKindOf	tests/GameCore/Combat/Results.cpp weapons	implemented	Only the combat hash.
+0x2bd88e0	GameCore::Rules::Combat::Instance::Instance	tests/GameCore/Combat/Results.cpp weapons	implemented	The existing StrengthRules service derives from the native combat bases and inherits the zero-initialized version field.
+0x2be0dd0	GameCore::Rules::Combat::Instance::CanDeployWMD	tests/GameCore/Combat/Results.cpp weapons	implemented	District overload. Uses 100 minus damage for the threshold and checks the sign of the global health cap separately.
+0x2be0e50	GameCore::Rules::Combat::Instance::CanWMDStrikePlayer	tests/GameCore/Combat/Results.cpp weapons	implemented	Tail call to CanAttackPlayer. Combat type unused by the callee. Bind the simulation war context for foreign targets.
+0x2be0e60	GameCore::Rules::Combat::Instance::CanWMDStrikePlot	tests/GameCore/Combat/Results.cpp weapons	implemented	Requires current player and map context. Checks the center first and only the ring at the definition radius. Missing row leaves center result unchanged.
+0x2be0f70	GameCore::Rules::Combat::Instance::CanWMDStrikePlot lambda	tests/GameCore/Combat/Results.cpp weapons	implemented	Checks owner before layer-zero occupants. Uses live map views and grant rosters for unit resolution. Missing units are skipped and failures accumulate.
+0x2be25b0	GameCore::Rules::Combat::Instance::~Instance	tests/GameCore/Combat/Results.cpp weapons	implemented	C++ virtual destructor handles base teardown and deleting dispatch.

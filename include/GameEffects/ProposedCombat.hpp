@@ -4,7 +4,7 @@
 #include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/Effects/UnitEffect.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
-#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
@@ -54,10 +54,8 @@ struct ProposedCombat {
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const GameCore::Game::Religion&,
                                              std::span<const GameCore::Player::Religion* const> ever_alive);
 
-struct StrengthRules : GameCore::Rules::IInstance {
+struct StrengthRules : GameCore::Rules::Combat::Instance {
     static StrengthRules* Get(const GameCore::Rules::Manager&);
-    // The initialization store at offset 8 has no identified consumer.
-    std::uint32_t state = 0;
     std::int32_t turn = 0;
     struct Player {
         const GameCore::Player::Diplomacy* diplomacy = nullptr;

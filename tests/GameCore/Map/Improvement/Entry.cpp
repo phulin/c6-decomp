@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"

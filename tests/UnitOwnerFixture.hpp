@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Congress/Manager.hpp"
+
 #include "GameCore/Unit/Owner.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"

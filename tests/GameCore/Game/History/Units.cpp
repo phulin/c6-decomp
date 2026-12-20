@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "Simulation/Components/Context.hpp"

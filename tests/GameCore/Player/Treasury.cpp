@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
