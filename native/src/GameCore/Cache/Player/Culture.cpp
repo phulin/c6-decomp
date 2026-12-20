@@ -1,3 +1,5 @@
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -124,5 +126,56 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27ca0b0
 Culture::~Culture() = default;
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca580
+GameCore::FixedPoint Culture::GetCultureYield() const {
+    return m_kValues.m_CultureYield.Value();
+}
+
+// Linux XP2 RVA 0x27ca5c0
+GameCore::FixedPoint Culture::GetLifetimeCulture() const {
+    return m_kValues.m_Variants.m_xLifetimeCulture;
+}
+
+// Linux XP2 RVA 0x27a1470
+GameCore::FixedPoint Culture::GetCulturalProgress(GameCore::CivicTypes eCivic) const {
+    const auto index = static_cast<unsigned>(eCivic);
+    if (index >= m_kValues.m_axCulturalProgress.size()) return FixedPointT<8>{-1};
+    return m_kValues.m_axCulturalProgress[index];
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca080
+Culture::Culture(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
+
+// Linux XP2 RVA 0x27ca4d0
+void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer) {
+    pkBuffer->m_xLifetimeCulture = pkCulture->GetLifetimeCulture();
+    pkBuffer->m_iStaycationers = pkCulture->GetStaycationers();
+    pkBuffer->m_iTouristsTo = pkCulture->GetTouristsTo();
+    pkBuffer->m_iCurrentGovernment = static_cast<int>(pkCulture->GetCurrentGovernment());
+    pkBuffer->m_bAnarchy = pkCulture->IsInAnarchy();
+    pkBuffer->m_iNumPolicySlots = pkCulture->GetNumPolicySlots();
+    pkBuffer->m_iNumPolicySlotsOpen = pkCulture->GetNumPolicySlotsOpen();
+    pkBuffer->m_iNumPoliciesUnlocked = pkCulture->GetNumPoliciesUnlocked();
+    pkBuffer->m_iProgressingCivic = pkCulture->GetProgressingCivic();
+    pkBuffer->m_iTurnsLeft = pkCulture->GetTurnsLeftOnCurrentCivic();
+    pkBuffer->m_iExtraTradeRouteTourismModifier = pkCulture->GetExtraTradeRouteTourismModifier();
+}
+
+// Linux XP2 RVA 0x27ca3f0
+void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
+    const uint count = GameCore::Game::Culture::Get().GetNumCivics();
+    rTurnsLeftForCivic.resize(count);
+    for (uint i = 0; i < count; ++i)
+        rTurnsLeftForCivic[i] = pkCulture->GetTurnsLeft(static_cast<CivicTypes>(i), xCultureYield);
+}
 
 } // namespace GameCore::Cache::Player

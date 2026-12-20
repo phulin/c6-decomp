@@ -45,3 +45,17 @@ bool GreatPerson::IsGreatPerson() const {
 }
 
 } // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2803230
+String::Basic GreatPerson::GetPassiveNameText() const {
+    return m_Variants.m_sPassiveNameText;
+}
+
+// Linux XP2 RVA 0x2803250
+String::Basic GreatPerson::GetPassiveEffectText() const {
+    return m_Variants.m_sPassiveEffectText;
+}
+
+} // namespace GameCore::Cache::Unit

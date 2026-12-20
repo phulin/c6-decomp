@@ -40,4 +40,13 @@ int Buildings::GetNumBuildingsAtLocation(int plot) const {
     return count;
 }
 
+// Linux XP2 RVA 0x270df20
+void Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Buildings::BuildingTypeArray & kBuildings) const {
+    int index = 0;
+    for (short location : m_kValues.m_aiBuildingLoc) {
+        if (location == iPlotIndex) kBuildings.push_back(static_cast<BuildingTypes>(index));
+        ++index;
+    }
+}
+
 } // namespace GameCore::Cache::City

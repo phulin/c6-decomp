@@ -90,3 +90,34 @@ namespace GameCore::Cache::Player {
 Units::~Units() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f3960
+GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
+    return m_kUnits.Find(id);
+}
+
+// Linux XP2 RVA 0x27a9e80
+const GameCore::Cache::Player::Units::UnitList & Units::GetList() const {
+    return m_kUnits;
+}
+
+// Linux XP2 RVA 0x27f3970
+uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const {
+    kIDs.clear();
+    if (m_kUnits.Size()) {
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+            kIDs.push_back((*it).GetID());
+    }
+    return kIDs.size();
+}
+
+// Linux XP2 RVA 0x27f3a30
+GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
+        if ((*it).IsReadyToSelect()) return &*it;
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Player

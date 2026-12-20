@@ -176,3 +176,69 @@ int Growth::GetGrowthThreshold() const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2719af0
+void Growth::Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInitailizeChildObjects) {
+    Fill(pkCityGrowth, m_kValues);
+}
+
+// Linux XP2 RVA 0x2719e70
+void Growth::Update(const GameCore::City::Growth * pkCityGrowth, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCityGrowth, m_kValues);
+    Fill(pkCityGrowth, m_kValues);
+}
+
+// Linux XP2 RVA 0x2719f20
+GameCore::FixedPoint Growth::GetFoodSurplus() const {
+    return m_kValues.m_kVariants.m_xFoodSurplus;
+}
+
+// Linux XP2 RVA 0x2719f40
+GameCore::FixedPoint Growth::GetHousingGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xHousingGrowthModifier;
+}
+
+// Linux XP2 RVA 0x2719f60
+GameCore::FixedPoint Growth::GetHappinessGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xHappinessGrowthModifier;
+}
+
+// Linux XP2 RVA 0x2719f80
+GameCore::FixedPoint Growth::GetOtherGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xOtherGrowthModifier;
+}
+
+// Linux XP2 RVA 0x2719fa0
+GameCore::FixedPoint Growth::GetOccupationGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xOccupationGrowthModifier;
+}
+
+// Linux XP2 RVA 0x2719fc0
+GameCore::FixedPoint Growth::GetLoyaltyGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xLoyaltyGrowthModifier;
+}
+
+// Linux XP2 RVA 0x2719fe0
+GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
+    return m_kValues.m_kVariants.m_xOverallGrowthModifier;
+}
+
+// Linux XP2 RVA 0x271a1b0
+GameCore::FixedPoint Growth::GetHappinessNonFoodYieldModifier() const {
+    return m_kValues.m_kVariants.m_xHappinessNonFoodYieldModifier;
+}
+
+// Linux XP2 RVA 0x271a1d0
+GameCore::FixedPoint Growth::GetFood() const {
+    return m_kValues.m_kVariants.m_xFood;
+}
+
+// Linux XP2 RVA 0x2719ea0
+void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
+    Values scratch;
+    Fill(pkCityGrowth, scratch);
+}
+
+} // namespace GameCore::Cache::City

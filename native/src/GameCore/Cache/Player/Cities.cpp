@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
@@ -66,5 +67,40 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27c8ff0
 Cities::~Cities() = default;
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c9300
+GameCore::Cache::City::Instance * Cities::Find(GameCore::IDType id) const {
+    return m_kCities.Find(id);
+}
+
+// Linux XP2 RVA 0x279f270
+const GameCore::Cache::Player::Cities::CityList & Cities::GetList() const {
+    return m_kCities;
+}
+
+// Linux XP2 RVA 0x27c91c0
+void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    using Command = City::EventStream::Command;
+    const auto& common = kEventEntry.m_kCommon;
+    const uint id = common.m_kValues.m_kConstants.m_id;
+    switch (common.m_eCommand) {
+    case Command::CREATE:
+        m_kCities.AddAt(id)->Update(kEventEntry, bUpdateChildObjects);
+        break;
+    case Command::UPDATE:
+        if (auto* city = m_kCities.Find(id)) city->Update(kEventEntry, bUpdateChildObjects);
+        break;
+    case Command::DESTROY:
+        m_kCities.Remove(id);
+        break;
+    default:
+        return;
+    }
+    Context::EditMap().Update(kEventEntry);
+}
 
 } // namespace GameCore::Cache::Player

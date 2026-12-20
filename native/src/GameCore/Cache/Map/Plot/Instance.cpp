@@ -1,3 +1,4 @@
+#include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "Data/VariantContainer.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -129,5 +130,86 @@ namespace GameCore::Cache::Map::Plot {
 
 // Linux XP2 RVA 0x27f7df0
 Instance::Instance() = default;
+
+} // namespace GameCore::Cache::Map::Plot
+
+namespace GameCore::Cache::Map::Plot {
+
+// Linux XP2 RVA 0x27f7e70
+bool Instance::IsKindOf(uint uiType) const {
+    return uiType == 0x49ec56a8 || GameCore::Map::Plot::Instance::IsKindOf(uiType);
+}
+
+// Linux XP2 RVA 0x27f7e80
+bool Instance::IsFinalKindOf(uint uiType) const {
+    return uiType == 0x49ec56a8;
+}
+
+// Linux XP2 RVA 0x27f8c90
+int Instance::GetMovementCost() const {
+    return m_kCacheVariants.m_iMovementCost;
+}
+
+// Linux XP2 RVA 0x27f8ca0
+int Instance::GetDefenseModifier() const {
+    return m_kCacheVariants.m_iDefenseModifier;
+}
+
+// Linux XP2 RVA 0x27f8cb0
+int Instance::GetAppeal() const {
+    return m_kVariants.m_iPlotAppeal;
+}
+
+// Linux XP2 RVA 0x27f8b30
+const GameCore::Cache::Map::Plot::CityAttributes & Instance::GetCityAttributes() const {
+    return GameCore::Cache::Map::CityPlots::GetAttributes(m_iCityAttributeIndex);
+}
+
+// Linux XP2 RVA 0x27f8b40
+GameCore::Cache::Map::Plot::CityAttributes & Instance::EditCityAttributes() {
+    using GameCore::Cache::Map::CityPlots;
+    if (!m_iCityAttributeIndex) m_iCityAttributeIndex = static_cast<uint16>(CityPlots::AllocateAttributes());
+    return CityPlots::EditAttributes(m_iCityAttributeIndex);
+}
+
+// Linux XP2 RVA 0x2cc9c40
+bool Instance::IsChokepoint() const {
+    return m_kCacheVariants.m_bChokepoint;
+}
+
+// Linux XP2 RVA 0x27f8c60
+int Instance::GetWorkerCount() const {
+    return m_kCacheVariants.m_cWorkerCount;
+}
+
+// Linux XP2 RVA 0x27993a0
+bool Instance::IsValidFoundLocation() const {
+    return m_kCacheVariants.m_bValidFoundLocation;
+}
+
+// Linux XP2 RVA 0x27f8c70
+bool Instance::IsForcedWorkedState() const {
+    return m_kCacheVariants.m_bWorkedOverride;
+}
+
+// Linux XP2 RVA 0x27f8b60
+void Instance::ClearCityAttributes() {
+    CityPlots::DeallocateAttributes(m_iCityAttributeIndex);
+    m_iCityAttributeIndex = 0;
+}
+
+// Linux XP2 RVA 0x27f8b80
+void Instance::InitializeCityAttributes() {
+    m_iCityAttributeIndex = 0;
+}
+
+} // namespace GameCore::Cache::Map::Plot
+
+namespace GameCore::Cache::Map::Plot {
+
+// Linux XP2 RVA 0x27f7e20
+Instance::~Instance() {
+    delete m_pkCachedProperties;
+}
 
 } // namespace GameCore::Cache::Map::Plot

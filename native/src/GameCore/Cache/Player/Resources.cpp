@@ -1,3 +1,4 @@
+#include "GameCore/Player/CityResource.hpp"
 #include "GameCore/Cache/Player/Resources.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -35,5 +36,29 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e7bf0
 Resources::~Resources() = default;
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e8050
+void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & cityIDs) const {
+    cityIDs.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    for (unsigned int i = 0; i < allocations.size(); ++i) {
+        const auto& allocation = allocations[i];
+        if (allocation.m_eResource == resource) cityIDs.push_back(allocation.m_cityID);
+    }
+}
+
+// Linux XP2 RVA 0x27e80c0
+void Resources::GetCityResourceAllocations(uint cityID, ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1, 0> > & resources) const {
+    resources.clear();
+    const auto& allocations = m_kValues.m_aCityResourceAllocation;
+    for (unsigned int i = 0; i < allocations.size(); ++i) {
+        const auto& allocation = allocations[i];
+        if (allocation.m_cityID == cityID) resources.push_back(allocation.m_eResource);
+    }
+}
 
 } // namespace GameCore::Cache::Player

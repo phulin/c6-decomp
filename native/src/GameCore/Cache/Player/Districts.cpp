@@ -33,3 +33,17 @@ namespace GameCore::Cache::Player {
 Districts::~Districts() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d15f0
+GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const {
+    return m_kDistricts.Find(id);
+}
+
+// Linux XP2 RVA 0x27a38a0
+const GameCore::Cache::Player::Districts::DistrictList & Districts::GetList() const {
+    return m_kDistricts;
+}
+
+} // namespace GameCore::Cache::Player

@@ -39,4 +39,10 @@ GameCore::Player::CityID Trade::GetLastDestinationTradeCityComponentID() const {
     return m_Variants.m_kDestinationTradeCity;
 }
 
+// Linux XP2 RVA 0x2809bf0
+void Trade::Fill(const GameCore::Unit::Trade * pkUnitTrade, GameCore::UnitTrade::Reflection::Variants1 * pkBuffer) {
+    pkBuffer->m_kOriginTradeCity = pkUnitTrade->GetLastOriginTradeCity();
+    pkBuffer->m_kDestinationTradeCity = pkUnitTrade->GetLastDestinationTradeCity();
+}
+
 } // namespace GameCore::Cache::Unit

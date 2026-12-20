@@ -340,3 +340,58 @@ bool Instance::IsCombat() const {
 }
 
 } // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x27aef90
+int Instance::GetX() const {
+    return m_kVariants.m_kLocation.x;
+}
+
+// Linux XP2 RVA 0x27aefa0
+int Instance::GetY() const {
+    return m_kVariants.m_kLocation.y;
+}
+
+// Linux XP2 RVA 0x278a480
+GameCore::PlotCoord Instance::GetLocation() const {
+    return m_kVariants.m_kLocation;
+}
+
+// Linux XP2 RVA 0x27af2d0
+GameCore::FixedPoint Instance::GetMovesRemaining() const {
+    return m_kVariants.m_xMovesRemaining;
+}
+
+// Linux XP2 RVA 0x27af2f0
+GameCore::FixedPoint Instance::GetMovementMovesRemaining() const {
+    return m_kVariants.m_xMovementMovesRemaining;
+}
+
+// Linux XP2 RVA 0x27af310
+GameCore::FixedPoint Instance::GetFormationMovesRemaining() const {
+    return m_kVariants.m_xFormationMovesRemaining;
+}
+
+// Linux XP2 RVA 0x27af5e0
+GameCore::Player::ComponentID::IDType Instance::GetArchaeologyHomeCity() const {
+    return m_kVariants.m_idArchaeologyHomeCity;
+}
+
+// Linux XP2 RVA 0x28056c0
+void Instance::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kConstants = kEventData.m_kConstants;
+    m_kVariants = kEventData.m_kVariants;
+    m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
+}
+
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2804f10
+Instance::Instance()
+    : m_kArchaeology(this), m_kExperience(this), m_kGreatPerson(this),
+      m_kRockBand(this), m_kTrade(this), m_kAbility(this) {}
+
+} // namespace GameCore::Cache::Unit

@@ -56,3 +56,19 @@ namespace GameCore::Cache::Player {
 Stats::~Stats() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ea6e0
+GameCore::FixedPoint Stats::GetTourism() const {
+    return m_Variants.m_xTourism.Value();
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ea470
+Stats::Stats(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
+
+} // namespace GameCore::Cache::Player

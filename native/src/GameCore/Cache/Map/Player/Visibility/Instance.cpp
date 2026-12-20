@@ -99,3 +99,33 @@ uint Instance::GetLayerIndexID(uint uiIndex) const {
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f5f40
+GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex) const {
+    return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex);
+}
+
+// Linux XP2 RVA 0x2c91930
+GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
+    const auto* layer = FindLayer(uiLayerID);
+    return layer ? layer->GetCount(uiPlotIndex) : 0;
+}
+
+// Linux XP2 RVA 0x2799700
+GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::Layer::GetCount(uint uiPlotIndex) const {
+    return m_pCount[uiPlotIndex];
+}
+
+// Linux XP2 RVA 0x27bdad0
+void Instance::Layer::SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType eValue) {
+    m_pCount[uiPlotIndex] = eValue;
+}
+
+// Linux XP2 RVA 0x27aa900
+const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Instance::Layer::GetEntry(uint uiPlotIndex) const {
+    return m_pCount + uiPlotIndex;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

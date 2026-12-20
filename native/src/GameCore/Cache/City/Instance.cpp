@@ -165,3 +165,68 @@ const GameCore::Cache::City::Power & Instance::GetPower() {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x27739c0
+int Instance::GetX() const {
+    return m_kValues.m_kConstants.m_kLocation.x;
+}
+
+// Linux XP2 RVA 0x27739d0
+int Instance::GetY() const {
+    return m_kValues.m_kConstants.m_kLocation.y;
+}
+
+// Linux XP2 RVA 0x271b340
+GameCore::PlotCoord Instance::GetLocation() const {
+    return m_kValues.m_kConstants.m_kLocation;
+}
+
+// Linux XP2 RVA 0x27737f0
+char * Instance::GetName() const {
+    return const_cast<char*>(m_kValues.m_kVariants.m_szName.c_str());
+}
+
+// Linux XP2 RVA 0x271a7c0
+void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
+    Fill(pkCity, &kValues.m_kConstants);
+    Fill(pkCity, &kValues.m_kVariants, false);
+    pkCity->GetCityYields(kValues.m_axCityYields);
+    pkCity->GetCityBuildingYields(kValues.m_aCityBuildingYields);
+    pkCity->GetCityBuildingPotentialYields(kValues.m_aCityBuildingPotentialYieldsWithCityPower, true);
+    pkCity->GetCityBuildingPotentialYields(kValues.m_aCityBuildingPotentialYieldsWithoutCityPower, false);
+}
+
+// Linux XP2 RVA 0x271aa30
+void Instance::Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues) {
+    Values scratch;
+    Fill(pkCity, scratch);
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271a440
+Instance::Instance()
+    : m_kBuildings(this), m_kBuildQueue(this), m_kCitizens(this), m_kDistricts(this),
+      m_kGrowth(this), m_kCulture(this), m_kGold(this), m_kReligion(this), m_kTrade(this),
+      m_kCulturalIdentity(this), m_kPower(this), m_kCityAi(this) {}
+
+// Linux XP2 RVA 0x271aa80
+void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kValues = kEventData.m_kCommon.m_kValues;
+    m_kCulture.Update(kEventData);
+    m_kDistricts.Update(kEventData);
+    m_kGrowth.Update(kEventData);
+    m_kGold.Update(kEventData);
+    m_kReligion.Update(kEventData);
+    m_kTrade.Update(kEventData);
+    m_kCulturalIdentity.Update(kEventData);
+    m_kPower.Update(kEventData);
+    m_kCityAi.Update(kEventData, true);
+    m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
+}
+
+} // namespace GameCore::Cache::City

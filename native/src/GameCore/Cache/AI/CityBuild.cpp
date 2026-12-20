@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
@@ -69,5 +70,15 @@ namespace GameCore::Cache::AI {
 
 // Linux XP2 RVA 0x2705d80
 CityBuild::~CityBuild() = default;
+
+// Linux XP2 RVA 0x2705dc0
+void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, GameCore::Cache::AI::CityBuild::Values & kValues) {
+    if (!pkCityAi) return;
+    auto& v = kValues.m_kVariants;
+    v.CityID = pkCityAi->GetCity()->GetID();
+    pkCityAi->GetBestImprovements(3, FixedPoint(0), v.BuildUnitHashes, v.BuilderStartingIndices,
+                                  v.BestImprovementSpots, v.BestImprovementHashes, v.BestImprovementScores);
+    pkCityAi->GetBestQueueItems(3, FixedPoint(0), v.BuildRecommendationHashes, v.BuildRecommendationScores);
+}
 
 } // namespace GameCore::Cache::AI

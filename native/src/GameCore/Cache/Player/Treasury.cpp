@@ -61,3 +61,27 @@ namespace GameCore::Cache::Player {
 Treasury::~Treasury() = default;
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f0ed0
+GameCore::FixedPoint Treasury::GetGoldYield() const {
+    return m_GoldYield.Value();
+}
+
+// Linux XP2 RVA 0x27f0f10
+GameCore::FixedPoint Treasury::GetGoldBalance() const {
+    return m_Variants.m_xGoldBalance;
+}
+
+// Linux XP2 RVA 0x27f0e10
+void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) {
+    pkBuffer->m_xGoldBalance = pkTreasury->GetGoldBalance();
+    pkBuffer->m_iBuildingMaintenance = pkTreasury->GetBuildingMaintenance();
+    pkBuffer->m_iDistrictMaintenance = pkTreasury->GetDistrictMaintenance();
+    pkBuffer->m_iUnitMaintenance = pkTreasury->GetUnitMaintenance();
+    pkBuffer->m_iUnitMaintenanceDiscountPerUnit = pkTreasury->GetMaintDiscountPerUnit();
+    pkBuffer->m_iWMDMaintenance = pkTreasury->GetWMDMaintenance();
+}
+
+} // namespace GameCore::Cache::Player
