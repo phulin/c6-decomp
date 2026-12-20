@@ -267,6 +267,10 @@ void ResourceSources() {
     stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
     Check(summaries == std::vector<ResourceSourceSummary>{summary(0, 7, false), summary(1, 9, true)},
           "merge first match, count complete district without improvement, combine pillage flags");
+    summaries = {summary(257, 1, false), summary(1, 3, false), summary(1, 6, false)};
+    stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
+    Check(summaries == std::vector<ResourceSourceSummary>{summary(257, 1, false), summary(1, 12, true),
+          summary(1, 6, false), summary(0, 2, false)}, "compare the full resource ID and update only its first match");
     district.pillaged = true;
     summaries.clear();
     stock.GetResourcesExtractedByCity(f.builder, purchased, summaries);
