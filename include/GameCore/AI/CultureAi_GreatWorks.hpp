@@ -16,20 +16,16 @@ class CultureAi_GreatWorks : public Platform::Job {
     friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CultureAi_GreatWorks&);
     friend struct CultureLifetimeTest;
 public:
-    // XP2 declaration 0x203de40
     GameCore::AI::CultureAi_GreatWorks & operator=(const GameCore::AI::CultureAi_GreatWorks &);
     ~CultureAi_GreatWorks() override;
-    // XP2 declaration 0x2046d00
     GameCore::AI::CultureAi_GreatWorks & operator=(GameCore::AI::CultureAi_GreatWorks &&);
     void ResetTurn();
-    // XP2 declaration 0x2053f40
-    // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     CultureAi_GreatWorks();
     void Initialize(GameCore::Player::Instance * player);
     void DoTurnActivate();
     ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& workingGreatWorkValues();
-    // XP2 declaration 0x2054060
+    ::Types::Vector<GameCore::Player::Operations::Request, ::Types::LinearAlloc::Default<1, 0>>& requests();
     void ExecuteRequests();
     FixedPointT<8> GetGreatWorkValue(GameCore::GreatWorkListIndex index) const;
     // XP2 declaration 0x2054d10
