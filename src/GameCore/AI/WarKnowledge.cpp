@@ -98,24 +98,6 @@ FixedPointT<8> unitWarScore(const Unit::Instance& unit) {
     return FixedPointT<8>(int(unsigned(cost >> 2) + (unsigned(level) - 1u) * unsigned(cost >> 4)));
 }
 
-FixedPointT<8> observedCityValue(const CityKnowledge& knowledge) {
-    const auto* map = Context::Globals::GetMap();
-    if (!map || !map->GetImprovementBuilder().game.identities)
-        throw std::logic_error("missing city valuation services");
-    const auto& builder = map->GetImprovementBuilder();
-    // All production queues bind the same building definitions. A captured
-    // city may no longer exist under the ID recorded in the observation.
-    for (const auto& [owner, cities] : builder.game.players) {
-        for (const auto& [id, city] : cities.GetList()) {
-            const auto* production = city.GetBuildQueue().effects.buildings;
-            if (production)
-                return builder.yields.defs.CityValue(knowledge, nullptr, production->definitions,
-                                                      *builder.game.identities);
-        }
-    }
-    throw std::logic_error("missing building definitions for war score");
-}
-
 } // namespace
 
 // Linux XP2 RVA 0x1fff6b0
@@ -147,13 +129,13 @@ void WarKnowledge::DistrictPillaged(GameCore::DistrictTypes district, bool mine)
 
 // Linux XP2 RVA 0x1fff8b0
 void WarKnowledge::CityAttacked(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool mine) {
-    const auto value = observedCityValue(knowledge);
+    const auto value = ValueManager::CityValue(knowledge, nullptr);
     m_currentTally += value * FixedPointT<8>(mine ? -1 : 1) * FixedPointT<8>(0.02f);
 }
 
 // Linux XP2 RVA 0x1fff950
 void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool isMyCity) {
-    const auto value = observedCityValue(knowledge);
+    const auto value = ValueManager::CityValue(knowledge, nullptr);
     m_currentTally += value * FixedPointT<8>(0.3f) * FixedPointT<8>(isMyCity ? -1 : 1);
 }
 

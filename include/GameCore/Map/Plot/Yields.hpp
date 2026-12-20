@@ -609,6 +609,9 @@ public:
     static GameCore::FixedPoint Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored);
     static GameCore::FixedPoint CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint);
     static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);
+    static GameCore::FixedPoint CityValue(const GameCore::AI::CityKnowledge& cityKnowledge,
+                                          const GameCore::Player::Instance* player);
+    // Standalone observations can supply the same rules without an active map.
     FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge& city, const GameCore::Player::Instance* player,
         std::span<const Simulation::BuildingDefinition> buildings, const Simulation::Identity::Context& identities) const;
     static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
