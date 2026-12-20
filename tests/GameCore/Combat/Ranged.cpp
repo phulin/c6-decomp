@@ -3877,7 +3877,7 @@ struct Arsenal {
 
 void blast_infrastructure() {
     AirFixture f;
-    Arsenal stock{f, 3};
+    Arsenal stock{f, 5};
     stock.weapon->SetBlastRadius(0);
     stock.weapon->SetIsAffectBuildings(true);
     CityTransfer::World transfers{f.cities};
@@ -3933,11 +3933,31 @@ void blast_infrastructure() {
     check(strike() && f.city.buildings.IsPillaged(0) && !f.queue.buildings_q8[0] &&
           f.queue.entries.empty() && !work->IsPillaged() && f.damage_types.empty(),
           "internal district spared after building damage and cancellation");
+    using Reports = std::vector<std::tuple<ComponentID, Hash, int, int>>;
+    auto reports = std::make_shared<Reports>();
+    GameCore::Cache::Dispatcher::Register(0xf74afc79, [reports](unsigned, const auto* event, auto*) {
+        reports->emplace_back(event->kDistrict1, event->hSubType, event->iData1, event->iData2);
+    }, {});
+    const auto component = work->GetComponentID(f.tiles);
     district.SetIsInternalOnly(false);
     check(strike() && work->IsPillaged() && f.queue.districts_q8[1] == 15 * 256 &&
           damage.garrison_damage == 200 && damage.outer_damage == 100 &&
+          *reports == Reports{{component, garrison, 200, 0}, {component, outer, 100, 0}} &&
           f.damage_types == std::vector<Hash>{garrison, outer} &&
           f.gameplay.calls == 601, "complete district pillage and ordered defense damage through owner roster");
+
+    transfers.damage = nullptr;
+    f.damage_types.clear();
+    reports->clear();
+    damage.garrison_damage = 32;
+    damage.outer_damage = 17;
+    damage.last_turn_damaged = 9;
+    check(strike() && damage.garrison_damage == 200 && damage.outer_damage == 100 &&
+          damage.last_turn_damaged == 9 && f.damage_types.empty() &&
+          *reports == Reports{{component, garrison, 200, 32}, {component, outer, 100, 17}},
+          "blast reports both defense changes without a city transfer observer");
+    check(strike() && reports->size() == 2 && f.gameplay.calls == 601 && f.gameplay.seed == 0xb3d48262,
+          "unchanged defenses send no further reports or consume gameplay RNG");
 }
 
 void blast_espionage() {
