@@ -264,7 +264,12 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
     unit.operations.queue.clear();
     roster.manager.SetProcessedTurn(id, false);
     source.domestic_disabled = 1;
+    // Force ASL partitioning with a block of equal scores ahead of the one legal city.
+    auto& observations = owner.external_targets->EditKnowledgeBase().m_knownCities;
+    const auto count = observations.size();
+    for (int i = 0; i < 32; ++i) observations.emplace_back(observations[0]);
     activate();
+    while (observations.size() > count) observations.erase(observations.end() - 1);
     if (requested() != PlotCoord{5, 7}) throw std::runtime_error("fallback to lower legal destination");
     source.domestic_disabled = 0;
     unit.operations.queue.clear();
@@ -480,6 +485,21 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     std::stringstream pending;
     Serialization::OStream failedOut{pending, world.defs, {}};
     failedOut << paths;
+    GameCore::AI::Trade::City snapshot;
+    if (&(snapshot = paths) != &snapshot || snapshot.begin() == paths.begin())
+        throw std::runtime_error("trade copy aliases the live connection vector");
+    std::stringstream archived;
+    Serialization::OStream copyOut{archived, world.defs, {}};
+    copyOut << snapshot;
+    if (archived.str() != pending.str()) throw std::runtime_error("trade copy lost rail state or failure IDs");
+    GameCore::AI::Trade::CityTradeConnection moved;
+    GameCore::AI::Trade::CityTradeConnection first{*snapshot.begin()};
+    if (&(moved = std::move(first)) != &moved) throw std::runtime_error("connection assignment result");
+    std::stringstream beforeMove, afterMove;
+    Serialization::OStream oldOut{beforeMove, world.defs, {}}, newOut{afterMove, world.defs, {}};
+    oldOut << *snapshot.begin();
+    newOut << moved;
+    if (beforeMove.str() != afterMove.str()) throw std::runtime_error("connection move lost ID or rail value");
     Serialization::IStream failedIn{pending, world.defs, {}, &player.roster->player.world};
     build.loadTradeArchive(failedIn);
     barrier.impassable = false;
@@ -490,6 +510,15 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     if (paths.HasTradePathTo(blocked)) throw std::runtime_error("failure cleared too early");
     refresh();
     if (!paths.HasTradePathTo(blocked)) throw std::runtime_error("failed trade path did not expire");
+
+    if (snapshot.HasTradePathTo(blocked) || snapshot.HasTradePathTo(deferred) || !snapshot.HasTradePathTo(reachable))
+        throw std::runtime_error("later updates changed the copied paths");
+    auto& absent = knowledge.m_knownCities.emplace_back();
+    absent.m_id = GameCore::Player::CityID(PlayerTypes{1}, 48);
+    refresh();
+    if (paths.HasTradePathTo(absent.GetId()) || !paths.HasTradePathTo(domestic) || !paths.HasTradePathTo(foreign))
+        throw std::runtime_error("missing city cleanup removed a different connection");
+    knowledge.m_knownCities.erase(knowledge.m_knownCities.end() - 1);
 
     // A revealed ownership change expires the domestic observation before scoring.
     targets.DoTurnActivate(GameCore::AI::Control::ControlPriority{4}, true, player, sites, strength);

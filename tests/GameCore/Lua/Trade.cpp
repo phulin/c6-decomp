@@ -212,6 +212,11 @@ void tradeQueries() {
         assert(p:GetOutgoingRouteCapacity() == 4 and p:CalcFavorPerTurnFromTradePartners() == -2)
         assert(m:CalculateYieldFromOutgoingRoutes(0,7,1) == -19/256)
     )");
+    check(!cache.CanStartRoute(homePlayer, 7, awayPlayer, 7, true) &&
+          cache.CalculateYieldFromOutgoingRoutes(homePlayer, 7, yield) == -19 &&
+          cache.CalculateYieldFromIncomingRoutes(homePlayer, 7, yield) == 11,
+          "cache rejects duplicates and reads updated signed yields in each direction");
+    check(engine.depth == 0 && engine.acquisitions == 29, "live cache queries release each lock");
     check(f.gameplay.calls == draws, "trade queries consumed RNG");
     f.game.components = nullptr;
 }

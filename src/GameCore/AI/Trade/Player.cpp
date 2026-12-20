@@ -125,8 +125,19 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
     }
 
     struct TradeRanking {
-        Simulation::Trade::CityID city;
-        FixedPoint value;
+        GameCore::Player::CityID CityId;
+        FixedPoint Value;
+
+        // Linux XP2 RVA 0x21b5dd0
+        TradeRanking(GameCore::Player::CityID city, FixedPoint value) : CityId(city), Value(value) {}
+        // Linux XP2 RVA 0x21b60e0
+        TradeRanking(TradeRanking&&) = default;
+        // Linux XP2 RVA 0x21b6740
+        TradeRanking& operator=(TradeRanking&&) = default;
+        // Linux XP2 RVA 0x21b6900
+        TradeRanking(const TradeRanking&) = default;
+        // Linux XP2 RVA 0x21b6930
+        TradeRanking& operator=(const TradeRanking&) = default;
     };
     for (auto id : units) {
         if (!m_player->roster) break;
@@ -143,7 +154,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
             throw std::logic_error("trade planning requires city AI and player targets");
         const auto& paths = origin->GetCityBuildAI().GetTrade();
         const auto& knowledge = m_player->GetTargets().GetKnowledgeBase();
-        std::vector<TradeRanking> rankings;
+        ::Types::Vector<TradeRanking, ::Types::LinearAlloc::Default<1, 0>> rankings;
         rankings.reserve(knowledge.GetKnownCities().size());
         for (const auto& known : knowledge.GetKnownCities()) {
             const auto key = known.GetId();
@@ -176,14 +187,16 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
                 const bool post = Simulation::Contact::HasTradingPostInOpponentCity(*routes, owner, int(other), false);
                 score *= FixedPoint{int(1u + 2u * befriend + (post ? 0u : visibility + 1u))};
             }
-            rankings.push_back({to, score});
+            rankings.emplace_back(key, score);
         }
 
-        Simulation::Detail::AslSort(std::span{rankings}, rankings.size(),
-            [](const TradeRanking& a, const TradeRanking& b) { return a.value.raw > b.value.raw; });
+        Simulation::Detail::AslSort(std::span{rankings.begin(), rankings.size()}, rankings.size(),
+            // Linux XP2 RVA 0x21b6670
+            [](const TradeRanking& a, const TradeRanking& b) { return a.Value > b.Value; });
         for (const auto& candidate : rankings) {
-            if (!routes->CanStartRoute(origin->key, candidate.city, false)) continue;
-            const auto* destination = cities.Find(candidate.city);
+            const Simulation::Trade::CityID to{int(candidate.CityId.GetOwner()), candidate.CityId.GetID()};
+            if (!routes->CanStartRoute(origin->key, to, false)) continue;
+            const auto* destination = cities.Find(to);
             if (!destination || !game.grants->formations || !game.grants->formations->operations)
                 throw std::logic_error("trade order requires a live destination and unit operations");
             auto& orders = game.grants->formations->operations(*unit);
@@ -202,13 +215,17 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
     if (previous > 0 || !GlobalAi::IsInstanced() || !routes || !m_player->GetCities()) return;
     const auto& indices = GlobalAi::Get().indices;
     if (m_bestTechDrivenRoad < indices.ROUTE_RAILROAD) return;
+    // Linux XP2 RVA 0x21b5e50
+    const auto bestRailConnection = [](const City& paths) {
+        return std::max_element(paths.begin(), paths.end(),
+            // Linux XP2 RVA 0x21b5eb0
+            [](const CityTradeConnection& a, const CityTradeConnection& b) { return a.RailValue < b.RailValue; });
+    };
     GameModifierAnalysis analysis;
     for (const auto& [slot, city] : m_player->GetCities()->GetList()) {
         if (!city.m_pCityBuildAI) continue;
         const auto& paths = city.GetCityBuildAI().GetTrade();
-        const auto best = std::max_element(paths.begin(), paths.end(), [](const auto& a, const auto& b) {
-            return a.RailValue < b.RailValue;
-        });
+        const auto best = bestRailConnection(paths);
         if (best == paths.end() || !(FixedPoint{analysis.Count} < best->RailValue)) continue;
         analysis.Count = best->RailValue.AsInt();
         analysis.City = &city;
