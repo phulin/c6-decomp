@@ -1,0 +1,166 @@
+"""Reconcile native source coverage and emitted symbols with the XP2 function records."""
+import argparse
+from collections import Counter, defaultdict
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from inventory import IMAGE, MODULE, digest
+import template_sites
+
+ADDRESS = re.compile(r"^\s*// Linux XP2 RVA (0x[0-9a-f]+)\b")
+FIELDS = ("rva", "output", "evidence", "linkage")
+
+
+def records(path):
+    with path.open() as f:
+        yield from csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
+
+
+def sites(root):
+    """Treat related template and direct markers as one covered address."""
+    direct, operations = {}, {}
+    for path in sorted((root / "native/src").rglob("*")):
+        if path.suffix not in {".hpp", ".inl", ".cpp"}:
+            continue
+        for line in path.read_text().splitlines():
+            for pattern, index in ((ADDRESS, direct), (template_sites.MARKER, operations)):
+                m = pattern.match(line)
+                if m:
+                    if m[1] in index:
+                        raise ValueError(f"duplicate native marker {m[1]} in {path} and {index[m[1]]}")
+                    index[m[1]] = str(path.relative_to(root / "native"))
+    problems = []
+    groups = template_sites.bindings(root, problems)
+    if problems:
+        raise ValueError(problems[0])
+    unknown = operations.keys() - groups.keys()
+    if unknown:
+        raise ValueError(f"unknown native operations {sorted(unknown)}")
+    shared = {rva: operations[op] for op in operations for rva in groups[op]}
+    return direct, shared, len(operations)
+
+
+def symbols(archive):
+    if digest(IMAGE) != MODULE:
+        raise ValueError("wrong XP2 image")
+    original = defaultdict(set)
+    for line in subprocess.check_output(["objdump", "-t", IMAGE], text=True).splitlines():
+        fields = line.split()
+        if len(fields) == 6 and fields[2:4] == ["F", ".text"]:
+            original[hex(int(fields[0], 16))].add(fields[5])
+    strong = Counter()
+    weak = set()
+    for line in subprocess.check_output(["nm", "-g", "--defined-only", archive], text=True).splitlines():
+        fields = line.split()
+        if len(fields) == 3:
+            if fields[1] == "T":
+                strong[fields[2]] += 1
+            if fields[1] == "W":
+                weak.add(fields[2])
+    duplicates = [k for k, n in strong.items() if n > 1]
+    if duplicates:
+        raise ValueError(f"duplicate strong definition {duplicates[0]}")
+    return original, strong.keys(), weak
+
+
+def register(table, direct, original, strong, install):
+    """Keep the compiler manifest limited to actually emitted, unambiguous symbols."""
+    rows = {row["rva"]: row for row in records(table)}
+    for rva, row in rows.items():
+        if row["output"] != direct.get(rva):
+            raise ValueError(f"{rva} marker missing from {row['output']}")
+        if row["linkage"] not in original[rva] or row["linkage"] not in strong:
+            raise ValueError(f"{rva} has incorrect linkage {row['linkage']}")
+    before = len(rows)
+    known = {row["linkage"] for row in rows.values()}
+    for rva, path in direct.items():
+        if rva in rows or not path.endswith(".cpp"):
+            continue
+        names = original[rva] & strong
+        if not names:
+            continue
+        # Constructor/destructor aliases can share the same native address.
+        # Use the base variant if the original also exposes a complete alias.
+        if len(names) > 1:
+            names = {s for s in names if re.search(r"[CD]2E", s)}
+        if len(names) == 1 and names.isdisjoint(known):
+            name, = names
+            rows[rva] = dict(rva=rva, output=path, evidence="native", linkage=name)
+            known.add(name)
+    if install:
+        with table.open("w") as f:
+            w = csv.DictWriter(f, FIELDS, delimiter="\t", lineterminator="\n")
+            w.writeheader()
+            w.writerows(sorted(rows.values(), key=lambda r: int(r["rva"], 16)))
+    return len(rows) - before
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--register", action="store_true", help="record new strong native symbols in ports.tsv")
+    args = p.parse_args()
+    base = ROOT / "target/reconstruction"
+    out = base / "progress"
+    out.mkdir(exist_ok=True)
+    direct, shared, operations = sites(ROOT)
+    original, strong, weak = symbols(ROOT / "target/cpp/reconstruction/libxp2.a")
+    added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register)
+    print(f"{added} new strong symbols " + ("registered" if args.register else "available"))
+    catalog = {}
+    for path in sorted((ROOT / "docs/functions").glob("*.tsv")):
+        for row in records(path):
+            if row["rva"] in catalog:
+                previous = catalog[row["rva"]]
+                if previous["status"] != row["status"]:
+                    raise ValueError(f"inconsistent function status {row['rva']}")
+                row["implementation"] = previous["implementation"] + " | " + row["implementation"]
+            catalog[row["rva"]] = row
+    remaining = catalog.keys() - direct.keys() - shared.keys()
+    reasons = {}
+    with (base / "audit/methods.jsonl").open() as f:
+        for line in f:
+            r = json.loads(line)
+            addr = r["rva"]
+            if addr not in remaining:
+                continue
+            if r["native"].get("artificial"):
+                reason = "compiler_generated"
+            elif any(a["body_simulation"] or a["simulation"] for a in r["ast"]):
+                reason = "simulation_dependency"
+            else:
+                reason = r["signature"]
+            reasons[addr] = reason
+    statuses = Counter()
+    counts = Counter()
+    with (out / "addresses.tsv").open("w") as all_rows, (out / "remaining.tsv").open("w") as work:
+        for stream in (all_rows, work):
+            print("rva\tstatus\tsource\tsymbol\tpath\treason\timplementation", file=stream)
+        for addr in sorted(catalog, key=lambda a: int(a, 16)):
+            row = catalog[addr]
+            state = "direct" if addr in direct else "template" if addr in shared else "remaining"
+            symbol = "strong" if original[addr] & strong else "weak" if original[addr] & weak else "absent"
+            counts[state, symbol] += 1
+            statuses[row["status"]] += 1
+            fields = [addr, row["status"], state, symbol, direct.get(addr, shared.get(addr, "")),
+                      reasons.get(addr, "no_method" if state == "remaining" else ""), row["implementation"]]
+            print(*fields, sep="\t", file=all_rows)
+            if state == "remaining":
+                print(*fields, sep="\t", file=work)
+    summary = dict(records=len(catalog), statuses=statuses, source=len(catalog) - len(remaining),
+                   remaining=len(remaining), template_operations=operations,
+                   markers_outside_catalog=len((direct.keys() | shared.keys()) - catalog.keys()),
+                   emitted={k: {s: counts[k, s] for s in ("strong", "weak", "absent")}
+                            for k in ("direct", "template", "remaining")},
+                   reasons=Counter(reasons.get(a, "no_method") for a in remaining))
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

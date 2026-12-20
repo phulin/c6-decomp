@@ -75,7 +75,6 @@ void RegionEvaluator<T, U>::InitializeFromLoad(EvalFcn evaluator) {
 template<class T, class U>
 void RegionEvaluator<T, U>::Reset() { m_hasCompleted = false; }
 
-// Linux XP2 template RegionEvaluator.Execute
 // Linux XP2 RVA 0x212cc50
 // Linux XP2 RVA 0x283c780
 template<class T, class U>

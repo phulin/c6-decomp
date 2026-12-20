@@ -67,6 +67,10 @@ def last_compile_windows(lines, since):
 
 
 def group(obj):
+    if obj.startswith("reconstruction/tests/"):
+        return "tests"
+    if obj.startswith("reconstruction/"):
+        return "library"
     if obj.startswith(("CMakeFiles/c6.dir/", "CMakeFiles/c6_lua.dir/")):
         return "library"
     if obj.startswith("CMakeFiles/check_"):
@@ -108,13 +112,13 @@ def dependency_data(lines, objects, headers):
     return dependencies, fanout
 
 
-def dependency_fanout(objects, headers):
+def dependency_fanout(objects, headers, log_dir=None):
     # Even -t deps can replace Ninja's logs during compaction, leaving a
     # running build writing to an unlinked file. Only expose a private copy.
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory)
         try:
-            shutil.copyfile(BUILD / ".ninja_deps", snapshot / ".ninja_deps")
+            shutil.copyfile((log_dir or BUILD) / ".ninja_deps", snapshot / ".ninja_deps")
         except FileNotFoundError:
             return {}, Counter()
         # Ninja lists records only for outputs with a deps binding. Resolve
@@ -169,7 +173,7 @@ def potential_stale_objects(lines, since, dependencies, tracked_paths, file_mtim
 
 def touched_headers(since, file_mtimes=None):
     paths = subprocess.check_output(
-        ["git", "ls-files", "-co", "--exclude-standard", "--", "*.hpp", "*.h"],
+        ["git", "ls-files", "-co", "--exclude-standard", "--", "*.hpp", "*.h", "*.inl"],
         cwd=ROOT, text=True).splitlines()
     touched = set()
     for path in paths:
@@ -193,7 +197,7 @@ def changed_headers(checkout):
     changed = set()
     for args in (("diff", "--name-only", checkout),
                  ("ls-files", "--others", "--exclude-standard")):
-        result = subprocess.run(["git", *args, "-z", "--", "*.hpp", "*.h"],
+        result = subprocess.run(["git", *args, "-z", "--", "*.hpp", "*.h", "*.inl"],
                                 cwd=ROOT, text=True, capture_output=True)
         if result.returncode:
             return None
@@ -251,14 +255,17 @@ def leads(counts, changed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", type=int, help="Unix seconds (default: last Git checkout)")
-    requested_since = parser.parse_args().since
+    parser.add_argument("--native", action="store_true", help="read the Clang 6 XP2 archive build log")
+    args = parser.parse_args()
+    requested_since = args.since
+    log_dir = BUILD / "reconstruction" if args.native else BUILD
     checkout_since, checkout, previous = checkout_context()
     since = requested_since if requested_since is not None else checkout_since
     if since is None:
         parser.error("no checkout found in HEAD reflog, pass --since")
 
     try:
-        with (BUILD / ".ninja_log").open() as log:
+        with (log_dir / ".ninja_log").open() as log:
             log_lines = list(log)
         steps = list(compilations(log_lines, since))
         objects = {obj for _, obj in steps}
@@ -272,7 +279,7 @@ def main():
         if objects:
             file_mtimes = {}
             header_paths = touched_headers(since, file_mtimes)
-            dependencies, header_counts = dependency_fanout(objects, header_paths)
+            dependencies, header_counts = dependency_fanout(objects, header_paths, log_dir)
             stale = potential_stale_objects(
                 log_lines, since, dependencies, tracked_source_headers(), file_mtimes)
             if stale:

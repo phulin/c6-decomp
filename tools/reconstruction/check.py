@@ -104,7 +104,10 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                 path = (native / row["output"]).resolve()
                 if not path.is_relative_to(native / "src") or path.suffix != ".cpp":
                     raise ValueError(f"invalid native source {path}")
-                paths.add(path)
+                # Adding an independently checked symbol must not reshuffle
+                # batches or combine previously separate translation units.
+                if row["evidence"] != "native":
+                    paths.add(path)
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")
                 expected[row["linkage"]] = row["rva"]
