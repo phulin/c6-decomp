@@ -129,10 +129,11 @@ void UnitInfluenceJob::ExecuteIndex(unsigned int uiIndex) {
             }
     }
     if (raids_ && raids_->Effects(unit).CanConductRaid()) {
-        for (const auto& from : reachable)
-            map.IterateRing(from, 1, [&](const auto* p) {
-                if (!builder.yields.plots.at(p->index).IsWater(builder.yields.defs)) append(p->location);
-            });
+        // Linux XP2 RVA 0x21437b0
+        const auto raid = [&](const Map::IInstance::Plot* p) {
+            if (!builder.yields.plots.at(p->index).IsWater(builder.yields.defs)) append(p->location);
+        };
+        for (const auto& from : reachable) map.IterateRing(from, 1, raid);
     }
     CellLock lock(m_pkInfluenceLock);
     auto& primary = religious ? *m_paReligiousInfluence : *m_paInfluence;

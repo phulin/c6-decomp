@@ -338,8 +338,12 @@ void CityKnowledge::Update(Simulation::DistrictWork& district, Simulation::Distr
     city->GetResources().GetLocalResourceTypes(m_ownedResources.edit(), true);
     auto* combat = district.GetCombat();
     if (!combat || combat->GetMaxDamage(Simulation::Defense::garrison, 0) <= 0) return;
+    // Linux XP2 RVA 0x2002380
+    const auto matches = [&](const DistrictDefenses& entry) {
+        return entry.DistrictId == district.GetComponentID(builder.yields);
+    };
+    auto it = std::ranges::find_if(m_cityDefenses, matches);
     const auto id = district.GetComponentID(builder.yields);
-    auto it = std::ranges::find(m_cityDefenses, id, &DistrictDefenses::DistrictId);
     if (it == m_cityDefenses.end()) {
         m_cityDefenses.emplace_back();
         it = std::prev(m_cityDefenses.end());

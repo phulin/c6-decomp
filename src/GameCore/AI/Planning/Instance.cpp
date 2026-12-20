@@ -493,20 +493,24 @@ void Instance::bindFinder(Formation::MovementPathFinder& finder) const {
 bool Instance::CanReach(const PlotCoord& location, unsigned numTurns, bool movesRemain,
                         unsigned distance, PlotCoord* goodLocation) const {
     if (distance && !placement_) throw std::logic_error("planner requires formation placement rules");
-    for (unsigned i = 0; i < m_availablePlots.size(); ++i) {
-        const auto& move = m_availablePlots.data()[i];
+    // Linux XP2 RVA 0x21b9530
+    const auto exact = [&](const MoveInformation& move) {
+        return move.ReachablePosition == location && move.NumTurns <= numTurns &&
+               (!movesRemain || move.MovesRemaining.raw > 0);
+    };
+    // Linux XP2 RVA 0x21b9590
+    const auto atDistance = [&](const MoveInformation& move) {
         const auto& plot = move.ReachablePosition;
-        if (distance ? unsigned(placement_->map().GetPlotDistance(plot, location)) != distance
-                     : plot != location) continue;
-        if (move.NumTurns > numTurns || (movesRemain && move.MovesRemaining.raw <= 0)) continue;
-        if (distance) {
-            if (!formation()) throw std::logic_error("planner unit has no formation");
-            const auto layer = m_unit->GetLocationLayer(grants_->occupants);
-            const auto occupants = placement_->occupants(plot, layer);
-            if (placement_->GetFriendlyUnitsOfTypeCount(occupants, false) && plot != m_unit->GetLocation())
-                continue;
-        }
-        if (goodLocation) *goodLocation = plot;
+        if (unsigned(placement_->map().GetPlotDistance(plot, location)) != distance ||
+            move.NumTurns > numTurns || (movesRemain && move.MovesRemaining.raw <= 0)) return false;
+        if (!formation()) throw std::logic_error("planner unit has no formation");
+        const auto layer = m_unit->GetLocationLayer(grants_->occupants);
+        const auto occupants = placement_->occupants(plot, layer);
+        return !placement_->GetFriendlyUnitsOfTypeCount(occupants, false) || plot == m_unit->GetLocation();
+    };
+    for (const auto& move : *this) {
+        if (!(distance ? atDistance(move) : exact(move))) continue;
+        if (goodLocation) *goodLocation = move.ReachablePosition;
         return true;
     }
     return false;
@@ -514,8 +518,12 @@ bool Instance::CanReach(const PlotCoord& location, unsigned numTurns, bool moves
 
 // Linux XP2 RVA 0x21b8a70
 bool Instance::TurnsTo(const PlotCoord& location, unsigned& numTurns, FixedPointT<8>& movesLeft) const {
+    // Linux XP2 RVA 0x21b9680
+    const auto matches = [&location](const MoveInformation& move) {
+        return move.ReachablePosition == location;
+    };
     for (const auto& move : *this) {
-        if (move.ReachablePosition != location) continue;
+        if (!matches(move)) continue;
         numTurns = move.NumTurns;
         movesLeft = move.MovesRemaining;
         return true;
@@ -525,9 +533,12 @@ bool Instance::TurnsTo(const PlotCoord& location, unsigned& numTurns, FixedPoint
 
 // Linux XP2 RVA 0x21b8b00
 const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
+    // Linux XP2 RVA 0x21b9690
+    const auto matches = [&id, targetType](const TargetInformation& target) {
+        return target.TargetId == id && (targetType == AiTargetType{-1} || targetType == target.TargetType);
+    };
     for (const auto& target : m_availableTargets)
-        if (target.TargetId == id && (targetType == AiTargetType{-1} || targetType == target.TargetType))
-            return &target;
+        if (matches(target)) return &target;
     return nullptr;
 }
 

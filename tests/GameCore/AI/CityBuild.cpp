@@ -5237,6 +5237,40 @@ void unitValues() {
     check(recommendations.size() == 1 && recommendations[0] == def.hash && scores.size() == 1 && scores[0] == 33,
           "city cache publishes the computed unit hash and truncates the final score");
 
+    {
+        GameCore::Definition::BuildingReferenceCollection required;
+        required.push_back(&barracks);
+        warrior.SetPrereqBuildingCollection(std::move(required));
+        f.building_defs[0].rules.cost = 10;
+        f.building_defs[0].rules.type_hash = barracks.GetBuildingTypeHash();
+        evaluator.Execute(0);
+        check(ai.UnitValue(0) == 577 * 15, "positive building delay loses to the initial zero minimum");
+        auto& existing = f.record.buildings.entries[0];
+        existing.location = f.local.center;
+        existing.units_supported = 0;
+        CityTraining creation{f.grants, stats, 0, first, center, &f.cities};
+        units.build_units = f.costs.build_units;
+        f.training.creation = &creation;
+        check(f.queue.CanTrain(0, 0, false, false, true, true), "support test passes the unit exclusion guard");
+        evaluator.Execute(0);
+        check(ai.UnitValue(0) == invalid_value, "exhausted support gives a negative start before production");
+        existing.units_supported = 1;
+        Simulation::Relics::Buildings slots{f.record.identity, f.record.buildings, {{0, {{0, 0}}}}};
+        f.training.great_works = &slots;
+        evaluator.Execute(0);
+        check(ai.UnitValue(0) == invalid_value, "support alone cannot replace an occupied slot");
+        slots.works[0].slots[0].work = -1;
+        evaluator.Execute(0);
+        check(ai.UnitValue(0) == 577 * 15, "free slot with spare support restores the bid");
+        f.training.great_works = nullptr;
+        existing.units_supported = -1;
+        evaluator.Execute(0);
+        check(ai.UnitValue(0) == 577 * 15 && !f.gameplay.calls, "unlimited support restores the unit bid without RNG");
+        existing.location = -1;
+        f.training.creation = nullptr;
+        units.build_units.clear();
+        warrior.SetPrereqBuildingCollection({});
+    }
     f.queue.units_q8[0] = 4 * 256;
     f.queue.overflow_q8 = 6 * 256;
     f.queue.unit_modifiers[0].production_q8 = 256;
@@ -9105,6 +9139,8 @@ void contractLifetime() {
     stale.Release();
     check(replacement->m_numHandles == 1 && f.control.FindContract(1) == replacement.get(),
           "an old alias cannot release a reused ID");
+    f.control.RemoveContract(0x10001u);
+    check(f.control.FindContract(1) == replacement.get(), "a different generation cannot remove the contract");
     auto orphan = replacement;
     f.control.RemoveContract(1);
     orphan.Release();
@@ -19062,15 +19098,6 @@ struct StrategicLifetimeTest {
               !planner.m_districtPreferences.size() && !planner.m_defaultCitySpecializationOffsets.size(),
               "planner starts without a player or preferences");
 
-        // Construct a site directly while its copy and move constructors are pending.
-        struct OneSite : CityPlanner::CityEvaluation {
-            OneSite() {
-                m_kBlock.pBlock = std::allocator<CitySiteEvaluation>{}.allocate(1);
-                m_kBlock.nElements = 1;
-                std::construct_at(data());
-                m_nCurrSize = 1;
-            }
-        };
         CityPlanner::YieldPreferences advantages, preferences;
         for (int raw : {2, 2, 1, -1}) advantages.push_back(FixedPointT<8>::FromRaw(raw));
         planner.InitializeCityPriorities(advantages, preferences);
@@ -19088,13 +19115,39 @@ struct StrategicLifetimeTest {
         planner.InitializeCityPriorities(advantages, preferences);
         check(!preferences.size(), "empty advantages clear previous preferences");
 
-        planner.GetSettlePreferences() = OneSite{};
+        CitySiteEvaluation site;
+        site.Initialize(3);
+        site.Value = -4;
+        site.ThresholdValue = 9;
+        site.YieldValues = {8, 6};
+        site.FeatureValues = {7};
+        site.ResourceValues = {3};
+        site.ResourceClassValues = {2, 1};
+        site.TooltipString = "settled city site";
+        auto* values = site.YieldValues.data();
+        planner.GetSettlePreferences().emplace_back(std::move(site));
+        const auto& moved = planner.GetSettlePreferences()[0];
+        check(int(moved.Condition) == 3 && moved.ThresholdValue == 9 && moved.Value == -4 &&
+              moved.YieldValues.data() == values && moved.FeatureValues.at(0) == 7 &&
+              moved.ResourceValues.at(0) == 3 && moved.ResourceClassValues.at(1) == 1 &&
+              moved.TooltipString == "settled city site", "site move transfers owned storage and scalar scores");
         check(&planner.GetSettlePreferences() == &planner.m_settlePreferences && planner.GetSettlePreferences().size() == 1,
               "settlement preferences borrow the planner's vector");
         auto* storage = planner.m_settlePreferences.data();
         planner.m_wonderPreferences.push_back(4);
         planner.m_districtPreferences.push_back(-3);
         planner.m_defaultCitySpecializationOffsets.push_back(7);
+        planner.m_expansionScore = -21;
+        planner.m_turnsSinceCityFounding = 8;
+        CityPlanner assigned;
+        check(&(assigned = planner) == &assigned && assigned.m_expansionScore == -21 &&
+              assigned.m_turnsSinceCityFounding == 8 && assigned.m_settlePreferences.data() != storage &&
+              assigned.m_settlePreferences[0].YieldValues.data() != values &&
+              assigned.m_settlePreferences[0].YieldValues.at(1) == 6 &&
+              assigned.m_wonderPreferences[0] == 4 && assigned.m_districtPreferences[0] == -3 &&
+              assigned.m_defaultCitySpecializationOffsets[0] == 7, "planner assignment copies all preferences");
+        assigned.m_settlePreferences[0].YieldValues[0] = 99;
+        check(moved.YieldValues[0] == 8, "assigned site edits stay local");
         planner.Uninitialize();
         planner.Uninitialize();
         check(!planner.m_settlePreferences.size() && planner.m_settlePreferences.data() == storage &&
@@ -19102,7 +19155,7 @@ struct StrategicLifetimeTest {
               planner.m_districtPreferences.size() == 1 && planner.m_districtPreferences[0] == -3 &&
               planner.m_defaultCitySpecializationOffsets.size() == 1 && planner.m_defaultCitySpecializationOffsets[0] == 7,
               "planner clears only the settlement sites and retains their storage");
-        planner.m_settlePreferences = OneSite{};
+        planner.m_settlePreferences.emplace_back();
 
         static_assert(sizeof(VictoryStrategy) == 0xf8);
         auto strategy = std::make_unique<VictoryStrategy>();

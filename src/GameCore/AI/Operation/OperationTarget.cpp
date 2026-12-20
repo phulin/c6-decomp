@@ -56,26 +56,8 @@ AutoVariableString OperationTarget::toString() const {
 OperationTarget::OperationTarget()
     : Enemy{-1}, TargetType{-1}, Location(Simulation::PlotCoord::Default()), Rally(Simulation::PlotCoord::Default()) {}
 
-// XP2 pending 0x216d740
-GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(GameCore::AI::Operation::OperationTarget &&) {
-    /* XP2 assembly
-    0x216d740: push   rbx
-    0x216d741: mov    rbx,rdi
-    0x216d744: mov    rax,QWORD PTR [rsi]
-    0x216d747: mov    QWORD PTR [rbx],rax
-    0x216d74a: mov    rax,QWORD PTR [rsi+0x8]
-    0x216d74e: mov    QWORD PTR [rbx+0x8],rax
-    0x216d752: mov    rax,QWORD PTR [rsi+0x10]
-    0x216d756: mov    QWORD PTR [rbx+0x10],rax
-    0x216d75a: lea    rdi,[rbx+0x18]
-    0x216d75e: add    rsi,0x18
-    0x216d762: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x216d767: mov    rax,rbx
-    0x216d76a: pop    rbx
-    0x216d76b: ret
-    */
-    xp2::unimplemented(0x216d740);
-}
+// Linux XP2 RVA 0x216d740
+GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(GameCore::AI::Operation::OperationTarget &&) = default;
 
 // Linux XP2 RVA 0x216fdb0
 GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(const GameCore::AI::Operation::OperationTarget &) = default;

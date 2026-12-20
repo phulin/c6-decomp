@@ -1,4 +1,3 @@
 #include "GameCore/AI/Operation/OperationTarget.hpp"
 
 // XP2 test 0x215cc70 OperationTarget::toString
-// XP2 test 0x216d740 OperationTarget::operator=

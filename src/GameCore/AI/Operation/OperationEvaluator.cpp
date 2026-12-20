@@ -45,13 +45,8 @@ FixedPointT<8> OperationEvaluator::Value() const { return m_presentValue; }
 // Linux XP2 RVA 0x2159710
 OperationEvaluator::OperationEvaluator(const GameCore::AI::Operation::OperationEvaluator &) = default;
 
-// XP2 pending 0x216fde0
-void OperationEvaluator::StartupGame() {
-    /* XP2 assembly
-    0x216fde0: ret
-    */
-    xp2::unimplemented(0x216fde0);
-}
+// Linux XP2 RVA 0x216fde0
+void OperationEvaluator::StartupGame() {}
 
 // XP2 pending 0x216fdf0
 void OperationEvaluator::ShutdownGame() {
