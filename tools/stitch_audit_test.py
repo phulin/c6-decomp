@@ -138,6 +138,17 @@ class StitchAudit(unittest.TestCase):
         self.assertEqual(classify_symbol("Types::Vector<GameCore::AI::Value>::size()")[0], "library code")
         self.assertEqual(classify([(1, "std::sort<int>()"), (2, "GameCore::F()")])[0], "pending")
 
+    def test_const_local_pointer_return(self):
+        local = "GameCore::Plan()::$_6::operator()(eastl::vector<int>, unsigned int) const::Assignment*"
+        move = f"{local} eastl::move_backward<{local}>({local}, {local}, {local})"
+        self.assertEqual(library_owner(move), "eastl")
+        self.assertEqual(classify_symbol(move), ("library code", "EASTL"))
+        self.assertEqual(library_owner("GameCore::Build() const::Item* std::__1::__rotate_forward<int>()"), "std")
+        for symbol in (f"{local} GameCore::Choose<{local}>()", f"GameCore::Choose({move})",
+                       f"GameCore::Plan()::Helper<{move}>::Choose()", f"GameCore::Choose<{move}>()"):
+            self.assertEqual(library_owner(symbol), "")
+            self.assertEqual(classify_symbol(symbol)[0], "pending")
+
     def test_fastdelegate_function_pointer_return(self):
         cast = "{0} (*fastdelegate::detail::horrible_cast<{0} (*)(int), void*>(void*))(int)"
         for result in ("int", "unsigned short", "FixedPointT<8u>"):
