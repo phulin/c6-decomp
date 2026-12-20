@@ -63,9 +63,6 @@ struct ImprovementEntry {
     ImprovementEntry();
     ImprovementEntry(ImprovementEntry&&) noexcept;
     ImprovementEntry& operator=(ImprovementEntry&&) noexcept;
-    static void MoveBackward(ImprovementEntry* first, ImprovementEntry* last, ImprovementEntry* end);
-    static ImprovementEntry* UninitializedMove(ImprovementEntry* first, ImprovementEntry* last,
-                                               ImprovementEntry* destination);
 };
 
 struct Rules {

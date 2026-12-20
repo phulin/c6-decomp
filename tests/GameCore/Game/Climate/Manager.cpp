@@ -600,30 +600,8 @@ void register_lowland() {
 }
 
 void flood_entries() {
-    using Entry = Climate::BestPlotEntry;
-    Entry rows[4];
-    check(rows[0].plot == -1 && !rows[0].priority, "empty flood candidate");
-    auto reset = [&] {
-        for (int i = 0; i < 4; ++i) {
-            rows[i].plot = 9 + i;
-            rows[i].priority = i;
-        }
-    };
-    for (auto move : {Entry::Move, Entry::MoveGeneric, Entry::MoveChooser, Entry::MoveImpl}) {
-        reset();
-        check(move(rows + 1, rows + 4, rows) == rows + 3 && rows[0].plot == 10 && rows[1].priority == 2 &&
-              rows[2].plot == 12 && move(rows, rows, rows + 1) == rows + 1, "overlapping forward move");
-    }
-    for (auto move : {Entry::MoveBackward, Entry::MoveBackwardGeneric,
-                      Entry::MoveBackwardChooser, Entry::MoveBackwardImpl}) {
-        reset();
-        check(move(rows, rows + 3, rows + 4) == rows + 1 && rows[1].plot == 9 && rows[2].priority == 1 &&
-              rows[3].plot == 11 && move(rows, rows, rows + 3) == rows + 3, "overlapping backward move");
-    }
-    alignas(Entry) std::byte storage[sizeof(rows)];
-    auto* output = reinterpret_cast<Entry*>(storage);
-    check(Entry::UninitializedMove(rows, rows + 4, output) == output + 4 &&
-          output[1].plot == 9 && output[3].priority == 2, "construct entire flood range");
+    const Climate::BestPlotEntry entry;
+    check(entry.plot == -1 && !entry.priority, "empty flood candidate");
 }
 
 void terrain_lowlands() {

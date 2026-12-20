@@ -2054,23 +2054,6 @@ void transfer_snapshots() {
     check(&(assigned = std::move(moved)) == &assigned && assigned.location == center &&
           assigned.type == 3 && assigned.pillaged && assigned.id == improvement.id && moved.pillaged,
           "improvement snapshot assignment leaves source intact");
-
-    CityTransfer::ImprovementEntry entries[3];
-    entries[0] = std::move(assigned);
-    entries[1].type = 8;
-    CityTransfer::ImprovementEntry::MoveBackward(entries, entries, entries + 2);
-    CityTransfer::ImprovementEntry::MoveBackward(entries, entries + 2, entries + 3);
-    check(entries[0].type == 3 && entries[1].type == 3 && entries[1].id == improvement.id &&
-          entries[2].type == 8 && !entries[2].pillaged, "overlap moves from the back");
-    std::allocator<CityTransfer::ImprovementEntry> allocator;
-    auto* storage = allocator.allocate(2);
-    auto* empty = CityTransfer::ImprovementEntry::UninitializedMove(entries, entries, storage);
-    auto* end = CityTransfer::ImprovementEntry::UninitializedMove(entries + 1, entries + 3, storage);
-    const bool copied = empty == storage && end == storage + 2 && storage[0].location == center &&
-        storage[0].pillaged && storage[1].type == 8 && entries[1].id == storage[0].id;
-    std::destroy_n(storage, 2);
-    allocator.deallocate(storage, 2);
-    check(copied, "uninitialized range construction preserves order and returns the output end");
 }
 
 void move_capital() {

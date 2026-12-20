@@ -1365,32 +1365,6 @@ void bomb_records() {
     check(!c.SamePlayer(b), "unowned recipient is a separate group");
 }
 
-void bomb_moves() {
-    using Row = CultureBombRecord;
-    Row rows[3];
-    for (auto move : {Row::MoveBackward, Row::MoveBackwardGeneric,
-                      Row::MoveBackwardChooser, Row::MoveBackwardImpl}) {
-        rows[0].previous = 7;
-        rows[0].center = {1, 2};
-        rows[1].previous = -1;
-        rows[1].center = {3, 4};
-        check(move(rows, rows, rows + 3) == rows + 3 &&
-              move(rows, rows + 2, rows + 3) == rows + 1 &&
-              rows[1].previous == 7 && rows[1].center == PlotCoord{1, 2} &&
-              rows[2].previous == -1 && rows[2].center == PlotCoord{3, 4},
-              "move backward retains overlapping records and returns first destination");
-    }
-    std::allocator<Row> storage;
-    auto* out = storage.allocate(2);
-    const bool moved = Row::UninitializedMove(rows, rows, out) == out &&
-                       Row::UninitializedMove(rows + 1, rows + 3, out) == out + 2 &&
-                       out[0].previous == 7 && out[1].previous == -1 &&
-                       out[1].center == rows[2].center && rows[2].center == PlotCoord{3, 4};
-    std::destroy_n(out, 2);
-    storage.deallocate(out, 2);
-    check(moved, "uninitialized move constructs in order and returns destination end");
-}
-
 void culture_bombs() {
     Fixture f;
     auto& city = f.cities.players[0].cities.at(capital);
@@ -1661,7 +1635,6 @@ int main() {
         plantation_capture();
         mine_capture();
         construction_bombs();
-        bomb_moves();
         bomb_records();
         culture_bombs();
         effects();

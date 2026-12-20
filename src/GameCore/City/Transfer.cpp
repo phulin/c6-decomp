@@ -47,6 +47,7 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
@@ -996,17 +997,6 @@ ImprovementEntry& ImprovementEntry::operator=(ImprovementEntry&& source) noexcep
     return *this;
 }
 
-// Linux XP2 RVA 0x28bcbf0
-void ImprovementEntry::MoveBackward(ImprovementEntry* first, ImprovementEntry* last, ImprovementEntry* end) {
-    std::move_backward(first, last, end);
-}
-
-// Linux XP2 RVA 0x28bcb40
-ImprovementEntry* ImprovementEntry::UninitializedMove(ImprovementEntry* first, ImprovementEntry* last,
-                                                     ImprovementEntry* destination) {
-    return std::uninitialized_move(first, last, destination);
-}
-
 // Linux XP2 RVA 0x28ba390
 GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int target, Hash type) {
     if (type != cultural && type != rejected && type != liberation && type != combat)
@@ -1068,7 +1058,7 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
         }
     }
     auto* build = builder_for(*this);
-    std::vector<ImprovementEntry> saved_improvements;
+    eastl::vector<ImprovementEntry> saved_improvements;
     for (Int index : purchased) {
         const auto& plot = cities.plots[index];
         if (plot.improvement == -1 || plot.improvement_owner != from) continue;

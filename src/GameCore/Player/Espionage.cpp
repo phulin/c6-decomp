@@ -13,9 +13,8 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Processor.hpp"
 
+#include <EASTL/sort.h>
 #include <algorithm>
-#include <array>
-#include <bit>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -488,51 +487,8 @@ RandomPromotionSelection PlayerPromotions::RemoveAtRandom(
 }
 
 // The partition pass can reorder ties, changing the choices shown to the player.
-// Linux XP2 RVA 0x2ba8900
 void PlayerPromotions::SortByCount(std::span<RandomPromotionSelection> pool) {
-    if (pool.empty()) return;
-    using Rows = std::span<RandomPromotionSelection>;
-    constexpr auto less = RandomPromotionSelection::LessByCount;
-    const auto heap_sort = [less](Rows rows) {
-        const auto adjust = [&](std::size_t start, std::size_t n) {
-            auto pos = start;
-            const auto saved = rows[pos];
-            while (pos < n / 2) {
-                auto child = 2 * pos + 1;
-                if (child + 1 < n && !less(rows[child + 1], rows[child])) ++child;
-                rows[pos] = rows[child];
-                pos = child;
-            }
-            while (pos > start && less(rows[(pos - 1) / 2], saved)) {
-                rows[pos] = rows[(pos - 1) / 2];
-                pos = (pos - 1) / 2;
-            }
-            rows[pos] = saved;
-        };
-        for (auto i = rows.size() / 2; i > 0; --i) adjust(i - 1, rows.size());
-        for (auto n = rows.size(); n > 1; --n) {
-            std::swap(rows[0], rows[n - 1]);
-            adjust(0, n - 1);
-        }
-    };
-    const auto partition = [&](auto&& self, Rows rows, int depth) -> void {
-        if (depth == 0) return heap_sort(rows);
-        if (rows.size() <= 28) return;
-        std::array sample{rows.front(), rows[rows.size() / 2], rows.back()};
-        std::ranges::sort(sample, less);
-        const auto pivot = sample[1];
-        std::size_t left = 0, right = rows.size();
-        for (;;) {
-            while (less(rows[left], pivot)) ++left;
-            do { --right; } while (less(pivot, rows[right]));
-            if (left >= right) break;
-            std::swap(rows[left++], rows[right]);
-        }
-        self(self, rows.subspan(left), depth - 1);
-        self(self, rows.first(left), depth - 1);
-    };
-    partition(partition, pool, 2 * (static_cast<int>(std::bit_width(pool.size())) - 1));
-    std::ranges::stable_sort(pool, less);
+    eastl::quick_sort(pool.begin(), pool.end(), RandomPromotionSelection::LessByCount);
 }
 
 // Linux XP2 RVA 0x2ba6370

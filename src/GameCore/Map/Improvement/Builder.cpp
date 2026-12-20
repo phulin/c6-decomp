@@ -25,6 +25,7 @@
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
@@ -782,36 +783,6 @@ bool CultureBombRecord::SamePlayer(const CultureBombRecord& other) const {
     return previous == other.previous;
 }
 
-// Linux XP2 RVA 0x2be55b0
-CultureBombRecord* CultureBombRecord::UninitializedMove(
-    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
-    return std::uninitialized_move(first, last, out);
-}
-
-// Linux XP2 RVA 0x2be5560
-CultureBombRecord* CultureBombRecord::MoveBackward(
-    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
-    return MoveBackwardGeneric(first, last, out);
-}
-
-// Linux XP2 RVA 0x2be5650
-CultureBombRecord* CultureBombRecord::MoveBackwardGeneric(
-    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
-    return MoveBackwardChooser(first, last, out);
-}
-
-// Linux XP2 RVA 0x2be5660
-CultureBombRecord* CultureBombRecord::MoveBackwardChooser(
-    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
-    return MoveBackwardImpl(first, last, out);
-}
-
-// Linux XP2 RVA 0x2be5670
-CultureBombRecord* CultureBombRecord::MoveBackwardImpl(
-    CultureBombRecord* first, CultureBombRecord* last, CultureBombRecord* out) {
-    return std::move_backward(first, last, out);
-}
-
 void CultureBomb::BindImprovements() {
     world.culture_bomb = [this](PlotCoord center, bool capture) { DoCultureBombAt(center, capture); };
 }
@@ -926,7 +897,7 @@ void CultureBomb::DoCultureBombAt(PlotCoord center, bool capture_owned) {
     auto* city = source ? world.CityAt(*source) : nullptr;
     if (!city) return;
     const Id owner = city->key.owner;
-    std::vector<CultureBombRecord> recipients;
+    eastl::vector<CultureBombRecord> recipients;
     for (Id d = 0; d < 6; ++d) {
         const auto* target = map.GetAdjacentPlot(center, d);
         if (!target) continue;

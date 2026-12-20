@@ -17,7 +17,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/City/Culture/TourismSort.hpp"
+#include <EASTL/sort.h>
 
 #include <algorithm>
 #include <stdexcept>
@@ -1258,15 +1258,15 @@ void WearinessDistribution::ApplyWarWeariness(const GameCore::Player::Diplomacy&
         included.at(other) = true;
         (owner.at_war.at(other) ? enemies : peaceful).push_back(other);
     }
-    Detail::SortTourismEntries<Int>(enemies, [&](Int a, Int b) { return HigherEnemyWeariness(owner, a, b); });
-    Detail::SortTourismEntries<Int>(peaceful, [&](Int a, Int b) { return HigherPeacefulWeariness(owner, a, b); });
+    eastl::quick_sort(enemies.begin(), enemies.end(), [&](Int a, Int b) { return HigherEnemyWeariness(owner, a, b); });
+    eastl::quick_sort(peaceful.begin(), peaceful.end(), [&](Int a, Int b) { return HigherPeacefulWeariness(owner, a, b); });
 
     const auto distribute = [&](Int remaining, Int extra, auto larger, auto include) {
         std::vector<Id> cities;
         visit_cities(source, [&](Id id, const auto& city) {
             if (include(city.identity.original_owner)) cities.push_back(id);
         });
-        Detail::SortTourismEntries<Id>(cities, [&](Id a, Id b) { return larger(source, a, b); });
+        eastl::quick_sort(cities.begin(), cities.end(), [&](Id a, Id b) { return larger(source, a, b); });
         for (Id city : cities) {
             const Int required = economic.GetAmenitiesNeeded(population(source, city));
             if (required <= 0) continue;
