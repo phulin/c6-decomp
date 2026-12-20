@@ -26,6 +26,7 @@ TourismLocation::TourismLocation(const TourismLocation&) = default;
 bool TourismLocation::MatchesPlot(int index) const { return m_iPlotIndex == index; }
 
 // Linux XP2 RVA 0x2a7de10
+// Linux XP2 RVA 0x2a7de30
 bool TourismLocation::MatchesVisitorPlot(int index) const { return m_iPlotIndex == index; }
 
 // Linux XP2 RVA 0x2a7dae0

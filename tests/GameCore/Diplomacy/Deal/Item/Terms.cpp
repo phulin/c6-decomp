@@ -239,6 +239,9 @@ void TestWorks() {
           !HasSlotsForGreatWorks(right,{}, {},0) && HasSlotsForGreatWorks(right,{},one,0) &&
           HasSlotsForGreatWorks(right,{}, {},2), "outgoing work frees slot, unknown type skipped");
     y.works[0].slots.push_back({9});
+    Check(!HasSlotsForGreatWorks(right,zero,{},-1) && HasSlotsForGreatWorks(right,one,{},-1) &&
+          !HasSlotsForGreatWorks(right,{}, {},0) && HasSlotsForGreatWorks(right,{}, {},1),
+          "incoming and candidate queries both reject an incompatible open slot");
     Check(!HasSlotsForGreatWorks(right,one,one,0) && HasSlotsForGreatWorks(right,zero,one,1),
           "greedy placement in city order");
     y.works[0].slots.pop_back();

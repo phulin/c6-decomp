@@ -59,3 +59,5 @@ rva	implementation	test	status	limits
 0x2c71c60	GameCore::Diplomacy::Deal::Item::GreatWork::GetGreatWorkIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
 0x2c71cd0	GameCore::Diplomacy::Deal::Item::GreatWork::GetType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
 0x2c73650	GameCore::Diplomacy::Deal::Item::Resources::CanTrade	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Dense resource definitions and class hashes
+0x2a7de40	GameCore::Player::Culture::HasSlotsForGreatWorks incoming predicate	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	First compatible slot is consumed before matching the next incoming work. Uses the existing Relics slot view and IsValidObjectForSlot with the resolved object type.
+0x2a7de50	GameCore::Player::Culture::HasSlotsForGreatWorks candidate predicate	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Check remaining slots for compatibility without consuming one. Uses the existing Relics slot view and IsValidObjectForSlot with the resolved object type.

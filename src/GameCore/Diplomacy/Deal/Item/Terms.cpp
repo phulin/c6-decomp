@@ -227,20 +227,25 @@ bool HasSlotsForGreatWorks(const Relics::Player& player, std::span<const Int> in
                     available.push_back(slot);
 
     const auto& culture = player.culture;
-    auto reserve = [&](Int work) {
+    for (Int work : incoming) {
         const Int type = culture.works.at(work).type;
-        if (type == -1) return true;
+        if (type == -1) continue;
         const Int object = culture.rules.definitions.at(type).object;
-        const auto match = std::ranges::find_if(available, [&](const auto& slot) {
+        // Linux XP2 RVA 0x2a7de40
+        const auto match = std::ranges::find_if(available, [&culture, object](const Relics::Slot& slot) {
             return culture.IsValidObjectForSlot(slot.type, object);
         });
         if (match == available.end()) return false;
         available.erase(match);
-        return true;
-    };
-    for (Int work : incoming)
-        if (!reserve(work)) return false;
-    return candidate == -1 || reserve(candidate);
+    }
+    if (candidate == -1) return true;
+    const Int type = culture.works.at(candidate).type;
+    if (type == -1) return true;
+    const Int object = culture.rules.definitions.at(type).object;
+    // Linux XP2 RVA 0x2a7de50
+    return std::ranges::any_of(available, [&culture, object](const Relics::Slot& slot) {
+        return culture.IsValidObjectForSlot(slot.type, object);
+    });
 }
 
 // Linux XP2 RVA 0x2a7c4f0

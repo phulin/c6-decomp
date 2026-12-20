@@ -1700,39 +1700,8 @@ const GameCore::Game::TechList & Techs::GetActiveTechs() const {
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2b8a800
-void Techs::Destruct() {
-    /* XP2 assembly
-    0x2b8a800: push   rbx
-    0x2b8a801: mov    rbx,rdi
-    0x2b8a804: lea    rdi,[rbx+0x1d8]
-    0x2b8a80b: call   1ef2a40 <FAutoVariable<int, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a810: lea    rdi,[rbx+0x1c0]
-    0x2b8a817: call   1ef2a40 <FAutoVariable<int, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a81c: lea    rdi,[rbx+0x1a8]
-    0x2b8a823: call   1ef2a40 <FAutoVariable<int, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a828: lea    rdi,[rbx+0x180]
-    0x2b8a82f: call   1eeaa90 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a834: lea    rdi,[rbx+0x158]
-    0x2b8a83b: call   1e43be0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a840: lea    rdi,[rbx+0x130]
-    0x2b8a847: call   1e43be0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a84c: lea    rdi,[rbx+0x118]
-    0x2b8a853: call   1e7ee30 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a858: lea    rdi,[rbx+0x100]
-    0x2b8a85f: call   1e7ee30 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a864: lea    rdi,[rbx+0xb8]
-    0x2b8a86b: call   1f4b020 <FAutoVariable<GameCore::Utilities::Queue<GameCore::TechTypes, 4>, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a870: lea    rdi,[rbx+0xa0]
-    0x2b8a877: call   1ef2a40 <FAutoVariable<int, GameCore::Player::Techs>::~FAutoVariable()@plt>
-    0x2b8a87c: lea    rdi,[rbx+0x98]
-    0x2b8a883: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b8a888: mov    rdi,rbx
-    0x2b8a88b: pop    rbx
-    0x2b8a88c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b8a800);
-}
+// Linux XP2 RVA 0x2b8a800
+Techs::~Techs() = default;
 
 // Linux XP2 RVA 0x2b8b9b0
 int Techs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
