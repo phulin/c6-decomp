@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedDesert.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedDesert::GetTypeName() const {
 
 // Linux XP2 RVA 0x295da60
 const char * NamedDesert::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x223f9d0
+NamedDesert::NamedDesert() = default;
+
+// Linux XP2 RVA 0x227e220
+NamedDesert::~NamedDesert() = default;
+
+// Linux XP2 RVA 0x2df2b00
+const CivilizationReferenceCollection & NamedDesert::GetDesertCivilizations() const {
+    return m_DesertCivilizations;
+}
+
+// Linux XP2 RVA 0x2299f40
+void NamedDesert::SetDesertCivilizations(CivilizationReferenceCollection && desertCivilizations) {
+    m_DesertCivilizations = std::move(desertCivilizations);
+}
 
 } // namespace GameCore::Definition

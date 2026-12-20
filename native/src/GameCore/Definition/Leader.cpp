@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Leader.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -109,5 +113,51 @@ const char * Leader::GetSex() const { return m_Sex.c_str(); }
 
 // Linux XP2 RVA 0x2792a40
 const char * Leader::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x223d960
+Leader::Leader() = default;
+
+// Linux XP2 RVA 0x227db30
+Leader::~Leader() = default;
+
+// Linux XP2 RVA 0x21043a0
+const CivilizationReferenceCollection & Leader::GetCivilizationCollection() const {
+    return m_CivilizationCollection;
+}
+
+// Linux XP2 RVA 0x2299330
+void Leader::SetCivilizationCollection(CivilizationReferenceCollection && civilizationCollection) {
+    m_CivilizationCollection = std::move(civilizationCollection);
+}
+
+// Linux XP2 RVA 0x29fbc40
+const AgendaPreferredLeaderReferenceCollection & Leader::GetPreferredAgendaCollection() const {
+    return m_PreferredAgendaCollection;
+}
+
+// Linux XP2 RVA 0x22996d0
+void Leader::SetPreferredAgendaCollection(AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection) {
+    m_PreferredAgendaCollection = std::move(preferredAgendaCollection);
+}
+
+// Linux XP2 RVA 0x217a460
+const ReligionReferenceCollection & Leader::GetReligionCollection() const {
+    return m_ReligionCollection;
+}
+
+// Linux XP2 RVA 0x2299790
+void Leader::SetReligionCollection(ReligionReferenceCollection && religionCollection) {
+    m_ReligionCollection = std::move(religionCollection);
+}
+
+// Linux XP2 RVA 0x2425a40
+const TraitReferenceCollection & Leader::GetTraitCollection() const {
+    return m_TraitCollection;
+}
+
+// Linux XP2 RVA 0x22997c0
+void Leader::SetTraitCollection(TraitReferenceCollection && traitCollection) {
+    m_TraitCollection = std::move(traitCollection);
+}
 
 } // namespace GameCore::Definition

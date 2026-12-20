@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Type.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void Type::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Type::GetTypeName() const {
     return m_Type.c_str();
 }
+
+// Linux XP2 RVA 0x22732b0
+Type::Type() = default;
+
+// Linux XP2 RVA 0x2281140
+Type::~Type() = default;
 
 } // namespace GameCore::Definition

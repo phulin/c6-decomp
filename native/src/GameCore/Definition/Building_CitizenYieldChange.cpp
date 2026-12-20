@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Building_CitizenYieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -52,5 +53,11 @@ void Building_CitizenYieldChange::SetYieldReference(const GameCore::Definition::
 
 // Linux XP2 RVA 0x231b000
 void Building_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2226f30
+Building_CitizenYieldChange::Building_CitizenYieldChange() = default;
+
+// Linux XP2 RVA 0x22794f0
+Building_CitizenYieldChange::~Building_CitizenYieldChange() = default;
 
 } // namespace GameCore::Definition

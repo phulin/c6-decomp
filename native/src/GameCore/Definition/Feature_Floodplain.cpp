@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_Floodplain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -34,5 +35,11 @@ void Feature_Floodplain::ResolveProperties(::Database::IDatabaseQuery1 * query) 
 const char * Feature_Floodplain::GetTypeName() const {
     return m_FeatureType.c_str();
 }
+
+// Linux XP2 RVA 0x2234af0
+Feature_Floodplain::Feature_Floodplain() = default;
+
+// Linux XP2 RVA 0x227bf00
+Feature_Floodplain::~Feature_Floodplain() = default;
 
 } // namespace GameCore::Definition

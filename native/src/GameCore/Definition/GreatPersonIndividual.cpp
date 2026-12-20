@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -424,5 +428,61 @@ const char * GreatPersonIndividual::GetBirthEffectTextOverride() const {
 
 // Linux XP2 RVA 0x29d41a0
 const GameCore::Definition::Era * GreatPersonIndividual::GetEraReference() const { return m_EraReference; }
+
+// Linux XP2 RVA 0x2237c20
+GreatPersonIndividual::GreatPersonIndividual() = default;
+
+// Linux XP2 RVA 0x227cc60
+GreatPersonIndividual::~GreatPersonIndividual() = default;
+
+// Linux XP2 RVA 0x2c1bb00
+GameCore::Optional<int> GreatPersonIndividual::GetActionRequiresEnemyMilitaryUnitWithinXTiles() const {
+    return m_ActionRequiresEnemyMilitaryUnitWithinXTiles;
+}
+
+// Linux XP2 RVA 0x2237f70
+void GreatPersonIndividual::SetActionRequiresEnemyMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresEnemyMilitaryUnitWithinXTiles) {
+    m_ActionRequiresEnemyMilitaryUnitWithinXTiles = actionRequiresEnemyMilitaryUnitWithinXTiles;
+}
+
+// Linux XP2 RVA 0x29d4060
+GameCore::Optional<int> GreatPersonIndividual::GetActionRequiresGoldCost() const {
+    return m_ActionRequiresGoldCost;
+}
+
+// Linux XP2 RVA 0x2237fa0
+void GreatPersonIndividual::SetActionRequiresGoldCost(const GameCore::Optional<int> & actionRequiresGoldCost) {
+    m_ActionRequiresGoldCost = actionRequiresGoldCost;
+}
+
+// Linux XP2 RVA 0x29d3f70
+GameCore::Optional<int> GreatPersonIndividual::GetActionRequiresLandMilitaryUnitWithinXTiles() const {
+    return m_ActionRequiresLandMilitaryUnitWithinXTiles;
+}
+
+// Linux XP2 RVA 0x2237ff0
+void GreatPersonIndividual::SetActionRequiresLandMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresLandMilitaryUnitWithinXTiles) {
+    m_ActionRequiresLandMilitaryUnitWithinXTiles = actionRequiresLandMilitaryUnitWithinXTiles;
+}
+
+// Linux XP2 RVA 0x2803540
+GameCore::Optional<int> GreatPersonIndividual::GetAreaHighlightRadius() const {
+    return m_AreaHighlightRadius;
+}
+
+// Linux XP2 RVA 0x2238120
+void GreatPersonIndividual::SetAreaHighlightRadius(const GameCore::Optional<int> & areaHighlightRadius) {
+    m_AreaHighlightRadius = areaHighlightRadius;
+}
+
+// Linux XP2 RVA 0x203b8b0
+const GreatWorkReferenceCollection & GreatPersonIndividual::GetGreatWorkCollection() const {
+    return m_GreatWorkCollection;
+}
+
+// Linux XP2 RVA 0x2296380
+void GreatPersonIndividual::SetGreatWorkCollection(GreatWorkReferenceCollection && greatWorkCollection) {
+    m_GreatWorkCollection = std::move(greatWorkCollection);
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -84,5 +85,11 @@ void Feature_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Feature_XP2::GetTypeName() const {
     return m_FeatureType.c_str();
 }
+
+// Linux XP2 RVA 0x2234e30
+Feature_XP2::Feature_XP2() = default;
+
+// Linux XP2 RVA 0x227bff0
+Feature_XP2::~Feature_XP2() = default;
 
 } // namespace GameCore::Definition

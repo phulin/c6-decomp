@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Discussion.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -106,6 +110,22 @@ const char * Discussion::GetEmergencyType() const { return m_EmergencyType ? m_E
 // Linux XP2 RVA 0x2c4feb0
 const char * Discussion::GetDiscussionType() const {
     return m_DiscussionType.c_str();
+}
+
+// Linux XP2 RVA 0x222e170
+Discussion::Discussion() = default;
+
+// Linux XP2 RVA 0x227abc0
+Discussion::~Discussion() = default;
+
+// Linux XP2 RVA 0x203bba0
+const CongressAiChangeReferenceCollection & Discussion::GetAiChangeCollectionReference() const {
+    return m_AiChangeCollectionReference;
+}
+
+// Linux XP2 RVA 0x228d0b0
+void Discussion::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
+    m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);
 }
 
 } // namespace GameCore::Definition

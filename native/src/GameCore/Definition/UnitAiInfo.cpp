@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
@@ -49,5 +50,11 @@ void UnitAiInfo::SetUnitAiTypeReference(const GameCore::Definition::UnitAiType *
 const char * UnitAiInfo::GetUnitType() const {
     return m_UnitType.c_str();
 }
+
+// Linux XP2 RVA 0x2275480
+UnitAiInfo::UnitAiInfo() = default;
+
+// Linux XP2 RVA 0x2281530
+UnitAiInfo::~UnitAiInfo() = default;
 
 } // namespace GameCore::Definition

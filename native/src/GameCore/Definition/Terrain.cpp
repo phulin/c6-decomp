@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include <utility>
 #include "GameCore/Definition/Terrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -122,6 +126,220 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x231e980
 void Terrain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x2271ee0
+Terrain::Terrain() = default;
+
+// Linux XP2 RVA 0x2280d00
+Terrain::~Terrain() = default;
+
+// Linux XP2 RVA 0x22821c0
+int32 Terrain::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x2271f70
+void Terrain::SetDatabaseRowId(int32 rowId) {
+    m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x20e3240
+uint32 Terrain::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x230b4b0
+void Terrain::SetCollectionIndex(uint32 index) {
+    m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x20f4080
+uint32 Terrain::GetTypeHash() const {
+    return m_TerrainTypeHash;
+}
+
+// Linux XP2 RVA 0x20e3230
+const char * Terrain::GetTypeName() const {
+    return m_TerrainType.c_str();
+}
+
+// Linux XP2 RVA 0x2961070
+int32 Terrain::GetAntiquityPriority() const {
+    return m_AntiquityPriority;
+}
+
+// Linux XP2 RVA 0x2271f80
+void Terrain::SetAntiquityPriority(int32 antiquityPriority) {
+    m_AntiquityPriority = antiquityPriority;
+}
+
+// Linux XP2 RVA 0x2bd3e10
+int32 Terrain::GetAppeal() const {
+    return m_Appeal;
+}
+
+// Linux XP2 RVA 0x2271f90
+void Terrain::SetAppeal(int32 appeal) {
+    m_Appeal = appeal;
+}
+
+// Linux XP2 RVA 0x2bcad90
+int32 Terrain::GetDefenseModifier() const {
+    return m_DefenseModifier;
+}
+
+// Linux XP2 RVA 0x2271fa0
+void Terrain::SetDefenseModifier(int32 defenseModifier) {
+    m_DefenseModifier = defenseModifier;
+}
+
+// Linux XP2 RVA 0x2422b50
+bool Terrain::IsHills() const {
+    return m_Hills;
+}
+
+// Linux XP2 RVA 0x2271fb0
+void Terrain::SetIsHills(bool hills) {
+    m_Hills = hills;
+}
+
+// Linux XP2 RVA 0x2d19d50
+bool Terrain::IsImpassable() const {
+    return m_Impassable;
+}
+
+// Linux XP2 RVA 0x2271fc0
+void Terrain::SetIsImpassable(bool impassable) {
+    m_Impassable = impassable;
+}
+
+// Linux XP2 RVA 0x2271fd0
+void Terrain::SetInfluenceCost(int32 influenceCost) {
+    m_InfluenceCost = influenceCost;
+}
+
+// Linux XP2 RVA 0x2d61540
+bool Terrain::IsMountain() const {
+    return m_Mountain;
+}
+
+// Linux XP2 RVA 0x2271fe0
+void Terrain::SetIsMountain(bool mountain) {
+    m_Mountain = mountain;
+}
+
+// Linux XP2 RVA 0x2bcad60
+int32 Terrain::GetMovementCost() const {
+    return m_MovementCost;
+}
+
+// Linux XP2 RVA 0x2271ff0
+void Terrain::SetMovementCost(int32 movementCost) {
+    m_MovementCost = movementCost;
+}
+
+// Linux XP2 RVA 0x295ba70
+const char * Terrain::GetName() const {
+    return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2219be0
+void Terrain::SetName(const char * name) {
+    if (name) m_Name = name;
+    else m_Name.Empty();
+}
+
+// Linux XP2 RVA 0x2bcadd0
+bool Terrain::IsShallowWater() const {
+    return m_ShallowWater;
+}
+
+// Linux XP2 RVA 0x2272000
+void Terrain::SetIsShallowWater(bool shallowWater) {
+    m_ShallowWater = shallowWater;
+}
+
+// Linux XP2 RVA 0x2c48130
+int32 Terrain::GetSightModifier() const {
+    return m_SightModifier;
+}
+
+// Linux XP2 RVA 0x2272010
+void Terrain::SetSightModifier(int32 sightModifier) {
+    m_SightModifier = sightModifier;
+}
+
+// Linux XP2 RVA 0x2c48140
+int32 Terrain::GetSightThroughModifier() const {
+    return m_SightThroughModifier;
+}
+
+// Linux XP2 RVA 0x2272020
+void Terrain::SetSightThroughModifier(int32 sightThroughModifier) {
+    m_SightThroughModifier = sightThroughModifier;
+}
+
+// Linux XP2 RVA 0x24bf390
+const char * Terrain::GetTerrainType() const {
+    return m_TerrainType.c_str();
+}
+
+// Linux XP2 RVA 0x2bf69d0
+uint32 Terrain::GetTerrainTypeHash() const {
+    return m_TerrainTypeHash;
+}
+
+// Linux XP2 RVA 0x2219c00
+void Terrain::SetTerrainType(const char * terrainType) {
+    if (terrainType) m_TerrainType = terrainType;
+    else m_TerrainType.Empty();
+    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
+}
+
+// Linux XP2 RVA 0x2bcadc0
+bool Terrain::IsWater() const {
+    return m_Water;
+}
+
+// Linux XP2 RVA 0x2272030
+void Terrain::SetIsWater(bool water) {
+    m_Water = water;
+}
+
+// Linux XP2 RVA 0x2322840
+void Terrain::SetImprovementAdjacentTerrainCollection(Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection) {
+    m_ImprovementAdjacentTerrainCollection = std::move(improvementAdjacentTerrainCollection);
+}
+
+// Linux XP2 RVA 0x2194cd0
+const Improvement_ValidTerrainReferenceCollection & Terrain::GetImprovementCollection() const {
+    return m_ImprovementCollection;
+}
+
+// Linux XP2 RVA 0x2322b20
+void Terrain::SetImprovementCollection(Improvement_ValidTerrainReferenceCollection && improvementCollection) {
+    m_ImprovementCollection = std::move(improvementCollection);
+}
+
+// Linux XP2 RVA 0x2322be0
+void Terrain::SetStartBiasTerrainCollection(StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
+    m_StartBiasTerrainCollection = std::move(startBiasTerrainCollection);
+}
+
+// Linux XP2 RVA 0x2427270
+const TerrainClassReferenceCollection & Terrain::GetTerrainClasses() const {
+    return m_TerrainClasses;
+}
+
+// Linux XP2 RVA 0x2322ed0
+void Terrain::SetTerrainClasses(TerrainClassReferenceCollection && terrainClasses) {
+    m_TerrainClasses = std::move(terrainClasses);
+}
+
+// Linux XP2 RVA 0x23231f0
+void Terrain::SetValidResources(ResourceReferenceCollection && validResources) {
+    m_ValidResources = std::move(validResources);
 }
 
 } // namespace GameCore::Definition

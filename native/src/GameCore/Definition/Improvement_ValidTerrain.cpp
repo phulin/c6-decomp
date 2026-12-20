@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Improvement_ValidTerrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -84,5 +86,11 @@ const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_PrereqC
 
 // Linux XP2 RVA 0x2a3e240
 const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x223d100
+Improvement_ValidTerrain::Improvement_ValidTerrain() = default;
+
+// Linux XP2 RVA 0x227d970
+Improvement_ValidTerrain::~Improvement_ValidTerrain() = default;
 
 } // namespace GameCore::Definition

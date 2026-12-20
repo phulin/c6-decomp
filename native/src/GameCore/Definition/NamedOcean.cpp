@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/NamedOcean.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,5 +55,21 @@ const char * NamedOcean::GetTypeName() const {
 
 // Linux XP2 RVA 0x2df2a30
 const char * NamedOcean::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2240330
+NamedOcean::NamedOcean() = default;
+
+// Linux XP2 RVA 0x227e430
+NamedOcean::~NamedOcean() = default;
+
+// Linux XP2 RVA 0x2df2eb0
+const CivilizationReferenceCollection & NamedOcean::GetOceanCivilizations() const {
+    return m_OceanCivilizations;
+}
+
+// Linux XP2 RVA 0x229a270
+void NamedOcean::SetOceanCivilizations(CivilizationReferenceCollection && oceanCivilizations) {
+    m_OceanCivilizations = std::move(oceanCivilizations);
+}
 
 } // namespace GameCore::Definition

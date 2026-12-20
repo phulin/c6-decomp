@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/District.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -404,5 +408,196 @@ const char * District::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTec
 
 // Linux XP2 RVA 0x2c10d70
 bool District::IsTradeEmbark() const { return m_TradeEmbark; }
+
+// Linux XP2 RVA 0x222e470
+District::District() = default;
+
+// Linux XP2 RVA 0x227ad20
+District::~District() = default;
+
+// Linux XP2 RVA 0x21d58e0
+int32 District::GetAppeal() const {
+    return m_Appeal;
+}
+
+// Linux XP2 RVA 0x2870fa0
+GameCore::Optional<int> District::GetCitizenSlots() const {
+    return m_CitizenSlots;
+}
+
+// Linux XP2 RVA 0x222e7d0
+void District::SetCitizenSlots(const GameCore::Optional<int> & citizenSlots) {
+    m_CitizenSlots = citizenSlots;
+}
+
+// Linux XP2 RVA 0x1fe4c70
+GameCore::Optional<int> District::GetHitPoints() const {
+    return m_HitPoints;
+}
+
+// Linux XP2 RVA 0x222e880
+void District::SetHitPoints(const GameCore::Optional<int> & hitPoints) {
+    m_HitPoints = hitPoints;
+}
+
+// Linux XP2 RVA 0x2704970
+int32 District::GetTravelTime() const {
+    return m_TravelTime;
+}
+
+// Linux XP2 RVA 0x26f91a0
+GameCore::Optional<bool> District::IsZOC() const {
+    return m_ZOC;
+}
+
+// Linux XP2 RVA 0x222e9a0
+void District::SetIsZOC(const GameCore::Optional<bool> & zOC) {
+    m_ZOC = zOC;
+}
+
+// Linux XP2 RVA 0x2bf6ae0
+const Adjacent_AppealYieldChangeReferenceCollection & District::GetAdjacencyAppealYieldChanges() const {
+    return m_AdjacencyAppealYieldChanges;
+}
+
+// Linux XP2 RVA 0x228d4d0
+void District::SetAdjacencyAppealYieldChanges(Adjacent_AppealYieldChangeReferenceCollection && adjacencyAppealYieldChanges) {
+    m_AdjacencyAppealYieldChanges = std::move(adjacencyAppealYieldChanges);
+}
+
+// Linux XP2 RVA 0x21d57f0
+const District_AdjacencyReferenceCollection & District::GetAdjacencyYieldChanges() const {
+    return m_AdjacencyYieldChanges;
+}
+
+// Linux XP2 RVA 0x228d850
+void District::SetAdjacencyYieldChanges(District_AdjacencyReferenceCollection && adjacencyYieldChanges) {
+    m_AdjacencyYieldChanges = std::move(adjacencyYieldChanges);
+}
+
+// Linux XP2 RVA 0x288c6d0
+const AppealHousingChangeReferenceCollection & District::GetAppealHousingChangeReference() const {
+    return m_AppealHousingChangeReference;
+}
+
+// Linux XP2 RVA 0x228dbd0
+void District::SetAppealHousingChangeReference(AppealHousingChangeReferenceCollection && appealHousingChangeReference) {
+    m_AppealHousingChangeReference = std::move(appealHousingChangeReference);
+}
+
+// Linux XP2 RVA 0x20dd970
+const BuildingReferenceCollection & District::GetBuildingCollectionReference() const {
+    return m_BuildingCollectionReference;
+}
+
+// Linux XP2 RVA 0x228dc90
+void District::SetBuildingCollectionReference(BuildingReferenceCollection && buildingCollectionReference) {
+    m_BuildingCollectionReference = std::move(buildingCollectionReference);
+}
+
+// Linux XP2 RVA 0x228df80
+void District::SetCitizenGreatPersonPointsReference(District_CitizenGreatPersonPointReferenceCollection && citizenGreatPersonPointsReference) {
+    m_CitizenGreatPersonPointsReference = std::move(citizenGreatPersonPointsReference);
+}
+
+// Linux XP2 RVA 0x2bf6910
+const District_CitizenYieldChangeReferenceCollection & District::GetCitizenYieldChangesReference() const {
+    return m_CitizenYieldChangesReference;
+}
+
+// Linux XP2 RVA 0x228e300
+void District::SetCitizenYieldChangesReference(District_CitizenYieldChangeReferenceCollection && citizenYieldChangesReference) {
+    m_CitizenYieldChangesReference = std::move(citizenYieldChangesReference);
+}
+
+// Linux XP2 RVA 0x2ae47f0
+const ExcludedDistrictReferenceCollection & District::GetExclusionReference() const {
+    return m_ExclusionReference;
+}
+
+// Linux XP2 RVA 0x228e680
+void District::SetExclusionReference(ExcludedDistrictReferenceCollection && exclusionReference) {
+    m_ExclusionReference = std::move(exclusionReference);
+}
+
+// Linux XP2 RVA 0x21d5920
+const District_GreatPersonPointReferenceCollection & District::GetGreatPersonPointsReference() const {
+    return m_GreatPersonPointsReference;
+}
+
+// Linux XP2 RVA 0x228ea00
+void District::SetGreatPersonPointsReference(District_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
+    m_GreatPersonPointsReference = std::move(greatPersonPointsReference);
+}
+
+// Linux XP2 RVA 0x285fca0
+const MutuallyExclusiveDistrictReferenceCollection & District::GetMutuallyExclusiveDistrictReference() const {
+    return m_MutuallyExclusiveDistrictReference;
+}
+
+// Linux XP2 RVA 0x228ed80
+void District::SetMutuallyExclusiveDistrictReference(MutuallyExclusiveDistrictReferenceCollection && mutuallyExclusiveDistrictReference) {
+    m_MutuallyExclusiveDistrictReference = std::move(mutuallyExclusiveDistrictReference);
+}
+
+// Linux XP2 RVA 0x21d5a50
+const ProjectReferenceCollection & District::GetProjectCollection() const {
+    return m_ProjectCollection;
+}
+
+// Linux XP2 RVA 0x228f100
+void District::SetProjectCollection(ProjectReferenceCollection && projectCollection) {
+    m_ProjectCollection = std::move(projectCollection);
+}
+
+// Linux XP2 RVA 0x20f3280
+const DistrictReplaceReferenceCollection & District::GetReplacedByCollection() const {
+    return m_ReplacedByCollection;
+}
+
+// Linux XP2 RVA 0x228f480
+void District::SetReplacedByCollection(DistrictReplaceReferenceCollection && replacedByCollection) {
+    m_ReplacedByCollection = std::move(replacedByCollection);
+}
+
+// Linux XP2 RVA 0x20dd920
+const DistrictReplaceReferenceCollection & District::GetReplacesCollection() const {
+    return m_ReplacesCollection;
+}
+
+// Linux XP2 RVA 0x228f540
+void District::SetReplacesCollection(DistrictReplaceReferenceCollection && replacesCollection) {
+    m_ReplacesCollection = std::move(replacesCollection);
+}
+
+// Linux XP2 RVA 0x21d5a90
+const FeatureReferenceCollection & District::GetRequiredFeatures() const {
+    return m_RequiredFeatures;
+}
+
+// Linux XP2 RVA 0x228f570
+void District::SetRequiredFeatures(FeatureReferenceCollection && requiredFeatures) {
+    m_RequiredFeatures = std::move(requiredFeatures);
+}
+
+// Linux XP2 RVA 0x228f5a0
+void District::SetStartingBuildingCollection(StartingBuildingReferenceCollection && startingBuildingCollection) {
+    m_StartingBuildingCollection = std::move(startingBuildingCollection);
+}
+
+// Linux XP2 RVA 0x228f890
+void District::SetTradeRouteYieldChanges(District_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges) {
+    m_TradeRouteYieldChanges = std::move(tradeRouteYieldChanges);
+}
+
+// Linux XP2 RVA 0x2a3e2a0
+const TerrainReferenceCollection & District::GetValidTerrains() const {
+    return m_ValidTerrains;
+}
+
+// Linux XP2 RVA 0x228f980
+void District::SetValidTerrains(TerrainReferenceCollection && validTerrains) {
+    m_ValidTerrains = std::move(validTerrains);
+}
 
 } // namespace GameCore::Definition

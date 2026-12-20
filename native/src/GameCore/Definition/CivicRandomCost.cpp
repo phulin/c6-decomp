@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CivicRandomCost.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -42,5 +43,11 @@ void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x297acc0
 const GameCore::Definition::Civic * CivicRandomCost::GetCivicReference() const { return m_CivicReference; }
+
+// Linux XP2 RVA 0x2229780
+CivicRandomCost::CivicRandomCost() = default;
+
+// Linux XP2 RVA 0x2279c80
+CivicRandomCost::~CivicRandomCost() = default;
 
 } // namespace GameCore::Definition

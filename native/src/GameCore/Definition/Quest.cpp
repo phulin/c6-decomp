@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Quest.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -99,5 +101,11 @@ const char * Quest::GetInstanceName() const { return m_InstanceName ? m_Instance
 const char * Quest::GetInstanceDescription() const {
     return m_InstanceDescription ? m_InstanceDescription.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2244210
+Quest::Quest() = default;
+
+// Linux XP2 RVA 0x227f050
+Quest::~Quest() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -54,5 +55,11 @@ void PseudoYield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * PseudoYield::GetTypeName() const {
     return m_PseudoYieldType.c_str();
 }
+
+// Linux XP2 RVA 0x22441b0
+PseudoYield::PseudoYield() = default;
+
+// Linux XP2 RVA 0x227f000
+PseudoYield::~PseudoYield() = default;
 
 } // namespace GameCore::Definition

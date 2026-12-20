@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -145,5 +148,21 @@ bool CivilizationLevel::IsCanAnnexTilesWithCulture() const { return m_CanAnnexTi
 
 // Linux XP2 RVA 0x2b259a0
 bool CivilizationLevel::IsCanReceiveInfluence() const { return m_CanReceiveInfluence; }
+
+// Linux XP2 RVA 0x222a540
+CivilizationLevel::CivilizationLevel() = default;
+
+// Linux XP2 RVA 0x227a070
+CivilizationLevel::~CivilizationLevel() = default;
+
+// Linux XP2 RVA 0x2096e30
+const DiplomaticStartStateReferenceCollection & CivilizationLevel::GetDiplomaticStartCollection() const {
+    return m_DiplomaticStartCollection;
+}
+
+// Linux XP2 RVA 0x228b2c0
+void CivilizationLevel::SetDiplomaticStartCollection(DiplomaticStartStateReferenceCollection && diplomaticStartCollection) {
+    m_DiplomaticStartCollection = std::move(diplomaticStartCollection);
+}
 
 } // namespace GameCore::Definition

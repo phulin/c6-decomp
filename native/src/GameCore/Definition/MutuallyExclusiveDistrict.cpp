@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -40,5 +41,11 @@ void MutuallyExclusiveDistrict::ResolveProperties(::Database::IDatabaseQuery1 *)
 
 // Linux XP2 RVA 0x285fcd0
 const GameCore::Definition::District * MutuallyExclusiveDistrict::GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
+
+// Linux XP2 RVA 0x223f760
+MutuallyExclusiveDistrict::MutuallyExclusiveDistrict() = default;
+
+// Linux XP2 RVA 0x227e1d0
+MutuallyExclusiveDistrict::~MutuallyExclusiveDistrict() = default;
 
 } // namespace GameCore::Definition

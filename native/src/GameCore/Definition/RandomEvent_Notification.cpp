@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/RandomEvent_Notification.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +61,41 @@ const char * RandomEvent_Notification::GetTitle() const { return m_Title.c_str()
 
 // Linux XP2 RVA 0x2974fa0
 const char * RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
+
+// Linux XP2 RVA 0x2245ee0
+RandomEvent_Notification::RandomEvent_Notification() = default;
+
+// Linux XP2 RVA 0x227f720
+RandomEvent_Notification::~RandomEvent_Notification() = default;
+
+// Linux XP2 RVA 0x2974d10
+GameCore::Optional<int> RandomEvent_Notification::GetCompilationRadius() const {
+    return m_CompilationRadius;
+}
+
+// Linux XP2 RVA 0x2245fa0
+void RandomEvent_Notification::SetCompilationRadius(const GameCore::Optional<int> & compilationRadius) {
+    m_CompilationRadius = compilationRadius;
+}
+
+// Linux XP2 RVA 0x2974cb0
+GameCore::Optional<int> RandomEvent_Notification::GetMaxTurn() const {
+    return m_MaxTurn;
+}
+
+// Linux XP2 RVA 0x2245fb0
+void RandomEvent_Notification::SetMaxTurn(const GameCore::Optional<int> & maxTurn) {
+    m_MaxTurn = maxTurn;
+}
+
+// Linux XP2 RVA 0x2974c90
+GameCore::Optional<int> RandomEvent_Notification::GetMinTurn() const {
+    return m_MinTurn;
+}
+
+// Linux XP2 RVA 0x2245fc0
+void RandomEvent_Notification::SetMinTurn(const GameCore::Optional<int> & minTurn) {
+    m_MinTurn = minTurn;
+}
 
 } // namespace GameCore::Definition

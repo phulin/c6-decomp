@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Improvement_BonusYieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -82,5 +84,11 @@ const GameCore::Definition::Technology * Improvement_BonusYieldChange::GetPrereq
 
 // Linux XP2 RVA 0x2a41520
 const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+
+// Linux XP2 RVA 0x223b920
+Improvement_BonusYieldChange::Improvement_BonusYieldChange() = default;
+
+// Linux XP2 RVA 0x227d670
+Improvement_BonusYieldChange::~Improvement_BonusYieldChange() = default;
 
 } // namespace GameCore::Definition

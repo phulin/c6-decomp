@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AiEvent.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -49,5 +50,11 @@ const char * AiEvent::GetTypeName() const {
 const char * AiEvent::GetEventType() const {
     return m_EventType.c_str();
 }
+
+// Linux XP2 RVA 0x2221480
+AiEvent::AiEvent() = default;
+
+// Linux XP2 RVA 0x22783f0
+AiEvent::~AiEvent() = default;
 
 } // namespace GameCore::Definition

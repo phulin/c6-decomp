@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -40,5 +41,11 @@ void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const Game
 
 // Linux XP2 RVA 0x231d0d0
 void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x223f4f0
+MutuallyExclusiveBuilding::MutuallyExclusiveBuilding() = default;
+
+// Linux XP2 RVA 0x227e180
+MutuallyExclusiveBuilding::~MutuallyExclusiveBuilding() = default;
 
 } // namespace GameCore::Definition

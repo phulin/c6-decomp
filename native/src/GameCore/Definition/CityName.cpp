@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/CityName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -48,5 +50,16 @@ void CityName::SetLeaderType(const char * leaderType) {
 
 // Linux XP2 RVA 0x231b260
 void CityName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2228470
+CityName::CityName() = default;
+
+// Linux XP2 RVA 0x2279910
+CityName::~CityName() = default;
+
+// Linux XP2 RVA 0x2228520
+void CityName::SetID(const GameCore::Optional<int> & iD) {
+    m_ID = iD;
+}
 
 } // namespace GameCore::Definition

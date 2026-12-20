@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/MomentDataTypeCollectionBuilder.hpp"
 #include "GameCore/Definition/MomentDataType.hpp"
 
@@ -11,6 +13,15 @@ const char * MomentDataTypeCollectionBuilder::GetBuilderCountSql() {
 // Linux XP2 RVA 0x2203170
 const char * MomentDataTypeCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, MomentDataType, Name FROM MomentDataTypes ORDER BY rowid";
+}
+
+// Linux XP2 RVA 0x2203070
+MomentDataType * MomentDataTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<MomentDataType>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetMomentDataType(query->GetText(1));
+    row->SetName(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
+    return row.release();
 }
 
 } // namespace GameCore::Definition

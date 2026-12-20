@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/TraitModifier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -37,5 +38,11 @@ void TraitModifier::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x231eac0
 void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2272b40
+TraitModifier::TraitModifier() = default;
+
+// Linux XP2 RVA 0x2280f70
+TraitModifier::~TraitModifier() = default;
 
 } // namespace GameCore::Definition

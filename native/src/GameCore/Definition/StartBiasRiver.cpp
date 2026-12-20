@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/StartBiasRiver.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -48,5 +49,11 @@ const char * StartBiasRiver::GetTypeName() const {
 
 // Linux XP2 RVA 0x2321050
 void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }
+
+// Linux XP2 RVA 0x226ea10
+StartBiasRiver::StartBiasRiver() = default;
+
+// Linux XP2 RVA 0x22804f0
+StartBiasRiver::~StartBiasRiver() = default;
 
 } // namespace GameCore::Definition

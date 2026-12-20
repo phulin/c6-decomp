@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NamedVolcanoCivilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedVolcano.hpp"
@@ -40,5 +41,11 @@ const char * NamedVolcanoCivilization::GetCivilizationType() const { return m_Ci
 
 // Linux XP2 RVA 0x2dd9660
 const GameCore::Definition::NamedVolcano * NamedVolcanoCivilization::GetNamedVolcanoReference() const { return m_NamedVolcanoReference; }
+
+// Linux XP2 RVA 0x2240e40
+NamedVolcanoCivilization::NamedVolcanoCivilization() = default;
+
+// Linux XP2 RVA 0x227e6a0
+NamedVolcanoCivilization::~NamedVolcanoCivilization() = default;
 
 } // namespace GameCore::Definition

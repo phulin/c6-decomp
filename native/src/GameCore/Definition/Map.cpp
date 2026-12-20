@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Map.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -164,6 +168,22 @@ const char * Map::GetMapSizeType() const {
 // Linux XP2 RVA 0x295bce0
 const char * Map::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x223e600
+Map::Map() = default;
+
+// Linux XP2 RVA 0x227dda0
+Map::~Map() = default;
+
+// Linux XP2 RVA 0x29d4120
+const Map_GreatPersonClassReferenceCollection & Map::GetGreatPersonClassesReference() const {
+    return m_GreatPersonClassesReference;
+}
+
+// Linux XP2 RVA 0x2299b90
+void Map::SetGreatPersonClassesReference(Map_GreatPersonClassReferenceCollection && greatPersonClassesReference) {
+    m_GreatPersonClassesReference = std::move(greatPersonClassesReference);
 }
 
 } // namespace GameCore::Definition

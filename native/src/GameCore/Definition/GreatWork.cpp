@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/GreatWork.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -138,5 +142,31 @@ const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjec
 
 // Linux XP2 RVA 0x2869c90
 const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2238860
+GreatWork::GreatWork() = default;
+
+// Linux XP2 RVA 0x227cdb0
+GreatWork::~GreatWork() = default;
+
+// Linux XP2 RVA 0x26d7520
+const BuildingReferenceCollection & GreatWork::GetBuildingCollection() const {
+    return m_BuildingCollection;
+}
+
+// Linux XP2 RVA 0x2296460
+void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
+    m_BuildingCollection = std::move(buildingCollection);
+}
+
+// Linux XP2 RVA 0x20592c0
+const GreatWork_YieldChangeReferenceCollection & GreatWork::GetYieldChanges() const {
+    return m_YieldChanges;
+}
+
+// Linux XP2 RVA 0x22967e0
+void GreatWork::SetYieldChanges(GreatWork_YieldChangeReferenceCollection && yieldChanges) {
+    m_YieldChanges = std::move(yieldChanges);
+}
 
 } // namespace GameCore::Definition

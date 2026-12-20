@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -96,5 +100,21 @@ const GameCore::Definition::Era * CommemorationType::GetMinimumGameEraReference(
 
 // Linux XP2 RVA 0x299de90
 const GameCore::Definition::Era * CommemorationType::GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
+
+// Linux XP2 RVA 0x222a990
+CommemorationType::CommemorationType() = default;
+
+// Linux XP2 RVA 0x227a220
+CommemorationType::~CommemorationType() = default;
+
+// Linux XP2 RVA 0x228b660
+void CommemorationType::SetCommemorationCollection(CommemorationModifiersReferenceCollection && commemorationCollection) {
+    m_CommemorationCollection = std::move(commemorationCollection);
+}
+
+// Linux XP2 RVA 0x228b9e0
+void CommemorationType::SetComplimentCollection(ComplimentModifiersReferenceCollection && complimentCollection) {
+    m_ComplimentCollection = std::move(complimentCollection);
+}
 
 } // namespace GameCore::Definition

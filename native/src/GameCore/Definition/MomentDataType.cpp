@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/MomentDataType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -33,6 +35,17 @@ void MomentDataType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231cfd0
 const char * MomentDataType::GetTypeName() const {
     return m_MomentDataType.c_str();
+}
+
+// Linux XP2 RVA 0x223f320
+MomentDataType::MomentDataType() = default;
+
+// Linux XP2 RVA 0x227e030
+MomentDataType::~MomentDataType() = default;
+
+// Linux XP2 RVA 0x223f380
+void MomentDataType::SetName(const GameCore::Optional<int> & name) {
+    m_Name = name;
 }
 
 } // namespace GameCore::Definition

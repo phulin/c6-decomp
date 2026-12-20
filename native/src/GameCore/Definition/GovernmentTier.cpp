@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -58,6 +61,22 @@ void GovernmentTier::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231c490
 const char * GovernmentTier::GetTypeName() const {
     return m_TierType.c_str();
+}
+
+// Linux XP2 RVA 0x22363d0
+GovernmentTier::GovernmentTier() = default;
+
+// Linux XP2 RVA 0x227c650
+GovernmentTier::~GovernmentTier() = default;
+
+// Linux XP2 RVA 0x2a81540
+const GovernmentReferenceCollection & GovernmentTier::GetGovernmentsOfTier() const {
+    return m_GovernmentsOfTier;
+}
+
+// Linux XP2 RVA 0x2294e10
+void GovernmentTier::SetGovernmentsOfTier(GovernmentReferenceCollection && governmentsOfTier) {
+    m_GovernmentsOfTier = std::move(governmentsOfTier);
 }
 
 } // namespace GameCore::Definition

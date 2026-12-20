@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CityEvent.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void CityEvent::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * CityEvent::GetTypeName() const {
     return m_EventType.c_str();
 }
+
+// Linux XP2 RVA 0x2228420
+CityEvent::CityEvent() = default;
+
+// Linux XP2 RVA 0x22798c0
+CityEvent::~CityEvent() = default;
 
 } // namespace GameCore::Definition

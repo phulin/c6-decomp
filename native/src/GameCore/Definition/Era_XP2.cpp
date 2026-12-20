@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Era_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -48,6 +50,32 @@ void Era_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231be80
 const char * Era_XP2::GetTypeName() const {
     return m_EraType.c_str();
+}
+
+// Linux XP2 RVA 0x2232f10
+Era_XP2::Era_XP2() = default;
+
+// Linux XP2 RVA 0x227bab0
+Era_XP2::~Era_XP2() = default;
+
+// Linux XP2 RVA 0x299e430
+GameCore::Optional<int> Era_XP2::GetEraScoreThresholdShift() const {
+    return m_EraScoreThresholdShift;
+}
+
+// Linux XP2 RVA 0x2232f70
+void Era_XP2::SetEraScoreThresholdShift(const GameCore::Optional<int> & eraScoreThresholdShift) {
+    m_EraScoreThresholdShift = eraScoreThresholdShift;
+}
+
+// Linux XP2 RVA 0x2c0d800
+GameCore::Optional<int> Era_XP2::GetTradeRouteMinimumEndTurnChange() const {
+    return m_TradeRouteMinimumEndTurnChange;
+}
+
+// Linux XP2 RVA 0x2232fa0
+void Era_XP2::SetTradeRouteMinimumEndTurnChange(const GameCore::Optional<int> & tradeRouteMinimumEndTurnChange) {
+    m_TradeRouteMinimumEndTurnChange = tradeRouteMinimumEndTurnChange;
 }
 
 } // namespace GameCore::Definition

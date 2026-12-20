@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ProposalBlocker.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -39,5 +40,11 @@ void ProposalBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * ProposalBlocker::GetTypeName() const {
     return m_ProposalBlockerType.c_str();
 }
+
+// Linux XP2 RVA 0x2244070
+ProposalBlocker::ProposalBlocker() = default;
+
+// Linux XP2 RVA 0x227ef50
+ProposalBlocker::~ProposalBlocker() = default;
 
 } // namespace GameCore::Definition

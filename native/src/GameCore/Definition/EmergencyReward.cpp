@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/EmergencyReward.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -87,5 +89,11 @@ const char * EmergencyReward::GetDescription() const {
 
 // Linux XP2 RVA 0x2939120
 const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
+
+// Linux XP2 RVA 0x2231c20
+EmergencyReward::EmergencyReward() = default;
+
+// Linux XP2 RVA 0x227b610
+EmergencyReward::~EmergencyReward() = default;
 
 } // namespace GameCore::Definition

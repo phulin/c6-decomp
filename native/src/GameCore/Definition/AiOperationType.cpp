@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/AiOperationType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -54,5 +55,11 @@ void AiOperationType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * AiOperationType::GetTypeName() const {
     return m_OperationType.c_str();
 }
+
+// Linux XP2 RVA 0x22217b0
+AiOperationType::AiOperationType() = default;
+
+// Linux XP2 RVA 0x22784c0
+AiOperationType::~AiOperationType() = default;
 
 } // namespace GameCore::Definition

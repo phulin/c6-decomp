@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_PillagedBuilding.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventTy
 
 // Linux XP2 RVA 0x231db40
 void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2245fd0
+RandomEvent_PillagedBuilding::RandomEvent_PillagedBuilding() = default;
+
+// Linux XP2 RVA 0x227f780
+RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding() = default;
 
 } // namespace GameCore::Definition

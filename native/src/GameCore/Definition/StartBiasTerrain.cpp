@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/StartBiasTerrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -45,5 +46,11 @@ void StartBiasTerrain::SetCivilizationReference(const GameCore::Definition::Civi
 
 // Linux XP2 RVA 0x23210b0
 void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
+
+// Linux XP2 RVA 0x226eb70
+StartBiasTerrain::StartBiasTerrain() = default;
+
+// Linux XP2 RVA 0x2280540
+StartBiasTerrain::~StartBiasTerrain() = default;
 
 } // namespace GameCore::Definition

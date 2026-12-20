@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -101,5 +105,51 @@ const char * Project_XP2::GetTypeName() const {
 
 // Linux XP2 RVA 0x285fda0
 const GameCore::Definition::Building * Project_XP2::GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
+
+// Linux XP2 RVA 0x2243880
+Project_XP2::Project_XP2() = default;
+
+// Linux XP2 RVA 0x227ee60
+Project_XP2::~Project_XP2() = default;
+
+// Linux XP2 RVA 0x28c0310
+GameCore::Optional<bool> Project_XP2::IsFullyPoweredWhileActive() const {
+    return m_FullyPoweredWhileActive;
+}
+
+// Linux XP2 RVA 0x2243940
+void Project_XP2::SetIsFullyPoweredWhileActive(const GameCore::Optional<bool> & fullyPoweredWhileActive) {
+    m_FullyPoweredWhileActive = fullyPoweredWhileActive;
+}
+
+// Linux XP2 RVA 0x285fd40
+GameCore::Optional<int> Project_XP2::GetMaxSimultaneousInstances() const {
+    return m_MaxSimultaneousInstances;
+}
+
+// Linux XP2 RVA 0x2243950
+void Project_XP2::SetMaxSimultaneousInstances(const GameCore::Optional<int> & maxSimultaneousInstances) {
+    m_MaxSimultaneousInstances = maxSimultaneousInstances;
+}
+
+// Linux XP2 RVA 0x21d61d0
+const Project_BuildingCostReferenceCollection & Project_XP2::GetBuildingCostCollectionReference() const {
+    return m_BuildingCostCollectionReference;
+}
+
+// Linux XP2 RVA 0x229bcf0
+void Project_XP2::SetBuildingCostCollectionReference(Project_BuildingCostReferenceCollection && buildingCostCollectionReference) {
+    m_BuildingCostCollectionReference = std::move(buildingCostCollectionReference);
+}
+
+// Linux XP2 RVA 0x21d60f0
+const EmergencyScoreSourceReferenceCollection & Project_XP2::GetEmergencyScoreCollectionReference() const {
+    return m_EmergencyScoreCollectionReference;
+}
+
+// Linux XP2 RVA 0x229bde0
+void Project_XP2::SetEmergencyScoreCollectionReference(EmergencyScoreSourceReferenceCollection && emergencyScoreCollectionReference) {
+    m_EmergencyScoreCollectionReference = std::move(emergencyScoreCollectionReference);
+}
 
 } // namespace GameCore::Definition

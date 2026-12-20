@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DiplomaticTriggers_RequiredState.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
@@ -34,5 +35,11 @@ void DiplomaticTriggers_RequiredState::SetStateReference(const GameCore::Definit
 
 // Linux XP2 RVA 0x231b960
 void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222da20
+DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() = default;
+
+// Linux XP2 RVA 0x227aa90
+DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 
 } // namespace GameCore::Definition

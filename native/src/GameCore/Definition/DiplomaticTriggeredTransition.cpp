@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -72,5 +73,11 @@ void DiplomaticTriggeredTransition::SetTriggerReference(const GameCore::Definiti
 
 // Linux XP2 RVA 0x231b950
 void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222d580
+DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() = default;
+
+// Linux XP2 RVA 0x227aa30
+DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;
 
 } // namespace GameCore::Definition

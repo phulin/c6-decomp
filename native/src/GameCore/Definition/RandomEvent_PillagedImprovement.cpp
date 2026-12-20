@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -33,5 +34,11 @@ void RandomEvent_PillagedImprovement::ResolveProperties(::Database::IDatabaseQue
 
 // Linux XP2 RVA 0x29740b0
 const char * RandomEvent_PillagedImprovement::GetImprovementType() const { return m_ImprovementType.c_str(); }
+
+// Linux XP2 RVA 0x22460b0
+RandomEvent_PillagedImprovement::RandomEvent_PillagedImprovement() = default;
+
+// Linux XP2 RVA 0x227f820
+RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement() = default;
 
 } // namespace GameCore::Definition

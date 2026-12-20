@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Improvement.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -463,5 +467,191 @@ bool Improvement::IsAdjacentSeaResource() const { return m_AdjacentSeaResource; 
 
 // Linux XP2 RVA 0x2a81220
 const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x223a0a0
+Improvement::Improvement() = default;
+
+// Linux XP2 RVA 0x227d350
+Improvement::~Improvement() = default;
+
+// Linux XP2 RVA 0x26b11a0
+int32 Improvement::GetAirSlots() const {
+    return m_AirSlots;
+}
+
+// Linux XP2 RVA 0x2bd3e20
+int32 Improvement::GetAppeal() const {
+    return m_Appeal;
+}
+
+// Linux XP2 RVA 0x28325a0
+bool Improvement::IsBarbarianCamp() const {
+    return m_BarbarianCamp;
+}
+
+// Linux XP2 RVA 0x263dac0
+int32 Improvement::GetDispersalGold() const {
+    return m_DispersalGold;
+}
+
+// Linux XP2 RVA 0x263d310
+bool Improvement::IsGoody() const {
+    return m_Goody;
+}
+
+// Linux XP2 RVA 0x223a4b0
+void Improvement::SetGoodyRange(const GameCore::Optional<int> & goodyRange) {
+    m_GoodyRange = goodyRange;
+}
+
+// Linux XP2 RVA 0x21d5ee0
+int32 Improvement::GetHousing() const {
+    return m_Housing;
+}
+
+// Linux XP2 RVA 0x263d1d0
+uint32 Improvement::GetImprovementOnRemoveHash() const {
+    return m_ImprovementOnRemoveHash;
+}
+
+// Linux XP2 RVA 0x2a3e020
+GameCore::Optional<int> Improvement::GetMinimumAppeal() const {
+    return m_MinimumAppeal;
+}
+
+// Linux XP2 RVA 0x223a4e0
+void Improvement::SetMinimumAppeal(const GameCore::Optional<int> & minimumAppeal) {
+    m_MinimumAppeal = minimumAppeal;
+}
+
+// Linux XP2 RVA 0x2a3e290
+bool Improvement::IsRemovable() const {
+    return m_Removable;
+}
+
+// Linux XP2 RVA 0x2bec0e0
+bool Improvement::IsRemoveOnEntry() const {
+    return m_RemoveOnEntry;
+}
+
+// Linux XP2 RVA 0x223a630
+void Improvement::SetTilesPerGoody(const GameCore::Optional<int> & tilesPerGoody) {
+    m_TilesPerGoody = tilesPerGoody;
+}
+
+// Linux XP2 RVA 0x21d5ef0
+int32 Improvement::GetTilesRequired() const {
+    return m_TilesRequired;
+}
+
+// Linux XP2 RVA 0x21d5dc0
+const Improvement_AdjacencyReferenceCollection & Improvement::GetAdjacencyYieldChanges() const {
+    return m_AdjacencyYieldChanges;
+}
+
+// Linux XP2 RVA 0x2296f70
+void Improvement::SetAdjacencyYieldChanges(Improvement_AdjacencyReferenceCollection && adjacencyYieldChanges) {
+    m_AdjacencyYieldChanges = std::move(adjacencyYieldChanges);
+}
+
+// Linux XP2 RVA 0x2a414c0
+const Improvement_BonusYieldChangeReferenceCollection & Improvement::GetBonusYieldChanges() const {
+    return m_BonusYieldChanges;
+}
+
+// Linux XP2 RVA 0x22972f0
+void Improvement::SetBonusYieldChanges(Improvement_BonusYieldChangeReferenceCollection && bonusYieldChanges) {
+    m_BonusYieldChanges = std::move(bonusYieldChanges);
+}
+
+// Linux XP2 RVA 0x2a3e0a0
+const Improvement_InvalidAdjacentFeatureReferenceCollection & Improvement::GetInvalidAdjacentFeature() const {
+    return m_InvalidAdjacentFeature;
+}
+
+// Linux XP2 RVA 0x2297670
+void Improvement::SetInvalidAdjacentFeature(Improvement_InvalidAdjacentFeatureReferenceCollection && invalidAdjacentFeature) {
+    m_InvalidAdjacentFeature = std::move(invalidAdjacentFeature);
+}
+
+// Linux XP2 RVA 0x21d5e30
+const Improvement_TourismReferenceCollection & Improvement::GetTourismCollection() const {
+    return m_TourismCollection;
+}
+
+// Linux XP2 RVA 0x2297790
+void Improvement::SetTourismCollection(Improvement_TourismReferenceCollection && tourismCollection) {
+    m_TourismCollection = std::move(tourismCollection);
+}
+
+// Linux XP2 RVA 0x2a3e1c0
+const Improvement_ValidAdjacentResourceReferenceCollection & Improvement::GetValidAdjacentResources() const {
+    return m_ValidAdjacentResources;
+}
+
+// Linux XP2 RVA 0x2297ab0
+void Improvement::SetValidAdjacentResources(Improvement_ValidAdjacentResourceReferenceCollection && validAdjacentResources) {
+    m_ValidAdjacentResources = std::move(validAdjacentResources);
+}
+
+// Linux XP2 RVA 0x2a3e080
+const Improvement_ValidAdjacentTerrainReferenceCollection & Improvement::GetValidAdjacentTerrains() const {
+    return m_ValidAdjacentTerrains;
+}
+
+// Linux XP2 RVA 0x2297e30
+void Improvement::SetValidAdjacentTerrains(Improvement_ValidAdjacentTerrainReferenceCollection && validAdjacentTerrains) {
+    m_ValidAdjacentTerrains = std::move(validAdjacentTerrains);
+}
+
+// Linux XP2 RVA 0x21d5ea0
+const Improvement_ValidBuildUnitReferenceCollection & Improvement::GetValidBuildUnits() const {
+    return m_ValidBuildUnits;
+}
+
+// Linux XP2 RVA 0x22981b0
+void Improvement::SetValidBuildUnits(Improvement_ValidBuildUnitReferenceCollection && validBuildUnits) {
+    m_ValidBuildUnits = std::move(validBuildUnits);
+}
+
+// Linux XP2 RVA 0x21d5fa0
+const FeatureReferenceCollection & Improvement::GetValidFeatures() const {
+    return m_ValidFeatures;
+}
+
+// Linux XP2 RVA 0x2298270
+void Improvement::SetValidFeatures(FeatureReferenceCollection && validFeatures) {
+    m_ValidFeatures = std::move(validFeatures);
+}
+
+// Linux XP2 RVA 0x21d5f40
+const Improvement_ValidResourceReferenceCollection & Improvement::GetValidResources() const {
+    return m_ValidResources;
+}
+
+// Linux XP2 RVA 0x2298560
+void Improvement::SetValidResources(Improvement_ValidResourceReferenceCollection && validResources) {
+    m_ValidResources = std::move(validResources);
+}
+
+// Linux XP2 RVA 0x2a3e0d0
+const TerrainReferenceCollection & Improvement::GetValidTerrains() const {
+    return m_ValidTerrains;
+}
+
+// Linux XP2 RVA 0x2298620
+void Improvement::SetValidTerrains(TerrainReferenceCollection && validTerrains) {
+    m_ValidTerrains = std::move(validTerrains);
+}
+
+// Linux XP2 RVA 0x21d5d70
+const Improvement_YieldChangeReferenceCollection & Improvement::GetYieldChanges() const {
+    return m_YieldChanges;
+}
+
+// Linux XP2 RVA 0x2298910
+void Improvement::SetYieldChanges(Improvement_YieldChangeReferenceCollection && yieldChanges) {
+    m_YieldChanges = std::move(yieldChanges);
+}
 
 } // namespace GameCore::Definition

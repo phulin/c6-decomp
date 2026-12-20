@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
@@ -75,5 +76,11 @@ void BarbarianTribe_MapConditionSet::ResolveProperties(::Database::IDatabaseQuer
 const char * BarbarianTribe_MapConditionSet::GetTypeName() const {
     return m_MapConditionSetType.c_str();
 }
+
+// Linux XP2 RVA 0x2222b50
+BarbarianTribe_MapConditionSet::BarbarianTribe_MapConditionSet() = default;
+
+// Linux XP2 RVA 0x2278a70
+BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() = default;
 
 } // namespace GameCore::Definition

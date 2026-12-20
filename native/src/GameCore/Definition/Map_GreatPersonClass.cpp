@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Map_GreatPersonClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -41,5 +43,21 @@ void Map_GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x29d4170
 const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+
+// Linux XP2 RVA 0x223e990
+Map_GreatPersonClass::Map_GreatPersonClass() = default;
+
+// Linux XP2 RVA 0x227de90
+Map_GreatPersonClass::~Map_GreatPersonClass() = default;
+
+// Linux XP2 RVA 0x29d4150
+GameCore::Optional<int> Map_GreatPersonClass::GetMaxWorldInstances() const {
+    return m_MaxWorldInstances;
+}
+
+// Linux XP2 RVA 0x223ea00
+void Map_GreatPersonClass::SetMaxWorldInstances(const GameCore::Optional<int> & maxWorldInstances) {
+    m_MaxWorldInstances = maxWorldInstances;
+}
 
 } // namespace GameCore::Definition

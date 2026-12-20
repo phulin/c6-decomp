@@ -1,3 +1,7 @@
+#include "GameCore/Definition/BarbarianTribeName.hpp"
+#include "GameCore/Definition/BarbarianTribeNameCollectionBuilder.hpp"
+#include "GameCore/Optional.inl"
+
 #include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionBuilder.inl"
@@ -17,7 +21,7 @@ namespace {
 
 using namespace GameCore::Definition;
 
-struct Statement final : Database::IDatabaseQuery1 {
+struct Statement : Database::IDatabaseQuery1 {
     std::vector<std::vector<int>> results;
     std::vector<int> bindings;
     unsigned resets = 0, steps = 0, cursor = 0;
@@ -126,6 +130,48 @@ struct Many : CollectionPropertyBuilder<Many, DefinitionReferenceCollection<Row>
     }
 };
 
+void checkNullableColumns() {
+    struct TribeQuery final : Statement {
+        using Statement::Statement;
+        int GetInt(int column) override {
+            switch (column) {
+            case 0: return 57;
+            case 2: return 0;
+            case 5: return -4;
+            default: std::abort();
+            }
+        }
+        Database::ColumnTypes ColumnType(int column) override {
+            switch (column) {
+            case 1: case 3: case 4: case 10: return Database::ColumnTypes::COLTYPE_NULL;
+            case 2: case 5: return Database::ColumnTypes::COLTYPE_INT;
+            case 6: return Database::ColumnTypes::COLTYPE_TEXT;
+            default: std::abort();
+            }
+        }
+        const char* GetText(int column) override {
+            switch (column) {
+            case 6: return "SCOUT";
+            case 7: return "Display";
+            case 8: return "TRIBE_NAME";
+            case 9: return "TRIBE";
+            default: std::abort();
+            }
+        }
+    };
+    std::string log;
+    TribeQuery query(log, 't', {});
+    std::unique_ptr<BarbarianTribeName> row(BarbarianTribeNameCollectionBuilder::BuildDefinition(&query));
+    assert(row->GetDatabaseRowId() == 57);
+    assert(!row->GetNumMilitary() && !row->GetPercentRangedUnits());
+    assert(row->GetNumScouts() && row->GetNumScouts().Get() == 0);
+    assert(row->GetRaidingBoldness() && row->GetRaidingBoldness().Get() == -4);
+    assert(!row->GetRaidingBehaviorTree() && !row->GetTurnsToWarriorSpawn());
+    assert(std::string(row->GetScoutingBehaviorTree()) == "SCOUT");
+    assert(std::string(row->GetTypeName()) == "TRIBE_NAME");
+    assert(log.empty() && !query.steps && !query.resets);
+}
+
 void checkLoading() {
     std::string log;
     Statement count(log, 'c', {{3}}), rows(log, 'r', {{-8, 3}}), properties(log, 'p', {});
@@ -210,6 +256,7 @@ void checkRelationships() {
 } // namespace
 
 int main() {
+    checkNullableColumns();
     checkLoading();
     checkMissingCount();
     checkRelationships();

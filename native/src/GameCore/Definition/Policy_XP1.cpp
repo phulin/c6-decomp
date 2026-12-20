@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -90,5 +92,11 @@ const char * Policy_XP1::GetMinimumGameEra() const { return m_MinimumGameEra ? m
 
 // Linux XP2 RVA 0x2a80eb0
 const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra ? m_MaximumGameEra.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2241c90
+Policy_XP1::Policy_XP1() = default;
+
+// Linux XP2 RVA 0x227e9e0
+Policy_XP1::~Policy_XP1() = default;
 
 } // namespace GameCore::Definition

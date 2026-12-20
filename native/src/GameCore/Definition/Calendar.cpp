@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Calendar.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -40,5 +42,11 @@ void Calendar::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Calendar::GetTypeName() const {
     return m_CalendarType.c_str();
 }
+
+// Linux XP2 RVA 0x22283b0
+Calendar::Calendar() = default;
+
+// Linux XP2 RVA 0x2279870
+Calendar::~Calendar() = default;
 
 } // namespace GameCore::Definition

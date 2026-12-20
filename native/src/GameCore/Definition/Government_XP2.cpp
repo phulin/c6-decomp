@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Government_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void Government_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Government_XP2::GetTypeName() const {
     return m_GovernmentType.c_str();
 }
+
+// Linux XP2 RVA 0x22367f0
+Government_XP2::Government_XP2() = default;
+
+// Linux XP2 RVA 0x227c6f0
+Government_XP2::~Government_XP2() = default;
 
 } // namespace GameCore::Definition

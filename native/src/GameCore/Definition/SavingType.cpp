@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/SavingType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void SavingType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * SavingType::GetTypeName() const {
     return m_SavingType.c_str();
 }
+
+// Linux XP2 RVA 0x226dbc0
+SavingType::SavingType() = default;
+
+// Linux XP2 RVA 0x2280170
+SavingType::~SavingType() = default;
 
 } // namespace GameCore::Definition

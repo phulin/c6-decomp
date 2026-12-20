@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CivicPrereq.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -40,5 +41,11 @@ void CivicPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2520100
 const GameCore::Definition::Civic * CivicPrereq::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+
+// Linux XP2 RVA 0x2229510
+CivicPrereq::CivicPrereq() = default;
+
+// Linux XP2 RVA 0x2279c30
+CivicPrereq::~CivicPrereq() = default;
 
 } // namespace GameCore::Definition

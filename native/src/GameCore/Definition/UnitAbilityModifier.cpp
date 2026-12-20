@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -35,5 +36,11 @@ void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
 
 // Linux XP2 RVA 0x231eec0
 void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2275410
+UnitAbilityModifier::UnitAbilityModifier() = default;
+
+// Linux XP2 RVA 0x22814e0
+UnitAbilityModifier::~UnitAbilityModifier() = default;
 
 } // namespace GameCore::Definition

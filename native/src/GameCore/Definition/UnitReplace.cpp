@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitReplace.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -57,5 +58,11 @@ const GameCore::Definition::Unit * UnitReplace::GetReplacementUnitReference() co
 
 // Linux XP2 RVA 0x294d1f0
 const GameCore::Definition::Unit * UnitReplace::GetBaseUnitReference() const { return m_BaseUnitReference; }
+
+// Linux XP2 RVA 0x2276a30
+UnitReplace::UnitReplace() = default;
+
+// Linux XP2 RVA 0x2281990
+UnitReplace::~UnitReplace() = default;
 
 } // namespace GameCore::Definition

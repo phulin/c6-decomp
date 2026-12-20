@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/War.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -56,5 +58,11 @@ void War::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * War::GetTypeName() const {
     return m_WarType.c_str();
 }
+
+// Linux XP2 RVA 0x22779e0
+War::War() = default;
+
+// Linux XP2 RVA 0x2281df0
+War::~War() = default;
 
 } // namespace GameCore::Definition

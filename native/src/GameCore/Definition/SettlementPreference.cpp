@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -45,5 +47,11 @@ void SettlementPreference::ResolveProperties(::Database::IDatabaseQuery1 * query
 const char * SettlementPreference::GetTypeName() const {
     return m_PreferenceType ? m_PreferenceType.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x226e4c0
+SettlementPreference::SettlementPreference() = default;
+
+// Linux XP2 RVA 0x2280400
+SettlementPreference::~SettlementPreference() = default;
 
 } // namespace GameCore::Definition

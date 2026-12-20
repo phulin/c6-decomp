@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Gossip.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -107,5 +109,11 @@ const char * Gossip::GetTypeName() const {
 const char * Gossip::GetDescription() const {
     return m_Description ? m_Description.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2235c10
+Gossip::Gossip() = default;
+
+// Linux XP2 RVA 0x227c460
+Gossip::~Gossip() = default;
 
 } // namespace GameCore::Definition

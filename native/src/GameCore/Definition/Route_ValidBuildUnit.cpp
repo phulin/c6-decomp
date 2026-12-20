@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Route_ValidBuildUnit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route.hpp"
@@ -44,5 +45,11 @@ const GameCore::Definition::Unit * Route_ValidBuildUnit::GetUnitReference() cons
 
 // Linux XP2 RVA 0x2d992c0
 const GameCore::Definition::Route * Route_ValidBuildUnit::GetRouteReference() const { return m_RouteReference; }
+
+// Linux XP2 RVA 0x226d6c0
+Route_ValidBuildUnit::Route_ValidBuildUnit() = default;
+
+// Linux XP2 RVA 0x22800d0
+Route_ValidBuildUnit::~Route_ValidBuildUnit() = default;
 
 } // namespace GameCore::Definition

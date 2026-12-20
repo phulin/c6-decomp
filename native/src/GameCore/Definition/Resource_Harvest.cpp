@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Resource_Harvest.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -67,5 +69,11 @@ void Resource_Harvest::SetYieldReference(const GameCore::Definition::Yield * yie
 
 // Linux XP2 RVA 0x26d1530
 const GameCore::Definition::Technology * Resource_Harvest::GetPrereqTechReference() const { return m_PrereqTechReference; }
+
+// Linux XP2 RVA 0x226c960
+Resource_Harvest::Resource_Harvest() = default;
+
+// Linux XP2 RVA 0x227fe40
+Resource_Harvest::~Resource_Harvest() = default;
 
 } // namespace GameCore::Definition

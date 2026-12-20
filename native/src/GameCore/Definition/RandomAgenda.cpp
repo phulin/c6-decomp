@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/RandomAgenda.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Agenda.hpp"
@@ -66,5 +69,16 @@ const char * RandomAgenda::GetTypeName() const {
 
 // Linux XP2 RVA 0x29fbc80
 const GameCore::Definition::Agenda * RandomAgenda::GetAgendaReference() const { return m_AgendaReference; }
+
+// Linux XP2 RVA 0x2244340
+RandomAgenda::RandomAgenda() = default;
+
+// Linux XP2 RVA 0x227f0f0
+RandomAgenda::~RandomAgenda() = default;
+
+// Linux XP2 RVA 0x229c170
+void RandomAgenda::SetLeaderCollection(LeaderReferenceCollection && leaderCollection) {
+    m_LeaderCollection = std::move(leaderCollection);
+}
 
 } // namespace GameCore::Definition

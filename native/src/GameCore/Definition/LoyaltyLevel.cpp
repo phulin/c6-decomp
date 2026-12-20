@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/LoyaltyLevel.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -98,5 +100,11 @@ const char * LoyaltyLevel::GetTypeName() const {
 
 // Linux XP2 RVA 0x289c240
 const char * LoyaltyLevel::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x223e130
+LoyaltyLevel::LoyaltyLevel() = default;
+
+// Linux XP2 RVA 0x227dcd0
+LoyaltyLevel::~LoyaltyLevel() = default;
 
 } // namespace GameCore::Definition

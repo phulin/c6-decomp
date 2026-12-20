@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/UnitPromotionPrereq.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
@@ -40,5 +41,11 @@ void UnitPromotionPrereq::SetUnitPromotionReference(const GameCore::Definition::
 
 // Linux XP2 RVA 0x2c190e0
 const GameCore::Definition::UnitPromotion * UnitPromotionPrereq::GetPrereqUnitPromotionReference() const { return m_PrereqUnitPromotionReference; }
+
+// Linux XP2 RVA 0x22767c0
+UnitPromotionPrereq::UnitPromotionPrereq() = default;
+
+// Linux XP2 RVA 0x2281940
+UnitPromotionPrereq::~UnitPromotionPrereq() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
@@ -107,5 +109,11 @@ const char * BarbarianTribe_MapCondition::GetFeatureType() const {
 const char * BarbarianTribe_MapCondition::GetResourceType() const {
     return m_ResourceType ? m_ResourceType.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2222990
+BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
+
+// Linux XP2 RVA 0x2278a10
+BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
 
 } // namespace GameCore::Definition

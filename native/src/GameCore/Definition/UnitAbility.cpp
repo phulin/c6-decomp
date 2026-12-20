@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -86,6 +90,22 @@ const char * UnitAbility::GetUnitAbilityType() const { return m_UnitAbilityType.
 // Linux XP2 RVA 0x295b9e0
 const char * UnitAbility::GetName() const {
     return m_Name ? m_Name.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2275210
+UnitAbility::UnitAbility() = default;
+
+// Linux XP2 RVA 0x2281450
+UnitAbility::~UnitAbility() = default;
+
+// Linux XP2 RVA 0x20dfbb0
+const UnitAbilityModifierReferenceCollection & UnitAbility::GetUnitAbilityModifierCollection() const {
+    return m_UnitAbilityModifierCollection;
+}
+
+// Linux XP2 RVA 0x2324c80
+void UnitAbility::SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection) {
+    m_UnitAbilityModifierCollection = std::move(unitAbilityModifierCollection);
 }
 
 } // namespace GameCore::Definition

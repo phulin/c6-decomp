@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Map_GreatPersonClassCollectionBuilder.hpp"
 #include "GameCore/Definition/Map_GreatPersonClass.hpp"
 
@@ -12,6 +14,16 @@ const char * Map_GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
 const char * Map_GreatPersonClassCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, GreatPersonClassType, MapSizeType, MaxWorldInstances FROM Map_GreatPersonClasses ORDER"
            " BY rowid";
+}
+
+// Linux XP2 RVA 0x2202460
+Map_GreatPersonClass * Map_GreatPersonClassCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<Map_GreatPersonClass>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetGreatPersonClassType(query->GetText(1));
+    row->SetMapSizeType(query->GetText(2));
+    row->SetMaxWorldInstances(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    return row.release();
 }
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -94,5 +95,11 @@ void Adjacent_AppealYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *
 
 // Linux XP2 RVA 0x2bf6b10
 const GameCore::Definition::Yield * Adjacent_AppealYieldChange::GetYieldReference() const { return m_YieldReference; }
+
+// Linux XP2 RVA 0x22205b0
+Adjacent_AppealYieldChange::Adjacent_AppealYieldChange() = default;
+
+// Linux XP2 RVA 0x22780f0
+Adjacent_AppealYieldChange::~Adjacent_AppealYieldChange() = default;
 
 } // namespace GameCore::Definition

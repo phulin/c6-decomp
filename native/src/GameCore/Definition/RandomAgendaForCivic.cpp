@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/RandomAgendaForCivic.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -68,5 +71,21 @@ const GameCore::Definition::Civic * RandomAgendaForCivic::GetCivicReference() co
 
 // Linux XP2 RVA 0x2b02790
 const GameCore::Definition::Visibility * RandomAgendaForCivic::GetVisibilityReference() const { return m_VisibilityReference; }
+
+// Linux XP2 RVA 0x22446c0
+RandomAgendaForCivic::RandomAgendaForCivic() = default;
+
+// Linux XP2 RVA 0x227f220
+RandomAgendaForCivic::~RandomAgendaForCivic() = default;
+
+// Linux XP2 RVA 0x2b02780
+const AgendaTagReferenceCollection & RandomAgendaForCivic::GetAgendaTagCollection() const {
+    return m_AgendaTagCollection;
+}
+
+// Linux XP2 RVA 0x229c510
+void RandomAgendaForCivic::SetAgendaTagCollection(AgendaTagReferenceCollection && agendaTagCollection) {
+    m_AgendaTagCollection = std::move(agendaTagCollection);
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -133,5 +137,21 @@ void Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDes
 
 // Linux XP2 RVA 0x231b020
 void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2227330
+Building_GreatWork::Building_GreatWork() = default;
+
+// Linux XP2 RVA 0x22795a0
+Building_GreatWork::~Building_GreatWork() = default;
+
+// Linux XP2 RVA 0x21d5300
+const GreatWorkObjectTypeReferenceCollection & Building_GreatWork::GetValidObjectTypes() const {
+    return m_ValidObjectTypes;
+}
+
+// Linux XP2 RVA 0x22879b0
+void Building_GreatWork::SetValidObjectTypes(GreatWorkObjectTypeReferenceCollection && validObjectTypes) {
+    m_ValidObjectTypes = std::move(validObjectTypes);
+}
 
 } // namespace GameCore::Definition

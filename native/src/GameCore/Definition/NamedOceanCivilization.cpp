@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NamedOceanCivilization.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedOcean.hpp"
@@ -40,5 +41,11 @@ const char * NamedOceanCivilization::GetCivilizationType() const { return m_Civi
 
 // Linux XP2 RVA 0x2df2e20
 const GameCore::Definition::NamedOcean * NamedOceanCivilization::GetNamedOceanReference() const { return m_NamedOceanReference; }
+
+// Linux XP2 RVA 0x22404e0
+NamedOceanCivilization::NamedOceanCivilization() = default;
+
+// Linux XP2 RVA 0x227e490
+NamedOceanCivilization::~NamedOceanCivilization() = default;
 
 } // namespace GameCore::Definition

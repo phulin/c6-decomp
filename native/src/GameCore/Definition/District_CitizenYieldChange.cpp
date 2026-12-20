@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/District_CitizenYieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -55,5 +56,11 @@ void District_CitizenYieldChange::SetYieldReference(const GameCore::Definition::
 
 // Linux XP2 RVA 0x231bab0
 void District_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2230690
+District_CitizenYieldChange::District_CitizenYieldChange() = default;
+
+// Linux XP2 RVA 0x227b1e0
+District_CitizenYieldChange::~District_CitizenYieldChange() = default;
 
 } // namespace GameCore::Definition

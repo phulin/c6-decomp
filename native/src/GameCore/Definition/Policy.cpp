@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Policy.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -118,6 +122,27 @@ const char * Policy::GetGovernmentSlotType() const {
 // Linux XP2 RVA 0x295ba60
 const char * Policy::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2241660
+Policy::Policy() = default;
+
+// Linux XP2 RVA 0x227e890
+Policy::~Policy() = default;
+
+// Linux XP2 RVA 0x2a80e60
+GameCore::Optional<bool> Policy::IsRequiresGovernmentUnlock() const {
+    return m_RequiresGovernmentUnlock;
+}
+
+// Linux XP2 RVA 0x2241770
+void Policy::SetIsRequiresGovernmentUnlock(const GameCore::Optional<bool> & requiresGovernmentUnlock) {
+    m_RequiresGovernmentUnlock = requiresGovernmentUnlock;
+}
+
+// Linux XP2 RVA 0x229aa20
+void Policy::SetPolicyModifiers(PolicyModifierReferenceCollection && policyModifiers) {
+    m_PolicyModifiers = std::move(policyModifiers);
 }
 
 } // namespace GameCore::Definition

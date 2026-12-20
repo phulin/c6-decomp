@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_Feature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_Feature::SetRandomEventType(const char * randomEventType) {
 
 // Linux XP2 RVA 0x231da80
 void RandomEvent_Feature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2245d80
+RandomEvent_Feature::RandomEvent_Feature() = default;
+
+// Linux XP2 RVA 0x227f630
+RandomEvent_Feature::~RandomEvent_Feature() = default;
 
 } // namespace GameCore::Definition

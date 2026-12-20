@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
 
 // Linux XP2 RVA 0x231dbd0
 void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2246120
+RandomEvent_Terrain::RandomEvent_Terrain() = default;
+
+// Linux XP2 RVA 0x227f870
+RandomEvent_Terrain::~RandomEvent_Terrain() = default;
 
 } // namespace GameCore::Definition

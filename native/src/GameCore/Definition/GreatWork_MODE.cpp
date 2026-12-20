@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/GreatWork_MODE.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -46,5 +48,11 @@ void GreatWork_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * GreatWork_MODE::GetTypeName() const {
     return m_GreatWorkType.c_str();
 }
+
+// Linux XP2 RVA 0x2239360
+GreatWork_MODE::GreatWork_MODE() = default;
+
+// Linux XP2 RVA 0x227cff0
+GreatWork_MODE::~GreatWork_MODE() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -62,5 +64,11 @@ const char * GovernorPromotionCondition::GetTypeName() const {
 
 // Linux XP2 RVA 0x2b0d950
 const GameCore::Definition::Era * GovernorPromotionCondition::GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
+
+// Linux XP2 RVA 0x2237000
+GovernorPromotionCondition::GovernorPromotionCondition() = default;
+
+// Linux XP2 RVA 0x227c9a0
+GovernorPromotionCondition::~GovernorPromotionCondition() = default;
 
 } // namespace GameCore::Definition

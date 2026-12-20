@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GreatWorkModifier.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void GreatWorkModifier::SetModifierID(const char * modifierID) {
 
 // Linux XP2 RVA 0x231c880
 void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2238f20
+GreatWorkModifier::GreatWorkModifier() = default;
+
+// Linux XP2 RVA 0x227ce80
+GreatWorkModifier::~GreatWorkModifier() = default;
 
 } // namespace GameCore::Definition

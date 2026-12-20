@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/BuildingCondition.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -58,5 +59,11 @@ void BuildingCondition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * BuildingCondition::GetTypeName() const {
     return m_BuildingType.c_str();
 }
+
+// Linux XP2 RVA 0x2226870
+BuildingCondition::BuildingCondition() = default;
+
+// Linux XP2 RVA 0x22793b0
+BuildingCondition::~BuildingCondition() = default;
 
 } // namespace GameCore::Definition

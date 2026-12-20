@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -62,5 +63,11 @@ void GovernmentSlot::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * GovernmentSlot::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x2236350
+GovernmentSlot::GovernmentSlot() = default;
+
+// Linux XP2 RVA 0x227c600
+GovernmentSlot::~GovernmentSlot() = default;
 
 } // namespace GameCore::Definition

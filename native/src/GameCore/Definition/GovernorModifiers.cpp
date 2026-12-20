@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernorModifiers.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void GovernorModifiers::SetModifierId(const char * modifierId) {
 
 // Linux XP2 RVA 0x231c5c0
 void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2236c60
+GovernorModifiers::GovernorModifiers() = default;
+
+// Linux XP2 RVA 0x227c8a0
+GovernorModifiers::~GovernorModifiers() = default;
 
 } // namespace GameCore::Definition

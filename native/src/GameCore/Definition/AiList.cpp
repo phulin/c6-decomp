@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/AiList.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
@@ -71,5 +73,11 @@ void AiList::SetMinDifficultyReference(const GameCore::Definition::Difficulty * 
 
 // Linux XP2 RVA 0x231aac0
 void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22214d0
+AiList::AiList() = default;
+
+// Linux XP2 RVA 0x2278440
+AiList::~AiList() = default;
 
 } // namespace GameCore::Definition

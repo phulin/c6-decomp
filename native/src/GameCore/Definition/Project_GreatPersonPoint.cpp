@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -73,5 +74,11 @@ void Project_GreatPersonPoint::SetProjectReference(const GameCore::Definition::P
 
 // Linux XP2 RVA 0x231d5a0
 void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2243250
+Project_GreatPersonPoint::Project_GreatPersonPoint() = default;
+
+// Linux XP2 RVA 0x227ecf0
+Project_GreatPersonPoint::~Project_GreatPersonPoint() = default;
 
 } // namespace GameCore::Definition

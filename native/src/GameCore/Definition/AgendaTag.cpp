@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/AgendaTag.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,6 +41,22 @@ void AgendaTag::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231aa10
 const char * AgendaTag::GetTypeName() const {
     return m_AgendaTagType.c_str();
+}
+
+// Linux XP2 RVA 0x2220fa0
+AgendaTag::AgendaTag() = default;
+
+// Linux XP2 RVA 0x22782f0
+AgendaTag::~AgendaTag() = default;
+
+// Linux XP2 RVA 0x29fbb00
+const AgendaReferenceCollection & AgendaTag::GetRandomAgendaCollection() const {
+    return m_RandomAgendaCollection;
+}
+
+// Linux XP2 RVA 0x2282e20
+void AgendaTag::SetRandomAgendaCollection(AgendaReferenceCollection && randomAgendaCollection) {
+    m_RandomAgendaCollection = std::move(randomAgendaCollection);
 }
 
 } // namespace GameCore::Definition

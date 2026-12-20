@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
@@ -90,6 +94,72 @@ const char * BarbarianTribeName::GetScoutingBehaviorTree() const {
 // Linux XP2 RVA 0x28298f0
 const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
     return m_RaidingBehaviorTree ? m_RaidingBehaviorTree.Get().c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x2222570
+BarbarianTribeName::BarbarianTribeName() = default;
+
+// Linux XP2 RVA 0x2278930
+BarbarianTribeName::~BarbarianTribeName() = default;
+
+// Linux XP2 RVA 0x28293f0
+GameCore::Optional<int> BarbarianTribeName::GetNumMilitary() const {
+    return m_NumMilitary;
+}
+
+// Linux XP2 RVA 0x2222670
+void BarbarianTribeName::SetNumMilitary(const GameCore::Optional<int> & numMilitary) {
+    m_NumMilitary = numMilitary;
+}
+
+// Linux XP2 RVA 0x28293d0
+GameCore::Optional<int> BarbarianTribeName::GetNumScouts() const {
+    return m_NumScouts;
+}
+
+// Linux XP2 RVA 0x22226a0
+void BarbarianTribeName::SetNumScouts(const GameCore::Optional<int> & numScouts) {
+    m_NumScouts = numScouts;
+}
+
+// Linux XP2 RVA 0x2829430
+GameCore::Optional<int> BarbarianTribeName::GetPercentRangedUnits() const {
+    return m_PercentRangedUnits;
+}
+
+// Linux XP2 RVA 0x22226b0
+void BarbarianTribeName::SetPercentRangedUnits(const GameCore::Optional<int> & percentRangedUnits) {
+    m_PercentRangedUnits = percentRangedUnits;
+}
+
+// Linux XP2 RVA 0x28295e0
+GameCore::Optional<int> BarbarianTribeName::GetRaidingBoldness() const {
+    return m_RaidingBoldness;
+}
+
+// Linux XP2 RVA 0x22226c0
+void BarbarianTribeName::SetRaidingBoldness(const GameCore::Optional<int> & raidingBoldness) {
+    m_RaidingBoldness = raidingBoldness;
+}
+
+// Linux XP2 RVA 0x2829410
+GameCore::Optional<int> BarbarianTribeName::GetTurnsToWarriorSpawn() const {
+    return m_TurnsToWarriorSpawn;
+}
+
+// Linux XP2 RVA 0x22226d0
+void BarbarianTribeName::SetTurnsToWarriorSpawn(const GameCore::Optional<int> & turnsToWarriorSpawn) {
+    m_TurnsToWarriorSpawn = turnsToWarriorSpawn;
+}
+
+// Linux XP2 RVA 0x2829950
+const BarbarianAttackForceReferenceCollection & BarbarianTribeName::GetAttackCollection() const {
+    return m_AttackCollection;
+}
+
+// Linux XP2 RVA 0x2283b60
+void BarbarianTribeName::SetAttackCollection(BarbarianAttackForceReferenceCollection && attackCollection) {
+    m_AttackCollection = std::move(attackCollection);
 }
 
 } // namespace GameCore::Definition

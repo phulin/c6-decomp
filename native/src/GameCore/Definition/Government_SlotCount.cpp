@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Government_SlotCount.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Government.hpp"
@@ -53,5 +54,11 @@ void Government_SlotCount::SetSlotReference(const GameCore::Definition::Governme
 
 // Linux XP2 RVA 0x231c340
 void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2236570
+Government_SlotCount::Government_SlotCount() = default;
+
+// Linux XP2 RVA 0x227c6a0
+Government_SlotCount::~Government_SlotCount() = default;
 
 } // namespace GameCore::Definition

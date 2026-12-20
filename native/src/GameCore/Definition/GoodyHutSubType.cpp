@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/GoodyHutSubType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -166,5 +168,11 @@ const char * GoodyHutSubType::GetGoodyHut() const { return m_GoodyHut.c_str(); }
 const char * GoodyHutSubType::GetDescription() const {
     return m_Description ? m_Description.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2235a70
+GoodyHutSubType::GoodyHutSubType() = default;
+
+// Linux XP2 RVA 0x227c3b0
+GoodyHutSubType::~GoodyHutSubType() = default;
 
 } // namespace GameCore::Definition

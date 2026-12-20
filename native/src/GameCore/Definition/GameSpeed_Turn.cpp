@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GameSpeed_Turn.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GameSpeed.hpp"
@@ -49,5 +50,11 @@ void GameSpeed_Turn::SetGameSpeedReference(const GameCore::Definition::GameSpeed
 
 // Linux XP2 RVA 0x231c190
 void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2235630
+GameSpeed_Turn::GameSpeed_Turn() = default;
+
+// Linux XP2 RVA 0x227c2c0
+GameSpeed_Turn::~GameSpeed_Turn() = default;
 
 } // namespace GameCore::Definition

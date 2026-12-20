@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Agenda.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -77,6 +81,47 @@ const char * Agenda::GetTypeName() const {
 // Linux XP2 RVA 0x26ae8e0
 const char * Agenda::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2220790
+Agenda::Agenda() = default;
+
+// Linux XP2 RVA 0x2278180
+Agenda::~Agenda() = default;
+
+// Linux XP2 RVA 0x2b35380
+const AgendaReferenceCollection & Agenda::GetFirstExclusions() const {
+    return m_FirstExclusions;
+}
+
+// Linux XP2 RVA 0x29fbb30
+const RandomAgendaReferenceCollection & Agenda::GetRandomAgendaCollection() const {
+    return m_RandomAgendaCollection;
+}
+
+// Linux XP2 RVA 0x2282890
+void Agenda::SetRandomAgendaCollection(RandomAgendaReferenceCollection && randomAgendaCollection) {
+    m_RandomAgendaCollection = std::move(randomAgendaCollection);
+}
+
+// Linux XP2 RVA 0x2b35390
+const AgendaReferenceCollection & Agenda::GetSecondExclusions() const {
+    return m_SecondExclusions;
+}
+
+// Linux XP2 RVA 0x2282950
+void Agenda::SetSecondExclusions(AgendaReferenceCollection && secondExclusions) {
+    m_SecondExclusions = std::move(secondExclusions);
+}
+
+// Linux XP2 RVA 0x2915650
+const TraitReferenceCollection & Agenda::GetTraitCollection() const {
+    return m_TraitCollection;
+}
+
+// Linux XP2 RVA 0x2282c40
+void Agenda::SetTraitCollection(TraitReferenceCollection && traitCollection) {
+    m_TraitCollection = std::move(traitCollection);
 }
 
 } // namespace GameCore::Definition

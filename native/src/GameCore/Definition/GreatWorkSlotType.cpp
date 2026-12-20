@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void GreatWorkSlotType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * GreatWorkSlotType::GetTypeName() const {
     return m_GreatWorkSlotType.c_str();
 }
+
+// Linux XP2 RVA 0x2239280
+GreatWorkSlotType::GreatWorkSlotType() = default;
+
+// Linux XP2 RVA 0x227cf40
+GreatWorkSlotType::~GreatWorkSlotType() = default;
 
 } // namespace GameCore::Definition

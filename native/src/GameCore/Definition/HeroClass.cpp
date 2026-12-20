@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -136,5 +138,11 @@ const char * HeroClass::GetArtifactGreatWorkType() const {
 
 // Linux XP2 RVA 0x269ed80
 const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
+
+// Linux XP2 RVA 0x2239920
+HeroClass::HeroClass() = default;
+
+// Linux XP2 RVA 0x227d1a0
+HeroClass::~HeroClass() = default;
 
 } // namespace GameCore::Definition

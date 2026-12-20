@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Unit_BuildingPrereq.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -51,5 +52,11 @@ void Unit_BuildingPrereq::SetUnitReference(const GameCore::Definition::Unit * un
 
 // Linux XP2 RVA 0x2869280
 const GameCore::Definition::Building * Unit_BuildingPrereq::GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
+
+// Linux XP2 RVA 0x2276fb0
+Unit_BuildingPrereq::Unit_BuildingPrereq() = default;
+
+// Linux XP2 RVA 0x2281a90
+Unit_BuildingPrereq::~Unit_BuildingPrereq() = default;
 
 } // namespace GameCore::Definition

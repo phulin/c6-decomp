@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Map_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -94,5 +95,11 @@ void Map_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Map_XP2::GetTypeName() const {
     return m_MapSizeType.c_str();
 }
+
+// Linux XP2 RVA 0x223ec10
+Map_XP2::Map_XP2() = default;
+
+// Linux XP2 RVA 0x227dee0
+Map_XP2::~Map_XP2() = default;
 
 } // namespace GameCore::Definition

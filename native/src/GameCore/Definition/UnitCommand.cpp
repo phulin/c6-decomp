@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/UnitCommand.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -149,5 +151,11 @@ const GameCore::Definition::Technology * UnitCommand::GetPrereqTechReference() c
 
 // Linux XP2 RVA 0x2d7e910
 const char * UnitCommand::GetHelp() const { return m_Help ? m_Help.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x22757f0
+UnitCommand::UnitCommand() = default;
+
+// Linux XP2 RVA 0x2281620
+UnitCommand::~UnitCommand() = default;
 
 } // namespace GameCore::Definition

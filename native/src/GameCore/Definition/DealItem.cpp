@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DealItem.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -59,5 +60,11 @@ const char * DealItem::GetTypeName() const {
 const char * DealItem::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x222b520
+DealItem::DealItem() = default;
+
+// Linux XP2 RVA 0x227a470
+DealItem::~DealItem() = default;
 
 } // namespace GameCore::Definition

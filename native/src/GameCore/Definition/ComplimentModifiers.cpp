@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/ComplimentModifiers.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -30,5 +31,11 @@ void ComplimentModifiers::SetModifierId(const char * modifierId) {
 
 // Linux XP2 RVA 0x231b530
 void ComplimentModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222af10
+ComplimentModifiers::ComplimentModifiers() = default;
+
+// Linux XP2 RVA 0x227a320
+ComplimentModifiers::~ComplimentModifiers() = default;
 
 } // namespace GameCore::Definition

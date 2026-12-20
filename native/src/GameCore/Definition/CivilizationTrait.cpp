@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/CivilizationTrait.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -48,5 +49,11 @@ const char * CivilizationTrait::GetTraitType() const {
 const char * CivilizationTrait::GetCivilizationType() const {
     return m_CivilizationType.c_str();
 }
+
+// Linux XP2 RVA 0x222a7f0
+CivilizationTrait::CivilizationTrait() = default;
+
+// Linux XP2 RVA 0x227a0f0
+CivilizationTrait::~CivilizationTrait() = default;
 
 } // namespace GameCore::Definition

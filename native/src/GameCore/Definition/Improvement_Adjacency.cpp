@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_Adjacency.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
@@ -40,5 +41,11 @@ void Improvement_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2a41300
 const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
+
+// Linux XP2 RVA 0x223b7b0
+Improvement_Adjacency::Improvement_Adjacency() = default;
+
+// Linux XP2 RVA 0x227d620
+Improvement_Adjacency::~Improvement_Adjacency() = default;
 
 } // namespace GameCore::Definition

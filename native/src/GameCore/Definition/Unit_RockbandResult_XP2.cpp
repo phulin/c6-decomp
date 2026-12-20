@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -119,5 +120,11 @@ const char * Unit_RockbandResult_XP2::GetTypeName() const {
 const char * Unit_RockbandResult_XP2::GetName() const {
     return m_Name.c_str();
 }
+
+// Linux XP2 RVA 0x2277320
+Unit_RockbandResult_XP2::Unit_RockbandResult_XP2() = default;
+
+// Linux XP2 RVA 0x2281b80
+Unit_RockbandResult_XP2::~Unit_RockbandResult_XP2() = default;
 
 } // namespace GameCore::Definition

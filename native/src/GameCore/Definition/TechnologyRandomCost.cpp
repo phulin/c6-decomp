@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/TechnologyRandomCost.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -42,5 +43,11 @@ void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Te
 
 // Linux XP2 RVA 0x2a2e550
 const GameCore::Definition::Technology * TechnologyRandomCost::GetTechnologyReference() const { return m_TechnologyReference; }
+
+// Linux XP2 RVA 0x2271d10
+TechnologyRandomCost::TechnologyRandomCost() = default;
+
+// Linux XP2 RVA 0x2280c30
+TechnologyRandomCost::~TechnologyRandomCost() = default;
 
 } // namespace GameCore::Definition

@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/GovernmentBonusName.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -39,5 +40,11 @@ void GovernmentBonusName::ResolveProperties(::Database::IDatabaseQuery1 * query)
 const char * GovernmentBonusName::GetTypeName() const {
     return m_GovernmentBonusType.c_str();
 }
+
+// Linux XP2 RVA 0x2236300
+GovernmentBonusName::GovernmentBonusName() = default;
+
+// Linux XP2 RVA 0x227c5b0
+GovernmentBonusName::~GovernmentBonusName() = default;
 
 } // namespace GameCore::Definition

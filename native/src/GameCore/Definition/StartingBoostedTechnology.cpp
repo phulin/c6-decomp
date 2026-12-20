@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/StartingBoostedTechnology.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -41,5 +42,11 @@ void StartingBoostedTechnology::SetTechnologyReference(const GameCore::Definitio
 
 // Linux XP2 RVA 0x2b2c580
 const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnologyReference() const { return m_TechnologyReference; }
+
+// Linux XP2 RVA 0x226f350
+StartingBoostedTechnology::StartingBoostedTechnology() = default;
+
+// Linux XP2 RVA 0x2280680
+StartingBoostedTechnology::~StartingBoostedTechnology() = default;
 
 } // namespace GameCore::Definition

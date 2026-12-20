@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Unit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -696,5 +700,141 @@ const GameCore::Definition::Technology * Unit::GetObsoleteTechReference() const 
 
 // Linux XP2 RVA 0x2bf54d0
 const GameCore::Definition::Civic * Unit::GetObsoleteCivicReference() const { return m_ObsoleteCivicReference; }
+
+// Linux XP2 RVA 0x2273330
+Unit::Unit() = default;
+
+// Linux XP2 RVA 0x22811d0
+Unit::~Unit() = default;
+
+// Linux XP2 RVA 0x20df1d0
+int32 Unit::GetBaseMoves() const {
+    return m_BaseMoves;
+}
+
+// Linux XP2 RVA 0x1fe5280
+int32 Unit::GetBuildCharges() const {
+    return m_BuildCharges;
+}
+
+// Linux XP2 RVA 0x29d3d70
+bool Unit::IsFoundReligion() const {
+    return m_FoundReligion;
+}
+
+// Linux XP2 RVA 0x2c2c130
+int32 Unit::GetInitialLevel() const {
+    return m_InitialLevel;
+}
+
+// Linux XP2 RVA 0x200ddf0
+bool Unit::IsMakeTradeRoute() const {
+    return m_MakeTradeRoute;
+}
+
+// Linux XP2 RVA 0x281db00
+GameCore::Optional<int> Unit::GetPopulationCost() const {
+    return m_PopulationCost;
+}
+
+// Linux XP2 RVA 0x22739e0
+void Unit::SetPopulationCost(const GameCore::Optional<int> & populationCost) {
+    m_PopulationCost = populationCost;
+}
+
+// Linux XP2 RVA 0x285fa90
+GameCore::Optional<int> Unit::GetPrereqPopulation() const {
+    return m_PrereqPopulation;
+}
+
+// Linux XP2 RVA 0x22739f0
+void Unit::SetPrereqPopulation(const GameCore::Optional<int> & prereqPopulation) {
+    m_PrereqPopulation = prereqPopulation;
+}
+
+// Linux XP2 RVA 0x20b4490
+bool Unit::IsSpy() const {
+    return m_Spy;
+}
+
+// Linux XP2 RVA 0x2166960
+const UnitAiInfoReferenceCollection & Unit::GetAiInfoCollection() const {
+    return m_AiInfoCollection;
+}
+
+// Linux XP2 RVA 0x2323b40
+void Unit::SetAiInfoCollection(UnitAiInfoReferenceCollection && aiInfoCollection) {
+    m_AiInfoCollection = std::move(aiInfoCollection);
+}
+
+// Linux XP2 RVA 0x21d55e0
+const UnitUpgradeReferenceCollection & Unit::GetBaseUnitCollection() const {
+    return m_BaseUnitCollection;
+}
+
+// Linux XP2 RVA 0x2323ec0
+void Unit::SetBaseUnitCollection(UnitUpgradeReferenceCollection && baseUnitCollection) {
+    m_BaseUnitCollection = std::move(baseUnitCollection);
+}
+
+// Linux XP2 RVA 0x2323f80
+void Unit::SetBonusMinorStartingUnitCollection(BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection) {
+    m_BonusMinorStartingUnitCollection = std::move(bonusMinorStartingUnitCollection);
+}
+
+// Linux XP2 RVA 0x21d65b0
+const UnitCaptureReferenceCollection & Unit::GetCaptureCollection() const {
+    return m_CaptureCollection;
+}
+
+// Linux XP2 RVA 0x2324270
+void Unit::SetCaptureCollection(UnitCaptureReferenceCollection && captureCollection) {
+    m_CaptureCollection = std::move(captureCollection);
+}
+
+// Linux XP2 RVA 0x2324330
+void Unit::SetMajorStartingUnitCollection(MajorStartingUnitReferenceCollection && majorStartingUnitCollection) {
+    m_MajorStartingUnitCollection = std::move(majorStartingUnitCollection);
+}
+
+// Linux XP2 RVA 0x1fe26a0
+const BuildingReferenceCollection & Unit::GetPrereqBuildingCollection() const {
+    return m_PrereqBuildingCollection;
+}
+
+// Linux XP2 RVA 0x2324420
+void Unit::SetPrereqBuildingCollection(BuildingReferenceCollection && prereqBuildingCollection) {
+    m_PrereqBuildingCollection = std::move(prereqBuildingCollection);
+}
+
+// Linux XP2 RVA 0x26aeb50
+const UnitReplaceReferenceCollection & Unit::GetReplacedByCollection() const {
+    return m_ReplacedByCollection;
+}
+
+// Linux XP2 RVA 0x2324800
+void Unit::SetReplacedByCollection(UnitReplaceReferenceCollection && replacedByCollection) {
+    m_ReplacedByCollection = std::move(replacedByCollection);
+}
+
+// Linux XP2 RVA 0x294d1e0
+const UnitReplaceReferenceCollection & Unit::GetReplacesCollection() const {
+    return m_ReplacesCollection;
+}
+
+// Linux XP2 RVA 0x23248c0
+void Unit::SetReplacesCollection(UnitReplaceReferenceCollection && replacesCollection) {
+    m_ReplacesCollection = std::move(replacesCollection);
+}
+
+// Linux XP2 RVA 0x285fa20
+const UnitUpgradeReferenceCollection & Unit::GetUpgradeUnitCollection() const {
+    return m_UpgradeUnitCollection;
+}
+
+// Linux XP2 RVA 0x2324950
+void Unit::SetUpgradeUnitCollection(UnitUpgradeReferenceCollection && upgradeUnitCollection) {
+    m_UpgradeUnitCollection = std::move(upgradeUnitCollection);
+}
 
 } // namespace GameCore::Definition

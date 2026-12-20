@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomAgendaCivicTag.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -25,5 +26,11 @@ void RandomAgendaCivicTag::SetCivicType(const char * civicType) {
 
 // Linux XP2 RVA 0x231d920
 void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x22445e0
+RandomAgendaCivicTag::RandomAgendaCivicTag() = default;
+
+// Linux XP2 RVA 0x227f170
+RandomAgendaCivicTag::~RandomAgendaCivicTag() = default;
 
 } // namespace GameCore::Definition

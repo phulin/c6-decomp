@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -73,6 +76,42 @@ const char * DiplomaticState::GetTypeName() const {
 // Linux XP2 RVA 0x295c680
 const char * DiplomaticState::GetName() const {
     return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x222c9e0
+DiplomaticState::DiplomaticState() = default;
+
+// Linux XP2 RVA 0x227a860
+DiplomaticState::~DiplomaticState() = default;
+
+// Linux XP2 RVA 0x2096c70
+const DiplomaticStateActionReferenceCollection & DiplomaticState::GetTransitionActionCollection() const {
+    return m_TransitionActionCollection;
+}
+
+// Linux XP2 RVA 0x228c4f0
+void DiplomaticState::SetTransitionActionCollection(DiplomaticStateActionReferenceCollection && transitionActionCollection) {
+    m_TransitionActionCollection = std::move(transitionActionCollection);
+}
+
+// Linux XP2 RVA 0x2097080
+const DiplomaticStateTransitionReferenceCollection & DiplomaticState::GetTransitionsOut() const {
+    return m_TransitionsOut;
+}
+
+// Linux XP2 RVA 0x228c870
+void DiplomaticState::SetTransitionsOut(DiplomaticStateTransitionReferenceCollection && transitionsOut) {
+    m_TransitionsOut = std::move(transitionsOut);
+}
+
+// Linux XP2 RVA 0x208c4a0
+const DiplomaticStateActionReferenceCollection & DiplomaticState::GetValidActions() const {
+    return m_ValidActions;
+}
+
+// Linux XP2 RVA 0x228c930
+void DiplomaticState::SetValidActions(DiplomaticStateActionReferenceCollection && validActions) {
+    m_ValidActions = std::move(validActions);
 }
 
 } // namespace GameCore::Definition

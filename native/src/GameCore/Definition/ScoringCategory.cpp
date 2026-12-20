@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/ScoringCategory.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -62,5 +65,21 @@ const char * ScoringCategory::GetTypeName() const {
 
 // Linux XP2 RVA 0x2b7c560
 const char * ScoringCategory::GetCategoryType() const { return m_CategoryType.c_str(); }
+
+// Linux XP2 RVA 0x226dca0
+ScoringCategory::ScoringCategory() = default;
+
+// Linux XP2 RVA 0x2280230
+ScoringCategory::~ScoringCategory() = default;
+
+// Linux XP2 RVA 0x2b7c590
+const ScoringLineItemReferenceCollection & ScoringCategory::GetScoringLineItemCollection() const {
+    return m_ScoringLineItemCollection;
+}
+
+// Linux XP2 RVA 0x2320e20
+void ScoringCategory::SetScoringLineItemCollection(ScoringLineItemReferenceCollection && scoringLineItemCollection) {
+    m_ScoringLineItemCollection = std::move(scoringLineItemCollection);
+}
 
 } // namespace GameCore::Definition

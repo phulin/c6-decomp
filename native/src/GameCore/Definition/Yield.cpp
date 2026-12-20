@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/Yield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -81,5 +84,31 @@ void Yield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 
 // Linux XP2 RVA 0x2bcd380
 const char * Yield::GetIconString() const { return m_IconString.c_str(); }
+
+// Linux XP2 RVA 0x2277a70
+Yield::Yield() = default;
+
+// Linux XP2 RVA 0x2281e60
+Yield::~Yield() = default;
+
+// Linux XP2 RVA 0x2325830
+void Yield::SetFeatureChange_Refs(Feature_YieldChangeReferenceCollection && featureChange_Refs) {
+    m_FeatureChange_Refs = std::move(featureChange_Refs);
+}
+
+// Linux XP2 RVA 0x2325860
+void Yield::SetImprovementChange_Refs(Improvement_BonusYieldChangeReferenceCollection && improvementChange_Refs) {
+    m_ImprovementChange_Refs = std::move(improvementChange_Refs);
+}
+
+// Linux XP2 RVA 0x2325890
+void Yield::SetResourceChange_Refs(Resource_YieldChangeReferenceCollection && resourceChange_Refs) {
+    m_ResourceChange_Refs = std::move(resourceChange_Refs);
+}
+
+// Linux XP2 RVA 0x2325b70
+void Yield::SetTerrainChange_Refs(Terrain_YieldChangeReferenceCollection && terrainChange_Refs) {
+    m_TerrainChange_Refs = std::move(terrainChange_Refs);
+}
 
 } // namespace GameCore::Definition

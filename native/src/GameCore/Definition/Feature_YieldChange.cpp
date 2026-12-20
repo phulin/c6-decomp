@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Feature_YieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -60,5 +61,11 @@ void Feature_YieldChange::SetYieldReference(const GameCore::Definition::Yield * 
 
 // Linux XP2 RVA 0x231c070
 void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2234ed0
+Feature_YieldChange::Feature_YieldChange() = default;
+
+// Linux XP2 RVA 0x227c040
+Feature_YieldChange::~Feature_YieldChange() = default;
 
 } // namespace GameCore::Definition

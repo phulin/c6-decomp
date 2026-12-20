@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/MapTemperature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -43,6 +45,27 @@ void MapTemperature::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231ced0
 const char * MapTemperature::GetTypeName() const {
     return m_MapTemperatureType.c_str();
+}
+
+// Linux XP2 RVA 0x223e8d0
+MapTemperature::MapTemperature() = default;
+
+// Linux XP2 RVA 0x227de30
+MapTemperature::~MapTemperature() = default;
+
+// Linux XP2 RVA 0x2973ec0
+GameCore::Optional<float> MapTemperature::GetAverageStartingTemperature() const {
+    return m_AverageStartingTemperature;
+}
+
+// Linux XP2 RVA 0x223e970
+void MapTemperature::SetAverageStartingTemperature(const GameCore::Optional<float> & averageStartingTemperature) {
+    m_AverageStartingTemperature = averageStartingTemperature;
+}
+
+// Linux XP2 RVA 0x223e980
+void MapTemperature::SetScale(const GameCore::Optional<float> & scale) {
+    m_Scale = scale;
 }
 
 } // namespace GameCore::Definition

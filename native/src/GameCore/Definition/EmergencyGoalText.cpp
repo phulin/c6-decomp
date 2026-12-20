@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/EmergencyGoalText.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -105,5 +107,11 @@ const char * EmergencyGoalText::GetListGoal() const {
 const char * EmergencyGoalText::GetTargetListGoal() const {
     return m_TargetListGoal ? m_TargetListGoal.Get().c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2231b10
+EmergencyGoalText::EmergencyGoalText() = default;
+
+// Linux XP2 RVA 0x227b590
+EmergencyGoalText::~EmergencyGoalText() = default;
 
 } // namespace GameCore::Definition

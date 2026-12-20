@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/SecretSociety.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Governor.hpp"
@@ -132,5 +134,11 @@ const char * SecretSociety::GetName() const {
 
 // Linux XP2 RVA 0x2dceba0
 const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
+
+// Linux XP2 RVA 0x226e250
+SecretSociety::SecretSociety() = default;
+
+// Linux XP2 RVA 0x2280370
+SecretSociety::~SecretSociety() = default;
 
 } // namespace GameCore::Definition

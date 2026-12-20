@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/TargetType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void TargetType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * TargetType::GetTypeName() const {
     return m_TargetType.c_str();
 }
+
+// Linux XP2 RVA 0x2270970
+TargetType::TargetType() = default;
+
+// Linux XP2 RVA 0x2280a10
+TargetType::~TargetType() = default;
 
 } // namespace GameCore::Definition

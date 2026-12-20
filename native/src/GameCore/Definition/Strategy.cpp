@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/Strategy.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Victory.hpp"
@@ -72,5 +76,41 @@ const char * Strategy::GetTypeName() const {
 
 // Linux XP2 RVA 0x2321ab0
 void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victoryReference) { m_VictoryReference = victoryReference; }
+
+// Linux XP2 RVA 0x226ff60
+Strategy::Strategy() = default;
+
+// Linux XP2 RVA 0x2280800
+Strategy::~Strategy() = default;
+
+// Linux XP2 RVA 0x21dd470
+const StrategyConditionReferenceCollection & Strategy::GetConditionCollection() const {
+    return m_ConditionCollection;
+}
+
+// Linux XP2 RVA 0x2321610
+void Strategy::SetConditionCollection(StrategyConditionReferenceCollection && conditionCollection) {
+    m_ConditionCollection = std::move(conditionCollection);
+}
+
+// Linux XP2 RVA 0x21dd5a0
+const Strategy_PriorityReferenceCollection & Strategy::GetPriorityCollection() const {
+    return m_PriorityCollection;
+}
+
+// Linux XP2 RVA 0x2321990
+void Strategy::SetPriorityCollection(Strategy_PriorityReferenceCollection && priorityCollection) {
+    m_PriorityCollection = std::move(priorityCollection);
+}
+
+// Linux XP2 RVA 0x21dd540
+const Strategy_YieldPriorityReferenceCollection & Strategy::GetYieldCollection() const {
+    return m_YieldCollection;
+}
+
+// Linux XP2 RVA 0x2321da0
+void Strategy::SetYieldCollection(Strategy_YieldPriorityReferenceCollection && yieldCollection) {
+    m_YieldCollection = std::move(yieldCollection);
+}
 
 } // namespace GameCore::Definition

@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyGoalText.hpp"
@@ -199,5 +203,31 @@ const char * EmergencyAlliance::GetTargetRequirementSet() const { return m_Targe
 
 // Linux XP2 RVA 0x2938eb0
 const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet ? m_MemberRequirementSet.Get().c_str() : nullptr; }
+
+// Linux XP2 RVA 0x2230ed0
+EmergencyAlliance::EmergencyAlliance() = default;
+
+// Linux XP2 RVA 0x227b340
+EmergencyAlliance::~EmergencyAlliance() = default;
+
+// Linux XP2 RVA 0x272e8e0
+const EmergencyBuffReferenceCollection & EmergencyAlliance::GetEffects() const {
+    return m_Effects;
+}
+
+// Linux XP2 RVA 0x228ffb0
+void EmergencyAlliance::SetEffects(EmergencyBuffReferenceCollection && effects) {
+    m_Effects = std::move(effects);
+}
+
+// Linux XP2 RVA 0x272e950
+const EmergencyRewardReferenceCollection & EmergencyAlliance::GetRewards() const {
+    return m_Rewards;
+}
+
+// Linux XP2 RVA 0x2290450
+void EmergencyAlliance::SetRewards(EmergencyRewardReferenceCollection && rewards) {
+    m_Rewards = std::move(rewards);
+}
 
 } // namespace GameCore::Definition

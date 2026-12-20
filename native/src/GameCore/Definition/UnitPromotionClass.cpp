@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -60,5 +63,21 @@ const char * UnitPromotionClass::GetName() const {
 
 // Linux XP2 RVA 0x2c5fc20
 const char * UnitPromotionClass::GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
+
+// Linux XP2 RVA 0x22764e0
+UnitPromotionClass::UnitPromotionClass() = default;
+
+// Linux XP2 RVA 0x22818b0
+UnitPromotionClass::~UnitPromotionClass() = default;
+
+// Linux XP2 RVA 0x2325570
+void UnitPromotionClass::SetPromotionCollection(UnitPromotionReferenceCollection && promotionCollection) {
+    m_PromotionCollection = std::move(promotionCollection);
+}
+
+// Linux XP2 RVA 0x2325630
+void UnitPromotionClass::SetUnitCollection(UnitReferenceCollection && unitCollection) {
+    m_UnitCollection = std::move(unitCollection);
+}
 
 } // namespace GameCore::Definition

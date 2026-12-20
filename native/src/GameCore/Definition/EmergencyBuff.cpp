@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/EmergencyBuff.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -56,5 +58,11 @@ const char * EmergencyBuff::GetDescription() const {
 
 // Linux XP2 RVA 0x2939100
 const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str(); }
+
+// Linux XP2 RVA 0x2231980
+EmergencyBuff::EmergencyBuff() = default;
+
+// Linux XP2 RVA 0x227b530
+EmergencyBuff::~EmergencyBuff() = default;
 
 } // namespace GameCore::Definition

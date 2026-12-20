@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include <utility>
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -41,6 +44,17 @@ void BehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x26e22b0
 const char * BehaviorTree::GetTreeName() const {
     return m_TreeName.c_str();
+}
+
+// Linux XP2 RVA 0x2222d90
+BehaviorTree::BehaviorTree() = default;
+
+// Linux XP2 RVA 0x2278b40
+BehaviorTree::~BehaviorTree() = default;
+
+// Linux XP2 RVA 0x2283fb0
+void BehaviorTree::SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection && triggerCollection) {
+    m_TriggerCollection = std::move(triggerCollection);
 }
 
 } // namespace GameCore::Definition

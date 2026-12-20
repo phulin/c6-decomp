@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -51,5 +52,11 @@ void Improvement_YieldChange::SetYieldReference(const GameCore::Definition::Yiel
 
 // Linux XP2 RVA 0x231cbf0
 void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x223d630
+Improvement_YieldChange::Improvement_YieldChange() = default;
+
+// Linux XP2 RVA 0x227da20
+Improvement_YieldChange::~Improvement_YieldChange() = default;
 
 } // namespace GameCore::Definition

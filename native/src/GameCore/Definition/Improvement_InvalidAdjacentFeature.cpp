@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeature.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -41,5 +42,11 @@ void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::IDatabase
 
 // Linux XP2 RVA 0x2a3e4a0
 const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }
+
+// Linux XP2 RVA 0x223bde0
+Improvement_InvalidAdjacentFeature::Improvement_InvalidAdjacentFeature() = default;
+
+// Linux XP2 RVA 0x227d6d0
+Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature() = default;
 
 } // namespace GameCore::Definition

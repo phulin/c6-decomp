@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -54,5 +55,11 @@ void Project_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Project_XP1::GetTypeName() const {
     return m_ProjectType.c_str();
 }
+
+// Linux XP2 RVA 0x2243810
+Project_XP1::Project_XP1() = default;
+
+// Linux XP2 RVA 0x227ee00
+Project_XP1::~Project_XP1() = default;
 
 } // namespace GameCore::Definition

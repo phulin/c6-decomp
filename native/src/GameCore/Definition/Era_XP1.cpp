@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Era_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -43,6 +45,32 @@ void Era_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x231be20
 const char * Era_XP1::GetTypeName() const {
     return m_EraType.c_str();
+}
+
+// Linux XP2 RVA 0x2232e80
+Era_XP1::Era_XP1() = default;
+
+// Linux XP2 RVA 0x227ba60
+Era_XP1::~Era_XP1() = default;
+
+// Linux XP2 RVA 0x299de10
+GameCore::Optional<int> Era_XP1::GetGameEraMaximumTurns() const {
+    return m_GameEraMaximumTurns;
+}
+
+// Linux XP2 RVA 0x2232ee0
+void Era_XP1::SetGameEraMaximumTurns(const GameCore::Optional<int> & gameEraMaximumTurns) {
+    m_GameEraMaximumTurns = gameEraMaximumTurns;
+}
+
+// Linux XP2 RVA 0x299ddf0
+GameCore::Optional<int> Era_XP1::GetGameEraMinimumTurns() const {
+    return m_GameEraMinimumTurns;
+}
+
+// Linux XP2 RVA 0x2232ef0
+void Era_XP1::SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns) {
+    m_GameEraMinimumTurns = gameEraMinimumTurns;
 }
 
 } // namespace GameCore::Definition

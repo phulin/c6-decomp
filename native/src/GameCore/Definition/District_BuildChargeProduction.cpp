@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/District_BuildChargeProduction.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 
@@ -41,5 +42,11 @@ const char * District_BuildChargeProduction::GetDistrictType() const { return m_
 
 // Linux XP2 RVA 0x2d93730
 const char * District_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
+
+// Linux XP2 RVA 0x2230390
+District_BuildChargeProduction::District_BuildChargeProduction() = default;
+
+// Linux XP2 RVA 0x227b140
+District_BuildChargeProduction::~District_BuildChargeProduction() = default;
 
 } // namespace GameCore::Definition

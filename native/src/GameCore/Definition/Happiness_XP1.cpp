@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/Happiness_XP1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -44,5 +45,11 @@ void Happiness_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Happiness_XP1::GetTypeName() const {
     return m_HappinessType.c_str();
 }
+
+// Linux XP2 RVA 0x22398c0
+Happiness_XP1::Happiness_XP1() = default;
+
+// Linux XP2 RVA 0x227d150
+Happiness_XP1::~Happiness_XP1() = default;
 
 } // namespace GameCore::Definition

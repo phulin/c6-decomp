@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -52,5 +53,11 @@ void DiplomaticStartState::SetPlayerCivLevelReference(const GameCore::Definition
 
 // Linux XP2 RVA 0x231b8a0
 void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x222c650
+DiplomaticStartState::DiplomaticStartState() = default;
+
+// Linux XP2 RVA 0x227a7e0
+DiplomaticStartState::~DiplomaticStartState() = default;
 
 } // namespace GameCore::Definition

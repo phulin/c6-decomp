@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/StartingBuilding.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -77,5 +79,11 @@ const GameCore::Definition::District * StartingBuilding::GetDistrictReference() 
 
 // Linux XP2 RVA 0x2b2c690
 const GameCore::Definition::Difficulty * StartingBuilding::GetDifficultyReference() const { return m_DifficultyReference; }
+
+// Linux XP2 RVA 0x226f5c0
+StartingBuilding::StartingBuilding() = default;
+
+// Linux XP2 RVA 0x22806d0
+StartingBuilding::~StartingBuilding() = default;
 
 } // namespace GameCore::Definition

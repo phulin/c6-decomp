@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -38,5 +39,11 @@ void RandomEvent_DamagedUnit::SetUnitType(const char * unitType) {
 
 // Linux XP2 RVA 0x231da50
 void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2245d10
+RandomEvent_DamagedUnit::RandomEvent_DamagedUnit() = default;
+
+// Linux XP2 RVA 0x227f5e0
+RandomEvent_DamagedUnit::~RandomEvent_DamagedUnit() = default;
 
 } // namespace GameCore::Definition
