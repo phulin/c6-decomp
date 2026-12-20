@@ -31,8 +31,9 @@ ModifierAnalyzer::ModifierAnalyzer(const GameCore::AI::ModifierAnalyzer & other)
     0x2052e22: pop    r14
     0x2052e24: ret
     */
-    // XP2 copies the pointer, but also deletes it on destruction. Only
-    // stateless effects are supported until data ownership is resolved.
+    // RequestLinearBlock copies, then destroys the source. GrantAbility
+    // reserves every link before filling any slot, so live growth never
+    // relocates an owned payload. Reject that unsafe case explicitly.
     if (other.EffectAnalyzerData) throw std::logic_error("copying owned AI analysis data");
     EffectAnalyzer = other.EffectAnalyzer;
     CollectionAnalyzer = other.CollectionAnalyzer;

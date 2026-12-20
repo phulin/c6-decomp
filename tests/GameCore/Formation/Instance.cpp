@@ -5543,7 +5543,11 @@ void unitModifierValues(Fixture& f, Test::DefinitionContext& definitions, GameEf
     analysis.AnalysisDepth = 0;
     analysis.Unit = &unit;
     AI::ModifierAnalyzer experience;
+    initialize("BARRACKS_TRAINED_UNIT_XP_MODIFIER", experience);
     initialize("BARRACKS_TRAINED_UNIT_XP", experience);
+    check(experience.ModifierId == "BARRACKS_TRAINED_UNIT_XP" &&
+          experience.EffectAnalyzer != twice.EffectAnalyzer && experience.EffectAnalyzerData,
+          "replacing a nested ability releases its links and binds the experience effect");
     check(!experience.EffectAnalyzer->InitializeData({}) && !twice.EffectAnalyzer->InitializeData({}) &&
           !twice.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
           analyzer.AnalyzeModifier(analysis, experience, changes) &&
@@ -6188,7 +6192,10 @@ void promotionMoves(Test::DefinitionContext& definitions) {
         center->SetDistrictType("DISTRICT_CITY_CENTER");
         districts.push_back(std::move(center));
         auto cityCenter = clone(match, "DistrictType", "DISTRICT_CITY_CENTER");
+        auto unknown = clone(match, "DistrictType", "district_city_center");
         info.District = GameCore::DistrictTypes{0};
+        check(!match.InitializeData({}, {}) && unknown && !match.MeetsRequirement(info, unknown.get(), changes),
+              "absent and mismatched district arguments never select the center");
         check(!district.InitializeData({}, {}) && !district.MeetsRequirement(info, nullptr, changes) &&
               match.MeetsRequirement(info, cityCenter.get(), changes), "district instance and type are separate");
         info.District = GameCore::DistrictTypes{-1};

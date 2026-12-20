@@ -3841,162 +3841,12 @@ bool GameEffectAnalyzer::HasPendingRegistration(const GameEffects::SimpleModifie
 
 // Linux XP2 RVA 0x20e7d60
 bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer) {
-    /* XP2 assembly
-    0x20e7d60: push   rbp
-    0x20e7d61: push   r15
-    0x20e7d63: push   r14
-    0x20e7d65: push   r13
-    0x20e7d67: push   r12
-    0x20e7d69: push   rbx
-    0x20e7d6a: sub    rsp,0x48
-    0x20e7d6e: mov    r15,rdx
-    0x20e7d71: mov    r14,rsi
-    0x20e7d74: mov    r13,rdi
-    0x20e7d77: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20e7d7c: mov    rdi,rax
-    0x20e7d7f: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x20e7d84: mov    rbx,rax
-    0x20e7d87: mov    DWORD PTR [rsp+0x14],0x0
-    0x20e7d8f: mov    DWORD PTR [rsp+0x10],0x0
-    0x20e7d97: test   rbx,rbx
-    0x20e7d9a: je     20e7f2c
-    0x20e7da0: mov    rdi,rbx
-    0x20e7da3: call   1f027c0 <GameEffects::Instance::GetModifierSystem()@plt>
-    0x20e7da8: mov    r12,rax
-    0x20e7dab: mov    rdi,QWORD PTR [r14]
-    0x20e7dae: mov    rax,QWORD PTR [rdi]
-    0x20e7db1: call   QWORD PTR [rax+0x18]
-    0x20e7db4: lea    rdx,[rsp+0x14]
-    0x20e7db9: lea    rcx,[rsp+0x10]
-    0x20e7dbe: mov    rdi,r12
-    0x20e7dc1: mov    esi,eax
-    0x20e7dc3: call   1ecc950 <GameEffects::ModifierSystem::GetDynamicModifierDetails(unsigned int, unsigned int&, unsigned int&) const@plt>
-    0x20e7dc8: test   al,al
-    0x20e7dca: je     20e7f2c
-    0x20e7dd0: mov    rdi,rbx
-    0x20e7dd3: call   1ea6540 <GameEffects::Instance::GetRequirementSystem()@plt>
-    0x20e7dd8: mov    r12,rax
-    0x20e7ddb: lea    rsi,[rsp+0x10]
-    0x20e7de0: mov    rdi,r13
-    0x20e7de3: call   1f3d620 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameEffectAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameEffectAnalysis*> >, false> >::find(unsigned int const&)@plt>
-    0x20e7de8: mov    rbx,rax
-    0x20e7deb: mov    rdi,r13
-    0x20e7dee: call   1e3ec60 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameEffectAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameEffectAnalysis*> >, false> >::end()@plt>
-    0x20e7df3: cmp    rbx,rax
-    0x20e7df6: je     20e7dfe
-    0x20e7df8: mov    rax,QWORD PTR [rbx+0x18]
-    0x20e7dfc: jmp    20e7e00
-    0x20e7dfe: xor    eax,eax
-    0x20e7e00: mov    QWORD PTR [r15],rax
-    0x20e7e03: lea    rbp,[r13+0x48]
-    0x20e7e07: lea    rsi,[rsp+0x14]
-    0x20e7e0c: mov    rdi,rbp
-    0x20e7e0f: call   1f71ce0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameCollectionAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameCollectionAnalysis*> >, false> >::find(unsigned int const&)@plt>
-    0x20e7e14: mov    rbx,rax
-    0x20e7e17: mov    rdi,rbp
-    0x20e7e1a: call   1e5a880 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameCollectionAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameCollectionAnalysis*> >, false> >::end()@plt>
-    0x20e7e1f: cmp    rbx,rax
-    0x20e7e22: je     20e7e2a
-    0x20e7e24: mov    rax,QWORD PTR [rbx+0x18]
-    0x20e7e28: jmp    20e7e2c
-    0x20e7e2a: xor    eax,eax
-    0x20e7e2c: mov    QWORD PTR [r15+0x8],rax
-    0x20e7e30: mov    rdi,QWORD PTR [r14]
-    0x20e7e33: mov    rax,QWORD PTR [rdi]
-    0x20e7e36: call   QWORD PTR [rax+0x68]
-    0x20e7e39: lea    rdi,[rsp+0x18]
-    0x20e7e3e: mov    rsi,r12
-    0x20e7e41: mov    rdx,rax
-    0x20e7e44: call   1e02fd0 <GameEffects::RequirementSystem::GetRequirementSetDefinition(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x20e7e49: mov    rdi,QWORD PTR [rsp+0x18]
-    0x20e7e4e: test   rdi,rdi
-    0x20e7e51: je     20e7ece
-    0x20e7e53: mov    rax,QWORD PTR [rdi]
-    0x20e7e56: call   QWORD PTR [rax+0x10]
-    0x20e7e59: mov    rdi,rax
-    0x20e7e5c: add    rdi,0x1
-    0x20e7e60: test   BYTE PTR [rax],0x1
-    0x20e7e63: cmovne rdi,QWORD PTR [rax+0x10]
-    0x20e7e68: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x20e7e6d: mov    DWORD PTR [rsp+0xc],eax
-    0x20e7e71: mov    DWORD PTR [r15+0x10],eax
-    0x20e7e75: lea    r12,[r13+0xd8]
-    0x20e7e7c: lea    rsi,[rsp+0xc]
-    0x20e7e81: mov    rdi,r12
-    0x20e7e84: call   1ef22c0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::find(unsigned int const&)@plt>
-    0x20e7e89: mov    rbx,rax
-    0x20e7e8c: mov    rdi,r12
-    0x20e7e8f: call   1e357b0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::end()@plt>
-    0x20e7e94: cmp    rbx,rax
-    0x20e7e97: jne    20e7ece
-    0x20e7e99: add    r13,0x90
-    0x20e7ea0: lea    rdi,[rsp+0x28]
-    0x20e7ea5: lea    rsi,[rsp+0x18]
-    0x20e7eaa: mov    rdx,r13
-    0x20e7ead: call   1e17bb0 <GameCore::AI::GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(std::__1::shared_ptr<GameEffects::IRequirementSetDefinition>&, std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis*, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementAnalysis*> > >&)@plt>
-    0x20e7eb2: lea    rsi,[rsp+0xc]
-    0x20e7eb7: lea    rdx,[rsp+0x28]
-    0x20e7ebc: mov    rdi,r12
-    0x20e7ebf: call   1e156b0 <std::__1::pair<std::__1::__list_iterator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer>, void*>, bool> std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::emplace<unsigned int&, GameCore::AI::GameRequirementSetAnalyzer>(unsigned int&, GameCore::AI::GameRequirementSetAnalyzer&&)@plt>
-    0x20e7ec4: lea    rdi,[rsp+0x28]
-    0x20e7ec9: call   1e8c510 <GameCore::AI::GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer()@plt>
-    0x20e7ece: mov    rdi,QWORD PTR [r14]
-    0x20e7ed1: mov    rax,QWORD PTR [rdi]
-    0x20e7ed4: call   QWORD PTR [rax+0x10]
-    0x20e7ed7: lea    rdi,[r15+0x18]
-    0x20e7edb: mov    rsi,rax
-    0x20e7ede: call   1f368f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::operator=(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x20e7ee3: mov    rbx,QWORD PTR [r15]
-    0x20e7ee6: test   rbx,rbx
-    0x20e7ee9: je     20e7f22
-    0x20e7eeb: mov    rax,QWORD PTR [r15+0x8]
-    0x20e7eef: test   rax,rax
-    0x20e7ef2: je     20e7f22
-    0x20e7ef4: mov    rax,QWORD PTR [rbx]
-    0x20e7ef7: mov    rbp,QWORD PTR [rax]
-    0x20e7efa: mov    rdi,QWORD PTR [r14]
-    0x20e7efd: mov    rax,QWORD PTR [rdi]
-    0x20e7f00: call   QWORD PTR [rax+0x50]
-    0x20e7f03: mov    rdi,rbx
-    0x20e7f06: mov    rsi,rax
-    0x20e7f09: call   rbp
-    0x20e7f0b: mov    QWORD PTR [r15+0x30],rax
-    0x20e7f0f: test   rax,rax
-    0x20e7f12: je     20e7f22
-    0x20e7f14: lea    rdi,[rsp+0x18]
-    0x20e7f19: call   1e1e6b0 <std::__1::shared_ptr<GameEffects::IRequirementSetDefinition>::~shared_ptr()@plt>
-    0x20e7f1e: mov    al,0x1
-    0x20e7f20: jmp    20e7f2e
-    0x20e7f22: lea    rdi,[rsp+0x18]
-    0x20e7f27: call   1e1e6b0 <std::__1::shared_ptr<GameEffects::IRequirementSetDefinition>::~shared_ptr()@plt>
-    0x20e7f2c: xor    eax,eax
-    0x20e7f2e: add    rsp,0x48
-    0x20e7f32: pop    rbx
-    0x20e7f33: pop    r12
-    0x20e7f35: pop    r13
-    0x20e7f37: pop    r14
-    0x20e7f39: pop    r15
-    0x20e7f3b: pop    rbp
-    0x20e7f3c: ret
-    0x20e7f3d: mov    rbx,rax
-    0x20e7f40: lea    rdi,[rsp+0x28]
-    0x20e7f45: call   1e8c510 <GameCore::AI::GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer()@plt>
-    0x20e7f4a: jmp    20e7f55
-    0x20e7f4c: jmp    20e7f52
-    0x20e7f4e: jmp    20e7f52
-    0x20e7f50: jmp    20e7f52
-    0x20e7f52: mov    rbx,rax
-    0x20e7f55: lea    rdi,[rsp+0x18]
-    0x20e7f5a: call   1e1e6b0 <std::__1::shared_ptr<GameEffects::IRequirementSetDefinition>::~shared_ptr()@plt>
-    0x20e7f5f: mov    rdi,rbx
-    0x20e7f62: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto* game = Context::Globals::GetGame();
     if (!game || !game->effects) return false;
     const auto& system = game->effects->GetModifierSystem();
     unsigned collection{}, effect{};
     if (!system.GetDynamicModifierDetails(mod->GetTypeId(), collection, effect)) return false;
-    if (analyzer.EffectAnalyzerData) throw std::logic_error("AI modifier analyzer already owns data");
+    const auto& requirements = game->effects->GetRequirementSystem();
     const auto registered = m_effectAnalyzers.find(effect);
     const auto found = m_collectionAnalyzers.find(collection);
     if ((registered != m_effectAnalyzers.end() && !registered->second) ||
@@ -4004,7 +3854,6 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
         throw std::logic_error("unsupported AI modifier analysis for " + mod->GetId());
     analyzer.EffectAnalyzer = registered == m_effectAnalyzers.end() ? nullptr : registered->second;
     analyzer.CollectionAnalyzer = found == m_collectionAnalyzers.end() ? nullptr : found->second;
-    const auto& requirements = game->effects->GetRequirementSystem();
     if (auto set = requirements.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId())) {
         analyzer.SubjectRequirementHash = Utilities::MakeHash(set->GetId().c_str());
         if (!m_requirementSetAnalyzers.contains(analyzer.SubjectRequirementHash)) {
@@ -4023,7 +3872,11 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     }
     analyzer.ModifierId = mod->GetId();
     if (!analyzer.EffectAnalyzer || !analyzer.CollectionAnalyzer) return false;
-    analyzer.EffectAnalyzerData = analyzer.EffectAnalyzer->InitializeData(mod->GetArguments());
+    // XP2 overwrites the data slot only after a bound pair initializes.
+    // Release a replaced payload even when the new effect is stateless.
+    auto* data = analyzer.EffectAnalyzer->InitializeData(mod->GetArguments());
+    delete analyzer.EffectAnalyzerData;
+    analyzer.EffectAnalyzerData = data;
     return analyzer.EffectAnalyzerData != nullptr;
 }
 
@@ -4171,107 +4024,6 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
 
 // Linux XP2 RVA 0x20e7f70
 bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes) {
-    /* XP2 assembly
-    0x20e7f70: push   rbp
-    0x20e7f71: push   r15
-    0x20e7f73: push   r14
-    0x20e7f75: push   r13
-    0x20e7f77: push   r12
-    0x20e7f79: push   rbx
-    0x20e7f7a: sub    rsp,0x18
-    0x20e7f7e: mov    r15,rdx
-    0x20e7f81: mov    r14,rsi
-    0x20e7f84: mov    rbx,rdi
-    0x20e7f87: mov    eax,DWORD PTR [rbx+0xc8]
-    0x20e7f8d: lea    ecx,[rax+0x1]
-    0x20e7f90: mov    DWORD PTR [rbx+0xc8],ecx
-    0x20e7f96: cmp    eax,0x2
-    0x20e7f99: jg     20e80af
-    0x20e7f9f: cmp    QWORD PTR [r14],0x0
-    0x20e7fa3: je     20e80b3
-    0x20e7fa9: cmp    QWORD PTR [r14+0x8],0x0
-    0x20e7fae: je     20e80b3
-    0x20e7fb4: mov    QWORD PTR [rbx+0xc0],0x0
-    0x20e7fbf: mov    rdi,QWORD PTR [r14+0x8]
-    0x20e7fc3: mov    rax,QWORD PTR [rdi]
-    0x20e7fc6: mov    rsi,rbx
-    0x20e7fc9: call   QWORD PTR [rax]
-    0x20e7fcb: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20e7fd0: mov    rdi,rax
-    0x20e7fd3: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x20e7fd8: mov    rdi,rax
-    0x20e7fdb: call   1f8b130 <GameCore::AI::GlobalAi::GetEffectAnalyzer()@plt>
-    0x20e7fe0: mov    r12,rax
-    0x20e7fe3: mov    rdi,QWORD PTR [r14+0x8]
-    0x20e7fe7: mov    rax,QWORD PTR [rdi]
-    0x20e7fea: mov    rsi,rbx
-    0x20e7fed: call   QWORD PTR [rax+0x8]
-    0x20e7ff0: test   al,al
-    0x20e7ff2: je     20e808e
-    0x20e7ff8: add    r12,0xd8
-    0x20e7fff: lea    rax,[r14+0x10]
-    0x20e8003: mov    QWORD PTR [rsp+0x10],rax
-    0x20e8008: mov    r13d,0xffffffff
-    0x20e800e: mov    DWORD PTR [rsp+0xc],0x0
-    0x20e8016: cs nop WORD PTR [rax+rax*1+0x0]
-    0x20e8020: add    r13d,0x1
-    0x20e8024: cmp    r13d,0x32
-    0x20e8028: ja     20e8087
-    0x20e802a: mov    rdi,r12
-    0x20e802d: mov    rsi,QWORD PTR [rsp+0x10]
-    0x20e8032: call   1e44620 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::find(unsigned int const&) const@plt>
-    0x20e8037: mov    rbp,rax
-    0x20e803a: mov    rdi,r12
-    0x20e803d: call   1e3dd00 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::end() const@plt>
-    0x20e8042: cmp    rbp,rax
-    0x20e8045: je     20e805d
-    0x20e8047: add    rbp,0x18
-    0x20e804b: mov    rdi,rbp
-    0x20e804e: mov    rsi,rbx
-    0x20e8051: mov    rdx,r15
-    0x20e8054: call   1e10ec0 <GameCore::AI::GameRequirementSetAnalyzer::MeetsRequirements(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x20e8059: test   al,al
-    0x20e805b: je     20e8076
-    0x20e805d: mov    rdi,QWORD PTR [r14]
-    0x20e8060: mov    rdx,QWORD PTR [r14+0x30]
-    0x20e8064: mov    rax,QWORD PTR [rdi]
-    0x20e8067: mov    rsi,rbx
-    0x20e806a: mov    rcx,r15
-    0x20e806d: call   QWORD PTR [rax+0x8]
-    0x20e8070: mov    al,0x1
-    0x20e8072: mov    DWORD PTR [rsp+0xc],eax
-    0x20e8076: mov    rdi,QWORD PTR [r14+0x8]
-    0x20e807a: mov    rax,QWORD PTR [rdi]
-    0x20e807d: mov    rsi,rbx
-    0x20e8080: call   QWORD PTR [rax+0x8]
-    0x20e8083: test   al,al
-    0x20e8085: jne    20e8020
-    0x20e8087: test   BYTE PTR [rsp+0xc],0x1
-    0x20e808c: jne    20e809e
-    0x20e808e: mov    rdi,QWORD PTR [r14]
-    0x20e8091: mov    rdx,QWORD PTR [r14+0x30]
-    0x20e8095: mov    rax,QWORD PTR [rdi]
-    0x20e8098: mov    rsi,rbx
-    0x20e809b: call   QWORD PTR [rax+0x10]
-    0x20e809e: mov    rdi,QWORD PTR [r14+0x8]
-    0x20e80a2: mov    rax,QWORD PTR [rdi]
-    0x20e80a5: mov    rsi,rbx
-    0x20e80a8: call   QWORD PTR [rax+0x10]
-    0x20e80ab: mov    al,0x1
-    0x20e80ad: jmp    20e80b5
-    0x20e80af: xor    eax,eax
-    0x20e80b1: jmp    20e80bc
-    0x20e80b3: xor    eax,eax
-    0x20e80b5: add    DWORD PTR [rbx+0xc8],0xffffffff
-    0x20e80bc: add    rsp,0x18
-    0x20e80c0: pop    rbx
-    0x20e80c1: pop    r12
-    0x20e80c3: pop    r13
-    0x20e80c5: pop    r14
-    0x20e80c7: pop    r15
-    0x20e80c9: pop    rbp
-    0x20e80ca: ret
-    */
     const int depth = analysis.AnalysisDepth;
     analysis.AnalysisDepth = static_cast<int>(static_cast<unsigned>(depth) + 1);
     if (depth > 2) return false;
@@ -4283,11 +4035,16 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
     analysis.ExpectedTurnsToMeet = 0;
     const auto& collection = *analyzer.CollectionAnalyzer;
     collection.Reset(analysis);
-    const auto* requirements = FindSubjectRequirements(analyzer.SubjectRequirementHash);
+    auto* game = Context::Globals::GetGame();
+    const auto* registry = game && game->global_ai ? &game->GetGlobalAi().GetEffectAnalyzer() : nullptr;
     bool available = true;
     bool visited = false;
     for (unsigned index = 0; collection.GetNext(analysis) && index <= 50; ++index) {
-        if (requirements && !requirements->MeetsRequirements(analysis, changes)) continue;
+        if (registry) {
+            const auto& sets = registry->m_requirementSetAnalyzers;
+            const auto found = sets.find(analyzer.SubjectRequirementHash);
+            if (found != sets.end() && !found->second.MeetsRequirements(analysis, changes)) continue;
+        }
         visited = true;
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visit independently of Analyze's return. Preserve the
