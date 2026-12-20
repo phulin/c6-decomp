@@ -728,9 +728,9 @@ void test_granary() {
             return {};
         }, &context.rules};
     GameEffects::Requirements::CityHasXPopulation two_citizens(queries, 2 * 256);
-    GameEffects::Requirements::CityHasFullLoyalty full_loyalty(queries);
+    auto full_loyalty = std::make_shared<GameEffects::Requirements::CityHasFullLoyalty>(queries);
     check(two_citizens.Initialize(params) && !two_citizens.IsMet() &&
-          full_loyalty.Initialize(params) && full_loyalty.IsMet(), "starting city requirements");
+          full_loyalty->Initialize(params) && full_loyalty->IsMet(), "starting city requirements");
     population.signal = [&](const City& changed, int delta) {
         check(&changed == &city && delta == 1 && citizens.assigned == 2 && events.reports == 1,
               "religious pressure and workers before population signal");
@@ -874,7 +874,7 @@ void test_granary() {
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
           "second activation and transfer order");
-    check(!full_loyalty.IsMet() && loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
+    check(!full_loyalty->IsMet() && loyalty.GetLoyalty() == 0 && loyalty.GetTransferPlayer() == 2 &&
           owner.record.transfer_player == 2 && rates.loyalty_q8 == 0,
           "loyalty selects Free Cities and updates yield context before transfer");
     const auto governor_owner = bonuses.Find(*educator);

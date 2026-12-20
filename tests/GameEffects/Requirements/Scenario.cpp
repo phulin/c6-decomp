@@ -121,8 +121,13 @@ void turns() {
                          {{"LeaderType", "LEADER_MINOR_CIV_VIENNA"}});
     check(!score->IsMet() && !leader->IsMet(), "major and initialization gates");
     f.game.initialized = true;
-    f.game.lists.majors = {0};
     f.processor.players[0].alive = true;
+    f.game.lists.majors = {1};
+    f.processor.players[1].valid = true;
+    f.game.players[1].id = 1;
+    f.signals.player_turn_start.Emit(0);
+    check(!score->IsMet(), "other major cannot meet the subject score");
+    f.game.lists.majors = {1, 0};
     f.signals.player_turn_start.Emit(1);
     check(score->IsMet() && !leader->IsMet(), "inclusive threshold, Vienna alive");
     p.score = 399;

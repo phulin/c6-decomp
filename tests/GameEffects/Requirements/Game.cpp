@@ -1,3 +1,4 @@
+#include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "RegisteredRequirement.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -82,22 +83,25 @@ void thresholds() {
     f.config.turn_from_date = [](auto...) { return 10; };
     f.eras.rules.speed.cost_percent = 200;
     f.game.processor.turn = 15;
+    auto& signals = f.game.GetSignals();
     int level = 1;
     f.data.climate_level = [&] { return level; };
     {
         GameEffects::Requirements::GameTurnAtLeast turn(f.data);
         check(turn.Initialize(f.params) && turn.Test() == GameEffects::RequirementState::NotMet, "scaled turn relative to start");
         f.game.processor.turn = 16;
-        f.data.turn_incremented.Emit();
+        signals.turn_started.Emit(16);
+        check(!turn.IsMet(), "world turn does not refresh player turn threshold");
+        signals.player_turn_start.Emit(1);
         check(turn.GetState() == GameEffects::RequirementState::AlwaysMet && turn.IsTurnAtLeast(), "turn reached");
         f.subject_game = false;
         check(!turn.IsTurnAtLeast(), "missing game");
         f.subject_game = true;
         GameEffects::Requirements::GameClimateLevelAtLeast climate(f.data);
         check(climate.Initialize(f.params) && climate.Test() == GameEffects::RequirementState::NotMet, "below climate level");
-        f.data.turn_started.Emit();
+        signals.turn_started.Emit(16);
         level = 2;
-        f.data.turn_started.Emit();
+        signals.turn_started.Emit(16);
         check(climate.GetState() == GameEffects::RequirementState::AlwaysMet, "climate threshold crossed");
         def->arguments.clear();
         GameEffects::Requirements::GameClimateLevelAtLeast fallback(f.data);
@@ -109,9 +113,9 @@ void thresholds() {
         f.game.players[1].era = -1;
         check(era.Initialize(f.params) && era.Test() == GameEffects::RequirementState::NotMet, "no major reached era");
         f.game.players[1].era = 2;
-        f.data.player_era_changed.Emit(1, 1, 1);
+        signals.player_era_changed.Emit(1, 1, 1);
         check(era.GetState() == GameEffects::RequirementState::NotMet, "earlier era ignores signal");
-        f.data.player_era_changed.Emit(1, 1, 2);
+        signals.player_era_changed.Emit(1, 1, 2);
         check(era.GetState() == GameEffects::RequirementState::AlwaysMet && era.IsEraReached(), "any major meets chronology");
         f.game.lists.majors = {0};
         check(!era.IsEraReached(), "exclude eliminated player");
@@ -119,8 +123,8 @@ void thresholds() {
         GameEffects::Requirements::GameEraAtLeast invalid(f.data);
         check(!invalid.Initialize(f.params), "invalid era");
     }
-    check(f.data.turn_started.Empty() && f.data.turn_incremented.Empty() &&
-          f.data.player_era_changed.Empty(), "release turn and era subscriptions");
+    check(signals.turn_started.Empty() && signals.player_turn_start.Empty() &&
+          signals.player_era_changed.Empty(), "release turn and era subscriptions");
 }
 
 void registration() {

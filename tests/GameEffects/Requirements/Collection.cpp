@@ -196,8 +196,10 @@ void subscriptions() {
     check(rows.size() == 1 && rows[0].object == f.b && !leaf->IsMet() && a->GetOnStateChanged().Empty(),
           "removed children disconnected");
     b->SetState(GameEffects::RequirementState::Met, false);
-    leaf->OnRequirementStateChanged();
-    check(leaf->IsMet(), "explicit child invalidation");
+    a->SetState(GameEffects::RequirementState::NotMet, true);
+    check(!leaf->IsMet(), "removed child cannot refresh surviving bindings");
+    b->GetOnStateChanged().Emit(b.get(), GameEffects::NotMet, GameEffects::Met);
+    check(leaf->IsMet(), "surviving child refreshes the parent");
     f.list->objects = {object(4)};
     leaf->UpdateRequirements();
     check(rows.size() == 1 && rows[0].set != b && leaf->IsMet(), "matching uses identity and update alone preserves state");

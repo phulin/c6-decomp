@@ -127,7 +127,8 @@ void CollectionRequirement::UpdateRequirements() {
 
     std::vector<Item> additions;
     additions.reserve(pending.size());
-    const auto weak = weak_from_this();
+    const std::weak_ptr<CollectionRequirement> weak =
+        std::static_pointer_cast<CollectionRequirement>(weak_from_this().lock());
     const auto subject = std::dynamic_pointer_cast<Objects::ModifierObject>(
         std::const_pointer_cast<IModifierObject>(GetSubject()));
     for (const auto& object : pending) {
@@ -137,12 +138,14 @@ void CollectionRequirement::UpdateRequirements() {
         }
         auto set = m_GameEffects->GetRequirementSystem().GetRequirementSet(subject, object, m_RequirementSetId);
         if (!set) continue;
-        auto handle = set->GetOnStateChanged().SubscribeHandle(
-            // Linux XP2 RVA 0x23f9cf0
-            [weak](const GameEffects::RequirementSets::SimpleRequirementSet*, GameEffects::RequirementState, GameEffects::RequirementState) {
-                if (auto self = weak.lock())
-                    static_cast<CollectionRequirement&>(*self).OnRequirementStateChanged();
-            });
+        // Linux XP2 RVA 0x233a3a0
+        // Linux XP2 RVA 0x23f9cb0
+        // Linux XP2 RVA 0x233a3f0
+        // Linux XP2 RVA 0x23f9cf0
+        auto changed = [weak](const RequirementSets::SimpleRequirementSet*, RequirementState, RequirementState) {
+            if (auto self = weak.lock()) self->OnRequirementStateChanged();
+        };
+        auto handle = set->GetOnStateChanged().SubscribeHandle(std::move(changed));
         additions.push_back({object, std::move(set), std::move(handle)});
     }
     items_.insert(items_.end(), std::make_move_iterator(additions.begin()), std::make_move_iterator(additions.end()));

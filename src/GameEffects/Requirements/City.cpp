@@ -488,9 +488,15 @@ void CityHasXPopulation::OnCityPopulationChanged(const Simulation::Requirements:
 // Linux XP2 RVA 0x23b0970
 bool CityHasFullLoyalty::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
-    subscriptions_[0] = queries_.signals.loyalty.Subscribe(
-        // Linux XP2 RVA 0x240f730
-        [this](const Simulation::Requirements::CityView& city) { OnCityLoyaltyScoreChanged(city); });
+    const std::weak_ptr<CityHasFullLoyalty> weak = std::static_pointer_cast<CityHasFullLoyalty>(shared_from_this());
+    // Linux XP2 RVA 0x23b0ae0
+    // Linux XP2 RVA 0x240f6f0
+    // Linux XP2 RVA 0x23b0b30
+    // Linux XP2 RVA 0x240f730
+    auto changed = [weak](const Simulation::Requirements::CityView& city) {
+        if (auto self = weak.lock()) self->OnCityLoyaltyScoreChanged(city);
+    };
+    subscriptions_[0] = queries_.signals.loyalty.Subscribe(std::move(changed));
     return true;
 }
 

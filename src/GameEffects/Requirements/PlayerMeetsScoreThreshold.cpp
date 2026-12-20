@@ -61,7 +61,13 @@ GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
     const auto* subject = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
     if (!game || !subject) return GameEffects::RequirementState::NotMet;
     const auto& majors = game->GetPlayerManager().GetAliveMajors();
-    if (std::ranges::find(majors, int(subject->GetPlayerId())) == majors.end()) return GameEffects::RequirementState::NotMet;
+    const int id = int(subject->GetPlayerId());
+    // Linux XP2 RVA 0x2404970
+    const auto matches = [&id](const GameCore::Player::Instance* major) {
+        return major && major->GetID() == id;
+    };
+    if (std::ranges::none_of(majors, matches, [game](int slot) { return game->GetPlayer(slot); }))
+        return RequirementState::NotMet;
     const auto* player = subject->GetPlayer();
     return player && player->score >= GetRequiredScoreThisDifficulty(player->difficulty) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }

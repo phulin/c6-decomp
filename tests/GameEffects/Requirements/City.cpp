@@ -1,3 +1,4 @@
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
@@ -196,23 +197,31 @@ void population() {
 
 void loyalty() {
     Fixture f;
-    GameEffects::Requirements::CityHasFullLoyalty condition(f.queries);
-    check(condition.Initialize(f.params) && condition.IsMet(), "exact maximum");
+    using Loyalty = GameEffects::Requirements::CityHasFullLoyalty;
+    GameEffects::RequirementSystem system;
+    const auto type = GameCore::Utilities::MakeHash("REQUIREMENT_CITY_HAS_FULL_LOYALTY");
+    check(RegisterLeaf<Loyalty>(system, type, "REQUIREMENT_CITY_HAS_FULL_LOYALTY", f.queries),
+          "register loyalty with city queries");
+    auto condition = std::dynamic_pointer_cast<Loyalty>(system.leaf_types.at(type).create());
+    check(condition && condition->Initialize(f.params) && condition->IsMet(), "exact maximum");
     --f.identity.loyalty_q8;
-    condition.OnCityLoyaltyScoreChanged(f.other);
+    f.signals.loyalty.Emit(f.other);
     f.signals.loyalty.Emit(f.second);
-    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "loyalty matches both owner and city ID");
+    check(condition->IsMet() && condition->Test() == GameEffects::RequirementState::NotMet, "loyalty matches both owner and city ID");
     f.signals.loyalty.Emit(f.city);
-    check(!condition.IsMet(), "one Q8 unit below full");
+    check(!condition->IsMet(), "one Q8 unit below full");
     f.rules.maximum = 95;
-    condition.OnCityLoyaltyScoreChanged(f.city);
-    check(condition.IsMet(), "above changed maximum");
+    condition->OnCityLoyaltyScoreChanged(f.city);
+    check(condition->IsMet(), "above changed maximum");
     f.queries.rules = nullptr;
-    GameEffects::Requirements::CityHasFullLoyalty missing(f.queries);
-    check(missing.Initialize(f.params) && !missing.IsMet(), "no global parameters");
+    auto missing = std::make_shared<GameEffects::Requirements::CityHasFullLoyalty>(f.queries);
+    check(missing->Initialize(f.params) && !missing->IsMet(), "no global parameters");
     f.params.context = f.subject;
     f.params.subject.reset();
-    check(condition.Initialize(f.params) && !condition.IsMet(), "no loyalty context fallback");
+    check(condition->Initialize(f.params) && !condition->IsMet(), "no loyalty context fallback");
+    missing.reset();
+    condition.reset();
+    check(f.signals.loyalty.Empty(), "loyalty subscriptions released after reinitialization");
 }
 
 void garrison() {
