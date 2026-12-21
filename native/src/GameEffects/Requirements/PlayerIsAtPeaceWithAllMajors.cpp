@@ -54,7 +54,7 @@ bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& par
 RequirementState PlayerIsAtPeaceWithAllMajors::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (id != player->GetID() && player->IsAtWarWith(id)) return RequirementState::NotMet;
+        if (player->GetID() != id && player->IsAtWarWith(id)) return RequirementState::NotMet;
     }
     return RequirementState::Met;
 }
