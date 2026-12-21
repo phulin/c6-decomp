@@ -30,6 +30,16 @@ PlayerMajorityReligionIsOwner::~PlayerMajorityReligionIsOwner() {
     m_OnCityChangesReligionEventHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x2387620
+void PlayerMajorityReligionIsOwner::OnCityChangedReligion(
+    const GameCore::City::Instance* city,
+    const GameCore::ReligionTypes&,
+    const GameCore::ReligionTypes&) {
+    if (!city) return;
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (subject && city->GetOwner() == subject->GetPlayerId()) Invalidate();
+}
+
 // Linux XP2 RVA 0x2387400
 bool PlayerMajorityReligionIsOwner::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
