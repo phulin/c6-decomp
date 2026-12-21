@@ -39,8 +39,9 @@ PlayerHasCompletedProject::~PlayerHasCompletedProject() {
 RequirementState PlayerHasCompletedProject::Test() {
     if (m_Project == GameCore::ProjectTypes::NO_PROJECT) return RequirementState::NeverMet;
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    return view && view->GetPlayer()->GetStats().GetNumProjectsAdvanced(m_Project) >= m_MinimumCompletions.AsInt()
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view && view->GetPlayer()->GetStats().GetNumProjectsAdvanced(m_Project) >= m_MinimumCompletions.AsInt())
+        return RequirementState::AlwaysMet;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2381190
