@@ -51,7 +51,7 @@ bool CombatResults::GetItems(ModifierObjectReferenceList& items) {
 
 // Linux XP2 RVA 0x233fbe0
 void CombatResults::OnCombatOccurred(const GameCore::Combat::Results& results) {
-    AddItem(MakeObject(&results));
+    SimpleCollection::AddItem(MakeObject(&results));
 }
 
 } // namespace GameEffects::Collections
