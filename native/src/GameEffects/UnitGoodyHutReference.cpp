@@ -13,4 +13,15 @@ GameEffects::UnitGoodyHutReference UnitGoodyHutReference::Create(GameCore::Unit:
     return {unit, goody};
 }
 
+template<class T>
+bool ComponentID_LessThan(const T* a, const T* b);
+
+template<>
+bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Unit::Instance* b);
+
+// Linux XP2 RVA 0x23de1a0
+bool UnitGoodyHutReference::operator<(const GameEffects::UnitGoodyHutReference & other) const {
+    return ComponentID_LessThan(Unit, other.Unit) && eGoodyHut < other.eGoodyHut;
+}
+
 } // namespace GameEffects

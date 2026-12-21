@@ -1,3 +1,6 @@
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Cities.hpp"
@@ -565,6 +568,24 @@ void Stats::UnitUpgraded(Unit::Instance * pkUnit) {
         UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
         UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
     }
+}
+
+// Linux XP2 RVA 0x2b82050
+int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
+    (void)Definitions::GetWMDDefinitions();
+    return GetPlayer().GetWMDs().GetWMDs()[int(eWMD)];
+}
+
+// Linux XP2 RVA 0x2b820a0
+void Stats::ChangeWMDCityHits(int iDelta) {
+    m_iWMDCityHits = int(unsigned(m_iWMDCityHits.get()) + unsigned(iDelta));
+    Context::Globals::GetGame()->GetSignals().OnWMDCityHitsChanged.Dispatch(&GetPlayer(), m_iWMDCityHits.get());
+}
+
+// Linux XP2 RVA 0x2b837a0
+void Stats::SendDiploVPSignal(int iChangeAmount, bool bFromResolution) {
+    Context::Globals::GetGame()->GetSignals().OnDiplomaticVPChanged.Dispatch(
+        GetPlayer().GetID(), iChangeAmount, bFromResolution);
 }
 
 } // namespace GameCore::Player

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -39,6 +40,22 @@ bool DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize(const GameEff
     m_deltaUnits = std::max(1, args.GetNumericValue("DeltaUnits", 5).AsInt());
     m_maxSteps = args.GetNumericValue("MaxSteps", 4).AsInt();
     m_adjustPerStep = args.GetNumericValue("AdjustPerStep", 4).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235ffb0
+bool DiplomacyAgendaAmbiorixArmy::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const int ours = GetOwner()->GetStats().GetNumCombatUnits();
+    if (m_deltaUnits <= 0) m_deltaUnits = 1;
+    const int theirs = object->GetStats().GetNumCombatUnits();
+    int value = 0;
+    if (ours >= m_minUnitsNeeded || theirs >= m_minUnitsNeeded) {
+        const int steps = int(unsigned(theirs) - unsigned(ours)) / m_deltaUnits;
+        const int minimum = int(0u - m_maxSteps);
+        value = int(unsigned(std::min(m_maxSteps, std::max(minimum, steps))) * m_adjustPerStep);
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

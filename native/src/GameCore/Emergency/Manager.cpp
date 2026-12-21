@@ -1,3 +1,9 @@
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -142,6 +148,86 @@ void Manager::GetPendingEmergencies(Manager::EmergencyItemConstReferences & arra
                                    entry.GetEndingTurn() == entry.GetStartingTurn())) continue;
         if (entry.GetEndingTurn() == -1) arrayToFill.push_back(&entry);
     }
+}
+
+// Linux XP2 RVA 0x292fe20
+void Manager::ApplyPeace(GameCore::Emergency::Instance * pInstance) {
+    if (!pInstance) return;
+    const auto& relations = Game::DiplomaticRelations::Get();
+    for (auto a = pInstance->GetMemberPlayers(); a != pInstance->GetMemberPlayersEnd(); ++a) {
+        auto& player = Player::Manager::GetInstance().GetPlayer(*a);
+        for (auto b = a + 1; b != pInstance->GetMemberPlayersEnd(); ++b)
+            if (relations.IsAtWar(*a, *b)) player.EditDiplomacy().MakePeaceWith(*b, true);
+    }
+}
+
+// Linux XP2 RVA 0x2930050
+void Manager::ApplyNotDeclaredFriends(GameCore::Emergency::Instance * pInstance) {
+    if (!pInstance) return;
+    const auto& relations = Game::DiplomaticRelations::Get();
+    for (auto it = pInstance->GetMemberPlayers(); it != pInstance->GetMemberPlayersEnd(); ++it) {
+        if (relations.HasDeclaredFriendship(*it, pInstance->GetTarget()))
+            Context::Globals::EditPlayer(*it).EditDiplomacy().SetHasDeclaredFriendship(pInstance->GetTarget(), false);
+    }
+}
+
+namespace {
+template<class Action>
+void ForEachEmergencyPair(Instance* instance, Action action) {
+    if (!instance) return;
+    for (auto a = instance->GetMemberPlayers(); a != instance->GetMemberPlayersEnd(); ++a) {
+        for (auto b = instance->GetMemberPlayersEnd(); b != instance->GetMemberPlayers(); --b) {
+            if (b == instance->GetMemberPlayersEnd()) continue;
+            if (a == b) break;
+            action(*a, *b);
+            action(*b, *a);
+        }
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x29300e0
+void Manager::ApplyOpenBorders(GameCore::Emergency::Instance * pInstance) {
+    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
+        Context::Globals::EditPlayer(a).EditDiplomacy().SetHasOpenBordersFrom(b, true);
+    });
+}
+
+// Linux XP2 RVA 0x2930760
+void Manager::RemoveOpenBorders(GameCore::Emergency::Instance * pInstance) {
+    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
+        Context::Globals::EditPlayer(a).EditDiplomacy().SetHasOpenBordersFrom(b, false);
+    });
+}
+
+// Linux XP2 RVA 0x2930190
+void Manager::ApplySharedVis(GameCore::Emergency::Instance * pInstance) {
+    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
+        Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
+    });
+}
+
+// Linux XP2 RVA 0x2930810
+void Manager::RemoveSharedVis(GameCore::Emergency::Instance * pInstance) {
+    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
+        Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(a, b);
+    });
+}
+
+// Linux XP2 RVA 0x2930220
+void Manager::TargetNeedsToLookAtEmergency(GameCore::Emergency::Instance * pEmergency) {
+    if (!pEmergency) return;
+    if (pEmergency->m_InviteesLooked.size() != pEmergency->m_Members.size() + 1)
+        pEmergency->m_InviteesLooked.resize(pEmergency->m_Members.size() + 1);
+    pEmergency->SetPlayerExamined(pEmergency->eTarget, false);
+}
+
+// Linux XP2 RVA 0x29308a0
+void Manager::MembersNeedToLookAtEmergency(GameCore::Emergency::Instance * pEmergency) {
+    if (!pEmergency) return;
+    if (pEmergency->m_InviteesLooked.size() != pEmergency->m_Members.size() + 1)
+        pEmergency->m_InviteesLooked.resize(pEmergency->m_Members.size() + 1);
+    for (auto member : pEmergency->m_Members) pEmergency->SetPlayerExamined(member, false);
 }
 
 } // namespace GameCore::Emergency

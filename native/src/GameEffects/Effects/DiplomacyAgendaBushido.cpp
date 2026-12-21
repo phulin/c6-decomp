@@ -1,3 +1,5 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -7,6 +9,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_CULTURE; }
 
 // Linux XP2 RVA 0x23614c0
 bool GameEffects::Effects::DiplomacyAgendaBushido::SupportsRemove() const {
@@ -37,6 +41,14 @@ bool DiplomacyAgendaBushido::DiplomacySimpleEffect_Initialize(const GameEffects:
     m_FollowsBushidoBonus = args.GetNumericValue("FollowsBushidoBonus", 8).AsInt();
     m_IgnoresBushidoPenalty = args.GetNumericValue("IgnoresBushidoPenalty", -6).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x2361440
+int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlayer) {
+    const auto& player = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const int faith = player.GetYieldRate(GameCore::YIELD_FAITH).AsInt();
+    const int culture = player.GetYieldRate(GameCore::YIELD_CULTURE).AsInt();
+    return std::max(1, int(unsigned(faith) + unsigned(culture)));
 }
 
 } // namespace GameEffects::Effects

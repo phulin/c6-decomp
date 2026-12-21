@@ -1,3 +1,6 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaZealot.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +30,20 @@ bool DiplomacyAgendaZealot::DiplomacySimpleEffect_Initialize(const GameEffects::
     const ArgumentProcessor args(parameters);
     m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
     m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -6).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2365b20
+bool DiplomacyAgendaZealot::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int value = 0;
+    if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
+        const auto founded = GetOwner()->GetReligion().GetReligionTypeCreated();
+        if (int(founded) > 0)
+            value = object->GetReligion().GetReligionInMajorityOfCities() == founded
+                ? m_TopRankingDiploMod : m_BottomRankingDiploMod;
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

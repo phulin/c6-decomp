@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -40,6 +41,18 @@ bool DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize(const GameEf
     m_maxPenalty = args.GetNumericValue("MaxPenalty", 12).AsInt();
     m_incrementPeace = args.GetNumericValue("IncrementPeace", 10).AsInt();
     m_incrementWar = args.GetNumericValue("IncrementWar", 5).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2365010
+bool DiplomacyAgendaTrieuDefender::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const auto other = object->GetID();
+    const bool war = GetOwner()->GetDiplomacy().IsAtWarWith(other);
+    SetMaxValue(war ? int(0u - m_maxPenalty) : m_maxBonus);
+    SetInitialValue(war ? -1 : 1);
+    SetIncrementValue(war ? -1 : 1);
+    SetIncrementTurns(war ? m_incrementWar : m_incrementPeace);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

@@ -1,3 +1,11 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameEffects/Effects/DiplomacyAgendaAyyubidDynasty.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -35,6 +43,23 @@ bool DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize(const GameE
     m_StartedOtherReligionPenalty = args.GetNumericValue("StartedOtherReligionPenalty", -4).AsInt();
     m_FightingOurReligionPenalty = args.GetNumericValue("FightingOurReligionPenalty", -8).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x2360970
+bool DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion) {
+    const auto& player = GameCore::Context::Globals::GetPlayer(ePlayer);
+    for (const auto* major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (player.GetDiplomacy().IsAtWarWith(major->GetID()) &&
+            major->GetReligion().GetReligionInMajorityOfCities() == eReligion) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2360a00
+bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerTypes ePlayer, GameCore::BuildingTypes eBuilding) {
+    for (const auto& city : GameCore::Context::Globals::GetPlayer(ePlayer).GetCities().GetList())
+        if (city.GetBuildings().HasBuilding(eBuilding)) return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaTurtler.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +29,18 @@ bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects:
     const ArgumentProcessor args(parameters);
     m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 4).AsInt();
     m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -6).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc0e0
+bool DiplomacyAgendaTurtler::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int value = 0;
+    if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
+        value = object->GetCities().GetNumOriginalCapitalsCaptured() > 0
+            ? m_BottomRankingDiploMod : m_TopRankingDiploMod;
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

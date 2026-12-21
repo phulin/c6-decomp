@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Requirements/OpponentIsOtherReligion.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -28,5 +29,19 @@ const char * OpponentIsOtherReligion::GetTypeName() {
 
 // Linux XP2 RVA 0x237b530
 void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237b6a0
+bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) {
+    const auto& first = GameCore::Context::Globals::GetPlayer(ePlayer1);
+    const auto& second = GameCore::Context::Globals::GetPlayer(ePlayer2);
+    const auto following = [](const GameCore::Player::Instance& player) {
+        const auto created = player.GetReligion().GetReligionTypeCreated();
+        return created == GameCore::ReligionTypes::NO_RELIGION
+            ? player.GetReligion().GetReligionInMajorityOfCities() : created;
+    };
+    const auto a = following(first);
+    const auto b = following(second);
+    return a != GameCore::ReligionTypes::NO_RELIGION && b != GameCore::ReligionTypes::NO_RELIGION && a != b;
+}
 
 } // namespace GameEffects::Requirements

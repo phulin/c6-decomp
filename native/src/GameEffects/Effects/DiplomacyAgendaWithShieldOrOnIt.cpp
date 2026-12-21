@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -46,6 +47,14 @@ bool DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize(const Gam
     m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 10).AsInt();
     m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
     m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2365970
+bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    SetModifierValue(CalculateScore(object->GetID()));
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    DiplomacySimpleEffect::Remove(object, modifierId);
     return true;
 }
 
