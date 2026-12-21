@@ -47,16 +47,17 @@ void CityHasBuilding::OnBuildingChanged(const GameCore::City::Instance * city, c
 
 // Linux XP2 RVA 0x23756f0
 RequirementState CityHasBuilding::Test() {
-    auto result = RequirementState::NotMet;
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (city) {
-        const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-        const auto type = owner.GetCities().GetBuildBuilding(m_BuildingType);
-        if (city->GetBuildings().HasBuilding(type) && !city->GetBuildings().IsPillaged(type))
-            result = RequirementState::Met;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city) {
+            const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto type = owner.GetCities().GetBuildBuilding(m_BuildingType);
+            if (city->GetBuildings().HasBuilding(type) && !city->GetBuildings().IsPillaged(type))
+                return RequirementState::Met;
+        }
     }
-    return result;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
