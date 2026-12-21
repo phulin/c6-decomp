@@ -62,6 +62,7 @@
 #include "GameCore/Lua/XP2/IPlayerResources.hpp"
 #include "GameCore/Lua/XP2/IPlayerStats.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
+#include "GameCore/Lua/PlayerReference.hpp"
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -87,7 +88,9 @@ bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraP
 
 // Linux XP2 RVA 0x2ce8290
 GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
-    return IPlayer::GetPlayerID(L, iParamIndex);
+    if (CheckScopedInstanceType(L, iParamIndex, IPlayer::GetTypeName()))
+        return IPlayer::GetInstance(L, iParamIndex, true)->m_id;
+    return static_cast<PlayerTypes>(lua_isnumber(L, iParamIndex) ? lua_tointeger(L, iParamIndex) : -1);
 }
 
 // Linux XP2 RVA 0x2ce8ad0
@@ -181,18 +184,23 @@ int GetNumberOrHash(lua_State* L, int index) {
 // Linux XP2 RVA 0x2ce83b0
 bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
     if (!lua_istable(L, index)) return false;
-    for (int i = 1; ; ++i) {
-        lua_rawgeti(L, index, i);
-        const int type = lua_type(L, -1);
+    lua_rawgeti(L, index, 1);
+    int type = lua_type(L, -1);
+    for (int i = 2; ; ++i) {
         if (type == 3) {
             out.push_back(lua_tointeger(L, -1));
         } else if (type == 4) {
             if (const char* name = lua_tostring(L, -1))
                 out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(name)));
+        } else if (type == 0) {
+            break;
         }
         lua_pop(L, 1);
-        if (type == 0) return true;
+        lua_rawgeti(L, index, i);
+        type = lua_type(L, -1);
     }
+    lua_pop(L, 1);
+    return true;
 }
 
 } // namespace GameCore::Lua::Utility
