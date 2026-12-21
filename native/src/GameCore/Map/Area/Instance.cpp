@@ -6,7 +6,7 @@
 #include <numeric>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -54,11 +54,6 @@ int Area::Instance::GetID() const {
     return m_iID;
 }
 
-// Linux XP2 RVA 0x2cc5470
-bool Area::Instance::IsWater() const {
-    return m_bWater;
-}
-
 // Linux XP2 RVA 0x2bd0eb0
 bool Area::Instance::IsMountains() const {
     return m_bMountains;
@@ -77,11 +72,6 @@ bool Area::Instance::IsCanyons() const {
 // Linux XP2 RVA 0x2d01540
 void Area::Instance::SetCanyons(bool bValue) {
     m_bCanyons = bValue;
-}
-
-// Linux XP2 RVA 0x2127c30
-int Area::Instance::GetPlotCount() const {
-    return m_iPlotCount;
 }
 
 // Linux XP2 RVA 0x2d014f0
