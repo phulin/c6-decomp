@@ -57,11 +57,15 @@ void CityHasBuildingTier::OnBuildingDestroyed(
 // Linux XP2 RVA 0x23f1f90
 RequirementState CityHasBuildingTier::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    return city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city) {
+            GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            if (city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier))
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
