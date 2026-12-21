@@ -62,12 +62,18 @@ void CityHasGovernor::OnGovernorRemoved(
 RequirementState CityHasGovernor::Test() {
     auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    auto* city = view ? view->EditCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
-    if (!governor || (!governor->IsEstablished() && m_Established)) return RequirementState::NotMet;
-    return RequirementState::Met;
+    if (view) {
+        auto* city = view->EditCity();
+        if (city) {
+            const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
+            if (governor) {
+                if (governor->IsEstablished()) return RequirementState::Met;
+                if (!m_Established) return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
