@@ -29,6 +29,7 @@ CityDistricts::~CityDistricts() {
 
 // Linux XP2 RVA 0x239b330
 bool CityDistricts::GetItems(ModifierObjectReferenceList& items) {
+    ModifierObjectReferenceList list;
     auto* owner = GetOwner()->QueryInterface<ICityInterface>();
     if (!owner) return true;
     const auto* city = owner->GetCity();
@@ -47,19 +48,21 @@ bool CityDistricts::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<ICityInterface>();
     if (!owner) return false;
     const auto id = owner->GetCityComponentId();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnDistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+    const auto onDistrictBuilt =
         // Linux XP2 RVA 0x240c080
         [this, id](GameCore::District::Instance* district, bool) {
             if (district->GetCity()->GetComponentID() == id && district->IsComplete() && !district->IsMarkedForDelete())
-                AddItem(MakeObject(district));
-        });
-    m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(
+                SimpleCollection::AddItem(MakeObject(district));
+        };
+    const auto onDistrictDestroyed =
         // Linux XP2 RVA 0x240c220
         [this, id](GameCore::District::Instance* district) {
             if (district->GetCity()->GetComponentID() == id)
-                RemoveItem(MakeObject(district));
-        });
+                SimpleCollection::RemoveItem(MakeObject(district));
+        };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(onDistrictBuilt);
+    m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(onDistrictDestroyed);
     return true;
 }
 
