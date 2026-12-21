@@ -22,8 +22,10 @@ Results::Results()
       m_bLocationPillaged(false), m_eWMDType(WMDTypes::NO_WMD), m_iWMDStrikeRange(0),
       m_eWMDStatus(WMD_NONE), m_bVisualize(false), m_bAttackedAdvancedVis(false),
       m_iDamageMemberCount(0) {
-    for (auto& unit : m_pUnits) unit = nullptr;
-    for (auto& district : m_pDistricts) district = nullptr;
+    for (int i = 0; i < MEMBER_COUNT; ++i) {
+        m_pUnits[i] = nullptr;
+        m_pDistricts[i] = nullptr;
+    }
 }
 
 } // namespace GameCore::Combat
@@ -147,12 +149,12 @@ void Results::SetDamageMemberCount(int iDamageMemberCount) {
 
 // Linux XP2 RVA 0x21009e0
 const Member* Results::GetCombatMember(CombatMemberTypes memberType) const {
-    return memberType < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
+    return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
 }
 
 // Linux XP2 RVA 0x28e0520
 Member* Results::EditCombatMember(CombatMemberTypes memberType) {
-    return memberType < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
+    return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
 }
 
 // Linux XP2 RVA 0x21009d0
