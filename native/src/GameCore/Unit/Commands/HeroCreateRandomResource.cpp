@@ -5,6 +5,7 @@
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void HeroCreateRandomResource::Register() {
 
 // Linux XP2 RVA 0x2d84be0
 HeroCreateRandomResource* HeroCreateRandomResource::Create() {
-    return new HeroCreateRandomResource();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.cpp",
+        34, 51, 0) HeroCreateRandomResource();
 }
 
 // Linux XP2 RVA 0x2d84c50
