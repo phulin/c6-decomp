@@ -2,6 +2,7 @@
 
 #include "GameCore/Message/SignalBase/ProtoSignal.hpp"
 #include "GameCore/Message/Handle.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Message/SignalBase/CollectorInvocation.inl"
 
 namespace GameCore::Message::SignalBase {
@@ -41,7 +42,8 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() {
 // Linux XP2 template ProtoSignal.SignalLink.AddBefore
 template<class Collector, class R, class... Args>
 size_t ProtoSignal<R(Args...), Collector>::SignalLink::AddBefore(const CallbackFunction& callback) {
-    auto* link = new SignalLink(callback);
+    auto* link = new (Platform::GetMemBlockType(),
+        "../../../Civ6/Src/GameCore/Shared/Signals.h", 117, 51, 0) SignalLink(callback);
     link->Prev = Prev;
     link->Next = this;
     Prev->Next = link;
@@ -53,9 +55,11 @@ size_t ProtoSignal<R(Args...), Collector>::SignalLink::AddBefore(const CallbackF
 template<class Collector, class R, class... Args>
 void ProtoSignal<R(Args...), Collector>::EnsureRing() {
     if (m_callbackRing) return;
-    m_callbackRing = new SignalLink({});
+    m_callbackRing = new (Platform::GetMemBlockType(),
+        "../../../Civ6/Src/GameCore/Shared/Signals.h", 148, 51, 0) SignalLink({});
     m_callbackRing->Inc_Ref();
-    m_callbackRing->Next = m_callbackRing->Prev = m_callbackRing;
+    m_callbackRing->Next = m_callbackRing;
+    m_callbackRing->Prev = m_callbackRing;
 }
 
 // Linux XP2 template ProtoSignal.ProtoSignal
