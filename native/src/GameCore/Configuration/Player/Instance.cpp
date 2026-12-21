@@ -163,17 +163,26 @@ PlotCoord Instance::GetStartingPosition() const {
 
 // Linux XP2 RVA 0x28ec1a0
 bool Instance::IsParticipant() const {
-    return Detail::IsParticipant(GetSlotStatus());
+    return (static_cast<int>(GetSlotStatus()) | 2) == 3;
 }
 
 // Linux XP2 RVA 0x28ec1c0
 bool Instance::IsPossibleParticipant() const {
-    return Detail::IsPossibleParticipant(GetSlotStatus());
+    switch (GetSlotStatus()) {
+    case SlotStatus::SS_OPEN:
+    case SlotStatus::SS_COMPUTER:
+    case SlotStatus::SS_TAKEN:
+    case SlotStatus::SS_CANDIDATE_COMPUTER:
+        return true;
+    default:
+        return false;
+    }
 }
 
 // Linux XP2 RVA 0x28ec1e0
 bool Instance::IsAvailable() const {
-    return Detail::IsAvailable(GetSlotStatus());
+    const auto status = GetSlotStatus();
+    return status == SlotStatus::SS_OPEN || status == SlotStatus::SS_CANDIDATE_COMPUTER;
 }
 
 // Linux XP2 RVA 0x28ec230
@@ -258,27 +267,32 @@ void Instance::SetCivilizationLevelTypeName(const char* pszTypeName) {
 
 // Linux XP2 RVA 0x28eb7a0
 void Instance::SetLeaderTypeName(const char* pszTypeName) {
-    LeaderRandomPoolTypes pool = LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT;
-    if (pszTypeName && *pszTypeName && Platform::_stricmp(pszTypeName, "RANDOM") != 0) {
-        if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
-            pool = LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1;
-        } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
-            pool = LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2;
-        } else {
-            if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
-                m_pkVariants->RemoveVariant(Key_LeaderTypeName);
-                m_pkVariants->RemoveVariant(Key_LeaderTypeID);
-            } else {
-                m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
-                m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
-            }
-            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
-            return;
-        }
+    if (!pszTypeName || !*pszTypeName || Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
+        return;
     }
-    m_pkVariants->SetVariant(Key_LeaderTypeName, "");
-    m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
-    m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(pool));
+    if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1));
+        return;
+    }
+    if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2));
+        return;
+    }
+    if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
+        m_pkVariants->RemoveVariant(Key_LeaderTypeName);
+        m_pkVariants->RemoveVariant(Key_LeaderTypeID);
+    } else {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
+        m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
+    }
+    m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
 }
 
 // Linux XP2 RVA 0x28eb9f0
