@@ -118,7 +118,9 @@ uint ResolutionUnitOperationTarget::GetFinalTargetIndex() const {
 ::Serialization::OStream& ResolutionUnitOperationTarget::Write(::Serialization::OStream& saveTo) const {
     saveTo << 3;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_Operation), Definitions::GetUnitDefinitions());
-    return saveTo << m_possibleTargets << m_chosenTargets;
+    saveTo << m_possibleTargets;
+    saveTo << m_chosenTargets;
+    return saveTo;
 }
 
 // Linux XP2 RVA 0x2c5f270
