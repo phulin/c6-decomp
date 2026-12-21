@@ -32,4 +32,10 @@ bool AdjustPlayerGoldInterestPercent::Apply(GameEffects::PlayerReference object)
     return true;
 }
 
+// Linux XP2 RVA 0x234eb70
+bool AdjustPlayerGoldInterestPercent::Remove(GameEffects::PlayerReference object) {
+    object->EditTreasury().ChangeGoldInterestPercent(m_Percent * GameCore::FixedPoint(-1));
+    return true;
+}
+
 } // namespace GameEffects::Effects
