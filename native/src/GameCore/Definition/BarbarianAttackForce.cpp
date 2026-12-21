@@ -89,8 +89,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9410
 void BarbarianAttackForce::SetAttackForceType(const char * attackForceType) {
-    m_AttackForceType = attackForceType ? attackForceType : "";
-    m_AttackForceTypeHash = attackForceType ? GameCore::Utilities::MakeHash(attackForceType) : 0;
+    if (attackForceType) {
+        m_AttackForceType = attackForceType;
+        m_AttackForceTypeHash = GameCore::Utilities::MakeHash(attackForceType);
+    } else {
+        m_AttackForceType.Empty();
+        m_AttackForceTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21e9450
@@ -147,22 +152,22 @@ const char * BarbarianAttackForce::GetTypeName() const {
 
 // Linux XP2 RVA 0x26b32a0
 const char * BarbarianAttackForce::GetMeleeTag() const {
-    return m_MeleeTag ? m_MeleeTag.Get().c_str() : nullptr;
+    return m_MeleeTag.IsValid() ? m_MeleeTag.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x26b32d0
 const char * BarbarianAttackForce::GetRangeTag() const {
-    return m_RangeTag ? m_RangeTag.Get().c_str() : nullptr;
+    return m_RangeTag.IsValid() ? m_RangeTag.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x26b3300
 const char * BarbarianAttackForce::GetSiegeTag() const {
-    return m_SiegeTag ? m_SiegeTag.Get().c_str() : nullptr;
+    return m_SiegeTag.IsValid() ? m_SiegeTag.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x26b3330
 const char * BarbarianAttackForce::GetSupportTag() const {
-    return m_SupportTag ? m_SupportTag.Get().c_str() : nullptr;
+    return m_SupportTag.IsValid() ? m_SupportTag.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2829990
