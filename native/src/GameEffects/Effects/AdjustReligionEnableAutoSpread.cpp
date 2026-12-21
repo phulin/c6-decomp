@@ -33,6 +33,18 @@ bool AdjustReligionEnableAutoSpread::Initialize(const GameEffects::EffectParamet
     return true;
 }
 
+// Linux XP2 RVA 0x2353910
+bool AdjustReligionEnableAutoSpread::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)player;
+    GameCore::Game::Religion* religions = &GameCore::Game::Religion::Edit();
+    if (religions->GetReligion(religionType) == nullptr) return false;
+    religions->GetReligion(religionType)->SetAutoSpreadsToNewCities(m_Enable != 0);
+    return true;
+}
+
 // Linux XP2 RVA 0x2353970
 bool AdjustReligionEnableAutoSpread::Remove(GameEffects::BeliefReference object) { return false; }
 
