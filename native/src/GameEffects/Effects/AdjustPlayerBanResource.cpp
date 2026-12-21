@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
