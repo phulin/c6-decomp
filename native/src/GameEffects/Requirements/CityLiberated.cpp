@@ -13,6 +13,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,18 @@ const char* CityLiberated::GetTypeName() {
     return "REQUIREMENT_CITY_LIBERATED";
 }
 
+// Linux XP2 RVA 0x23b3520
+bool CityLiberated::OnInitialize(const RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_onlyOwnersCity = arguments.GetBooleanValue("OnlyOwnersCity", true);
+    m_OnCityLiberatedHandle = parameters.GameEffects.GetSignals().OnCityLiberated.Subscribe(
+        // Linux XP2 RVA 0x2410b20
+        [this](GameCore::PlayerTypes eLiberator, const GameCore::City::Instance* city) {
+            OnCityLiberated(eLiberator, city);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x23b36a0
 RequirementState CityLiberated::Test() {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>();
@@ -43,6 +58,23 @@ RequirementState CityLiberated::Test() {
         if (observer.HasMet(id) && history.GetNumCitiesLiberated(id) > 0) return RequirementState::AlwaysMet;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b37a0
+void CityLiberated::OnCityLiberated(
+    GameCore::PlayerTypes eLiberator, const GameCore::City::Instance* city) {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return;
+
+    auto* player = context->EditPlayer();
+    player->GetDiplomacy();
+    const auto subjectId = subject->GetPlayerId();
+    const auto cityOwner = city->GetOwner();
+    if (subjectId == eLiberator &&
+        (!m_onlyOwnersCity || cityOwner == player->GetID())) {
+        Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
