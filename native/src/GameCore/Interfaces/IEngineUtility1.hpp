@@ -5,7 +5,16 @@
 #include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Events/TurnRequest/RequestSubTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
+#include "GameCore/ActionTypes.hpp"
+#include "GameCore/PlayerColorTypes.hpp"
 
+class FAutoArchiveFactory;
+class FGameSyncInterface;
+namespace String { template<unsigned int> class BufferIOPath; }
+namespace Types {
+template<class, class> class Vector;
+namespace LinearAlloc { template<unsigned int, unsigned int> struct Default; }
+}
 namespace Data { class TypedVariantMap; }
 namespace Serialization { class MemoryOStream; class OStream; }
 
@@ -16,8 +25,8 @@ class ILoggingManager1;
 class IAchievements1;
 class IHallofFame1;
 
-// Civ6 EngineUtility address point 0x53a6c90 through SendCacheUpdate
-// at +0xb8. Message and event result types are inferred.
+// Civ6 EngineUtility address point 0x53a6c90 through IsRequestingPlayerReactivation
+// at +0x120. Message, event, path list and manager result types are inferred.
 class IEngineUtility1 : public ICvUnknown {
 public:
     virtual IScriptSystem1* GetScriptSystem() = 0;
@@ -42,6 +51,19 @@ public:
     virtual int SendEvent(unsigned int, const Data::TypedVariantMap&) = 0;
     virtual int SendCacheUpdate(unsigned int, unsigned int, Events::CacheEventStreamID) = 0;
     virtual int SendCacheUpdate(unsigned int, Events::CacheEventStreamID) = 0;
+    virtual int SendStatus(unsigned int, PlayerTypes, const Data::TypedVariantMap&) = 0;
+    virtual int SendNotification(unsigned int, PlayerTypes, const Data::TypedVariantMap&) = 0;
+    virtual PlayerTypes GetNetworkLocalPlayerID() = 0;
+    virtual void GetPathList(const char*, ::Types::Vector<::String::BufferIOPath<260>, ::Types::LinearAlloc::Default<1, 0>>&) = 0;
+    virtual bool GetFolder(const char*, ::String::BufferIOPath<260>&) const = 0;
+    virtual void BeginReportingBlock(unsigned int) = 0;
+    virtual void EndReportingBlock(unsigned int) = 0;
+    virtual unsigned int GetTypeHash(PlayerColorTypes) = 0;
+    virtual const char* GetTypeName(PlayerColorTypes) = 0;
+    virtual FGameSyncInterface* GetGameSyncManager() const = 0;
+    virtual FAutoArchiveFactory* GetAutoArchiveFactory() const = 0;
+    virtual void ActionProcessed(ActionTypes) const = 0;
+    virtual bool IsRequestingPlayerReactivation(PlayerTypes) const = 0;
 };
 
 } // namespace GameCore::Interfaces

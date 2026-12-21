@@ -103,6 +103,19 @@ struct Engine : Interfaces::IEngineUtility1 {
     int SendEvent(unsigned int, const Data::TypedVariantMap&) override { std::abort(); }
     int SendCacheUpdate(unsigned int, unsigned int, Events::CacheEventStreamID) override { std::abort(); }
     int SendCacheUpdate(unsigned int, Events::CacheEventStreamID) override { std::abort(); }
+    int SendStatus(unsigned int, PlayerTypes, const Data::TypedVariantMap&) override { std::abort(); }
+    int SendNotification(unsigned int, PlayerTypes, const Data::TypedVariantMap&) override { std::abort(); }
+    PlayerTypes GetNetworkLocalPlayerID() override { std::abort(); }
+    void GetPathList(const char*, ::Types::Vector<::String::BufferIOPath<260>, ::Types::LinearAlloc::Default<1, 0>>&) override { std::abort(); }
+    bool GetFolder(const char*, ::String::BufferIOPath<260>&) const override { std::abort(); }
+    void BeginReportingBlock(unsigned int) override { std::abort(); }
+    void EndReportingBlock(unsigned int) override { std::abort(); }
+    unsigned int GetTypeHash(PlayerColorTypes) override { std::abort(); }
+    const char* GetTypeName(PlayerColorTypes) override { std::abort(); }
+    FGameSyncInterface* GetGameSyncManager() const override { std::abort(); }
+    FAutoArchiveFactory* GetAutoArchiveFactory() const override { std::abort(); }
+    void ActionProcessed(ActionTypes) const override { std::abort(); }
+    bool IsRequestingPlayerReactivation(PlayerTypes) const override { std::abort(); }
 };
 
 void execution() {

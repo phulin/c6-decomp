@@ -296,6 +296,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Cache::Map::Plot::Instance", "0x27f8670"),
             ("GameCore::Map::CityPlots", "0x2a41900")],
         "GameCore::Game::CivicNode": [("Culture", "0x2977270")],
+        "GameCore::Player::Instance": [("Processor", "0x2b5ae01, 0x2b5ae0d")],
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
         "String::Buffer::Writer": [("Buffer", "0x2c6a3b0")],
         "GameCore::Emergency::Instance": [("Manager", "0x2930220, 0x29308a0")],
