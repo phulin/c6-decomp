@@ -1,8 +1,10 @@
 #include "GameEffects/Effects/AssignGameProperty.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -20,6 +22,51 @@ bool AssignGameProperty::Initialize(const GameEffects::EffectParameters & parame
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
     m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x235d9b0
+bool AssignGameProperty::Apply(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_Value.c_str());
+    } else {
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x235da80
+bool AssignGameProperty::Remove(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
+    if (m_RemoveValue.empty()) {
+        properties.RemoveVariant(m_Key);
+        return true;
+    }
+
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_RemoveValue.c_str());
+    } else {
+        return false;
+    }
     return true;
 }
 
