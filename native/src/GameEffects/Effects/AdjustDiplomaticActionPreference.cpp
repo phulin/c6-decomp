@@ -28,9 +28,39 @@ bool AdjustDiplomaticActionPreference::Initialize(const GameEffects::EffectParam
     for (auto it = indices.begin(); it != end; ++it)
         m_actions.push_back(static_cast<GameCore::AI::DiplomaticActions>(*it));
     m_favored = args.GetBooleanValue("Favored", false);
-    auto* owner = parameters.Owner ? parameters.Owner->QueryInterface<IPlayerInterface>() : nullptr;
-    m_owner = owner ? owner->EditPlayer() : nullptr;
-    return m_owner != nullptr;
+    m_owner = parameters.Owner->QueryInterface<IPlayerInterface>()->EditPlayer();
+    return true;
+}
+
+// Linux XP2 RVA 0x2349fc0
+bool AdjustDiplomaticActionPreference::Apply(GameEffects::PlayerReference player) {
+    auto action = m_actions.begin();
+    const auto end = m_actions.end();
+    for (; action != end; ++action) {
+        if (*action == GameCore::AI::DiplomaticActions::NO_DIPLOMATIC_ACTION)
+            continue;
+        if (m_favored) {
+            m_owner->GetDiplomaticAI().SetPartnerActionPreference(
+                player->GetID(), *action, GameCore::AI::DiplomaticPreference::FAVORED);
+        } else {
+            m_owner->GetDiplomaticAI().SetPartnerActionPreference(
+                player->GetID(), *action, GameCore::AI::DiplomaticPreference::DISFAVORED);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x234a050
+bool AdjustDiplomaticActionPreference::Remove(GameEffects::PlayerReference player) {
+    auto action = m_actions.begin();
+    const auto end = m_actions.end();
+    for (; action != end; ++action) {
+        if (*action == GameCore::AI::DiplomaticActions::NO_DIPLOMATIC_ACTION)
+            continue;
+        m_owner->GetDiplomaticAI().SetPartnerActionPreference(
+            player->GetID(), *action, GameCore::AI::DiplomaticPreference::NEUTRAL);
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects
