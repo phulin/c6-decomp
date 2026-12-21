@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameEffects/Objects/Congress.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -16,3 +19,32 @@ const GameCore::Game::Instance * Congress::GetGame() const { return GameCore::Co
 
 // Linux XP2 RVA 0x23e9c90
 bool GameEffects::Objects::Congress::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e9a20
+GameEffects::ModifierObjectTypeId Congress::GetTypeId() const {
+    return {0x4cc798de, 0x25c9, 0x41ea, {0x8a, 0xad, 0xaa, 0x5f, 0xc2, 0x5f, 0xdc, 0xf7}};
+}
+
+// Linux XP2 RVA 0x23e9ac0
+IModifierObjectInterface* Congress::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23e9ca0
+bool Congress::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Congress::GetTypeId()))
+        return rhs.GetTypeId() < Congress::GetTypeId();
+    return false;
+}
+
+// Linux XP2 RVA 0x23e9d10
+bool Congress::operator==(const IModifierObject& rhs) const {
+    return rhs.GetTypeId() == Congress::GetTypeId();
+}
+
+} // namespace GameEffects::Objects

@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Player.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -52,6 +55,45 @@ const GameCore::Player::Instance * Player::GetPlayer() const {
 const GameCore::Player::List * Player::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ed5b0
+GameEffects::ModifierObjectTypeId Player::GetTypeId() const {
+    return {0x6b60bc36, 0x26ae, 0x423a, {0xbc, 0x40, 0x22, 0x8a, 0x8c, 0x7b, 0x0d, 0x4d}};
+}
+
+// Linux XP2 RVA 0x23ed690
+IModifierObjectInterface* Player::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ed780
+bool Player::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Player&>(rhs);
+    if (m_Player < other.m_Player) return true;
+    if (other.m_Player < m_Player) return false;
+    if (m_SubType < other.m_SubType) return true;
+    if (other.m_SubType < m_SubType) return false;
+    return m_SubValue < other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ed840
+bool Player::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Player&>(rhs);
+    return m_Player == other.m_Player &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
 }
 
 } // namespace GameEffects::Objects

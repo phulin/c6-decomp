@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameEffects/Objects/Unit.hpp"
@@ -75,6 +78,49 @@ const GameCore::Player::Instance * Unit::GetPlayer() const {
 const GameCore::Player::List * Unit::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23f0ce0
+GameEffects::ModifierObjectTypeId Unit::GetTypeId() const {
+    return {0xa06020a3, 0xe437, 0x4735, {0x93, 0x11, 0x43, 0xb6, 0x24, 0x33, 0xad, 0x67}};
+}
+
+// Linux XP2 RVA 0x23f0dd0
+IModifierObjectInterface* Unit::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IUnitInterface::GetInterfaceTypeId())
+        return static_cast<IUnitInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23f1160
+bool Unit::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Unit::GetTypeId()))
+        return rhs.GetTypeId() < Unit::GetTypeId();
+    const auto& other = static_cast<const Unit&>(rhs);
+    if (m_Unit < other.m_Unit) return true;
+    if (other.m_Unit < m_Unit) return false;
+    if (m_SubType < other.m_SubType) return true;
+    if (other.m_SubType < m_SubType) return false;
+    return m_SubValue < other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23f1230
+bool Unit::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Unit::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Unit&>(rhs);
+    return m_Unit == other.m_Unit &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
 }
 
 } // namespace GameEffects::Objects

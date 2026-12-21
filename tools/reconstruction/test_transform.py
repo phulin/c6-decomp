@@ -31,6 +31,17 @@ class TransformTest(unittest.TestCase):
             with self.assertRaises(Skip):
                 apply({}, "{}", (), rules)
 
+    def test_guid_register_order_and_source_agreement(self):
+        row = dict(owner="GameEffects::Objects::City", method="GetTypeId",
+                   native=dict(type="GameEffects::ModifierObjectTypeId", params=[]))
+        code = ("movabs rax,0x4d5f3ad18f769784", "movabs rdx,0x601797ef21c756a5", "ret")
+        body = "{ return Simulation::Modifiers::Events::guid(0x4d5f3ad18f769784ULL, 0x601797ef21c756a5ULL); }"
+        result = objects(row, body, code)
+        self.assertIn("{0x8f769784, 0x3ad1, 0x4d5f, {0xa5, 0x56, 0xc7, 0x21, 0xef, 0x97, 0x17, 0x60}}", result[1])
+        self.assertIsNone(objects(row, body.replace("a5ULL", "a6ULL"), code))
+        self.assertIsNone(objects(row, body, (code[1], code[0], code[2])))
+        self.assertIsNone(objects(row, body, code + ("ret",)))
+
     def test_queue(self):
         row = dict(owner="Game::World", method="Get", signature="exact", dependencies=["PlotCoord"],
                    instructions=31, indirect=2, status="skipped", reason="no-rule")

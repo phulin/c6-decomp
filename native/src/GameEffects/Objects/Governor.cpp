@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Governor.hpp"
@@ -94,6 +97,51 @@ GameCore::GovernorTypes Governor::GetGovernorType() const {
 const GameCore::Player::List * Governor::GetTeamPlayers() const {
     const auto team = GetTeam();
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
+}
+
+// Linux XP2 RVA 0x23ebc20
+GameEffects::ModifierObjectTypeId Governor::GetTypeId() const {
+    return {0x1946c807, 0x04f8, 0x489a, {0x89, 0xe6, 0x8a, 0x7e, 0x1b, 0x9b, 0x33, 0x23}};
+}
+
+// Linux XP2 RVA 0x23ebd30
+IModifierObjectInterface* Governor::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IGovernorInterface::GetInterfaceTypeId())
+        return static_cast<IGovernorInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return static_cast<ICityInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ec0b0
+bool Governor::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Governor::GetTypeId()))
+        return rhs.GetTypeId() < Governor::GetTypeId();
+    const auto& other = static_cast<const Governor&>(rhs);
+    if (m_Governor < other.m_Governor) return true;
+    if (other.m_Governor < m_Governor) return false;
+    if (m_SubType < other.m_SubType) return true;
+    if (other.m_SubType < m_SubType) return false;
+    return m_SubValue < other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ec180
+bool Governor::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Governor::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Governor&>(rhs);
+    return m_Governor == other.m_Governor &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
 }
 
 } // namespace GameEffects::Objects

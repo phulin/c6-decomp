@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Improvement.hpp"
@@ -81,6 +84,47 @@ GameCore::Player::Instance * Improvement::EditPlayer() {
 const GameCore::Player::List * Improvement::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ec9a0
+GameEffects::ModifierObjectTypeId Improvement::GetTypeId() const {
+    return {0x1fac5e3a, 0xd778, 0x451a, {0xa7, 0xa2, 0x11, 0xea, 0x0c, 0x6e, 0x0e, 0x19}};
+}
+
+// Linux XP2 RVA 0x23eca80
+IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    constexpr ModifierObjectInterfaceTypeId improvementId =
+        {0xb9ce0f3a, 0x70aa, 0x4b5d, {0x80, 0x30, 0x31, 0x16, 0x96, 0x85, 0x1d, 0xd6}};
+    if (type == improvementId)
+        return static_cast<IImprovementInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return GetCity() ? static_cast<ICityInterface*>(this) : nullptr;
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ece00
+bool Improvement::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Improvement::GetTypeId()))
+        return rhs.GetTypeId() < Improvement::GetTypeId();
+    const auto& other = static_cast<const Improvement&>(rhs);
+    return m_Improvement < other.m_Improvement;
+}
+
+// Linux XP2 RVA 0x23ece90
+bool Improvement::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Improvement::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Improvement&>(rhs);
+    return m_Improvement == other.m_Improvement;
 }
 
 } // namespace GameEffects::Objects

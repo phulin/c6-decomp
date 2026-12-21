@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameEffects/Objects/ProposedCombat.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Combat.hpp"
@@ -41,3 +44,38 @@ GameEffects::ProposedCombat * GameEffects::Objects::ProposedCombat::EditCombat()
 
 // Linux XP2 RVA 0x23ef660
 const GameEffects::ProposedCombat * GameEffects::Objects::ProposedCombat::GetCombat() const { return &m_ProposedCombat; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ef270
+GameEffects::ModifierObjectTypeId ProposedCombat::GetTypeId() const {
+    return {0x3ff64179, 0x56c6, 0x4894, {0x8a, 0x19, 0x8d, 0x81, 0x93, 0x04, 0x30, 0x96}};
+}
+
+// Linux XP2 RVA 0x23ef310
+IModifierObjectInterface* ProposedCombat::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IProposedCombatInterface::GetInterfaceTypeId())
+        return static_cast<IProposedCombatInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ef540
+bool ProposedCombat::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == ProposedCombat::GetTypeId()))
+        return rhs.GetTypeId() < ProposedCombat::GetTypeId();
+    return ModifierObject::GetInstanceId() < static_cast<const ProposedCombat&>(rhs).ModifierObject::GetInstanceId();
+}
+
+// Linux XP2 RVA 0x23ef5d0
+bool ProposedCombat::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == ProposedCombat::GetTypeId()))
+        return false;
+    return ModifierObject::GetInstanceId() == static_cast<const ProposedCombat&>(rhs).ModifierObject::GetInstanceId();
+}
+
+} // namespace GameEffects::Objects

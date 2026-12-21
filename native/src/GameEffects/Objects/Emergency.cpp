@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -64,6 +67,41 @@ const GameCore::City::Instance * Emergency::GetCity() const {
 GameCore::Player::ComponentID Emergency::GetCityComponentId() const {
     if (const auto* city = GetCity()) return city->GetComponentID();
     return {};
+}
+
+// Linux XP2 RVA 0x23eac80
+GameEffects::ModifierObjectTypeId Emergency::GetTypeId() const {
+    return {0xa832001b, 0x7211, 0x4518, {0x89, 0x93, 0xbd, 0xd8, 0xa0, 0xb4, 0xd5, 0x45}};
+}
+
+// Linux XP2 RVA 0x23eae80
+IModifierObjectInterface* Emergency::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IEmergencyInterface::GetInterfaceTypeId())
+        return static_cast<IEmergencyInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return static_cast<ICityInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23eb120
+bool Emergency::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Emergency::GetTypeId()))
+        return rhs.GetTypeId() < Emergency::GetTypeId();
+    const auto& other = static_cast<const Emergency&>(rhs);
+    return m_Emergency < other.m_Emergency;
+}
+
+// Linux XP2 RVA 0x23eb1e0
+bool Emergency::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Emergency::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Emergency&>(rhs);
+    return m_Emergency == other.m_Emergency;
 }
 
 } // namespace GameEffects::Objects

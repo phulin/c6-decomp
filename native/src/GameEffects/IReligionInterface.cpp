@@ -1,0 +1,11 @@
+#include "GameEffects/IReligionInterface.hpp"
+#include "Types/guid_t.hpp"
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x24fee20
+GameEffects::ModifierObjectInterfaceTypeId IReligionInterface::GetInterfaceTypeId() {
+    return {0x5fc363c4, 0xe394, 0x45a4, {0xa4, 0x3f, 0xed, 0x3d, 0x35, 0x08, 0xa2, 0x98}};
+}
+
+} // namespace GameEffects
