@@ -6,6 +6,7 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -20,6 +21,9 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +32,28 @@ const char * CityHasBuildingTier::GetTypeName() { return "REQUIREMENT_CITY_HAS_G
 
 // Linux XP2 RVA 0x23f1d10
 void CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f1d20
+bool CityHasBuildingTier::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    m_BuildingTier = GameCore::Utilities::MakeHash(
+        arguments.GetStringValue("GovernmentBuildingTier", "").c_str());
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x241a1a0
+        [this](const GameCore::City::Instance* city,
+               const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingConstructed(city, building);
+        });
+    m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(
+        // Linux XP2 RVA 0x241a280
+        [this](const GameCore::City::Instance* city,
+               const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingDestroyed(city, building);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23f1ef0
 // Linux XP2 RVA 0x23f1f70
