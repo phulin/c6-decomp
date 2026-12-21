@@ -18,6 +18,10 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -26,6 +30,36 @@ const char * PlotAdjacentToOwner::GetTypeName() { return "REQUIREMENT_PLOT_ADJAC
 
 // Linux XP2 RVA 0x238bde0
 void PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x238bdf0
+bool PlotAdjacentToOwner::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
+    m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
+
+    const auto& context = GetContext();
+    const auto& subject = GetSubject();
+    const auto* contextPlot = context->QueryInterface<IPlotInterface>();
+    const auto* subjectPlot = subject->QueryInterface<IPlotInterface>();
+    if (contextPlot && subjectPlot) {
+        const auto* contextUnit = context->TryQueryInterface<IUnitInterface>();
+        const auto* subjectUnit = subject->TryQueryInterface<IUnitInterface>();
+        if (contextUnit || subjectUnit) {
+            // Linux XP2 RVA 0x2405e60
+            const auto onUnitMoved = [this](GameCore::Unit::Instance*, const GameCore::PlotCoord&,
+                                            const GameCore::PlotCoord&) { Invalidate(); };
+            if (contextUnit && contextUnit->GetUnit()) {
+                m_OnContextMovedEventHandle = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+                    contextUnit->GetUnitComponentId(), onUnitMoved);
+            }
+            if (subjectUnit && subjectUnit->GetUnit()) {
+                m_OnSubjectMovedEventHandle = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+                    subjectUnit->GetUnitComponentId(), onUnitMoved);
+            }
+        }
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x238c130
 // Linux XP2 RVA 0x238c1b0
