@@ -161,6 +161,11 @@ GameCore::District::Instance * Districts::CreateAt(GameCore::IDType listID) {
     return m_kDistricts.AddAt(listID);
 }
 
+// Linux XP2 RVA 0x2ae12e0
+GameCore::District::Instance * Districts::Find(GameCore::IDType id) const {
+    return m_kDistricts.Find(id);
+}
+
 // Linux XP2 RVA 0x2ae12f0
 int Districts::GetCost(GameCore::DistrictTypes eDistrict) const {
     return m_aCurrentDistrictCost.get()[static_cast<size_t>(eDistrict)];
