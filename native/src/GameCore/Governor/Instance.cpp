@@ -75,22 +75,14 @@ void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
     m_aGrievanceScore.push_back(entry);
 }
 
-namespace Detail {
-
-void RemoveGrievances(GrievenceScoreModifierList& scores, int iDelta, int iTurns) {
-    auto original = scores;
-    scores.clear();
-    for (const auto& entry : original) {
-        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
-            scores.push_back(entry);
-    }
-}
-
-} // namespace Detail
-
 // Linux XP2 RVA 0x2a37610
 void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
-    Detail::RemoveGrievances(m_aGrievanceScore, iDelta, iTurns);
+    auto original = m_aGrievanceScore;
+    m_aGrievanceScore.clear();
+    for (const auto& entry : original) {
+        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
+            m_aGrievanceScore.push_back(entry);
+    }
 }
 
 // Linux XP2 RVA 0x2a36cc0
@@ -105,7 +97,8 @@ void Instance::ChangeIdentityPerTitle(int iDelta) {
     m_iIdentityPerTitle += iDelta;
     Reporting::Event::Type event(0xcb6c9e05u);
     const int owner = static_cast<int>(GetOwner());
-    Reporting::Event::Send(event, owner, static_cast<int>(GetType()));
+    const int type = static_cast<int>(GetType());
+    Reporting::Event::Send(event, owner, type);
 }
 
 } // namespace GameCore::Governor
