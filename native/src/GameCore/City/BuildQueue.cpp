@@ -373,7 +373,8 @@ GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore::Distr
 
 // Linux XP2 RVA 0x2855980
 void BuildQueue::AddDistrictBuildingModifier(GameCore::DistrictTypes eDistrictType, int iModifier) {
-    m_aDistrictBuildingProductionModifiers.push_back({eDistrictType, iModifier});
+    const DistrictBuildingProductionModifier modifier{eDistrictType, iModifier};
+    m_aDistrictBuildingProductionModifiers.push_back(modifier);
 }
 
 // Linux XP2 RVA 0x28570f0
@@ -443,7 +444,8 @@ void BuildQueue::ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit, 
 
 // Linux XP2 RVA 0x285c160
 void BuildQueue::SetModifierValidFeatureDistricts(GameCore::DistrictTypes eNewDistrict, GameCore::FeatureTypes eNewFeature) {
-    m_aFeatureOverrides.push_back({eNewDistrict, eNewFeature});
+    const FeatureOverride override{eNewDistrict, eNewFeature};
+    m_aFeatureOverrides.push_back(override);
 }
 
 // Linux XP2 RVA 0x285c180
@@ -458,7 +460,8 @@ void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eFeature,
 
 // Linux XP2 RVA 0x2857130
 bool BuildQueue::GetValidFeatureForWonder(GameCore::FeatureTypes eFeature) const {
-    return static_cast<uint>(eFeature) < m_abFeaturesValidWonders.size() && m_abFeaturesValidWonders[int(eFeature)];
+    const uint index = static_cast<uint>(eFeature);
+    return index < m_abFeaturesValidWonders.size() && m_abFeaturesValidWonders[index];
 }
 
 // Linux XP2 RVA 0x285c270
@@ -983,7 +986,8 @@ GameCore::MilitaryFormationTypes BuildQueue::GetBestFormationFor(GameCore::UnitT
 
 // Linux XP2 RVA 0x2857780
 bool BuildQueue::GetValidFeatureForDistrict(GameCore::DistrictTypes eValidDistrict, GameCore::FeatureTypes eValidFeature) const {
-    for (uint i = 0; i < m_aFeatureOverrides.size(); ++i) {
+    const int size = static_cast<int>(m_aFeatureOverrides.size());
+    for (int i = 0; i < size; ++i) {
         const auto& row = m_aFeatureOverrides.at(i);
         if (row.eDistrict == eValidDistrict && row.eFeature == eValidFeature) return true;
     }
