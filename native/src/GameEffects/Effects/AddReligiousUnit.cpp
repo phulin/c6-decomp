@@ -46,10 +46,13 @@ bool AddReligiousUnit::Initialize(const GameEffects::EffectParameters & paramete
 
 // Linux XP2 RVA 0x2344680
 bool AddReligiousUnit::Apply(GameEffects::BeliefReference belief) {
-    const GameCore::ReligionTypes type = std::get<1>(std::get<1>(belief));
-    auto & religion = GameCore::Game::Religion::Edit();
-    if (!religion.GetReligion(type)) return false;
-    religion.AddUnit(type, m_Unit);
+    auto [beliefType, source] = belief;
+    auto [player, religion] = source;
+    (void)beliefType;
+    (void)player;
+    GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+    if (gameReligion->GetReligion(religion) == nullptr) return false;
+    gameReligion->AddUnit(religion, m_Unit);
     return true;
 }
 
