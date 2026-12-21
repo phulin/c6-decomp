@@ -32,10 +32,11 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x23aee10
 bool ReplaceGovernmentSlotType::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    const auto & governmentSlotDefinitions = GameCore::Definitions::GetGovernmentSlotDefinitions();
     m_eAddedGovernmentSlotType = GameCore::GovernmentSlotTypes(
-        args.GetDefinitionIndex("AddedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+        args.GetDefinitionIndex("AddedGovernmentSlotType", governmentSlotDefinitions, -1));
     m_eReplacedGovernmentSlotType = GameCore::GovernmentSlotTypes(
-        args.GetDefinitionIndex("ReplacedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+        args.GetDefinitionIndex("ReplacedGovernmentSlotType", governmentSlotDefinitions, -1));
     m_bReplacesAll = args.GetBooleanValue("ReplacesAll", false);
     return true;
 }
