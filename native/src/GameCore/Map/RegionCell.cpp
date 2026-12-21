@@ -7,7 +7,8 @@
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cf4dc0
-RegionCell::RegionCell(GameCore::Map::RegionCell && other) {
+RegionCell::RegionCell(GameCore::Map::RegionCell && other)
+    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
     *this = std::move(other);
 }
 
@@ -102,10 +103,12 @@ GameCore::Map::RegionCell & RegionCell::operator=(GameCore::Map::RegionCell && r
 // Linux XP2 RVA 0x2cf51c0
 void RegionCell::ChangeChokePoint(int from, int to) {
     for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
-        auto& a = m_chokePointCells[i];
-        auto& b = m_chokePointCells[i + 1];
-        if (a == from && b != to) a = to;
-        if (b == from && a != to) b = to;
+        if (m_chokePointCells[i] == from && m_chokePointCells[i + 1] != to) {
+            m_chokePointCells[i] = to;
+        }
+        if (m_chokePointCells[i + 1] == from && m_chokePointCells[i] != to) {
+            m_chokePointCells[i + 1] = to;
+        }
     }
 }
 
@@ -121,7 +124,7 @@ void RegionCell::RemoveLink(int link) {
     }
     for (uint i = 0; i < m_chokePointCells.size();) {
         if (m_chokePointCells[i] == link || m_chokePointCells[i + 1] == link) {
-            m_chokePointCells.erase(m_chokePointCells.begin() + i + 1);
+            m_chokePointCells.erase(m_chokePointCells.begin() + (i + 1));
             m_chokePointCells.erase(m_chokePointCells.begin() + i);
         } else {
             if (m_chokePointCells[i] > link) --m_chokePointCells[i];
