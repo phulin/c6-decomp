@@ -36,9 +36,15 @@ bool AllianceDistricts::GetItems(ModifierObjectReferenceList& items) {
     const auto alliance = owner->GetAlliance();
     auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    for (const auto* player : {first, second}) {
-        if (!player) continue;
-        const auto& roster = player->GetDistricts();
+    {
+        const auto& roster = first->GetDistricts();
+        for (auto it = roster.Begin(); it != roster.End(); ++it) {
+            const auto& district = *it;
+            if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+        }
+    }
+    {
+        const auto& roster = second->GetDistricts();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& district = *it;
             if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
