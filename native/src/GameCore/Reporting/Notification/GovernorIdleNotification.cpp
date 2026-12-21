@@ -49,10 +49,13 @@ Instance* GovernorIdleNotification::Create(Notifications::Types eType, PlayerTyp
 // Linux XP2 RVA 0x2d2d0a0
 bool GovernorIdleNotification::IsExpired() const {
     const auto& player = GetPlayer();
-    if (!player.IsHuman()) return true;
-    const auto& governors = Player::Governors::Get(player);
-    return !governors.HaveIdleGovernors() ||
-        governors.HasTitleBeenConsidered();
+    if (player.IsHuman()) {
+        const auto& governors = Player::Governors::Get(player);
+        if (governors.HaveIdleGovernors() && !governors.HasTitleBeenConsidered()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
