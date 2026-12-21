@@ -20,7 +20,7 @@ class MatcherTest(unittest.TestCase):
         self.sym = Symbol("method", 18, 1, self.rva, 6)
         self.candidate = Symbol("method", 18, 2, 0x10, 6)
         self.external = Symbol("target", 16, 0, 0, 0)
-        self.image = SimpleNamespace(plt={"target": 0x1000}, got={"target": 0x4000},
+        self.image = SimpleNamespace(local_files={}, plt={"target": 0x1000}, got={"target": 0x4000},
                                      functions={"method": [self.sym]}, code=lambda s: self.original)
         self.obj = SimpleNamespace(functions={"method": [self.candidate]}, code=lambda s: self.code,
                                    relocations={2: []})
@@ -324,6 +324,20 @@ class MatcherTest(unittest.TestCase):
         self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
         self.image.functions[helper.name].append(helper._replace(value=0x3010))
         self.assertEqual(self.check().status, "unresolved")
+
+        first, second = self.image.functions[helper.name]
+        self.image.local_files = {first: "Deal.cpp", second: "Other.cpp"}
+        self.image.unit_file = lambda caller: "Deal.cpp"
+        proof = self.resolve(PC32, 0x3000)
+        self.assertEqual(proof.status, "relocated")
+        self.assertEqual(proof.evidence[1]["unit"], "Deal.cpp")
+        self.assertEqual(self.resolve(PC32, 0x3010).status, "different")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\x90"
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        self.image.local_files[second] = "Deal.cpp"
+        self.assertEqual(self.check().status, "unresolved")
+        self.image.unit_file = lambda caller: None
 
         # Only one of two same-named helpers has the right body. Picking
         # whichever helper the caller points at would be a false positive.

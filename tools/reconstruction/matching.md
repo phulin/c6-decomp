@@ -169,7 +169,10 @@ each relocation offset in the JSON results.
   pairs under `unverified_variants` when the original call points to the
   other variant.
 * Local PC-relative calls require one candidate symbol and exactly one
-  matching XP2 helper body with the same name. The matcher follows nested
+  matching XP2 helper body with the same name. When all same-named local
+  helpers have ELF file records, the caller's DWARF compilation unit limits
+  the search to that file if known. This excludes lambda numbering, which
+  is handled separately. The matcher follows nested
   references up to eight levels. For repeated constant names the caller's DWARF compilation unit
   must identify a single ELF file-local object. Named constants require a unique target,
   identical size and bytes, and a whole read-only section without fixups
