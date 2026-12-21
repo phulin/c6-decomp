@@ -47,18 +47,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f20e0
 void DeforestationLevel::SetDeforestationType(const char * deforestationType) {
-    m_DeforestationType = deforestationType ? deforestationType : "";
-    m_DeforestationTypeHash = deforestationType ? GameCore::Utilities::MakeHash(deforestationType) : 0;
+    if (deforestationType) {
+        m_DeforestationType = deforestationType;
+        m_DeforestationTypeHash = GameCore::Utilities::MakeHash(deforestationType);
+    } else {
+        m_DeforestationType.Empty();
+        m_DeforestationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f2120
 void DeforestationLevel::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f2140
 void DeforestationLevel::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b720
