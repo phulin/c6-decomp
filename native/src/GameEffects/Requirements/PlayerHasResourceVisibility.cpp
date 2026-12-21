@@ -5,10 +5,17 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +37,19 @@ void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
     GameCore::ResourceTypes b) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context == a && m_ResourceType == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x2384ef0
+bool PlayerHasResourceVisibility::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ResourceType = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    m_OnPlayerResourceVisibilityChanged = parameters.GameEffects.GetSignals().OnPlayerResourceVisibilityChanged.Subscribe(
+        // Linux XP2 RVA 0x2403a30
+        [this](GameCore::Player::Instance* const& player, GameCore::ResourceTypes resource) {
+            OnPlayerResourceVisibilityChanged(player, resource);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x2385080
