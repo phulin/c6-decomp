@@ -34,8 +34,13 @@ void EmergencyGoalText::SetGoalDescription(const char * goalDescription) {
 
 // Linux XP2 RVA 0x21f6800
 void EmergencyGoalText::SetGoalType(const char * goalType) {
-    m_GoalType = goalType ? goalType : "";
-    m_GoalTypeHash = goalType ? GameCore::Utilities::MakeHash(goalType) : 0;
+    if (goalType) {
+        m_GoalType = goalType;
+        m_GoalTypeHash = GameCore::Utilities::MakeHash(goalType);
+    } else {
+        m_GoalType.Empty();
+        m_GoalTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f6840
@@ -80,32 +85,32 @@ const char * EmergencyGoalText::GetTypeName() const {
 
 // Linux XP2 RVA 0x272eab0
 const char * EmergencyGoalText::GetGoalDescription() const {
-    return m_GoalDescription ? m_GoalDescription.Get().c_str() : nullptr;
+    return m_GoalDescription.IsValid() ? m_GoalDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272eae0
 const char * EmergencyGoalText::GetTentativeGoalDescription() const {
-    return m_TentativeGoalDescription ? m_TentativeGoalDescription.Get().c_str() : nullptr;
+    return m_TentativeGoalDescription.IsValid() ? m_TentativeGoalDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272eb10
 const char * EmergencyGoalText::GetShortGoalDescription() const {
-    return m_ShortGoalDescription ? m_ShortGoalDescription.Get().c_str() : nullptr;
+    return m_ShortGoalDescription.IsValid() ? m_ShortGoalDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272eb40
 const char * EmergencyGoalText::GetShortTargetGoalDescription() const {
-    return m_ShortTargetGoalDescription ? m_ShortTargetGoalDescription.Get().c_str() : nullptr;
+    return m_ShortTargetGoalDescription.IsValid() ? m_ShortTargetGoalDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ec80
 const char * EmergencyGoalText::GetListGoal() const {
-    return m_ListGoal ? m_ListGoal.Get().c_str() : nullptr;
+    return m_ListGoal.IsValid() ? m_ListGoal.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ecb0
 const char * EmergencyGoalText::GetTargetListGoal() const {
-    return m_TargetListGoal ? m_TargetListGoal.Get().c_str() : nullptr;
+    return m_TargetListGoal.IsValid() ? m_TargetListGoal.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2231b10
