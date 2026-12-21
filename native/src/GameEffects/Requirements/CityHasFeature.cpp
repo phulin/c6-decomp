@@ -1,6 +1,11 @@
 #include "GameEffects/Requirements/CityHasFeature.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -15,6 +20,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/CityHasAnyWonder.hpp"
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
@@ -71,6 +77,68 @@ RequirementState CityHasFeature::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2375e40
+bool CityHasFeature::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_FeatureType = static_cast<GameCore::FeatureTypes>(arguments.GetDefinitionIndex(
+        "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+
+    m_OnFeaturePlacedHandle = parameters.GameEffects.GetSignals().OnFeaturePlaced.Subscribe(
+        // Linux XP2 RVA 0x23fe020
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+            OnFeatureChanged(plot, feature);
+        });
+    m_OnFeatureRemovedHandle = parameters.GameEffects.GetSignals().OnFeatureRemoved.Subscribe(
+        // Linux XP2 RVA 0x23fe100
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+            OnFeatureChanged(plot, feature);
+        });
+    m_OnPlotAnnexedHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+        // Linux XP2 RVA 0x23fe200
+        [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
+               GameCore::Player::CityID) {
+            OnPlotChanged(plot);
+        });
+    m_OnCityBuiltHandle = parameters.GameEffects.GetSignals().OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x23fe2e0
+        [this](GameCore::City::Instance* const& city, bool) {
+            OnCityChanged(city);
+        });
+    m_OnCityDestroyedHandle = parameters.GameEffects.GetSignals().OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x23fe3c0
+        [this](GameCore::City::Instance* const& city) {
+            OnCityChanged(city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23763d0
+void CityHasFeature::OnFeatureChanged(
+    GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (plot && view && m_FeatureType == feature) Invalidate();
+}
+
+// Linux XP2 RVA 0x2376470
+void CityHasFeature::OnPlotChanged(GameCore::Map::Plot::Instance* plot) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!plot || !view) return;
+    const auto* city = view->GetCity();
+    if (!city) return;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    const auto& map = GameCore::Map::GetInstance();
+    const auto cityId = city->GetID();
+    const GameCore::Player::CityID key(player.GetID(), cityId);
+    const auto& cityPlots = map.GetCityPlots();
+    eastl::vector<int> purchased;
+    cityPlots.GetPurchasedPlots(key, purchased);
+    for (auto plotIndex = purchased.begin(), end = purchased.end(); plotIndex != end; ++plotIndex) {
+        const int index = *plotIndex;
+        if (plot->GetIndex() == index) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
