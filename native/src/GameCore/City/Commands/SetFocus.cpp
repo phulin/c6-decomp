@@ -20,11 +20,16 @@
 #include "GameCore/Player/Processor.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x28194b0
-GameCore::City::Commands::SetFocus * SetFocus::Create() { return new SetFocus(); }
+GameCore::City::Commands::SetFocus * SetFocus::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_CityFocus.cpp",
+        17, 51, 0) SetFocus();
+}
 
 // Linux XP2 RVA 0x2819920
 SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes::NO_YIELD), bIsFavor(false) {}
@@ -46,7 +51,9 @@ bool SetFocus::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
 
 // Linux XP2 RVA 0x2819840
 SharedParameters::InstanceRef SetFocus::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_CityFocus.cpp",
+        144, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2819a10
