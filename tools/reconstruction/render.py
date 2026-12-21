@@ -593,6 +593,11 @@ def _render(record, records, problems, parents, anonymous):
             decl = decl.replace("bool includeSteps,", "bool includeSteps = true,")
             decl = decl.replace("baseValue,", "baseValue = 0,").replace("modifier);", "modifier = 0);")
         emit({"access": visibility}, markers + decl)
+    # Clang 6 cannot explicitly instantiate an implicit special member.
+    # Default the destructor in the .inl so that explicit class instantiation
+    # emits it with the other observed event pool operations.
+    if owner == "GameCore::Cache::KeyedBlockContainer":
+        emit({"access": "public"}, "~KeyedBlockContainer();")
     lines.append("};")
     if "pack" in record:
         lines.append("#pragma pack(pop)")
