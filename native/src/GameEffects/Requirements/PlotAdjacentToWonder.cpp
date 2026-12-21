@@ -2,6 +2,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -9,6 +10,7 @@
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -50,6 +52,17 @@ PlotAdjacentToWonder::~PlotAdjacentToWonder() {
 // Linux XP2 RVA 0x238c350
 const char* PlotAdjacentToWonder::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TO_WONDER";
+}
+
+// Linux XP2 RVA 0x238c610
+RequirementState PlotAdjacentToWonder::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance* center,
+    const GameCore::Map::Plot::Instance* plot) {
+    if (!plot) return RequirementState::NeverMet;
+    if (center->GetOwner() != plot->GetOwner()) return RequirementState::NotMet;
+    const auto& attributes = GameCore::City::CManager::GetAttributes(plot);
+    if (attributes.IsDistrictPillaged()) return RequirementState::NotMet;
+    return attributes.IsWonderComplete() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238c680
