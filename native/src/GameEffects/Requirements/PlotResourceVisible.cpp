@@ -2,15 +2,19 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -27,7 +31,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -53,6 +59,28 @@ bool PlotResourceVisible::PlotRequirement_OnInitialize(const RequirementParamete
             OnTileResourceVisiblityChanged(player, eResource);
         });
     return true;
+}
+
+
+// Linux XP2 RVA 0x238fd40
+GameEffects::RequirementState PlotResourceVisible::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    const auto* playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!playerInterface) return GameEffects::RequirementState::NotMet;
+
+    const auto* player = playerInterface->GetPlayer();
+    const int plotIndex = plot->GetIndex();
+    const auto& visibility = GameCore::Context::Globals::GetMap()->GetPlayerVisibility();
+    return visibility.GetRevealedResourceType(player->GetID(), plotIndex) == GameCore::ResourceTypes::NO_RESOURCE
+        ? GameEffects::RequirementState::NotMet
+        : GameEffects::RequirementState::Met;
+}
+
+// Linux XP2 RVA 0x238fdb0
+void PlotResourceVisible::OnTileResourceVisiblityChanged(
+    const GameEffects::PlayerReference& player,
+    const GameCore::ResourceTypes&) {
+    const auto* playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (playerInterface && playerInterface->GetPlayer()->GetID() == player->GetID()) SetState(true);
 }
 
 } // namespace GameEffects::Requirements
