@@ -48,20 +48,35 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eab00
 void BarbarianTribe_MapConditionSet::SetMapConditionSetType(const char * mapConditionSetType) {
-    m_MapConditionSetType = mapConditionSetType ? mapConditionSetType : "";
-    m_MapConditionSetTypeHash = mapConditionSetType ? GameCore::Utilities::MakeHash(mapConditionSetType) : 0;
+    if (mapConditionSetType) {
+        m_MapConditionSetType = mapConditionSetType;
+        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
+    } else {
+        m_MapConditionSetType.Empty();
+        m_MapConditionSetTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eab40
 void BarbarianTribe_MapConditionSet::SetTest(const char * test) {
-    m_Test = test ? test : "";
-    m_TestHash = test ? GameCore::Utilities::MakeHash(test) : 0;
+    if (test) {
+        m_Test = test;
+        m_TestHash = GameCore::Utilities::MakeHash(test);
+    } else {
+        m_Test.Empty();
+        m_TestHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eab80
 void BarbarianTribe_MapConditionSet::SetTribeType(const char * tribeType) {
-    m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2283cf0
