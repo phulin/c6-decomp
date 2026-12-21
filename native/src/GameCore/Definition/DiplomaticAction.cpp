@@ -279,7 +279,8 @@ void DiplomaticAction::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21f2460
 void DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {
-    m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
+    if (diplomaticActionType) m_DiplomaticActionType = diplomaticActionType;
+    else m_DiplomaticActionType.Empty();
     m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
 }
 
@@ -349,22 +350,22 @@ void DiplomaticAction::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * DiplomaticAction::GetTypeName() const { return m_DiplomaticActionType.c_str(); }
 
 // Linux XP2 RVA 0x295c650
-const char * DiplomaticAction::GetName() const { return m_Name ? m_Name.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetName() const { return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6e80
-const char * DiplomaticAction::GetInitiatorPrereqCivic() const { return m_InitiatorPrereqCivic ? m_InitiatorPrereqCivic.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetInitiatorPrereqCivic() const { return m_InitiatorPrereqCivic.IsValid() ? m_InitiatorPrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6eb0
-const char * DiplomaticAction::GetTargetPrereqCivic() const { return m_TargetPrereqCivic ? m_TargetPrereqCivic.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetTargetPrereqCivic() const { return m_TargetPrereqCivic.IsValid() ? m_TargetPrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6ee0
-const char * DiplomaticAction::GetInitiatorObsoleteCivic() const { return m_InitiatorObsoleteCivic ? m_InitiatorObsoleteCivic.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetInitiatorObsoleteCivic() const { return m_InitiatorObsoleteCivic.IsValid() ? m_InitiatorObsoleteCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6f10
-const char * DiplomaticAction::GetInitiatorPrereqTech() const { return m_InitiatorPrereqTech ? m_InitiatorPrereqTech.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetInitiatorPrereqTech() const { return m_InitiatorPrereqTech.IsValid() ? m_InitiatorPrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6f40
-const char * DiplomaticAction::GetTargetPrereqTech() const { return m_TargetPrereqTech ? m_TargetPrereqTech.Get().c_str() : nullptr; }
+const char * DiplomaticAction::GetTargetPrereqTech() const { return m_TargetPrereqTech.IsValid() ? m_TargetPrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2ab6fc0
 bool DiplomaticAction::IsNoCurrentResearchAgreement() const { return m_NoCurrentResearchAgreement; }
