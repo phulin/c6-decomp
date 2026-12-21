@@ -41,22 +41,38 @@ const GameCore::Definition::CivilizationLevel * DiplomaticTriggeredTransition::G
 
 // Linux XP2 RVA 0x21f3cf0
 void DiplomaticTriggeredTransition::SetCivilizationLevel(const char * civilizationLevel) {
-    m_CivilizationLevel = civilizationLevel ? civilizationLevel : "";
+    if (civilizationLevel) {
+        m_CivilizationLevel = civilizationLevel;
+    } else {
+        m_CivilizationLevel.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3d10
 void DiplomaticTriggeredTransition::SetOpponentCivilizationLevel(const char * opponentCivilizationLevel) {
-    m_OpponentCivilizationLevel = opponentCivilizationLevel ? opponentCivilizationLevel : "";
+    if (opponentCivilizationLevel) {
+        m_OpponentCivilizationLevel = opponentCivilizationLevel;
+    } else {
+        m_OpponentCivilizationLevel.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3d30
 void DiplomaticTriggeredTransition::SetTransitionState(const char * transitionState) {
-    m_TransitionState = transitionState ? transitionState : "";
+    if (transitionState) {
+        m_TransitionState = transitionState;
+    } else {
+        m_TransitionState.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3d50
 void DiplomaticTriggeredTransition::SetTriggerType(const char * triggerType) {
-    m_TriggerType = triggerType ? triggerType : "";
+    if (triggerType) {
+        m_TriggerType = triggerType;
+    } else {
+        m_TriggerType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228caf0
