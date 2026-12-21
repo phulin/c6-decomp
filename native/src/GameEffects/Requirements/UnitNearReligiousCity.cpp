@@ -17,6 +17,8 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -37,6 +39,34 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2397a30
 void UnitNearReligiousCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2397a40
+bool UnitNearReligiousCity::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_bFriendlyCity = args.GetBooleanValue("FriendlyCity", false);
+
+    const auto & subject = GetSubject();
+    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x2409d90
+            [this](GameCore::Unit::Instance * unit, const GameCore::PlotCoord & from, const GameCore::PlotCoord & to) {
+                OnUnitMoved(unit, from, to);
+            });
+        m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+            // Linux XP2 RVA 0x2409e70
+            [this](GameCore::City::Instance * const & city,
+                   const GameCore::ReligionTypes & before,
+                   const GameCore::ReligionTypes & after) {
+                OnCityChangedReligion(city, before, after);
+            });
+        m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+            // Linux XP2 RVA 0x2409f50
+            [this](GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+                OnCityChanged(city);
+            });
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x2397fa0
 void UnitNearReligiousCity::OnCityChanged(const GameCore::City::Instance * city) {
@@ -65,6 +95,14 @@ void UnitNearReligiousCity::OnUnitMoved(
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2397f90
+void UnitNearReligiousCity::OnCityChangedReligion(
+    const GameEffects::CityReference &,
+    const GameCore::ReligionTypes & eBefore,
+    const GameCore::ReligionTypes & eAfter) {
+    if (eBefore != eAfter) Invalidate();
 }
 
 // Linux XP2 RVA 0x2397d60
