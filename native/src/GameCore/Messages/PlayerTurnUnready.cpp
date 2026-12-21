@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerTurnUnready.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -25,6 +26,10 @@ bool GameCore::Messages::PlayerTurnUnready::GetUnreadiesTurn() const {
 }
 
 namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d28140
+PlayerTurnUnready::PlayerTurnUnready()
+    : BaseMessage(HashValue, GetInstanceName()), m_ePlayer(PlayerTypes::NO_PLAYER) {}
 
 const char* PlayerTurnUnready::ms_szIntanceName = "PlayerTurnUnready";
 
