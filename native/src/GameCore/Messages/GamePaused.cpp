@@ -1,4 +1,5 @@
 #include "GameCore/Messages/GamePaused.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -25,6 +26,10 @@ bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {
 }
 
 namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d230d0
+GamePaused::GamePaused()
+    : BaseMessage(0x49b42291, GetInstanceName()), m_gamePaused(false) {}
 
 const char* GamePaused::ms_szIntanceName = "GamePaused";
 
