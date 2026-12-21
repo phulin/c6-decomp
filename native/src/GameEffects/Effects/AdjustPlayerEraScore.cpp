@@ -2,6 +2,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -20,6 +21,20 @@ bool AdjustPlayerEraScore::Initialize(const GameEffects::EffectParameters & para
     GameEffects::ArgumentProcessor args(parameters);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
     m_iMinScore = args.GetNumericValue("MinScore", 1).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5d70
+bool AdjustPlayerEraScore::Apply(GameEffects::PlayerReference object) {
+    GameCore::Game::Eras::Edit().ChangeExtraScorePerPrideMoment(object->GetID(), m_iAmount);
+    GameCore::Game::Eras::Edit().SetMinScoreForExtraEraScore(object->GetID(), m_iMinScore);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5dc0
+bool AdjustPlayerEraScore::Remove(GameEffects::PlayerReference object) {
+    GameCore::Game::Eras::Edit().ChangeExtraScorePerPrideMoment(object->GetID(), -m_iAmount);
+    GameCore::Game::Eras::Edit().SetMinScoreForExtraEraScore(object->GetID(), 1);
     return true;
 }
 
