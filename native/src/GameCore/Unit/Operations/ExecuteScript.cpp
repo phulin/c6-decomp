@@ -6,6 +6,8 @@
 
 namespace GameCore::Unit::Operations {
 
+static const int CurrentVersion = 1;
+
 // Linux XP2 RVA 0x2d9d0c0
 void ExecuteScript::Register() {
     Manager::Edit().Register(Create());
@@ -43,14 +45,16 @@ const ExecuteScript::ClassParameters * ExecuteScript::GetParameters(const Shared
 // Linux XP2 RVA 0x2d9d1b0
 bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
     int version;
-    in >> version >> uiModifiers;
+    in >> version;
+    in >> uiModifiers;
     kParameters.Unserialize(in, nullptr);
     return true;
 }
 
 // Linux XP2 RVA 0x2d9d160
 bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
-    out << 1 << uiModifiers;
+    out << CurrentVersion;
+    out << uiModifiers;
     kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
     return true;
 }
