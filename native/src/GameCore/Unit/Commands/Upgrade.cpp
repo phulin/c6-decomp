@@ -24,11 +24,16 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d91830
-GameCore::Unit::Commands::Upgrade * Upgrade::Create() { return new Upgrade(); }
+GameCore::Unit::Commands::Upgrade * Upgrade::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Upgrade.cpp",
+        34, 51, 0) Upgrade();
+}
 
 // Linux XP2 RVA 0x2d917b0
 void Upgrade::Register() {
@@ -48,7 +53,9 @@ bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
 
 // Linux XP2 RVA 0x2d91fa0
 SharedParameters::InstanceRef Upgrade::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Upgrade.cpp",
+        202, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d91870
