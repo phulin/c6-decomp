@@ -41,4 +41,10 @@ void TypedVariant::Set(uint32 value) {
     m_value.Set(value);
 }
 
+// Linux XP2 RVA 0x28e5dd0
+TypedVariant::operator const TypedVariantVector*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        ? m_value.m_pkTypedVariantVector : nullptr;
+}
+
 } // namespace Data
