@@ -1,4 +1,12 @@
 #include "GameCore/Messages/PlayerSnapshotStatus.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -18,6 +26,7 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Serialization/Enum.inl"
 #include "GameCore/Messages/BaseMessage.inl"
 
 // Linux XP2 RVA 0x2d27760
@@ -36,6 +45,145 @@ PlayerSnapshotStatus::PlayerSnapshotStatus()
       m_snapShotProcessed(false),
       m_snapShotType(GameCore::SnapshotTypes::SNAPSHOTREASON_NONE),
       m_isHost(false) {}
+
+// Linux XP2 RVA 0x2d27160
+PlayerSnapshotStatus::PlayerSnapshotStatus(
+    GameCore::PlayerTypes ePlayer, bool snapshotProcessed,
+    GameCore::SnapshotTypes snapshotType, bool isHost)
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(ePlayer),
+      m_snapShotProcessed(snapshotProcessed),
+      m_snapShotType(snapshotType),
+      m_isHost(isHost) {}
+
+// Linux XP2 RVA 0x2d271c0
+void PlayerSnapshotStatus::Execute() const {
+    if (static_cast<unsigned int>(m_ePlayer) > 63u) {
+        return;
+    }
+
+    GameCore::Context::Instance* context =
+        GameCore::Context::Globals::GetContext();
+    const GameCore::Configuration::Player::Instance& playerConfiguration =
+        context->GetConfiguration().GetPlayerConfiguration(
+            static_cast<unsigned int>(m_ePlayer));
+
+    context = GameCore::Context::Globals::GetContext();
+    if (!context->GetConfiguration().IsNetworkMultiplayer()) {
+        return;
+    }
+
+    if (m_snapShotProcessed) {
+        if (m_snapShotType == GameCore::SnapshotTypes::SNAPSHOTREASON_HOTJOIN ||
+            m_snapShotType == GameCore::SnapshotTypes::SNAPSHOTREASON_LOADGAME) {
+            if (GameCore::Context::Globals::GetLocalPlayer() == m_ePlayer) {
+                return;
+            }
+
+            Localization::String message;
+            {
+                const Localization::String& localizedMessage =
+                    Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTED");
+                message = localizedMessage;
+            }
+            message << playerConfiguration.GetPlayerName();
+            Localization::String summary;
+            {
+                const Localization::String& localizedSummary =
+                    Localization::Lookup(
+                        "LOC_NOTIFICATION_PLAYER_CONNECTED_TT");
+                summary = localizedSummary;
+            }
+            summary << playerConfiguration.GetPlayerName();
+
+            const GameCore::PlayerTypes localPlayer =
+                GameCore::Context::Globals::GetLocalPlayer();
+            GameCore::Reporting::Notification::Send(
+                localPlayer,
+                GameCore::Reporting::Notification::Type(0x15d8627au),
+                GameCore::Player::ComponentID(
+                    m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
+                message, summary);
+        } else if (m_snapShotType ==
+                   GameCore::SnapshotTypes::SNAPSHOTREASON_RESYNC) {
+            if (GameCore::Context::Globals::GetLocalPlayer() == m_ePlayer) {
+                return;
+            }
+
+            Localization::String message;
+            {
+                const Localization::String& localizedMessage =
+                    Localization::Lookup(
+                        "LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE");
+                message = localizedMessage;
+            }
+            message << playerConfiguration.GetPlayerName();
+            Localization::String summary;
+            {
+                const Localization::String& localizedSummary =
+                    Localization::Lookup(
+                        "LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE_TT");
+                summary = localizedSummary;
+            }
+            summary << playerConfiguration.GetPlayerName();
+
+            const GameCore::PlayerTypes localPlayer =
+                GameCore::Context::Globals::GetLocalPlayer();
+            GameCore::Reporting::Notification::Send(
+                localPlayer,
+                GameCore::Reporting::Notification::Type(0x8578b1f0u),
+                GameCore::Player::ComponentID(
+                    m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
+                message, summary);
+        }
+    } else {
+        if (GameCore::Context::Globals::GetLocalPlayer() == m_ePlayer) {
+            return;
+        }
+
+        Localization::String message;
+        {
+            const Localization::String& localizedMessage =
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_DESYNCED");
+            message = localizedMessage;
+        }
+        message << playerConfiguration.GetPlayerName();
+        Localization::String summary;
+        {
+            const Localization::String& localizedSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_PLAYER_DESYNCED_TT");
+            summary = localizedSummary;
+        }
+        summary << playerConfiguration.GetPlayerName();
+
+        const GameCore::PlayerTypes localPlayer =
+            GameCore::Context::Globals::GetLocalPlayer();
+        GameCore::Reporting::Notification::Send(
+            localPlayer,
+            GameCore::Reporting::Notification::Type(0x32adab1eu),
+            GameCore::Player::ComponentID(
+                m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
+            message, summary);
+    }
+}
+
+// Linux XP2 RVA 0x2d275e0
+void PlayerSnapshotStatus::PutInBufferBody(
+    Serialization::OStream& kStream) const {
+    Serialization::EnumToStream(kStream, m_ePlayer);
+    Serialization::EnumToStream(kStream, m_snapShotType);
+    kStream << m_snapShotProcessed;
+    kStream << m_isHost;
+}
+
+// Linux XP2 RVA 0x2d27630
+void PlayerSnapshotStatus::SetFromBufferBody(
+    Serialization::IStream& kStream) {
+    Serialization::EnumFromStream(kStream, m_ePlayer);
+    Serialization::EnumFromStream(kStream, m_snapShotType);
+    kStream >> m_snapShotProcessed;
+    kStream >> m_isHost;
+}
 
 // Linux XP2 RVA 0x2d276b0
 const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
