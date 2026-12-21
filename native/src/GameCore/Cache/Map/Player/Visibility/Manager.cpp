@@ -63,6 +63,7 @@ uint Manager::GetLayerIndexID(uint uiIndex) const {
     return 0;
 }
 
+// Linux XP2 RVA 0x27f5700
 const int * Manager::GetPlayerToIndex() const {
     return GameCore::Cache::Player::Manager::GetInstance().GetPlayerToIndex();
 }

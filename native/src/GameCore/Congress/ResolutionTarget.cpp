@@ -1,6 +1,5 @@
 #include "GameCore/Congress/ResolutionTarget.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "Types/Vector.inl"
 
 namespace GameCore::Congress {
 
@@ -221,6 +220,7 @@ template void ResolutionTarget::SubmitTarget<PlayerTypes>(PlayerTypes, const Pla
 } // namespace GameCore::Congress
 
 #include "Types/Vector.inl"
+
 namespace GameCore::Congress {
 
 template<class T>
