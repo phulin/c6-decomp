@@ -1,10 +1,12 @@
 #include "GameEffects/Requirements/PlotTerrainClassMatches.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
@@ -16,6 +18,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
@@ -42,6 +45,33 @@ void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
 // Linux XP2 RVA 0x238fe10
 const char* PlotTerrainClassMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_TERRAIN_CLASS_MATCHES";
+}
+
+// Linux XP2 RVA 0x238fe90
+bool PlotTerrainClassMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_eTerrainClass = GameCore::TerrainClassTypes(args.GetDefinitionHash(
+        "TerrainClass", GameCore::Definitions::GetTerrainClassDefinitions(), 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x238ff00
+GameEffects::RequirementState PlotTerrainClassMatches::TestPlot(
+    const GameCore::Map::Plot::Instance* plot) {
+    if (!plot || static_cast<uint32_t>(m_eTerrainClass) == 0)
+        return GameEffects::RequirementState::NeverMet;
+
+    const auto* terrain = GameCore::Definitions::GetTerrainDefinitions().Find(
+        static_cast<uint32_t>(plot->GetTerrainType()));
+    if (!terrain) return GameEffects::RequirementState::NeverMet;
+
+    const auto& classes = terrain->GetTerrainClasses();
+    for (auto it = classes.begin(), end = classes.end(); it != end; ++it) {
+        if ((*it)->GetTerrainClassTypeHash() == static_cast<uint32_t>(m_eTerrainClass))
+            return GameEffects::RequirementState::AlwaysMet;
+    }
+    return GameEffects::RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
