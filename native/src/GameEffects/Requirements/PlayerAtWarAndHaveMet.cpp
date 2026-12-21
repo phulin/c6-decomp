@@ -2,6 +2,8 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -23,6 +25,35 @@ const char * PlayerAtWarAndHaveMet::GetTypeName() { return "REQUIREMENT_PLAYER_A
 
 // Linux XP2 RVA 0x23b73a0
 void PlayerAtWarAndHaveMet::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b73b0
+bool PlayerAtWarAndHaveMet::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    m_modifierId = HAS_MET_AND_BEEN_TO_WAR;
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x24118b0
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b,
+               GameCore::WarTypes warType,
+               bool) {
+            OnWarDeclared(a, b, warType);
+        });
+    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
+        // Linux XP2 RVA 0x2411990
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b) {
+            OnPeaceDeclared(a, b);
+        });
+    m_OnPlayersMetHandle = signals.OnPlayersMet.Subscribe(
+        // Linux XP2 RVA 0x2411a70
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b) {
+            OnPlayerMet(a, b);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b7590
 // Linux XP2 RVA 0x23b7640
@@ -65,6 +96,16 @@ RequirementState PlayerAtWarAndHaveMet::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b77a0
+void PlayerAtWarAndHaveMet::OnPlayerMet(
+    const GameEffects::PlayerReference& a,
+    const GameEffects::PlayerReference& b) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((subject == a || subject == b) && (context == a || context == b))
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
