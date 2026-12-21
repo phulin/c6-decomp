@@ -1,7 +1,10 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityEntertainmentFromWonderAdjacentNextToLake.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Happiness.hpp"
@@ -43,5 +46,23 @@ bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize(const GameE
 
 // Linux XP2 RVA 0x2346880
 bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove(GameEffects::CityReference object) { return false; }
+
+// Linux XP2 RVA 0x23467b0
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply(GameEffects::CityReference object) {
+    const int buildingLocation = object->GetBuildings().GetBuildingLocation(m_eBuildingType);
+    const auto * map = GameCore::Context::Globals::GetMap();
+    const auto * wonderPlot = map->GetPlot(buildingLocation);
+    auto & editMap = *GameCore::Context::Globals::EditMap();
+    if (!wonderPlot) return false;
+
+    int lakeCount = wonderPlot->IsLake();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacentPlot = editMap.GetAdjacentPlot(
+            wonderPlot->GetX(), wonderPlot->GetY(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacentPlot) lakeCount += adjacentPlot->IsLake();
+    }
+    object->EditGrowth().ChangeAmenitiesFromEntertainmentModified(lakeCount);
+    return true;
+}
 
 } // namespace GameEffects::Effects
