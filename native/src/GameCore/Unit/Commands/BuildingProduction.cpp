@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Commands/BuildingProduction.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -11,7 +12,9 @@ void BuildingProduction::Register() {
 
 // Linux XP2 RVA 0x2d7e9d0
 BuildingProduction* BuildingProduction::Create() {
-    return new BuildingProduction();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_BuildingProduction.cpp",
+        32, 51, 0) BuildingProduction();
 }
 
 // Linux XP2 RVA 0x2d7ea30

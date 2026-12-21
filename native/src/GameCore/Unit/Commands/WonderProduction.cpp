@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void WonderProduction::Register() {
 
 // Linux XP2 RVA 0x2d92290
 WonderProduction* WonderProduction::Create() {
-    return new WonderProduction();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_WonderProduction.cpp",
+        32, 51, 0) WonderProduction();
 }
 
 // Linux XP2 RVA 0x2d922d0

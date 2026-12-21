@@ -5,6 +5,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void Delete::Register() {
 
 // Linux XP2 RVA 0x2d7fa10
 Delete* Delete::Create() {
-    return new Delete();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Delete.cpp",
+        28, 51, 0) Delete();
 }
 
 // Linux XP2 RVA 0x2d7fa70

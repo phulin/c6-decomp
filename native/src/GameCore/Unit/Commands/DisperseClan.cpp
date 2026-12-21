@@ -9,6 +9,7 @@
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -19,7 +20,9 @@ void DisperseClan::Register() {
 
 // Linux XP2 RVA 0x2d7fd20
 DisperseClan* DisperseClan::Create() {
-    return new DisperseClan();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.cpp",
+        29, 51, 0) DisperseClan();
 }
 
 // Linux XP2 RVA 0x2d800c0

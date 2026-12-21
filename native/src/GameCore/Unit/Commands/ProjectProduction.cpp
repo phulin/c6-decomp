@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void ProjectProduction::Register() {
 
 // Linux XP2 RVA 0x2d8f4a0
 ProjectProduction* ProjectProduction::Create() {
-    return new ProjectProduction();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_ProjectProduction.cpp",
+        32, 51, 0) ProjectProduction();
 }
 
 // Linux XP2 RVA 0x2d8f4e0

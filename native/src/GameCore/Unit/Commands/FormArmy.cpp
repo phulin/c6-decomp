@@ -3,6 +3,7 @@
 #include "GameCore/SharedParameters/SingleUnit.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -13,7 +14,9 @@ void FormArmy::Register() {
 
 // Linux XP2 RVA 0x2d80d20
 FormArmy* FormArmy::Create() {
-    return new FormArmy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormArmy.cpp",
+        33, 51, 0) FormArmy();
 }
 
 // Linux XP2 RVA 0x2d80d80
@@ -23,7 +26,9 @@ FormArmy::FormArmy() {
 
 // Linux XP2 RVA 0x2d81780
 SharedParameters::InstanceRef FormArmy::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormArmy.cpp",
+        246, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d80d60
