@@ -37,14 +37,14 @@ bool EmergencyPlayers::GetItems(ModifierObjectReferenceList& items) {
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
     if (!emergency) return true;
     items.reserve(emergency->GetNumMembers() + 1);
-    auto append = [&](const GameCore::Player::Instance* player) {
-        if (!player) return;
-        items.push_back(MakeObject(player));
-    };
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER)
-        append(players.EditValidPlayer(emergency->GetTarget()));
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        append(players.EditValidPlayer(*it));
+    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+        auto* player = players.EditValidPlayer(emergency->GetTarget());
+        if (player) items.emplace_back(MakeObject(player));
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* player = players.EditValidPlayer(*it);
+        if (player) items.emplace_back(MakeObject(player));
+    }
     return true;
 }
 
@@ -65,9 +65,12 @@ void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(GameCore::Player::Instan
     const auto& manager = GameCore::Emergency::Manager::Get();
     GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return;
+    if (!owner) {
+        SimpleCollection::Invalidate();
+        return;
+    }
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
-    if (emergency && emergency->ContainsPlayerID(player->GetID())) Invalidate();
+    if (emergency && emergency->ContainsPlayerID(player->GetID())) SimpleCollection::Invalidate();
 }
 
 } // namespace GameEffects::Collections
