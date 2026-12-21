@@ -1,8 +1,11 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -14,5 +17,19 @@ const char * UnitHasPromotion::GetTypeName() { return "REQUIREMENT_UNIT_HAS_PROM
 
 // Linux XP2 RVA 0x2396fc0
 void UnitHasPromotion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2396fd0
+bool UnitHasPromotion::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor argumentProcessor(parameters);
+    const auto promotion = argumentProcessor.GetDefinitionIndex(
+        "UnitPromotionType", GameCore::Definitions::GetUnitPromotionDefinitions(), UINT32_MAX);
+    const auto * view = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    const auto * unit = view ? view->GetUnit() : nullptr;
+    const bool hasPromotion = unit &&
+        unit->GetExperience().HasPromotion(GameCore::UnitPromotionTypes(promotion));
+    SetState(hasPromotion ? GameEffects::RequirementState::AlwaysMet
+                          : GameEffects::RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
