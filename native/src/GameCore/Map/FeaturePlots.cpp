@@ -45,6 +45,14 @@ const FeatureLayout* FeaturePlots::GetLayout(uint index) {
     return ms_kFeatureLayoutCache.GetAtIndex(index);
 }
 
+// Linux XP2 RVA 0x2a42970
+const FeatureLayout* FeaturePlots::GetLayout(int x, int y) const {
+    const auto* plot = m_pkParent->GetPlot(x, y);
+    if (plot && plot->GetFeatureLayoutIndex())
+        return ms_kFeatureLayoutCache.GetAtIndex(plot->GetFeatureLayoutIndex());
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2a42ab0
 FeatureLayout* FeaturePlots::EditLayout(uint index) {
     return ms_kFeatureLayoutCache.GetAtIndex(index);
