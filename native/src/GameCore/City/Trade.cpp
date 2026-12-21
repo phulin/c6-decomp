@@ -1,10 +1,18 @@
-#include "FixedPointT.inl"
+#include "GameCore/City/Trade.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c8b10
+const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
+
+} // namespace GameCore::City
+
+#include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/City/Trade.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -19,15 +27,15 @@ int GameCore::City::Trade::GetNumForeignRoutesPassingThrough() const {
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28c79d0
-Trade::Trade() { m_vbConstructedTradingPosts.resize(64); }
+Trade::Trade() {
+    m_iNumForeignRoutesPassingThrough = 0;
+    m_vbConstructedTradingPosts.resize(64, false);
+}
 
 // Linux XP2 RVA 0x28c8830
 void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
     m_iNumForeignRoutesPassingThrough = std::max(0, static_cast<int>(static_cast<unsigned>(m_iNumForeignRoutesPassingThrough) + delta));
 }
-
-// Linux XP2 RVA 0x28c8b10
-const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 
 // Linux XP2 RVA 0x28c7c20
 Trade::~Trade() = default;
