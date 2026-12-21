@@ -43,6 +43,14 @@ void Archaeology::Update(const GameCore::Unit::Archaeology * pkUnitArchaeology, 
     Fill(pkUnitArchaeology, &m_Variants);
 }
 
+// Linux XP2 RVA 0x27fccc0
+void Archaeology::Fill(const GameCore::Unit::Archaeology * pkUnitArchaeology, Archaeology::Variants * pkBuffer) {
+    if (!pkBuffer) return;
+    *pkBuffer = {pkUnitArchaeology->GetHomeCityID(), pkUnitArchaeology->GetHomeBuilding(),
+                 pkUnitArchaeology->GetArtifactIndex(), pkUnitArchaeology->GetGreatWorkIndex(),
+                 pkUnitArchaeology->IsCanExtractSeaArtifacts(), pkUnitArchaeology->IsChoosingArtifact()};
+}
+
 // Linux XP2 RVA 0x27fcce0
 void Archaeology::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEntry, bool) {
     m_Variants = kEntry.m_kVariants;
