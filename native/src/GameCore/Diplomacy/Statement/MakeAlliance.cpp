@@ -1,8 +1,23 @@
 #include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
 #include "GameCore/Diplomacy/Action/SetAllied.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x291a7f0
+Instance* MakeAlliance::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.cpp",
+        56, 51, 0) MakeAlliance(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x291a860
+MakeAlliance* MakeAlliance::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.cpp",
+        64, 51, 0) MakeAlliance(Types::Type::MAKE_ALLIANCE, eFromPlayer, eToPlayer);
+}
 
 // Linux XP2 RVA 0x291a7a0
 void MakeAlliance::FromVariants(const ParameterMap& kMap) {
