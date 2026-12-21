@@ -218,17 +218,24 @@ void Trade::ChangeFlatYieldBonus(YieldTypes eYield, FixedPoint xChange) {
 // Linux XP2 RVA 0x2b962d0
 FixedPoint Trade::GetFlatYieldBonusForDomestic(YieldTypes eYield, bool bIntercontinental) const {
     const auto index = static_cast<unsigned>(eYield);
-    auto& rates = bIntercontinental ? m_axFlatYieldBonusForIntercontinentalDomestic : m_axFlatYieldBonusForDomestic;
-    if (index < rates.get().size()) return rates.get()[index];
+    if (bIntercontinental) {
+        if (index < m_axFlatYieldBonusForIntercontinentalDomestic.get().size())
+            return m_axFlatYieldBonusForIntercontinentalDomestic.get()[index];
+    } else if (index < m_axFlatYieldBonusForDomestic.get().size()) {
+        return m_axFlatYieldBonusForDomestic.get()[index];
+    }
     return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b96330
 void Trade::ChangeFlatYieldBonusForDomestic(YieldTypes eYield, bool bIntercontinental, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
-    auto& rates = bIntercontinental ? m_axFlatYieldBonusForIntercontinentalDomestic : m_axFlatYieldBonusForDomestic;
-    if (index < rates.get().size())
-        rates.edit()[index] = rates.get()[index] + xChange;
+    if (bIntercontinental) {
+        if (index < m_axFlatYieldBonusForIntercontinentalDomestic.get().size())
+            m_axFlatYieldBonusForIntercontinentalDomestic.edit()[index] = m_axFlatYieldBonusForIntercontinentalDomestic.get()[index] + xChange;
+    } else if (index < m_axFlatYieldBonusForDomestic.get().size()) {
+        m_axFlatYieldBonusForDomestic.edit()[index] = m_axFlatYieldBonusForDomestic.get()[index] + xChange;
+    }
 }
 
 // Linux XP2 RVA 0x2b963e0
@@ -276,17 +283,24 @@ void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoi
 // Linux XP2 RVA 0x2b96620
 FixedPoint Trade::GetFlatYieldBonusForInternational(YieldTypes eYield, bool bIntercontinental) const {
     const auto index = static_cast<unsigned>(eYield);
-    auto& rates = bIntercontinental ? m_axFlatYieldBonusForIntercontinentalInternational : m_axFlatYieldBonusForInternational;
-    if (index < rates.get().size()) return rates.get()[index];
+    if (bIntercontinental) {
+        if (index < m_axFlatYieldBonusForIntercontinentalInternational.get().size())
+            return m_axFlatYieldBonusForIntercontinentalInternational.get()[index];
+    } else if (index < m_axFlatYieldBonusForInternational.get().size()) {
+        return m_axFlatYieldBonusForInternational.get()[index];
+    }
     return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b96680
 void Trade::ChangeFlatYieldBonusForInternational(YieldTypes eYield, bool bIntercontinental, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
-    auto& rates = bIntercontinental ? m_axFlatYieldBonusForIntercontinentalInternational : m_axFlatYieldBonusForInternational;
-    if (index < rates.get().size())
-        rates.edit()[index] = rates.get()[index] + xChange;
+    if (bIntercontinental) {
+        if (index < m_axFlatYieldBonusForIntercontinentalInternational.get().size())
+            m_axFlatYieldBonusForIntercontinentalInternational.edit()[index] = m_axFlatYieldBonusForIntercontinentalInternational.get()[index] + xChange;
+    } else if (index < m_axFlatYieldBonusForInternational.get().size()) {
+        m_axFlatYieldBonusForInternational.edit()[index] = m_axFlatYieldBonusForInternational.get()[index] + xChange;
+    }
 }
 
 // Linux XP2 RVA 0x2b97ea0
@@ -742,18 +756,26 @@ void Trade::CheckCapacityNotification() {
 
 // Linux XP2 RVA 0x2b96bb0
 FixedPoint Trade::GetYieldBonusForProgressDifference(YieldTypes eYield, PlayerTypes eTradingPartner) const {
-    int difference = 0;
+    int result = 0;
     if (Context::Globals::GetPlayer(eTradingPartner).IsMajor()) {
+        int difference;
         if (eYield == YIELD_CULTURE) {
             difference = Context::Globals::GetPlayer(eTradingPartner).GetCulture().GetNumCivicsCompleted(false);
             difference -= m_pPlayer->GetCulture().GetNumCivicsCompleted(false);
+            if (difference > 0) {
+                const int divisor = m_iTechsCivicsPerYield.get();
+                if (divisor) result = (difference + divisor - 1) / divisor;
+            }
         } else if (eYield == YIELD_SCIENCE) {
             difference = Context::Globals::GetPlayer(eTradingPartner).GetTechs().GetNumTechsResearched(false);
             difference -= m_pPlayer->GetTechs().GetNumTechsResearched(false);
+            if (difference > 0) {
+                const int divisor = m_iTechsCivicsPerYield.get();
+                if (divisor) result = (difference + divisor - 1) / divisor;
+            }
         }
     }
-    const int divisor = m_iTechsCivicsPerYield.get();
-    return FixedPoint(difference > 0 && divisor ? (difference + divisor - 1) / divisor : 0);
+    return FixedPoint(result);
 }
 
 // Linux XP2 RVA 0x2b970b0
@@ -768,7 +790,7 @@ bool Trade::HasTradingPostInOpponentCity(PlayerTypes eOpponent, bool bMustBeActi
 
 // Linux XP2 RVA 0x2b97cc0
 void Trade::OnTradePostToBeCreated(City::Instance * city, Instance & player) {
-    if (!city || player.GetID() != GetPlayer().GetID()) return;
+    if (player.GetID() != GetPlayer().GetID() || !city) return;
     const auto owner = city->GetOwner();
     const auto index = static_cast<unsigned>(owner);
     if (index >= 64 || owner == player.GetID() || city->IsCityState()) return;
