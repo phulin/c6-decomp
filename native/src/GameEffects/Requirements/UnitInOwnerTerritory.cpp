@@ -56,6 +56,11 @@ void UnitInOwnerTerritory::OnUnitMoved(
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x23978f0
+void UnitInOwnerTerritory::OnPlotAnnexed(GameCore::Map::Plot::Instance * pkPlot) {
+    if (pkPlot) Invalidate();
+}
+
 // Linux XP2 RVA 0x23975c0
 bool UnitInOwnerTerritory::OnInitialize(const RequirementParameters& parameters) {
     const auto& subject = GetSubject();
