@@ -1,9 +1,13 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Lua/Args/Handle.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -24,6 +28,15 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace Serialization {
+OStream & operator<<(OStream &, const GameCore::UnitOperationDirective &);
+OStream & operator<<(OStream &, const GameCore::UnitActivityTypes &);
+OStream & operator<<(OStream &, const GameCore::UnitAutomateTypes &);
+IStream & operator>>(IStream &, GameCore::UnitOperationDirective &);
+IStream & operator>>(IStream &, GameCore::UnitActivityTypes &);
+IStream & operator>>(IStream &, GameCore::UnitAutomateTypes &);
+} // namespace Serialization
+
 // Linux XP2 RVA 0x2d95660
 bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
     return true;
@@ -31,6 +44,27 @@ bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
 
 namespace GameCore::Unit::Operations {
 
+static const int CurrentVersion = 2;
+static const int EmptyParameterVersion = 0;
+
+// Linux XP2 RVA 0x2d96520
+static bool IsReadyToSelect(Unit::Instance * pkUnit) {
+    if (pkUnit->GetOwner() == Context::Globals::GetGame()->GetLocalPlayer()) {
+        if (!pkUnit->IsAutomated()) {
+            if (pkUnit->CanMove()) {
+                if (pkUnit->GetOperationQueue().GetSize() <= 1) {
+                    bool readyToSelect = true;
+                    if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_OPERATION) {
+                        if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE)
+                            readyToSelect = false;
+                    }
+                    return readyToSelect;
+                }
+            }
+        }
+    }
+    return false;
+}
 // Linux XP2 RVA 0x2d95600
 BaseHandler::BaseHandler() noexcept = default;
 
@@ -85,6 +119,70 @@ SharedParameters::Instance * BaseHandler::EditParameters(SharedParameters::Insta
 // Linux XP2 RVA 0x2d95d20
 const SharedParameters::Instance * BaseHandler::GetParameters(const SharedParameters::Instance * pkParameters) const {
     return pkParameters;
+}
+
+// Linux XP2 RVA 0x2d964c0
+bool BaseHandler::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
+    const Reporting::Event::Type event(0xa60328c5u);
+    const auto componentID = pkUnit->GetComponentID();
+    const int operationType = static_cast<int>(GetHash());
+    const int readyToSelect = IsReadyToSelect(pkUnit);
+    Reporting::Event::Send(event, componentID, operationType, readyToSelect);
+    return false;
+}
+
+// Linux XP2 RVA 0x2d965a0
+bool BaseHandler::Write(Serialization::OStream & saveTo, const Node & kOperation) const {
+    saveTo << CurrentVersion;
+    Serialization::operator<<(saveTo, kOperation.eDirective);
+    saveTo << kOperation.iFlags;
+    saveTo << kOperation.iPushTurn;
+    Serialization::operator<<(saveTo, kOperation.kPreOperationState.eActivity);
+    Serialization::operator<<(saveTo, kOperation.kPreOperationState.eAutomation);
+    if (kOperation.pkParameters)
+        kOperation.pkParameters->Write(saveTo);
+    else
+        saveTo << EmptyParameterVersion;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d96630
+bool BaseHandler::Read(Serialization::IStream & loadFrom, Node & kOperation) {
+    int version;
+    loadFrom >> version;
+    Serialization::operator>>(loadFrom, kOperation.eDirective);
+    loadFrom >> kOperation.iFlags;
+    loadFrom >> kOperation.iPushTurn;
+    if (version >= 2) {
+        Serialization::operator>>(loadFrom, kOperation.kPreOperationState.eActivity);
+        Serialization::operator>>(loadFrom, kOperation.kPreOperationState.eAutomation);
+    } else {
+        kOperation.kPreOperationState.eActivity = UnitActivityTypes::NO_ACTIVITY;
+        kOperation.kPreOperationState.eAutomation = UnitAutomateTypes::NO_AUTOMATE;
+    }
+    kOperation.pkParameters = MakeParameters();
+    if (kOperation.pkParameters)
+        kOperation.pkParameters->Read(loadFrom);
+    else {
+        int emptyParameterVersion;
+        loadFrom >> emptyParameterVersion;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d96720
+bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * pkRequest) const {
+    pkRequest->pkParameters = MakeParameters();
+    if (const auto * flags = kParameters.FindVariant(0xc65a8ea6u))
+        pkRequest->iFlags = static_cast<int>(flags->GetValue());
+    if (const auto * directive = kParameters.FindVariant(0x7d835547u))
+        pkRequest->eDirective = static_cast<UnitOperationDirective>(static_cast<int>(directive->GetValue()));
+    if (pkRequest->pkParameters) {
+        if (const auto * modifiers = kParameters.FindVariant(0x97b20a17u))
+            pkRequest->pkParameters->uiModifiers = static_cast<uint>(modifiers->GetValue());
+        pkRequest->pkParameters->Read(kParameters);
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d96490
