@@ -12,6 +12,11 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +47,23 @@ bool PlayerAtWarWithNeighbor::OnInitialize(const RequirementParameters& paramete
             OnWarStateChanged(playerA, playerB);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23b7d80
+RequirementState PlayerAtWarWithNeighbor::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto& diplomacy = subject->GetDiplomacy();
+    const auto& manager = GameCore::Emergency::Manager::Get();
+    for (const auto& other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (!diplomacy.IsAtWarWith(other) || !diplomacy.AreAdjacentEmpires(other)) continue;
+        const auto partner = diplomacy.IsFightingJointWarAgainst(other);
+        if (partner == context->GetID()) continue;
+        if (!manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY) ||
+            !manager.GetEmergency(other, GameCore::EmergencyTypes::NO_EMERGENCY)->ContainsPlayerID(context->GetID()))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

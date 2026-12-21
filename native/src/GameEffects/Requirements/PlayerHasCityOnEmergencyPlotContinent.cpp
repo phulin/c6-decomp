@@ -13,6 +13,14 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +50,27 @@ bool PlayerHasCityOnEmergencyPlotContinent::OnInitialize(const RequirementParame
             OnPlayerTurnStart(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bc940
+RequirementState PlayerHasCityOnEmergencyPlotContinent::Test() {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* emergency = manager.EditEmergency(context->GetEmergency());
+    const auto* player = subject->GetPlayer();
+    if (!emergency || !player) return RequirementState::NotMet;
+    for (auto it = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+         it != emergency->GetDataEnd(); ++it) {
+        const auto* plot = GameCore::Map::GetInstance().GetPlot(static_cast<int>(*it));
+        if (!player->GetCities().HasCityOnContinent(plot->GetContinentType())) continue;
+        for (const auto& city : player->GetCities()) {
+            (void)city;
+            return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

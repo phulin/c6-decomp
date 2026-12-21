@@ -11,6 +11,8 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -37,6 +39,20 @@ bool PlayerFoundedOurReligion::OnInitialize(const RequirementParameters& paramet
             OnCityChangesReligion(pkCity, eFromReligion, eToReligion);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x237f060
+RequirementState PlayerFoundedOurReligion::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    if (!owner || !player) return RequirementState::NotMet;
+    const auto religion = player->GetReligion().GetReligionTypeCreated();
+    return religion != GameCore::ReligionTypes::NO_RELIGION &&
+           owner->GetReligion().GetReligionInMajorityOfCities() == religion
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

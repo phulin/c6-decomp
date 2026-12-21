@@ -11,6 +11,14 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/BarbarianKnowledge.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +40,28 @@ const char* PlayerCivilized::GetTypeName() {
 void PlayerCivilized::OnTurnStarted(const GameEffects::PlayerReference player) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x237ca00
+RequirementState PlayerCivilized::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto observer = context->GetID();
+    if (observer == subject->GetID()) return RequirementState::NotMet;
+    const unsigned cleared = context->GetStats().GetMetOtherPlayerClearedBanditCampCount(subject->GetID());
+    unsigned ignored = 0;
+    for (const auto& city : subject->GetCities()) {
+        const auto location = city.GetLocation();
+        for (const auto& camp : context->GetTargets().GetKnowledgeBase().GetKnownBarbCamps()) {
+            const auto campLocation = camp.GetLocation();
+            if (GameCore::Context::Globals::GetMap()->GetPlotDistance(location, campLocation) <= m_iCampToCityDistanceThreshold)
+                ++ignored;
+        }
+    }
+    const int score = static_cast<int>(static_cast<int>(ignored) > 0
+        ? (0u - ignored) * m_iIgnoredBanditCampValue : cleared * m_iClearedBanditCampValue);
+    return (m_bBelowThreshold ? score < m_iTotalScoreThreshold : score > m_iTotalScoreThreshold)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

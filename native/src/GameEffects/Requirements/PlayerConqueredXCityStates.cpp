@@ -6,6 +6,13 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +28,23 @@ PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
 // Linux XP2 RVA 0x237cc50
 const char* PlayerConqueredXCityStates::GetTypeName() {
     return "REQUIREMENT_PLAYER_CONQUERED_X_CITY_STATES";
+}
+
+// Linux XP2 RVA 0x237cf50
+RequirementState PlayerConqueredXCityStates::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto& subject = GetSubject();
+    auto* interface = subject->QueryInterface<IPlayerInterface>();
+    if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
+    if (!interface) return RequirementState::NotMet;
+    const auto* game = context->GetGame();
+    if (!game) return RequirementState::NotMet;
+    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) return RequirementState::NeverMet;
+    const auto* player = interface->GetPlayer();
+    player->GetID();
+    const int captured = player->GetCities().GetNumCapturedCityStates();
+    return captured >= m_conqueredTriggerCount.AsInt() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -6,6 +6,9 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Stats.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,18 @@ void PlayerDistrictThreshold::OnCityDestroyed(const GameCore::City::Instance * c
 void PlayerDistrictThreshold::OnCityPopulationChanged(const GameCore::City::Instance * city, int) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23ba480
+RequirementState PlayerDistrictThreshold::Test() {
+    GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const unsigned completed = subject->GetStats().GetNumDistrictsCompleted(true, true);
+    const int possible = std::max(1, subject->GetStats().GetNumDistrictsPossible());
+    if (possible < m_iMinNumberDistricts) return RequirementState::NotMet;
+    const int percent = static_cast<int>(completed * 100u) / possible;
+    return (m_bAboveThreshold ? percent > m_iDistrictPercentThreshold : percent < m_iDistrictPercentThreshold)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

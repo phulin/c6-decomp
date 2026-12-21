@@ -9,6 +9,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/ReligionData.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +26,20 @@ void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237f360
 PlayerFoundedReligionWithBelief::~PlayerFoundedReligionWithBelief() {
     m_OnBeliefAddedToReligion.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237f380
+RequirementState PlayerFoundedReligionWithBelief::Test() {
+    const auto* game = GameCore::Context::Globals::GetGame();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!game || !subject) return RequirementState::NotMet;
+    const auto* player = subject->GetPlayer();
+    if (!player) return RequirementState::NotMet;
+    const auto* religion = GameCore::Game::Religion::Get().GetReligionCreatedByPlayer(player->GetID());
+    if (!religion) return RequirementState::NotMet;
+    for (auto belief : religion->m_Beliefs)
+        if (belief == m_BeliefType) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

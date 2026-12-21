@@ -13,6 +13,8 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -45,6 +47,24 @@ void PlayerAtWarAndHaveMet::OnPeaceDeclared(
     const GameEffects::PlayerReference & b) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7660
+RequirementState PlayerAtWarAndHaveMet::Test() {
+    const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    auto& board = context->EditDiplomacy().EditBlackboard();
+    if (board.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(player)))
+        return RequirementState::AlwaysMet;
+    const auto& relations = GameCore::Game::DiplomaticRelations::Get();
+    if (!relations.HasMet(context->GetID(), player)) return RequirementState::NotMet;
+    for (auto other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (relations.IsAtWar(player, other)) {
+            board.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(player)) = true;
+            return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
