@@ -1,3 +1,6 @@
+#include "GameCore/Player/ComponentID.hpp"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -55,3 +58,34 @@ bool GameCore::AI::Control::Manager::IsInitialized() const { return m_bInitializ
 
 // Linux XP2 RVA 0x2a0d560
 bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { return m_hasOutOfTurnProcessing.get(); }
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x201dbd0
+void Manager::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_CONTROL_MANAGER}.GetBits()
+        : UINT32_MAX);
+    m_activationFunctions.clear();
+    m_turnFunctions.clear();
+    m_deactivationFunctions.clear();
+}
+
+// Linux XP2 RVA 0x201f0e0
+void Manager::DirectlyAddContract(GameCore::AI::Control::Contract * contract) {
+    if (contract) m_managedContracts.push_back(contract);
+}
+
+// Linux XP2 RVA 0x201e5e0
+GameCore::AI::Control::Instance * Manager::Find(GameCore::IDType id) {
+    auto* controller = m_controllers.Find(id);
+    return controller && controller->GetID() == id ? controller : nullptr;
+}
+
+// Linux XP2 RVA 0x201e620
+const GameCore::AI::Control::Instance * Manager::Find(GameCore::IDType id) const {
+    auto* controller = m_controllers.Find(id);
+    return controller && controller->GetID() == id ? controller : nullptr;
+}
+
+} // namespace GameCore::AI::Control

@@ -1,3 +1,5 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -50,5 +52,19 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21355a0
 void Homeland::EstablishPriorities() { m_prioritizedMoves.edit().Update(); }
+
+// Linux XP2 RVA 0x2135460
+void Homeland::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    m_prioritizedMoves.edit().Modify(agenda, MoveListType::HOMELAND_MOVE_LIST,
+                                    m_pPlayer->GetHandicap());
+    m_prioritizedMoves.edit().Update();
+}
+
+// Linux XP2 RVA 0x21351c0
+void Homeland::InitArchive() {
+    m_syncArchive.SetID(m_pPlayer->IsParticipant()
+        ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_HOMELAND}.GetBits()
+        : UINT32_MAX);
+}
 
 } // namespace GameCore::AI

@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -45,6 +47,13 @@ void Governors::Uninitialize() {
 // Linux XP2 RVA 0x2118170
 bool Governors::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     return false;
+}
+
+// Linux XP2 RVA 0x2115d40
+void Governors::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_GOVERNORS}.GetBits()
+        : UINT32_MAX);
 }
 
 } // namespace GameCore::AI

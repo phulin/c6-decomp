@@ -1,3 +1,4 @@
+#include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
@@ -143,10 +144,6 @@ int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
     return m_favoredAgendas.at(static_cast<unsigned>(agenda));
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x21205d0
 GrandStrategic::~GrandStrategic() = default;
 
@@ -160,3 +157,34 @@ bool GameCore::AI::GrandStrategic::IsOnIsland() const { return m_isOnIsland.get(
 
 // Linux XP2 RVA 0x2702e50
 const ::Types::Vector<::Types::pair<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> >, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::GrandStrategic::GetScriptedUnitCommands() const { return m_scenarioSpecificCommands; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2121260
+void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& agendaHandler = Context::Globals::GetGame()->GetGlobalAi().GetAgendaHandler();
+    auto& commemorationsHandler = Context::Globals::GetGame()->GetGlobalAi().GetCommemorationsHandler();
+    auto& citySettlementHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySettlementHandler();
+    auto& unitPriorityHandler = Context::Globals::GetGame()->GetGlobalAi().GetUnitPriorityHandler();
+    auto& yieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldBonusHandler();
+    auto& yieldSensitivityHandler = Context::Globals::GetGame()->GetGlobalAi().GetYieldSensitivityHandler();
+    auto& pseudoYieldBonusHandler = Context::Globals::GetGame()->GetGlobalAi().GetPseudoYieldBonusHandler();
+    auto& projectsHandler = Context::Globals::GetGame()->GetGlobalAi().GetProjectsHandler();
+    agendaHandler.ExecuteAgendaQuery(m_favoredAgendas, agenda, m_pPlayer->GetHandicap());
+    commemorationsHandler.ExecuteAgendaQuery(m_favoredCommemorations, agenda, m_pPlayer->GetHandicap());
+    citySettlementHandler.ExecuteAgendaQuery(m_settlementValues, agenda, m_pPlayer->GetHandicap());
+    unitPriorityHandler.ExecuteAgendaQuery(m_unitPriorityBoost, agenda, m_pPlayer->GetHandicap());
+    yieldBonusHandler.ExecuteAgendaQuery(m_yieldPriorityBoost, agenda, m_pPlayer->GetHandicap());
+    yieldSensitivityHandler.ExecuteAgendaQuery(m_yieldSensitivity.edit(), agenda, m_pPlayer->GetHandicap());
+    pseudoYieldBonusHandler.ExecuteAgendaQuery(m_pseudoYieldPriorityBoost.edit(), agenda, m_pPlayer->GetHandicap());
+    projectsHandler.ExecuteAgendaQuery(m_favoredProjects, agenda, m_pPlayer->GetHandicap());
+    m_victoryManager.edit().AddPlayerAgenda(agenda);
+    m_cityPlanner.edit().AddPlayerAgenda(agenda);
+}
+
+// Linux XP2 RVA 0x2123170
+void GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes) {
+    if (!m_pPlayer->IsHuman()) m_commemorateEra = true;
+}
+
+} // namespace GameCore::AI

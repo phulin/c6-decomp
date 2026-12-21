@@ -1,3 +1,6 @@
+#include "GameCore/AI/AiTarget.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Hex/Functions.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
@@ -103,5 +106,78 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x215e2f0
 OperationTeam::~OperationTeam() = default;
+
+// Linux XP2 RVA 0x21674e0
+void OperationTeam::SetRallyPoint(const GameCore::PlotCoord & rally) {
+    m_opPositions[OP_RALLY_POSITION] = rally;
+}
+
+// Linux XP2 RVA 0x21674f0
+void OperationTeam::SetTargetPoint(const GameCore::PlotCoord & target) {
+    m_opPositions[OP_TARGET_POSITION] = target;
+}
+
+// Linux XP2 RVA 0x214f360
+const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const {
+    return m_opPositions[int(point)];
+}
+
+// Linux XP2 RVA 0x2702cb0
+bool OperationTeam::HasUnitListLocation(uint list) const {
+    return list < m_memberStorageLocation.size();
+}
+
+// Linux XP2 RVA 0x21613c0
+GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) {
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
+}
+
+// Linux XP2 RVA 0x21613f0
+const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
+}
+
+// Linux XP2 RVA 0x2160260
+bool OperationTeam::HasUnit(const GameCore::Unit::Instance * unit) const {
+    return std::find(m_teamMembers.begin(), m_teamMembers.end(), unit->GetID()) != m_teamMembers.end();
+}
+
+// Linux XP2 RVA 0x21601c0
+void OperationTeam::AssignToTeam(GameCore::Unit::Instance * unit) {
+    if (std::find(m_teamMembers.begin(), m_teamMembers.end(), unit->GetID()) != m_teamMembers.end())
+        return;
+    m_teamMembers.push_back(unit->GetID());
+    m_newTeamMembers.push_back(unit->GetID());
+}
+
+// Linux XP2 RVA 0x215e180
+OperationTeam::OperationTeam()
+    : m_player(nullptr), m_teamDef(nullptr), m_isAtMinimums(false), m_isReady(false),
+      m_isFullStrength(false), m_neededUnit(UnitTypes::NO_UNIT), m_hasEnemiesNear(false) {}
+
+// Linux XP2 RVA 0x215e350
+bool OperationTeam::IsReady(const GameCore::Player::Instance * player, bool isEmergency) const {
+    if (!isEmergency || m_isReady) return m_isReady;
+    const auto target = m_opPositions[OP_TARGET_POSITION];
+    const auto& units = player->GetUnits();
+    const auto& map = *Context::Globals::GetMap();
+    for (auto id : m_teamMembers) {
+        const auto* unit = units.Find(id);
+        if (unit && map.GetPlotDistance(target, unit->GetLocation()) < 4) return true;
+    }
+    return m_isReady;
+}
+
+// Linux XP2 RVA 0x2161310
+int OperationTeam::AddUnitList() {
+    // Slot zero is the fallback for out-of-range requests.
+    if (!m_memberStorage.size()) {
+        m_memberStorage.push_back();
+        m_memberStorageLocation.push_back();
+    }
+    m_memberStorage.push_back();
+    m_memberStorageLocation.push_back();
+    return int(m_memberStorage.size() - 1);
+}
 
 } // namespace GameCore::AI::Operation

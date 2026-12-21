@@ -1,3 +1,4 @@
+#include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "FAutoArchive.hpp"
@@ -186,3 +187,21 @@ const GameCore::AI::ActionEvalVector & GameCore::AI::Diplomatic::GetDiploActionE
 
 // Linux XP2 RVA 0x1fe5120
 bool GameCore::AI::Diplomatic::HasAnalyzedDiplomaticRelations() const { return m_doneOffTurn.get(); }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2063c90
+void Diplomatic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& alliances = Context::Globals::GetGame()->GetGlobalAi().GetAllianceHandler();
+    auto& actions = Context::Globals::GetGame()->GetGlobalAi().GetDiploActionHandler();
+    Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+    alliances.ExecuteAgendaQuery(m_favoredAlliances.edit(), agenda, m_pPlayer->GetHandicap());
+    actions.ExecuteAgendaQuery(m_actionPreference.edit(), agenda, m_pPlayer->GetHandicap());
+}
+
+// Linux XP2 RVA 0x2062ca0
+GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
+    return m_pPlayer->GetID();
+}
+
+} // namespace GameCore::AI

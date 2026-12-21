@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -82,10 +83,6 @@ int Targets::NumUnrevealedTiles() const {
     return int(count);
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x21a8d50
 Targets::~Targets() = default;
 
@@ -102,3 +99,20 @@ const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> >
 
 // Linux XP2 RVA 0x20def40
 const GameCore::AI::TargetList & GameCore::AI::Targets::GetTargetList() const { return m_targets.get(); }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a8570
+void Targets::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_TARGETS}.GetBits()
+        : UINT32_MAX);
+    m_knowledgeBase.edit().InitLogging();
+}
+
+// Linux XP2 RVA 0x21ab6b0
+void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
+    if (pkPlayer) m_knowledgeBase.edit().IntroducePlayer(pkPlayer->GetID());
+}
+
+} // namespace GameCore::AI

@@ -64,3 +64,12 @@ size_t Instance::size() const { return m_availablePlots.size(); }
 
 // Linux XP2 RVA 0x21a39d0
 const GameCore::AI::Planning::Instance::TargetPlanning & GameCore::AI::Planning::Instance::GetPotentialTargets() const { return m_availableTargets; }
+
+namespace GameCore::AI::Planning {
+
+// Linux XP2 RVA 0x21b88f0
+bool Instance::IsUnit(GameCore::IDType id) const {
+    return m_unit->GetID() == id;
+}
+
+} // namespace GameCore::AI::Planning

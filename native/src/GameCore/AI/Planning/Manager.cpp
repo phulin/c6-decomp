@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
@@ -27,6 +28,13 @@ void Manager::OnWarDeclared() {
     const auto& targets = m_player->GetTargets();
     for (auto& planner : m_unitPlanners.edit()) planner.Reinitialize(targets, 2);
     RunPlanningJobs();
+}
+
+// Linux XP2 RVA 0x21b7720
+void Manager::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_UNIT_PLANNING_MANAGER}.GetBits()
+        : UINT32_MAX);
 }
 
 } // namespace GameCore::AI::Planning

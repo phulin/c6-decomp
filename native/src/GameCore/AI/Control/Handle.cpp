@@ -57,4 +57,33 @@ const GameCore::AI::Control::Contract * Handle::operator->() const {
     return get();
 }
 
+// Linux XP2 RVA 0x2018550
+const GameCore::AI::Control::Contract * Handle::get() const {
+    return m_contract;
+}
+
+// Linux XP2 RVA 0x2018410
+Handle::Handle(const GameCore::AI::Control::Handle & other)
+    : m_contract(nullptr), m_player(other.m_player), m_id(other.m_id) {
+    Subscribe(other.m_contract);
+}
+
+// Linux XP2 RVA 0x20183e0
+GameCore::AI::Control::Handle & Handle::operator=(GameCore::AI::Control::Handle && rhs) {
+    std::swap(m_contract, rhs.m_contract);
+    std::swap(m_player, rhs.m_player);
+    std::swap(m_id, rhs.m_id);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2018470
+GameCore::AI::Control::Handle & Handle::operator=(const GameCore::AI::Control::Handle & rhs) {
+    if (this != &rhs) {
+        m_player = rhs.m_player;
+        m_id = rhs.m_id;
+        Subscribe(rhs.m_contract);
+    }
+    return *this;
+}
+
 } // namespace GameCore::AI::Control

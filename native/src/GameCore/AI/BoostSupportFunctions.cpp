@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/BoostSupportFunctions.hpp"
@@ -89,5 +91,12 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fca5c0
 BoostSupportFunctions::BoostSupportFunctions() = default;
+
+// Linux XP2 RVA 0x1fcae90
+bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
+    if (!boost.GetBuildingReference()) return true;
+    const auto building = static_cast<BuildingTypes>(boost.GetBuildingReference()->GetCollectionIndex());
+    return !player.GetTechs().HasTechFor(building);
+}
 
 } // namespace GameCore::AI

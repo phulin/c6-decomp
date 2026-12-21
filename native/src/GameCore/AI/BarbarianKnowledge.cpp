@@ -21,4 +21,8 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20043a0
 BarbarianKnowledge::~BarbarianKnowledge() = default;
 
+// Linux XP2 RVA 0x1fff490
+BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
+    : m_campLocation(plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes::NO_UNIT) {}
+
 } // namespace GameCore::AI
