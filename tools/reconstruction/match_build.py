@@ -114,6 +114,24 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
+        # The factories and these definitions share _GameEffects_XP2_All.cpp.
+        # Seeing the getters and constructors changes exception cleanup and
+        # whether the vector end pointer can be reused after the getter calls.
+        if source.resolve().parent == ROOT / "native/src/GameEffects/Factories":
+            body = source.read_text()
+            for use, definition in (("HasDefaultValue(", "TypeInfo"),
+                                    ("CollectionParameters ", "CollectionParameters"),
+                                    ("EffectParameters ", "EffectParameters")):
+                path = f"GameEffects/{definition}.cpp"
+                if use in body and path not in includes:
+                    context.extend(["-include", path])
+        # XP2's Game_History_MomentHandlers.cpp defines HasMoment et al.
+        # alongside the listeners. Their unused receiver disappears at -O1.
+        dispatcher = "GameCore/Game/History/IHistoricMomentDispatcher.cpp"
+        if (source.resolve().parent == ROOT / "native/src/GameCore/Game/History"
+                and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
+                and "Listen(" in source.read_text()):
+            context = ["-include", dispatcher]
         for profile in profiles:
             obj = Path("match") / profile / (key + ".o")
             lines += [f"build {obj}: codegen {quote(source.resolve())} | {implicit}",
