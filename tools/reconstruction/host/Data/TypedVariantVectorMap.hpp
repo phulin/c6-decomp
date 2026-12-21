@@ -21,6 +21,36 @@ public:
     ~TypedVariantVectorMap() override;
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;
+    const TypedVariant* FindVariant(unsigned int) const override;
+    TypedVariant* FindVariant(unsigned int) override;
+    const TypedVariant& GetVariant(unsigned int) const override;
+    const TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) const override;
+    TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) override;
+    TypedVariant* SetVariant(unsigned int, bool) override;
+    TypedVariant* SetVariant(unsigned int, int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, float) override;
+    TypedVariant* SetVariant(unsigned int, long) override;
+    TypedVariant* SetVariant(unsigned int, unsigned long) override;
+    TypedVariant* SetVariant(unsigned int, char const*) override;
+    TypedVariant* SetVariant(unsigned int, char16_t const*) override;
+    TypedVariant* SetVariant(unsigned int, char16_t const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, char const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned char const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, bool const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, int const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned int const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, long const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned long const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, float const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, VariantValueType, void const*, unsigned int, unsigned int, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantMap*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantVector*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantVectorMap*) override;
+    TypedVariant* SetVariant(unsigned int, VariantMap*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariant const&) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariant&&) override;
+    bool RemoveVariant(unsigned int) override;
     // XP2 declaration 0x291a370
     template<class T>
     TypedVariant* SetVariant(unsigned int key, const T& value, VariantValueType type, unsigned int flags);
@@ -30,12 +60,6 @@ public:
     virtual TypedVariantVectorMap& operator=(const TypedVariantKeyedContainer&);
     // XP2 declaration 0x291b290
     virtual unsigned int GetSize() const;
-    // Civ6 0x3964e80 returns the default object on a miss. The nullable
-    // lookup is at 0x3964da0. Reference spelling inferred.
-    const TypedVariant& GetVariant(unsigned int) const;
-    const TypedVariant* FindVariant(unsigned int) const;
-    // Imported by notification publication at XP2 0x2d4b814.
-    TypedVariant* SetVariant(unsigned int, const TypedVariant&);
 
 private:
     eastl::vector<KeyedTypedVariant> entries; // 0x28, inferred name and access

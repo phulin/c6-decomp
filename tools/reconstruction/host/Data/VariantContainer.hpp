@@ -15,15 +15,16 @@ class TypedVariant;
 struct Variant;
 enum class VariantContainerTypes : int;
 
-// Civ6 vtable VA 0x53b3d40. Partial method list. The covariant manager
-// accessors require the full manager hierarchy, so slots 4-6 are omitted.
-// The declarations after that gap do not establish dispatch offsets.
+// Civ6 vtable VA 0x53b3d40. Manager return types inferred.
 class VariantContainer {
 public:
     VariantContainer();
     virtual ~VariantContainer();
     virtual VariantContainerTypes GetType() const = 0;
     virtual void SetManager(VariantManager*) = 0;
+    virtual VariantManager* GetManager();
+    virtual const VariantManager* GetManager() const;
+    virtual VariantManager* EditManager() const;
     virtual void SignalKeyValueChanged(unsigned int, const TypedVariant*);
     virtual void SignalKeyValueChanged(unsigned int, const Variant*);
     virtual void BeginChanges();
