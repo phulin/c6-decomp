@@ -4,6 +4,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Effects {
 
@@ -17,8 +18,8 @@ void AdjustBonusRate::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustBonusRate::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_iBonusRate = args.GetNumericValue("BonusRate", 0).AsInt();
-    const auto hash = GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", "").c_str());
-    m_eBonus = GameCore::GovernmentBonusTypes(hash);
+    m_eBonus = GameCore::GovernmentBonusTypes(
+        GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", "").c_str()));
     return true;
 }
 
