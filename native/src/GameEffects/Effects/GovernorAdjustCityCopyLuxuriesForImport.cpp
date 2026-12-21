@@ -8,8 +8,12 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -28,6 +32,32 @@ void GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo(GameEffects::TypeInfo 
 
 // Linux XP2 RVA 0x23ad9f0
 bool GovernorAdjustCityCopyLuxuriesForImport::Initialize(const GameEffects::EffectParameters &) {
+    return true;
+}
+
+// Linux XP2 RVA 0x23ada00
+bool GovernorAdjustCityCopyLuxuriesForImport::Apply(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner())) {
+            influence.IncrementCopyLuxuriesCount(object->GetOwner());
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23ada70
+bool GovernorAdjustCityCopyLuxuriesForImport::Remove(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner())) {
+            influence.DecrementCopyLuxuriesCount(object->GetOwner());
+        }
+    }
     return true;
 }
 
