@@ -3,6 +3,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IRequirementSet.hpp"
@@ -14,6 +15,22 @@ const char * RequirementSetIsMet::GetTypeName() { return "REQUIREMENT_REQUIREMEN
 
 // Linux XP2 RVA 0x23911e0
 void RequirementSetIsMet::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23911f0
+bool RequirementSetIsMet::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    const auto requirementSetId = arguments.GetStringValue("RequirementSetId", "");
+    m_RequirementSet = parameters.GameEffects.GetRequirementSystem().GetRequirementSet(
+        GetContext(), GetSubject(), requirementSetId);
+    if (!m_RequirementSet)
+        return false;
+    m_OnRequirementSetStateChangedHandle = m_RequirementSet->GetOnStateChanged().Subscribe(
+        [this](const IRequirementSet*, RequirementState, RequirementState state) {
+            if (SimpleRequirement::GetState() != state || state == RequirementState::MetOnce)
+                Invalidate();
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23913a0
 // Linux XP2 RVA 0x2391430
