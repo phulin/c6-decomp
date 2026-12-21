@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Effects/DiplomacyKeptPledge.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -8,6 +9,7 @@
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +27,22 @@ bool GameEffects::Effects::DiplomacyKeptPledge::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23aca00
+bool DiplomacyKeptPledge::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const GameCore::PlayerTypes other = object->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner)
+        .GetDiplomacy().GetBlackboard().GetKeptPledgesOn(other);
+    if (count > 0) {
+        AccumulateExtraValue(m_ModifierPerKeptPledge * count, other);
+        GameCore::Context::Globals::EditPlayer(owner).EditDiplomacy().EditBlackboard()
+            .ChangeKeptPledgesOn(other, -count);
+        DiplomacySimpleEffect::Apply(object, modifierId);
+        DiplomacySimpleEffect::Remove(object, modifierId);
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x23ac950
 const char * DiplomacyKeptPledge::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_PLEDGE"; }
