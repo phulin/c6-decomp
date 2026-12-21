@@ -1,7 +1,7 @@
 """Count every original catalog RVA once, including shared template instantiations."""
 from collections import Counter, defaultdict
 
-from match_elf import compare
+from match_elf import closure_key, closure_pairs, compare
 
 
 def factory_context(root, text):
@@ -59,10 +59,46 @@ def catalog(root):
             for addr in sorted(addresses, key=lambda a: int(a, 16))}
 
 
+def callbacks(functions):
+    """Group local lambda operators by enclosing function and full signature."""
+    groups = defaultdict(list)
+    for name, symbols in functions.items():
+        if name.startswith("_ZZ") and (key := closure_key(name)) and "$_clE" in key:
+            groups[key].extend(sym for sym in symbols if sym.info == 2 and sym.size)
+    return groups
+
+
+def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
+    # Split compilation renumbers lambdas. Never select a candidate from
+    # an address marker or a favorable subset of same-signature siblings.
+    for key, local in callbacks(obj.functions).items():
+        targets = originals.get(key, ())
+        if not local or not any(hex(t.value) in wanted for t in targets):
+            continue
+        pairs = closure_pairs(obj.functions, local[0], targets)
+        results = {}
+        if pairs:
+            for candidate, target in pairs:
+                result = compare(image, target, obj, candidate, aliases)
+                results[target.value] = dict(source=str(source), linkage=candidate.name,
+                                             peer=target.name, status=result.status,
+                                             original_size=target.size, candidate_size=candidate.size)
+            # If several operators share a signature, verify the entire group.
+            if len(pairs) > 1 and collapse(results.values()) not in ("exact", "relocated"):
+                results.clear()
+        for target in targets:
+            if hex(target.value) in wanted:
+                entry = results.get(target.value, dict(source=str(source), peer=target.name,
+                                                       status="ambiguous"))
+                copies[hex(target.value)].append(entry)
+
+
 def scan(image, objects, aliases, wanted):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
+    originals_by_callback = callbacks(image.functions)
     for source, obj in objects.items():
+        scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies)
         for name, symbols in obj.functions.items():
             if not any(sym.info in (18, 34) for sym in symbols):  # global or weak function
                 continue

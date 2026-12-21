@@ -359,6 +359,33 @@ class MatcherTest(unittest.TestCase):
         result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
         self.assertEqual(result["counts"], {"ambiguous": 1})
 
+    def test_catalog_verifies_renumbered_callback_body_and_scope(self):
+        local = "_ZZN4Game4InitEvENK3$_1clEi"
+        peer = local.replace("3$_1", "5$_100")
+        self.obj.functions = {local: [self.candidate._replace(name=local, info=2)]}
+        self.image.functions = {peer: [self.sym._replace(name=peer, info=2)]}
+        objects = {"a.cpp": self.obj}
+        addresses = {"0x2000": "direct"}
+        result = coverage(addresses, [], self.image, objects, {})
+        self.assertEqual(result["counts"], {"exact": 1})
+        self.assertEqual(result["copies"]["0x2000"][0]["peer"], peer)
+        self.code = self.code[:-1] + b"\x90"
+        self.assertEqual(coverage(addresses, [], self.image, objects, {})["counts"], {"different": 1})
+        self.code = self.original
+        for wrong in (peer.replace("Game", "Play"), peer[:-1] + "j"):
+            self.image.functions = {wrong: [self.sym._replace(name=wrong, info=2)]}
+            self.assertEqual(coverage(addresses, [], self.image, objects, {})["counts"], {"missing": 1})
+
+    def test_catalog_rejects_incomplete_callback_groups(self):
+        name = "_ZZN4Game4InitEvENK3$_1clEi"
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+        self.image.functions = {}
+        for i in range(2):
+            peer = name.replace("3$_1", f"5$_{100+i}")
+            self.image.functions[peer] = [self.sym._replace(name=peer, info=2, value=self.rva + i * 16)]
+        result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
+        self.assertEqual(result["counts"], {"ambiguous": 1})
+
     def test_summary_includes_failures_in_denominator(self):
         counts = summarize([dict(status=s) for s in ("different", "unresolved", "exact", "relocated")])
         self.assertEqual((counts["matches"], counts["total"]), (2, 4))
