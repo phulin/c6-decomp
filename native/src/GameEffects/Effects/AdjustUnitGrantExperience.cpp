@@ -10,6 +10,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -33,6 +34,21 @@ bool AdjustUnitGrantExperience::Initialize(const GameEffects::EffectParameters &
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x2357c50
+bool AdjustUnitGrantExperience::Apply(GameEffects::UnitReference object) {
+    if (object->GetExperience().CanEarnExperience(object)) {
+        if (m_Amount >= 0) {
+            object->EditExperience().ChangeExperience(m_Amount);
+        } else {
+            const int experienceForNextLevel = object->GetExperience().GetExperienceForNextLevel();
+            const int experiencePoints = object->GetExperience().GetExperiencePoints();
+            const int experienceNeeded = experienceForNextLevel - experiencePoints;
+            object->EditExperience().ChangeExperience(experienceNeeded);
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2357cd0
