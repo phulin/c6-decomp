@@ -45,12 +45,15 @@ RequirementState PlayerYieldLead::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetYield(m_YieldType, true);
     const auto b = subject->GetStats().GetYield(m_YieldType, true);
-    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0)) ||
-        std::abs((a - b).AsInt()) < m_MinimumDelta) return RequirementState::NotMet;
-    if (m_YieldRatio > 0
-            ? b >= a * GameCore::FixedPoint(m_YieldRatio)
-            : a >= b * GameCore::FixedPoint(-m_YieldRatio))
-        return RequirementState::Met;
+    if ((a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0)) &&
+        std::abs((a - b).AsInt()) >= m_MinimumDelta) {
+        if (m_YieldRatio > 0) {
+            if (b >= a * GameCore::FixedPoint(m_YieldRatio))
+                return RequirementState::Met;
+        } else if (a >= b * GameCore::FixedPoint(-m_YieldRatio)) {
+            return RequirementState::Met;
+        }
+    }
     return RequirementState::NotMet;
 }
 
