@@ -7,12 +7,17 @@
 
 namespace String {
 
-// Linux Civ6 VA 0x3c77874
+// Linux Civ6 VA 0x468f900 (ASCII), 0x468f908 (UTF8)
 template<Encoding E>
-Base<E>::Base() {
-    static const CharType terminator{};
-    m_sz = &terminator;
-}
+const typename Base<E>::CharType Base<E>::Terminator{};
+
+// Linux Civ6 VA 0x53d2900 (ASCII), 0x53d2910 (UTF8)
+template<Encoding E>
+const typename Base<E>::CharType* const Base<E>::EmptyString = &Terminator;
+
+// Linux Civ6 VA 0x3c77874 (ASCII), 0x3c7805e (UTF8)
+template<Encoding E>
+Base<E>::Base() : m_sz(&Terminator) {}
 
 // Linux Civ6 VA 0x3c77880
 template<Encoding E>

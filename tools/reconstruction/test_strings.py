@@ -30,6 +30,8 @@ class StringTest(unittest.TestCase):
         base = render(records[1], {}, [])
         self.assertIn("using CharType = typename String::EncodingTraits<TEncoding>::CharacterType;", base)
         self.assertIn("Types::ptr64<const CharType> m_sz;", base)
+        self.assertIn("static const CharType * const EmptyString;", base)
+        self.assertIn("static const CharType Terminator;", base)
         self.assertIn("int Compare(const CharType * text) const;", base)
         self.assertEqual(records[2]["decl"], "template<String::Encoding TEncoding> class TempT;")
 

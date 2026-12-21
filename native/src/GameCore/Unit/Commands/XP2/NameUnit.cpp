@@ -12,6 +12,8 @@
 
 #include <cstring>
 
+extern template const char* const String::Base<String::UTF8>::EmptyString;
+
 namespace GameCore::Unit::Commands::XP2 {
 
 // Linux XP2 RVA 0x2d937f0
@@ -38,7 +40,7 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
         return false;
 
     const auto& experience = pkUnit->GetExperience();
-    if (experience.GetVeteranName() != "")
+    if (experience.GetVeteranName() != String::Base<String::UTF8>::EmptyString)
         return false;
 
     if (GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit))

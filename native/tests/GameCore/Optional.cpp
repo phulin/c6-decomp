@@ -131,6 +131,9 @@ void fixed_buffers() {
     assert(native.GetLength() == 3);
     assert(native.Compare("abc") == 0 && native.Compare("abd") < 0);
     assert(native.Compare("ab") > 0 && native.Compare(nullptr) == 1);
+    const String::Base<String::UTF8> unnamed;
+    assert(unnamed.c_str() == String::Base<String::UTF8>::EmptyString);
+    assert(*unnamed.c_str() == '\0');
     String::Base<String::UTF8> veteranName("Ada");
     assert(veteranName.Compare("") > 0 && veteranName.Compare("Ada") == 0);
     Types::ptr64<const char> ptr;
