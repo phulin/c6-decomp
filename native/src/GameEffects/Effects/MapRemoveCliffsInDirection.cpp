@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -8,8 +10,12 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Hexspace/Direction.hpp"
+#include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -44,6 +50,19 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+static GameCore::PlotCoord GetAdjacentPlotAtDistance(
+    int iX, int iY, GameCore::DirectionTypes eDirection, int iDistance,
+    int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
+    const int iHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY) +
+        GameCore::Map::Hexspace::Direction::X(eDirection) * iDistance;
+    const int iHexY = iY +
+        GameCore::Map::Hexspace::Direction::Y(eDirection) * iDistance;
+    const int iPlotX = GameCore::Map::Hexspace::XToPlotX(iHexX, iHexY);
+    return GameCore::PlotCoord(
+        GameCore::Map::CoordRange(iPlotX, iMapWidth, bWrapX),
+        GameCore::Map::CoordRange(iHexY, iMapHeight, bWrapY));
+}
+
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236f940
@@ -57,6 +76,66 @@ bool MapRemoveCliffsInDirection::Initialize(const GameEffects::EffectParameters 
     ArgumentProcessor args(parameters);
     m_iRadius = args.GetNumericValue("Radius", 0).AsInt();
     m_uiDirectionMask = 0x3f;
+    return true;
+}
+
+// Linux XP2 RVA 0x236f9f0
+bool MapRemoveCliffsInDirection::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
+    if (plotInterface == nullptr) return true;
+
+    auto * sourcePlot = plotInterface->GetPlot();
+    if (sourcePlot == nullptr) return true;
+
+    GameCore::Map::Instance & map = GameCore::Map::EditInstance();
+    const GameCore::PlotCoord location = sourcePlot->GetLocation();
+    GameCore::Map::Terrain::Builder & terrain = map.GetTerrainBuilder();
+    const int mapWidth = map.GetGridWidth();
+    const int mapHeight = map.GetGridHeight();
+    const bool wrapX = map.IsWrapX();
+    const bool wrapY = map.IsWrapY();
+    const int radius = m_iRadius;
+    const uint directionMask = m_uiDirectionMask;
+
+    for (int direction = 0; direction < 6; ++direction) {
+        if (((directionMask >> direction) & 1u) == 0) continue;
+
+        const GameCore::DirectionTypes oppositeDirection =
+            GameCore::Map::Hexspace::Direction::TurnAround(direction);
+        if (radius <= 0) continue;
+
+        int distance = 0;
+        while (distance < radius) {
+            ++distance;
+            const GameCore::PlotCoord adjacentLocation = GetAdjacentPlotAtDistance(
+                location.x, location.y, static_cast<GameCore::DirectionTypes>(direction),
+                distance, mapWidth, mapHeight, wrapX, wrapY);
+            GameCore::Map::Plot::Instance * adjacentPlot = map.EditPlot(adjacentLocation);
+            if (adjacentPlot == nullptr) break;
+            if (adjacentPlot->IsWater()) {
+                if (distance < radius) continue;
+                break;
+            }
+            if (!adjacentPlot->IsCliffCrossing(oppositeDirection)) break;
+
+            int searchDistance = 0;
+            while (searchDistance < radius) {
+                ++searchDistance;
+                const GameCore::PlotCoord searchLocation = GetAdjacentPlotAtDistance(
+                    location.x, location.y, oppositeDirection, searchDistance,
+                    mapWidth, mapHeight, wrapX, wrapY);
+                const GameCore::Map::Plot::Instance * searchPlot = map.EditPlot(searchLocation);
+                if (searchPlot == nullptr) break;
+                if (searchPlot->IsWater()) {
+                    if (searchDistance < radius) continue;
+                    break;
+                }
+                terrain.SetCliffOnEdge(adjacentPlot, oppositeDirection, false);
+                break;
+            }
+            break;
+        }
+    }
     return true;
 }
 
