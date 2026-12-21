@@ -3,15 +3,24 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c96590
+void ConvertCapitalToReligion::SubscribeToSignals_Impl() {
+    m_OnCityChangesReligionHandle = Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Subscribe(
+        Message::Slot(this, &ConvertCapitalToReligion::OnCityChangesReligion));
+}
 
 // Linux XP2 RVA 0x2c967c0
 void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
