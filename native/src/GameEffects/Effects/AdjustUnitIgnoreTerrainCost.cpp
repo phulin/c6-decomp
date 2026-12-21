@@ -38,20 +38,24 @@ bool AdjustUnitIgnoreTerrainCost::Initialize(const GameEffects::EffectParameters
     else if (type == "FOREST") m_Type = -2;
     else if (type == "HILLS") m_Type = -3;
     else {
-        const auto & terrains = GameCore::Definitions::GetTerrainDefinitions();
-        const auto terrain = std::find_if(terrains.begin(), terrains.end(), [&type](const auto & row) {
-            return type == row->GetTerrainType();
-        });
+        const auto& terrains = GameCore::Definitions::GetTerrainDefinitions();
+        const auto terrain = std::find_if(terrains.begin(), terrains.end(),
+            // Linux XP2 RVA 0x23fcac0
+            [&type](const GameCore::Definition::Terrain* const& row) {
+                return type == row->GetTerrainType();
+            });
         if (terrain != terrains.end()) {
             m_Type = (*terrain)->GetCollectionIndex();
             m_IsTerrain = true;
             return true;
         }
 
-        const auto & features = GameCore::Definitions::GetFeatureDefinitions();
-        const auto feature = std::find_if(features.begin(), features.end(), [&type](const auto & row) {
-            return type == row->GetFeatureType();
-        });
+        const auto& features = GameCore::Definitions::GetFeatureDefinitions();
+        const auto feature = std::find_if(features.begin(), features.end(),
+            // Linux XP2 RVA 0x23fcb30
+            [&type](const GameCore::Definition::Feature* const& row) {
+                return type == row->GetFeatureType();
+            });
         if (feature != features.end()) {
             m_Type = (*feature)->GetCollectionIndex();
             m_IsFeature = true;
