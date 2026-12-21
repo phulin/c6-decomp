@@ -4,9 +4,20 @@
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Favor.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include <algorithm>
+
+namespace Localization {
+String Lookup(const char* key);
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+const int CurrentVersion = 1;
+}
 
 // Linux XP2 RVA 0x2c70310
 bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleAmounts() const {
@@ -24,6 +35,64 @@ bool GameCore::Diplomacy::Deal::Item::Favor::HasPossibleDurations() const {
 }
 
 namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x2c6fff0
+GameCore::Diplomacy::Deal::ValidationResult Favor::IsValid(
+    const GameCore::Diplomacy::Deal::Instance* deal,
+    GameCore::Diplomacy::Deal::ResultsType* results) const {
+    GameCore::Diplomacy::Deal::ValidationResult result =
+        GameCore::Diplomacy::Deal::ValidationResult::VALID;
+    if (Instance::IsValid(deal, results) ==
+        GameCore::Diplomacy::Deal::ValidationResult::VALID &&
+        GetMaxAmount() < m_iAmount) {
+        result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+        if (results) {
+            GameCore::Reporting::AddString(
+                *results, 0x87150719,
+                Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY"));
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2c700d0
+void Favor::Read(Serialization::IStream& stream) {
+    Instance::Read(stream);
+    int version;
+    stream >> version;
+    stream >> m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70110
+void Favor::Write(Serialization::OStream& stream) {
+    Instance::Write(stream);
+    stream << CurrentVersion;
+    stream << m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70150
+Favor* Favor::Create() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.cpp",
+                114, 51, 0)
+        Favor();
+}
+
+// Linux XP2 RVA 0x2c701c0
+void Favor::CreatePossible(
+    const GameCore::Diplomacy::Deal::Instance*, GameCore::PlayerTypes fromPlayer,
+    GameCore::PlayerTypes toPlayer, uint,
+    GameCore::Diplomacy::Deal::ItemArray& items) {
+    if (!Player::Manager::GetInstance().IsAlive(fromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(toPlayer)) return;
+
+    auto& player = Player::Manager::GetInstance().GetPlayer(fromPlayer);
+    Favor* item = Create();
+    item->SetPlayers(fromPlayer, toPlayer);
+    item->m_iAmount =
+        Player::Congress::Get(player).GetDiplomaticFavor();
+    items.push_back(std::unique_ptr<Instance>(item));
+}
 
 // Linux XP2 RVA 0x2c703c0
 int Favor::GetMaxAmount() const {
@@ -47,8 +116,12 @@ void Favor::DoTransfer() {
 
 // Linux XP2 RVA 0x2c70350
 bool Favor::IsMutuallyExclusiveWith(const Instance& other) const {
-    return GetType() == other.GetType() && m_uiSubType == other.GetSubType() &&
-           m_iDuration == 0 && other.GetDuration() == 0;
+    if (GetType() != other.GetType()) return false;
+    if (m_uiSubType != other.GetSubType()) return false;
+    if (m_iDuration == 0) {
+        if (other.GetDuration() == 0) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item
