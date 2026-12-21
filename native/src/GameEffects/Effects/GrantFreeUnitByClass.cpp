@@ -4,11 +4,14 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -38,6 +41,18 @@ bool GrantFreeUnitByClass::Initialize(const GameEffects::EffectParameters & para
     m_eClass = GameCore::UnitPromotionClassTypes(
         args.GetDefinitionIndex("UnitPromotionClassType", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
     return true;
+}
+
+// Linux XP2 RVA 0x236b080
+bool GrantFreeUnitByClass::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    const GameCore::UnitTypes unitType = player.GetStats().GetBestUnitOfPromotionClass(m_eClass);
+    bool success = true;
+    if (unitType != GameCore::UnitTypes(-1)) {
+        success = GameCore::City::Manager::CreateUnit(object, unitType, object->GetLocation(),
+            GameCore::MilitaryFormationTypes(0), false) != nullptr;
+    }
+    return success;
 }
 
 // Linux XP2 RVA 0x236b0e0
