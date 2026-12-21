@@ -38,8 +38,9 @@
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dacb20
-Sleep::Sleep()
-    : BaseHandler(GetOperationHash()) {}
+Sleep::Sleep() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
 
 } // namespace GameCore::Unit::Operations
 
