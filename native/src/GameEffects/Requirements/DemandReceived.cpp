@@ -1,5 +1,6 @@
 #include "GameEffects/Requirements/DemandReceived.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -38,6 +39,25 @@ void DemandReceived::OnDemandReceived(
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();
+}
+
+// Linux XP2 RVA 0x2378ea0
+RequirementState DemandReceived::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+
+    const auto& deals = GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(
+        context->GetPlayerId());
+    auto it = deals.begin();
+    const auto end = deals.end();
+    for (; it != end; ++it) {
+        if ((*it)->GetOtherPlayer(context->GetPlayerId()) ==
+                subject->GetPlayerId() &&
+            (*it)->IsDemand())
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378d70
