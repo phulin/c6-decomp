@@ -47,11 +47,15 @@ void PlayerHasBuilding::OnBuildingCompleted(
 // Linux XP2 RVA 0x23bc740
 RequirementState PlayerHasBuilding::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* player = view->GetPlayer();
-    return m_eBuilding != GameCore::BuildingTypes::NO_BUILDING &&
-           player->GetCities().GetNumBuildings(m_eBuilding) > 0
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        const auto* player = view->GetPlayer();
+        if (m_eBuilding != GameCore::BuildingTypes::NO_BUILDING) {
+            if (player->GetCities().GetNumBuildings(m_eBuilding) > 0) {
+                return RequirementState::AlwaysMet;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
