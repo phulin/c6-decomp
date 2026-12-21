@@ -15,6 +15,9 @@ GameCore::Game::Instance * Game::EditGame() { return GameCore::Context::Globals:
 // Linux XP2 RVA 0x23eb970
 const GameCore::Game::Instance * Game::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
+// Linux XP2 RVA 0x23eb7d0
+std::string GameEffects::Objects::Game::ToString() const { return "Game"; }
+
 } // namespace GameEffects::Objects
 
 // Linux XP2 RVA 0x23eb920
@@ -34,7 +37,7 @@ GameEffects::ModifierObjectTypeId Game::GetTypeId() const {
 IModifierObjectInterface* Game::QueryInterface(const ModifierObjectTypeId& type, bool report) {
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Game::ToString(), type);
     return nullptr;
 }
 
