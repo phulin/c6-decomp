@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/Greeting.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"

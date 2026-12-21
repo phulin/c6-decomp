@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantVectorMap.hpp"

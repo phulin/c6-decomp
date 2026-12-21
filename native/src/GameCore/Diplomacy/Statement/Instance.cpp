@@ -22,12 +22,6 @@ SubTypes::Type Instance::GetSubType() const { return m_eSubType; }
 // Linux XP2 RVA 0x291b2a0
 void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }
 
-// Linux XP2 RVA 0x2915470
-void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
-
-// Linux XP2 RVA 0x2915480
-void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
-
 // Linux XP2 RVA 0x29199b0
 const AI::AiStateInformation& Instance::GetAiInformation() const { return m_xAiStateInformation; }
 
@@ -42,9 +36,6 @@ void Instance::SetSessionID(SessionID id) { m_idSession = id; }
 
 // Linux XP2 RVA 0x29156c0
 PlayerTypes Instance::GetInitiator() const { return m_eInitiator; }
-
-// Linux XP2 RVA 0x2917d10
-void Instance::SetInitiator(PlayerTypes ePlayer) { m_eInitiator = ePlayer; }
 
 // Linux XP2 RVA 0x2915180
 ResponseTypes::Type Instance::GetResponseType() const { return m_eResponseType; }

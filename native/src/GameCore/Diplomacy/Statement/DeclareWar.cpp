@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Action/SetWarState.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
