@@ -9,7 +9,12 @@
 #include "GameCore/City/Commands/Command.hpp"
 #include "GameCore/City/Commands/Request.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -19,12 +24,24 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/Unit/Sight/PlotArray.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
 #include "Platform/Memory.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& readFrom);
+IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
+}
+
 namespace GameCore::City::Commands {
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281ddd0
 GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
@@ -89,6 +106,106 @@ bool RangeAttack::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkR
 bool RangeAttack::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
     SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
     return true;
+}
+
+// Linux XP2 RVA 0x281de30
+bool RangeAttack::ClassParameters::Write(Serialization::OStream& saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281de70
+bool RangeAttack::ClassParameters::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281df30
+bool RangeAttack::CanStart(const GameCore::City::Instance* city,
+                           const GameCore::District::Instance* district,
+                           const Command& request, bool,
+                           ResultsType* results) {
+    const auto* parameters = GetParameters(request.pkParameters.get());
+    if (!city || !parameters) return false;
+
+    if (!district) district = &city->GetDistrict();
+    const bool hasRemainingAttacks = district->HasRemainingAttacks();
+    if (!(district->GetAttackStrength(false) > GameCore::FixedPoint(0)) ||
+        !hasRemainingAttacks) return false;
+    if (district->IsPillaged() || !district->IsComplete()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    const GameCore::PlotCoord origin = district->GetLocation();
+    const auto owner = district->GetOwner();
+    const int range = district->GetAttackRange();
+    Context::Globals::GetPlayerVisibility(owner);
+    const GameCore::PlotCoord destination = parameters->AsLocation();
+    if (destination.IsValid()) {
+        if (map->GetPlotDistance(origin, destination) > range) return false;
+        if (!GameCore::Unit::Sight::Manager::CanSeePlot(nullptr, owner, range,
+                                                        origin, destination)) return false;
+        return GameCore::Combat::Manager::TestRangedAttackInto(district, destination);
+    }
+
+    GameCore::Unit::Sight::PlotArray plots;
+    plots.reserve(64);
+    GameCore::Unit::Sight::Manager::GetSightPlots(owner, range, origin.x, origin.y,
+                                                  false, false, plots);
+    if (plots.size() == 0) return false;
+
+    if (results) {
+        ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+        ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+        plotIndices.reserve(plots.size());
+        attackTypes.reserve(plots.size());
+        bool any = false;
+        for (const auto& entry : plots) {
+            const auto* plot = map->GetPlot(entry.m_uiIndex);
+            GameCore::PlotCoord location = plot->GetLocation();
+            if (map->GetPlotDistance(origin, location) > range) continue;
+
+            plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
+            const bool canAttack = GameCore::Combat::Manager::TestRangedAttackInto(
+                district, plot->GetLocation());
+            attackTypes.push_back(canAttack ? 0x34fec04du : 0u);
+            any |= canAttack;
+        }
+
+        if (plotIndices.size() == 0) return false;
+        results->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+        results->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+        return any;
+    }
+
+    for (const auto& entry : plots) {
+        const auto* plot = map->GetPlot(entry.m_uiIndex);
+        GameCore::PlotCoord location = plot->GetLocation();
+        if (map->GetPlotDistance(origin, location) <= range &&
+            GameCore::Combat::Manager::TestRangedAttackInto(district, plot->GetLocation())) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x281e3d0
+void RangeAttack::Start(GameCore::City::Instance* city,
+                        GameCore::District::Instance* district,
+                        const Command& request) {
+    const auto* parameters = GetParameters(request.pkParameters.get());
+    if (!city || !parameters) return;
+
+    if (!district) district = &city->EditDistrict();
+    if (parameters->AsLocation().IsValid())
+        GameCore::Combat::Manager::RangedAttackInto(district, parameters->AsLocation());
+    BaseHandler::Start(city, district, request);
 }
 
 } // namespace GameCore::City::Commands
