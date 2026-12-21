@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlotTerrainTypeMatches.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -34,6 +35,14 @@ void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x238ffb0
 const char* PlotTerrainTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238ffd0
+bool PlotTerrainTypeMatches::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eTerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    return true;
 }
 
 // Linux XP2 RVA 0x2390040
