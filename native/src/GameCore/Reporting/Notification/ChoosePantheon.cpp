@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType choosePantheonPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29fc0
 bool ChoosePantheon::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void ChoosePantheon::Register() {
 
 // Linux XP2 RVA 0x2d2a020
 void ChoosePantheon::Unregister() {
-    choosePantheonPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d29fd0
 Instance* ChoosePantheon::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChoosePantheon(); },
-        &choosePantheonPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChoosePantheon.cpp",
+            60, 51, 0) ChoosePantheon();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d29f70

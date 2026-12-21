@@ -7,12 +7,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseCityProductionPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d297a0
 ChooseCityProduction::ChooseCityProduction() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_CITY_PRODUCTION) {}
@@ -50,14 +49,18 @@ void ChooseCityProduction::Register() {
 
 // Linux XP2 RVA 0x2d298d0
 void ChooseCityProduction::Unregister() {
-    chooseCityProductionPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d29880
 Instance* ChooseCityProduction::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseCityProduction(); },
-        &chooseCityProductionPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseCityProduction.cpp",
+            71, 51, 0) ChooseCityProduction();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

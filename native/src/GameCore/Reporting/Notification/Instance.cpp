@@ -55,9 +55,7 @@ void GameCore::Reporting::Notification::Instance::OnAdd() {}
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType defaultPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2d6a0
 Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
@@ -212,7 +210,7 @@ void Instance::Activate(bool bByUser) {
 
 // Linux XP2 RVA 0x2d2e660
 void Instance::UnregisterDefault() {
-    defaultPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2e5b0

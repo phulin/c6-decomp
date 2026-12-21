@@ -6,12 +6,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseCivicPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29980
 ChooseCivic::ChooseCivic() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_CIVIC) {}
@@ -47,14 +46,19 @@ void ChooseCivic::Register() {
 
 // Linux XP2 RVA 0x2d29aa0
 void ChooseCivic::Unregister() {
-    chooseCivicPool.Clear();
+    for (auto it = ms_InstancePool.begin(); it != ms_InstancePool.end(); ++it) delete *it;
+    ms_InstancePool.clear();
 }
 
 // Linux XP2 RVA 0x2d29a50
 Instance* ChooseCivic::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseCivic(); },
-        &chooseCivicPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseCivic.cpp",
+            65, 51, 0) ChooseCivic();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -1,12 +1,11 @@
 #include "GameCore/Reporting/Notification/TechDiscovered.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType techDiscoveredPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d32090
 bool TechDiscovered::IsDuplicate(const Instance& kCompareTo) const {
@@ -21,14 +20,18 @@ void TechDiscovered::Register() {
 
 // Linux XP2 RVA 0x2d32150
 void TechDiscovered::Unregister() {
-    techDiscoveredPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d32100
 Instance* TechDiscovered::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new TechDiscovered(); },
-        &techDiscoveredPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_TechDiscovered.cpp",
+            46, 51, 0) TechDiscovered();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

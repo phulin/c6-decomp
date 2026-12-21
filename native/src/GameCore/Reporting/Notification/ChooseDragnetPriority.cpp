@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseDragnetPriorityPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29c70
 bool ChooseDragnetPriority::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void ChooseDragnetPriority::Register() {
 
 // Linux XP2 RVA 0x2d29cd0
 void ChooseDragnetPriority::Unregister() {
-    chooseDragnetPriorityPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d29c80
 Instance* ChooseDragnetPriority::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseDragnetPriority(); },
-        &chooseDragnetPriorityPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseDragnetPriority.cpp",
+            70, 51, 0) ChooseDragnetPriority();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d29c40

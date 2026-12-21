@@ -5,12 +5,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType commandUnitsPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2a9c0
 CommandUnits::CommandUnits() : Instance(Notifications::Types::NOTIFICATION_COMMAND_UNITS) {}
@@ -51,14 +50,18 @@ void CommandUnits::Register() {
 
 // Linux XP2 RVA 0x2d2ab40
 void CommandUnits::Unregister() {
-    commandUnitsPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2aaf0
 Instance* CommandUnits::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new CommandUnits(); },
-        &commandUnitsPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_CommandUnits.cpp",
+            94, 51, 0) CommandUnits();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d2aa20

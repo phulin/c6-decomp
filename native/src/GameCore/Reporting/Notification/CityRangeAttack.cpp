@@ -5,12 +5,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType cityRangeAttackPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2a4b0
 CityRangeAttack::CityRangeAttack() : Instance(Notifications::Types::NOTIFICATION_CITY_RANGE_ATTACK) {}
@@ -50,14 +49,18 @@ void CityRangeAttack::Register() {
 
 // Linux XP2 RVA 0x2d2a5d0
 void CityRangeAttack::Unregister() {
-    cityRangeAttackPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2a580
 Instance* CityRangeAttack::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new CityRangeAttack(); },
-        &cityRangeAttackPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_CityRangeAttack.cpp",
+            79, 51, 0) CityRangeAttack();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

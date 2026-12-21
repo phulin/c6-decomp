@@ -6,14 +6,13 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType promoteUnitPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d31850
 bool PromoteUnit::IsDuplicate(const Instance& kCompareTo) const {
@@ -44,14 +43,18 @@ void PromoteUnit::Register() {
 
 // Linux XP2 RVA 0x2d31ca0
 void PromoteUnit::Unregister() {
-    promoteUnitPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d31b70
 Instance* PromoteUnit::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    auto* entry = Instance::Create([](Notifications::Types) -> Instance* { return new PromoteUnit(); },
-        &promoteUnitPool, eType, ePlayer, bIsAuto, nullptr);
+    auto* entry = Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_PromoteUnit.cpp",
+            132, 51, 0) PromoteUnit();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
     if (bIsAuto) {
         const auto& units = Context::Globals::GetPlayer(ePlayer).GetUnits();
         for (auto it = units.Begin(); it != units.End(); ++it) {

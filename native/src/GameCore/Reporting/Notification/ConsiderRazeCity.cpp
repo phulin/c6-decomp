@@ -6,12 +6,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType considerRazeCityPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2b760
 bool ConsiderRazeCity::IsExpired() const {
@@ -42,14 +41,18 @@ void ConsiderRazeCity::Register() {
 
 // Linux XP2 RVA 0x2d2b880
 void ConsiderRazeCity::Unregister() {
-    considerRazeCityPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2b830
 Instance* ConsiderRazeCity::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ConsiderRazeCity(); },
-        &considerRazeCityPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ConsiderRazeCity.cpp",
+            66, 51, 0) ConsiderRazeCity();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

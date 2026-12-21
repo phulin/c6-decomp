@@ -1,12 +1,11 @@
 #include "GameCore/Reporting/Notification/BoostCivic.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType boostCivicPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29090
 bool BoostCivic::IsDuplicate(const Instance& kCompareTo) const {
@@ -21,14 +20,18 @@ void BoostCivic::Register() {
 
 // Linux XP2 RVA 0x2d29150
 void BoostCivic::Unregister() {
-    boostCivicPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d29100
 Instance* BoostCivic::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new BoostCivic(); },
-        &boostCivicPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostCivic.cpp",
+            47, 51, 0) BoostCivic();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

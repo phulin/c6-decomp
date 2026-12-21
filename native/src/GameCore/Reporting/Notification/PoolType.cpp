@@ -5,7 +5,7 @@ namespace GameCore::Reporting::Notification {
 
 // Linux XP2 RVA 0x2d2e670
 void PoolType::Clear() {
-    for (auto* entry : *this) delete entry;
+    for (auto it = begin(); it != end(); ++it) delete *it;
     clear();
 }
 

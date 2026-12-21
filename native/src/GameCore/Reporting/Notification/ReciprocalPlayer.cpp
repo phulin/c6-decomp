@@ -1,12 +1,11 @@
 #include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType reciprocalPlayerPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d31e60
 bool ReciprocalPlayer::IsDuplicate(const Instance& kCompareTo) const {
@@ -28,14 +27,18 @@ void ReciprocalPlayer::Register() {
 
 // Linux XP2 RVA 0x2d31fc0
 void ReciprocalPlayer::Unregister() {
-    reciprocalPlayerPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d31f30
 Instance* ReciprocalPlayer::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ReciprocalPlayer(); },
-        &reciprocalPlayerPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ReciprocalPlayer.cpp",
+            57, 51, 0) ReciprocalPlayer();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

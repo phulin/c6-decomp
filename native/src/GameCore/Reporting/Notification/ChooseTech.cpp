@@ -6,12 +6,11 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseTechPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2a2d0
 ChooseTech::ChooseTech() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_TECH) {}
@@ -46,14 +45,18 @@ void ChooseTech::Register() {
 
 // Linux XP2 RVA 0x2d2a400
 void ChooseTech::Unregister() {
-    chooseTechPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2a3b0
 Instance* ChooseTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseTech(); },
-        &chooseTechPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseTech.cpp",
+            65, 51, 0) ChooseTech();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

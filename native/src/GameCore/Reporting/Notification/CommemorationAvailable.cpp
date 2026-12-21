@@ -6,12 +6,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType commemorationAvailablePool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2ac40
 bool CommemorationAvailable::IsExpired() const {
@@ -41,14 +40,18 @@ void CommemorationAvailable::Register() {
 
 // Linux XP2 RVA 0x2d2acf0
 void CommemorationAvailable::Unregister() {
-    commemorationAvailablePool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2aca0
 Instance* CommemorationAvailable::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new CommemorationAvailable(); },
-        &commemorationAvailablePool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_CommemorationAvailable.cpp",
+            65, 51, 0) CommemorationAvailable();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

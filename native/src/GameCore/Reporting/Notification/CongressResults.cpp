@@ -1,6 +1,7 @@
 #include "GameCore/Reporting/Notification/CongressResults.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d2aff0
 bool GameCore::Reporting::Notification::CongressResults::IsExpired() const { return false; }
@@ -10,9 +11,7 @@ bool GameCore::Reporting::Notification::CongressResults::IsValidForPhase() const
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType congressResultsPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2afd0
 void CongressResults::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
@@ -30,14 +29,18 @@ void CongressResults::Register() {
 
 // Linux XP2 RVA 0x2d2afc0
 void CongressResults::Unregister() {
-    congressResultsPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2af70
 Instance* CongressResults::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new CongressResults(); },
-        &congressResultsPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_CongressResults.cpp",
+            35, 51, 0) CongressResults();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

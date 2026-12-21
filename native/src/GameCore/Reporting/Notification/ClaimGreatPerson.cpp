@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType claimGreatPersonPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2a8b0
 bool ClaimGreatPerson::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void ClaimGreatPerson::Register() {
 
 // Linux XP2 RVA 0x2d2a910
 void ClaimGreatPerson::Unregister() {
-    claimGreatPersonPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2a8c0
 Instance* ClaimGreatPerson::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ClaimGreatPerson(); },
-        &claimGreatPersonPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ClaimGreatPerson.cpp",
+            68, 51, 0) ClaimGreatPerson();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d2a860
