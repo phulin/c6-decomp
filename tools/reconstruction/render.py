@@ -330,6 +330,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Map::Terrain::Builder", "0x2d16d50"),
             ("GameCore::Map::CityPlots", "0x2a41bb0, 0x2a41c30"),
             ("GameCore::Map::FeaturePlots", "0x2a429b0"),
+            ("GameCore::Map::UnitContainer", "0x2a4eb4d, 0x2a4eb78"),
             ("GameCore::Cache::Map::Plot::Instance", "0x27f7e90, 0x27f81c0, 0x27f7f40, 0x27f8040")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
         "GameCore::Trade::Vertex": [("Graph", "0x2bfabd0")],
