@@ -104,7 +104,8 @@ each relocation offset in the JSON results.
   other variant.
 * Local PC-relative calls require one candidate symbol and exactly one
   matching XP2 helper body with the same name. The matcher follows nested
-  references up to eight levels. Named constants require a unique name,
+  references up to eight levels. For repeated constant names the caller's DWARF compilation unit
+  must identify a single ELF file-local object. Named constants require a unique target,
   identical size and bytes, and a whole read-only section without fixups
   in the candidate. Local vtable references require the same symbol name, binding,
   size and an in-range address point. This checks the referenced address,
