@@ -43,6 +43,11 @@ def sources(root, tree):
         path = directory / (name + ".cpp")
         if "Factory_" in name:
             text = factory_context(root, text)
+        elif name.startswith("OccurrenceInstance_"):
+            # XP2 defines the two base constructors in Game_Gossip_Occurrence.h
+            # (0x29c8030, 0x29c7e20). Their bodies are visible to the derived
+            # factories, so new needs no constructor unwind path at 0x29c3c70.
+            text = '#include "GameCore/Game/Gossip/Occurrence.cpp"\n' + text
         elif name.startswith("ArgumentProcessor_"):
             text = definition_context(root, text)
         update(path, text)
