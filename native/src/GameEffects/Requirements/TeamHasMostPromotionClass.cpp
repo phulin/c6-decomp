@@ -2,7 +2,14 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -12,6 +19,10 @@
 
 #include <algorithm>
 
+namespace Platform {
+int strcmp(const char * left, const char * right);
+}
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2393b80
@@ -19,6 +30,73 @@ void TeamHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2394600
 void TeamHasMostPromotionClass::OnGameTurnStarted() { Invalidate(); }
+
+// Linux XP2 RVA 0x2393d50
+bool TeamHasMostPromotionClass::CheckUnitCount(
+    int & subjectCount, GameEffects::Requirements::Victory::TeamListPtrVec & tiedTeams) const {
+    const auto * context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return false;
+    const auto & subject = GetSubject();
+    const auto * team = subject->QueryInterface<ITeamInterface>();
+    if (!team) team = subject->QueryInterface<ITeamInterface>();
+    if (!team) return false;
+    const auto * game = context->GetGame();
+    if (!game) return false;
+    const auto * members = team->GetTeamPlayers();
+    if (!members) return false;
+    subjectCount = static_cast<int>(CountPromotionClass(members));
+    const auto & teams = game->GetPlayerManager().GetTeamPlayersMap();
+    for (auto teamIt = teams.begin(); teamIt != teams.end(); ++teamIt) {
+        const int count = static_cast<int>(CountPromotionClass(&teamIt->second));
+        if (count > subjectCount) return false;
+        if (count == subjectCount) tiedTeams.push_back(&teamIt->second);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2393ec0
+bool TeamHasMostPromotionClass::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_team = static_cast<GameCore::TeamTypes>(-1);
+    m_promotionClass = arguments.GetStringValue("PromotionClass", "");
+    const auto & subject = GetSubject();
+    if (subject) {
+        const auto * team = subject->QueryInterface<ITeamInterface>();
+        if (team) m_team = team->GetTeam();
+    }
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2408e50
+        [this](const int &) { OnGameTurnStarted(); });
+    m_OnUnitCreatedEventHandle = parameters.GameEffects.GetSignals().OnUnitCreated.Subscribe(
+        // Linux XP2 RVA 0x2408f30
+        [this](GameCore::Unit::Instance * unit, const GameCore::City::Instance *) {
+            OnUnitCreatedOrDestroyed(unit);
+        });
+    m_OnUnitDestroyedEventHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2409010
+        [this](GameCore::Unit::Instance * unit) { OnUnitCreatedOrDestroyed(unit); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2394580
+uint TeamHasMostPromotionClass::CountPromotionClass(const GameCore::Player::List * teamMembers) const {
+    uint result = 0;
+    if (teamMembers) {
+        std::for_each(teamMembers->begin(), teamMembers->end(),
+            // Linux XP2 RVA 0x2409020
+            [&result, this](const GameCore::Player::Instance * player) {
+                result += player->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
+            });
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2394610
+void TeamHasMostPromotionClass::OnUnitCreatedOrDestroyed(GameCore::Unit::Instance * unit) {
+    const char * promotionClass = unit->GetDefinition()->GetPromotionClass();
+    if (promotionClass && Platform::strcmp(promotionClass, m_promotionClass.c_str()) == 0)
+        Invalidate();
+}
 
 // Linux XP2 RVA 0x23941c0
 // Linux XP2 RVA 0x2394290
