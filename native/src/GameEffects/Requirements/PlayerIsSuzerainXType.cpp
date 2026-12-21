@@ -10,6 +10,8 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,6 +32,25 @@ const char * PlayerIsSuzerainXType::GetTypeName() { return "REQUIREMENT_PLAYER_I
 
 // Linux XP2 RVA 0x23c0b10
 void PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c0b20
+bool PlayerIsSuzerainXType::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    m_eLeaderType = GameCore::LeaderTypes(args.GetDefinitionIndex(
+        "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), UINT32_MAX));
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
+        // Linux XP2 RVA 0x24156b0
+        [this](GameCore::Player::Instance * const & givingPlayer,
+            GameCore::Player::Instance * const & recipientPlayer,
+            int,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(givingPlayer, recipientPlayer);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23c0c90
 // Linux XP2 RVA 0x23c0d00
