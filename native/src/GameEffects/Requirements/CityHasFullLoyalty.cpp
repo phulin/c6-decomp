@@ -36,9 +36,10 @@ void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b0970
 bool CityHasFullLoyalty::OnInitialize(const RequirementParameters& parameters) {
-    const std::weak_ptr<CityHasFullLoyalty> weak =
+    std::weak_ptr<CityHasFullLoyalty> weak =
         std::static_pointer_cast<CityHasFullLoyalty>(shared_from_this());
-    auto changed = [weak](GameCore::City::Instance* city) {
+    // Linux XP2 RVA 0x240f730
+    auto changed = [weak](const GameCore::City::Instance* city) {
         if (const auto self = weak.lock()) self->OnCityLoyaltyScoreChanged(city);
     };
     m_OnCityLoyaltyScoreChangedHandle = parameters.GameEffects.GetSignals().OnCityLoyaltyScoreChanged.Subscribe(changed);

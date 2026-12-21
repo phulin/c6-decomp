@@ -34,8 +34,9 @@ const char* PlayerIsNotWarmonger::GetTypeName() {
 
 // Linux XP2 RVA 0x2386840
 bool PlayerIsNotWarmonger::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    const std::weak_ptr<PlayerIsNotWarmonger> weak =
+    std::weak_ptr<PlayerIsNotWarmonger> weak =
         std::static_pointer_cast<PlayerIsNotWarmonger>(shared_from_this());
+    // Linux XP2 RVA 0x2404680
     const auto onPlayerTurnStarted = [weak](GameCore::Player::Instance* const& player) {
         if (const auto self = weak.lock()) self->OnPlayerTurnStart(player);
     };
