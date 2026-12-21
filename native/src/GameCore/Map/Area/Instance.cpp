@@ -25,6 +25,13 @@
 
 namespace GameCore::Map::Area {
 
+// Linux XP2 RVA 0x2d01470
+void Instance::Initialize(uint iID, bool bWater) {
+    Reset();
+    m_iID = iID;
+    m_bWater = bWater;
+}
+
 // Linux XP2 RVA 0x2d01490
 void Instance::Uninitialize() { Reset(); }
 
@@ -117,6 +124,12 @@ int Area::Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
     return m_aiResourceCount[static_cast<uint>(eResource)];
 }
 
+// Linux XP2 RVA 0x2d01550
+void Area::Instance::ChangeResourceCount(GameCore::ResourceTypes eResource, int iChange) {
+    if (eResource != GameCore::ResourceTypes::NO_RESOURCE)
+        m_aiResourceCount[static_cast<uint>(eResource)] += iChange;
+}
+
 // Linux XP2 RVA 0x2cc5500
 int Area::Instance::GetTotalNaturalWonders() const {
     return m_iNaturalWonderCount;
@@ -130,6 +143,12 @@ void Area::Instance::ChangeNaturalWonderCount(int iChange) {
 // Linux XP2 RVA 0x2cc54e0
 int Area::Instance::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
     return m_aiImprovementCount[static_cast<uint>(eImprovement)];
+}
+
+// Linux XP2 RVA 0x2d01570
+void Area::Instance::ChangeImprovementCount(GameCore::ImprovementTypes eImprovement, int iChange) {
+    if (eImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT)
+        m_aiImprovementCount[static_cast<uint>(eImprovement)] += iChange;
 }
 
 // Linux XP2 RVA 0x2cc5510
