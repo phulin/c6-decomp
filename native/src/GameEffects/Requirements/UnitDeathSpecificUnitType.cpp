@@ -3,6 +3,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitDeathInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -11,5 +15,23 @@ const char * UnitDeathSpecificUnitType::GetTypeName() { return "REQUIREMENT_UNIT
 
 // Linux XP2 RVA 0x2396450
 void UnitDeathSpecificUnitType::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2396460
+bool UnitDeathSpecificUnitType::OnInitialize(const RequirementParameters & parameters) {
+    const ArgumentProcessor arguments(parameters);
+    const auto unitType = arguments.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
+    const auto * unitDeath = GetSubject()->TryQueryInterface<IUnitDeathInterface>();
+    auto state = RequirementState::NeverMet;
+    if (unitType != UINT32_MAX && unitDeath) {
+        state = unitDeath->GetVictimUnitType() == GameCore::UnitTypes(unitType)
+            ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    }
+    if (unitDeath) {
+        SetState(state);
+        return true;
+    }
+    return false;
+}
 
 } // namespace GameEffects::Requirements
