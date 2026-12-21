@@ -18,6 +18,7 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 
 // Linux XP2 RVA 0x2d27760
 bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
@@ -27,6 +28,14 @@ bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* PlayerSnapshotStatus::ms_szIntanceName = "PlayerSnapshotStatus";
+
+// Linux XP2 RVA 0x2d27120
+PlayerSnapshotStatus::PlayerSnapshotStatus()
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(GameCore::PlayerTypes::NO_PLAYER),
+      m_snapShotProcessed(false),
+      m_snapShotType(GameCore::SnapshotTypes::SNAPSHOTREASON_NONE),
+      m_isHost(false) {}
 
 // Linux XP2 RVA 0x2d276b0
 const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
