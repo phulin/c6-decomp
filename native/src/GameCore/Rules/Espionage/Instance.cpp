@@ -18,6 +18,7 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -29,7 +30,9 @@ namespace GameCore::Rules::Espionage {
 
 // Linux XP2 RVA 0x2be6280
 bool Instance::IsKindOf(uint type) const {
-    return type == 0 || type == 0x34668093;
+    if (type == 0x34668093) return true;
+    if (type) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2be62a0
@@ -58,7 +61,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2be61f0
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Espionage.cpp",
+            51, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -95,10 +102,30 @@ Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, c
     ResultsArray weights;
     weights.resize(6, 0);
     const int roll = ComputeNeededDieRoll(operation, spy, counter, location);
-    const int first[] = {3, std::clamp(roll - 7, 4, 14), std::clamp(roll - 5, 5, 15),
-                         std::clamp(roll - 3, 6, 16), std::clamp(roll - 2, 7, 17),
-                         std::clamp(roll, 8, 18), 19};
-    for (int i = 5; i >= 0; --i) weights[i] = GetNumRollsForResult(first[i], first[i + 1] - 1);
+    int first = roll;
+    if (first > 18) first = 18;
+    if (first < 8) first = 8;
+    weights[5] = GetNumRollsForResult(first, 18);
+    int next = roll - 2;
+    if (next > 17) next = 17;
+    if (next < 7) next = 7;
+    weights[4] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 3;
+    if (next > 16) next = 16;
+    if (next < 6) next = 6;
+    weights[3] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 5;
+    if (next > 15) next = 15;
+    if (next < 5) next = 5;
+    weights[2] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 7;
+    if (next > 14) next = 14;
+    if (next < 4) next = 4;
+    weights[1] = GetNumRollsForResult(next, first - 1);
+    weights[0] = GetNumRollsForResult(3, next - 1);
     return weights;
 }
 
@@ -110,7 +137,8 @@ FixedPoint Instance::GetResultProbability(EspionageResultTypes result, UnitOpera
     switch (Unit::Operations::Manager::Get().GetHandlerHash(operation)) {
     case SPY_GAIN_SOURCES:
     case SPY_LISTENING_POST:
-        return FixedPoint(result == EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED ? 1 : 0);
+        if (result == EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED) return FixedPoint(1);
+        return FixedPoint(0);
     case SPY_ZOMBIFY:
     case SPY_FABRICATE_SCANDAL:
     case SPY_FOMENT_UNREST:
