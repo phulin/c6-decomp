@@ -341,61 +341,53 @@ void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
 // Linux XP2 RVA 0x270ab90
 int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     const auto index = GameCore::Types::GetIndex(eUnit);
-    if (GetSize() != 0) {
-        int count = 0;
-        uint i = 0;
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
-        } while (++i < GetSize());
-        return count;
-    }
-    return 0;
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+    } while (++i < GetSize());
+    return count;
 }
 
 // Linux XP2 RVA 0x270ac10
 int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     const auto index = GameCore::Types::GetIndex(eBuilding);
-    if (GetSize() != 0) {
-        int count = 0;
-        uint i = 0;
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
-        } while (++i < GetSize());
-        return count;
-    }
-    return 0;
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+    } while (++i < GetSize());
+    return count;
 }
 
 // Linux XP2 RVA 0x270ac90
 int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
     const auto index = GameCore::Types::GetIndex(eDistrict);
-    if (GetSize() != 0) {
-        int count = 0;
-        uint i = 0;
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
-        } while (++i < GetSize());
-        return count;
-    }
-    return 0;
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
+    } while (++i < GetSize());
+    return count;
 }
 
 // Linux XP2 RVA 0x270ad10
 int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
     const auto index = GameCore::Types::GetIndex(eProject);
-    if (GetSize() != 0) {
-        int count = 0;
-        uint i = 0;
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
-        } while (++i < GetSize());
-        return count;
-    }
-    return 0;
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
+    } while (++i < GetSize());
+    return count;
 }
 
 // Linux XP2 RVA 0x270aef0
