@@ -1,7 +1,14 @@
 #include "GameEffects/Requirements/PlayerHasMostPromotionClass.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -9,6 +16,10 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+
+namespace Platform {
+int strcmp(const char * left, const char * right);
+}
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +40,54 @@ PlayerHasMostPromotionClass::~PlayerHasMostPromotionClass() {
 // Linux XP2 RVA 0x23837d0
 const char* PlayerHasMostPromotionClass::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_MOST_PROMOTION_CLASS";
+}
+
+// Linux XP2 RVA 0x23839b0
+bool PlayerHasMostPromotionClass::CheckUnitCount(
+    int & subjectCount, GameEffects::Requirements::PlayerInstancePtrVec & tiedPlayers) const {
+    const auto * context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (!context) return false;
+    const auto & subject = GetSubject();
+    const auto * playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!playerInterface) playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!playerInterface) return false;
+    const auto * game = context->GetGame();
+    if (!game) return false;
+    const auto * player = playerInterface->GetPlayer();
+    const auto playerID = player->GetID();
+    subjectCount = player->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
+    const auto & aliveMajors = game->GetPlayerManager().GetAliveMajors();
+    auto it = aliveMajors.begin();
+    const auto end = aliveMajors.end();
+    while (it != end) {
+        if ((*it)->GetID() != playerID) {
+            const int count = (*it)->GetUnits().GetNumUnitsOfPromotionClass(m_promotionClass.c_str());
+            if (count > subjectCount) return false;
+            if (count == subjectCount)
+                tiedPlayers.push_back(static_cast<const GameCore::Player::Instance *>(*it));
+        }
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2383b20
+bool PlayerHasMostPromotionClass::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_promotionClass = arguments.GetStringValue("PromotionClass", "");
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2403410
+        [this](const int &) { OnGameTurnStarted(); });
+    m_OnUnitCreatedEventHandle = parameters.GameEffects.GetSignals().OnUnitCreated.Subscribe(
+        // Linux XP2 RVA 0x24034f0
+        [this](GameCore::Unit::Instance * unit, const GameCore::City::Instance *) {
+            OnUnitCreatedOrDestroyed(unit);
+        });
+    m_OnUnitDestroyedEventHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x24035d0
+        [this](GameCore::Unit::Instance * unit) { OnUnitCreatedOrDestroyed(unit); });
+    return true;
 }
 
 // Linux XP2 RVA 0x2383ee0
@@ -57,6 +116,13 @@ RequirementState PlayerHasMostPromotionClass::Test() {
         if ((*it)->GetID() < id) return RequirementState::NotMet;
     }
     return RequirementState::Met;
+}
+
+// Linux XP2 RVA 0x23840a0
+void PlayerHasMostPromotionClass::OnUnitCreatedOrDestroyed(GameCore::Unit::Instance * unit) {
+    const auto * promotionClass = unit->GetDefinition()->GetPromotionClass();
+    if (promotionClass && Platform::strcmp(promotionClass, m_promotionClass.c_str()) == 0)
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
