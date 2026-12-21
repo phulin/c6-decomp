@@ -19,6 +19,10 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +31,29 @@ const char * CityHasHighAdjacencyDistrict::GetTypeName() { return "REQUIREMENT_C
 
 // Linux XP2 RVA 0x23b1b70
 void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b1b80
+bool CityHasHighAdjacencyDistrict::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Yield = static_cast<GameCore::YieldTypes>(args.GetDefinitionIndex(
+        "YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+    m_District = static_cast<GameCore::DistrictTypes>(args.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x240fe70
+        [this](const GameCore::District::Instance * district, bool) {
+            OnDistrictConstructed(district);
+        });
+    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(
+        // Linux XP2 RVA 0x240ff50
+        [this](const GameCore::District::Instance * district) {
+            OnDistrictDestroyed(district);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b1db0
 // Linux XP2 RVA 0x23b1e30
@@ -53,6 +80,26 @@ RequirementState CityHasHighAdjacencyDistrict::Test() {
     result = RequirementState::NotMet;
 done:
     return result;
+}
+
+// Linux XP2 RVA 0x23b1ee0
+void CityHasHighAdjacencyDistrict::OnDistrictConstructed(const GameCore::District::Instance * district) {
+    if (!district) return;
+    const auto * view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) return;
+    const auto * city = view->GetCity();
+    if (!city) return;
+    if (city->GetID() == district->GetCityID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b1f40
+void CityHasHighAdjacencyDistrict::OnDistrictDestroyed(const GameCore::District::Instance * district) {
+    if (!district) return;
+    const auto * view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) return;
+    const auto * city = view->GetCity();
+    if (!city) return;
+    if (city->GetID() == district->GetCityID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
