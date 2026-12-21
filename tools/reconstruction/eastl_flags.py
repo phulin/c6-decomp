@@ -25,6 +25,28 @@ def xp2_vector(header):
     header.write_text(text)
 
 
+def xp2_sort(header):
+    """XP2 defines both quick_sort_impl overloads directly in eastl."""
+    # The recursive helpers at 0x2d0f8c0 and 0x2d11450 belong to eastl.
+    # Other helpers such as Log2 still belong to eastl::Internal.
+    original = header.read_text()
+    old = "eastl::Internal::quick_sort_impl<"
+    new = "eastl::quick_sort_impl<"
+    if original.count(new) == 4 and old not in original:
+        return
+    first = original.index("inline void quick_sort_impl(")
+    start = original.rindex("\tnamespace Internal\n\t{\n", 0, first)
+    body = original.index("\n", original.index("{", start)) + 1
+    end = original.index("\n\t}\n", first)
+    overloads = original[body:end]
+    if (overloads.count("inline void quick_sort_impl(") != 2
+            or overloads.count(old) != 2 or original.count(old) != 4):
+        raise ValueError("Unexpected EASTL quick_sort_impl declarations")
+    overloads = "\n".join(line.removeprefix("\t") for line in overloads.split("\n"))
+    text = original[:start] + overloads + original[end + 3:]
+    header.write_text(text.replace(old, new))
+
+
 def xp2_list(header):
     """XP2 list erase (0x2917cb0, 0x28e40e0) and splice (0x29b5750)."""
     original = header.read_text()
@@ -176,6 +198,7 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h"):
         xp2_vector(INCLUDE / "EASTL" / header)
+    xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
     xp2_string_view(INCLUDE / "EASTL/string_view.h")
     print(INCLUDE)
