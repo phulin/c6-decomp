@@ -38,8 +38,9 @@ PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits() {
 // Linux XP2 RVA 0x237fbe0
 RequirementState PlayerHasAtLeastNumMilitaryUnits::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && player->GetStats().GetNumCombatUnits() >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player && player->GetStats().GetNumCombatUnits() >= m_Amount)
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
