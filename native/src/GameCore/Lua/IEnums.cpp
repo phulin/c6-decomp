@@ -10,7 +10,13 @@ void IEnums::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb1500
 void IEnums::EnumStart(lua_State* L, const char* enumType) {
-    detail::pushGlobalTable(L, enumType);
+    lua_getglobal(L, enumType);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, enumType);
+    }
 }
 
 // Linux XP2 RVA 0x2cb1560
