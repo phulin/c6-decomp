@@ -1,5 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
-#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariant.inl"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Congress/TargetStreams.inl"

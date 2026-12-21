@@ -244,6 +244,11 @@ def _methods(record, members, problems):
 def _method(member):
     name = member["name"]
     decl = member["decl"]
+    # The specialization name contains the concrete pointee, but cvPT_
+    # encodes the conversion target as a pointer to the template parameter.
+    if (name.startswith("operator ") and "cvPT_I" in member.get("linkage", "")
+            and decl == "operator " + member["type"] + "();"):
+        return "template<class MethodT0>\noperator MethodT0 *();"
     if name.startswith("operator ") and not name.startswith(("operator new", "operator delete")):
         # Clang often gives only the unqualified basename in DW_AT_name.
         return decl.replace(name + "(", "operator " + member["type"] + "(", 1)
