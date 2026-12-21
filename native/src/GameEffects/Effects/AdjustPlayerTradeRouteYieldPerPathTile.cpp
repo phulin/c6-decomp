@@ -40,4 +40,10 @@ bool AdjustPlayerTradeRouteYieldPerPathTile::Apply(GameEffects::PlayerReference 
     return true;
 }
 
+// Linux XP2 RVA 0x2351a40
+bool AdjustPlayerTradeRouteYieldPerPathTile::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerPathTile(m_YieldType, m_Amount * GameCore::FixedPoint(-1));
+    return true;
+}
+
 } // namespace GameEffects::Effects
