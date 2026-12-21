@@ -12,6 +12,11 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
@@ -28,6 +33,34 @@ PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
 // Linux XP2 RVA 0x237cc50
 const char* PlayerConqueredXCityStates::GetTypeName() {
     return "REQUIREMENT_PLAYER_CONQUERED_X_CITY_STATES";
+}
+
+// Linux XP2 RVA 0x237cd90
+bool PlayerConqueredXCityStates::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_conqueredTriggerCount = args.GetNumericValue("CityStatesConquered", GameEffects::ArgumentNumeric(0));
+    m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+        // Linux XP2 RVA 0x2400350
+        [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+            OnCityConquered(previousOwner, city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x237d020
+void PlayerConqueredXCityStates::OnCityConquered(
+    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+    const auto& subject = GetSubject();
+    auto* interface = subject->QueryInterface<IPlayerInterface>();
+    if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
+    if (interface) {
+        if (city->GetOwner() == interface->GetPlayerId() ||
+            interface->GetPlayerId() == previousOwner) {
+            const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
+            if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian())
+                Invalidate();
+        }
+    }
 }
 
 // Linux XP2 RVA 0x237cf50
