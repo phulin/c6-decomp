@@ -9,12 +9,17 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/City/CManager.hpp"
 
 // Linux XP2 RVA 0x2353690
 bool GameEffects::Effects::AdjustPopulationFromPlot::SupportsRemove() const {
@@ -34,6 +39,17 @@ bool AdjustPopulationFromPlot::Initialize(const GameEffects::EffectParameters & 
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Owner = parameters.Owner;
+    return true;
+}
+
+// Linux XP2 RVA 0x23535d0
+bool AdjustPopulationFromPlot::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * subject = object->QueryInterface<IPlotInterface>();
+    if (!subject) return false;
+    if (!subject->GetPlotLocation().IsValid() || !subject->GetPlot()) return true;
+    const auto * plot = subject->GetPlot();
+    auto * city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    if (city && city->GetPopulation() + m_Amount > 0) city->ChangePopulation(m_Amount);
     return true;
 }
 
