@@ -1,4 +1,5 @@
 #include "GameCore/Messages/UnitCommand.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
@@ -29,6 +30,9 @@ bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* UnitCommand::ms_szIntanceName = "UnitCommand";
+
+// Linux XP2 RVA 0x2d285c0
+UnitCommand::UnitCommand() : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d287d0
 const char * UnitCommand::GetInstanceName() { return ms_szIntanceName; }
