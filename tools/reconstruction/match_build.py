@@ -142,6 +142,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                     or re.search(r"\bauto owner = GetOwner\(\);", body)):
                 if "GameCore/Game/Instance.cpp" not in includes:
                     context.extend(["-include", "GameCore/Game/Instance.cpp"])
+        # GetGameEventHandler is in that same GameEffects unity source.
+        # Its getter is visible when Clang schedules the virtual unit ID
+        # lookup before the handler call at 0x238bf39 and 0x238bfb9.
+        if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
+                and "GameEffects.GetGameEventHandler(" in source.read_text()
+                and "GameEffects/Instance.cpp" not in includes
+                and "GameEffects/Instance.cpp" not in context):
+            context.extend(["-include", "GameEffects/Instance.cpp"])
         # The same unity source puts GetObjectPool (0x23289e0) and
         # Validation::PreInit_Database_CheckDynamicModifiers (0x2328ad0)
         # beside Instance::Initialize (0x2328480). Its two GetSignals
