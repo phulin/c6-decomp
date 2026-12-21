@@ -106,9 +106,13 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     targets = ["reconstruction/XP2.stamp"]
     objects = []
     paths = set()
-    # Both Territory units own a namespace-local CurrentVersion with
-    # different values. Preserve their linkage and the other batch indices.
-    standalone = {native / "src/GameCore/Map/Territory/Instance.cpp"}
+    # Each of these files owns a namespace-local CurrentVersion which
+    # conflicts with another source in its batch. Preserve the original
+    # linkage and leave subsequent batch indices unchanged.
+    standalone = {
+        native / "src/GameCore/Map/Territory/Instance.cpp",
+        native / "src/GameCore/City/Commands/SetFocus.cpp",
+    }
     expected = {}
     inline = set()
     table = native / "ports.tsv"
