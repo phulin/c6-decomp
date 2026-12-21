@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -25,7 +26,13 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2660bf0
 // Linux XP2 RVA 0x2660a70
 Instance::~Instance() {
-    while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
+    delete m_pkAnalysisManager;
+    delete m_pkPlayers;
+    delete m_pkMap;
+    delete m_pkGlobalAi;
+    delete m_pkVictoryManager;
+    delete m_pkFixedParameters;
+    delete m_pkGameSummary;
 }
 
 // Linux XP2 RVA 0x26614e0
