@@ -45,7 +45,8 @@ RequirementState CityOccupied::Test() {
     const auto occupierId = occupier->GetID();
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         if (id == occupierId || (id != ownerId && m_onlyOwnersCity)) continue;
-        if (occupier->GetDiplomacy().IsOccupyingOriginalCity(id)) return RequirementState::Met;
+        const bool occupyingOriginalCity = occupier->GetDiplomacy().IsOccupyingOriginalCity(id);
+        if (occupyingOriginalCity) return RequirementState::Met;
     }
     return RequirementState::NotMet;
 }
