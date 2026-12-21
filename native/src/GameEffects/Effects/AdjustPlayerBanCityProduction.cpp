@@ -14,6 +14,8 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -44,6 +46,42 @@ bool AdjustPlayerBanCityProduction::Initialize(const GameEffects::EffectParamete
     m_eProject = GameCore::ProjectTypes(
         args.GetDefinitionIndex("ProjectType", GameCore::Definitions::GetProjectDefinitions(), -1));
     m_bDistrictBuildings = args.GetBooleanValue("BanDistrictBuildings", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2920
+bool AdjustPlayerBanCityProduction::Apply(GameEffects::PlayerReference object) {
+    if (m_eBuilding != GameCore::BuildingTypes(-1)) {
+        object->EditCities().SetCityProductionBanned(m_eBuilding, true);
+    } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
+        const bool districtBuildings = m_bDistrictBuildings;
+        GameCore::Player::Cities & cities = object->EditCities();
+        if (districtBuildings) {
+            cities.SetDistrictBuildingBanned(m_eDistrict, true);
+        } else {
+            cities.SetCityProductionBanned(m_eDistrict, true);
+        }
+    } else if (m_eProject != GameCore::ProjectTypes(-1)) {
+        object->EditCities().SetCityProductionBanned(m_eProject, true);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23d29a0
+bool AdjustPlayerBanCityProduction::Remove(GameEffects::PlayerReference object) {
+    if (m_eBuilding != GameCore::BuildingTypes(-1)) {
+        object->EditCities().SetCityProductionBanned(m_eBuilding, false);
+    } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
+        const bool districtBuildings = m_bDistrictBuildings;
+        GameCore::Player::Cities & cities = object->EditCities();
+        if (districtBuildings) {
+            cities.SetDistrictBuildingBanned(m_eDistrict, false);
+        } else {
+            cities.SetCityProductionBanned(m_eDistrict, false);
+        }
+    } else if (m_eProject != GameCore::ProjectTypes(-1)) {
+        object->EditCities().SetCityProductionBanned(m_eProject, false);
+    }
     return true;
 }
 
