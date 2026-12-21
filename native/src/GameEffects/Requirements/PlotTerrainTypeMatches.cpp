@@ -38,8 +38,9 @@ const char* PlotTerrainTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x2390040
 RequirementState PlotTerrainTypeMatches::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->GetTerrainType() == m_eTerrainType
-        ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    if (plot && plot->GetTerrainType() == m_eTerrainType)
+        return RequirementState::AlwaysMet;
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
