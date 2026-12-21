@@ -194,6 +194,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # getters in _GameEffects_XP2_All.cpp. Each definition comes from
         # either a standalone interface file or the event interfaces unit.
         if source.resolve().parent == ROOT / "native/src/GameEffects/Objects":
+            # The unity source also contains PlotYieldData's constructor
+            # (0x23f1c80). At 0x23edd30 Clang can therefore tail-call it
+            # without emitting a cleanup for the ModifierObject base.
+            if source.name == "PlotYields.cpp" and "GameEffects/PlotYieldData.cpp" not in includes:
+                context.extend(["-include", "GameEffects/PlotYieldData.cpp"])
             interfaces = re.findall(r"\b(I\w+Interface)::GetInterfaceTypeId\(", source.read_text())
             for interface in sorted(set(interfaces)):
                 path = f"GameEffects/{interface}.cpp"
