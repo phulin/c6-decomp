@@ -1,6 +1,7 @@
 #include "GameCore/Diplomacy/Statement/Delegation.hpp"
 #include "GameCore/Diplomacy/Action/SetDelegation.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -10,6 +11,20 @@ void Delegation::FromVariants(const ParameterMap& kMap) {
     if (!m_pkProposedAction) {
         m_pkProposedAction = Action::SetDelegation::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
     }
+}
+
+// Linux XP2 RVA 0x29195e0
+Instance* Delegation::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.cpp",
+        55, 51, 0) Delegation(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x2919650
+Delegation* Delegation::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Delegation.cpp",
+        63, 51, 0) Delegation(Types::Type::DIPLOMATIC_DELEGATION, eFromPlayer, eToPlayer);
 }
 
 // Linux XP2 RVA 0x29196e0
