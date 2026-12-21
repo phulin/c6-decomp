@@ -46,9 +46,11 @@ void CityIsPowered::OnCityPowerChanged(const GameCore::City::Instance * city, bo
 // Linux XP2 RVA 0x23f2250
 RequirementState CityIsPowered::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* subject = view ? view->GetCity() : nullptr;
-    return subject && subject->GetPower().IsFullyPowered()
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city && city->GetPower().IsFullyPowered()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f2120
