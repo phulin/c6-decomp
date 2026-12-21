@@ -125,7 +125,7 @@ int32 IMapArea::lGetImprovementCount(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc5290
 int32 IMapArea::lGetBoundaries(lua_State* L) {
-    const auto& bounds = GetInstance(L, 1, true)->GetBoundaries();
+    const auto bounds = GetInstance(L, 1, true)->GetBoundaries();
     lua_createtable(L, 0, 4);
     lua_pushinteger(L, bounds.m_iNorthEdge);
     lua_setfield(L, -2, "NorthEdge");
