@@ -1,5 +1,5 @@
 #include "GameCore/ParentPtr.inl"
-#include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -24,9 +24,6 @@ bool GreatPerson::IsGreatPerson() const {
 
 // Linux XP2 RVA 0x2429d50
 GameCore::GreatPersonClassTypes GreatPerson::GetClass() const { return m_eClass; }
-
-// Linux XP2 RVA 0x242a2f0
-GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const { return m_eIndividual; }
 
 // Linux XP2 RVA 0x2c19550
 GreatPerson::GreatPerson()
