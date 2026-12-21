@@ -26,12 +26,13 @@ const char * ResolutionMinorCivBonusTarget::GetResolutionTypeString() const { re
 void ResolutionMinorCivBonusTarget::FindResolutionOptions() {
     const auto& players = Player::Manager::GetInstance().GetAliveMajorIDs();
     const auto& options = Definitions::GetMinorCivBonusDefinitions();
-    for (auto player : players) {
-        const auto index = static_cast<size_t>(player);
-        m_possibleTargets[index].clear();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        m_possibleTargets[static_cast<size_t>(*player)].clear();
         for (const auto& option : options)
-            m_possibleTargets[index].push_back(static_cast<MinorCivBonusTypes>(option->GetCollectionIndex()));
-        m_chosenTargets[index] = static_cast<MinorCivBonusTypes>(-1);
+            m_possibleTargets[static_cast<size_t>(*player)].push_back(static_cast<MinorCivBonusTypes>(option->GetCollectionIndex()));
+        m_chosenTargets[static_cast<size_t>(*player)] = static_cast<MinorCivBonusTypes>(-1);
     }
 }
 
@@ -72,8 +73,7 @@ void ResolutionMinorCivBonusTarget::SetFinalTarget(uint eCollectionIndex) {
 
 // Linux XP2 RVA 0x2c5cca0
 void ResolutionMinorCivBonusTarget::SetPlayerChoiceToDefault(PlayerTypes ePlayer) {
-    const auto index = static_cast<size_t>(ePlayer);
-    m_chosenTargets[index] = m_possibleTargets[index][0];
+    m_chosenTargets[static_cast<size_t>(ePlayer)] = m_possibleTargets[static_cast<size_t>(ePlayer)][0];
 }
 
 // Linux XP2 RVA 0x2c5cce0
@@ -89,11 +89,10 @@ void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetHashesFor(PlayerT
 // Linux XP2 RVA 0x2c5cd80
 void ResolutionMinorCivBonusTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes player, const ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>>& hashes) {
     const auto& definitions = Definitions::GetMinorCivBonusDefinitions();
-    auto& options = m_possibleTargets[static_cast<size_t>(player)];
-    options.clear();
+    m_possibleTargets[static_cast<size_t>(player)].clear();
     for (auto hash : hashes) {
         if (const auto* row = definitions.Find(hash))
-            options.push_back(static_cast<MinorCivBonusTypes>(row->GetCollectionIndex()));
+            m_possibleTargets[static_cast<size_t>(player)].push_back(static_cast<MinorCivBonusTypes>(row->GetCollectionIndex()));
     }
 }
 
@@ -101,10 +100,8 @@ void ResolutionMinorCivBonusTarget::SetPossibleResolutionTargetsByHashFor(Player
 void ResolutionMinorCivBonusTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& definitions = Definitions::GetMinorCivBonusDefinitions();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        const auto value = m_chosenTargets[i];
-        const auto* row = static_cast<uint>(value) == UINT32_MAX ? nullptr
-            : definitions.At(static_cast<uint>(value));
-        if (row) output[i] = row->GetName();
+        if (static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX) output[i].Empty();
+        else if (const auto* row = definitions.At(static_cast<uint>(m_chosenTargets[i]))) output[i] = row->GetName();
         else output[i].Empty();
     }
 }
@@ -125,7 +122,9 @@ uint ResolutionMinorCivBonusTarget::GetFinalTargetIndex() const {
 ::Serialization::OStream& ResolutionMinorCivBonusTarget::Write(::Serialization::OStream& saveTo) const {
     saveTo << 3;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_minorCivBonus), Definitions::GetMinorCivBonusDefinitions());
-    return saveTo << m_possibleTargets << m_chosenTargets;
+    saveTo << m_possibleTargets;
+    saveTo << m_chosenTargets;
+    return saveTo;
 }
 
 // Linux XP2 RVA 0x2c5cfc0
@@ -134,7 +133,8 @@ uint ResolutionMinorCivBonusTarget::GetFinalTargetIndex() const {
     loadFrom >> version;
     m_minorCivBonus = static_cast<MinorCivBonusTypes>(Serialization::ReadHashToIndex(loadFrom, Definitions::GetMinorCivBonusDefinitions()));
     Serialization::ReadVersioned(loadFrom, m_possibleTargets, version, 2, m_possibleTargets);
-    return Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    return loadFrom;
 }
 
 } // namespace GameCore::Congress
