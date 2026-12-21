@@ -3,7 +3,24 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <new>
+
+// Linux Civ6 VA 0x3c42985
+int Platform::GetMemBlockType() { return 1; }
+
+// Linux Civ6 VA 0x3c4264f
+void* Platform::memset(void* dest, int value, std::size_t bytes) {
+    return std::memset(dest, value, bytes);
+}
+
+// Linux Civ6 VA 0x3c4292f
+void* operator new[](std::size_t bytes, int, const char*, int, int, int) noexcept {
+    // Keep the host allocation paired with ordinary delete[].
+    static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16);
+    const auto rounded = (bytes + 15) & ~std::size_t(15);
+    return rounded ? ::operator new[](rounded, std::nothrow) : nullptr;
+}
 
 // Linux host substitutes for the external heap calls.
 void* Platform::Malloc(std::size_t bytes, const char*, int, int, int) {

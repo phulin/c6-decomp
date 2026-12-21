@@ -4,6 +4,7 @@
 #include <algorithm>
 #include "Serialization/Functions.hpp"
 #include "FAutoVariableAccess.inl"
+#include "Platform/Memory.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoVariableBase.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -266,7 +267,7 @@ void Instance::Layer::Destroy() {
     if (!m_pCount) return;
     delete[] m_pCount;
     m_pCount = nullptr;
-    m_uiCount = m_uiGridWidth = 0;
+    m_uiCount = 0;
 }
 
 // Linux XP2 RVA 0x2bbaa80
@@ -274,7 +275,12 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     if (m_uiCount && m_uiCount != uiPlotCount) Destroy();
     m_uiCount = uiPlotCount;
     m_uiGridWidth = uiGridWidth;
-    if (uiPlotCount && !m_pCount) m_pCount = new EntryType[uiPlotCount]();
+    if (uiPlotCount && !m_pCount) {
+        m_pCount = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp",
+            193, 51, 0) EntryType[uiPlotCount];
+        Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
+    }
 }
 
 // Linux XP2 RVA 0x2bbab00
@@ -290,7 +296,7 @@ void Instance::Layer::MoveCopy(Instance::Layer && rhs) {
     m_uiGridWidth = rhs.m_uiGridWidth;
     m_pCount = rhs.m_pCount;
     rhs.m_pCount = nullptr;
-    rhs.m_uiCount = rhs.m_uiGridWidth = 0;
+    rhs.m_uiCount = 0;
 }
 
 // Linux XP2 RVA 0x2bbb130

@@ -111,7 +111,7 @@ void Boost::SetBuildingType(const char * buildingType) {
 
 // Linux XP2 RVA 0x2a81140
 const char * Boost::GetCivicType() const {
-    return m_CivicType ? m_CivicType.Get().c_str() : nullptr;
+    return m_CivicType.IsValid() ? m_CivicType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21eb6e0
@@ -128,7 +128,7 @@ void Boost::SetDistrictType(const char * districtType) {
 
 // Linux XP2 RVA 0x2849c60
 const char * Boost::GetGovernmentSlotType() const {
-    return m_GovernmentSlotType ? m_GovernmentSlotType.Get().c_str() : nullptr;
+    return m_GovernmentSlotType.IsValid() ? m_GovernmentSlotType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21eb7a0
@@ -151,7 +151,7 @@ void Boost::SetImprovementType(const char * improvementType) {
 
 // Linux XP2 RVA 0x28499a0
 const char * Boost::GetRequirementSetId() const {
-    return m_RequirementSetId ? m_RequirementSetId.Get().c_str() : nullptr;
+    return m_RequirementSetId.IsValid() ? m_RequirementSetId.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21eb8f0
@@ -178,7 +178,7 @@ void Boost::SetResourceType(const char * resourceType) {
 
 // Linux XP2 RVA 0x2b8e830
 const char * Boost::GetTechnologyType() const {
-    return m_TechnologyType ? m_TechnologyType.Get().c_str() : nullptr;
+    return m_TechnologyType.IsValid() ? m_TechnologyType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21eb9d0

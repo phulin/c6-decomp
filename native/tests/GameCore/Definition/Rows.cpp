@@ -2,6 +2,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Boost.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/FeatureAdjacentFeaturesPropertyBuilder.hpp"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -48,6 +49,20 @@ int main() {
     FeatureAdjacentFeaturesPropertyBuilder::AssignProperty(&feature, std::move(neighbors));
     assert(feature.GetAdjacentFeatures().GetCount() == 1);
     assert(feature.GetAdjacentFeatures().At(0) == &adjacent);
+
+    Boost boost;
+    assert(!boost.GetRequirementSetId() && !boost.GetGovernmentSlotType());
+    assert(!boost.GetCivicType() && !boost.GetTechnologyType());
+    boost.SetRequirementSetId("");
+    boost.SetGovernmentSlotType("SLOT_MILITARY");
+    boost.SetTechnologyType("TECH_WRITING");
+    boost.SetCivicType("CIVIC_CRAFTSMANSHIP");
+    assert(boost.GetRequirementSetId() && !*boost.GetRequirementSetId());
+    assert(std::strcmp(boost.GetGovernmentSlotType(), "SLOT_MILITARY") == 0);
+    assert(std::strcmp(boost.GetTechnologyType(), "TECH_WRITING") == 0);
+    assert(std::strcmp(boost.GetCivicType(), "CIVIC_CRAFTSMANSHIP") == 0);
+    boost.SetRequirementSetId(nullptr);
+    assert(!boost.GetRequirementSetId());
 
     Building building;
     building.SetCitizenSlots(0);

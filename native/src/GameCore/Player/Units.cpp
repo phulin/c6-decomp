@@ -9,6 +9,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include <EASTL/algorithm.h>
 #include <algorithm>
 
 #include "GameCore/Unit/Placement.hpp"
@@ -179,10 +180,12 @@ void Units::ChangeEnableWallAttackWholeGamePromotionClass(UnitPromotionClassType
 
 // Linux XP2 RVA 0x2422550
 void Units::ChangeExtraBuildCharges(UnitTypes eUnit, int iChange) {
-    const auto index = static_cast<uint>(eUnit);
-    if (index >= m_aiExtraBuildCharges.get().size()) return;
-    auto& count = m_aiExtraBuildCharges.edit()[index];
-    count = std::max(0, static_cast<int>(static_cast<uint>(count) + iChange));
+    const auto& charges = m_aiExtraBuildCharges.get();
+    const int size = static_cast<int>(charges.size());
+    const int index = static_cast<int>(eUnit);
+    if (index < 0 || index >= size) return;
+    const int next = static_cast<int>(static_cast<uint>(charges[index]) + iChange);
+    m_aiExtraBuildCharges.edit()[index] = next < 0 ? 0 : next;
 }
 
 // Linux XP2 RVA 0x2ba5680
@@ -221,8 +224,11 @@ void Units::AddUnlimitedPromotionChoiceUnitType(UnitTypes eUnit) {
 // Linux XP2 RVA 0x2ba62e0
 void Units::RemoveUnlimitedPromotionChoiceUnitType(UnitTypes eUnit) {
     if (!UnitTypeReceievesUnlimitedPromotionChoices(eUnit)) return;
-    auto& types = m_kUnlimitedPromotionChoiceUnitTypes.edit();
-    types.erase(std::remove(types.begin(), types.end(), eUnit), types.end());
+    auto& types = m_kUnlimitedPromotionChoiceUnitTypes;
+    auto& entries = types.edit();
+    auto first = types.edit().begin();
+    auto removed = eastl::remove(first, types.edit().end(), eUnit);
+    entries.erase(removed, types.edit().end());
 }
 
 // Linux XP2 RVA 0x2ba6680
@@ -359,8 +365,10 @@ bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
 
 // Linux XP2 RVA 0x2ba6270
 bool Units::UnitTypeReceievesUnlimitedPromotionChoices(UnitTypes eUnit) {
-    const auto& entries = m_kUnlimitedPromotionChoiceUnitTypes.get();
-    return std::find(entries.begin(), entries.end(), eUnit) != entries.end();
+    auto& types = m_kUnlimitedPromotionChoiceUnitTypes;
+    auto first = types.edit().begin();
+    auto found = eastl::find(first, types.edit().end(), eUnit);
+    return found != types.edit().end();
 }
 
 // Linux XP2 RVA 0x2ba6950
@@ -413,8 +421,10 @@ int Units::GetModifiedArmyCorpsStrength(bool bLand, bool bCorps) const {
 
 // Linux XP2 RVA 0x21d5f00
 int Units::GetExtraBuildCharges(UnitTypes eUnit) const {
-    const auto index = static_cast<uint>(eUnit);
-    return index < m_aiExtraBuildCharges.get().size() ? m_aiExtraBuildCharges.get()[index] : 0;
+    const auto& charges = m_aiExtraBuildCharges.get();
+    const int size = static_cast<int>(charges.size());
+    const int index = static_cast<int>(eUnit);
+    return index >= 0 && index < size ? charges[index] : 0;
 }
 
 // Linux XP2 RVA 0x285fa00
