@@ -9,6 +9,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/GovernorID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -143,6 +145,55 @@ bool Governor::operator==(const IModifierObject& rhs) const {
     return m_Governor == other.m_Governor &&
            m_SubType == other.m_SubType &&
            m_SubValue == other.m_SubValue;
+}
+
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ebac0
+Governor::Governor(const GameCore::Governor::Instance * governor,
+                   GameEffects::GovernorSubType subType,
+                   int32_t subValue)
+{
+    const GameCore::Player::GovernorID governorId =
+        governor ? governor->GetComponentID() : GameCore::Player::GovernorID{};
+    m_Governor = governorId;
+    m_SubType = governor ? subType : GameEffects::GovernorSubType(0);
+    m_SubValue = governor ? subValue : 0;
+}
+
+// Linux XP2 RVA 0x23ebc40
+std::string Governor::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_GOVERNOR";
+}
+
+// Linux XP2 RVA 0x23ebc80
+std::string Governor::GetName() const {
+    const auto* city = Governor::GetCity();
+    return city ? city->GetName() : "Unknown Governor";
+}
+
+// Linux XP2 RVA 0x23ec270
+int32_t Governor::GetGovernorSubValue() const {
+    return m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ec500
+const GameCore::PlayerTypes Governor::GetPlayerId() const {
+    return m_Governor.GetOwner();
+}
+
+// Linux XP2 RVA 0x23ec520
+const GameEffects::PlotReference Governor::GetPlot() const {
+    const auto* city = Governor::GetCity();
+    return city ? const_cast<GameCore::Map::Plot::Instance *>(city->GetPlot()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ec550
+const GameEffects::PlotIndex Governor::GetPlotIndex() const {
+    const auto* plot = Governor::GetPlot();
+    return plot ? plot->GetIndex() : -1;
 }
 
 } // namespace GameEffects::Objects
