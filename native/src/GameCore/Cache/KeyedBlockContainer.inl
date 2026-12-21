@@ -13,7 +13,8 @@ KeyedBlockContainer<T, N>::KeyedBlockContainer()
     : m_kAllocator({}), m_kNextKey(0), m_uiMaxAllocated(0) {}
 
 // Linux XP2 template KeyedBlockContainer.destructor
-// Implicit member of the generated class.
+template<class T, int N>
+KeyedBlockContainer<T, N>::~KeyedBlockContainer() = default;
 
 // Linux XP2 template KeyedBlockContainer.Alloc
 template<class T, int N>

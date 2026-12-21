@@ -23,6 +23,13 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_event_pool_destructor_can_be_instantiated(self):
+        destructor = member("method", "~KeyedBlockContainer", "~KeyedBlockContainer();", artificial=True)
+        body = self.draw(record("GameCore::Cache::KeyedBlockContainer", destructor))
+        self.assertEqual(body.count("~KeyedBlockContainer();"), 1)
+        self.assertIn("public:\n    ~KeyedBlockContainer();", body)
+        self.assertNotIn("~KeyedBlockContainer", self.draw(record("Other::KeyedBlockContainer", destructor)))
+
     def test_rock_band_implicit_constructor_initializes_reflection_state(self):
         name = "GameCore::UnitRockBand::Reflection::Variants1"
         fields = [("int", "m_iRockBandLevel", "1"), ("int", "m_iAlbumSales", "0"),
