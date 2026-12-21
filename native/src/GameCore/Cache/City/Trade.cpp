@@ -2,6 +2,8 @@
 #include "GameCore/Cache/City/Trade.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Route.hpp"
@@ -63,6 +65,46 @@ void Trade::GetOutgoingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRout
 // Linux XP2 RVA 0x2721020
 void Trade::GetIncomingRoutes(GameCore::Cache::City::Trade::RoutesVector & kRoutes) const {
     kRoutes = m_kValues.m_kIncomingRoutes;
+}
+
+// Linux XP2 RVA 0x2720c80
+void Trade::Fill(const GameCore::City::Trade * pkCityTrade, GameCore::Cache::City::Trade::Values & kValues) {
+    for (const auto ePlayer : GameCore::Player::Manager::GetInstance().GetWasEverAliveIDs()) {
+        kValues.m_kVariants.m_bActiveTradingPosts[static_cast<int>(ePlayer)] = pkCityTrade->HasActiveTradingPost(ePlayer);
+        kValues.m_kVariants.m_bInactiveTradingPosts[static_cast<int>(ePlayer)] = pkCityTrade->HasInactiveTradingPost(ePlayer);
+    }
+
+    kValues.m_kOutgoingRoutes.clear();
+    kValues.m_kOutgoingRoutes.reserve(pkCityTrade->CountOutgoingRoutes());
+    // Linux XP2 RVA 0x2721110
+    pkCityTrade->IterateOutgoingRoutes([&kValues](const GameCore::Trade::Route & kRoute) {
+        auto & kRouteInfo = kValues.m_kOutgoingRoutes.push_back();
+        Fill(&kRoute, kRouteInfo);
+    });
+
+    kValues.m_kIncomingRoutes.clear();
+    kValues.m_kIncomingRoutes.reserve(pkCityTrade->CountIncomingRoutes());
+    // Linux XP2 RVA 0x2721200
+    pkCityTrade->IterateIncomingRoutes([&kValues](const GameCore::Trade::Route & kRoute) {
+        auto & kRouteInfo = kValues.m_kIncomingRoutes.push_back();
+        Fill(&kRoute, kRouteInfo);
+    });
+}
+
+// Linux XP2 RVA 0x2720ec0
+void Trade::Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Reflection::CityRouteInfo1 & kValues) {
+    kValues.m_kOriginCity = pkRoute->GetOriginCity();
+    kValues.m_kDestinationCity = pkRoute->GetDestinationCity();
+    kValues.m_kTraderUnit = pkRoute->m_kTraderUnit;
+
+    const int iYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
+    kValues.m_axOriginYields.resize(iYieldCount);
+    kValues.m_axDestinationYields.resize(iYieldCount);
+    for (int iYield = 0; iYield != iYieldCount; ++iYield) {
+        const auto eYield = static_cast<GameCore::YieldTypes>(iYield);
+        kValues.m_axOriginYields[iYield] = pkRoute->GetOriginYieldAmount(eYield);
+        kValues.m_axDestinationYields[iYield] = pkRoute->GetDestinationYieldAmount(eYield);
+    }
 }
 
 // Linux XP2 RVA 0x2720e10
