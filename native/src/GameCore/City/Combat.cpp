@@ -1,4 +1,13 @@
 #include "GameCore/City/Combat.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/FreeCities/Instance.hpp"
+#include "GameCore/FreeCities/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
@@ -48,6 +57,94 @@ void Combat::Initialize(GameCore::City::Instance * pkCity) {
     m_iCityCombatBonus = 0;
     m_iCityFriendlyCombatBonus = 0;
     m_iAttackRangeModifier = 0;
+}
+
+// Linux XP2 RVA 0x2871ba0
+void Combat::Restore() {
+    auto & districts = EditCity().EditDistricts();
+    auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    for (auto district = districts.Begin(); district != districts.End(); ++district) {
+        auto * pDistrict = player.GetDistricts().Find(*district);
+        if (pDistrict) pDistrict->GetCombat().Restore();
+    }
+}
+
+// Linux XP2 RVA 0x2871c20
+int Combat::GetOuterDefenseHitPoints() const {
+    auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    int hitPoints = 0;
+    if (player.IsFreeCities()) {
+        auto * freeCity = GameCore::FreeCities::Manager::Get().GetFreeCityAt(m_pkCity->GetLocation());
+        if (freeCity && freeCity->GetUrbanDefenses() > 0) {
+            hitPoints = freeCity->GetUrbanDefenses();
+        }
+    } else {
+        if (player.GetCities().GetCityUrbanDefenses() > 0) {
+            hitPoints = player.GetCities().GetCityUrbanDefenses();
+        }
+    }
+    if (hitPoints == 0) {
+        const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+        const int count = static_cast<int>(buildings.GetCount());
+        if (count > 0) {
+            hitPoints = 0;
+            int i = 0;
+            do {
+                const auto type = static_cast<GameCore::BuildingTypes>(i);
+                if (GetCity().GetBuildings().HasBuilding(type)) {
+                    auto outerDefenseHitPoints = buildings.At(static_cast<uint32_t>(i))->GetOuterDefenseHitPoints();
+                    if (outerDefenseHitPoints.IsValid()) {
+                        hitPoints += outerDefenseHitPoints.Get();
+                    }
+                }
+                ++i;
+            } while (i < static_cast<int>(buildings.GetCount()));
+        } else {
+            hitPoints = 0;
+        }
+    }
+    hitPoints += GetHitPointsModifier();
+    return hitPoints > 0 ? hitPoints : 0;
+}
+
+// Linux XP2 RVA 0x2871d60
+int Combat::GetHighestOuterDefenseDamage() const {
+    int highest = 0;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            const int damage = pDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER);
+            if (damage > highest) highest = damage;
+        }
+    }
+    return highest;
+}
+
+// Linux XP2 RVA 0x2871e30
+int Combat::GetLastTurnAnyDistrictDamaged() const {
+    int latest = -100;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            const int lastTurn = pDistrict->GetLastTurnDamaged();
+            if (lastTurn > latest) latest = lastTurn;
+        }
+    }
+    return latest;
+}
+
+// Linux XP2 RVA 0x2871ef0
+bool Combat::ApplyOuterDefenseHealing(GameCore::FixedPoint iHPHealed) {
+    bool finished = true;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            pDistrict->ChangeDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER,
+                -iHPHealed.AsInt(), static_cast<GameCore::PlayerTypes>(-1));
+            if (pDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0) finished = false;
+        }
+    }
+    return finished;
 }
 
 // Linux XP2 RVA 0x2420290
