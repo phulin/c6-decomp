@@ -60,8 +60,9 @@ void PlotHasAnyImprovement::OnImprovementConstructedOrDestroyed(
 
 // Linux XP2 RVA 0x238d5d0
 RequirementState PlotHasAnyImprovement::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT)
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238d290
