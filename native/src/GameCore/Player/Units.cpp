@@ -220,7 +220,7 @@ bool Units::IsProposedPromotion(IDType iUnitID, UnitPromotionTypes ePromotion) c
     const auto& promotions = m_ProposedPromotions.get();
     const auto found = eastl::find_if(promotions.begin(), promotions.end(),
         [&ePromotion, &iUnitID](const ProposedPromotion& row) {
-            return row.m_iUnitID == iUnitID && row.m_ePromotion == ePromotion;
+            return row.m_ePromotion == ePromotion && row.m_iUnitID == iUnitID;
         });
     return found != promotions.end();
 }
