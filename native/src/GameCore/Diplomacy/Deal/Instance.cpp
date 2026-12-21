@@ -1,4 +1,13 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/SignalBase/CollectorDefault.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "String/Buffer.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 
@@ -153,6 +162,71 @@ void Instance::DoTurn(PlayerTypes ePlayer) {
         if ((*it)->GetFromPlayer() == ePlayer) (*it)->DoTurn(GetID());
     }
     RemoveExpiredItems();
+}
+
+// Linux XP2 RVA 0x2c698a0
+void Instance::Enact() {
+    if (m_bEnacted) return;
+    m_bEnacted = true;
+    auto* log = Manager::GetLogFile();
+    if (log) {
+        log->Message("Turn %d, Enacting Deal id %d for player %d and %d",
+                     Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+    }
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        auto* item = it->get();
+        if (!item) continue;
+        if (log) {
+            String::Buffer<512, String::ASCII> description;
+            item->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
+            log->Message(", Enacting Deal Item %s", description.c_str());
+        }
+        item->Enact(GetID());
+    }
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it)
+        (*it)->PostEnact(GetID());
+
+    Game::GetInstance().GetSignals().OnDealEnacted.Dispatch(m_ePlayer1, m_ePlayer2, *this);
+    RemoveExpiredItems();
+    if (m_bIsDemand) {
+        Game::GetInstance().GetSignals().OnDemandReceived.Dispatch(
+            &Player::Manager::GetInstance().GetPlayer(m_ePlayer1),
+            &Player::Manager::GetInstance().GetPlayer(m_ePlayer2));
+    }
+}
+
+// Linux XP2 RVA 0x2c69b30
+void Instance::RemoveExpiredItems() {
+    auto* log = Manager::GetLogFile();
+    bool removed = false;
+    bool signaled = false;
+    for (auto it = m_Items.begin(); it != m_Items.end();) {
+        if (!(*it)->IsExpired()) {
+            ++it;
+            continue;
+        }
+        if (log) {
+            if (!removed) {
+                log->Message("Turn %d, Removing expired Deal Items from id %d for player %d and %d",
+                             Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+            }
+            String::Buffer<512, String::ASCII> description;
+            (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
+            log->Message(", Removing expired Deal Item %s", description.c_str());
+        }
+        if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
+            const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
+                (*it)->GetFromPlayer(), (*it)->GetToPlayer());
+            auto& signal = Game::GetInstance().GetSignals().OnDealItemReneged;
+            if (fromStarted)
+                signal.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
+            else
+                signal.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
+            signaled = true;
+        }
+        it = RemoveItem(it);
+        removed = true;
+    }
 }
 
 } // namespace GameCore::Diplomacy::Deal

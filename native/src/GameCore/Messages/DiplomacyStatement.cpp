@@ -53,4 +53,11 @@ const char * DiplomacyStatement::GetInstanceName() { return "DiplomacyStatement"
 // Linux XP2 RVA 0x2d23050
 GameCore::Messages::BaseMessage * DiplomacyStatement::CreateMessage() { return new DiplomacyStatement(); }
 
+// Linux XP2 RVA 0x2d22ed0
+void DiplomacyStatement::Init(const Diplomacy::Statement::Instance& statement) {
+    m_eFromPlayer = statement.GetFromPlayer();
+    m_eToPlayer = statement.GetToPlayer();
+    statement.ToVariants(m_kValues, nullptr);
+}
+
 } // namespace GameCore::Messages
