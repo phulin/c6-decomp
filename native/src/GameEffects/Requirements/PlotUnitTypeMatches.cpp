@@ -3,6 +3,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -24,10 +25,12 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "Types/Vector.inl"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/Units.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -43,6 +46,25 @@ PlotUnitTypeMatches::~PlotUnitTypeMatches() {
 // Linux XP2 RVA 0x2390450
 const char* PlotUnitTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x2390470
+bool PlotUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    m_iLayerIndex = args.GetNumericValue("LayerIndex", FixedPointT<8>(0)).AsInt();
+
+    const auto& subject = GetSubject();
+    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x2407900
+            [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(pUnit, from, to);
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2390680
@@ -66,6 +88,15 @@ RequirementState PlotUnitTypeMatches::Test() {
         if (type == owner.GetUnits().GetBuildUnit(m_eUnitType)) return RequirementState::Met;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23907c0
+void PlotUnitTypeMatches::OnUnitMoved(
+    GameCore::Unit::Instance* pUnit,
+    const GameCore::PlotCoord&,
+    const GameCore::PlotCoord&) {
+    const auto* context = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
