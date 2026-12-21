@@ -32,6 +32,15 @@ PlayerReligionReceived::~PlayerReligionReceived() {
     m_OnCityChangesReligionEventHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x2388db0
+void PlayerReligionReceived::OnCityChangedReligion(
+    GameCore::City::Instance* const& city,
+    const GameCore::ReligionTypes&,
+    const GameCore::ReligionTypes&) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context && context->GetPlayerId() == city->GetOwner()) Invalidate();
+}
+
 // Linux XP2 RVA 0x2388b70
 bool PlayerReligionReceived::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
