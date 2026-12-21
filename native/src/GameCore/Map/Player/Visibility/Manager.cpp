@@ -33,7 +33,7 @@ const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager:
 // Linux XP2 RVA 0x27227b0
 bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<uint>(ePlayer);
-    return index < 64 && m_pPlayerToIndex && m_pPlayerToIndex[index] != -1;
+    return index < 64 && m_pPlayerToIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
 }
 
 // Linux XP2 RVA 0x2c91ea0
@@ -129,7 +129,8 @@ const Instance & Manager::GetVisibility(PlayerTypes ePlayer) const {
     if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
     if (ePlayer == PlayerTypes::NO_PLAYER || ePlayer >= PlayerTypes::MAX_PLAYERS) return *m_pkNoVisibility;
     const int index = m_pPlayerToIndex[static_cast<int>(ePlayer)];
-    return index == -1 ? *m_pkNoVisibility : *m_aAllocatedPlayerVisibility[index];
+    if (index != -1) return *m_aAllocatedPlayerVisibility[index];
+    return *m_pkNoVisibility;
 }
 
 // Linux XP2 RVA 0x2bc1960
@@ -226,9 +227,9 @@ bool Manager::SetRevealedRouteType(PlayerTypes ePlayer, int iPlotIndex, RouteTyp
 // Linux XP2 RVA 0x2bc3030
 bool Manager::SetGroupRevealed(VisibilityGroup eGroup, PlayerTypes ePlayer, int iPlotIndex, bool bNewValue) {
     auto& visibility = EditVisibility(ePlayer);
-    if (visibility.IsRevealedToGroup(eGroup, iPlotIndex) == bNewValue) return false;
-    visibility.SetGroupRevealed(eGroup, iPlotIndex, bNewValue);
-    return true;
+    const bool changed = visibility.IsRevealedToGroup(eGroup, iPlotIndex) != bNewValue;
+    if (changed) visibility.SetGroupRevealed(eGroup, iPlotIndex, bNewValue);
+    return changed;
 }
 
 // Linux XP2 RVA 0x2bc3080
