@@ -18,6 +18,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+#include <algorithm>
+
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2358c00
@@ -36,17 +38,23 @@ bool AdjustUnitIgnoreTerrainCost::Initialize(const GameEffects::EffectParameters
     else if (type == "FOREST") m_Type = -2;
     else if (type == "HILLS") m_Type = -3;
     else {
-        for (const auto& row : GameCore::Definitions::GetTerrainDefinitions()) {
-            if (type != row->GetTerrainType()) continue;
-            m_Type = row->GetCollectionIndex();
+        const auto & terrains = GameCore::Definitions::GetTerrainDefinitions();
+        const auto terrain = std::find_if(terrains.begin(), terrains.end(), [&type](const auto & row) {
+            return type == row->GetTerrainType();
+        });
+        if (terrain != terrains.end()) {
+            m_Type = (*terrain)->GetCollectionIndex();
             m_IsTerrain = true;
             return true;
         }
-        for (const auto& row : GameCore::Definitions::GetFeatureDefinitions()) {
-            if (type != row->GetFeatureType()) continue;
-            m_Type = row->GetCollectionIndex();
+
+        const auto & features = GameCore::Definitions::GetFeatureDefinitions();
+        const auto feature = std::find_if(features.begin(), features.end(), [&type](const auto & row) {
+            return type == row->GetFeatureType();
+        });
+        if (feature != features.end()) {
+            m_Type = (*feature)->GetCollectionIndex();
             m_IsFeature = true;
-            break;
         }
         // Unmatched names leave the previous index in place, including sentinels.
     }
