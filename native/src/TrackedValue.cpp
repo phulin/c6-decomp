@@ -1,15 +1,10 @@
 #include "GameAttribute.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Math.inl"
 
 #include <algorithm>
-
-// Imported from the host at XP2 PLT 0x1efe2d0.
-namespace Localization {
-String Lookup(const char* key);
-}
 
 // Linux XP2 RVA 0x1fe7290
 FixedPointT<8> TrackedValue::Value() const {

@@ -5,15 +5,11 @@
 #include "GameCore/Diplomacy/Deal/Item/Favor.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Reporting/Functions.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include <algorithm>
-
-namespace Localization {
-String Lookup(const char* key);
-}
 
 namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 1;

@@ -17,10 +17,8 @@
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
-
-namespace Localization { String Lookup(const char * key); }
 
 namespace GameCore::Unit::Operations {
 

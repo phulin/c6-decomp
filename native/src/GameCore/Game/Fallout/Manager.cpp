@@ -10,7 +10,7 @@
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "String/BasicT.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
@@ -174,13 +174,6 @@ Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x27526c0
 int GameCore::Game::Fallout::Manager::GetFalloutDamageOverride() const { return m_damageOverride.get(); }
-
-namespace Localization {
-String Lookup(const char*);
-}
-
-template<class T>
-Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore::Game::Fallout {
 

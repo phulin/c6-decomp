@@ -34,17 +34,10 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Unit/Instance.inl"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
-
-namespace Localization {
-String Lookup(const char* key);
-}
-
-template<class T>
-Localization::String& operator<<(Localization::String&, T);
 
 // Linux XP2 RVA 0x2be6310
 void GameCore::Rules::Espionage::Instance::InitializePostLoad() {

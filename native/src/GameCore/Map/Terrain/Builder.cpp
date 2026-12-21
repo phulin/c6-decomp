@@ -15,7 +15,7 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Players/Functions.hpp"
 #include "GameCore/Rules/Players/Instance.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Unit/Operations/ResultsType.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Continent/Instance.hpp"
@@ -50,9 +50,6 @@
 #include "GameCore/Random.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "RecycledIDContainer.hpp"
-
-namespace Localization { String Lookup(const char* key); }
-template<class T> Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE; }
 

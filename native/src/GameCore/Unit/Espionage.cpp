@@ -29,14 +29,7 @@
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-#include "Localization/String.hpp"
-
-namespace Localization {
-String Lookup(const char* key);
-}
-
-template<typename T>
-Localization::String& operator<<(Localization::String& string, T value);
+#include "Localization/Functions.hpp"
 
 namespace GameCore::Unit {
 

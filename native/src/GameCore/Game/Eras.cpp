@@ -37,7 +37,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -588,13 +588,6 @@ int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer)
 
 // Linux XP2 RVA 0x21d5c00
 int GameCore::Game::Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }
-
-namespace Localization {
-String Lookup(const char*);
-}
-
-template<class T>
-Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore::Game {
 

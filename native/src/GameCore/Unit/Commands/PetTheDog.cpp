@@ -19,15 +19,11 @@
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 
 namespace Platform {
 int strcmp(const char* szLeft, const char* szRight);
-}
-
-namespace Localization {
-String Lookup(const char* key);
 }
 
 namespace GameCore::Unit::Commands {

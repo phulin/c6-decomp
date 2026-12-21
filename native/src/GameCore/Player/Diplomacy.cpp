@@ -78,7 +78,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Manager.hpp"
@@ -93,9 +93,6 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-
-namespace Localization { String Lookup(const char* key); }
-template<class T> Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore::Player {
 

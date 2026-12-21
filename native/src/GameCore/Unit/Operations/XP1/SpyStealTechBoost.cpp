@@ -22,15 +22,11 @@
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
-
-namespace Localization {
-String Lookup(const char * key);
-}
 
 namespace GameCore::Unit::Operations::XP1 {
 

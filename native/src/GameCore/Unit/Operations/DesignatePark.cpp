@@ -16,11 +16,9 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include <EASTL/algorithm.h>
-
-namespace Localization { String Lookup(const char * key); }
 
 namespace GameCore::Unit::Operations {
 
