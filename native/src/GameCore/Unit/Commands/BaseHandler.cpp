@@ -31,7 +31,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7d0c0
-BaseHandler::BaseHandler() = default;
+BaseHandler::BaseHandler() noexcept = default;
 
 // Linux XP2 RVA 0x2d7d1f0
 uint BaseHandler::GetHash() const {
