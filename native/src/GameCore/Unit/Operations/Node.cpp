@@ -16,6 +16,6 @@
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da30b0
-Node::Node() = default;
+Node::Node() : iPushTurn(0) {}
 
 } // namespace GameCore::Unit::Operations
