@@ -23,11 +23,19 @@ template<class H, class Eq>
 class _Hash_oper2<false, H, Eq> : public _Hash_oper1<false, H> {};
 
 template<class Key, class H, class Eq>
-class _Uhash_compare : public _Hash_oper2<false, H, Eq> {};
+class _Uhash_compare : public _Hash_oper2<false, H, Eq> {
+public:
+    _Uhash_compare() = default;
+    _Uhash_compare(H, Eq);
+    size_t operator()(const Key& key) const;
+    bool operator()(const Key& lhs, const Key& rhs) const;
+};
 
 template<class Key, class Mapped, class Compare, class Alloc, bool Multi>
 class _Umap_traits : public Compare {
 public:
+    using key_type = Key;
+    using key_compare = Compare;
     using value_type = std::pair<const Key, Mapped>;
     using allocator_type = Alloc;
     using iterator = typename std::list<value_type, Alloc>::iterator;
@@ -36,6 +44,10 @@ public:
 template<class Key, class Compare, class Alloc, bool Multi>
 class _Uset_traits : public Compare {
 public:
+    using key_type = Key;
+    using key_compare = Compare;
+    _Uset_traits() = default;
+    explicit _Uset_traits(const Compare& compare);
     using value_type = Key;
     using allocator_type = Alloc;
     using iterator = typename std::list<value_type, Alloc>::const_iterator;
@@ -49,8 +61,22 @@ class _Hash : public Traits {
 
 public:
     using size_type = typename _Mylist::size_type;
+    using iterator = typename Traits::iterator;
+    using key_type = typename Traits::key_type;
+    _Hash() = default;
+    _Hash(const typename Traits::key_compare& compare, const typename Traits::allocator_type& alloc);
+    iterator find(const key_type& key);
+    iterator lower_bound(const key_type& key);
+    std::pair<iterator, bool> insert(const key_type& key);
+    iterator end();
 
 protected:
+    void _Init(size_type count);
+    size_type _Hashval(const key_type& key) const;
+    iterator _Unchecked_end();
+    void _Reinsert();
+    void _Check_size();
+    void _Insert_bucket(iterator node, size_type bucket);
     _Mylist _List;
     _Myvec _Vec;
     size_type _Mask;
@@ -85,7 +111,14 @@ public:
 
 template<class Key, class H, class Eq, class Alloc>
 class unordered_set : public Detail::_Hash<Detail::_Uset_traits<
-    Key, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {};
+    Key, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {
+public:
+    using iterator = typename std::list<Key, Alloc>::const_iterator;
+    using _Mybase = Detail::_Hash<Detail::_Uset_traits<
+        Key, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
+    unordered_set();
+    std::pair<iterator, bool> insert(const Key& key);
+};
 
 // Override/unordered_map and Override/unordered_set, DIEs 0x6f434 and 0x6e3bc93.
 static_assert(sizeof(unordered_map<unsigned, void*, hash<unsigned>, std::equal_to<unsigned>,

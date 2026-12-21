@@ -1,4 +1,7 @@
 #include "GameEffects/ArgumentNumeric.hpp"
+#include "CivicTypesSet.hpp"
+#include "TechTypesSet.hpp"
+#include "GameEffects/Requirements/ResearchHashes.inl"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Resource.hpp"
@@ -13,8 +16,32 @@
 #include <cassert>
 #include <utility>
 
-// Exercise the native inputs independently while requirement initialization is unavailable.
+// Multiple prerequisite paths may lead to the same civic or technology.
+// Keep an iterator into the first bucket across collisions and table growth.
+template<class Set, class Key>
+static void CheckPrerequisites() {
+    Set seen;
+    const Key first = static_cast<Key>(0);
+    assert(seen.find(first) == seen.end());
+    auto initial = seen.insert(first);
+    assert(initial.second);
+    for (int i = 1; i <= 600; ++i) {
+        auto added = seen.insert(static_cast<Key>(8 * i));
+        assert(added.second && *added.first == static_cast<Key>(8 * i));
+    }
+    assert(seen.find(first) == initial.first);
+    for (int i = 0; i <= 600; ++i) {
+        const auto key = static_cast<Key>(8 * i);
+        auto duplicate = seen.insert(key);
+        assert(!duplicate.second && *duplicate.first == key);
+        assert(seen.find(key) == duplicate.first);
+    }
+    assert(seen.find(static_cast<Key>(8192)) == seen.end());
+}
+
 int main() {
+    CheckPrerequisites<CivicTypesSet, GameCore::CivicTypes>();
+    CheckPrerequisites<TechTypesSet, GameCore::TechTypes>();
     using namespace GameCore::Definition;
     using GameCore::Utilities::MakeHash;
 
