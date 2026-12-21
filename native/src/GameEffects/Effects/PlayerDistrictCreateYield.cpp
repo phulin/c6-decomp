@@ -51,7 +51,10 @@ bool PlayerDistrictCreateYield::Initialize(const GameEffects::EffectParameters &
         args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
     m_YieldBasedOnAppeal = args.GetBooleanValue("YieldBasedOnAppeal", false);
     m_MustReplaceImprovement = args.GetBooleanValue("MustReplaceImprovement", false);
-    return m_Amount != 0 && int(m_Yield) != -1;
+    if (m_Amount != 0) {
+        if (int(m_Yield) != -1) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects
