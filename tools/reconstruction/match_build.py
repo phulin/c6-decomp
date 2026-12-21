@@ -122,15 +122,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
-            # GetSignals (0x2329200) calls two inline pointer getters
-            # (0x1fcc320, 0x1fe3900). Their bodies let Clang prove that
-            # the signal lookup needs no unwind cleanup for a live
-            # argument processor (0x23b7960) or owner (0x233fe40).
+            # GetGame (0x1fcc320) is defined in Context_Globals.h. GetMap
+            # (0x290b8a0) lives in Context_Globals.cpp and must stay opaque
+            # here, e.g. at 0x238c9d0. GetSignals (0x1fe3900) is a header
+            # getter visible in the original game effects compilation unit.
             body = source.read_text()
             if "ArgumentProcessor " in body or re.search(r"\bauto owner = GetOwner\(\);", body):
-                for path in ("GameCore/Context/Globals.cpp", "GameCore/Game/Instance.cpp"):
-                    if path not in includes:
-                        context.extend(["-include", path])
+                if "GameCore/Game/Instance.cpp" not in includes:
+                    context.extend(["-include", "GameCore/Game/Instance.cpp"])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
         # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
         # the call remains but the unused receiver lookup is eliminated.
