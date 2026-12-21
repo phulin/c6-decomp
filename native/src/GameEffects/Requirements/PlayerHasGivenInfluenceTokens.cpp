@@ -13,6 +13,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Influence.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +23,21 @@ const char * PlayerHasGivenInfluenceTokens::GetTypeName() { return "REQUIREMENT_
 
 // Linux XP2 RVA 0x23bd280
 void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bd290
+bool PlayerHasGivenInfluenceTokens::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumTokens = args.GetNumericValue("MinimumTokens", 0).AsInt();
+    m_OnPlayerGaveInfluenceTokenEventHandle = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+        [this](GameCore::Player::Instance * const & givingPlayer,
+            GameCore::Player::Instance * const & recipientPlayer,
+            int,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(givingPlayer, recipientPlayer);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23bd3c0
 // Linux XP2 RVA 0x23bd420
@@ -40,6 +57,17 @@ RequirementState PlayerHasGivenInfluenceTokens::Test() {
             return RequirementState::Met;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bd4e0
+void PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken(
+    const GameEffects::PlayerReference &,
+    const GameEffects::PlayerReference & recipientPlayer) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    if (owner) {
+        const auto* context = owner->GetPlayer();
+        if (context && context->GetID() == recipientPlayer->GetID()) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
