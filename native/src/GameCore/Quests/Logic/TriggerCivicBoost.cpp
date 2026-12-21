@@ -16,15 +16,7 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace fastdelegate {
-
-template <class MethodType, class ObjectType, class A, class B, class R>
-FastDelegate2<A, B, R> MakeDelegate(ObjectType * object, R (MethodType::* method)(A, B)) {
-    return FastDelegate2<A, B, R>(object, method);
-}
-
-} // namespace fastdelegate
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Quests::Logic {
 
@@ -47,6 +39,18 @@ TriggerCivicBoost::~TriggerCivicBoost() {
 // Linux XP2 RVA 0x2c99380
 void TriggerCivicBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
     Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c99250
+void TriggerCivicBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    int choice = -1;
+    Utilities::WeightedVector<CivicTypes, 1> candidates;
+    FindValidBoosts(eActor, candidates);
+    if (candidates.size() > 0) {
+        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random civic type for Trigger Civic Boost quest"));
+    }
+    kQuestData.m_iPrimaryParameter = choice;
 }
 
 // Linux XP2 RVA 0x2c991e0
@@ -113,19 +117,6 @@ void TriggerCivicBoost::ReadParameterData(::Serialization::IStream & in, GameCor
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions());
-}
-
-// Linux XP2 RVA 0x2c99250
-void TriggerCivicBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<CivicTypes, 1> candidates;
-    FindValidBoosts(eActor, candidates);
-    if (candidates.size() <= 0) {
-        kQuestData.m_iPrimaryParameter = -1;
-        return;
-    }
-    Random::RandomNumberDelegate roll = fastdelegate::MakeDelegate<Game::Instance, Game::Instance, unsigned short, const char *, unsigned short>(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random civic type for Trigger Civic Boost quest"));
 }
 
 } // namespace GameCore::Quests::Logic

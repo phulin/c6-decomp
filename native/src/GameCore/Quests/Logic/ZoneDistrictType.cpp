@@ -20,16 +20,7 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "fastdelegate/FastDelegate2.inl"
-
-namespace fastdelegate {
-
-template<class MethodType, class ObjectType, class A, class B, class R>
-FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
-    return FastDelegate2<A, B, R>(object, method);
-}
-
-} // namespace fastdelegate
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Quests::Logic {
 
@@ -51,6 +42,18 @@ ZoneDistrictType::~ZoneDistrictType() {
 // Linux XP2 RVA 0x2c9a520
 void ZoneDistrictType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
     Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c9a3f0
+void ZoneDistrictType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    int choice = -1;
+    Utilities::WeightedVector<DistrictTypes, 1> candidates;
+    FindValidDistricts(eActor, candidates);
+    if (candidates.size() > 0) {
+        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random district type for Zone District quest"));
+    }
+    kQuestData.m_iPrimaryParameter = choice;
 }
 
 // Linux XP2 RVA 0x2c9a380
@@ -114,18 +117,6 @@ void ZoneDistrictType::ReadParameterData(::Serialization::IStream & in, GameCore
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetDistrictDefinitions());
-}
-
-// Linux XP2 RVA 0x2c9a3f0
-void ZoneDistrictType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<DistrictTypes, 1> candidates;
-    FindValidDistricts(eActor, candidates);
-    if (candidates.size() <= 0) {
-        kQuestData.m_iPrimaryParameter = -1;
-        return;
-    }
-    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random district type for Zone District quest"));
 }
 
 } // namespace GameCore::Quests::Logic
