@@ -1,3 +1,14 @@
+#include "GameCore/Barbarian/Manager.hpp"
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x263cdd0
+TribeInstanceVector & Manager::EditTribes() {
+    return m_tribes.edit();
+}
+
+} // namespace GameCore::Barbarian
+
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -10,6 +21,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
@@ -33,7 +45,6 @@
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Barbarian/Instance.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -41,6 +52,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "String/BasicT.inl"
 
 // Linux XP2 RVA 0x2708f40
 int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
@@ -49,9 +61,19 @@ int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
 
 namespace GameCore::Barbarian {
 
-// Linux XP2 RVA 0x263cdd0
-TribeInstanceVector & Manager::EditTribes() {
-    return m_tribes.edit();
+// Linux XP2 RVA 0x26376a0
+void ClansManager::InitializeLogging() {
+    ::String::Basic clanStatsHeader(
+        "Turn, TribeIndex, TribeName, LocalFood, ConversionProgress, NumUnits, NumUniqueUnitClaims, "
+        "RaidCount, HireCount, BribeCount, InciteCount, RansomCount");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xbd83c46cu, L"Barbarian_ClansMode_ClanStats.csv", 0, clanStatsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0xbd83c46cu, true);
+
+    ::String::Basic eventsHeader("Turn, TribeIndex, Event");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xcd7a5a71u, L"Barbarian_ClansMode_Events.csv", 0, eventsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0xcd7a5a71u, true);
 }
 
 // Linux XP2 RVA 0x2636e20
