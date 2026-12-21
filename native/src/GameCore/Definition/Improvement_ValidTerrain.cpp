@@ -89,9 +89,6 @@ const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_PrereqC
 // Linux XP2 RVA 0x2a3e240
 const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x223d100
-Improvement_ValidTerrain::Improvement_ValidTerrain() = default;
-
 // Linux XP2 RVA 0x227d970
 // Linux XP2 RVA 0x227d9b0
 Improvement_ValidTerrain::~Improvement_ValidTerrain() = default;

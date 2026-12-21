@@ -154,9 +154,6 @@ void Unit_XP2::SetResourceReference(const GameCore::Definition::Resource * resou
 // Linux XP2 RVA 0x2bab2a0
 const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType.IsValid() ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2277420
-Unit_XP2::Unit_XP2() = default;
-
 // Linux XP2 RVA 0x2281be0
 // Linux XP2 RVA 0x2281c10
 Unit_XP2::~Unit_XP2() = default;

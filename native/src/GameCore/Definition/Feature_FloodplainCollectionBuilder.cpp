@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9390
 GameCore::Definition::Feature_Floodplain * Feature_FloodplainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Feature_Floodplain>();
+    // Linux XP2 RVA 0x2234af0
+    auto* row = new Feature_Floodplain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetFeatureType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f9410

@@ -50,9 +50,6 @@ const char * ExcludedAdjacency::GetYieldChangeId() const { return m_YieldChangeI
 // Linux XP2 RVA 0x2a414b0
 const GameCore::Definition::Trait * ExcludedAdjacency::GetTraitReference() const { return m_TraitReference; }
 
-// Linux XP2 RVA 0x2232fb0
-ExcludedAdjacency::ExcludedAdjacency() = default;
-
 // Linux XP2 RVA 0x227bb00
 // Linux XP2 RVA 0x227bb30
 ExcludedAdjacency::~ExcludedAdjacency() = default;

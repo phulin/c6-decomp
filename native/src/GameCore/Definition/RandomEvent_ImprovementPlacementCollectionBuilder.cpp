@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209410
 GameCore::Definition::RandomEvent_ImprovementPlacement * RandomEvent_ImprovementPlacementCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_ImprovementPlacement>();
+    // Linux XP2 RVA 0x2245e70
+    auto* row = new RandomEvent_ImprovementPlacement();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetImprovementType(query->GetText(1));
     row->SetRandomEventType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22094b0

@@ -61,9 +61,6 @@ void Improvement_YieldChange::SetYieldReference(const GameCore::Definition::Yiel
 // Linux XP2 RVA 0x231cbf0
 void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223d630
-Improvement_YieldChange::Improvement_YieldChange() = default;
-
 // Linux XP2 RVA 0x227da20
 // Linux XP2 RVA 0x227da50
 Improvement_YieldChange::~Improvement_YieldChange() = default;

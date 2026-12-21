@@ -96,9 +96,6 @@ const GameCore::Definition::CommemorationType * DiplomaticAction_XP1::GetRequire
 // Linux XP2 RVA 0x2ab7000
 const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x222c2c0
-DiplomaticAction_XP1::DiplomaticAction_XP1() = default;
-
 // Linux XP2 RVA 0x227a720
 // Linux XP2 RVA 0x227a760
 DiplomaticAction_XP1::~DiplomaticAction_XP1() = default;

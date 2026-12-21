@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/BarbarianTribeForceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribeForce.hpp"
@@ -6,12 +8,21 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ea050
 GameCore::Definition::BarbarianTribeForce * BarbarianTribeForceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<BarbarianTribeForce>();
+    // Linux XP2 RVA 0x22224e0
+    auto* row = new BarbarianTribeForce();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAttackForceType(query->GetText(1));
-    row->SetSpecificTribeType(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(2));
-    row->SetTribeType(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
-    return row.release();
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetSpecificTribeType(nullptr);
+    } else {
+        row->SetSpecificTribeType(query->GetText(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTribeType(nullptr);
+    } else {
+        row->SetTribeType(query->GetText(3));
+    }
+    return row;
 }
 
 // Linux XP2 RVA 0x21ea150

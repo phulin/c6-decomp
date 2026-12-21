@@ -132,9 +132,6 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x231df80
 void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x226cf20
-Resource_ValidFeature::Resource_ValidFeature() = default;
-
 // Linux XP2 RVA 0x227ff30
 // Linux XP2 RVA 0x227ff60
 Resource_ValidFeature::~Resource_ValidFeature() = default;

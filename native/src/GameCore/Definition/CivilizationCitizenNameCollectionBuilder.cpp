@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21efcd0
 GameCore::Definition::CivilizationCitizenName * CivilizationCitizenNameCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<CivilizationCitizenName>();
+    // Linux XP2 RVA 0x222a420
+    auto* row = new CivilizationCitizenName();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCitizenName(query->GetText(1));
     row->SetCivilizationType(query->GetText(2));
     row->SetIsFemale(query->GetBool(3));
     row->SetIsModern(query->GetBool(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21efdb0

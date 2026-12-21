@@ -53,9 +53,6 @@ void MomentIllustration::SetTexture(const char * texture) {
 // Linux XP2 RVA 0x231d000
 void MomentIllustration::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223f390
-MomentIllustration::MomentIllustration() = default;
-
 // Linux XP2 RVA 0x227e080
 // Linux XP2 RVA 0x227e0c0
 MomentIllustration::~MomentIllustration() = default;

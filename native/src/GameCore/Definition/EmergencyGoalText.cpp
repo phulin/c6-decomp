@@ -113,9 +113,6 @@ const char * EmergencyGoalText::GetTargetListGoal() const {
     return m_TargetListGoal.IsValid() ? m_TargetListGoal.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2231b10
-EmergencyGoalText::EmergencyGoalText() = default;
-
 // Linux XP2 RVA 0x227b590
 // Linux XP2 RVA 0x227b5f0
 EmergencyGoalText::~EmergencyGoalText() = default;

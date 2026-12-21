@@ -55,9 +55,6 @@ const char * Type::GetTypeName() const {
     return m_Type.c_str();
 }
 
-// Linux XP2 RVA 0x22732b0
-Type::Type() = default;
-
 // Linux XP2 RVA 0x2281140
 // Linux XP2 RVA 0x2281170
 Type::~Type() = default;

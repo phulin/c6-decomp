@@ -18,7 +18,8 @@ const char * RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2209d40
 RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Yield>();
+    // Linux XP2 RVA 0x2246190
+    auto* row = new RandomEvent_Yield();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAmount(query->GetInt(1));
     row->SetFeatureType(query->GetText(2));
@@ -27,7 +28,7 @@ RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database
     row->SetIsReplaceFeature(query->GetBool(5));
     row->SetTurn(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
     row->SetYieldType(query->GetText(7));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8d30
 GameCore::Definition::AiScoutUse * AiScoutUseCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<AiScoutUse>();
+    // Linux XP2 RVA 0x2221810
+    auto* row = new AiScoutUse();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetScoutUseType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21e8db0

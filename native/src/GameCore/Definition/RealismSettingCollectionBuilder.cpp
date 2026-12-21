@@ -6,14 +6,15 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209f50
 GameCore::Definition::RealismSetting * RealismSettingCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RealismSetting>();
+    // Linux XP2 RVA 0x2246270
+    auto* row = new RealismSetting();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetClimateChangePoints(query->GetInt(1));
     row->SetIsExtraRange(query->GetBool(2));
     row->SetName(query->GetText(3));
     row->SetPercentVolcanoesActive(query->GetInt(4));
     row->SetRealismSettingType(query->GetText(5));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x220a050

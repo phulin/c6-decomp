@@ -49,9 +49,6 @@ const char * TurnSegment::GetTypeName() const {
     return m_TurnSegmentType.c_str();
 }
 
-// Linux XP2 RVA 0x2273130
-TurnSegment::TurnSegment() = default;
-
 // Linux XP2 RVA 0x2281080
 // Linux XP2 RVA 0x22810c0
 TurnSegment::~TurnSegment() = default;

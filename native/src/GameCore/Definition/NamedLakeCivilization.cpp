@@ -50,9 +50,6 @@ const char * NamedLakeCivilization::GetCivilizationType() const { return m_Civil
 // Linux XP2 RVA 0x2df2ce0
 const GameCore::Definition::NamedLake * NamedLakeCivilization::GetNamedLakeReference() const { return m_NamedLakeReference; }
 
-// Linux XP2 RVA 0x223fea0
-NamedLakeCivilization::NamedLakeCivilization() = default;
-
 // Linux XP2 RVA 0x227e330
 // Linux XP2 RVA 0x227e360
 NamedLakeCivilization::~NamedLakeCivilization() = default;

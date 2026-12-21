@@ -64,9 +64,6 @@ void Government_SlotCount::SetSlotReference(const GameCore::Definition::Governme
 // Linux XP2 RVA 0x231c340
 void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2236570
-Government_SlotCount::Government_SlotCount() = default;
-
 // Linux XP2 RVA 0x227c6a0
 // Linux XP2 RVA 0x227c6d0
 Government_SlotCount::~Government_SlotCount() = default;

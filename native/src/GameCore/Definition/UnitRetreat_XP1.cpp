@@ -76,9 +76,6 @@ const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType.Is
 // Linux XP2 RVA 0x28e13c0
 const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2276ca0
-UnitRetreat_XP1::UnitRetreat_XP1() = default;
-
 // Linux XP2 RVA 0x22819e0
 // Linux XP2 RVA 0x2281a20
 UnitRetreat_XP1::~UnitRetreat_XP1() = default;

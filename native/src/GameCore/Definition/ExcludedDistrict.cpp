@@ -47,9 +47,6 @@ void ExcludedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x2ae4820
 const GameCore::Definition::Trait * ExcludedDistrict::GetTraitReference() const { return m_TraitReference; }
 
-// Linux XP2 RVA 0x2233120
-ExcludedDistrict::ExcludedDistrict() = default;
-
 // Linux XP2 RVA 0x227bb50
 // Linux XP2 RVA 0x227bb80
 ExcludedDistrict::~ExcludedDistrict() = default;

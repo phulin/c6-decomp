@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/DiplomaticActionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -6,20 +9,45 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2780
 GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DiplomaticAction>();
+    // Linux XP2 RVA 0x222b850
+    auto* row = new DiplomaticAction();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAgreement(query->GetBool(1));
     row->SetCaptureWarmongerPercent(query->GetInt(2));
-    row->SetCivilopediaKey(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCivilopediaKey(nullptr);
+    } else {
+        row->SetCivilopediaKey(query->GetText(3));
+    }
     row->SetCost(query->GetInt(4));
     row->SetDenouncementTurnsRequired(query->GetInt(5));
-    row->SetDescription(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(6));
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetDescription(nullptr);
+    } else {
+        row->SetDescription(query->GetText(6));
+    }
     row->SetDiplomaticActionType(query->GetText(7));
     row->SetDuration(query->GetInt(8));
-    row->SetInitiatorObsoleteCivic(query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(9));
-    row->SetInitiatorPrereqCivic(query->ColumnType(10) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(10));
-    row->SetInitiatorPrereqTech(query->ColumnType(11) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(11));
-    row->SetName(query->ColumnType(12) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(12));
+    if (query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInitiatorObsoleteCivic(nullptr);
+    } else {
+        row->SetInitiatorObsoleteCivic(query->GetText(9));
+    }
+    if (query->ColumnType(10) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInitiatorPrereqCivic(nullptr);
+    } else {
+        row->SetInitiatorPrereqCivic(query->GetText(10));
+    }
+    if (query->ColumnType(11) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInitiatorPrereqTech(nullptr);
+    } else {
+        row->SetInitiatorPrereqTech(query->GetText(11));
+    }
+    if (query->ColumnType(12) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetName(nullptr);
+    } else {
+        row->SetName(query->GetText(12));
+    }
     row->SetIsNoCurrentDefensivePact(query->GetBool(13));
     row->SetIsNoCurrentDelegation(query->GetBool(14));
     row->SetIsNoCurrentDenunciation(query->GetBool(15));
@@ -39,11 +67,23 @@ GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::Buil
     row->SetIsRequiresOccupiedFriendlyCity(query->GetBool(29));
     row->SetIsRequiresTeamMembership(query->GetBool(30));
     row->SetIsRequiresWarOnAlliedCityState(query->GetBool(31));
-    row->SetTargetPrereqCivic(query->ColumnType(32) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(32));
-    row->SetTargetPrereqTech(query->ColumnType(33) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(33));
-    row->SetUIGroup(query->ColumnType(34) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(34));
+    if (query->ColumnType(32) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTargetPrereqCivic(nullptr);
+    } else {
+        row->SetTargetPrereqCivic(query->GetText(32));
+    }
+    if (query->ColumnType(33) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTargetPrereqTech(nullptr);
+    } else {
+        row->SetTargetPrereqTech(query->GetText(33));
+    }
+    if (query->ColumnType(34) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetUIGroup(nullptr);
+    } else {
+        row->SetUIGroup(query->GetText(34));
+    }
     row->SetWarmongerPercent(query->GetInt(35));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f2cc0

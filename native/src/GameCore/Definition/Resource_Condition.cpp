@@ -65,9 +65,6 @@ const char * Resource_Condition::GetTypeName() const {
 // Linux XP2 RVA 0x23204a0
 void Resource_Condition::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
-// Linux XP2 RVA 0x226c4b0
-Resource_Condition::Resource_Condition() = default;
-
 // Linux XP2 RVA 0x227fd80
 // Linux XP2 RVA 0x227fdb0
 Resource_Condition::~Resource_Condition() = default;

@@ -19,18 +19,43 @@ const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x21f38f0
 DiplomaticStateTransition * DiplomaticStateTransitionCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DiplomaticStateTransition>();
+    // Linux XP2 RVA 0x222d0d0
+    auto* row = new DiplomaticStateTransition();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetAllowTransitionCheck(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(1));
-    row->SetAllowTransitionMax(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    row->SetAllowTransitionMin(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAllowTransitionCheck(nullptr);
+    } else {
+        row->SetAllowTransitionCheck(query->GetText(1));
+    }
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAllowTransitionMax(Optional<int>(nullptr));
+    } else {
+        row->SetAllowTransitionMax(Optional<int>(query->GetInt(2)));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAllowTransitionMin(Optional<int>(nullptr));
+    } else {
+        row->SetAllowTransitionMin(Optional<int>(query->GetInt(3)));
+    }
     row->SetBaseState(query->GetText(4));
-    row->SetOnTransitionAction(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(5));
-    row->SetRequireTransitionMax(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
-    row->SetRequireTransitionMin(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(7)));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetOnTransitionAction(nullptr);
+    } else {
+        row->SetOnTransitionAction(query->GetText(5));
+    }
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetRequireTransitionMax(Optional<int>(nullptr));
+    } else {
+        row->SetRequireTransitionMax(Optional<int>(query->GetInt(6)));
+    }
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetRequireTransitionMin(Optional<int>(nullptr));
+    } else {
+        row->SetRequireTransitionMin(Optional<int>(query->GetInt(7)));
+    }
     row->SetThrottleTurns(query->GetInt(8));
     row->SetTransitionState(query->GetText(9));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

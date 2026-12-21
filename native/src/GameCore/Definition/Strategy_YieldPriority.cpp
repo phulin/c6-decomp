@@ -65,9 +65,6 @@ void Strategy_YieldPriority::SetPseudoYieldReference(const GameCore::Definition:
 // Linux XP2 RVA 0x2321ec0
 void Strategy_YieldPriority::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
-// Linux XP2 RVA 0x22706d0
-Strategy_YieldPriority::Strategy_YieldPriority() = default;
-
 // Linux XP2 RVA 0x22809b0
 // Linux XP2 RVA 0x22809f0
 Strategy_YieldPriority::~Strategy_YieldPriority() = default;

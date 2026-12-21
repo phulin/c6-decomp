@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee800
 GameCore::Definition::Building_YieldChangeBonusWithPower * Building_YieldChangeBonusWithPowerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_YieldChangeBonusWithPower>();
+    // Linux XP2 RVA 0x2227e20
+    auto* row = new Building_YieldChangeBonusWithPower();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetYieldChange(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ee8c0

@@ -61,9 +61,6 @@ const char * AiOperationType::GetTypeName() const {
     return m_OperationType.c_str();
 }
 
-// Linux XP2 RVA 0x22217b0
-AiOperationType::AiOperationType() = default;
-
 // Linux XP2 RVA 0x22784c0
 // Linux XP2 RVA 0x22784f0
 AiOperationType::~AiOperationType() = default;

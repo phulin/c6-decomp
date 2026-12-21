@@ -56,9 +56,6 @@ void StartBiasTerrain::SetCivilizationReference(const GameCore::Definition::Civi
 // Linux XP2 RVA 0x23210b0
 void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
 
-// Linux XP2 RVA 0x226eb70
-StartBiasTerrain::StartBiasTerrain() = default;
-
 // Linux XP2 RVA 0x2280540
 // Linux XP2 RVA 0x2280570
 StartBiasTerrain::~StartBiasTerrain() = default;

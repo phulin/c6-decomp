@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216c40
 GameCore::Definition::Route_ValidBuildUnit * Route_ValidBuildUnitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Route_ValidBuildUnit>();
+    // Linux XP2 RVA 0x226d6c0
+    auto* row = new Route_ValidBuildUnit();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetRouteType(query->GetText(1));
     row->SetUnitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2216ce0

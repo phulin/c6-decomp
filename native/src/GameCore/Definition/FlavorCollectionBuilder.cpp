@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f99b0
 GameCore::Definition::Flavor * FlavorCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Flavor>();
+    // Linux XP2 RVA 0x2235050
+    auto* row = new Flavor();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetFlavorType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f9a30

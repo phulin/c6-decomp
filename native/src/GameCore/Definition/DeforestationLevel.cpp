@@ -89,9 +89,6 @@ const char * DeforestationLevel::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x222b730
-DeforestationLevel::DeforestationLevel() = default;
-
 // Linux XP2 RVA 0x227a580
 // Linux XP2 RVA 0x227a5c0
 DeforestationLevel::~DeforestationLevel() = default;

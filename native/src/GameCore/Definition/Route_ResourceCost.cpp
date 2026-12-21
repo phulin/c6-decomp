@@ -19,9 +19,6 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x231e100
 void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x226d440
-Route_ResourceCost::Route_ResourceCost() = default;
-
 // Linux XP2 RVA 0x2280080
 // Linux XP2 RVA 0x22800b0
 Route_ResourceCost::~Route_ResourceCost() = default;

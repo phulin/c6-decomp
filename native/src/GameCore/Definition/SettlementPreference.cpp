@@ -48,9 +48,6 @@ const char * SettlementPreference::GetTypeName() const {
     return m_PreferenceType ? m_PreferenceType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x226e4c0
-SettlementPreference::SettlementPreference() = default;
-
 // Linux XP2 RVA 0x2280400
 // Linux XP2 RVA 0x2280430
 SettlementPreference::~SettlementPreference() = default;

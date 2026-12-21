@@ -96,9 +96,6 @@ const char * Belief::GetTypeName() const { return m_BeliefType.c_str(); }
 // Linux XP2 RVA 0x242fbe0
 const char * Belief::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x2222f20
-Belief::Belief() = default;
-
 // Linux XP2 RVA 0x2278bc0
 // Linux XP2 RVA 0x2278c00
 Belief::~Belief() = default;

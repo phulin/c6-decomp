@@ -104,9 +104,6 @@ const char * DiplomaticAction_XP2::GetTypeName() const {
 // Linux XP2 RVA 0x2ab70a0
 const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise.IsValid() ? m_RequiredPromise.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x222c580
-DiplomaticAction_XP2::DiplomaticAction_XP2() = default;
-
 // Linux XP2 RVA 0x227a780
 // Linux XP2 RVA 0x227a7c0
 DiplomaticAction_XP2::~DiplomaticAction_XP2() = default;

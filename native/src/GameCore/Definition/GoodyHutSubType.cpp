@@ -182,9 +182,6 @@ const char * GoodyHutSubType::GetDescription() const {
     return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2235a70
-GoodyHutSubType::GoodyHutSubType() = default;
-
 // Linux XP2 RVA 0x227c3b0
 // Linux XP2 RVA 0x227c3f0
 GoodyHutSubType::~GoodyHutSubType() = default;

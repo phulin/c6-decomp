@@ -65,9 +65,6 @@ void Building_YieldChangeBonusWithPower::ResolveProperties(::Database::IDatabase
 // Linux XP2 RVA 0x289c320
 const GameCore::Definition::Yield * Building_YieldChangeBonusWithPower::GetYieldReference() const { return m_YieldReference; }
 
-// Linux XP2 RVA 0x2227e20
-Building_YieldChangeBonusWithPower::Building_YieldChangeBonusWithPower() = default;
-
 // Linux XP2 RVA 0x2279770
 // Linux XP2 RVA 0x22797a0
 Building_YieldChangeBonusWithPower::~Building_YieldChangeBonusWithPower() = default;

@@ -72,9 +72,6 @@ const char * TerrainClass::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2272630
-TerrainClass::TerrainClass() = default;
-
 // Linux XP2 RVA 0x2280e20
 // Linux XP2 RVA 0x2280e60
 TerrainClass::~TerrainClass() = default;

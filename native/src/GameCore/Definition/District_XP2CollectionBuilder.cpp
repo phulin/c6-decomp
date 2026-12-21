@@ -6,7 +6,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5c20
 GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<District_XP2>();
+    // Linux XP2 RVA 0x2230e30
+    auto* row = new District_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAttackRange(query->GetInt(1));
     row->SetIsCanal(query->GetBool(2));
@@ -14,7 +15,7 @@ GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinit
     row->SetIsOnePerRiver(query->GetBool(4));
     row->SetIsPreventsDrought(query->GetBool(5));
     row->SetIsPreventsFloods(query->GetBool(6));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f5d30

@@ -98,9 +98,6 @@ void Yield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 // Linux XP2 RVA 0x2bcd380
 const char * Yield::GetIconString() const { return m_IconString.c_str(); }
 
-// Linux XP2 RVA 0x2277a70
-Yield::Yield() = default;
-
 // Linux XP2 RVA 0x2281e60
 // Linux XP2 RVA 0x2281ec0
 Yield::~Yield() = default;

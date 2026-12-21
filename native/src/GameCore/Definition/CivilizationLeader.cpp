@@ -44,9 +44,6 @@ void CivilizationLeader::SetLeaderType(const char * leaderType) {
 // Linux XP2 RVA 0x231b3c0
 void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x222a4b0
-CivilizationLeader::CivilizationLeader() = default;
-
 // Linux XP2 RVA 0x227a000
 // Linux XP2 RVA 0x227a040
 CivilizationLeader::~CivilizationLeader() = default;

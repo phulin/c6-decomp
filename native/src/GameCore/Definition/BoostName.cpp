@@ -56,9 +56,6 @@ const char * BoostName::GetTypeName() const {
     return m_BoostType.c_str();
 }
 
-// Linux XP2 RVA 0x22245e0
-BoostName::BoostName() = default;
-
 // Linux XP2 RVA 0x2278e40
 // Linux XP2 RVA 0x2278e70
 BoostName::~BoostName() = default;

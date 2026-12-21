@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/SecretSocietyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
@@ -6,7 +8,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22178b0
 GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<SecretSociety>();
+    // Linux XP2 RVA 0x226e250
+    auto* row = new SecretSociety();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDescription(query->GetText(1));
     row->SetDiscoverAtBarbarianCampBaseChance(query->GetInt(2));
@@ -14,13 +17,17 @@ GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefin
     row->SetDiscoverAtGoodyHutBaseChance(query->GetInt(4));
     row->SetDiscoverAtNaturalWonderBaseChance(query->GetInt(5));
     row->SetDiscoveryText(query->GetText(6));
-    row->SetGovernorType(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(7));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGovernorType(nullptr);
+    } else {
+        row->SetGovernorType(query->GetText(7));
+    }
     row->SetIconString(query->GetText(8));
     row->SetMembershipText(query->GetText(9));
     row->SetName(query->GetText(10));
     row->SetSecretSocietyType(query->GetText(11));
     row->SetSmallIcon(query->GetText(12));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2217aa0

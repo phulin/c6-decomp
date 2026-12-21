@@ -65,9 +65,6 @@ const char * NamedMountain::GetTypeName() const {
 // Linux XP2 RVA 0x295dc80
 const char * NamedMountain::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x2240010
-NamedMountain::NamedMountain() = default;
-
 // Linux XP2 RVA 0x227e380
 // Linux XP2 RVA 0x227e3c0
 NamedMountain::~NamedMountain() = default;

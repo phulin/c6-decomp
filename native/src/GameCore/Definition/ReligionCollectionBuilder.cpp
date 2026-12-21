@@ -6,7 +6,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x220a110
 GameCore::Definition::Religion * ReligionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Religion>();
+    // Linux XP2 RVA 0x2246310
+    auto* row = new Religion();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetColor(query->GetText(1));
     row->SetIconString(query->GetText(2));
@@ -14,7 +15,7 @@ GameCore::Definition::Religion * ReligionCollectionBuilder::BuildDefinition(::Da
     row->SetIsPantheon(query->GetBool(4));
     row->SetReligionType(query->GetText(5));
     row->SetIsRequiresCustomName(query->GetBool(6));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x220a230

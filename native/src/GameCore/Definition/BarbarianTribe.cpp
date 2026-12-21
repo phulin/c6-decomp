@@ -225,9 +225,6 @@ const char * BarbarianTribe::GetCityAttackOperation() const {
 // Linux XP2 RVA 0x2832cc0
 const GameCore::Definition::Resource * BarbarianTribe::GetRequiredResourceReference() const { return m_RequiredResourceReference; }
 
-// Linux XP2 RVA 0x2221f40
-BarbarianTribe::BarbarianTribe() = default;
-
 // Linux XP2 RVA 0x2278790
 // Linux XP2 RVA 0x2278840
 BarbarianTribe::~BarbarianTribe() = default;

@@ -73,9 +73,6 @@ const char * UnitPromotionClass::GetName() const {
 // Linux XP2 RVA 0x2c5fc20
 const char * UnitPromotionClass::GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
 
-// Linux XP2 RVA 0x22764e0
-UnitPromotionClass::UnitPromotionClass() = default;
-
 // Linux XP2 RVA 0x22818b0
 // Linux XP2 RVA 0x22818f0
 UnitPromotionClass::~UnitPromotionClass() = default;

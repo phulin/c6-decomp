@@ -51,9 +51,6 @@ void StartingBoostedTechnology::SetTechnologyReference(const GameCore::Definitio
 // Linux XP2 RVA 0x2b2c580
 const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnologyReference() const { return m_TechnologyReference; }
 
-// Linux XP2 RVA 0x226f350
-StartingBoostedTechnology::StartingBoostedTechnology() = default;
-
 // Linux XP2 RVA 0x2280680
 // Linux XP2 RVA 0x22806b0
 StartingBoostedTechnology::~StartingBoostedTechnology() = default;

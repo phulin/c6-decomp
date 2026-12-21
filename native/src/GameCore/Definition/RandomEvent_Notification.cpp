@@ -80,9 +80,6 @@ const char * RandomEvent_Notification::GetTitle() const { return m_Title.c_str()
 // Linux XP2 RVA 0x2974fa0
 const char * RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
 
-// Linux XP2 RVA 0x2245ee0
-RandomEvent_Notification::RandomEvent_Notification() = default;
-
 // Linux XP2 RVA 0x227f720
 // Linux XP2 RVA 0x227f760
 RandomEvent_Notification::~RandomEvent_Notification() = default;

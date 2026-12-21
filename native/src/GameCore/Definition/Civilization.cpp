@@ -121,9 +121,6 @@ const char * Civilization::GetStartingCivilizationLevelType() const { return m_S
 // Linux XP2 RVA 0x28e8a60
 const char * Civilization::GetAdjective() const { return m_Adjective.c_str(); }
 
-// Linux XP2 RVA 0x2229950
-Civilization::Civilization() = default;
-
 // Linux XP2 RVA 0x2279d90
 // Linux XP2 RVA 0x2279e40
 Civilization::~Civilization() = default;

@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22011d0
 GameCore::Definition::Improvement_YieldsOutsideTerritory * Improvement_YieldsOutsideTerritoryCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Improvement_YieldsOutsideTerritory>();
+    // Linux XP2 RVA 0x223d8b0
+    auto* row = new Improvement_YieldsOutsideTerritory();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetImprovementType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2201250

@@ -28,9 +28,6 @@ const char * Route_XP2::GetTypeName() const {
     return m_RouteType.c_str();
 }
 
-// Linux XP2 RVA 0x226d930
-Route_XP2::Route_XP2() = default;
-
 // Linux XP2 RVA 0x2280120
 // Linux XP2 RVA 0x2280150
 Route_XP2::~Route_XP2() = default;

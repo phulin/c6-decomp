@@ -61,9 +61,6 @@ void Project_YieldConversion::ResolveProperties(::Database::IDatabaseQuery1 *) {
 // Linux XP2 RVA 0x285f780
 const GameCore::Definition::Yield * Project_YieldConversion::GetYieldReference() const { return m_YieldReference; }
 
-// Linux XP2 RVA 0x2243df0
-Project_YieldConversion::Project_YieldConversion() = default;
-
 // Linux XP2 RVA 0x227ef00
 // Linux XP2 RVA 0x227ef30
 Project_YieldConversion::~Project_YieldConversion() = default;

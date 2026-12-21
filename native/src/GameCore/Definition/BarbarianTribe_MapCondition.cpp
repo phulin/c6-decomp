@@ -115,9 +115,6 @@ const char * BarbarianTribe_MapCondition::GetResourceType() const {
     return m_ResourceType.IsValid() ? m_ResourceType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2222990
-BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
-
 // Linux XP2 RVA 0x2278a10
 // Linux XP2 RVA 0x2278a50
 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;

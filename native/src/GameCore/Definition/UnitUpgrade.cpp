@@ -56,9 +56,6 @@ void UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Unit * upg
 // Linux XP2 RVA 0x285fa30
 const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
 
-// Linux XP2 RVA 0x2276d40
-UnitUpgrade::UnitUpgrade() = default;
-
 // Linux XP2 RVA 0x2281a40
 // Linux XP2 RVA 0x2281a70
 UnitUpgrade::~UnitUpgrade() = default;

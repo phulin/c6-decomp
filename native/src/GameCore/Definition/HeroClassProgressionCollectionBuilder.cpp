@@ -18,14 +18,15 @@ const char * HeroClassProgressionCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x21fec90
 HeroClassProgression * HeroClassProgressionCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<HeroClassProgression>();
+    // Linux XP2 RVA 0x2239c50
+    auto* row = new HeroClassProgression();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAbilityCharges(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
     row->SetCombatStrength(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
     row->SetEraType(query->GetText(3));
     row->SetHeroClassType(query->GetText(4));
     row->SetRangedCombatStrength(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

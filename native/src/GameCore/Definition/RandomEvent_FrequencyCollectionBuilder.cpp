@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22092b0
 GameCore::Definition::RandomEvent_Frequency * RandomEvent_FrequencyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Frequency>();
+    // Linux XP2 RVA 0x2245df0
+    auto* row = new RandomEvent_Frequency();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetOccurrencesPerGame(query->GetFloat(1));
     row->SetRandomEventType(query->GetText(2));
     row->SetRealismSettingType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2209370

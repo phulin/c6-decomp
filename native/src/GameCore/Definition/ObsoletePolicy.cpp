@@ -70,9 +70,6 @@ const char * ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const { retu
 // Linux XP2 RVA 0x2a81040
 const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
 
-// Linux XP2 RVA 0x2241210
-ObsoletePolicy::ObsoletePolicy() = default;
-
 // Linux XP2 RVA 0x227e7c0
 // Linux XP2 RVA 0x227e800
 ObsoletePolicy::~ObsoletePolicy() = default;

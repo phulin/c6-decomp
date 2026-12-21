@@ -57,9 +57,6 @@ const char * ResourceIndustry::GetTypeName() const {
 // Linux XP2 RVA 0x2d987a0
 const char * ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x226c420
-ResourceIndustry::ResourceIndustry() = default;
-
 // Linux XP2 RVA 0x227fd20
 // Linux XP2 RVA 0x227fd60
 ResourceIndustry::~ResourceIndustry() = default;

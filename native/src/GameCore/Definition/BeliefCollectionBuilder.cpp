@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb0a0
 GameCore::Definition::Belief * BeliefCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Belief>();
+    // Linux XP2 RVA 0x2222f20
+    auto* row = new Belief();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBeliefClassType(query->GetText(1));
     row->SetBeliefType(query->GetText(2));
     row->SetDescription(query->GetText(3));
     row->SetName(query->GetText(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21eb180

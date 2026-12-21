@@ -66,9 +66,6 @@ const char * UnitOperation_XP2::GetTypeName() const {
     return m_OperationType.c_str();
 }
 
-// Linux XP2 RVA 0x2276150
-UnitOperation_XP2::UnitOperation_XP2() = default;
-
 // Linux XP2 RVA 0x2281790
 // Linux XP2 RVA 0x22817c0
 UnitOperation_XP2::~UnitOperation_XP2() = default;

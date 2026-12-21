@@ -18,19 +18,32 @@ const char * VictoryCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x221ed70
 Victory * VictoryCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Victory>();
+    // Linux XP2 RVA 0x2277620
+    auto* row = new Victory();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBlurb(query->GetText(1));
     row->SetCriticalPercentage(query->GetInt(2));
-    row->SetDescription(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetDescription(nullptr);
+    } else {
+        row->SetDescription(query->GetText(3));
+    }
     row->SetIsEnabledByDefault(query->GetBool(4));
-    row->SetIcon(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(5));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetIcon(nullptr);
+    } else {
+        row->SetIcon(query->GetText(5));
+    }
     row->SetName(query->GetText(6));
-    row->SetIsOneMoreTurn(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? Optional<bool>(nullptr) : Optional<bool>(query->GetBool(7)));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetIsOneMoreTurn(Optional<bool>(nullptr));
+    } else {
+        row->SetIsOneMoreTurn(Optional<bool>(query->GetBool(7)));
+    }
     row->SetRequirementSetId(query->GetText(8));
     row->SetIsRequiresMultipleTeams(query->GetBool(9));
     row->SetVictoryType(query->GetText(10));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

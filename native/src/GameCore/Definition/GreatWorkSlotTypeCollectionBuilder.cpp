@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdc80
 GameCore::Definition::GreatWorkSlotType * GreatWorkSlotTypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GreatWorkSlotType>();
+    // Linux XP2 RVA 0x2239280
+    auto* row = new GreatWorkSlotType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatWorkSlotType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fdd00

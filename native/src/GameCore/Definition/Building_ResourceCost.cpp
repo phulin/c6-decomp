@@ -74,9 +74,6 @@ const GameCore::Definition::Building * Building_ResourceCost::GetBuildingReferen
 // Linux XP2 RVA 0x2705ce0
 const GameCore::Definition::Resource * Building_ResourceCost::GetResourceReference() const { return m_ResourceReference; }
 
-// Linux XP2 RVA 0x2227590
-Building_ResourceCost::Building_ResourceCost() = default;
-
 // Linux XP2 RVA 0x2279630
 // Linux XP2 RVA 0x2279660
 Building_ResourceCost::~Building_ResourceCost() = default;

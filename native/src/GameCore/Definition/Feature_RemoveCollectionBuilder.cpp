@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9470
 GameCore::Definition::Feature_Remove * Feature_RemoveCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Feature_Remove>();
+    // Linux XP2 RVA 0x2234b40
+    auto* row = new Feature_Remove();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetFeatureType(query->GetText(1));
     row->SetYield(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f9530

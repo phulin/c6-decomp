@@ -74,9 +74,6 @@ const char * DealItem::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x222b520
-DealItem::DealItem() = default;
-
 // Linux XP2 RVA 0x227a470
 // Linux XP2 RVA 0x227a4b0
 DealItem::~DealItem() = default;

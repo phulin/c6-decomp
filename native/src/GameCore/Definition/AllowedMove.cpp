@@ -66,9 +66,6 @@ const char * AllowedMove::GetTypeName() const {
     return m_AllowedMoveType.c_str();
 }
 
-// Linux XP2 RVA 0x2221ab0
-AllowedMove::AllowedMove() = default;
-
 // Linux XP2 RVA 0x2278650
 // Linux XP2 RVA 0x2278680
 AllowedMove::~AllowedMove() = default;

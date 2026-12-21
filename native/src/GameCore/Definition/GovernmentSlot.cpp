@@ -73,9 +73,6 @@ const char * GovernmentSlot::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2236350
-GovernmentSlot::GovernmentSlot() = default;
-
 // Linux XP2 RVA 0x227c600
 // Linux XP2 RVA 0x227c630
 GovernmentSlot::~GovernmentSlot() = default;

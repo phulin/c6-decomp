@@ -179,9 +179,6 @@ const char * Map::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x223e600
-Map::Map() = default;
-
 // Linux XP2 RVA 0x227dda0
 // Linux XP2 RVA 0x227dde0
 Map::~Map() = default;

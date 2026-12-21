@@ -47,9 +47,6 @@ void UnitCapture::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x2324dd0
 void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
 
-// Linux XP2 RVA 0x2275680
-UnitCapture::UnitCapture() = default;
-
 // Linux XP2 RVA 0x22815d0
 // Linux XP2 RVA 0x2281600
 UnitCapture::~UnitCapture() = default;

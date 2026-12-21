@@ -51,9 +51,6 @@ void StartingBoostedCivic::SetEraReference(const GameCore::Definition::Era * era
 // Linux XP2 RVA 0x2b2c540
 const GameCore::Definition::Civic * StartingBoostedCivic::GetCivicReference() const { return m_CivicReference; }
 
-// Linux XP2 RVA 0x226f0e0
-StartingBoostedCivic::StartingBoostedCivic() = default;
-
 // Linux XP2 RVA 0x2280630
 // Linux XP2 RVA 0x2280660
 StartingBoostedCivic::~StartingBoostedCivic() = default;

@@ -118,9 +118,6 @@ void RandomEvent_Damage::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x2a13490
 const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventReference() const { return m_RandomEventReference; }
 
-// Linux XP2 RVA 0x2245b00
-RandomEvent_Damage::RandomEvent_Damage() = default;
-
 // Linux XP2 RVA 0x227f590
 // Linux XP2 RVA 0x227f5c0
 RandomEvent_Damage::~RandomEvent_Damage() = default;

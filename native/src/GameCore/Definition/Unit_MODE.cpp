@@ -51,9 +51,6 @@ const char * Unit_MODE::GetTypeName() const {
     return m_UnitType.c_str();
 }
 
-// Linux XP2 RVA 0x2277230
-Unit_MODE::Unit_MODE() = default;
-
 // Linux XP2 RVA 0x2281ae0
 // Linux XP2 RVA 0x2281b10
 Unit_MODE::~Unit_MODE() = default;

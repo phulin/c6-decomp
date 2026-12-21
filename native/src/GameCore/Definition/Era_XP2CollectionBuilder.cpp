@@ -18,14 +18,15 @@ const char * Era_XP2CollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x21f8150
 Era_XP2 * Era_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Era_XP2>();
+    // Linux XP2 RVA 0x2232f10
+    auto* row = new Era_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetEraScoreThresholdShift(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
     row->SetEraType(query->GetText(2));
     row->SetGrievanceDecayRate(query->GetInt(3));
     row->SetTensionDecayRate(query->GetInt(4));
     row->SetTradeRouteMinimumEndTurnChange(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

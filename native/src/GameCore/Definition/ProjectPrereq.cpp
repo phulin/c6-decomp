@@ -63,9 +63,6 @@ void ProjectPrereq::SetProjectReference(const GameCore::Definition::Project * pr
 // Linux XP2 RVA 0x231d6d0
 void ProjectPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2242d60
-ProjectPrereq::ProjectPrereq() = default;
-
 // Linux XP2 RVA 0x227ec50
 // Linux XP2 RVA 0x227ec80
 ProjectPrereq::~ProjectPrereq() = default;

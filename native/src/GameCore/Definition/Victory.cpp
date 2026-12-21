@@ -128,9 +128,6 @@ const char * Victory::GetName() const {
 // Linux XP2 RVA 0x2a34a80
 const char * Victory::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
 
-// Linux XP2 RVA 0x2277620
-Victory::Victory() = default;
-
 // Linux XP2 RVA 0x2281c30
 // Linux XP2 RVA 0x2281c90
 Victory::~Victory() = default;

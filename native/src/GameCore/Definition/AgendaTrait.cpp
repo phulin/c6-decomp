@@ -35,9 +35,6 @@ void AgendaTrait::SetTraitType(const char * traitType) {
 // Linux XP2 RVA 0x231aa40
 void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2221130
-AgendaTrait::AgendaTrait() = default;
-
 // Linux XP2 RVA 0x2278340
 // Linux XP2 RVA 0x2278370
 AgendaTrait::~AgendaTrait() = default;

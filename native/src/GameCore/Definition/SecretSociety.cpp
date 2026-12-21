@@ -146,9 +146,6 @@ const char * SecretSociety::GetName() const {
 // Linux XP2 RVA 0x2dceba0
 const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
 
-// Linux XP2 RVA 0x226e250
-SecretSociety::SecretSociety() = default;
-
 // Linux XP2 RVA 0x2280370
 // Linux XP2 RVA 0x22803e0
 SecretSociety::~SecretSociety() = default;

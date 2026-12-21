@@ -50,9 +50,6 @@ const char * NamedDesertCivilization::GetCivilizationType() const { return m_Civ
 // Linux XP2 RVA 0x2df2a80
 const GameCore::Definition::NamedDesert * NamedDesertCivilization::GetNamedDesertReference() const { return m_NamedDesertReference; }
 
-// Linux XP2 RVA 0x223fb80
-NamedDesertCivilization::NamedDesertCivilization() = default;
-
 // Linux XP2 RVA 0x227e280
 // Linux XP2 RVA 0x227e2b0
 NamedDesertCivilization::~NamedDesertCivilization() = default;

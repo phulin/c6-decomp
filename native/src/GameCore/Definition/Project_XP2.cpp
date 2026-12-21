@@ -111,9 +111,6 @@ const char * Project_XP2::GetTypeName() const {
 // Linux XP2 RVA 0x285fda0
 const GameCore::Definition::Building * Project_XP2::GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
 
-// Linux XP2 RVA 0x2243880
-Project_XP2::Project_XP2() = default;
-
 // Linux XP2 RVA 0x227ee60
 // Linux XP2 RVA 0x227eeb0
 Project_XP2::~Project_XP2() = default;

@@ -84,9 +84,6 @@ void AiBuildSpecialization::SetYieldReference(const GameCore::Definition::Yield 
 // Linux XP2 RVA 0x231aa50
 void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x22211a0
-AiBuildSpecialization::AiBuildSpecialization() = default;
-
 // Linux XP2 RVA 0x2278390
 // Linux XP2 RVA 0x22783d0
 AiBuildSpecialization::~AiBuildSpecialization() = default;

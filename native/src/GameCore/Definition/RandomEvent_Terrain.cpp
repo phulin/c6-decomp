@@ -50,9 +50,6 @@ void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
 // Linux XP2 RVA 0x231dbd0
 void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2246120
-RandomEvent_Terrain::RandomEvent_Terrain() = default;
-
 // Linux XP2 RVA 0x227f870
 // Linux XP2 RVA 0x227f8a0
 RandomEvent_Terrain::~RandomEvent_Terrain() = default;

@@ -101,9 +101,6 @@ const char * Map_XP2::GetTypeName() const {
     return m_MapSizeType.c_str();
 }
 
-// Linux XP2 RVA 0x223ec10
-Map_XP2::Map_XP2() = default;
-
 // Linux XP2 RVA 0x227dee0
 // Linux XP2 RVA 0x227df10
 Map_XP2::~Map_XP2() = default;

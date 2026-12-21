@@ -65,9 +65,6 @@ const char * NamedLake::GetTypeName() const {
 // Linux XP2 RVA 0x2df2900
 const char * NamedLake::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x223fcf0
-NamedLake::NamedLake() = default;
-
 // Linux XP2 RVA 0x227e2d0
 // Linux XP2 RVA 0x227e310
 NamedLake::~NamedLake() = default;

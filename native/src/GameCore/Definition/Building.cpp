@@ -492,9 +492,6 @@ const GameCore::Definition::Resource * Building::GetAdjacentResourceReference() 
 // Linux XP2 RVA 0x2b2c500
 const char * Building::GetObsoleteEra() const { return m_ObsoleteEra.c_str(); }
 
-// Linux XP2 RVA 0x2224640
-Building::Building() = default;
-
 // Linux XP2 RVA 0x2278f70
 // Linux XP2 RVA 0x2279110
 Building::~Building() = default;

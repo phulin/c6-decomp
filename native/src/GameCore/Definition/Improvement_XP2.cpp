@@ -34,9 +34,6 @@ const char * Improvement_XP2::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
 
-// Linux XP2 RVA 0x223d5a0
-Improvement_XP2::Improvement_XP2() = default;
-
 // Linux XP2 RVA 0x227d9d0
 // Linux XP2 RVA 0x227da00
 Improvement_XP2::~Improvement_XP2() = default;

@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203200
 GameCore::Definition::MomentIllustration * MomentIllustrationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<MomentIllustration>();
+    // Linux XP2 RVA 0x223f390
+    auto* row = new MomentIllustration();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGameDataType(query->GetText(1));
     row->SetMomentDataType(query->GetText(2));
     row->SetMomentIllustrationType(query->GetText(3));
     row->SetTexture(query->GetText(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22032e0

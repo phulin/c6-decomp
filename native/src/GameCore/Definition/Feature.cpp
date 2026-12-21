@@ -131,9 +131,6 @@ void Feature::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x2233700
-Feature::Feature() = default;
-
 // Linux XP2 RVA 0x227bce0
 // Linux XP2 RVA 0x227bdd0
 Feature::~Feature() = default;

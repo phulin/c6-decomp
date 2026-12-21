@@ -35,9 +35,6 @@ void LeaderTrait::SetTraitType(const char * traitType) {
 // Linux XP2 RVA 0x231cd50
 void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223e040
-LeaderTrait::LeaderTrait() = default;
-
 // Linux XP2 RVA 0x227dc30
 // Linux XP2 RVA 0x227dc60
 LeaderTrait::~LeaderTrait() = default;

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb320
 GameCore::Definition::Government_XP2 * Government_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Government_XP2>();
+    // Linux XP2 RVA 0x22367f0
+    auto* row = new Government_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetFavor(query->GetInt(1));
     row->SetGovernmentType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fb3c0

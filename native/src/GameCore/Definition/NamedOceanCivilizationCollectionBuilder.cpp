@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203fb0
 GameCore::Definition::NamedOceanCivilization * NamedOceanCivilizationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<NamedOceanCivilization>();
+    // Linux XP2 RVA 0x22404e0
+    auto* row = new NamedOceanCivilization();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivilizationType(query->GetText(1));
     row->SetNamedOceanType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2204050

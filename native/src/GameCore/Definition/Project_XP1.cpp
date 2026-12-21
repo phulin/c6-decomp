@@ -61,9 +61,6 @@ const char * Project_XP1::GetTypeName() const {
     return m_ProjectType.c_str();
 }
 
-// Linux XP2 RVA 0x2243810
-Project_XP1::Project_XP1() = default;
-
 // Linux XP2 RVA 0x227ee00
 // Linux XP2 RVA 0x227ee30
 Project_XP1::~Project_XP1() = default;

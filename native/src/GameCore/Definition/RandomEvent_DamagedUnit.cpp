@@ -50,9 +50,6 @@ void RandomEvent_DamagedUnit::SetUnitType(const char * unitType) {
 // Linux XP2 RVA 0x231da50
 void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2245d10
-RandomEvent_DamagedUnit::RandomEvent_DamagedUnit() = default;
-
 // Linux XP2 RVA 0x227f5e0
 // Linux XP2 RVA 0x227f610
 RandomEvent_DamagedUnit::~RandomEvent_DamagedUnit() = default;

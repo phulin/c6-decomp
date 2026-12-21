@@ -41,9 +41,6 @@ const char * Feature_Floodplain::GetTypeName() const {
     return m_FeatureType.c_str();
 }
 
-// Linux XP2 RVA 0x2234af0
-Feature_Floodplain::Feature_Floodplain() = default;
-
 // Linux XP2 RVA 0x227bf00
 // Linux XP2 RVA 0x227bf30
 Feature_Floodplain::~Feature_Floodplain() = default;

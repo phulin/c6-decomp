@@ -76,9 +76,6 @@ void CongressAiChange::SetYieldReference(const GameCore::Definition::Yield * yie
 // Linux XP2 RVA 0x231b540
 void CongressAiChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x222af80
-CongressAiChange::CongressAiChange() = default;
-
 // Linux XP2 RVA 0x227a370
 // Linux XP2 RVA 0x227a3b0
 CongressAiChange::~CongressAiChange() = default;

@@ -155,9 +155,6 @@ const char * WMD::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x22778d0
-WMD::WMD() = default;
-
 // Linux XP2 RVA 0x2281da0
 // Linux XP2 RVA 0x2281dd0
 WMD::~WMD() = default;

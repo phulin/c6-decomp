@@ -104,9 +104,6 @@ void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition::AiEven
 // Linux XP2 RVA 0x2323780
 void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
 
-// Linux XP2 RVA 0x2272bb0
-TriggeredBehaviorTree::TriggeredBehaviorTree() = default;
-
 // Linux XP2 RVA 0x2280fc0
 // Linux XP2 RVA 0x2281000
 TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;

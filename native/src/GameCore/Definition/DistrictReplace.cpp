@@ -76,9 +76,6 @@ const char * DistrictReplace::GetTypeName() const {
 // Linux XP2 RVA 0x2baaff0
 const char * DistrictReplace::GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
 
-// Linux XP2 RVA 0x222ffb0
-DistrictReplace::DistrictReplace() = default;
-
 // Linux XP2 RVA 0x227b0a0
 // Linux XP2 RVA 0x227b0d0
 DistrictReplace::~DistrictReplace() = default;

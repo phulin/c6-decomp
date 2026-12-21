@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e2b0
 GameCore::Definition::UnitUpgrade * UnitUpgradeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<UnitUpgrade>();
+    // Linux XP2 RVA 0x2276d40
+    auto* row = new UnitUpgrade();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetUnit(query->GetText(1));
     row->SetUpgradeUnit(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221e350

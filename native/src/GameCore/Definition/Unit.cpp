@@ -722,9 +722,6 @@ const GameCore::Definition::Technology * Unit::GetObsoleteTechReference() const 
 // Linux XP2 RVA 0x2bf54d0
 const GameCore::Definition::Civic * Unit::GetObsoleteCivicReference() const { return m_ObsoleteCivicReference; }
 
-// Linux XP2 RVA 0x2273330
-Unit::Unit() = default;
-
 // Linux XP2 RVA 0x22811d0
 // Linux XP2 RVA 0x2281360
 Unit::~Unit() = default;

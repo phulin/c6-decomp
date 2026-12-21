@@ -55,9 +55,6 @@ const char * StartBiasRiver::GetTypeName() const {
 // Linux XP2 RVA 0x2321050
 void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }
 
-// Linux XP2 RVA 0x226ea10
-StartBiasRiver::StartBiasRiver() = default;
-
 // Linux XP2 RVA 0x22804f0
 // Linux XP2 RVA 0x2280520
 StartBiasRiver::~StartBiasRiver() = default;

@@ -48,9 +48,6 @@ const char * AgendaTag::GetTypeName() const {
     return m_AgendaTagType.c_str();
 }
 
-// Linux XP2 RVA 0x2220fa0
-AgendaTag::AgendaTag() = default;
-
 // Linux XP2 RVA 0x22782f0
 // Linux XP2 RVA 0x2278320
 AgendaTag::~AgendaTag() = default;

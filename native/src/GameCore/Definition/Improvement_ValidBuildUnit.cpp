@@ -67,9 +67,6 @@ void Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Un
 // Linux XP2 RVA 0x231cb50
 void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223c950
-Improvement_ValidBuildUnit::Improvement_ValidBuildUnit() = default;
-
 // Linux XP2 RVA 0x227d870
 // Linux XP2 RVA 0x227d8a0
 Improvement_ValidBuildUnit::~Improvement_ValidBuildUnit() = default;

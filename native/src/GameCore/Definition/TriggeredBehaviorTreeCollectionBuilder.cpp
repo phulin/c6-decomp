@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/TriggeredBehaviorTreeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TriggeredBehaviorTree.hpp"
@@ -6,14 +8,19 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a5a0
 GameCore::Definition::TriggeredBehaviorTree * TriggeredBehaviorTreeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TriggeredBehaviorTree>();
+    // Linux XP2 RVA 0x2272bb0
+    auto* row = new TriggeredBehaviorTree();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAIEvent(query->GetText(1));
-    row->SetOperationName(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(2));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetOperationName(nullptr);
+    } else {
+        row->SetOperationName(query->GetText(2));
+    }
     row->SetPriority(query->GetInt(3));
     row->SetTreeName(query->GetText(4));
     row->SetTriggerType(query->GetText(5));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221a6c0

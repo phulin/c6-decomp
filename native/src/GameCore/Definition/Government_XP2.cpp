@@ -51,9 +51,6 @@ const char * Government_XP2::GetTypeName() const {
     return m_GovernmentType.c_str();
 }
 
-// Linux XP2 RVA 0x22367f0
-Government_XP2::Government_XP2() = default;
-
 // Linux XP2 RVA 0x227c6f0
 // Linux XP2 RVA 0x227c720
 Government_XP2::~Government_XP2() = default;

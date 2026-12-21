@@ -68,9 +68,6 @@ const GameCore::Definition::Unit * UnitReplace::GetReplacementUnitReference() co
 // Linux XP2 RVA 0x294d1f0
 const GameCore::Definition::Unit * UnitReplace::GetBaseUnitReference() const { return m_BaseUnitReference; }
 
-// Linux XP2 RVA 0x2276a30
-UnitReplace::UnitReplace() = default;
-
 // Linux XP2 RVA 0x2281990
 // Linux XP2 RVA 0x22819c0
 UnitReplace::~UnitReplace() = default;

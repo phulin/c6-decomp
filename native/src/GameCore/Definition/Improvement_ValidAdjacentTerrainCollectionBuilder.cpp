@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22006a0
 GameCore::Definition::Improvement_ValidAdjacentTerrain * Improvement_ValidAdjacentTerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Improvement_ValidAdjacentTerrain>();
+    // Linux XP2 RVA 0x223c6e0
+    auto* row = new Improvement_ValidAdjacentTerrain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetImprovementType(query->GetText(1));
     row->SetTerrainType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2200740

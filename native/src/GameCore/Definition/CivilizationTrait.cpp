@@ -60,9 +60,6 @@ const char * CivilizationTrait::GetCivilizationType() const {
     return m_CivilizationType.c_str();
 }
 
-// Linux XP2 RVA 0x222a7f0
-CivilizationTrait::CivilizationTrait() = default;
-
 // Linux XP2 RVA 0x227a0f0
 // Linux XP2 RVA 0x227a120
 CivilizationTrait::~CivilizationTrait() = default;

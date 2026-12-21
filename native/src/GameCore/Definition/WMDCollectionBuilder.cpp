@@ -6,7 +6,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f3d0
 GameCore::Definition::WMD * WMDCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<WMD>();
+    // Linux XP2 RVA 0x22778d0
+    auto* row = new WMD();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAffectBuildings(query->GetBool(1));
     row->SetIsAffectImprovements(query->GetBool(2));
@@ -20,7 +21,7 @@ GameCore::Definition::WMD * WMDCollectionBuilder::BuildDefinition(::Database::ID
     row->SetMaintenance(query->GetInt(10));
     row->SetName(query->GetText(11));
     row->SetWeaponType(query->GetText(12));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221f590

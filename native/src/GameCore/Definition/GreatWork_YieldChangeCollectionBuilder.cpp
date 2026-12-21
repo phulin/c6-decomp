@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fe2c0
 GameCore::Definition::GreatWork_YieldChange * GreatWork_YieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GreatWork_YieldChange>();
+    // Linux XP2 RVA 0x2239640
+    auto* row = new GreatWork_YieldChange();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatWorkType(query->GetText(1));
     row->SetYieldChange(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fe380

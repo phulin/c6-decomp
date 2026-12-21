@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/CivilizationLevelCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -6,7 +8,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eff50
 GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<CivilizationLevel>();
+    // Linux XP2 RVA 0x222a540
+    auto* row = new CivilizationLevel();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsCanAnnexTilesWithCulture(query->GetBool(1));
     row->SetIsCanAnnexTilesWithGold(query->GetBool(2));
@@ -19,7 +22,7 @@ GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::Bu
     row->SetCivilizationLevelType(query->GetText(9));
     row->SetIsIgnoresUnitStrategicResourceRequirements(query->GetBool(10));
     row->SetStartingTilesForCity(query->GetInt(11));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f0100

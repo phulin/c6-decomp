@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8660
 GameCore::Definition::ExclusiveAgenda * ExclusiveAgendaCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ExclusiveAgenda>();
+    // Linux XP2 RVA 0x2233400
+    auto* row = new ExclusiveAgenda();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAgendaOne(query->GetText(1));
     row->SetAgendaTwo(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f8700

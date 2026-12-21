@@ -50,9 +50,6 @@ const GameCore::Definition::GovernorPromotion * GovernorPromotionModifier::GetGo
 // Linux XP2 RVA 0x242fa90
 const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
 
-// Linux XP2 RVA 0x2237180
-GovernorPromotionModifier::GovernorPromotionModifier() = default;
-
 // Linux XP2 RVA 0x227c9f0
 // Linux XP2 RVA 0x227ca20
 GovernorPromotionModifier::~GovernorPromotionModifier() = default;

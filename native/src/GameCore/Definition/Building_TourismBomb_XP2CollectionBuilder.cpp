@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee2a0
 GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_TourismBomb_XP2>();
+    // Linux XP2 RVA 0x2227820
+    auto* row = new Building_TourismBomb_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetTourismBombValue(query->GetInt(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ee340

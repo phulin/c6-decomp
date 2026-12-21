@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5970
 GameCore::Definition::District_GreatPersonPoint * District_GreatPersonPointCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<District_GreatPersonPoint>();
+    // Linux XP2 RVA 0x2230910
+    auto* row = new District_GreatPersonPoint();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictType(query->GetText(1));
     row->SetGreatPersonClassType(query->GetText(2));
     row->SetPointsPerTurn(query->GetInt(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f5a30

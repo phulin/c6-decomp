@@ -61,9 +61,6 @@ const char * Project_MODE::GetTypeName() const {
     return m_ProjectType.c_str();
 }
 
-// Linux XP2 RVA 0x2243500
-Project_MODE::Project_MODE() = default;
-
 // Linux XP2 RVA 0x227ed50
 // Linux XP2 RVA 0x227ed90
 Project_MODE::~Project_MODE() = default;

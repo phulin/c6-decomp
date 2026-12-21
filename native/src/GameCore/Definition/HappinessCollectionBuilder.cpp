@@ -18,7 +18,8 @@ const char * HappinessCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x21fe410
 Happiness * HappinessCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Happiness>();
+    // Linux XP2 RVA 0x22397c0
+    auto* row = new Happiness();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGrowthModifier(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(1)));
     row->SetHappinessType(query->GetText(2));
@@ -27,7 +28,7 @@ Happiness * HappinessCollectionBuilder::BuildDefinition(Database::IDatabaseQuery
     row->SetName(query->GetText(5));
     row->SetNonFoodYieldModifier(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(6)));
     row->SetRebellionPoints(query->GetInt(7));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee950
 GameCore::Definition::Building_YieldDistrictCopy * Building_YieldDistrictCopyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_YieldDistrictCopy>();
+    // Linux XP2 RVA 0x2227fa0
+    auto* row = new Building_YieldDistrictCopy();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetNewYieldType(query->GetText(2));
     row->SetOldYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21eea10

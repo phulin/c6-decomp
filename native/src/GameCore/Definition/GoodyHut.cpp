@@ -89,9 +89,6 @@ const char * GoodyHut::GetTypeName() const {
 // Linux XP2 RVA 0x2b07a10
 const GameCore::Definition::Improvement * GoodyHut::GetImprovementReference() const { return m_ImprovementReference; }
 
-// Linux XP2 RVA 0x22357a0
-GoodyHut::GoodyHut() = default;
-
 // Linux XP2 RVA 0x227c320
 // Linux XP2 RVA 0x227c360
 GoodyHut::~GoodyHut() = default;

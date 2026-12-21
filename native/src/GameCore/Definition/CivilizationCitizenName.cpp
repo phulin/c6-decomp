@@ -63,9 +63,6 @@ void CivilizationCitizenName::ResolveProperties(::Database::IDatabaseQuery1 *) {
 // Linux XP2 RVA 0x29b3710
 const char * CivilizationCitizenName::GetCitizenName() const { return m_CitizenName.c_str(); }
 
-// Linux XP2 RVA 0x222a420
-CivilizationCitizenName::CivilizationCitizenName() = default;
-
 // Linux XP2 RVA 0x2279fb0
 // Linux XP2 RVA 0x2279fe0
 CivilizationCitizenName::~CivilizationCitizenName() = default;

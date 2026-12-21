@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22038c0
 GameCore::Definition::NamedDesertCivilization * NamedDesertCivilizationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<NamedDesertCivilization>();
+    // Linux XP2 RVA 0x223fb80
+    auto* row = new NamedDesertCivilization();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivilizationType(query->GetText(1));
     row->SetNamedDesertType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2203960

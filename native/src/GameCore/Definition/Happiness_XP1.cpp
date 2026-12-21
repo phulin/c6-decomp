@@ -51,9 +51,6 @@ const char * Happiness_XP1::GetTypeName() const {
     return m_HappinessType.c_str();
 }
 
-// Linux XP2 RVA 0x22398c0
-Happiness_XP1::Happiness_XP1() = default;
-
 // Linux XP2 RVA 0x227d150
 // Linux XP2 RVA 0x227d180
 Happiness_XP1::~Happiness_XP1() = default;

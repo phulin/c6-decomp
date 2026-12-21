@@ -61,9 +61,6 @@ void StartingGovernment::SetGovernmentReference(const GameCore::Definition::Gove
 // Linux XP2 RVA 0x2b2c4a0
 const GameCore::Definition::Government * StartingGovernment::GetGovernmentReference() const { return m_GovernmentReference; }
 
-// Linux XP2 RVA 0x226fce0
-StartingGovernment::StartingGovernment() = default;
-
 // Linux XP2 RVA 0x2280780
 // Linux XP2 RVA 0x22807b0
 StartingGovernment::~StartingGovernment() = default;

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/StartingBuildingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartingBuilding.hpp"
@@ -6,14 +8,23 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218840
 GameCore::Definition::StartingBuilding * StartingBuildingCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartingBuilding>();
+    // Linux XP2 RVA 0x226f5c0
+    auto* row = new StartingBuilding();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuilding(query->GetText(1));
-    row->SetDistrict(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(2));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetDistrict(nullptr);
+    } else {
+        row->SetDistrict(query->GetText(2));
+    }
     row->SetEra(query->GetText(3));
-    row->SetMinDifficulty(query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(4));
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMinDifficulty(nullptr);
+    } else {
+        row->SetMinDifficulty(query->GetText(4));
+    }
     row->SetIsMinorOnly(query->GetBool(5));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2218980

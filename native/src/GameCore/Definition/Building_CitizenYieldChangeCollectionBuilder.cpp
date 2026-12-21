@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21edc00
 GameCore::Definition::Building_CitizenYieldChange * Building_CitizenYieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_CitizenYieldChange>();
+    // Linux XP2 RVA 0x2226f30
+    auto* row = new Building_CitizenYieldChange();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetYieldChange(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21edcc0

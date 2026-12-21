@@ -65,9 +65,6 @@ const char * NamedDesert::GetTypeName() const {
 // Linux XP2 RVA 0x295da60
 const char * NamedDesert::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x223f9d0
-NamedDesert::NamedDesert() = default;
-
 // Linux XP2 RVA 0x227e220
 // Linux XP2 RVA 0x227e260
 NamedDesert::~NamedDesert() = default;

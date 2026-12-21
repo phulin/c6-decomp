@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216760
 GameCore::Definition::Resource_YieldChange * Resource_YieldChangeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Resource_YieldChange>();
+    // Linux XP2 RVA 0x226cf90
+    auto* row = new Resource_YieldChange();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetResourceType(query->GetText(1));
     row->SetYieldChange(query->GetInt(2));
     row->SetYieldType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2216820

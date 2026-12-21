@@ -81,9 +81,6 @@ const GameCore::Definition::Civic * RandomAgendaForCivic::GetCivicReference() co
 // Linux XP2 RVA 0x2b02790
 const GameCore::Definition::Visibility * RandomAgendaForCivic::GetVisibilityReference() const { return m_VisibilityReference; }
 
-// Linux XP2 RVA 0x22446c0
-RandomAgendaForCivic::RandomAgendaForCivic() = default;
-
 // Linux XP2 RVA 0x227f220
 // Linux XP2 RVA 0x227f260
 RandomAgendaForCivic::~RandomAgendaForCivic() = default;

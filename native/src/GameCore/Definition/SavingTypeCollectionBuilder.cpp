@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216f00
 GameCore::Definition::SavingType * SavingTypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<SavingType>();
+    // Linux XP2 RVA 0x226dbc0
+    auto* row = new SavingType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetSavingType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2216f80

@@ -82,9 +82,6 @@ const char * Strategy::GetTypeName() const {
 // Linux XP2 RVA 0x2321ab0
 void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victoryReference) { m_VictoryReference = victoryReference; }
 
-// Linux XP2 RVA 0x226ff60
-Strategy::Strategy() = default;
-
 // Linux XP2 RVA 0x2280800
 // Linux XP2 RVA 0x2280850
 Strategy::~Strategy() = default;

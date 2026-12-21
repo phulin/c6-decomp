@@ -93,9 +93,6 @@ void DiplomaticStateAction::SetTransitionStateReference(const GameCore::Definiti
 // Linux XP2 RVA 0x231b8f0
 void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x222ce20
-DiplomaticStateAction::DiplomaticStateAction() = default;
-
 // Linux XP2 RVA 0x227a930
 // Linux XP2 RVA 0x227a960
 DiplomaticStateAction::~DiplomaticStateAction() = default;

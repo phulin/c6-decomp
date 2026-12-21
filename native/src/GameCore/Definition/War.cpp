@@ -64,9 +64,6 @@ const char * War::GetTypeName() const {
     return m_WarType.c_str();
 }
 
-// Linux XP2 RVA 0x22779e0
-War::War() = default;
-
 // Linux XP2 RVA 0x2281df0
 // Linux XP2 RVA 0x2281e30
 War::~War() = default;

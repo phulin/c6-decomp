@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f22e0
 GameCore::Definition::Difficulty * DifficultyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Difficulty>();
+    // Linux XP2 RVA 0x222b7e0
+    auto* row = new Difficulty();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDifficultyType(query->GetText(1));
     row->SetName(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f2380

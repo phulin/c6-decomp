@@ -17,12 +17,21 @@ const char * UnitAiTypeCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x221c680
 UnitAiType * UnitAiTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<UnitAiType>();
+    // Linux XP2 RVA 0x22755f0
+    auto* row = new UnitAiType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAiType(query->GetText(1));
-    row->SetIsPriority(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<bool>(nullptr) : Optional<bool>(query->GetBool(2)));
-    row->SetTypeValue(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
-    return row.release();
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetIsPriority(Optional<bool>(nullptr));
+    } else {
+        row->SetIsPriority(Optional<bool>(query->GetBool(2)));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTypeValue(Optional<int>(nullptr));
+    } else {
+        row->SetTypeValue(Optional<int>(query->GetInt(3)));
+    }
+    return row;
 }
 
 } // namespace GameCore::Definition

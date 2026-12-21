@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8220
 GameCore::Definition::AgendaPreferredLeader * AgendaPreferredLeaderCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<AgendaPreferredLeader>();
+    // Linux XP2 RVA 0x2220d20
+    auto* row = new AgendaPreferredLeader();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAgendaType(query->GetText(1));
     row->SetLeaderType(query->GetText(2));
     row->SetPercentageChance(query->GetInt(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21e82e0

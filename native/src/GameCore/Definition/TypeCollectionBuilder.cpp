@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ae60
 GameCore::Definition::Type * TypeCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Type>();
+    // Linux XP2 RVA 0x22732b0
+    auto* row = new Type();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetHash(query->GetInt(1));
     row->SetKind(query->GetText(2));
     row->SetType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221af20

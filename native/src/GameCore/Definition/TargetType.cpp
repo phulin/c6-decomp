@@ -51,9 +51,6 @@ const char * TargetType::GetTypeName() const {
     return m_TargetType.c_str();
 }
 
-// Linux XP2 RVA 0x2270970
-TargetType::TargetType() = default;
-
 // Linux XP2 RVA 0x2280a10
 // Linux XP2 RVA 0x2280a40
 TargetType::~TargetType() = default;

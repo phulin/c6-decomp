@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200b80
 GameCore::Definition::Improvement_ValidResource * Improvement_ValidResourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Improvement_ValidResource>();
+    // Linux XP2 RVA 0x223ce80
+    auto* row = new Improvement_ValidResource();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetImprovementType(query->GetText(1));
     row->SetIsMustRemoveFeature(query->GetBool(2));
     row->SetResourceType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2200c40

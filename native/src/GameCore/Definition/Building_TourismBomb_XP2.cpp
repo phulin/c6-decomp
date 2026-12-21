@@ -60,9 +60,6 @@ const char * Building_TourismBomb_XP2::GetTypeName() const {
     return m_BuildingType.c_str();
 }
 
-// Linux XP2 RVA 0x2227820
-Building_TourismBomb_XP2::Building_TourismBomb_XP2() = default;
-
 // Linux XP2 RVA 0x2279680
 // Linux XP2 RVA 0x22796b0
 Building_TourismBomb_XP2::~Building_TourismBomb_XP2() = default;

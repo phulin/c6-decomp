@@ -79,9 +79,6 @@ const char * Alliance::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2221860
-Alliance::Alliance() = default;
-
 // Linux XP2 RVA 0x2278570
 // Linux XP2 RVA 0x22785b0
 Alliance::~Alliance() = default;

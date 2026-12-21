@@ -51,9 +51,6 @@ const char * GreatWorkSlotType::GetTypeName() const {
     return m_GreatWorkSlotType.c_str();
 }
 
-// Linux XP2 RVA 0x2239280
-GreatWorkSlotType::GreatWorkSlotType() = default;
-
 // Linux XP2 RVA 0x227cf40
 // Linux XP2 RVA 0x227cf70
 GreatWorkSlotType::~GreatWorkSlotType() = default;

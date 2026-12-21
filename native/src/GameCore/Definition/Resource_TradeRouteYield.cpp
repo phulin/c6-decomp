@@ -49,9 +49,6 @@ void Resource_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) 
 // Linux XP2 RVA 0x23205a0
 void Resource_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
-// Linux XP2 RVA 0x226cda0
-Resource_TradeRouteYield::Resource_TradeRouteYield() = default;
-
 // Linux XP2 RVA 0x227fee0
 // Linux XP2 RVA 0x227ff10
 Resource_TradeRouteYield::~Resource_TradeRouteYield() = default;

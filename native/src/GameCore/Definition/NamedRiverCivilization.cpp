@@ -50,9 +50,6 @@ const char * NamedRiverCivilization::GetCivilizationType() const { return m_Civi
 // Linux XP2 RVA 0x2dea250
 const GameCore::Definition::NamedRiver * NamedRiverCivilization::GetNamedRiverReference() const { return m_NamedRiverReference; }
 
-// Linux XP2 RVA 0x2240800
-NamedRiverCivilization::NamedRiverCivilization() = default;
-
 // Linux XP2 RVA 0x227e540
 // Linux XP2 RVA 0x227e570
 NamedRiverCivilization::~NamedRiverCivilization() = default;

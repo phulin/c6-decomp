@@ -51,9 +51,6 @@ void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::IDatabase
 // Linux XP2 RVA 0x2a3e4a0
 const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }
 
-// Linux XP2 RVA 0x223bde0
-Improvement_InvalidAdjacentFeature::Improvement_InvalidAdjacentFeature() = default;
-
 // Linux XP2 RVA 0x227d6d0
 // Linux XP2 RVA 0x227d700
 Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature() = default;

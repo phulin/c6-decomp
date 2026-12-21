@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203440
 GameCore::Definition::Month * MonthCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Month>();
+    // Linux XP2 RVA 0x223f480
+    auto* row = new Month();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDescription(query->GetText(1));
     row->SetMonthType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22034e0

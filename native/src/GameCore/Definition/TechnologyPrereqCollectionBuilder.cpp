@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219920
 GameCore::Definition::TechnologyPrereq * TechnologyPrereqCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TechnologyPrereq>();
+    // Linux XP2 RVA 0x2271aa0
+    auto* row = new TechnologyPrereq();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetPrereqTech(query->GetText(1));
     row->SetTechnology(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22199c0

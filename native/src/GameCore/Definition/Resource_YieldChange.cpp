@@ -57,9 +57,6 @@ void Resource_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x23205d0
 void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
-// Linux XP2 RVA 0x226cf90
-Resource_YieldChange::Resource_YieldChange() = default;
-
 // Linux XP2 RVA 0x227ff80
 // Linux XP2 RVA 0x227ffb0
 Resource_YieldChange::~Resource_YieldChange() = default;

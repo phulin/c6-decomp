@@ -61,9 +61,6 @@ const char * PseudoYield::GetTypeName() const {
     return m_PseudoYieldType.c_str();
 }
 
-// Linux XP2 RVA 0x22441b0
-PseudoYield::PseudoYield() = default;
-
 // Linux XP2 RVA 0x227f000
 // Linux XP2 RVA 0x227f030
 PseudoYield::~PseudoYield() = default;

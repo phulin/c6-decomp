@@ -303,9 +303,6 @@ const GameCore::Definition::Feature * RandomEvent::GetNaturalWonderReference() c
 // Linux XP2 RVA 0x2df21d0
 const char * RandomEvent::GetLongDescription() const { return m_LongDescription.IsValid() ? m_LongDescription.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2245100
-RandomEvent::RandomEvent() = default;
-
 // Linux XP2 RVA 0x227f3c0
 // Linux XP2 RVA 0x227f480
 RandomEvent::~RandomEvent() = default;

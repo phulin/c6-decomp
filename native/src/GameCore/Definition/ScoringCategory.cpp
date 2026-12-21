@@ -75,9 +75,6 @@ const char * ScoringCategory::GetTypeName() const {
 // Linux XP2 RVA 0x2b7c560
 const char * ScoringCategory::GetCategoryType() const { return m_CategoryType.c_str(); }
 
-// Linux XP2 RVA 0x226dca0
-ScoringCategory::ScoringCategory() = default;
-
 // Linux XP2 RVA 0x2280230
 // Linux XP2 RVA 0x2280270
 ScoringCategory::~ScoringCategory() = default;

@@ -45,9 +45,6 @@ void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
 // Linux XP2 RVA 0x231eec0
 void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2275410
-UnitAbilityModifier::UnitAbilityModifier() = default;
-
 // Linux XP2 RVA 0x22814e0
 // Linux XP2 RVA 0x2281510
 UnitAbilityModifier::~UnitAbilityModifier() = default;

@@ -31,9 +31,6 @@ void Kind::SetKind(const char * kind) {
 // Linux XP2 RVA 0x231cc80
 void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223d900
-Kind::Kind() = default;
-
 // Linux XP2 RVA 0x227dac0
 // Linux XP2 RVA 0x227daf0
 Kind::~Kind() = default;

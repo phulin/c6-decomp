@@ -93,9 +93,6 @@ const char * Religion::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x29074a0
 const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); }
 
-// Linux XP2 RVA 0x2246310
-Religion::Religion() = default;
-
 // Linux XP2 RVA 0x227f970
 // Linux XP2 RVA 0x227f9b0
 Religion::~Religion() = default;

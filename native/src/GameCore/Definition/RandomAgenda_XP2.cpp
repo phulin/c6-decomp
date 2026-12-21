@@ -71,9 +71,6 @@ const char * RandomAgenda_XP2::GetTypeName() const {
     return m_AgendaType.c_str();
 }
 
-// Linux XP2 RVA 0x2244e40
-RandomAgenda_XP2::RandomAgenda_XP2() = default;
-
 // Linux XP2 RVA 0x227f310
 // Linux XP2 RVA 0x227f350
 RandomAgenda_XP2::~RandomAgenda_XP2() = default;

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209170
 GameCore::Definition::RandomEvent_Feature * RandomEvent_FeatureCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Feature>();
+    // Linux XP2 RVA 0x2245d80
+    auto* row = new RandomEvent_Feature();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetFeatureType(query->GetText(1));
     row->SetRandomEventType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2209210

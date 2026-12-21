@@ -99,9 +99,6 @@ const char * PlotEvalCondition::GetTypeName() const {
     return m_ConditionType.c_str();
 }
 
-// Linux XP2 RVA 0x22415a0
-PlotEvalCondition::PlotEvalCondition() = default;
-
 // Linux XP2 RVA 0x227e820
 // Linux XP2 RVA 0x227e860
 PlotEvalCondition::~PlotEvalCondition() = default;

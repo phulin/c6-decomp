@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204200
 GameCore::Definition::NamedRiverCivilization * NamedRiverCivilizationCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<NamedRiverCivilization>();
+    // Linux XP2 RVA 0x2240800
+    auto* row = new NamedRiverCivilization();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivilizationType(query->GetText(1));
     row->SetNamedRiverType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22042a0

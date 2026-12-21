@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed730
 GameCore::Definition::BuildingCondition * BuildingConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<BuildingCondition>();
+    // Linux XP2 RVA 0x2226870
+    auto* row = new BuildingCondition();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetIsUnlocksFromEffect(query->GetBool(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ed7d0

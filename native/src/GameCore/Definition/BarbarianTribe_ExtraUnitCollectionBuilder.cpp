@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ea6b0
 GameCore::Definition::BarbarianTribe_ExtraUnit * BarbarianTribe_ExtraUnitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<BarbarianTribe_ExtraUnit>();
+    // Linux XP2 RVA 0x2222910
+    auto* row = new BarbarianTribe_ExtraUnit();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetNumber(query->GetInt(1));
     row->SetTribeType(query->GetText(2));
     row->SetUnitType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ea770

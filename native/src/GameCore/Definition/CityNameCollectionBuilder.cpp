@@ -18,15 +18,32 @@ const char * CityNameCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x21eef60
 CityName * CityNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<CityName>();
+    // Linux XP2 RVA 0x2228470
+    auto* row = new CityName();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCityName(query->GetText(1));
-    row->SetCivilizationType(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(2));
-    row->SetContinentType(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
-    row->SetID(query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(4)));
-    row->SetLeaderType(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(5));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCivilizationType(nullptr);
+    } else {
+        row->SetCivilizationType(query->GetText(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetContinentType(nullptr);
+    } else {
+        row->SetContinentType(query->GetText(3));
+    }
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetID(Optional<int>(nullptr));
+    } else {
+        row->SetID(Optional<int>(query->GetInt(4)));
+    }
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetLeaderType(nullptr);
+    } else {
+        row->SetLeaderType(query->GetText(5));
+    }
     row->SetSortIndex(query->GetInt(6));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

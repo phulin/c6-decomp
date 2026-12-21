@@ -51,9 +51,6 @@ const char * CityEvent::GetTypeName() const {
     return m_EventType.c_str();
 }
 
-// Linux XP2 RVA 0x2228420
-CityEvent::CityEvent() = default;
-
 // Linux XP2 RVA 0x22798c0
 // Linux XP2 RVA 0x22798f0
 CityEvent::~CityEvent() = default;

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fd9a0
 GameCore::Definition::GreatWorkModifier * GreatWorkModifierCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GreatWorkModifier>();
+    // Linux XP2 RVA 0x2238f20
+    auto* row = new GreatWorkModifier();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatWorkType(query->GetText(1));
     row->SetModifierID(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fda40
