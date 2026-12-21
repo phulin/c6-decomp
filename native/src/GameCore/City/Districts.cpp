@@ -172,8 +172,12 @@ bool Districts::IsPillaged(GameCore::DistrictTypes eDistrictType, GameCore::Plot
 
 // Linux XP2 RVA 0x2886000
 bool Districts::IsContaminated(const GameCore::District::Instance * pkDistrict) const {
-    return pkDistrict && Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
-        pkDistrict->GetPlot()->GetIndex()) > 0;
+    if (pkDistrict) {
+        const int turnsRemaining = Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
+            pkDistrict->GetPlot()->GetIndex());
+        if (turnsRemaining > 0) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28861c0
