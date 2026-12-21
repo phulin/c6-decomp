@@ -1,3 +1,7 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -91,6 +95,31 @@ bool Archaeology::HavePlot(int iPlotIndex) const {
 // Linux XP2 RVA 0x29614a0
 int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
     return m_aPlayerCounts[static_cast<uint>(ePlayer)];
+}
+
+// Linux XP2 RVA 0x295f020
+void Archaeology::GenerateLandSites() {
+    const uint majors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    const int perCiv = Context::Globals::GetParameters()->ARCHAEOLOGY_SITES_PER_CIV_LAND();
+    GenerateAntiquitySites(false, int(majors * perCiv));
+}
+
+// Linux XP2 RVA 0x295f640
+void Archaeology::GenerateNavalSites() {
+    const uint majors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    const int perCiv = Context::Globals::GetParameters()->ARCHAEOLOGY_SITES_PER_CIV_SEA();
+    GenerateAntiquitySites(true, int(majors * perCiv));
+}
+
+// Linux XP2 RVA 0x295f7d0
+int Archaeology::GetObjectAtPlot(int iPlotIndex) const {
+    const auto plot = Context::Globals::GetMap()->GetPlotXY(iPlotIndex);
+    const auto& records = m_vkArchaeologyList.get();
+    for (int i = 0; i < int(records.size()); ++i) {
+        const ArchaeologicalRecord record(records[i]);
+        if (plot == record.m_kActionPlot) return i;
+    }
+    return -1;
 }
 
 } // namespace GameCore::Game

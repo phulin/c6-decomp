@@ -58,3 +58,12 @@ bool GameCore::Formation::Instance::IsEvaluatingOperation() const { return m_bEv
 
 // Linux XP2 RVA 0x293da30
 const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x293de70
+GameCore::Player::ComponentID Instance::GetComponentID() const {
+    return Player::ComponentID(m_eOwner.get(), m_id.get(), Player::ComponentID::FORMATION);
+}
+
+} // namespace GameCore::Formation

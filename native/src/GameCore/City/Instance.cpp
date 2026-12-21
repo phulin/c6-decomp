@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -997,6 +998,22 @@ GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
 void Instance::GetCityYields(GameCore::City::Instance::CityYieldsArray & yields) const {
     yields.resize(Definitions::GetYieldDefinitions().GetCount());
     for (uint i = 0; i < yields.size(); ++i) yields[i] = CalculateYield(YieldTypes(i), true);
+}
+
+// Linux XP2 RVA 0x2898780
+void Instance::PostAutoArchiveCreate() {
+    m_syncArchive.SetID(GetComponentID().GetBits());
+    m_pCityBuildAI = Context::Globals::GetPlayer(m_eOwner.get()).GetCityManager().Find(m_cityAiId.get());
+    if (m_pCityBuildAI) m_pCityBuildAI->m_pCity = this;
+}
+
+// Linux XP2 RVA 0x2894c30
+void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
+    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
+    CopyAssignment(m_szName, szName);
+    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
+    if (GetLocation().IsValid())
+        Reporting::Event::Send(Reporting::Event::Type(0xd4820ab3), GetComponentID());
 }
 
 } // namespace GameCore::City

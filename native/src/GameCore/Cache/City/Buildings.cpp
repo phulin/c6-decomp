@@ -1,3 +1,5 @@
+#include "Types/Vector.inl"
+#include <cstring>
 #include "GameCore/Cache/City/Buildings.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/CityBuildings/EventStream/Entry.hpp"
@@ -47,6 +49,15 @@ void Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Bu
         if (location == iPlotIndex) kBuildings.push_back(static_cast<BuildingTypes>(index));
         ++index;
     }
+}
+
+// Linux XP2 RVA 0x270dd70
+void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore::Cache::City::Buildings::Values & kValues) {
+    const uint count = pkCityBuildings->m_aiBuildingLoc.size();
+    kValues.m_aiBuildingLoc.resize(count);
+    if (count) std::memcpy(kValues.m_aiBuildingLoc.data(), pkCityBuildings->m_aiBuildingLoc.data(), count * sizeof(short));
+    kValues.m_abPillaged.resize(count);
+    if (count) std::memcpy(kValues.m_abPillaged.data(), pkCityBuildings->m_abPillaged.data(), count);
 }
 
 } // namespace GameCore::Cache::City

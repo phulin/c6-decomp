@@ -1,3 +1,5 @@
+#include "GameCore/Game/GreatWork.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -49,6 +51,12 @@ GameCore::Game::Culture & Culture::Edit() {
 void Culture::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2977a60
+void Culture::Uninitialize() {
+    m_kGreatWorks.edit().clear();
+    ClearCivics();
 }
 
 } // namespace GameCore::Game

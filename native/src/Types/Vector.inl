@@ -126,6 +126,16 @@ void Vector<T, A>::push_back(const T* elements, unsigned count) {
     m_nCurrSize = total;
 }
 
+// Linux XP2 RVA 0x2b556d0
+template<class T, class A>
+void Vector<T, A>::push_back_copy(const T& value, unsigned count) {
+    const unsigned total = m_nCurrSize + count;
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
+    for (unsigned i = m_nCurrSize; i < total; ++i)
+        ::new (m_kBlock.pBlock + i) T(value);
+    m_nCurrSize = total;
+}
+
 // Linux XP2 RVA 0x26e7840
 template<class T, class A>
 Vector<T, A>& Vector<T, A>::operator=(const Vector& other) {
@@ -135,6 +145,16 @@ Vector<T, A>& Vector<T, A>::operator=(const Vector& other) {
     }
     return *this;
 }
+
+// Linux XP2 RVA 0x2071120
+// Linux XP2 RVA 0x2708960
+template<class T, class A>
+T* Vector<T, A>::data() { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x206ffe0
+// Linux XP2 RVA 0x2708970
+template<class T, class A>
+const T* Vector<T, A>::data() const { return m_kBlock.pBlock; }
 
 // Linux XP2 RVA 0x26cecf0
 template<class T, class A>

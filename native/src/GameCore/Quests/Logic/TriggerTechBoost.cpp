@@ -1,3 +1,5 @@
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "Serialization/Hash.inl"
@@ -110,6 +112,18 @@ void TriggerTechBoost::ReadParameterData(::Serialization::IStream & in, GameCore
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions());
+}
+
+// Linux XP2 RVA 0x2c99bb0
+void TriggerTechBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    Utilities::WeightedVector<TechTypes, 1> candidates;
+    FindValidBoosts(eActor, candidates);
+    if (candidates.size() <= 0) {
+        kQuestData.m_iPrimaryParameter = -1;
+        return;
+    }
+    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random tech type for Trigger Tech Boost quest"));
 }
 
 } // namespace GameCore::Quests::Logic

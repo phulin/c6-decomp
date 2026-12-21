@@ -1,3 +1,5 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -117,3 +119,16 @@ bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) 
 
 // Linux XP2 RVA 0x28897c0
 int GameCore::City::Gold::GetPlotCostModifier() const { return m_iPlotCostModifier; }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2888220
+void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict, bool bNewValue) {
+    for (const auto* building : Definitions::GetBuildingDefinitions()) {
+        const auto* district = building->GetPrereqDistrictReference();
+        if (district && district->GetCollectionIndex() == uint(eDistrict))
+            m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()] += bNewValue ? 1 : -1;
+    }
+}
+
+} // namespace GameCore::City

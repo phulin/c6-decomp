@@ -1,3 +1,5 @@
+#include "GameCore/City/Reflection/Constants1.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
@@ -228,6 +230,14 @@ void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventDa
     m_kPower.Update(kEventData);
     m_kCityAi.Update(kEventData, true);
     m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
+}
+
+// Linux XP2 RVA 0x271abb0
+void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Constants1 * pkData) {
+    pkData->m_id = pkCity->m_id.get();
+    pkData->m_kLocation = pkCity->m_kLocation.get();
+    pkData->m_eOriginalOwner = pkCity->m_eOriginalOwner.get();
+    pkData->m_bOriginalCapital = pkCity->m_bOriginalCapital.get();
 }
 
 } // namespace GameCore::Cache::City

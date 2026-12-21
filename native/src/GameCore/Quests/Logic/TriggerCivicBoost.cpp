@@ -1,3 +1,5 @@
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "Serialization/Hash.inl"
@@ -102,6 +104,18 @@ void TriggerCivicBoost::ReadParameterData(::Serialization::IStream & in, GameCor
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions());
+}
+
+// Linux XP2 RVA 0x2c99250
+void TriggerCivicBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    Utilities::WeightedVector<CivicTypes, 1> candidates;
+    FindValidBoosts(eActor, candidates);
+    if (candidates.size() <= 0) {
+        kQuestData.m_iPrimaryParameter = -1;
+        return;
+    }
+    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random civic type for Trigger Civic Boost quest"));
 }
 
 } // namespace GameCore::Quests::Logic

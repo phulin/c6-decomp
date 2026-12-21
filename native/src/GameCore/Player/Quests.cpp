@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Quests.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -57,6 +59,17 @@ bool Quests::CanProposeQuests() const {
 // Linux XP2 RVA 0x2b5cd70
 bool Quests::CanCompleteQuests() const {
     return GetPlayer().GetInfluence().CanGiveInfluence();
+}
+
+// Linux XP2 RVA 0x2b5cc30
+void Quests::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+    if (pPlayer->IsParticipant()) {
+        const ComponentID id(GetPlayer().GetID(), 0, ComponentID::PLAYER_QUESTS);
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(0xffffffffu);
+    }
 }
 
 } // namespace GameCore::Player

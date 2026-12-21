@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -31,6 +32,13 @@ GameCore::Game::NameManager & NameManager::Edit() {
 void NameManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x29ffca0
+void NameManager::Uninitialize() {
+    m_UsedCityNames.edit().clear();
+    m_UnitNameParts.clear();
+    m_bSkipContinentSearches = false;
 }
 
 } // namespace GameCore::Game

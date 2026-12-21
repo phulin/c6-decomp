@@ -1,3 +1,6 @@
+#include "GameCore/Game/Economic/PlayerCorporation.hpp"
+#include "GameCore/Game/Economic/PlayerIndustry.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -57,6 +60,16 @@ namespace GameCore::Game::Economic {
 // Linux XP2 RVA 0x26471c0
 bool Manager::IsActive() const {
     return Capabilities::Manager::Get().HasCapability(0x10c40410u);
+}
+
+// Linux XP2 RVA 0x2646e50
+void Manager::Uninitialize() {
+    m_aResourceMonopolies.edit().clear();
+    m_aMapResources.edit().clear();
+    m_aPlayerControlledResources.edit().clear();
+    m_aPlayerIndustries.edit().clear();
+    m_aPlayerCorporations.edit().clear();
+    UnsubscribeFromSignals();
 }
 
 } // namespace GameCore::Game::Economic

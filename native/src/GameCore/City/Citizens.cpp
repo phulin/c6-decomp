@@ -70,4 +70,10 @@ void Citizens::DoFoundCity() {
     }
 }
 
+// Linux XP2 RVA 0x286f480
+int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
+    if (iCityPlotIndex < 0 || iCityPlotIndex >= int(m_aiWorkingPlot.size())) return 0;
+    return m_aiWorkingPlot[iCityPlotIndex] + m_aiForcedWorkingPlot[iCityPlotIndex];
+}
+
 } // namespace GameCore::City
