@@ -1,7 +1,10 @@
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantYieldPerGreatWorkInCity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
@@ -11,7 +14,9 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -23,6 +28,25 @@ bool GameEffects::Effects::GrantYieldPerGreatWorkInCity::SupportsRemove() const 
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236f300
+bool GrantYieldPerGreatWorkInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_GreatWorkObjectType = GameCore::GreatWorkObjectTypes(GameCore::Definition::Utility::NameToGreatWorkObjectType(
+        GameCore::Utilities::MakeHash(args.GetStringValue("GreatWorkObjectType", nullptr).c_str())));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236f430
+bool GrantYieldPerGreatWorkInCity::Apply(GameEffects::CityReference object) {
+    const int amount = m_Amount * object->GetBuildings().GetNumGreatWorks(m_GreatWorkObjectType);
+    GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    player.GrantYield(m_Yield, FixedPointT<8u>(amount));
+    return false;
+}
 
 // Linux XP2 RVA 0x236f2e0
 const char * GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_GREAT_WORK_IN_CITY"; }
