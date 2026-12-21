@@ -36,8 +36,8 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d9060
 bool AttachModifierToMinorCivBonusType::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_pGameEffects = &parameters.GameEffects;
     ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
     m_MinorCivBonusType = GameCore::MinorCivBonusTypes(
         args.GetDefinitionIndex("MinorCivBonusType", GameCore::Definitions::GetMinorCivBonusDefinitions(), -1));
     m_ModifierId = args.GetStringValue("ModifierId", "");
