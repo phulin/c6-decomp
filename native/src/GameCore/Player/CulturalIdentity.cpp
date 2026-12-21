@@ -17,20 +17,20 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a6bee0
 void CulturalIdentity::Reset() {
-    m_iExtraCapitalPressureRadius.edit() = 0;
-    m_xIdentityPerTurnForDomesticTradeRouteOrigin.edit() = 0;
-    m_iMartialLawModifier.edit() = 0;
-    m_iPostCombatForeignLoyalty.edit() = 0;
-    m_iPostCombatLocalLoyalty.edit() = 0;
-    m_iAdditionalGoldenAgePostCombatLoyalty.edit() = 0;
-    m_iPostPillageForeignLoyalty.edit() = 0;
-    m_iPostPillageLocalLoyalty.edit() = 0;
-    m_iGetSkipFreeCityStep.edit() = 0;
-    m_xForeignIdentityPerTurnFromNearbyGreatWorks.edit() = 0;
-    m_xDomesticIdentityPerTurnFromNearbyGreatWorks.edit() = 0;
-    m_xForeignIdentityPerTurnFromNearbyWonders.edit() = 0;
-    m_xDomesticIdentityPerTurnFromNearbyWonders.edit() = 0;
-    m_iAlwaysLoyalCoastalHomeContinentCount.edit() = 0;
+    m_iExtraCapitalPressureRadius = 0;
+    m_xIdentityPerTurnForDomesticTradeRouteOrigin = 0;
+    m_iMartialLawModifier = 0;
+    m_iPostCombatForeignLoyalty = 0;
+    m_iPostCombatLocalLoyalty = 0;
+    m_iAdditionalGoldenAgePostCombatLoyalty = 0;
+    m_iPostPillageForeignLoyalty = 0;
+    m_iPostPillageLocalLoyalty = 0;
+    m_iGetSkipFreeCityStep = 0;
+    m_xForeignIdentityPerTurnFromNearbyGreatWorks = 0;
+    m_xDomesticIdentityPerTurnFromNearbyGreatWorks = 0;
+    m_xForeignIdentityPerTurnFromNearbyWonders = 0;
+    m_xDomesticIdentityPerTurnFromNearbyWonders = 0;
+    m_iAlwaysLoyalCoastalHomeContinentCount = 0;
 }
 
 // Linux XP2 RVA 0x2a6c050
@@ -40,7 +40,6 @@ void CulturalIdentity::Uninitialize() {
 
 // Linux XP2 RVA 0x2a6c640
 const GameCore::Player::Instance & CulturalIdentity::GetPlayer() const {
-    if (m_pkPlayer.IsNULL()) throw std::logic_error("Missing cultural identity parent");
     return *m_pkPlayer;
 }
 
