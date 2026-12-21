@@ -49,26 +49,6 @@ bool GameCore::City::Religion::IsReligionIgnoreCombat() const {
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28c52a0
-const GameCore::City::Instance & Religion::GetCity() const {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x2002a80
-GameCore::ReligionTypes Religion::GetMajorityReligion() const {
-    return m_eMajorityReligion;
-}
-
-// Linux XP2 RVA 0x271fac0
-GameCore::ReligionTypes Religion::GetNextReligion() const {
-    return m_eNextReligion;
-}
-
-// Linux XP2 RVA 0x2939160
-GameCore::ReligionTypes Religion::GetLastRealReligion() const {
-    return m_ePreviousRealReligion;
-}
-
 // Linux XP2 RVA 0x28c4e30
 void Religion::SetNextReligionDirty() {
     m_eNextReligion = static_cast<ReligionTypes>(-1);
