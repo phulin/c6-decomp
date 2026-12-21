@@ -2,6 +2,16 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Tag/Repository.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -41,6 +51,46 @@ void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 void PlotDistrictTagMatches::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c6130
+bool PlotDistrictTagMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Tag = arguments.GetStringValue("Tag", "");
+    if (m_Tag.empty()) return false;
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x2417d50
+        [this](GameCore::District::Instance* const& district, bool) {
+            OnDistrictUpdated(district);
+        });
+    // Linux XP2 RVA 0x2417e30
+    const auto changed = [this](GameCore::District::Instance* const& district) {
+        OnDistrictUpdated(district);
+    };
+    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    if (m_bMustBeFunctioning) {
+        m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
+        m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23c6580
+GameEffects::RequirementState PlotDistrictTagMatches::TestPlot(
+    const GameCore::Map::Plot::Instance* plot) {
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district || !GameCore::Rules::Districts::Get().IsActive(district))
+        return GameEffects::RequirementState::NotMet;
+    if (m_bMustBeFunctioning &&
+        !GameCore::Rules::Districts::Get().IsFunctioning(district))
+        return GameEffects::RequirementState::NotMet;
+    auto* tags = GameCore::Context::Globals::GetTags();
+    return tags->HasTag(district->GetTypeHash(), m_Tag)
+        ? GameEffects::RequirementState::Met
+        : GameEffects::RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
