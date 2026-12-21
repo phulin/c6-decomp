@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import brief_differences, callback_diagnostics, candidate_aliases, identify, select, summarize
+from match import brief_differences, callback_diagnostics, candidate_aliases, identify, select, summarize, verified_text
 from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -337,6 +337,21 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve(code=b"\x90"))
         self.obj.relocations[3][0] = Relocation(1, PC32, body._replace(name="other"), -4)
         self.assertIsNone(resolve())
+
+    def test_common_text_requires_every_local_body_at_its_original_relative_offset(self):
+        original = Symbol("local", 2, 1, self.rva + 16, 1)
+        local = Symbol("local", 2, 2, self.candidate.value + 16, 1)
+        self.obj.sections = [None, None, SimpleNamespace(name=".text")]
+        self.image.functions["local"] = [original]
+        self.obj.functions["local"] = [local]
+        self.image.code = lambda sym: b"\xc3" if sym == original else self.original
+        self.obj.code = lambda sym: b"\xc3" if sym.info == 2 else self.code
+        self.assertEqual(set(verified_text(self.image, self.obj, {})), {original, self.sym})
+        self.obj.functions["local"] = [local._replace(value=local.value + 1)]
+        self.assertEqual(verified_text(self.image, self.obj, {}), {})
+        self.obj.functions["local"] = [local]
+        self.obj.code = lambda sym: b"\x90" if sym.info == 2 else self.code
+        self.assertEqual(verified_text(self.image, self.obj, {}), {})
 
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):

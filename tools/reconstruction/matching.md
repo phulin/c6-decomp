@@ -30,6 +30,17 @@ This comparison is evidence for the compiler setting. It cannot establish
 the exact original build flags. Each profile scores the whole catalog
 independently.
 
+The standard comparison puts each function in a separate text section.
+When the only remaining differences are unresolved relocations and at least
+one refers to a local text section, the matcher also compiles that file
+without `-ffunction-sections`. This lets Clang emit short jumps between
+nearby helpers, as in the civic and technology graph sorts. The second
+object has its own incremental cache. A result from it requires every
+function in its shared `.text` section to match by unique symbol, binding,
+size, bytes, verified relocations and position relative to a single XP2
+base address. The JSON field `common_text_symbols` records how many symbols
+passed that check. Object-only comparisons and calibration skip this step.
+
 Use `--file` for every registered address in a source, or `--all` to
 refresh the registered tree in `target/reconstruction/match/registered.json`.
 For a batch of edits in one file, list the new addresses after the filename.
