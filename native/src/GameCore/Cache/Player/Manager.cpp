@@ -5,6 +5,22 @@ namespace GameCore::Cache::Player {
 
 static Manager* ms_pkInstance;
 
+// Linux XP2 RVA 0x27e3910
+void Manager::ClearLists() {
+    m_aAlivePlayers.clear();
+    m_aAlivePlayerIDs.clear();
+    m_aWasEverAlivePlayers.clear();
+    m_aWasEverAlivePlayerIDs.clear();
+    m_aAliveMajorCivs.clear();
+    m_aAliveMajorCivIDs.clear();
+    m_aWasEverAliveMajorCivs.clear();
+    m_aWasEverAliveMajorCivIDs.clear();
+    m_aAliveMinorCivs.clear();
+    m_aAliveBarbarianCivs.clear();
+    m_aAliveBarbarianCivIDs.clear();
+    m_aIDToIndex.clear();
+}
+
 // Linux XP2 RVA 0x27e36e0
 Manager::Manager() {
     ms_pkInstance = this;
