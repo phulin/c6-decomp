@@ -33,8 +33,8 @@ bool PlayerGovernors::GetItems(ModifierObjectReferenceList& items) {
     if (!owner) return true;
     const auto* player = owner->GetPlayer();
     const auto& governors = GameCore::Player::Governors::Get(player).GetGovernors();
-    for (const auto& governor : governors)
-        items.push_back(MakeObject(&governor, GovernorSubType::Base, 0));
+    for (auto governor = governors.Begin(); governor != governors.End(); governor++)
+        items.emplace_back(MakeObject(&*governor, GovernorSubType::Base, 0));
     return true;
 }
 
@@ -47,7 +47,8 @@ bool PlayerGovernors::OnInitialize(const CollectionParameters& parameters) {
     m_OnGovernorCreatedEventHandle = signals.OnGovernorAppointed.Subscribe(
         // Linux XP2 RVA 0x240e580
         [this, id](const GameCore::Governor::Instance* governor) {
-            if (governor->GetOwner() == id) AddItem(MakeObject(governor, GovernorSubType::Base, 0));
+            if (governor->GetOwner() == id)
+                SimpleCollection::AddItem(MakeObject(governor, GovernorSubType::Base, 0));
         });
     return true;
 }
