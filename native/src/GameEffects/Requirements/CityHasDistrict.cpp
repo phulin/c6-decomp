@@ -61,21 +61,26 @@ CityHasDistrict::~CityHasDistrict() {
 
 // Linux XP2 RVA 0x23b0810
 RequirementState CityHasDistrict::Test() {
+    RequirementState result = RequirementState::NotMet;
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
+    if (!view) return result;
+    const auto* city = view->GetCity();
+    if (!city) return result;
     const auto& districts = city->GetDistricts();
     const auto count = districts.size();
     for (unsigned i = 0; i < count; ++i) {
         const auto* district = districts.GetDistrictByIndex(i);
-        if (!district || !GameCore::Rules::Districts::Get().IsActive(district)) continue;
+        if (!district) continue;
+        if (!GameCore::Rules::Districts::Get().IsActive(district)) continue;
         if (!GameCore::Rules::Districts::Get().DistrictsMatch(district, m_DistrictType, m_bExactMatch)) continue;
-        if (!m_bMustBeFunctioning || GameCore::Rules::Districts::Get().IsFunctioning(district))
-            return RequirementState::Met;
+        if (m_bMustBeFunctioning) {
+            if (!GameCore::Rules::Districts::Get().IsFunctioning(district)) continue;
+        }
+        return RequirementState::Met;
     }
     if (m_bExactMatch && !GameCore::Context::Globals::GetPlayer(city->GetOwner()).GetDistricts().CanEverZone(m_DistrictType))
         return RequirementState::NeverMet;
-    return RequirementState::NotMet;
+    return result;
 }
 
 } // namespace GameEffects::Requirements
