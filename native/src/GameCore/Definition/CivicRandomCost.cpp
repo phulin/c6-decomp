@@ -32,8 +32,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef720
 void CivicRandomCost::SetCivicType(const char * value) {
-        m_CivicType = value ? value : "";
+    if (value) {
+        m_CivicType = value;
+    } else {
+        m_CivicType.Empty();
     }
+}
 
 // Linux XP2 RVA 0x22896c0
 void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
