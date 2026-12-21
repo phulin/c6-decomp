@@ -21,10 +21,12 @@ bool Instance::DistrictsMatch(const District::Instance* a, const District::Insta
 
 // Linux XP2 RVA 0x26ad6e0
 bool Instance::DistrictsMatch(DistrictTypes a, DistrictTypes b, bool exact) {
-    if (a == b) return true;
-    if (exact) return false;
-    const auto first = GetGenericEquivalent(a);
-    return first == GetGenericEquivalent(b);
+    bool result = true;
+    if (a != b) {
+        if (exact || GetGenericEquivalent(a) != GetGenericEquivalent(b))
+            result = false;
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x26ad710
@@ -40,18 +42,27 @@ DistrictTypes Instance::GetGenericEquivalent(const District::Instance* district)
 // Linux XP2 RVA 0x26ad560
 bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
     if (first == second) return true;
-    const auto replaces = [](DistrictTypes base, DistrictTypes other) {
-        const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<uint>(base));
-        if (!row) return false;
-        for (const auto* link : row->GetReplacedByCollection()) {
+
+    const auto* firstRow = Definitions::GetDistrictDefinitions().At(static_cast<uint>(first));
+    if (firstRow) {
+        for (const auto* link : firstRow->GetReplacedByCollection()) {
             if (!link) continue;
             const auto* replacement = link->GetReplacementDistrictReference();
-            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(other))
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(second))
                 return true;
         }
-        return false;
-    };
-    return replaces(first, second) || replaces(second, first);
+    }
+
+    const auto* secondRow = Definitions::GetDistrictDefinitions().At(static_cast<uint>(second));
+    if (secondRow) {
+        for (const auto* link : secondRow->GetReplacedByCollection()) {
+            if (!link) continue;
+            const auto* replacement = link->GetReplacementDistrictReference();
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(first))
+                return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26ad750
