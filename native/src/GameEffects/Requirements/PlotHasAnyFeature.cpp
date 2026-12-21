@@ -7,7 +7,9 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -16,6 +18,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
@@ -43,6 +46,26 @@ PlotHasAnyFeature::~PlotHasAnyFeature() {
 // Linux XP2 RVA 0x23c70f0
 const char* PlotHasAnyFeature::GetTypeName() {
     return "REQUIREMENT_PLOT_HAS_ANY_FEATURE";
+}
+
+// Linux XP2 RVA 0x23c7110
+bool PlotHasAnyFeature::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    std::weak_ptr<PlotHasAnyFeature> weak =
+        std::static_pointer_cast<PlotHasAnyFeature>(shared_from_this());
+    auto onFeaturePlaced =
+        // Linux XP2 RVA 0x2418310
+        [weak](const GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+            if (const auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
+        };
+    m_FeaturePlacedHandle = signals.OnFeaturePlaced.Subscribe(onFeaturePlaced);
+    auto onFeatureRemoved =
+        // Linux XP2 RVA 0x24184b0
+        [weak](const GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+            if (const auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
+        };
+    m_FeatureRemovedHandle = signals.OnFeatureRemoved.Subscribe(onFeatureRemoved);
+    return true;
 }
 
 // Linux XP2 RVA 0x23c74e0
