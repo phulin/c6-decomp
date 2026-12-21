@@ -4,6 +4,11 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -22,6 +27,21 @@ void PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23be590
 PlayerHasResourceOwned::~PlayerHasResourceOwned() {
     m_OnPlayerResourcesChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23be420
+bool PlayerHasResourceOwned::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerResourcesChanged = signals.OnPlayerResourcesChanged.Subscribe(
+        // Linux XP2 RVA 0x2414860
+        [this](GameCore::Player::Instance * const& player, GameCore::ResourceTypes resource,
+               GameCore::ResourceOwnershipTypes, int) {
+            OnPlayerResourcesChanged(player, resource);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23be600
