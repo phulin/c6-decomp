@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerGovernors.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Governors.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ const char * IPlayerGovernors::GetTypeName() { return "CachePlayerGovernors"; }
 
 // Linux XP2 RVA 0x27a39a0
 void IPlayerGovernors::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerGovernors>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IPlayerGovernors.cpp",
+            32, 51, 0) IPlayerGovernors());
+    }
 }
 
 // Linux XP2 RVA 0x27a3a20

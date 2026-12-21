@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ICity.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 #include "GameCore/Lua/ICityCitizens.hpp"
@@ -23,7 +24,11 @@ void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(
 
 // Linux XP2 RVA 0x2ca13f0
 void ICity::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICity>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.cpp",
+            47, 51, 0) ICity());
+    }
 }
 
 // Linux XP2 RVA 0x2ca1470

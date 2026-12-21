@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerVisibilityManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -17,7 +18,11 @@ const char * IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibil
 
 // Linux XP2 RVA 0x27aa920
 void IPlayerVisibilityManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerVisibilityManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerVisibilityManager.cpp",
+            29, 51, 0) IPlayerVisibilityManager());
+    }
     RegisterMethods(L);
 }
 

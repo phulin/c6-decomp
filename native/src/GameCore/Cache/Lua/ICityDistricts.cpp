@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityDistricts.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Districts.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissing
 
 // Linux XP2 RVA 0x277a070
 void ICityDistricts::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityDistricts>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityDistricts.cpp",
+            29, 51, 0) ICityDistricts());
+    }
 }
 
 // Linux XP2 RVA 0x277a0f0

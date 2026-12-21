@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IAiDiplomacy.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/AI/Diplomatic.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ const char * IAiDiplomacy::GetTypeName() { return "CacheAiDiplomacy"; }
 
 // Linux XP2 RVA 0x276dfd0
 void IAiDiplomacy::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IAiDiplomacy>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiDiplomacy.cpp",
+            20, 51, 0) IAiDiplomacy());
+    }
 }
 
 // Linux XP2 RVA 0x276e050

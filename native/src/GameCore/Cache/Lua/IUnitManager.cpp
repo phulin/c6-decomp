@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -45,7 +46,11 @@ const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
 
 // Linux XP2 RVA 0x27b1210
 void IUnitManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.cpp",
+            44, 51, 0) IUnitManager());
+    }
     RegisterMethods(L);
 }
 

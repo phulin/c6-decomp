@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameNationalParks.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/NationalParks.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMis
 
 // Linux XP2 RVA 0x2795470
 void IGameNationalParks::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameNationalParks>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameNationalParks.cpp",
+            28, 51, 0) IGameNationalParks());
+    }
 }
 
 // Linux XP2 RVA 0x27954f0

@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityCulture.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Culture.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void ICityCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 
 // Linux XP2 RVA 0x2779c60
 void ICityCulture::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityCulture>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityCulture.cpp",
+            27, 51, 0) ICityCulture());
+    }
 }
 
 // Linux XP2 RVA 0x2779ce0

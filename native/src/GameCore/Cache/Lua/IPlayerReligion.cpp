@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerReligion.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Religion.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissin
 
 // Linux XP2 RVA 0x27a66c0
 void IPlayerReligion::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerReligion>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerReligion.cpp",
+            27, 51, 0) IPlayerReligion());
+    }
 }
 
 // Linux XP2 RVA 0x27a6740

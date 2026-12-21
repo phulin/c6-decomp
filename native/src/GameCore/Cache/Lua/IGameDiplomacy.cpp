@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameDiplomacy.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/DiplomaticRelations.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissing
 
 // Linux XP2 RVA 0x278b9f0
 void IGameDiplomacy::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameDiplomacy>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameDiplomacy.cpp",
+            25, 51, 0) IGameDiplomacy());
+    }
 }
 
 // Linux XP2 RVA 0x278ba70

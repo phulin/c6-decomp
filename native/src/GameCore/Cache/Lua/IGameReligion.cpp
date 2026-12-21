@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameReligion.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/Religion.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingI
 
 // Linux XP2 RVA 0x27960e0
 void IGameReligion::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameReligion>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameReligion.cpp",
+            30, 51, 0) IGameReligion());
+    }
 }
 
 // Linux XP2 RVA 0x2796160

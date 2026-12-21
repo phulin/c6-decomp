@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGame.hpp"
+#include "Platform/Memory.hpp"
 #include "GameEffects/IRequirementSet.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
@@ -85,7 +86,11 @@ const char * IGame::GetInstanceName() { return "Game"; }
 
 // Linux XP2 RVA 0x2cb2720
 void IGame::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGame>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGame.cpp",
+            57, 51, 0) IGame());
+    }
     RegisterMethods(L);
 }
 

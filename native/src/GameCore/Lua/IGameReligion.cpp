@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameReligion.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/ReligionData.hpp"
@@ -30,7 +31,11 @@ int32 IGameReligion::lIsTooManyForReligion(lua_State * L) {
 
 // Linux XP2 RVA 0x2cbec80
 void IGameReligion::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameReligion>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameReligion.cpp",
+            30, 51, 0) IGameReligion());
+    }
 }
 
 // Linux XP2 RVA 0x2cbed00

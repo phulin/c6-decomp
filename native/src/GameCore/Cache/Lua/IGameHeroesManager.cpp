@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameHeroesManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/HeroesManager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IGameHeroesManager::HandleMissingInstance(lua_State * L) { DefaultHandleMis
 
 // Linux XP2 RVA 0x278fae0
 void IGameHeroesManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameHeroesManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameHeroesManager.cpp",
+            25, 51, 0) IGameHeroesManager());
+    }
 }
 
 // Linux XP2 RVA 0x278fb60

@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayer.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -43,7 +44,11 @@ const char * IPlayer::GetTypeName() { return "Player"; }
 
 // Linux XP2 RVA 0x2cd1aa0
 void IPlayer::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayer>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.cpp",
+            79, 51, 0) IPlayer());
+    }
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 

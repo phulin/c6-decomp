@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameFalloutManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -15,7 +16,11 @@ const char * IGameFalloutManager::GetTypeName() { return "GameFalloutManager"; }
 
 // Linux XP2 RVA 0x2cb15d0
 void IGameFalloutManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameFalloutManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFalloutManager.cpp",
+            19, 51, 0) IGameFalloutManager());
+    }
 }
 
 // Linux XP2 RVA 0x2cb1650

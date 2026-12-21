@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Diplomacy.hpp"
 #include "GameCore/Player/MissionHistoryRecord.hpp"
 #include "lua_State.hpp"
@@ -15,7 +16,11 @@ void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x27a1c30
 void IPlayerDiplomacy::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerDiplomacy>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerDiplomacy.cpp",
+            38, 51, 0) IPlayerDiplomacy());
+    }
 }
 
 // Linux XP2 RVA 0x27a1cb0

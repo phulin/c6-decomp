@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitGreatPerson.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/GreatPerson.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IUnitGreatPerson::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x27b0a40
 void IUnitGreatPerson::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitGreatPerson>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitGreatPerson.cpp",
+            27, 51, 0) IUnitGreatPerson());
+    }
 }
 
 // Linux XP2 RVA 0x27b0ac0

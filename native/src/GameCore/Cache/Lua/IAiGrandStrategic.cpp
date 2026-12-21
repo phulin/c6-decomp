@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IAiGrandStrategic.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ const char * IAiGrandStrategic::GetTypeName() { return "CacheAiGrandStrategic"; 
 
 // Linux XP2 RVA 0x276e7e0
 void IAiGrandStrategic::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IAiGrandStrategic>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IAiGrandStrategic.cpp",
+            21, 51, 0) IAiGrandStrategic());
+    }
 }
 
 // Linux XP2 RVA 0x276e860

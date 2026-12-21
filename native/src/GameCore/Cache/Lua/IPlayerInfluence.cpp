@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerInfluence.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Influence.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x27a5110
 void IPlayerInfluence::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerInfluence>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerInfluence.cpp",
+            27, 51, 0) IPlayerInfluence());
+    }
 }
 
 // Linux XP2 RVA 0x27a5190

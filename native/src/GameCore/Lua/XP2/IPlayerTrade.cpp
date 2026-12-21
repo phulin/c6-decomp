@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
@@ -7,7 +8,11 @@ namespace GameCore::Lua::XP2 {
 
 // Linux XP2 RVA 0x2cebc60
 void IPlayerTrade::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerTrade>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerTrade.cpp",
+            18, 51, 0) IPlayerTrade());
+    }
 }
 
 // Linux XP2 RVA 0x2cebcd0

@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ITradeManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Trade/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingI
 
 // Linux XP2 RVA 0x27ab340
 void ITradeManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ITradeManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ITradeManager.cpp",
+            27, 51, 0) ITradeManager());
+    }
 }
 
 // Linux XP2 RVA 0x27ab3c0

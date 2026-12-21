@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityGold.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Gold.hpp"
 #include "lua_State.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -15,7 +16,11 @@ void ICityGold::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInsta
 
 // Linux XP2 RVA 0x277abe0
 void ICityGold::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityGold>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityGold.cpp",
+            27, 51, 0) ICityGold());
+    }
 }
 
 // Linux XP2 RVA 0x277ac60

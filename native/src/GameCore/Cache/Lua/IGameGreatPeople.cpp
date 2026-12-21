@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameGreatPeople.hpp"
+#include "Platform/Memory.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
@@ -13,7 +14,11 @@ void IGameGreatPeople::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x278efd0
 void IGameGreatPeople::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameGreatPeople>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameGreatPeople.cpp",
+            25, 51, 0) IGameGreatPeople());
+    }
 }
 
 // Linux XP2 RVA 0x278f050

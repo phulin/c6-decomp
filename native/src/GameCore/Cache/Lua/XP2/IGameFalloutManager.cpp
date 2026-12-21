@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/XP2/IGameFalloutManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -6,7 +7,11 @@ namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x28121e0
 void IGameFalloutManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameFalloutManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_IFalloutManager.cpp",
+            22, 51, 0) IGameFalloutManager());
+    }
 }
 
 // Linux XP2 RVA 0x2812250

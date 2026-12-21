@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameEffects.hpp"
+#include "Platform/Memory.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "lua_State.hpp"
@@ -57,7 +58,11 @@ const char * IGameEffects::GetInstanceName() { return "GameEffects"; }
 
 // Linux XP2 RVA 0x2cb7b30
 void IGameEffects::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameEffects>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.cpp",
+            45, 51, 0) IGameEffects());
+    }
     RegisterMethods(L);
 }
 

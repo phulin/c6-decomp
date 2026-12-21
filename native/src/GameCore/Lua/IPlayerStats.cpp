@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayerStats.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,7 +20,11 @@ int32 IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion(lua_State * L) {
 
 // Linux XP2 RVA 0x2cdc5a0
 void IPlayerStats::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerStats>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerStats.cpp",
+            26, 51, 0) IPlayerStats());
+    }
 }
 
 // Linux XP2 RVA 0x2cdc620

@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameHistoryManager.hpp"
+#include "Platform/Memory.hpp"
 #include "Lua/Table.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ const char * IGameHistoryManager::GetTypeName() { return "CacheGameHistoryManage
 
 // Linux XP2 RVA 0x2790050
 void IGameHistoryManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameHistoryManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.cpp",
+            45, 51, 0) IGameHistoryManager());
+    }
 }
 
 // Linux XP2 RVA 0x27900d0

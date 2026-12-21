@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayerCulture.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "lua_State.hpp"
@@ -20,7 +21,11 @@ int32 IPlayerCulture::lCivicCompletedThisTurn(lua_State * L) {
 
 // Linux XP2 RVA 0x2cd75d0
 void IPlayerCulture::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerCulture>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerCulture.cpp",
+            27, 51, 0) IPlayerCulture());
+    }
 }
 
 // Linux XP2 RVA 0x2cd7650

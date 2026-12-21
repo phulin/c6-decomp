@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitExperience.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/Experience.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissin
 
 // Linux XP2 RVA 0x27b04f0
 void IUnitExperience::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitExperience>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitExperience.cpp",
+            26, 51, 0) IUnitExperience());
+    }
 }
 
 // Linux XP2 RVA 0x27b0570

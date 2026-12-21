@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerUnits.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Units.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IPlayerUnits::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 
 // Linux XP2 RVA 0x27a98e0
 void IPlayerUnits::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerUnits>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerUnits.cpp",
+            33, 51, 0) IPlayerUnits());
+    }
 }
 
 // Linux XP2 RVA 0x27a9960
