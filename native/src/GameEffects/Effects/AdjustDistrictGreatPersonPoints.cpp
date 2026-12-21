@@ -32,4 +32,28 @@ bool AdjustDistrictGreatPersonPoints::Initialize(const GameEffects::EffectParame
     return true;
 }
 
+// Linux XP2 RVA 0x23a4b20
+bool AdjustDistrictGreatPersonPoints::Apply(GameEffects::DistrictReference object) {
+    if (m_GreatPersonClassType != static_cast<GameCore::GreatPersonClassTypes>(-1)) {
+        object->ChangeGreatPersonPointChange(m_GreatPersonClassType, m_Amount);
+    } else if (m_Type) {
+        object->ChangeGreatPersonPointMultiplier(m_Amount);
+    } else {
+        object->ChangeGreatPersonPointAdjuster(m_Amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4ba0
+bool AdjustDistrictGreatPersonPoints::Remove(GameEffects::DistrictReference object) {
+    if (m_GreatPersonClassType != static_cast<GameCore::GreatPersonClassTypes>(-1)) {
+        object->ChangeGreatPersonPointChange(m_GreatPersonClassType, -m_Amount);
+    } else if (m_Type) {
+        object->ChangeGreatPersonPointMultiplier(-m_Amount);
+    } else {
+        object->ChangeGreatPersonPointAdjuster(-m_Amount);
+    }
+    return true;
+}
+
 } // namespace GameEffects::Effects
