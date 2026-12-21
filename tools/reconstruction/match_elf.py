@@ -633,10 +633,12 @@ def local_target(image, obj, rel, aliases, depth, caller):
         if not matches:
             return None
         if len(matches) > 1:
-            # ValidateCivics and ValidateTechs use distinct lambdas with identical
-            # call operators for active entries and prerequisites.
+            # Distinct lambdas can have identical predicates, copy constructors,
+            # or cleanup for the same captured weak_ptr (e.g. 0x23c7550).
+            # Require the full group of each ABI entry, including D2 destructors.
             key = closure_key(sym.name)
-            if not key or not key.startswith("_ZZ") or ("C2E" not in key and "$_clE" not in key):
+            if not key or not key.startswith("_ZZ") or not (
+                    "C2E" in key or "$_clE" in key or key.endswith("$_D2Ev")):
                 return None
             pairs = closure_pairs(obj.functions, sym, targets)
             if not pairs:
