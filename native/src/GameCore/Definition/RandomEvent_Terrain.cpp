@@ -9,7 +9,7 @@ void GameCore::Definition::RandomEvent_Terrain::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229d340
-int32 GameCore::Definition::RandomEvent_Terrain::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent_Terrain::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

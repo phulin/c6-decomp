@@ -29,7 +29,7 @@ void Route::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Route::~Route() = default;
 
 // Linux XP2 RVA 0x23205f0
-int32 Route::GetDatabaseRowId() const {
+int32 Route::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

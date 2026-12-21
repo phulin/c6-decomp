@@ -14,7 +14,7 @@ void GameCore::Definition::GreatWorkSlotType::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x22969d0
-int32 GameCore::Definition::GreatWorkSlotType::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatWorkSlotType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

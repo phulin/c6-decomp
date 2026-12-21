@@ -19,7 +19,7 @@ uint32 GameCore::Definition::AiOperationType::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x21143b0
-int32 GameCore::Definition::AiOperationType::GetDatabaseRowId() const {
+int32 GameCore::Definition::AiOperationType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

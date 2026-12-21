@@ -10,7 +10,7 @@ uint32 GameCore::Definition::SettlementPreference::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x210a4a0
-int32 GameCore::Definition::SettlementPreference::GetDatabaseRowId() const {
+int32 GameCore::Definition::SettlementPreference::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

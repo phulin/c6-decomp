@@ -25,7 +25,7 @@ void GameCore::Definition::RandomEvent_Yield::SetIsReplaceFeature(bool replaceFe
 }
 
 // Linux XP2 RVA 0x229d6c0
-int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

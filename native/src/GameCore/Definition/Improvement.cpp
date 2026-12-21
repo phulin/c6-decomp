@@ -226,7 +226,7 @@ void GameCore::Definition::Improvement::SetYieldFromAppealPercent(int32 yieldFro
 }
 
 // Linux XP2 RVA 0x2282070
-int32 GameCore::Definition::Improvement::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

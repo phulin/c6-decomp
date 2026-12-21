@@ -97,7 +97,7 @@ void GameCore::Definition::Building_GreatWork::SetThemingYieldMultiplier(int32 t
 }
 
 // Linux XP2 RVA 0x2285150
-int32 GameCore::Definition::Building_GreatWork::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_GreatWork::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -11,7 +11,7 @@ void GameCore::Definition::NamedDesert::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2299f20
-int32 GameCore::Definition::NamedDesert::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedDesert::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

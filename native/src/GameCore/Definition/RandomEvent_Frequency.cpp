@@ -14,7 +14,7 @@ void GameCore::Definition::RandomEvent_Frequency::SetOccurrencesPerGame(float oc
 }
 
 // Linux XP2 RVA 0x229cc10
-int32 GameCore::Definition::RandomEvent_Frequency::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent_Frequency::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

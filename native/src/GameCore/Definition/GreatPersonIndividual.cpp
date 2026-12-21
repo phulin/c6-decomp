@@ -113,7 +113,7 @@ void GameCore::Definition::GreatPersonIndividual::SetIsActionRequiresVisibleLuxu
 }
 
 // Linux XP2 RVA 0x228cce0
-int32 GameCore::Definition::GreatPersonIndividual::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatPersonIndividual::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

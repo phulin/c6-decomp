@@ -11,7 +11,7 @@ void GameCore::Definition::DiplomaticTriggeredTransition::SetDatabaseRowId(int32
 }
 
 // Linux XP2 RVA 0x228cad0
-int32 GameCore::Definition::DiplomaticTriggeredTransition::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticTriggeredTransition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

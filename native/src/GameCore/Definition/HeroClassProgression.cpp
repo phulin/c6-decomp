@@ -11,7 +11,7 @@ void GameCore::Definition::HeroClassProgression::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2296b00
-int32 GameCore::Definition::HeroClassProgression::GetDatabaseRowId() const {
+int32 GameCore::Definition::HeroClassProgression::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

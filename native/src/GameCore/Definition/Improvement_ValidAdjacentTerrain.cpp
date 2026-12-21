@@ -10,7 +10,7 @@ void GameCore::Definition::Improvement_ValidAdjacentTerrain::SetDatabaseRowId(in
 }
 
 // Linux XP2 RVA 0x2297bf0
-int32 GameCore::Definition::Improvement_ValidAdjacentTerrain::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_ValidAdjacentTerrain::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

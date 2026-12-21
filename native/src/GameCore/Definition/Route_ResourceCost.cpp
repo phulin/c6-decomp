@@ -24,7 +24,7 @@ void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 Route_ResourceCost::~Route_ResourceCost() = default;
 
 // Linux XP2 RVA 0x23209b0
-int32 Route_ResourceCost::GetDatabaseRowId() const {
+int32 Route_ResourceCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

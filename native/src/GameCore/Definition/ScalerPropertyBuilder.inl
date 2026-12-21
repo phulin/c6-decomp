@@ -12,15 +12,17 @@ template<class Bases, class References>
 void ScalerPropertyBuilder<Derived>::ResolveReferences(
     Database::IDatabaseConnection1* connection, Bases& bases, const References& references) {
     Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
-    if (!query) return;
-
-    for (const auto& base : bases) {
-        query->Bind(1, base->GetDatabaseRowId());
-        if (query->Step()) {
-            if (const auto* value = references.AtRow(query->GetInt(0)))
-                Derived::AssignProperty(base, value);
+    if (query) {
+        for (auto& base : bases) {
+            query->Bind(1, base->GetDatabaseRowId());
+            if (query->Step()) {
+                const auto rowId = query->GetInt(0);
+                const auto* value = references.AtRow(rowId);
+                if (value)
+                    Derived::AssignProperty(base, value);
+            }
+            query->Reset();
         }
-        query->Reset();
     }
 }
 

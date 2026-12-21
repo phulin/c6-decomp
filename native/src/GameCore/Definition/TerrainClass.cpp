@@ -21,7 +21,7 @@ uint32 GameCore::Definition::TerrainClass::GetTypeHash() const {
 }
 
 // Linux XP2 RVA 0x2322c90
-int32 GameCore::Definition::TerrainClass::GetDatabaseRowId() const {
+int32 GameCore::Definition::TerrainClass::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

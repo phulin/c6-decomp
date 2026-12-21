@@ -16,7 +16,7 @@ void GameCore::Definition::StartBiasFeature::SetTier(int32 tier) {
 }
 
 // Linux XP2 RVA 0x228a220
-int32 GameCore::Definition::StartBiasFeature::GetDatabaseRowId() const {
+int32 GameCore::Definition::StartBiasFeature::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

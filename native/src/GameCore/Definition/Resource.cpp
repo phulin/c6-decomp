@@ -136,7 +136,7 @@ void Resource::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Resource::~Resource() = default;
 
 // Linux XP2 RVA 0x2283780
-int32 Resource::GetDatabaseRowId() const {
+int32 Resource::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

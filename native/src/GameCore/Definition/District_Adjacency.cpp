@@ -9,7 +9,7 @@ void GameCore::Definition::District_Adjacency::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228d610
-int32 GameCore::Definition::District_Adjacency::GetDatabaseRowId() const {
+int32 GameCore::Definition::District_Adjacency::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

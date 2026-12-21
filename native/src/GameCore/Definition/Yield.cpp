@@ -21,7 +21,7 @@ float GameCore::Definition::Yield::GetDefaultValue() const {
 }
 
 // Linux XP2 RVA 0x2110120
-int32 GameCore::Definition::Yield::GetDatabaseRowId() const {
+int32 GameCore::Definition::Yield::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

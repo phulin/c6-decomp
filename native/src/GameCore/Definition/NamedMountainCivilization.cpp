@@ -9,7 +9,7 @@ void GameCore::Definition::NamedMountainCivilization::SetDatabaseRowId(int32 row
 }
 
 // Linux XP2 RVA 0x229a1a0
-int32 GameCore::Definition::NamedMountainCivilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedMountainCivilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

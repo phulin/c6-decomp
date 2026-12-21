@@ -9,7 +9,7 @@ void GameCore::Definition::NamedVolcanoCivilization::SetDatabaseRowId(int32 rowI
 }
 
 // Linux XP2 RVA 0x229a5e0
-int32 GameCore::Definition::NamedVolcanoCivilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedVolcanoCivilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

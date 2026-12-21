@@ -57,7 +57,7 @@ void GameCore::Definition::Era::SetWarmongerPoints(int32 warmongerPoints) {
 }
 
 // Linux XP2 RVA 0x22841e0
-int32 GameCore::Definition::Era::GetDatabaseRowId() const {
+int32 GameCore::Definition::Era::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

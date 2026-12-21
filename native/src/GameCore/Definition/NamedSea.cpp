@@ -11,7 +11,7 @@ void GameCore::Definition::NamedSea::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229a470
-int32 GameCore::Definition::NamedSea::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedSea::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

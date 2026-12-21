@@ -15,7 +15,7 @@ void GameCore::Definition::StartingGovernment::SetIsChange(bool change) {
 }
 
 // Linux XP2 RVA 0x2291e70
-int32 GameCore::Definition::StartingGovernment::GetDatabaseRowId() const {
+int32 GameCore::Definition::StartingGovernment::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

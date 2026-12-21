@@ -22,7 +22,7 @@ void GameCore::Definition::GoodyHut::SetWeight(int32 weight) {
 }
 
 // Linux XP2 RVA 0x22945f0
-int32 GameCore::Definition::GoodyHut::GetDatabaseRowId() const {
+int32 GameCore::Definition::GoodyHut::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -14,7 +14,7 @@ void GameCore::Definition::UnitCapture::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x2324030
-int32 GameCore::Definition::UnitCapture::GetDatabaseRowId() const {
+int32 GameCore::Definition::UnitCapture::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -27,7 +27,7 @@ void GameCore::Definition::UnitCommand::SetIsVisibleInUI(bool visibleInUI) {
 }
 
 // Linux XP2 RVA 0x2296c50
-int32 GameCore::Definition::UnitCommand::GetDatabaseRowId() const {
+int32 GameCore::Definition::UnitCommand::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

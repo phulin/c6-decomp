@@ -13,7 +13,7 @@ void GameCore::Definition::Strategy_Priority::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x2321750
-int32 GameCore::Definition::Strategy_Priority::GetDatabaseRowId() const {
+int32 GameCore::Definition::Strategy_Priority::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

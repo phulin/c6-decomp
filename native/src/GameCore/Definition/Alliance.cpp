@@ -22,7 +22,7 @@ uint32 GameCore::Definition::Alliance::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x2112910
-int32 GameCore::Definition::Alliance::GetDatabaseRowId() const {
+int32 GameCore::Definition::Alliance::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

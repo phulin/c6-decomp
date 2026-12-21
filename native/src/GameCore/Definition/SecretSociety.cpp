@@ -36,7 +36,7 @@ void GameCore::Definition::SecretSociety::SetDiscoverAtNaturalWonderBaseChance(i
 }
 
 // Linux XP2 RVA 0x2295350
-int32 GameCore::Definition::SecretSociety::GetDatabaseRowId() const {
+int32 GameCore::Definition::SecretSociety::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

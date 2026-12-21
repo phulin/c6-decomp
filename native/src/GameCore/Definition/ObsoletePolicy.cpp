@@ -11,7 +11,7 @@ void GameCore::Definition::ObsoletePolicy::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229a690
-int32 GameCore::Definition::ObsoletePolicy::GetDatabaseRowId() const {
+int32 GameCore::Definition::ObsoletePolicy::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

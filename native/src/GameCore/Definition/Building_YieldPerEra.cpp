@@ -14,7 +14,7 @@ void GameCore::Definition::Building_YieldPerEra::SetYieldChange(int32 yieldChang
 }
 
 // Linux XP2 RVA 0x2287130
-int32 GameCore::Definition::Building_YieldPerEra::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_YieldPerEra::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

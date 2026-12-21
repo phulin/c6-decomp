@@ -25,7 +25,7 @@ void GameCore::Definition::GreatWork::SetTourism(int32 tourism) {
 }
 
 // Linux XP2 RVA 0x2296140
-int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

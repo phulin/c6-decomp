@@ -136,7 +136,7 @@ void Feature::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Feature::~Feature() = default;
 
 // Linux XP2 RVA 0x2281fe0
-int32 Feature::GetDatabaseRowId() const {
+int32 Feature::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

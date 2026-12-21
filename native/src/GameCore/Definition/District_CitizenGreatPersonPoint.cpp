@@ -15,7 +15,7 @@ void GameCore::Definition::District_CitizenGreatPersonPoint::SetPointsPerTurn(in
 }
 
 // Linux XP2 RVA 0x228dd40
-int32 GameCore::Definition::District_CitizenGreatPersonPoint::GetDatabaseRowId() const {
+int32 GameCore::Definition::District_CitizenGreatPersonPoint::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

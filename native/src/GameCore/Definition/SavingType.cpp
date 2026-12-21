@@ -9,7 +9,7 @@ uint32 GameCore::Definition::SavingType::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x210d560
-int32 GameCore::Definition::SavingType::GetDatabaseRowId() const {
+int32 GameCore::Definition::SavingType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

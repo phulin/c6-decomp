@@ -500,6 +500,13 @@ def _render(record, records, problems, parents, anonymous):
             if witness:
                 problems.append(dict(name=owner, reason="inferred final requirement accessor", witness=witness))
                 decl = decl.removesuffix(";") + " final;"
+        # These getters are direct integer loads. Preserve the absence of
+        # unwind edges in the original unity build's property resolvers.
+        if (owner.startswith("GameCore::Definition::") and addresses
+                and decl == "int32 GetDatabaseRowId() const;"):
+            problems.append(dict(name=owner, reason="inferred nonthrowing definition row getter",
+                                 witness=f"{min(addresses):#x}, 0x221fcb0, 0x2220860"))
+            decl = "int32 GetDatabaseRowId() const noexcept;"
         # The area boundary initializer stores four edge sentinels. The final
         # tail call in Area::Instance has no cleanup for either live vector.
         if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:

@@ -10,7 +10,7 @@ uint32 GameCore::Definition::PlotEvalCondition::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x2113010
-int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const {
+int32 GameCore::Definition::PlotEvalCondition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

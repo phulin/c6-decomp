@@ -41,7 +41,7 @@ void GameCore::Definition::BarbarianAttackForce::SetSpawnRate(int32 spawnRate) {
 }
 
 // Linux XP2 RVA 0x2283310
-int32 GameCore::Definition::BarbarianAttackForce::GetDatabaseRowId() const {
+int32 GameCore::Definition::BarbarianAttackForce::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

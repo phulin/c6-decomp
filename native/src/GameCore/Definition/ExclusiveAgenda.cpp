@@ -9,7 +9,7 @@ void GameCore::Definition::ExclusiveAgenda::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2292930
-int32 GameCore::Definition::ExclusiveAgenda::GetDatabaseRowId() const {
+int32 GameCore::Definition::ExclusiveAgenda::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

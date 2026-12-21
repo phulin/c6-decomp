@@ -15,7 +15,7 @@ void GameCore::Definition::AgendaPreferredLeader::SetPercentageChance(int32 perc
 }
 
 // Linux XP2 RVA 0x2282d10
-int32 GameCore::Definition::AgendaPreferredLeader::GetDatabaseRowId() const {
+int32 GameCore::Definition::AgendaPreferredLeader::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

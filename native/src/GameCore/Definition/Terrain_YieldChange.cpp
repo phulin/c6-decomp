@@ -20,7 +20,7 @@ void GameCore::Definition::Terrain_YieldChange::SetCollectionIndex(uint32 index)
 }
 
 // Linux XP2 RVA 0x23232d0
-int32 GameCore::Definition::Terrain_YieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::Terrain_YieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

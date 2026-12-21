@@ -10,7 +10,7 @@ void GameCore::Definition::StartingBoostedCivic::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2291740
-int32 GameCore::Definition::StartingBoostedCivic::GetDatabaseRowId() const {
+int32 GameCore::Definition::StartingBoostedCivic::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

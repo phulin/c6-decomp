@@ -18,7 +18,7 @@ void GameCore::Definition::CivilizationCitizenName::SetIsModern(bool modern) {
 }
 
 // Linux XP2 RVA 0x22897a0
-int32 GameCore::Definition::CivilizationCitizenName::GetDatabaseRowId() const {
+int32 GameCore::Definition::CivilizationCitizenName::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

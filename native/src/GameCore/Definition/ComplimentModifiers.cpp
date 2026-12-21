@@ -8,7 +8,7 @@ void GameCore::Definition::ComplimentModifiers::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228b7a0
-int32 GameCore::Definition::ComplimentModifiers::GetDatabaseRowId() const {
+int32 GameCore::Definition::ComplimentModifiers::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

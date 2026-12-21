@@ -61,7 +61,7 @@ void GameCore::Definition::Adjacency_YieldChange::SetYieldChange(int32 yieldChan
 }
 
 // Linux XP2 RVA 0x2281f40
-int32 GameCore::Definition::Adjacency_YieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::Adjacency_YieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -30,7 +30,7 @@ void GameCore::Definition::EmergencyReward::SetIsTopTier(bool topTier) {
 }
 
 // Linux XP2 RVA 0x2290210
-int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const {
+int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

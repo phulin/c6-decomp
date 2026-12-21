@@ -75,7 +75,7 @@ uint32 GameCore::Definition::Building::GetBuildingTypeHash() const {
 }
 
 // Linux XP2 RVA 0x2112770
-int32 GameCore::Definition::Building::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

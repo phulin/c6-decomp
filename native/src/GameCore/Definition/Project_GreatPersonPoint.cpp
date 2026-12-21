@@ -31,7 +31,7 @@ void GameCore::Definition::Project_GreatPersonPoint::SetPoints(int32 points) {
 }
 
 // Linux XP2 RVA 0x229b020
-int32 GameCore::Definition::Project_GreatPersonPoint::GetDatabaseRowId() const {
+int32 GameCore::Definition::Project_GreatPersonPoint::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

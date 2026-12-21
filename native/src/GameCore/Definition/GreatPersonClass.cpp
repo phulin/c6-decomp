@@ -35,7 +35,7 @@ void GameCore::Definition::GreatPersonClass::SetIsGenerateDuplicateIndividuals(b
 }
 
 // Linux XP2 RVA 0x2287690
-int32 GameCore::Definition::GreatPersonClass::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatPersonClass::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

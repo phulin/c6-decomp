@@ -19,7 +19,7 @@ float GameCore::Definition::PseudoYield::GetDefaultValue() const {
 }
 
 // Linux XP2 RVA 0x210f090
-int32 GameCore::Definition::PseudoYield::GetDatabaseRowId() const {
+int32 GameCore::Definition::PseudoYield::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

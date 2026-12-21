@@ -25,7 +25,7 @@ uint32 GameCore::Definition::Resource_Condition::GetTypeHash() const {
 }
 
 // Linux XP2 RVA 0x2320480
-int32 GameCore::Definition::Resource_Condition::GetDatabaseRowId() const {
+int32 GameCore::Definition::Resource_Condition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

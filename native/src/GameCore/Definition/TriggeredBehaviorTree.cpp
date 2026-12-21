@@ -7,7 +7,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2112160
-int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const {
+int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

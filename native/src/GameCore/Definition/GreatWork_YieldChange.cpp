@@ -19,7 +19,7 @@ void GameCore::Definition::GreatWork_YieldChange::SetYieldChange(int32 yieldChan
 }
 
 // Linux XP2 RVA 0x22965a0
-int32 GameCore::Definition::GreatWork_YieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatWork_YieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

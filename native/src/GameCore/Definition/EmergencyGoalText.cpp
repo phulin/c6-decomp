@@ -10,7 +10,7 @@ void GameCore::Definition::EmergencyGoalText::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2290150
-int32 GameCore::Definition::EmergencyGoalText::GetDatabaseRowId() const {
+int32 GameCore::Definition::EmergencyGoalText::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -19,7 +19,7 @@ void GameCore::Definition::Difficulty::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2282f50
-int32 GameCore::Definition::Difficulty::GetDatabaseRowId() const {
+int32 GameCore::Definition::Difficulty::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

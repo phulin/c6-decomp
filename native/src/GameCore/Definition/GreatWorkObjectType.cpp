@@ -27,7 +27,7 @@ void GameCore::Definition::GreatWorkObjectType::SetValue(int32 value) {
 }
 
 // Linux XP2 RVA 0x2287770
-int32 GameCore::Definition::GreatWorkObjectType::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatWorkObjectType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

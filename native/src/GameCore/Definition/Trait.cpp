@@ -17,7 +17,7 @@ void GameCore::Definition::Trait::SetIsInternalOnly(bool internalOnly) {
 }
 
 // Linux XP2 RVA 0x2282a00
-int32 GameCore::Definition::Trait::GetDatabaseRowId() const {
+int32 GameCore::Definition::Trait::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

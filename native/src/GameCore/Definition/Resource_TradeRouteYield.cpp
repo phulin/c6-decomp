@@ -19,7 +19,7 @@ void GameCore::Definition::Resource_TradeRouteYield::SetCollectionIndex(uint32 i
 }
 
 // Linux XP2 RVA 0x231fde0
-int32 GameCore::Definition::Resource_TradeRouteYield::GetDatabaseRowId() const {
+int32 GameCore::Definition::Resource_TradeRouteYield::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

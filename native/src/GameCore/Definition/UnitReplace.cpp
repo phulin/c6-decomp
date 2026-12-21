@@ -20,7 +20,7 @@ uint32 GameCore::Definition::UnitReplace::GetTypeHash() const {
 }
 
 // Linux XP2 RVA 0x23245c0
-int32 GameCore::Definition::UnitReplace::GetDatabaseRowId() const {
+int32 GameCore::Definition::UnitReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

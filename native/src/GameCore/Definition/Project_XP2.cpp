@@ -38,7 +38,7 @@ void GameCore::Definition::Project_XP2::SetIsUnlocksFromEffect(bool unlocksFromE
 }
 
 // Linux XP2 RVA 0x229ba20
-int32 GameCore::Definition::Project_XP2::GetDatabaseRowId() const {
+int32 GameCore::Definition::Project_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -23,7 +23,7 @@ void GameCore::Definition::Improvement_BonusYieldChange::SetId(int32 id) {
 }
 
 // Linux XP2 RVA 0x22970b0
-int32 GameCore::Definition::Improvement_BonusYieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_BonusYieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

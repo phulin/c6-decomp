@@ -15,7 +15,7 @@ void GameCore::Definition::Building_TourismBomb_XP2::SetTourismBombValue(int32 t
 }
 
 // Linux XP2 RVA 0x2287b10
-int32 GameCore::Definition::Building_TourismBomb_XP2::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_TourismBomb_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

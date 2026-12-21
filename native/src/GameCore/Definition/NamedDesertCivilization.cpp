@@ -9,7 +9,7 @@ void GameCore::Definition::NamedDesertCivilization::SetDatabaseRowId(int32 rowId
 }
 
 // Linux XP2 RVA 0x2299f80
-int32 GameCore::Definition::NamedDesertCivilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedDesertCivilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

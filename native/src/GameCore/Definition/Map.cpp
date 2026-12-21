@@ -92,7 +92,7 @@ void GameCore::Definition::Map::SetUnitNameModifier(int32 unitNameModifier) {
 }
 
 // Linux XP2 RVA 0x22998b0
-int32 GameCore::Definition::Map::GetDatabaseRowId() const {
+int32 GameCore::Definition::Map::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

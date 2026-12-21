@@ -20,7 +20,7 @@ void GameCore::Definition::Belief::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2284080
-int32 GameCore::Definition::Belief::GetDatabaseRowId() const {
+int32 GameCore::Definition::Belief::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

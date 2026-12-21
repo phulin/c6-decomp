@@ -36,7 +36,7 @@ void GameCore::Definition::DiplomaticStateTransition::SetThrottleTurns(int32 thr
 }
 
 // Linux XP2 RVA 0x228c630
-int32 GameCore::Definition::DiplomaticStateTransition::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticStateTransition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

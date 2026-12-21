@@ -18,7 +18,7 @@ void GameCore::Definition::GameSpeed_Duration::SetNumberOfTurnsScaled(int32 numb
 }
 
 // Linux XP2 RVA 0x2294240
-int32 GameCore::Definition::GameSpeed_Duration::GetDatabaseRowId() const {
+int32 GameCore::Definition::GameSpeed_Duration::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

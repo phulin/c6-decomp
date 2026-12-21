@@ -76,7 +76,7 @@ void GameCore::Definition::CivilizationLevel::SetStartingTilesForCity(int32 star
 }
 
 // Linux XP2 RVA 0x228afe0
-int32 GameCore::Definition::CivilizationLevel::GetDatabaseRowId() const {
+int32 GameCore::Definition::CivilizationLevel::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

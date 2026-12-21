@@ -36,7 +36,7 @@ void GameCore::Definition::RandomEvent_Damage::SetPercentage(int32 percentage) {
 }
 
 // Linux XP2 RVA 0x229c890
-int32 GameCore::Definition::RandomEvent_Damage::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent_Damage::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

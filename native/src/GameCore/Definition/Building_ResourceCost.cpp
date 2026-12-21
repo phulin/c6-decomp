@@ -20,7 +20,7 @@ void GameCore::Definition::Building_ResourceCost::SetStartProductionCost(int32 s
 }
 
 // Linux XP2 RVA 0x2287a80
-int32 GameCore::Definition::Building_ResourceCost::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_ResourceCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -17,7 +17,7 @@ void GameCore::Definition::RandomAgenda::SetGameLimit(int32 gameLimit) {
 }
 
 // Linux XP2 RVA 0x2282650
-int32 GameCore::Definition::RandomAgenda::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomAgenda::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -10,7 +10,7 @@ void GameCore::Definition::Improvement_InvalidAdjacentFeature::SetDatabaseRowId(
 }
 
 // Linux XP2 RVA 0x2297430
-int32 GameCore::Definition::Improvement_InvalidAdjacentFeature::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_InvalidAdjacentFeature::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

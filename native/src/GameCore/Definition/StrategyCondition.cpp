@@ -61,7 +61,7 @@ void GameCore::Definition::StrategyCondition::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x23213d0
-int32 GameCore::Definition::StrategyCondition::GetDatabaseRowId() const {
+int32 GameCore::Definition::StrategyCondition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

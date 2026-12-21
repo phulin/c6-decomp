@@ -14,7 +14,7 @@ void GameCore::Definition::TechnologyPrereq::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x2322440
-int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const {
+int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -18,7 +18,7 @@ void GameCore::Definition::RandomAgendaInEra::SetNumAgendas(int32 numAgendas) {
 }
 
 // Linux XP2 RVA 0x229c6a0
-int32 GameCore::Definition::RandomAgendaInEra::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomAgendaInEra::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

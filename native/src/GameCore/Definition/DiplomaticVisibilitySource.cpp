@@ -53,7 +53,7 @@ void GameCore::Definition::DiplomaticVisibilitySource::SetIsTrader(bool trader) 
 }
 
 // Linux XP2 RVA 0x228cc70
-int32 GameCore::Definition::DiplomaticVisibilitySource::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticVisibilitySource::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

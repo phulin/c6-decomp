@@ -45,7 +45,7 @@ int32 GameCore::Definition::Civic::GetCost() const {
 }
 
 // Linux XP2 RVA 0x210bf90
-int32 GameCore::Definition::Civic::GetDatabaseRowId() const {
+int32 GameCore::Definition::Civic::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

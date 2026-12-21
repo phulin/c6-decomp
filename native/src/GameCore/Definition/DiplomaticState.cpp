@@ -36,7 +36,7 @@ void GameCore::Definition::DiplomaticState::SetRelationshipLevel(int32 relations
 }
 
 // Linux XP2 RVA 0x228bd80
-int32 GameCore::Definition::DiplomaticState::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticState::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

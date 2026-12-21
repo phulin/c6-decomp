@@ -13,7 +13,7 @@ void GameCore::Definition::Improvement_ValidTerrain::SetDatabaseRowId(int32 rowI
 }
 
 // Linux XP2 RVA 0x2298f00
-int32 GameCore::Definition::Improvement_ValidTerrain::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_ValidTerrain::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

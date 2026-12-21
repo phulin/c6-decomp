@@ -10,7 +10,7 @@ void GameCore::Definition::BuildingReplace::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2285940
-int32 GameCore::Definition::BuildingReplace::GetDatabaseRowId() const {
+int32 GameCore::Definition::BuildingReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -24,7 +24,7 @@ void GameCore::Definition::Improvement_ValidBuildUnit::SetIsValidRepairOnly(bool
 }
 
 // Linux XP2 RVA 0x2297f70
-int32 GameCore::Definition::Improvement_ValidBuildUnit::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_ValidBuildUnit::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

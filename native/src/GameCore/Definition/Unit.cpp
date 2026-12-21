@@ -80,7 +80,7 @@ int32 GameCore::Definition::Unit::GetMaintenance() const {
 }
 
 // Linux XP2 RVA 0x2114a70
-int32 GameCore::Definition::Unit::GetDatabaseRowId() const {
+int32 GameCore::Definition::Unit::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

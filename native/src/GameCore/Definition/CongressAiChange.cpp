@@ -23,7 +23,7 @@ void GameCore::Definition::CongressAiChange::SetValue(int32 value) {
 }
 
 // Linux XP2 RVA 0x228bb10
-int32 GameCore::Definition::CongressAiChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::CongressAiChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

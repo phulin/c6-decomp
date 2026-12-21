@@ -13,7 +13,7 @@ void GameCore::Definition::BarbarianTribeName::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2283840
-int32 GameCore::Definition::BarbarianTribeName::GetDatabaseRowId() const {
+int32 GameCore::Definition::BarbarianTribeName::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

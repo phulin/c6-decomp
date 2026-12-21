@@ -11,7 +11,7 @@ void GameCore::Definition::BehaviorTree::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2283d30
-int32 GameCore::Definition::BehaviorTree::GetDatabaseRowId() const {
+int32 GameCore::Definition::BehaviorTree::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

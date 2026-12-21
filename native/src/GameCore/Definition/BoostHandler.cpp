@@ -6,7 +6,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x21136b0
-int32 GameCore::Definition::BoostHandler::GetDatabaseRowId() const {
+int32 GameCore::Definition::BoostHandler::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

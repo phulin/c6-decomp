@@ -34,7 +34,7 @@ const char * GameSpeed::GetTypeName() const {
 GameSpeed::~GameSpeed() = default;
 
 // Linux XP2 RVA 0x2293a80
-int32 GameSpeed::GetDatabaseRowId() const {
+int32 GameSpeed::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

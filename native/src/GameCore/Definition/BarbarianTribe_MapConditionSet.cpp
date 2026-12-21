@@ -15,7 +15,7 @@ void GameCore::Definition::BarbarianTribe_MapConditionSet::SetPriority(int32 pri
 }
 
 // Linux XP2 RVA 0x2283c90
-int32 GameCore::Definition::BarbarianTribe_MapConditionSet::GetDatabaseRowId() const {
+int32 GameCore::Definition::BarbarianTribe_MapConditionSet::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

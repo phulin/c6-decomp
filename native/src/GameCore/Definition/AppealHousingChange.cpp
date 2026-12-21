@@ -18,7 +18,7 @@ void GameCore::Definition::AppealHousingChange::SetMinimumValue(int32 minimumVal
 }
 
 // Linux XP2 RVA 0x228d990
-int32 GameCore::Definition::AppealHousingChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::AppealHousingChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

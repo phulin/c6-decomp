@@ -21,7 +21,7 @@ void GameCore::Definition::Government_SlotCount::SetNumSlots(int32 numSlots) {
 }
 
 // Linux XP2 RVA 0x2294a60
-int32 GameCore::Definition::Government_SlotCount::GetDatabaseRowId() const {
+int32 GameCore::Definition::Government_SlotCount::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

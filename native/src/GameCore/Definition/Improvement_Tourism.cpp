@@ -28,7 +28,7 @@ void GameCore::Definition::Improvement_Tourism::SetScalingFactor(int32 scalingFa
 }
 
 // Linux XP2 RVA 0x2288860
-int32 GameCore::Definition::Improvement_Tourism::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_Tourism::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -9,7 +9,7 @@ void GameCore::Definition::ExcludedAdjacency::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2292820
-int32 GameCore::Definition::ExcludedAdjacency::GetDatabaseRowId() const {
+int32 GameCore::Definition::ExcludedAdjacency::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

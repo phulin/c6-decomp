@@ -36,7 +36,7 @@ void GameCore::Definition::Policy_XP1::SetIsRequiresGoldenAge(bool requiresGolde
 }
 
 // Linux XP2 RVA 0x229ab80
-int32 GameCore::Definition::Policy_XP1::GetDatabaseRowId() const {
+int32 GameCore::Definition::Policy_XP1::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

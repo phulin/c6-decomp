@@ -32,7 +32,7 @@ void GameCore::Definition::DiplomaticAction_XP1::SetIsRequiresDifferentLateGover
 }
 
 // Linux XP2 RVA 0x228c090
-int32 GameCore::Definition::DiplomaticAction_XP1::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticAction_XP1::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

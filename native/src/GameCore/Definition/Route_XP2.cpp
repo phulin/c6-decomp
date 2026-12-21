@@ -33,7 +33,7 @@ const char * Route_XP2::GetTypeName() const {
 Route_XP2::~Route_XP2() = default;
 
 // Linux XP2 RVA 0x2320ad0
-int32 Route_XP2::GetDatabaseRowId() const {
+int32 Route_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
