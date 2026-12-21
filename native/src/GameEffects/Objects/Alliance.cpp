@@ -38,7 +38,7 @@ IModifierObjectInterface* Alliance::QueryInterface(const ModifierObjectTypeId& t
         return static_cast<IAllianceInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Alliance::ToString(), type);
     return nullptr;
 }
 
