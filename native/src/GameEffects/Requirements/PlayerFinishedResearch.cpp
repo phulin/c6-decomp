@@ -41,15 +41,18 @@ PlayerFinishedResearch::~PlayerFinishedResearch() {
 RequirementState PlayerFinishedResearch::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const unsigned technologies = context->GetTechs().GetNumTechsResearched(false);
-    const int a = static_cast<int>(technologies + context->GetCulture().GetNumCivicsCompleted(false));
-    const unsigned other = subject->GetTechs().GetNumTechsResearched(false);
-    const int b = static_cast<int>(other + subject->GetCulture().GetNumCivicsCompleted(false));
-    if (a <= 0 && b <= 0) return RequirementState::NotMet;
-    const bool met = m_TechCivicDifferential > 0
-        ? b >= static_cast<int>(static_cast<unsigned>(a) + m_TechCivicDifferential)
-        : a >= static_cast<int>(static_cast<unsigned>(b) - m_TechCivicDifferential);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    const int a = context->GetTechs().GetNumTechsResearched(false) +
+                  context->GetCulture().GetNumCivicsCompleted(false);
+    const int b = subject->GetTechs().GetNumTechsResearched(false) +
+                  subject->GetCulture().GetNumCivicsCompleted(false);
+    if (a > 0 || b > 0) {
+        if (m_TechCivicDifferential > 0) {
+            if (b >= a + m_TechCivicDifferential) return RequirementState::Met;
+        } else if (a >= b - m_TechCivicDifferential) {
+            return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
