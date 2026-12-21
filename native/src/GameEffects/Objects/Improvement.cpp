@@ -97,28 +97,18 @@ IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId
         {0xb9ce0f3a, 0x70aa, 0x4b5d, {0x80, 0x30, 0x31, 0x16, 0x96, 0x85, 0x1d, 0xd6}};
     if (type == improvementId)
         return static_cast<IImprovementInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId plotId =
-        {0xb653a88b, 0x121d, 0x43af, {0x89, 0x17, 0x2e, 0xad, 0xa2, 0xd3, 0x9f, 0x84}};
-    if (type == plotId)
+    if (type == IPlotInterface::GetInterfaceTypeId())
         return static_cast<IPlotInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId cityId =
-        {0xde7bb784, 0x1e7f, 0x4245, {0x95, 0xd5, 0x51, 0x72, 0x02, 0xf0, 0xcb, 0x64}};
-    if (type == cityId) {
+    if (type == ICityInterface::GetInterfaceTypeId()) {
         if (!Improvement::GetCity())
             return nullptr;
         return static_cast<ICityInterface*>(this);
     }
-    constexpr ModifierObjectInterfaceTypeId playerId =
-        {0x3bca4c49, 0xf422, 0x44ae, {0x8a, 0x10, 0x85, 0x7b, 0x3e, 0xce, 0xfd, 0x3a}};
-    if (type == playerId)
+    if (type == IPlayerInterface::GetInterfaceTypeId())
         return static_cast<IPlayerInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId teamId =
-        {0x211ebd46, 0x7dba, 0x4f44, {0x83, 0xd8, 0x2c, 0xe4, 0xc7, 0x00, 0xd5, 0x69}};
-    if (type == teamId)
+    if (type == ITeamInterface::GetInterfaceTypeId())
         return static_cast<ITeamInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId gameId =
-        {0x8c5f89f4, 0x5cf8, 0x4ded, {0xa5, 0xc4, 0xdc, 0xbc, 0x1c, 0x2f, 0x51, 0x4b}};
-    if (type == gameId)
+    if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(Improvement::ToString(), type);
     return nullptr;
