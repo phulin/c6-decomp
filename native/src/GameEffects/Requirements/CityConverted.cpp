@@ -51,8 +51,8 @@ bool CityConverted::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityConvertedHandle = parameters.GameEffects.GetSignals().OnCityConverted.Subscribe(
         // Linux XP2 RVA 0x240f330
         [this](
-            GameCore::Player::Instance* pkConvertingPlayer,
-            GameCore::Player::Instance* pkConvertedPlayer,
+            const GameCore::Player::Instance* pkConvertingPlayer,
+            const GameCore::Player::Instance* pkConvertedPlayer,
             const GameCore::City::Instance& city) {
             OnCityConverted(pkConvertingPlayer, pkConvertedPlayer, city);
         });

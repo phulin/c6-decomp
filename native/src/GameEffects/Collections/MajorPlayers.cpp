@@ -41,7 +41,7 @@ bool MajorPlayers::OnInitialize(const CollectionParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fb210
-        [this](GameCore::Player::Instance* player) {
+        [this](const GameCore::Player::Instance* player) {
             if (player->IsMajor()) RemoveItem(MakeObject(player));
         });
     // Linux XP2 RVA 0x23fb340

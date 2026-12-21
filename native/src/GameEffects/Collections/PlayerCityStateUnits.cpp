@@ -70,7 +70,7 @@ bool PlayerCityStateUnits::OnInitialize(const CollectionParameters& parameters) 
         });
     m_OnInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x240dea0
-        [this, id](GameCore::Player::Instance*, GameCore::Player::Instance* minor, int,
+        [this, id](const GameCore::Player::Instance*, const GameCore::Player::Instance* minor, int,
                    GameCore::PlayerTypes previous, bool) {
             const auto current = minor->GetInfluence().GetSuzerain();
             if (current == previous || (previous != id && current != id)) return;
