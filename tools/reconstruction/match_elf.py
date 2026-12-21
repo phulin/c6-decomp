@@ -288,18 +288,19 @@ class Image(Elf):
                 cached.write_text(self.units[address] + "\n")
         return self.units[address]
 
-    def source_path(self, address):
-        """Render only bounded, NUL-terminated source filenames from XP2 rodata."""
+    def rodata_text(self, address):
+        """Display a bounded C string at the exact LEA target, including empty strings."""
         sec = self.named[".rodata"]
         offset = address - sec.address
         if not 0 <= offset < sec.size:
             return None
         pos = sec.offset + offset
         end = self.data.find(b"\0", pos, min(pos + 512, sec.offset + sec.size))
-        if end > pos:
-            path = self.data[pos:end]
-            if re.fullmatch(rb"[A-Za-z0-9_ ./+-]+\.(?:cpp|h|hpp|inl)", path):
-                return path.decode("ascii")
+        if end < pos:
+            return None
+        text = self.data[pos:end]
+        if re.fullmatch(rb"[\x20-\x7e\t\r\n]*", text):
+            return text.decode("ascii")
         return None
 
     def literal_matches(self, address, literal):

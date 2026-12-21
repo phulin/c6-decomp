@@ -121,7 +121,7 @@ def callback_diagnostics(image, obj, source, aliases, limit, compact):
                 ordinal = re.search(r"\$_\d+", sym.name)[0]
                 print(f"{label} vs {ordinal} {result.status} {target.size}/{sym.size} B")
                 if not compact and result.status not in MATCHES:
-                    print(difference(result, target.value, image.labels, limit, image.source_path))
+                    print(difference(result, target.value, image.labels, limit, image.rodata_text))
 
 
 def build(args, sources, profiles):
@@ -269,7 +269,7 @@ def run(args):
                         for frame in frames[rva]:
                             print("  XP2 inline {rva} {file}:{line} {function}".format(**frame))
                     if c.status not in MATCHES and not args.quiet:
-                        print(difference(c, rva, image.labels, args.limit, image.source_path))
+                        print(difference(c, rva, image.labels, args.limit, image.rodata_text))
         stats = summarize(results)
         splits = {split: summarize([r for r in results if r["split"] == split])
                   for split in sorted({r["split"] for r in results})}

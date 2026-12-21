@@ -198,12 +198,25 @@ class MatcherTest(unittest.TestCase):
         image.data = b"..\0../Unit Commands/Airlift.cpp\0Other.cpp\0"
         sec = SimpleNamespace(address=0x3000, offset=3, size=len(image.data) - 4)
         image.named = {".rodata": sec}
-        self.assertEqual(image.source_path(0x3000), "../Unit Commands/Airlift.cpp")
-        self.assertIsNone(image.source_path(0x2fff))
-        self.assertIsNone(image.source_path(0x3000 + sec.size - len("Other.cpp")))
+        self.assertEqual(image.rodata_text(0x3000), "../Unit Commands/Airlift.cpp")
+        self.assertIsNone(image.rodata_text(0x2fff))
+        self.assertIsNone(image.rodata_text(0x3000 + sec.size - len("Other.cpp")))
         self.original = b"\x48\x8d\x15" + struct.pack("<i", 0x3000 - self.rva - 7)
-        diff = difference(self.check(), self.rva, {}, source_path=image.source_path)
+        diff = difference(self.check(), self.rva, {}, rodata_text=image.rodata_text)
         self.assertIn('"../Unit Commands/Airlift.cpp"', diff)
+
+    def test_literal_diagnostic_uses_exact_target_and_escapes_text(self):
+        image = Image.__new__(Image)
+        image.data = b'UNDEFINED\0Key"Name\n\0\x01\0' + b'x' * 512 + b'\0'
+        image.named = {".rodata": SimpleNamespace(address=0x3000, offset=0, size=len(image.data))}
+        self.assertEqual(image.rodata_text(0x3000), "UNDEFINED")
+        self.assertEqual(image.rodata_text(0x3009), "")
+        self.assertIsNone(image.rodata_text(0x3014))
+        self.assertIsNone(image.rodata_text(0x3016))
+        for offset, expected in ((9, '""'), (10, r'"Key\"Name\n"')):
+            self.original = b"\x48\x8d\x15" + struct.pack("<i", 0x3000 + offset - self.rva - 7)
+            diff = difference(self.check(), self.rva, {}, rodata_text=image.rodata_text)
+            self.assertIn(expected, diff)
 
     def test_pool_reference_requires_literal_bytes(self):
         self.obj.literal = lambda s: b"x\0"
