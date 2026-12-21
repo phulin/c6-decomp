@@ -1,4 +1,8 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Cities.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -35,6 +39,76 @@ bool Agreements::HasPossibleValues() const {
            GetAgreementType() == AgreementTypes::JOINT_WAR ||
            GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR ||
            GetAgreementType() == AgreementTypes::ALLIANCE;
+}
+
+// Linux XP2 RVA 0x2c6b100
+void Agreements::Revoke() {
+    if (!Game::GetInstance().IsInitialized() || m_iEnactTurn < 0) return;
+    m_iEnactTurn = -1;
+    auto& from = Context::Globals::GetPlayer(GetFromPlayer());
+    auto& to = Context::Globals::GetPlayer(GetToPlayer());
+    const auto type = GetAgreementType();
+    switch (type) {
+    case AgreementTypes::RESEARCH_AGREEMENT:
+        to.EditDiplomacy().SetResearchAgreementTech(from.GetID(), TechTypes::NO_TECH);
+        break;
+    case AgreementTypes::OPEN_BORDERS:
+        to.EditDiplomacy().SetHasOpenBordersFrom(from.GetID(), false);
+        break;
+    case AgreementTypes::DEFENSIVE_PACT:
+        to.EditDiplomacy().SetHasDefensivePact(from.GetID(), false);
+        break;
+    case AgreementTypes::THIRD_PARTY_WAR:
+    case AgreementTypes::JOINT_WAR: {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        if (type == AgreementTypes::THIRD_PARTY_WAR)
+            from.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        to.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x2c6bcc0
+bool Agreements::IsEquivalent(const Instance& other) const {
+    return Instance::IsEquivalent(other) ||
+           (IsBidirectional() && GetType() == other.GetType() && GetSubType() == other.GetSubType());
+}
+
+// Linux XP2 RVA 0x2c6bd30
+bool Agreements::IsMutuallyExclusiveWith(const Instance& other) const {
+    return IsBidirectional() && IsEquivalent(other) &&
+           other.GetSubType() != static_cast<uint>(AgreementTypes::MAKE_PEACE);
+}
+
+// Linux XP2 RVA 0x2c6d840
+bool Agreements::IsAssociatedWith(const Instance& other) const {
+    if (other.GetType() == GetType() && other.IsBidirectional() &&
+        other.GetToPlayer() == GetFromPlayer() && other.GetFromPlayer() == GetToPlayer() &&
+        static_cast<const Agreements&>(other).GetAgreementType() == GetAgreementType())
+        return true;
+    return GetAgreementType() == AgreementTypes::MAKE_PEACE &&
+           other.GetType() == static_cast<uint>(Types::CITIES) &&
+           static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
+}
+
+// Linux XP2 RVA 0x2c6d900
+bool Agreements::ValidateAssociated(Instance& other) const {
+    if (other.GetType() != GetType())
+        return GetAgreementType() == AgreementTypes::MAKE_PEACE &&
+               other.GetType() == static_cast<uint>(Types::CITIES) &&
+               static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
+
+    auto& reverse = static_cast<Agreements&>(other);
+    reverse.SetPlayers(GetToPlayer(), GetFromPlayer());
+    reverse.EditParameters().Copy(GetParameters(), nullptr, false);
+    reverse.SetAgreementType(GetAgreementType());
+    reverse.SetValueType(GetValueType());
+    reverse.SetDuration(GetDuration());
+    reverse.SetLocked(IsLocked());
+    return true;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

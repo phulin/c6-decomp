@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Configuration/Allocation.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -23,5 +24,12 @@ namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d22760
 const char * DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
+
+// Linux XP2 RVA 0x2d227d0
+BaseMessage* DiplomacyDeal::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h",
+                31, 51, 0) DiplomacyDeal;
+}
 
 } // namespace GameCore::Messages

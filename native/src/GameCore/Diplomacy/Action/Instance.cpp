@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
@@ -80,6 +81,32 @@ void Instance::Register() {
     manager.RegisterKey("Consequences");
     manager.RegisterKey("Benefits");
     manager.RegisterKey("FailureReasons");
+}
+
+// Linux XP2 RVA 0x290e1f0
+void Instance::ToVariants(::Data::TypedVariantMap& map) const {
+    map.SetVariant(0xecdf8382u, static_cast<uint>(m_eType));
+    map.SetVariant(0x4d66d1e2u, m_eSubType);
+    map.SetVariant(0x9c594affu, static_cast<int>(m_eFromPlayer));
+    map.SetVariant(0x18383f56u, static_cast<int>(m_eToPlayer));
+    map.SetVariant(0x068cc46eu, m_uiOptionFlags);
+    map.SetVariant(0xec12c74au, static_cast<uint>(m_xAiState.iStatementReasonHash));
+    map.SetVariant(0xaa26a82au, m_xAiState.iModifierHash);
+}
+
+// Linux XP2 RVA 0x290e2a0
+void Instance::FromVariants(const ::Data::TypedVariantMap& map) {
+    if (auto* value = map.FindVariant(0xecdf8382u))
+        m_eType = static_cast<Types::Type>(static_cast<uint>(*value));
+    if (auto* value = map.FindVariant(0x4d66d1e2u)) m_eSubType = static_cast<uint>(*value);
+    if (auto* value = map.FindVariant(0x9c594affu))
+        m_eFromPlayer = static_cast<PlayerTypes>(static_cast<int>(*value));
+    if (auto* value = map.FindVariant(0x18383f56u))
+        m_eToPlayer = static_cast<PlayerTypes>(static_cast<int>(*value));
+    if (auto* value = map.FindVariant(0x068cc46eu)) m_uiOptionFlags = static_cast<uint>(*value);
+    if (auto* value = map.FindVariant(0xec12c74au))
+        m_xAiState.iStatementReasonHash = static_cast<AI::AiReasonTypes::Type>(static_cast<int>(*value));
+    if (auto* value = map.FindVariant(0xaa26a82au)) m_xAiState.iModifierHash = static_cast<uint>(*value);
 }
 
 } // namespace GameCore::Diplomacy::Action
