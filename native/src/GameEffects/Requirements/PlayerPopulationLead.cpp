@@ -17,6 +17,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+
+#include <cstdlib>
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +29,28 @@ const char * PlayerPopulationLead::GetTypeName() { return "REQUIREMENT_PLAYER_PO
 
 // Linux XP2 RVA 0x23c2b30
 void PlayerPopulationLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c2b40
+bool PlayerPopulationLead::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
+    m_PopulationRatio = args.GetNumericValue(
+        "PopulationRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityConstructedHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x2416210
+        [this](const GameCore::City::Instance* city, bool) {
+            if (city) OnPopulationChanged();
+        });
+    m_OnCityPopulationChangedHandle = signals.OnCityPopulationChanged.Subscribe(
+        // Linux XP2 RVA 0x24162f0
+        [this](const GameCore::City::Instance* city, int) {
+            if (city) OnPopulationChanged();
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23c2ec0
 void PlayerPopulationLead::OnPopulationChanged() {
