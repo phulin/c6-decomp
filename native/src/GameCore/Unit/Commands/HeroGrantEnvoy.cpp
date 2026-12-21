@@ -13,6 +13,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -23,7 +24,9 @@ void HeroGrantEnvoy::Register() {
 
 // Linux XP2 RVA 0x2d865e0
 HeroGrantEnvoy* HeroGrantEnvoy::Create() {
-    return new HeroGrantEnvoy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantEnvoy.cpp",
+        35, 51, 0) HeroGrantEnvoy();
 }
 
 // Linux XP2 RVA 0x2d86650
@@ -38,11 +41,15 @@ HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
 // Linux XP2 RVA 0x2d868c0
 HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
                                                                const Map::Plot::Instance& plot) {
-    if (!plot.IsCity()) return NO_TARGET;
-    const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
-    if (!owner.IsMinor()) return NO_TARGET;
-    if (owner.GetDiplomacy().IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
-    return City::CManager::GetCity(plot.GetCityAttributes().GetOwningCity()) ? VALID_CITY : NO_TARGET;
+    if (plot.IsCity()) {
+        const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
+        if (!owner.IsMinor()) return NO_TARGET;
+        const auto& diplomacy = owner.GetDiplomacy();
+        if (diplomacy.IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
+        const auto owningCity = plot.GetCityAttributes().GetOwningCity();
+        if (City::CManager::GetCity(owningCity)) return VALID_CITY;
+    }
+    return NO_TARGET;
 }
 
 } // namespace GameCore::Unit::Commands
