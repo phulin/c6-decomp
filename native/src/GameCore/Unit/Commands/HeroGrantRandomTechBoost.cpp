@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void HeroGrantRandomTechBoost::Register() {
 
 // Linux XP2 RVA 0x2d86d60
 HeroGrantRandomTechBoost* HeroGrantRandomTechBoost::Create() {
-    return new HeroGrantRandomTechBoost();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantRandomTechBoost.cpp",
+        36, 51, 0) HeroGrantRandomTechBoost();
 }
 
 // Linux XP2 RVA 0x2d86dd0
