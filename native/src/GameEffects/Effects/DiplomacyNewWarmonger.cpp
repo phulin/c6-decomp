@@ -7,6 +7,7 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -25,6 +26,26 @@ bool GameEffects::Effects::DiplomacyNewWarmonger::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23dc260
+bool DiplomacyNewWarmonger::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const int grievances = GetOwner()->GetDiplomacy().GetGrievancesFromPlayer(object->GetID());
+    int value = 0;
+    if (grievances > 0) {
+        value = grievances * m_PercentOfGrievances / -100;
+        if (value < m_LowerLimit)
+            value = m_LowerLimit;
+    }
+    SetModifierValue(value);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc2e0
+bool DiplomacyNewWarmonger::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23dc170
 const char * DiplomacyNewWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_NEW_WARMONGER"; }
