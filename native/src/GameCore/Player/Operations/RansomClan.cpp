@@ -10,6 +10,7 @@
 #include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Player::Operations {
 
@@ -40,7 +41,9 @@ bool RansomClan::Read(::Serialization::IStream & loadFrom) {
 
 // Linux XP2 RVA 0x26a6a40
 BaseHandler * RansomClan::Create() {
-    return new RansomClan();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.cpp",
+        210, 51, 0) RansomClan();
 }
 
 } // namespace GameCore::Player::Operations
