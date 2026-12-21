@@ -35,12 +35,11 @@ void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2377a20
 bool CityTransferTypeMatches::OnInitialize(const RequirementParameters& parameters) {
-    ArgumentProcessor arguments(parameters);
-    const auto type = static_cast<GameCore::CityTransferTypes>(
-        GameCore::Utilities::MakeHash(arguments.GetStringValue("TransferType", "").c_str()));
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
+    const GameCore::CityTransferTypes type = static_cast<GameCore::CityTransferTypes>(GameCore::Utilities::MakeHash(
+        ArgumentProcessor(parameters).GetStringValue("TransferType", "").c_str()));
+    const GameEffects::ICityInterface* view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<GameEffects::ICityInterface>();
+    const GameCore::City::Instance* city = view ? view->GetCity() : nullptr;
     SetState(city && city->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && city->GetLastTransferType() == type
         ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
