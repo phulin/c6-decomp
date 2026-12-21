@@ -6,6 +6,8 @@
 #include "GameCore/Events/TurnRequest/RequestSubTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/ActionTypes.hpp"
+#include "GameCore/AllowanceTypes.hpp"
+#include "GameCore/LocalOptions/MapType.hpp"
 #include "GameCore/PlayerColorTypes.hpp"
 
 class FAutoArchiveFactory;
@@ -15,7 +17,7 @@ namespace Types {
 template<class, class> class Vector;
 namespace LinearAlloc { template<unsigned int, unsigned int> struct Default; }
 }
-namespace Data { class TypedVariantMap; }
+namespace Data { class TypedVariantMap; class TypedVariantVectorMap; }
 namespace Serialization { class MemoryOStream; class OStream; }
 
 namespace GameCore::Interfaces {
@@ -25,8 +27,9 @@ class ILoggingManager1;
 class IAchievements1;
 class IHallofFame1;
 
-// Civ6 EngineUtility address point 0x53a6c90 through IsRequestingPlayerReactivation
-// at +0x120. Message, event, path list and manager result types are inferred.
+// Civ6 EngineUtility address point 0x53a6c90 through GetCapabilityAllowance
+// at +0x168 (0x32b5100). Message, event, configuration, path and manager
+// result types are inferred from the host implementations and XP2 callers.
 class IEngineUtility1 : public ICvUnknown {
 public:
     // XP2 declaration 0x290bbc0
@@ -66,6 +69,15 @@ public:
     virtual FAutoArchiveFactory* GetAutoArchiveFactory() const = 0;
     virtual void ActionProcessed(ActionTypes) const = 0;
     virtual bool IsRequestingPlayerReactivation(PlayerTypes) const = 0;
+    virtual void SetConfiguration(const Data::TypedVariantMap&) = 0;
+    virtual int SendConfigurationEvent(unsigned int, const Data::TypedVariantVectorMap&, Data::TypedVariantMap*) = 0;
+    virtual const char* GetGameplayDatabaseUri() const = 0;
+    virtual const char* GetConfigurationDatabaseUri() const = 0;
+    virtual bool IsModPath(const wchar_t*) const = 0;
+    virtual bool ResolveModPath(const wchar_t*, ::String::BufferIOPath<260>&) const = 0;
+    virtual const LocalOptions::MapType& GetLocalOptions() = 0;
+    virtual const LocalOptions::MapType& GetLocalOptions(unsigned int) = 0;
+    virtual AllowanceTypes GetCapabilityAllowance(PlayerTypes, unsigned int) const = 0;
 };
 
 } // namespace GameCore::Interfaces
