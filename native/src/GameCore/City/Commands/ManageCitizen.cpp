@@ -30,7 +30,14 @@
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& readFrom);
+IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
+}
+
 namespace GameCore::City::Commands {
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281a7c0
 GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
@@ -41,6 +48,25 @@ GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
 
 // Linux XP2 RVA 0x281ac10
 ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
+
+// Linux XP2 RVA 0x281a820
+bool ManageCitizen::ClassParameters::Write(Serialization::OStream& saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << eDirective;
+    saveTo << kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281a870
+bool ManageCitizen::ClassParameters::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> eDirective;
+    loadFrom >> kLocation0;
+    return true;
+}
 
 // Linux XP2 RVA 0x281a790
 void ManageCitizen::Register() {
