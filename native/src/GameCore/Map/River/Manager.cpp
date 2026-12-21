@@ -1,6 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "Serialization/FieldStreams.inl"
-#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/River/Manager.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -65,11 +65,6 @@ void River::Manager::DoTurn() {
     UpdateFloods();
 }
 
-// Linux XP2 RVA 0x21d6940
-const GameCore::Map::River::RiverDataModel & River::Manager::GetRiverModel() const {
-    return m_kValues;
-}
-
 // Linux XP2 RVA 0x2a13550
 int River::Manager::GetNumFloodableRivers() const {
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloodableRivers();
@@ -83,11 +78,6 @@ int River::Manager::GetNumFloods() const {
 // Linux XP2 RVA 0x2de9790
 void River::Manager::OnPostWorldBuilderMapLoad() {
     RestoreFloodplains();
-}
-
-// Linux XP2 RVA 0x2d626c0
-GameCore::Map::River::RiverDataModel & River::Manager::EditRiverModel() {
-    return m_kValues;
 }
 
 // Linux XP2 RVA 0x2de9780

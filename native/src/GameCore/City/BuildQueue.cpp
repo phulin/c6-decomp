@@ -1,4 +1,4 @@
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueue.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
@@ -343,16 +343,6 @@ const bool BuildQueue::CanIgnoreStrategicResourceRequirements() const {
 // Linux XP2 RVA 0x242b4a0
 void BuildQueue::ChangeStrategicResourceRequirementModifier(int iDelta) {
     m_xStrategicResourceRequirementModifier += FixedPoint(iDelta * 0.01f);
-}
-
-// Linux XP2 RVA 0x1fe6ee0
-GameCore::City::BuildQueueType & BuildQueue::GetQueue() {
-    return *this;
-}
-
-// Linux XP2 RVA 0x1fe6b80
-const GameCore::City::BuildQueueType & BuildQueue::GetQueue() const {
-    return *this;
 }
 
 // Linux XP2 RVA 0x285d290
