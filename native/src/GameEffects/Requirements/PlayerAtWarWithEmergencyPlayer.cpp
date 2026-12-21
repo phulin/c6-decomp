@@ -30,13 +30,13 @@ void PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b7960
 bool PlayerAtWarWithEmergencyPlayer::OnInitialize(const RequirementParameters& parameters) {
-    ArgumentProcessor argumentProcessor(parameters);
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
-        // Linux XP2 RVA 0x2411b50
-        [this](GameCore::Player::Instance* const& player) {
-            OnPlayerTurnStart(player);
-        });
+    ArgumentProcessor args(parameters);
+    // Linux XP2 RVA 0x2411b50
+    auto listener = [this](const PlayerReference& player) {
+        OnPlayerTurnStart(player);
+    };
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = gameEvents.OnPlayerTurnStarted.Subscribe(listener);
     return true;
 }
 
