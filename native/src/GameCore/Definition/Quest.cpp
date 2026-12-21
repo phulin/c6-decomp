@@ -28,12 +28,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22079c0
 void Quest::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) m_Description = description;
+    else m_Description.Empty();
 }
 
 // Linux XP2 RVA 0x22079e0
 void Quest::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
 }
 
 // Linux XP2 RVA 0x2207a00
@@ -56,18 +58,25 @@ void Quest::SetInstanceReward(const char * instanceReward) {
 
 // Linux XP2 RVA 0x2207b20
 void Quest::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x2207b40
 void Quest::SetQuestType(const char * questType) {
-    m_QuestType = questType ? questType : "";
-    m_QuestTypeHash = questType ? GameCore::Utilities::MakeHash(questType) : 0;
+    if (questType) {
+        m_QuestType = questType;
+        m_QuestTypeHash = GameCore::Utilities::MakeHash(questType);
+    } else {
+        m_QuestType.Empty();
+        m_QuestTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2207b80
 void Quest::SetReward(const char * reward) {
-    m_Reward = reward ? reward : "";
+    if (reward) m_Reward = reward;
+    else m_Reward.Empty();
 }
 
 // Linux XP2 RVA 0x231d840
@@ -89,17 +98,17 @@ const char * Quest::GetDescription() const {
 }
 
 // Linux XP2 RVA 0x2c95780
-const char * Quest::GetInstanceReward() const { return m_InstanceReward ? m_InstanceReward.Get().c_str() : nullptr; }
+const char * Quest::GetInstanceReward() const { return m_InstanceReward.IsValid() ? m_InstanceReward.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2c957b0
 const char * Quest::GetReward() const { return m_Reward.c_str(); }
 
 // Linux XP2 RVA 0x2c97070
-const char * Quest::GetInstanceName() const { return m_InstanceName ? m_InstanceName.Get().c_str() : nullptr; }
+const char * Quest::GetInstanceName() const { return m_InstanceName.IsValid() ? m_InstanceName.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2c970a0
 const char * Quest::GetInstanceDescription() const {
-    return m_InstanceDescription ? m_InstanceDescription.Get().c_str() : nullptr;
+    return m_InstanceDescription.IsValid() ? m_InstanceDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2244210
