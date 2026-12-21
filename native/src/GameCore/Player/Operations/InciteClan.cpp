@@ -10,6 +10,7 @@
 #include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Player::Operations {
 
@@ -40,7 +41,9 @@ bool InciteClan::Read(::Serialization::IStream & loadFrom) {
 
 // Linux XP2 RVA 0x26a6100
 BaseHandler * InciteClan::Create() {
-    return new InciteClan();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp",
+        265, 51, 0) InciteClan();
 }
 
 } // namespace GameCore::Player::Operations
