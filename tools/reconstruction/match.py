@@ -76,6 +76,24 @@ def summarize(results):
                 **{key: counts[key] for key in ("exact", "relocated", "unresolved", "different", "missing")})
 
 
+def brief_differences(profile, results):
+    """Demangle only nonmatches in one process, keeping the full report intact."""
+    rows = [r for r in results if r["status"] not in MATCHES]
+    if not rows:
+        return []
+    names = subprocess.check_output(["c++filt", "-p"], text=True,
+                                    input="".join(r["linkage"] + "\n" for r in rows)).splitlines()
+    lines = []
+    for r, name in zip(rows, names, strict=True):
+        size = ""
+        if "candidate_size" in r:
+            size = f" {r['original_size']}/{r['candidate_size']} B"
+        if r.get("unresolved"):
+            size += f" {len(r['unresolved'])} unresolved"
+        lines.append(f"{profile} {r['rva']} {r['status']}{size}  {name}")
+    return lines
+
+
 def build(args, sources, profiles):
     return compile_sources(sources, profiles, args.tree, args.j, eastl=args.eastl_include,
                            inline_get=args.inline_get, inline_assign=args.inline_assign, includes=args.include)
@@ -193,7 +211,7 @@ def run(args):
                     result["unverified_variants"] = c.unverified_variants
                 results.append(result)
                 matched &= c.status in MATCHES
-                if not args.calibrate and not args.all:
+                if not args.calibrate and not args.all and not args.brief:
                     print(f"{profile} {rva:#x} {c.status}  XP2 {len(c.original)} B, "
                           f"candidate {len(c.candidate)} B, {c.relocations} relocations")
                     if not args.quiet:
@@ -216,7 +234,10 @@ def run(args):
                   for split in sorted({r["split"] for r in results})}
         report["profiles"][profile] = dict(flags=PROFILES.get(profile), summary=stats,
                                            splits=splits, results=results)
-        if args.file or args.all:
+        if args.brief:
+            for line in brief_differences(profile, results):
+                print(line)
+        if args.file or args.all or args.brief:
             print(profile, stats)
         if args.calibrate:
             def rate(group):
@@ -265,9 +286,12 @@ def main():
     parser.add_argument("-j", type=int, default=3)
     parser.add_argument("--limit", type=int, default=48, help="diff lines per method, 0 for unlimited")
     parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
+    parser.add_argument("--brief", action="store_true", help="list only nonmatches with names and sizes")
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
+    if args.brief and (args.inlines or args.calibrate):
+        parser.error("--brief cannot be combined with --inlines or --calibrate")
     if args.loops and not args.calibrate:
         parser.error("--loops requires --calibrate")
     if args.calibrate and (args.rvas or args.source or args.object or args.inlines):

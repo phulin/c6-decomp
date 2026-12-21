@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import candidate_aliases, identify, summarize
+from match import brief_differences, candidate_aliases, identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -54,6 +54,15 @@ class MatcherTest(unittest.TestCase):
             lookup.side_effect = OSError()
             self.assertIsNone(image.unit_file(0x2001))
             self.assertFalse((image.unit_cache / "2001").exists())
+
+    def test_brief_differences_skip_matches_and_keep_missing(self):
+        rows = [dict(status="exact"), dict(status="relocated"),
+                dict(status="unresolved", linkage="_ZN1A1fEv", rva="0x1",
+                     unresolved={4: "unknown"}, original_size=9, candidate_size=9),
+                dict(status="missing", linkage="_ZN1A1gEv", rva="0x2")]
+        self.assertEqual(brief_differences("O1", rows),
+                         ["O1 0x1 unresolved 9/9 B 1 unresolved  A::f", "O1 0x2 missing  A::g"])
+        self.assertFalse(brief_differences("O1", rows[:2]))
 
     def test_strict_bytes_and_size(self):
         self.assertEqual(self.check().status, "exact")
