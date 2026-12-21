@@ -37,12 +37,12 @@ RequirementState PlayerStandingArmyLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetMilitaryStrength(GameCore::DomainTypes::DOMAIN_LAND, true);
     const auto b = subject->GetStats().GetMilitaryStrength(GameCore::DomainTypes::DOMAIN_LAND, true);
-    if (a <= 0 && b <= 0) return RequirementState::NotMet;
     const auto delta = static_cast<unsigned>(a) - b;
     const int magnitude = static_cast<int>(static_cast<int>(delta) < 0 ? 0u - delta : delta);
-    if (magnitude < m_MinimumDelta) return RequirementState::NotMet;
-    const bool met = m_StrengthRatio > 0 ? b >= a * m_StrengthRatio : a >= -(b * m_StrengthRatio);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if ((a > 0 || b > 0) && magnitude >= m_MinimumDelta &&
+        (m_StrengthRatio > 0 ? b >= a * m_StrengthRatio : a >= -(b * m_StrengthRatio)))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
