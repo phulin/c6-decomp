@@ -32,7 +32,8 @@ HeroGrantEnvoy* HeroGrantEnvoy::Create() {
 // Linux XP2 RVA 0x2d86650
 HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
     m_uiCommandTypeHash = Types::GRANT_ENVOY;
-    if (const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash)) {
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
         m_iSuzerainFaith = static_cast<int>(command->GetProperty(0xd96c32eu));
     }
     Initialize();

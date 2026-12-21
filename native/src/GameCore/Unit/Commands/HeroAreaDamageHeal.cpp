@@ -24,7 +24,8 @@ HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
 // Linux XP2 RVA 0x2d83a30
 HeroAreaDamageHeal::HeroAreaDamageHeal() {
     m_uiCommandTypeHash = Types::AREA_DAMAGE_HEAL;
-    if (const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash)) {
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
         m_iStrength = static_cast<int>(command->GetProperty(0xef75826bu));
     }
     Initialize();

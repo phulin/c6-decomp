@@ -55,7 +55,8 @@ const HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::GetParameters(const
 // Linux XP2 RVA 0x2d87ff0
 HeroNavalGoldRaid::HeroNavalGoldRaid() {
     m_uiCommandTypeHash = Types::NAVAL_GOLD_RAID;
-    if (const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash)) {
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
         m_iBaseRaidGold = static_cast<int>(command->GetProperty(0xef58e16au));
     }
     Initialize();
