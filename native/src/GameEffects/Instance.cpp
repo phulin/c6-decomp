@@ -1,4 +1,16 @@
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+
+// Linux XP2 RVA 0x2329200
+GameCore::Game::Signals& GameEffects::Instance::GetSignals() {
+    return GameCore::Context::Globals::GetGame()->GetSignals();
+}
+
+// Linux XP2 RVA 0x2329210
+const GameCore::Game::Signals& GameEffects::Instance::GetSignals() const {
+    return GameCore::Context::Globals::GetGame()->GetSignals();
+}
 
 // Linux XP2 RVA 0x2329220
 GameEffects::GameEventHandler & GameEffects::Instance::GetGameEventHandler() { return m_GameEventHandler; }

@@ -7,6 +7,8 @@
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 
+#include <sstream>
+
 // Linux XP2 RVA 0x233a5c0
 int GameEffects::Requirements::ConstRequirement::GetInstanceId() const {
     return m_Id;
@@ -36,6 +38,16 @@ bool GameEffects::Requirements::ConstRequirement::IsEphemeral() const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x233a7c0
+const std::string& ConstRequirement::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        text << GetInstanceId() << ":" << ConstRequirement::GetDefinition()->GetId();
+        m_String = text.str();
+    }
+    return m_String;
+}
 
 // Linux XP2 RVA 0x233a640
 bool ConstRequirement::GetProgress(int & current, int & total) const {
