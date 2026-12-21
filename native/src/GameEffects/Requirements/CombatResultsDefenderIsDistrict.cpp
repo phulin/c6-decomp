@@ -18,10 +18,10 @@ void CombatResultsDefenderIsDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2377ff0
 bool CombatResultsDefenderIsDistrict::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor argumentProcessor(parameters);
-    const auto* combatResults = GetSubject()->QueryInterface<ICombatResultsInterface>();
     RequirementState state = RequirementState::NeverMet;
-    if (combatResults) {
-        state = combatResults->GetCombatResults()->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)
+    if (const auto* combatResults = GetSubject()->QueryInterface<ICombatResultsInterface>()) {
+        const auto* results = combatResults->GetCombatResults();
+        state = results->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)
             ? RequirementState::AlwaysMet
             : RequirementState::NeverMet;
     }

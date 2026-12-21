@@ -37,8 +37,9 @@ bool UnitOnCoast::OnInitialize(const GameEffects::RequirementParameters & parame
     m_bWater = argumentProcessor.GetBooleanValue("Water", false);
 
     const auto & subject = GetSubject();
-    if (!subject->QueryInterface<IPlotInterface>() ||
-        !subject->TryQueryInterface<IUnitInterface>()) return true;
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    if (!unit) return true;
     auto & signals = parameters.GameEffects.GetSignals();
     m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x240a030

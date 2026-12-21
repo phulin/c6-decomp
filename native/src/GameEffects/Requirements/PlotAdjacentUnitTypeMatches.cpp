@@ -85,7 +85,9 @@ bool PlotAdjacentUnitTypeMatches::OnInitialize(const RequirementParameters& para
         args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
 
     const auto& subject = GetSubject();
-    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    if (unit) {
         m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
                    const GameCore::PlotCoord& to) {

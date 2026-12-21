@@ -56,7 +56,9 @@ bool PlotUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) 
     m_iLayerIndex = args.GetNumericValue("LayerIndex", FixedPointT<8>(0)).AsInt();
 
     const auto& subject = GetSubject();
-    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    if (unit) {
         m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2407900
             [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,

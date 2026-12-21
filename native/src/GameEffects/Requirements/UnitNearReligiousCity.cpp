@@ -46,7 +46,9 @@ bool UnitNearReligiousCity::OnInitialize(const GameEffects::RequirementParameter
     m_bFriendlyCity = args.GetBooleanValue("FriendlyCity", false);
 
     const auto & subject = GetSubject();
-    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    if (unit) {
         m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2409d90
             [this](GameCore::Unit::Instance * unit, const GameCore::PlotCoord & from, const GameCore::PlotCoord & to) {

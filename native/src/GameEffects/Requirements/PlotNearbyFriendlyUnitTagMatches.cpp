@@ -55,7 +55,9 @@ bool PlotNearbyFriendlyUnitTagMatches::OnInitialize(const GameEffects::Requireme
     m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
 
     const auto& subject = GetSubject();
-    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    if (unit) {
         m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2418ad0
             [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
