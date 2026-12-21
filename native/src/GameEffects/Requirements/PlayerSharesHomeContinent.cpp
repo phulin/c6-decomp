@@ -87,10 +87,13 @@ RequirementState PlayerSharesHomeContinent::Test() {
     const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
     const auto& context = GameCore::Context::Globals::GetPlayer(contextId);
     const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
-    if (contextId == subjectId) return RequirementState::NotMet;
-    return context.GetCapitalContinent() == subject.GetCapitalContinent() &&
-                   context.GetCapitalContinent() != GameCore::ContinentTypes::NO_CONTINENT
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (contextId != subjectId) {
+        if (context.GetCapitalContinent() == subject.GetCapitalContinent()) {
+            if (context.GetCapitalContinent() != GameCore::ContinentTypes::NO_CONTINENT)
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
