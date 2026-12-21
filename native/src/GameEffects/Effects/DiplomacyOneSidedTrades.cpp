@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Effects/DiplomacyOneSidedTrades.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -8,6 +9,8 @@
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +28,26 @@ bool GameEffects::Effects::DiplomacyOneSidedTrades::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23677c0
+bool DiplomacyOneSidedTrades::Apply(const GameEffects::PlayerReference& object, int modifierId) {
+    const GameCore::PlayerTypes player = object->GetID();
+    const int tradeValue = GameCore::Context::Globals::GetPlayer(player)
+        .GetDiplomacy().GetBlackboard().GetOneSidedTradeValueTo(GetOwner()->GetID());
+
+    if (tradeValue > 0 && m_TradeValuePerModifierPoint != 0) {
+        const int currentValue = GetOwner()->GetDiplomacy().GetBlackboard()
+            .GetDiplomaticModifierFrom(player, GameCore::DiplomaticVisibilityTypes::NO_VISIBILITY,
+                                       modifierId).AsInt();
+        const int modifierValue = tradeValue / m_TradeValuePerModifierPoint;
+        const int remainingValue = GetMaxValue() - currentValue;
+        SetModifierValue(remainingValue > modifierValue ? modifierValue : remainingValue);
+        DiplomacySimpleEffect::Apply(object, modifierId);
+        DiplomacySimpleEffect::Remove(object, modifierId);
+    }
+
+    return true;
+}
 
 // Linux XP2 RVA 0x2367710
 const char * DiplomacyOneSidedTrades::GetTypeName() { return "EFFECT_DIPLOMACY_ONE_SIDED_TRADES"; }
