@@ -1,6 +1,9 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustExtraUnitCopyTag.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -19,6 +22,9 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -56,6 +62,58 @@ bool AdjustExtraUnitCopyTag::Initialize(const GameEffects::EffectParameters & pa
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Tag = args.GetStringValue("Tag", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x234bca0
+bool AdjustExtraUnitCopyTag::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * cityInterface = object->TryQueryInterface<GameEffects::ICityInterface>();
+    auto * playerInterface = object->TryQueryInterface<GameEffects::IPlayerInterface>();
+    if (cityInterface) {
+        auto * city = cityInterface->EditCity();
+        if (city) return Apply(city);
+    } else if (playerInterface) {
+        auto * player = playerInterface->EditPlayer();
+        if (player) return Apply(player);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x234bd10
+bool AdjustExtraUnitCopyTag::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeExtraUnitCopyTag(m_Tag, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bd80
+bool AdjustExtraUnitCopyTag::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeExtraUnitCopyTag(m_Tag, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234bdf0
+bool AdjustExtraUnitCopyTag::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    auto * cityInterface = object->TryQueryInterface<GameEffects::ICityInterface>();
+    auto * playerInterface = object->TryQueryInterface<GameEffects::IPlayerInterface>();
+    if (cityInterface) {
+        auto * city = cityInterface->EditCity();
+        if (city) return Remove(city);
+    } else if (playerInterface) {
+        auto * player = playerInterface->EditPlayer();
+        if (player) return Remove(player);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x234be60
+bool AdjustExtraUnitCopyTag::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().ChangeExtraUnitCopyTag(m_Tag, static_cast<int>(0u - m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234bed0
+bool AdjustExtraUnitCopyTag::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeExtraUnitCopyTag(m_Tag, static_cast<int>(0u - m_Amount));
     return true;
 }
 
