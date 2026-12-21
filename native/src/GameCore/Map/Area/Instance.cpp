@@ -146,8 +146,6 @@ void Area::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBo
 
 namespace GameCore::Map::Area {
 
-void Instance::SetID(int id) { m_iID = id; }
-
 // Linux XP2 RVA 0x2cc5490
 bool Instance::HasNoFlatCoast() const {
     return GetCoastalPlotCount() == GetCoastalHillMountainCount();

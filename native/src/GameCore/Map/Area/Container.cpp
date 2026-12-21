@@ -14,7 +14,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameCore/Map/Area/Container.hpp"
-#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
 
 // Linux XP2 RVA 0x2cec5a0
