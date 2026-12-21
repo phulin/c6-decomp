@@ -48,7 +48,7 @@ RequirementSetReferenceList CollectionRequirement::GetInnerRequirementSets() con
     sets.reserve(m_CollectionItemRequirements.size());
     for (const auto& item : m_CollectionItemRequirements) {
         auto set = std::get<1>(item);
-        if (set) sets.push_back(set);
+        if (set) sets.emplace_back(set);
     }
     return sets;
 }
