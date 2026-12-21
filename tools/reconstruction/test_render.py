@@ -38,6 +38,10 @@ class RenderTest(unittest.TestCase):
                    for name, rva in (("GetContext", 0x233ad90), ("GetSubject", 0x2339b70))]
         base = self.draw(record("GameEffects::Requirements::SimpleRequirement", *getters))
         self.assertEqual(base.count("() const final;"), 2)
+        getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
+                   for name, rva in (("GetContext", 0x233a5f0), ("GetSubject", 0x233a600))]
+        const = self.draw(record("GameEffects::Requirements::ConstRequirement", *getters))
+        self.assertEqual(const.count("() const final;"), 2)
         self.assertNotIn("final;", self.draw(record("GameEffects::IRequirement", *getters)))
 
     def test_access_virtual_order_and_artificials(self):

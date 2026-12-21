@@ -30,8 +30,8 @@ void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23864a0
 bool PlayerIsMinor::OnInitialize(const RequirementParameters&) {
-    const auto* view = ConstRequirement::GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!view) view = ConstRequirement::GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
     const bool met = player && !player->IsMajor() && !player->IsBarbarian();
     SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);

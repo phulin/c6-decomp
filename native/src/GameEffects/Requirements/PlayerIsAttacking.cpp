@@ -34,8 +34,8 @@ void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2385e10
 bool PlayerIsAttacking::OnInitialize(const RequirementParameters&) {
-    const auto* owner = ConstRequirement::GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = ConstRequirement::GetSubject()->QueryInterface<IProposedCombatInterface>();
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
     bool met = false;
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
