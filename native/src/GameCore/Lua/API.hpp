@@ -6,6 +6,7 @@
 
 // XP2's C++ Lua entry points. The generated tree supplies the HKS types
 // but omits namespace and global functions.
+int lua_gc(lua_State*, int, int);
 int lua_gettop(lua_State*);
 void lua_settop(lua_State*, int);
 void lua_remove(lua_State*, int);
@@ -18,6 +19,7 @@ void lua_pushnumber(lua_State*, lua_Number);
 void lua_pushstring(lua_State*, const char*);
 void lua_pushlightuserdata(lua_State*, void*);
 int lua_type(lua_State*, int);
+int lua_isfunction(lua_State*, int);
 int lua_isnil(lua_State*, int);
 int lua_isboolean(lua_State*, int);
 int lua_isstring(lua_State*, int);
@@ -32,6 +34,7 @@ void lua_getglobal(lua_State*, const char*);
 void lua_setglobal(lua_State*, const char*);
 void lua_getfield(lua_State*, int, const char*);
 void lua_setfield(lua_State*, int, const char*);
+int lua_next(lua_State*, int);
 void lua_rawget(lua_State*, int);
 void lua_rawset(lua_State*, int);
 void lua_rawseti(lua_State*, int, int);

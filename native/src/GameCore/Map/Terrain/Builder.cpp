@@ -37,7 +37,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
-#include "GameCore/Map/Generator.hpp"
+#include "GameCore/Map/Generator.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
