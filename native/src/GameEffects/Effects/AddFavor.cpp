@@ -41,17 +41,14 @@ bool AddFavor::Initialize(const GameEffects::EffectParameters & parameters) {
 
 // Linux XP2 RVA 0x23cc8d0
 bool AddFavor::Apply(GameEffects::PlayerReference object) {
-    GameCore::Player::Congress *congress;
-    int amount;
+    using GameCore::Player::Congress;
     if (m_Owner->TryQueryInterface<GameEffects::IEmergencyInterface>()) {
-        const int percent = 100 + GameCore::Player::Congress::Get(object->GetID()).GetEmergencyMemberFavorModifier();
-        amount = m_iAmount * percent / 100;
-        congress = &GameCore::Player::Congress::Edit(object->GetID());
+        const int newAmount = m_iAmount *
+            (100 + Congress::Get(object->GetID()).GetEmergencyMemberFavorModifier()) / 100;
+        Congress::Edit(object->GetID()).ChangeDiplomaticFavor(newAmount, GameCore::FavorChangeReason::UNKNOWN);
     } else {
-        congress = &GameCore::Player::Congress::Edit(object->GetID());
-        amount = m_iAmount;
+        Congress::Edit(object->GetID()).ChangeDiplomaticFavor(m_iAmount, GameCore::FavorChangeReason::UNKNOWN);
     }
-    congress->ChangeDiplomaticFavor(amount, GameCore::FavorChangeReason::UNKNOWN);
     return true;
 }
 
