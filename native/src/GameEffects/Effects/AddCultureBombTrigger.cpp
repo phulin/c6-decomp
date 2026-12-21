@@ -23,6 +23,18 @@ const char * AddCultureBombTrigger::GetTypeName() { return "EFFECT_ADD_CULTURE_B
 // Linux XP2 RVA 0x23439f0
 void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2343b30
+bool AddCultureBombTrigger::Apply(GameEffects::PlayerReference object) {
+    if (m_eBuilding != GameCore::BuildingTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eBuilding, m_bCaptureOwned);
+    } else if (m_eDistrict != GameCore::DistrictTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eDistrict, m_bCaptureOwned);
+    } else if (m_eImprovement != GameCore::ImprovementTypes(-1)) {
+        object->EditCulture().AddCultureBombTrigger(m_eImprovement, m_bCaptureOwned);
+    }
+    return true;
+}
+
 } // namespace GameEffects::Effects
 
 namespace GameEffects::Effects {
