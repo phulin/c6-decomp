@@ -1044,7 +1044,7 @@ bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
 
 // Linux XP2 RVA 0x2894cf0
 void Instance::ChangePopulation(int iChange) {
-    int population = static_cast<int>(unsigned(m_iPopulation.get()) + iChange);
+    int population = m_iPopulation.get() + iChange;
     if (population <= 0) return;
     m_iPopulation = static_cast<int>(population);
     EditCitizens().ChangeNumCitizens(iChange);
@@ -1094,7 +1094,8 @@ GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
 // Linux XP2 RVA 0x2897780
 void Instance::GetCityYields(GameCore::City::Instance::CityYieldsArray & yields) const {
     yields.resize(Definitions::GetYieldDefinitions().GetCount());
-    for (uint i = 0; i < yields.size(); ++i) yields[i] = CalculateYield(YieldTypes(i), true);
+    for (std::size_t i = 0; i < yields.size(); ++i)
+        yields[i] = CalculateYield(YieldTypes(i), true);
 }
 
 // Linux XP2 RVA 0x2898780
