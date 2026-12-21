@@ -48,11 +48,14 @@ bool PlayerHasPantheon::OnInitialize(const RequirementParameters& parameters) {
 RequirementState PlayerHasPantheon::Test() {
     const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!belief || !view) return RequirementState::NotMet;
-    const auto type = std::get<0>(belief->GetBelief());
-    const auto* subject = view->GetPlayer();
-    return subject && subject->GetReligion().GetPantheon() == type
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (belief && view) {
+        const auto type = std::get<0>(belief->GetBelief());
+        if (const auto* subject = view->GetPlayer()) {
+            if (subject->GetReligion().GetPantheon() == type)
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
