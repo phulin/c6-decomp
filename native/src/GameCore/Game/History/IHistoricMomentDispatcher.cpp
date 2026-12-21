@@ -49,14 +49,8 @@ namespace GameCore::Game::History {
 // Linux XP2 RVA 0x29ed5b0
 BuildingConstructedMomentDispatcher::~BuildingConstructedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed6b0
-CombatOccurredMomentDispatcher::~CombatOccurredMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed710
 DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed770
-GovernmentEnactedMomentDispatcher::~GovernmentEnactedMomentDispatcher() = default;
 
 // Linux XP2 RVA 0x29ed790
 // Linux XP2 RVA 0x29eda10
