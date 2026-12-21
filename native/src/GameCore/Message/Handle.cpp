@@ -20,8 +20,10 @@ bool Handle::Unsubscribe() {
 }
 
 // Linux XP2 RVA 0x2d520a0
-Handle::Handle(Handle&& rhs)
-    : m_handle(std::exchange(rhs.m_handle, 0)), m_event(std::exchange(rhs.m_event, nullptr)) {}
+Handle::Handle(Handle&& rhs) : m_handle(rhs.m_handle), m_event(rhs.m_event) {
+    rhs.m_handle = 0;
+    rhs.m_event = nullptr;
+}
 
 // Linux XP2 RVA 0x2d520c0
 Handle& Handle::operator=(Handle&& rhs) {
@@ -35,8 +37,10 @@ Handle& Handle::operator=(Handle&& rhs) {
 
 // Linux XP2 RVA 0x2d520e0
 std::size_t Handle::clear() {
+    const std::size_t handle = m_handle;
+    m_handle = 0;
     m_event = nullptr;
-    return std::exchange(m_handle, 0);
+    return handle;
 }
 
 // Linux XP2 RVA 0x200d9c0
