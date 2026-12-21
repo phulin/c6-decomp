@@ -53,13 +53,22 @@ const char * Civilization::GetCivilizationType() const { return m_CivilizationTy
 
 // Linux XP2 RVA 0x21ef930
 void Civilization::SetAdjective(const char * adjective) {
-    m_Adjective = adjective ? adjective : "";
+    if (adjective) {
+        m_Adjective = adjective;
+    } else {
+        m_Adjective.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ef950
 void Civilization::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ef990
@@ -76,12 +85,20 @@ void Civilization::SetEthnicity(const char * ethnicity) {
 
 // Linux XP2 RVA 0x21efa50
 void Civilization::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21efa70
 void Civilization::SetStartingCivilizationLevelType(const char * startingCivilizationLevelType) {
-    m_StartingCivilizationLevelType = startingCivilizationLevelType ? startingCivilizationLevelType : "";
+    if (startingCivilizationLevelType) {
+        m_StartingCivilizationLevelType = startingCivilizationLevelType;
+    } else {
+        m_StartingCivilizationLevelType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b330
@@ -96,7 +113,7 @@ const char * Civilization::GetTypeName() const { return m_CivilizationType.c_str
 const char * Civilization::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x28e8a20
-const char * Civilization::GetDescription() const { return m_Description ? m_Description.Get().c_str() : nullptr; }
+const char * Civilization::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x28e8a50
 const char * Civilization::GetStartingCivilizationLevelType() const { return m_StartingCivilizationLevelType.c_str(); }
