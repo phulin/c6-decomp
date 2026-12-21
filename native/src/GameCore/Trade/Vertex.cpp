@@ -20,6 +20,7 @@
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "Types/BitwiseHash.inl"
 
 namespace GameCore::Trade {
 
@@ -55,12 +56,7 @@ bool Vertex::IsValid() const {
 size_t Vertex::GetHash() const {
     auto packed = (static_cast<uint64_t>(m_eType) << 48) |
                   (static_cast<uint64_t>(m_iData1) << 32) | static_cast<uint64_t>(m_iData2);
-    uint32_t hash = 0x811c9dc5;
-    for (unsigned i = 0; i < 8; ++i) {
-        hash = (hash ^ static_cast<uint8_t>(packed)) * 0x1000193u;
-        packed >>= 8;
-    }
-    return hash;
+    return std::MSVC2012::Detail::_Bitwise_hash<unsigned long>{}(packed);
 }
 
 // Linux XP2 RVA 0x2bf8680
@@ -98,15 +94,20 @@ bool Vertex::HasActiveTradingPost(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2bf7f10
 void Vertex::Write(::Serialization::OStream & saveTo) const {
-    saveTo << 1 << static_cast<int>(m_eType) << m_iData1 << m_iData2;
+    saveTo << 1;
+    saveTo << static_cast<int>(m_eType);
+    saveTo << m_iData1;
+    saveTo << m_iData2;
 }
 
 // Linux XP2 RVA 0x2bf7f90
 void Vertex::Read(::Serialization::IStream & loadFrom) {
     int version, type;
-    loadFrom >> version >> type;
+    loadFrom >> version;
+    loadFrom >> type;
     m_eType = static_cast<VertexTypes>(type);
-    loadFrom >> m_iData1 >> m_iData2;
+    loadFrom >> m_iData1;
+    loadFrom >> m_iData2;
 }
 
 // Linux XP2 RVA 0x2bfe340
