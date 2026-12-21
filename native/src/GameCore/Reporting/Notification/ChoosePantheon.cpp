@@ -49,8 +49,11 @@ Instance* ChoosePantheon::Create(Notifications::Types eType, PlayerTypes ePlayer
 // Linux XP2 RVA 0x2d29f70
 bool ChoosePantheon::IsExpired() const {
     const auto& player = GetPlayer();
-    return !player.IsHuman() || player.GetReligion().HasCreatedPantheon() ||
-        !player.GetReligion().CanCreatePantheon(true);
+    if (player.IsHuman() && !player.GetReligion().HasCreatedPantheon() &&
+        player.GetReligion().CanCreatePantheon(true)) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
