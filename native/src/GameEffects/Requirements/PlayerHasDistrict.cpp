@@ -6,8 +6,12 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -30,6 +34,20 @@ const char * PlayerHasDistrict::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_D
 // Linux XP2 RVA 0x23bcd60
 void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23bcd70
+bool PlayerHasDistrict::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_eDistrict = static_cast<GameCore::DistrictTypes>(args.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x2413fa0
+        [this](const GameCore::District::Instance* district, bool) {
+            OnDistrictCompleted(district, false);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x23bce80
 // Linux XP2 RVA 0x23bcee0
 PlayerHasDistrict::~PlayerHasDistrict() {
@@ -47,6 +65,13 @@ RequirementState PlayerHasDistrict::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bcf70
+void PlayerHasDistrict::OnDistrictCompleted(const GameCore::District::Instance* district, bool) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = view->GetPlayer();
+    if (player && player->GetID() == district->GetOwner()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
