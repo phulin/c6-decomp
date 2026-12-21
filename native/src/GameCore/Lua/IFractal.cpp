@@ -15,7 +15,13 @@ void IFractal::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb1ce0
 int IFractal::pRegister(lua_State* L) {
-    GameCore::Lua::detail::pushGlobalTable(L, "Fractal", 3);
+    lua_getglobal(L, "Fractal");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 3);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Fractal");
+    }
     hks_pushnamedcclosure(L, lCreate, 0, "lCreate", 0);
     lua_setfield(L, -2, "Create");
     hks_pushnamedcclosure(L, lCreateRifts, 0, "lCreateRifts", 0);
