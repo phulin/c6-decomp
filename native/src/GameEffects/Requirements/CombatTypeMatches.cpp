@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CombatTypeMatches.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -18,6 +19,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,5 +31,20 @@ const char * CombatTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x2378080
 void CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2378090
+bool CombatTypeMatches::OnInitialize(const RequirementParameters & parameters) {
+    const ArgumentProcessor arguments(parameters);
+    const auto combatType = static_cast<GameCore::CombatTypes>(
+        GameCore::Utilities::MakeHash(arguments.GetStringValue("CombatType", "").c_str()));
+    RequirementState state = RequirementState::NeverMet;
+    if (const auto * subject = GetSubject()->QueryInterface<IProposedCombatInterface>()) {
+        state = subject->GetCombat()->CombatType == combatType
+            ? RequirementState::AlwaysMet
+            : RequirementState::NeverMet;
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
