@@ -282,6 +282,112 @@ def verified_peer(image, obj, name, peer, aliases):
     return result.status in ("exact", "relocated")
 
 
+# Clang numbers internal lambdas across an entire translation unit. The
+# per-file build renumbers them. Keep all enclosing names and argument types.
+def closure_key(name):
+    if not name.startswith("_Z") or name.count("$_") != 1:
+        return None
+    token = re.search(r"(\d+)\$_(\d+)", name)
+    if not token or int(token[1]) != 2 + len(token[2]):
+        return None
+    return name[:token.start()] + "$_" + name[token.end():]
+
+
+def closure_candidates(image, name):
+    if not hasattr(image, "closures"):
+        image.closures = defaultdict(list)
+        for table in (image.functions, image.vtables):
+            for key, entries in table.items():
+                if "$_" in key and (normalized := closure_key(key)):
+                    image.closures[normalized].extend(entries)
+    return image.closures.get(closure_key(name), ())
+
+
+def closure_callback(image, obj, peer, func, aliases, depth):
+    """Follow libc++'s forwarding thunks to the lambda's actual call operator.
+
+    The XP2 assembler can encode the final jump as rel8 in the shared text
+    section. Separate function sections require a rel32 relocation. This
+    traversal only identifies the table, never scores either thunk as matched.
+    """
+    for _ in range(3):
+        if (not closure_key(func.name) or closure_key(func.name) != closure_key(peer.name)
+                or func.info != 2 or peer.info != 2):
+            return None
+        if func.name.startswith("_ZZ"):
+            result = compare(image, peer, obj, func, aliases, depth + 1)
+            if result.status in ("exact", "relocated"):
+                return dict(symbol=func.name, peer=peer.name, address=hex(peer.value),
+                            references=result.evidence)
+            return None
+        if not func.name.startswith(("_ZNSt3__110__function6__funcI", "_ZNSt3__128__invoke_void_return_wrapper")):
+            return None
+        actual, expected = obj.code(func), image.code(peer)
+        rels = obj.relocations[func.section]
+        if (len(rels) != 1 or rels[0].kind != PC32 or rels[0].addend != -4
+                or rels[0].offset != func.value + len(actual) - 4 or actual[-5:] != b"\xe9\0\0\0\0"):
+            return None
+        prefix = actual[:-5]
+        if not expected.startswith(prefix):
+            return None
+        jump = expected[len(prefix):]
+        if not ((len(jump) == 2 and jump[0] == 0xeb) or (len(jump) == 5 and jump[0] == 0xe9)):
+            return None
+        destination = peer.value + len(expected) + int.from_bytes(jump[1:], "little", signed=True)
+        func = rels[0].symbol
+        if func.info == 3 and not func.value:
+            local = obj.locals.get(func.section, ())
+            if len(local) != 1 or local[0].value:
+                return None
+            func = local[0]
+        peers = [t for t in closure_candidates(image, func.name) if t.value == destination]
+        if len(peers) != 1:
+            return None
+        peer = peers[0]
+    return None
+
+
+def closure_table(image, obj, sym, targets, aliases, depth):
+    """Identify libc++ 6 __func by the actual call operator in both tables."""
+    if depth >= 8 or not sym.name.startswith("_ZTVNSt3__110__function6__funcI") or sym.size != 88:
+        return None
+    # Two ABI prefix words, two destructor entries, both clone overloads,
+    # destroy, destroy_deallocate, operator(), target and target_type.
+    slots = [r for r in obj.relocations[sym.section] if r.offset == sym.value + 64]
+    if len(slots) != 1 or slots[0].kind != 1 or slots[0].addend:
+        return None
+    func = slots[0].symbol
+    if func.info == 3 and not func.value:
+        local = obj.locals.get(func.section, ())
+        if len(local) != 1 or local[0].value:
+            return None
+        func = local[0]
+    if func.info != 2 or not func.name.startswith("_Z" + sym.name[4:-1] + "clE"):
+        return None
+    matches = []
+    for target in targets:
+        if target.info != sym.info or target.size != sym.size:
+            continue
+        sec = image.sections[target.section]
+        start = target.value - sec.address
+        if sec.name != ".data.rel.ro" or not 0 <= start <= sec.size - target.size:
+            continue
+        address, = Struct("<Q").unpack_from(image.data, sec.offset + start + 64)
+        for peer in closure_candidates(image, func.name):
+            if (peer.info != 2 or peer.value != address
+                    or not peer.name.startswith("_Z" + target.name[4:-1] + "clE")):
+                continue
+            callback = closure_callback(image, obj, peer, func, aliases, depth)
+            if callback:
+                matches.append((target, dict(kind="vtable", symbol=sym.name, peer=target.name,
+                                             address=hex(target.value), call=hex(address),
+                                             callback=callback)))
+    if len(matches) != 1:
+        return None
+    target, proof = matches[0]
+    return target.value, proof
+
+
 def local_target(image, obj, rel, aliases, depth, caller):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
@@ -310,6 +416,10 @@ def local_target(image, obj, rel, aliases, depth, caller):
         targets = [t for t in targets if image.local_files.get(t) == owner]
     if len(candidates) != 1 or candidates[0] != sym or not sym.size:
         return None
+    if not targets and kind in ("function", "vtable") and closure_key(sym.name):
+        targets = closure_candidates(image, sym.name)
+        if kind == "vtable":
+            return closure_table(image, obj, sym, targets, aliases, depth)
     if kind == "function":
         # File-local helpers can share a name across compilation units. Only
         # use the helper body to disambiguate, never the caller displacement.
@@ -337,6 +447,8 @@ def local_target(image, obj, rel, aliases, depth, caller):
                     not image.literal_matches(target.value, obj.data[sec.offset:sec.offset + sec.size])):
                 return None
     proof = dict(kind=kind, symbol=sym.name, address=hex(target.value))
+    if target.name != sym.name:
+        proof["peer"] = target.name
     if owner:
         proof["unit"] = owner
     if kind == "function":

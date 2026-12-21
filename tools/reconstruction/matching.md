@@ -25,7 +25,9 @@ They measure registered symbols in `native/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live
 in the sibling .inl. Regenerate the headers after editing those definitions
 with `python3 -B tools/reconstruction/generate.py`. The generator places them
-after their class declarations so every caller sees the same definition.
+after their class declarations. An in-class default destructor instead
+replaces its exact declaration at the recorded address, preserving the
+class's choice of key function.
 Only rows marked `inline` or `source-inline` require weak emission. The
 latter keeps the existing Debug source batch. Check original ELF binding
 and the compiled body before moving a method. Other bodies, including
@@ -48,6 +50,26 @@ objdump diffs, `--quiet` to suppress them, and `--json path` for detailed
 per-address results. A normal comparison returns 0 when all selected cases
 match, 1 for a difference or unresolved case, and 2 for a usage or build error.
 A completed calibration returns 0 and writes `calibration.json` by default.
+
+## Compilation context and local callbacks
+
+XP2 compiled GameEffects signal subscribers and the definition of
+`Instance::GetSignals` together in `_GameEffects_XP2_All.cpp`. See the
+DWARF units at 0x2329200 and 0x2375050. For individual GameEffects sources
+calling `GameEffects.GetSignals()`, the comparison build also includes
+`GameEffects/Instance.cpp`. This lets Clang see that the receiver is unused.
+These comparison objects overlap and must remain separate from the linked
+library build.
+
+Clang numbers lambdas across a translation unit. When the literal local
+symbol is absent, the matcher can resolve a different ordinal with the
+same enclosing name and signature. Local helper bodies must still match
+uniquely. For libc++ 6 function objects the matcher follows the call
+operator slot in both tables, checks the forwarding instructions and their
+jump destinations, then compares the actual callback body. A short jump
+in shared text and a long jump across sections can identify the same
+callback. This does not give either forwarding thunk a matching score.
+The JSON evidence records the original symbol and callback address.
 
 ## Interpreting results
 

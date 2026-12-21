@@ -11,7 +11,7 @@ from match import identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Object, Relocation, Symbol, abi_peer,
-                       compare, linked_aliases, verified_peer)
+                       closure_key, closure_table, compare, linked_aliases, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
@@ -175,6 +175,66 @@ class MatcherTest(unittest.TestCase):
                                      b"\xc3" if s.value == 0x3000 else b"\x90")
         self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
         self.assertEqual(self.resolve(PC32, 0x3010).status, "different")
+
+    def test_renumbered_closure_checks_scope_type_and_complete_body(self):
+        name = "_ZZN4Game4InitEvENK3$_1clEi"
+        other = name.replace("3$_1", "5$_100")
+        self.assertEqual(closure_key(name), closure_key(other))
+        self.assertIsNone(closure_key(name.replace("3$_1", "8$_1")))
+        self.assertIsNone(closure_key(name + "3$_0"))
+        self.external = Symbol("", 3, 3, 0, 0)
+        local = Symbol(name, 2, 3, 0, 1)
+        self.obj.locals = {3: [local]}
+        self.obj.sections = [SimpleNamespace(name=".text", kind=1)] * 4
+        self.obj.literal = lambda s: None
+        self.obj.functions[name] = [local]
+        self.obj.relocations[3] = []
+        self.image.vtables = {}
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        self.image.code = lambda s: self.original if s == self.sym else b"\xc3"
+        target = local._replace(name=other, value=0x3000)
+        self.image.functions[other] = [target]
+        result = self.resolve(PC32, 0x3000)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["peer"], other)
+        self.assertEqual(self.resolve(PC32, 0x3001).status, "different")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\x90"
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        for wrong in (other.replace("Game", "Play"), other[:-1] + "j", other.replace("100", "101")):
+            del self.image.closures
+            self.image.functions = {wrong: [target._replace(name=wrong)]}
+            if "101" in wrong:
+                self.image.functions[other] = [target._replace(value=0x3010)]
+            self.assertEqual(self.check().status, "unresolved")
+
+    def test_closure_vtable_follows_the_slot_to_the_real_callback(self):
+        table = Symbol("_ZTVNSt3__110__function6__funcI3$_0EE", 1, 3, 0, 88)
+        call = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 4, 0, 6)
+        body = Symbol("_ZZN4Game4InitEvENK3$_0clEv", 2, 5, 0, 1)
+        def original(sym, addr, size):
+            return sym._replace(name=sym.name.replace("3$_0", "4$_90"), value=addr, size=size)
+        target = original(table, 0x3000, 88)
+        entry = original(call, 0x4000, 3)
+        callback = original(body, 0x4010, 1)
+        self.image.sections = [SimpleNamespace(name=".data.rel.ro", address=0x3000, offset=0, size=88)] * 4
+        self.image.data = bytes(64) + struct.pack("<Q", entry.value) + bytes(16)
+        self.image.functions = {s.name: [s] for s in (entry, callback)}
+        self.image.vtables = {target.name: [target]}
+        self.image.code = lambda s: b"\x90\xeb\x0d" if s == entry else b"\xc3"
+        self.obj.code = lambda s: b"\x90\xe9\0\0\0\0" if s == call else b"\xc3"
+        self.obj.relocations = {3: [Relocation(64, 1, call, 0)], 4: [Relocation(2, PC32, body, -4)], 5: []}
+        def resolve():
+            return closure_table(self.image, self.obj, table, [target], {}, 0)
+        self.assertEqual(resolve()[1]["callback"]["address"], "0x4010")
+        for jump in (b"\x91\xeb\x0d", b"\x90\xeb\x0e", b"\x90\x74\x0d"):
+            self.image.code = lambda s: jump if s == entry else b"\xc3"
+            self.assertIsNone(resolve())
+        self.image.code = lambda s: b"\x90\xeb\x0d" if s == entry else b"\x90"
+        self.assertIsNone(resolve())
+        self.image.code = lambda s: b"\x90\xeb\x0d" if s == entry else b"\xc3"
+        self.obj.relocations[3] = [Relocation(56, 1, call, 0)]
+        self.assertIsNone(resolve())
 
     def test_named_constant_requires_all_bytes_and_no_fixups(self):
         self.external = Symbol("", 3, 3, 0, 0)
