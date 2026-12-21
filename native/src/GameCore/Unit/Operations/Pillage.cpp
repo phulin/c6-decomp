@@ -45,11 +45,6 @@ Request Pillage::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2da5c90
-Types::TypeHash Pillage::GetOperationHash() {
-    return Types::TypeHash::PILLAGE;
-}
-
 // Linux XP2 RVA 0x2da5db0
 Pillage::ClassParameters * Pillage::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

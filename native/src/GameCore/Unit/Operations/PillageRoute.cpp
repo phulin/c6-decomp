@@ -23,9 +23,4 @@ PillageRoute::PillageRoute() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2da61f0
-Types::TypeHash PillageRoute::GetOperationHash() {
-    return Types::TypeHash::PILLAGE_ROUTE;
-}
-
 } // namespace GameCore::Unit::Operations

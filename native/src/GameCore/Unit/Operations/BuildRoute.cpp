@@ -39,9 +39,4 @@ SharedParameters::InstanceRef BuildRoute::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d99280
-Types::TypeHash BuildRoute::GetOperationHash() {
-    return Types::TypeHash::BUILD_ROUTE;
-}
-
 } // namespace GameCore::Unit::Operations

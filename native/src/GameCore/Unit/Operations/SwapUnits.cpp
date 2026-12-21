@@ -28,11 +28,6 @@ SharedParameters::InstanceRef SwapUnits::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2db7e80
-Types::TypeHash SwapUnits::GetOperationHash() {
-    return Types::TypeHash::SWAP_UNITS;
-}
-
 // Linux XP2 RVA 0x2db7eb0
 SwapUnits::ClassParameters * SwapUnits::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

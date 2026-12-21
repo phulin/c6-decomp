@@ -17,11 +17,6 @@
 
 namespace GameCore::Unit::Operations::XP1 {
 
-// Linux XP2 RVA 0x20b3e90
-Types::TypeHash SpyNeutralizeGovernor::GetOperationHash() {
-    return Types::TypeHash::SPY_NEUTRALIZE_GOVERNOR;
-}
-
 // Linux XP2 RVA 0x2dbe8d0
 void SpyNeutralizeGovernor::Register() {
     Manager::Edit().Register(Create());

@@ -39,9 +39,4 @@ Request SpreadReligion::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2dadac0
-Types::TypeHash SpreadReligion::GetOperationHash() {
-    return Types::TypeHash::SPREAD_RELIGION;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -29,9 +29,4 @@ Request Fortify::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2d9e0a0
-Types::TypeHash Fortify::GetOperationHash() {
-    return Types::TypeHash::FORTIFY;
-}
-
 } // namespace GameCore::Unit::Operations

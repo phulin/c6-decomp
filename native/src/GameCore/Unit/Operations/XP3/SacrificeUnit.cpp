@@ -15,11 +15,6 @@
 
 namespace GameCore::Unit::Operations::XP3 {
 
-// Linux XP2 RVA 0x2dac1d0
-GameCore::Unit::Operations::Types::TypeHash SacrificeUnit::GetOperationHash() {
-    return Types::TypeHash::SOOTHSAYER_SACRIFICE;
-}
-
 // Linux XP2 RVA 0x2dab700
 void SacrificeUnit::Register() {
     Manager::Edit().Register(Create());

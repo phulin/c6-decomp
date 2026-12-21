@@ -40,11 +40,6 @@ SharedParameters::InstanceRef ReBase::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da8250
-Types::TypeHash ReBase::GetOperationHash() {
-    return Types::TypeHash::REBASE;
-}
-
 // Linux XP2 RVA 0x2da8280
 ReBase::ClassParameters * ReBase::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

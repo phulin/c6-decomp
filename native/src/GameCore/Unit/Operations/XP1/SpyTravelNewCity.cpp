@@ -23,9 +23,4 @@ SpyTravelNewCity::SpyTravelNewCity() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc1be0
-Types::TypeHash SpyTravelNewCity::GetOperationHash() {
-    return Types::TypeHash::SPY_TRAVEL_NEW_CITY;
-}
-
 } // namespace GameCore::Unit::Operations::XP1

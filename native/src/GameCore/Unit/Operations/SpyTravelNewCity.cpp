@@ -48,11 +48,6 @@ bool SpyTravelNewCity::MakeRequest(const PlotCoord & kWhere, Request * pkRequest
     return true;
 }
 
-// Linux XP2 RVA 0x2db6360
-Types::TypeHash SpyTravelNewCity::GetOperationHash() {
-    return Types::TypeHash::SPY_TRAVEL_NEW_CITY;
-}
-
 // Linux XP2 RVA 0x2db6390
 SpyTravelNewCity::ClassParameters * SpyTravelNewCity::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

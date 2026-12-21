@@ -29,9 +29,4 @@ Request RestRepair::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2dab1c0
-Types::TypeHash RestRepair::GetOperationHash() {
-    return Types::TypeHash::REST_REPAIR;
-}
-
 } // namespace GameCore::Unit::Operations

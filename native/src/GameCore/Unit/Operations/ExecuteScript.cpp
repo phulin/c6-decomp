@@ -25,11 +25,6 @@ SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d9d630
-Types::TypeHash ExecuteScript::GetOperationHash() {
-    return Types::TypeHash::EXECUTE_SCRIPT;
-}
-
 // Linux XP2 RVA 0x2d9d760
 ExecuteScript::ClassParameters * ExecuteScript::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

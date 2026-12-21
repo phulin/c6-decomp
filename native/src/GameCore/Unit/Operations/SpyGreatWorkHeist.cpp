@@ -91,9 +91,4 @@ bool SpyGreatWorkHeist::Deactivate(Unit::Instance * pkUnit, const Node & kNode) 
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
-// Linux XP2 RVA 0x2db1350
-Types::TypeHash SpyGreatWorkHeist::GetOperationHash() {
-    return Types::TypeHash::SPY_GREAT_WORK_HEIST;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -39,9 +39,4 @@ bool Retrain::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest
     return false;
 }
 
-// Linux XP2 RVA 0x2dab330
-Types::TypeHash Retrain::GetOperationHash() {
-    return Types::TypeHash::RETRAIN;
-}
-
 } // namespace GameCore::Unit::Operations

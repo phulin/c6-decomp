@@ -29,9 +29,4 @@ Request Alert::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2d95c90
-Types::TypeHash Alert::GetOperationHash() {
-    return Types::TypeHash::ALERT;
-}
-
 } // namespace GameCore::Unit::Operations

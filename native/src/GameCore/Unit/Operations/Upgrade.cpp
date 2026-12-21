@@ -34,9 +34,4 @@ Request Upgrade::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2db9380
-Types::TypeHash Upgrade::GetOperationHash() {
-    return Types::TypeHash::UPGRADE;
-}
-
 } // namespace GameCore::Unit::Operations

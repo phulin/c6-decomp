@@ -29,9 +29,4 @@ Request PlantForest::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2da6670
-Types::TypeHash PlantForest::GetOperationHash() {
-    return Types::TypeHash::PLANT_FOREST;
-}
-
 } // namespace GameCore::Unit::Operations

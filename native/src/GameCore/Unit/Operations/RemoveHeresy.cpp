@@ -29,9 +29,4 @@ Request RemoveHeresy::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2da9cd0
-Types::TypeHash RemoveHeresy::GetOperationHash() {
-    return Types::TypeHash::REMOVE_HERESY;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -24,11 +24,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db76a0
-GameCore::Unit::Operations::Types::TypeHash SpyZombify::GetOperationHash() {
-    return Types::TypeHash::SPY_ZOMBIFY;
-}
-
 // Linux XP2 RVA 0x2db63b0
 void SpyZombify::Register() {
     Manager::Edit().Register(Create());

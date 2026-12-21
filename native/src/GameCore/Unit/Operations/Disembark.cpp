@@ -39,9 +39,4 @@ void Disembark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & k
     kCallerData.bAction = true;
 }
 
-// Linux XP2 RVA 0x2d9cb30
-Types::TypeHash Disembark::GetOperationHash() {
-    return Types::TypeHash::DISEMBARK;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -23,9 +23,4 @@ SpyDisruptRocketry::SpyDisruptRocketry() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dbae40
-Types::TypeHash SpyDisruptRocketry::GetOperationHash() {
-    return Types::TypeHash::SPY_DISRUPT_ROCKETRY;
-}
-
 } // namespace GameCore::Unit::Operations::XP1

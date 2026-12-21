@@ -23,9 +23,4 @@ CoastalRaid::CoastalRaid() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc68d0
-Types::TypeHash CoastalRaid::GetOperationHash() {
-    return Types::TypeHash::COASTAL_RAID;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

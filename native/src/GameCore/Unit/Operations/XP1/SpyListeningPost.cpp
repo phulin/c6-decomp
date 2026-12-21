@@ -23,9 +23,4 @@ SpyListeningPost::SpyListeningPost() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dbe8a0
-Types::TypeHash SpyListeningPost::GetOperationHash() {
-    return Types::TypeHash::SPY_LISTENING_POST;
-}
-
 } // namespace GameCore::Unit::Operations::XP1

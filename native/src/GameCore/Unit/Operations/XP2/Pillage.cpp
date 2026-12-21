@@ -23,9 +23,4 @@ Pillage::Pillage() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc7280
-Types::TypeHash Pillage::GetOperationHash() {
-    return Types::TypeHash::PILLAGE;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

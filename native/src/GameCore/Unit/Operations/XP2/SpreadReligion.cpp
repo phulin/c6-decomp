@@ -23,9 +23,4 @@ SpreadReligion::SpreadReligion() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc8cc0
-Types::TypeHash SpreadReligion::GetOperationHash() {
-    return Types::TypeHash::SPREAD_RELIGION;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

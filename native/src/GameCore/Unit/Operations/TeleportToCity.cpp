@@ -28,11 +28,6 @@ SharedParameters::InstanceRef TeleportToCity::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2db8d60
-Types::TypeHash TeleportToCity::GetOperationHash() {
-    return Types::TypeHash::TELEPORT_TO_CITY;
-}
-
 // Linux XP2 RVA 0x2db8d90
 TeleportToCity::ClassParameters * TeleportToCity::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

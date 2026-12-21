@@ -39,9 +39,4 @@ void Embark::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCal
     kCallerData.bAction = true;
 }
 
-// Linux XP2 RVA 0x2d9cca0
-Types::TypeHash Embark::GetOperationHash() {
-    return Types::TypeHash::EMBARK;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -39,11 +39,6 @@ SharedParameters::InstanceRef MoveToUnit::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da5190
-Types::TypeHash MoveToUnit::GetOperationHash() {
-    return Types::TypeHash::MOVE_TO_UNIT;
-}
-
 // Linux XP2 RVA 0x2da51c0
 MoveToUnit::ClassParameters * MoveToUnit::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

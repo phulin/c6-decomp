@@ -23,9 +23,4 @@ LaunchInquisition::LaunchInquisition() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2da03e0
-Types::TypeHash LaunchInquisition::GetOperationHash() {
-    return Types::TypeHash::LAUNCH_INQUISITION;
-}
-
 } // namespace GameCore::Unit::Operations

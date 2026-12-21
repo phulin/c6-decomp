@@ -18,9 +18,4 @@ ExtractArtifact::ExtractArtifact() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2d9dc80
-Types::TypeHash ExtractArtifact::GetOperationHash() {
-    return Types::TypeHash::EXCAVATE;
-}
-
 } // namespace GameCore::Unit::Operations

@@ -91,9 +91,4 @@ bool SpyBreachDam::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
-// Linux XP2 RVA 0x2dc9ee0
-Types::TypeHash SpyBreachDam::GetOperationHash() {
-    return Types::TypeHash::SPY_BREACH_DAM;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

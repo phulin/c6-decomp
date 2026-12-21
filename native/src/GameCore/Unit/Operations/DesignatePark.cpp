@@ -28,11 +28,6 @@ SharedParameters::InstanceRef DesignatePark::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d9c9b0
-Types::TypeHash DesignatePark::GetOperationHash() {
-    return Types::TypeHash::DESIGNATE_PARK;
-}
-
 // Linux XP2 RVA 0x2d9c9f0
 DesignatePark::ClassParameters * DesignatePark::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

@@ -40,11 +40,6 @@ SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da7770
-Types::TypeHash RangeAttack::GetOperationHash() {
-    return Types::TypeHash::RANGE_ATTACK;
-}
-
 // Linux XP2 RVA 0x2da7800
 RangeAttack::ClassParameters * RangeAttack::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

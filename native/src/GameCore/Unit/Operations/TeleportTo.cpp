@@ -40,11 +40,6 @@ bool TeleportTo::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     return true;
 }
 
-// Linux XP2 RVA 0x2db85e0
-Types::TypeHash TeleportTo::GetOperationHash() {
-    return Types::TypeHash::TELEPORT_TO;
-}
-
 // Linux XP2 RVA 0x2db8610
 TeleportTo::ClassParameters * TeleportTo::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

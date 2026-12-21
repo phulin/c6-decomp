@@ -20,11 +20,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x20b3e20
-Types::TypeHash SpyDisruptRocketry::GetOperationHash() {
-    return Types::TypeHash::SPY_DISRUPT_ROCKETRY;
-}
-
 // Linux XP2 RVA 0x2dae5e0
 void SpyDisruptRocketry::Register() {
     Manager::Edit().Register(Create());
