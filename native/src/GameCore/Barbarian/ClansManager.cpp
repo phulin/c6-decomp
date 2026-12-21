@@ -49,6 +49,16 @@ int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
 
 namespace GameCore::Barbarian {
 
+// Linux XP2 RVA 0x263cdd0
+TribeInstanceVector & Manager::EditTribes() {
+    return m_tribes.edit();
+}
+
+// Linux XP2 RVA 0x263d2d0
+ClansManager & Manager::EditClansManager() {
+    return m_kClansManager.edit();
+}
+
 // Linux XP2 RVA 0x2636e20
 ClansManager::ClansManager() = default;
 
