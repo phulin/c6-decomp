@@ -168,6 +168,10 @@ each relocation offset in the JSON results.
   Deleting destructors are excluded. The report lists unproven variant
   pairs under `unverified_variants` when the original call points to the
   other variant.
+* A switch table must occupy a dedicated read-only section named for the
+  function. Every four-byte entry must be a PC-relative relocation into the
+  same function. The matcher relocates the entire table and checks every
+  byte at the address referenced by XP2 before accepting the reference.
 * Local PC-relative calls require one candidate symbol and exactly one
   matching XP2 helper body with the same name. When all same-named local
   helpers have ELF file records, the caller's DWARF compilation unit limits

@@ -35,6 +35,29 @@ class MatcherTest(unittest.TestCase):
     def check(self):
         return compare(self.image, self.sym, self.obj, self.candidate)
 
+    def test_jump_table_verifies_every_case_against_its_function(self):
+        self.external = Symbol("", 3, 3, 0, 0)
+        self.obj.literal = lambda s: None
+        self.obj.sections = [SimpleNamespace(kind=1, name=".rodata.method", size=8)] * 4
+        text = Symbol("", 3, self.candidate.section, 0, 0)
+        cases = [Relocation(0, PC32, text, 0x11), Relocation(4, PC32, text, 0x19)]
+        self.obj.relocations[3] = cases
+        self.image.literal_matches = lambda addr, data: (
+            addr == 0x3000 and data == struct.pack("<ii", 0x2001 - addr, 0x2005 - addr))
+        result = self.resolve(PC32, 0x3000)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["entries"], 2)
+        self.assertEqual(self.resolve(PC32, 0x3004).status, "unresolved")
+        for invalid in (cases[:1], cases[:1] * 2,
+                        [cases[0], cases[1]._replace(addend=0x18)],
+                        [cases[0], cases[1]._replace(kind=PLT32)],
+                        [cases[0], cases[1]._replace(symbol=text._replace(section=1))]):
+            self.obj.relocations[3] = invalid
+            self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.image.literal_matches = lambda addr, data: True
+        self.obj.relocations[3] = [cases[0], cases[1]._replace(addend=0x1a)]
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+
     def test_unit_cache_uses_complete_successful_lookups(self):
         image = Image.__new__(Image)
         image.path = Path("XP2")

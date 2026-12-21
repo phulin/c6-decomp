@@ -592,6 +592,36 @@ def local_target(image, obj, rel, aliases, depth, caller):
     return target.value, proof
 
 
+def jump_table(image, original, obj, candidate, rel, address):
+    """Check all PC-relative case destinations against the linked read-only table."""
+    sym = rel.symbol
+    sec = obj.sections[sym.section]
+    if (sym.info != 3 or sym.value or rel.addend != -4 or sec.kind != 1
+            or sec.name != ".rodata." + candidate.name or not sec.size or sec.size % 4
+            or address % 4 or candidate.size != original.size):
+        return None
+    entries = obj.relocations.get(sym.section, ())
+    if len(entries) * 4 != sec.size:
+        return None
+    # Each entry is S + A - P where P is the address of the entry, not
+    # the table base. Clang folds the entry's byte offset into the addend.
+    linked = bytearray()
+    for entry in sorted(entries, key=lambda item: item.offset):
+        if (entry.kind != PC32 or entry.offset != len(linked) or entry.symbol.info != 3
+                or entry.symbol.section != candidate.section or entry.symbol.value):
+            return None
+        offset = entry.addend - entry.offset - candidate.value
+        if not 0 <= offset < candidate.size:
+            return None
+        displacement = original.value + offset - address
+        if not -(1 << 31) <= displacement < (1 << 31):
+            return None
+        linked.extend(DISP.pack(displacement))
+    if image.literal_matches(address, linked):
+        return dict(kind="jump-table", symbol=sec.name, address=hex(address), entries=len(entries))
+    return None
+
+
 def compare(image, original, obj, candidate, aliases=None, depth=0):
     """Relocate candidate bytes at the original RVA. Never wildcard unknown fixups."""
     expected = image.code(original)
@@ -622,6 +652,12 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
                 if image.literal_matches(addr, literal):
                     target = addr
+            elif (rel.symbol.info == 3 and off + 4 <= len(expected)
+                  and obj.sections[rel.symbol.section].name == ".rodata." + candidate.name):
+                addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
+                proof = jump_table(image, original, obj, candidate, rel, addr)
+                if proof:
+                    target, evidence[off] = addr, proof
             elif rel.symbol.info == 3 and obj.sections[rel.symbol.section].kind == 8:
                 target = obj.bss_target(image, rel.symbol, original.value)
             elif (rel.symbol.info == 3 and obj.sections[rel.symbol.section].name.startswith(".data.")
