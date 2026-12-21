@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Map/Territory/Instance.hpp"
@@ -129,5 +132,42 @@ void Territory::Instance::SetName(const Localization::String & szName) {
 namespace GameCore::Map::Territory {
 
 void Instance::SetID(int id) { m_iID = id; }
+
+} // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d03e90
+bool Instance::Write(Serialization::OStream& out) const {
+    out << 2 << m_iID << m_ePrimaryTerrainClass;
+    out << m_iPlotCount << m_iCoastalPlotCount << m_iCoastalHillMtnCount;
+    out << m_iRiverEdgeCount << m_iNaturalWonderCount << m_iFeatureCount;
+    out << m_bIsLake << m_bIsSea;
+    out << m_Boundaries.m_iEastEdge << m_Boundaries.m_iNorthEdge;
+    out << m_Boundaries.m_iSouthEdge << m_Boundaries.m_iWestEdge << m_kCentroidDelta;
+    const auto* counts = &m_aFeatureCounts.front();
+    Serialization::WriteIndexHashArray(out, counts, Definitions::GetFeatureDefinitions());
+    out << m_szName;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d03fc0
+bool Instance::Read(Serialization::IStream& in) {
+    Reset();
+    int version;
+    in >> version >> m_iID >> m_ePrimaryTerrainClass;
+    in >> m_iPlotCount >> m_iCoastalPlotCount >> m_iCoastalHillMtnCount;
+    in >> m_iRiverEdgeCount >> m_iNaturalWonderCount >> m_iFeatureCount;
+    Serialization::ReadVersioned(in, m_bIsLake, version, 2, false);
+    Serialization::ReadVersioned(in, m_bIsSea, version, 2, false);
+    in >> m_Boundaries.m_iEastEdge >> m_Boundaries.m_iNorthEdge;
+    in >> m_Boundaries.m_iSouthEdge >> m_Boundaries.m_iWestEdge >> m_kCentroidDelta;
+    auto* counts = &m_aFeatureCounts.front();
+    Serialization::ReadIndexHashArray(in, counts, Definitions::GetFeatureDefinitions());
+    in >> m_szName;
+    m_kCentroid.x = m_iPlotCount ? m_kCentroidDelta.x / m_iPlotCount : -1;
+    m_kCentroid.y = m_iPlotCount ? m_kCentroidDelta.y / m_iPlotCount : -1;
+    return true;
+}
 
 } // namespace GameCore::Map::Territory

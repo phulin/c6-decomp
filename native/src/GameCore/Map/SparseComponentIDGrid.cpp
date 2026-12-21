@@ -1,3 +1,6 @@
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Serialization/FieldStreams.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -124,5 +127,39 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4df00
 SparseComponentIDGrid::SparseComponentIDGrid() = default;
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a4db70
+void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
+    stream << 1 << m_uiNumAllocated << m_uiMaxIndex;
+    const uint count = m_uiWidth * m_uiHeight;
+    auto** entry = m_paEntries;
+    for (uint i = 0; i < count; ++i, ++entry) {
+        auto* cell = *entry;
+        if (!cell) continue;
+        stream << i << static_cast<uint>(cell->size());
+        for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
+    }
+}
+
+// Linux XP2 RVA 0x2a4de10
+void SparseComponentIDGrid::Read(Serialization::IStream& stream) {
+    int version;
+    stream >> version >> m_uiNumAllocated >> m_uiMaxIndex;
+    for (uint i = 0; i < m_uiNumAllocated; ++i) {
+        uint index, size;
+        stream >> index >> size;
+        auto* cell = m_paEntries[index];
+        if (!cell) {
+            cell = m_pkAllocator->Alloc();
+            m_paEntries[index] = cell;
+        }
+        cell->resize(size);
+        for (auto it = cell->begin(); it != cell->end(); ++it) stream >> *it;
+    }
+}
 
 } // namespace GameCore::Map

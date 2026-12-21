@@ -1,3 +1,5 @@
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Instance.hpp"
@@ -375,6 +377,56 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & k
     const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
     if (!IsPlot(x, y)) return nullptr;
     return &m_aPlots.edit()[GetPlotIndex(x, y)];
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a47a70
+void Instance::Uninitialize() {
+    UninitializeComponents();
+    if (m_aPlots.get().size()) {
+        GetCityPlots().Uninitialize();
+        EditFeaturePlots().Uninitialize();
+    }
+    m_aPlots.edit().set_capacity(0);
+    GetRegionBuilder().Uninitialize();
+    EditRegions().Uninitialize();
+    GetStartPositioner().Uninitialize();
+    EditPlayerVisibility().Destroy();
+}
+
+// Linux XP2 RVA 0x2a47b40
+void Instance::Initialize() {
+    GetPropertyValueManager()->RegisterKey("Feature");
+    InitializationParameters params(0, 0, 90, -90, true, false, MapSizeTypes::NO_MAPSIZE);
+    params.m_iGridWidth = GetGridWidth();
+    params.m_iGridHeight = GetGridHeight();
+    params.m_iTopLatitude = GetTopLatitude();
+    params.m_iBottomLatitude = GetBottomLatitude();
+    params.m_bWrapX = IsWrapX();
+    params.m_bWrapY = IsWrapY();
+    params.m_eMapSize = GetMapSize();
+    Initialize(params);
+}
+
+// Linux XP2 RVA 0x2a47f40
+void Instance::InitPlots() {
+    if (!m_aPlots.get().size()) {
+        if (const int count = GetPlotCount()) m_aPlots.edit().resize(count);
+    }
+    auto& visibility = EditPlayerVisibility();
+    const int width = GetGridWidth();
+    const int height = GetGridHeight();
+    const bool wrapX = IsWrapX();
+    visibility.Initialize(width, height, wrapX, IsWrapY());
+    if (!m_aPlots.get().size()) return;
+    for (int y = 0; y < GetGridHeight(); ++y)
+        for (int x = 0; x < GetGridWidth(); ++x)
+            EditPlot(x, y)->Initialize(x, y);
+    GetCityPlots().Initialize();
+    EditFeaturePlots().Initialize();
 }
 
 } // namespace GameCore::Map
