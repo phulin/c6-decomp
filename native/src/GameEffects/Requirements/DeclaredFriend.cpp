@@ -41,13 +41,15 @@ void DeclaredFriend::OnPlayerTurnStart(const GameEffects::PlayerReference & play
 RequirementState DeclaredFriend::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    GameCore::Context::Globals::GetMap();
-    owner->GetID();
-    return player->GetDiplomacy().HasDeclaredFriendship(owner->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        if (player->GetDiplomacy().HasDeclaredFriendship(owner->GetID()))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23783e0
