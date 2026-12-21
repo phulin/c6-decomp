@@ -48,6 +48,15 @@ void PlotHasFallout::OnUnitMoved(
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x238d8d0
+void PlotHasFallout::OnFalloutChanged(
+    const GameCore::PlotCoord location,
+    const int,
+    const int) {
+    const auto* plot = GetSubject()->TryQueryInterface<IPlotInterface>();
+    if (plot && plot->GetPlotLocation() == location) Invalidate();
+}
+
 // Linux XP2 RVA 0x238d670
 bool PlotHasFallout::OnInitialize(const RequirementParameters& parameters) {
     m_OnFalloutChangedHandle = parameters.GameEffects.GetSignals().FalloutChanged.Subscribe(
@@ -66,12 +75,15 @@ bool PlotHasFallout::OnInitialize(const RequirementParameters& parameters) {
 // Linux XP2 RVA 0x238d850
 RequirementState PlotHasFallout::Test() {
     const auto* plot = GetSubject()->TryQueryInterface<IPlotInterface>();
-    if (!plot) return RequirementState::NotMet;
-    const auto* game = GetContext()->QueryInterface<IGameInterface>();
-    if (!game) return RequirementState::NotMet;
-    const auto index = plot->GetPlotIndex();
-    return game->GetGame() && GameCore::Game::Fallout::Manager::Get().HasFallout(index)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (plot) {
+        const auto* game = GetContext()->QueryInterface<IGameInterface>();
+        if (game) {
+            const auto index = plot->GetPlotIndex();
+            if (game->GetGame() && GameCore::Game::Fallout::Manager::Get().HasFallout(index))
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
