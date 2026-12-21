@@ -34,13 +34,12 @@ void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) {
     const auto& first = GameCore::Context::Globals::GetPlayer(ePlayer1);
     const auto& second = GameCore::Context::Globals::GetPlayer(ePlayer2);
-    const auto following = [](const GameCore::Player::Instance& player) {
-        const auto created = player.GetReligion().GetReligionTypeCreated();
-        return created == GameCore::ReligionTypes::NO_RELIGION
-            ? player.GetReligion().GetReligionInMajorityOfCities() : created;
-    };
-    const auto a = following(first);
-    const auto b = following(second);
+    auto a = first.GetReligion().GetReligionTypeCreated();
+    if (a == GameCore::ReligionTypes::NO_RELIGION)
+        a = first.GetReligion().GetReligionInMajorityOfCities();
+    auto b = second.GetReligion().GetReligionTypeCreated();
+    if (b == GameCore::ReligionTypes::NO_RELIGION)
+        b = second.GetReligion().GetReligionInMajorityOfCities();
     return a != GameCore::ReligionTypes::NO_RELIGION && b != GameCore::ReligionTypes::NO_RELIGION && a != b;
 }
 
