@@ -1,6 +1,8 @@
 #include "GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp"
+#include "GameCore/Congress/Resolution.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 
@@ -13,6 +15,20 @@ bool WorldCongressResolutionBidSuccessful::Initialize() {
                Message::Slot(this, &WorldCongressResolutionBidSuccessful::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e8210
+void WorldCongressResolutionBidSuccessful::OnSignal(
+    GameCore::Congress::Manager &, const GameCore::Congress::Resolution & kResolution,
+    GameCore::PlayerTypes eWinningPlayer) {
+    const auto momentType = GameCore::MomentTypes::MOMENT_WORLD_CONGRESS_RESOLUTION_BID_SUCCESSFUL;
+    if (eWinningPlayer == GameCore::PlayerTypes::NO_PLAYER || HasMoment(momentType, eWinningPlayer))
+        return;
+
+    GameCore::Game::History::Moment moment(momentType, eWinningPlayer, GameCore::PlotCoord());
+    moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_RESOLUTION,
+                        static_cast<int>(kResolution.GetResolutionType()));
+    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History
