@@ -2,6 +2,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
 #include "Types/BlockAllocator.inl"
+#include "Types/HashTable.inl"
 #include "GameCore/Trade/Graph.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
