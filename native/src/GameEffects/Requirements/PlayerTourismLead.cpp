@@ -29,6 +29,21 @@ const char * PlayerTourismLead::GetTypeName() { return "REQUIREMENT_PLAYER_TOURI
 // Linux XP2 RVA 0x23c34b0
 void PlayerTourismLead::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23c34c0
+bool PlayerTourismLead::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(100)).AsInt());
+    m_Ratio = args.GetNumericValue(
+        "Ratio", GameEffects::ArgumentNumeric(1.3f)).AsFloat();
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2416670
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x23c3650
 // Linux XP2 RVA 0x23c36b0
 PlayerTourismLead::~PlayerTourismLead() {
