@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/ReligiousHeal.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void ReligiousHeal::Register() {
 
 // Linux XP2 RVA 0x2da82d0
 ReligiousHeal * ReligiousHeal::Create() {
-    return new ReligiousHeal();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.cpp",
+        33, 51, 0) ReligiousHeal();
 }
 
 // Linux XP2 RVA 0x2da8310

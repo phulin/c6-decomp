@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/DesignatePark.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void DesignatePark::Register() {
 
 // Linux XP2 RVA 0x2d9c4b0
 DesignatePark * DesignatePark::Create() {
-    return new DesignatePark();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.cpp",
+        36, 51, 0) DesignatePark();
 }
 
 // Linux XP2 RVA 0x2d9c4f0
@@ -25,7 +28,9 @@ DesignatePark::DesignatePark() {
 
 // Linux XP2 RVA 0x2d9c920
 SharedParameters::InstanceRef DesignatePark::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.cpp",
+        138, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9c9f0

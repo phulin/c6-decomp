@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/MoveToUnit.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void MoveToUnit::Register() {
 
 // Linux XP2 RVA 0x2da4e40
 MoveToUnit * MoveToUnit::Create() {
-    return new MoveToUnit();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveToUnit.cpp",
+        20, 51, 0) MoveToUnit();
 }
 
 // Linux XP2 RVA 0x2da4e80
@@ -36,7 +39,9 @@ bool MoveToUnit::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, Proc
 
 // Linux XP2 RVA 0x2da5100
 SharedParameters::InstanceRef MoveToUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveToUnit.cpp",
+        136, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da51c0

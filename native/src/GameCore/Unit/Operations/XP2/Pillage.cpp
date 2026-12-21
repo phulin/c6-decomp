@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -10,7 +11,9 @@ void Pillage::Register() {
 
 // Linux XP2 RVA 0x2dc6d00
 Pillage * Pillage::Create() {
-    return new Pillage();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_Pillage.cpp",
+        47, 51, 0) Pillage();
 }
 
 // Linux XP2 RVA 0x2dc6d70

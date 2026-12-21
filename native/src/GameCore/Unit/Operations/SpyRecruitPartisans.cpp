@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void SpyRecruitPartisans::Register() {
 
 // Linux XP2 RVA 0x2db1c70
 SpyRecruitPartisans * SpyRecruitPartisans::Create() {
-    return new SpyRecruitPartisans();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyRecruitPartisans.cpp",
+        35, 51, 0) SpyRecruitPartisans();
 }
 
 // Linux XP2 RVA 0x2db1ce0

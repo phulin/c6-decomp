@@ -2,6 +2,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void FoundCity::Register() {
 
 // Linux XP2 RVA 0x2d9e100
 FoundCity * FoundCity::Create() {
-    return new FoundCity();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.cpp",
+        38, 51, 0) FoundCity();
 }
 
 // Linux XP2 RVA 0x2d9e140

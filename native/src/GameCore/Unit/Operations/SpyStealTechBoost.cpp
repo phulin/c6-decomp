@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void SpyStealTechBoost::Register() {
 
 // Linux XP2 RVA 0x2db45e0
 SpyStealTechBoost * SpyStealTechBoost::Create() {
-    return new SpyStealTechBoost();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyStealTechBoost.cpp",
+        40, 51, 0) SpyStealTechBoost();
 }
 
 // Linux XP2 RVA 0x2db4650

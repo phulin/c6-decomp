@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void FoundReligion::Register() {
 
 // Linux XP2 RVA 0x2d9e810
 FoundReligion * FoundReligion::Create() {
-    return new FoundReligion();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.cpp",
+        44, 51, 0) FoundReligion();
 }
 
 // Linux XP2 RVA 0x2d9e850

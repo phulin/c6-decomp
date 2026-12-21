@@ -13,11 +13,16 @@
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameEffects/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dab220
-GameCore::Unit::Operations::Retrain * Retrain::Create() { return new Retrain(); }
+GameCore::Unit::Operations::Retrain * Retrain::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Retrain.cpp",
+        21, 51, 0) Retrain();
+}
 
 // Linux XP2 RVA 0x2dab1f0
 void Retrain::Register() {

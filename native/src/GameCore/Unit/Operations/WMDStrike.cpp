@@ -20,6 +20,7 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -30,7 +31,9 @@ void WMDStrike::Register() {
 
 // Linux XP2 RVA 0x2db93e0
 WMDStrike * WMDStrike::Create() {
-    return new WMDStrike();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WMDStrike.cpp",
+        34, 51, 0) WMDStrike();
 }
 
 // Linux XP2 RVA 0x2db95c0
@@ -40,7 +43,9 @@ WMDStrike::WMDStrike() {
 
 // Linux XP2 RVA 0x2db9bc0
 SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WMDStrike.cpp",
+        284, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2db9f90

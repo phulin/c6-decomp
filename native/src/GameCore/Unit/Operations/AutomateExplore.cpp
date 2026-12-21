@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/AutomateExplore.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void AutomateExplore::Register() {
 
 // Linux XP2 RVA 0x2d95dd0
 AutomateExplore * AutomateExplore::Create() {
-    return new AutomateExplore();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AutomateExplore.cpp",
+        31, 51, 0) AutomateExplore();
 }
 
 // Linux XP2 RVA 0x2d95e10
@@ -30,7 +33,9 @@ bool AutomateExplore::CheckComplete(Unit::Instance * pkUnit, const Node & kNode,
 
 // Linux XP2 RVA 0x2d963b0
 SharedParameters::InstanceRef AutomateExplore::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AutomateExplore.cpp",
+        161, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d96470

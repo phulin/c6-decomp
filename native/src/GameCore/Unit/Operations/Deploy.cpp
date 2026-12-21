@@ -2,6 +2,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void Deploy::Register() {
 
 // Linux XP2 RVA 0x2d9b960
 Deploy * Deploy::Create() {
-    return new Deploy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Deploy.cpp",
+        37, 51, 0) Deploy();
 }
 
 // Linux XP2 RVA 0x2d9b9a0
@@ -27,7 +30,9 @@ Deploy::Deploy() {
 
 // Linux XP2 RVA 0x2d9c140
 SharedParameters::InstanceRef Deploy::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Deploy.cpp",
+        147, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9c1d0

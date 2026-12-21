@@ -41,6 +41,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -53,7 +54,11 @@ MoveTo::MoveTo()
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da4270
-GameCore::Unit::Operations::MoveTo * MoveTo::Create() { return new MoveTo(); }
+GameCore::Unit::Operations::MoveTo * MoveTo::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.cpp",
+        27, 51, 0) MoveTo();
+}
 
 // Linux XP2 RVA 0x2d9cb60
 MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instance * pkParameters) const {
@@ -87,7 +92,9 @@ bool MoveTo::ChangeSelectionCycle(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2da4d30
 SharedParameters::InstanceRef MoveTo::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.cpp",
+        374, 51, 0) ClassParameters());
 }
 
 } // namespace GameCore::Unit::Operations

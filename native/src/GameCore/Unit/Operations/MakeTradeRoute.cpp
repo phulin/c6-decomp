@@ -17,6 +17,7 @@
 bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
     return false;
 }
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void MakeTradeRoute::Register() {
 
 // Linux XP2 RVA 0x2da0450
 MakeTradeRoute * MakeTradeRoute::Create() {
-    return new MakeTradeRoute();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.cpp",
+        32, 51, 0) MakeTradeRoute();
 }
 
 // Linux XP2 RVA 0x2da0490
@@ -54,7 +57,9 @@ bool MakeTradeRoute::MakeRequest(const PlotCoord & kStartLocation, const PlotCoo
 
 // Linux XP2 RVA 0x2da0fc0
 SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.cpp",
+        308, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da1090

@@ -33,6 +33,7 @@
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -45,7 +46,11 @@ Sleep::Sleep()
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dacab0
-GameCore::Unit::Operations::Sleep * Sleep::Create() { return new Sleep(); }
+GameCore::Unit::Operations::Sleep * Sleep::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Sleep.cpp",
+        21, 51, 0) Sleep();
+}
 
 // Linux XP2 RVA 0x2daca80
 void Sleep::Register() {

@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Repair.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void Repair::Register() {
 
 // Linux XP2 RVA 0x2daa0f0
 Repair * Repair::Create() {
-    return new Repair();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Repair.cpp",
+        33, 51, 0) Repair();
 }
 
 // Linux XP2 RVA 0x2daa130
@@ -36,7 +39,9 @@ bool Repair::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
 
 // Linux XP2 RVA 0x2daa660
 SharedParameters::InstanceRef Repair::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Repair.cpp",
+        242, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2daa7e0

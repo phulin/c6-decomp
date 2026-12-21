@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/XP1/SpyRecruitPartisans.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP1 {
 
@@ -10,7 +11,9 @@ void SpyRecruitPartisans::Register() {
 
 // Linux XP2 RVA 0x2dbfa10
 SpyRecruitPartisans * SpyRecruitPartisans::Create() {
-    return new SpyRecruitPartisans();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyRecruitPartisans.cpp",
+        35, 51, 0) SpyRecruitPartisans();
 }
 
 // Linux XP2 RVA 0x2dbfa80

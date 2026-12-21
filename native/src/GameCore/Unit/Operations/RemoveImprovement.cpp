@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/RemoveImprovement.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void RemoveImprovement::Register() {
 
 // Linux XP2 RVA 0x2da9d50
 RemoveImprovement * RemoveImprovement::Create() {
-    return new RemoveImprovement();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveImprovement.cpp",
+        30, 51, 0) RemoveImprovement();
 }
 
 // Linux XP2 RVA 0x2da9dc0

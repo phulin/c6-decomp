@@ -2,6 +2,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void CoastalRaid::Register() {
 
 // Linux XP2 RVA 0x2d9a0a0
 CoastalRaid * CoastalRaid::Create() {
-    return new CoastalRaid();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
+        41, 51, 0) CoastalRaid();
 }
 
 // Linux XP2 RVA 0x2d9a0e0
@@ -27,7 +30,9 @@ CoastalRaid::CoastalRaid() {
 
 // Linux XP2 RVA 0x2d9ade0
 SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
+        446, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9ae70

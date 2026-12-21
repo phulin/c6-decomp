@@ -4,6 +4,7 @@
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -14,7 +15,9 @@ void SpyTravelNewCity::Register() {
 
 // Linux XP2 RVA 0x2db5920
 SpyTravelNewCity * SpyTravelNewCity::Create() {
-    return new SpyTravelNewCity();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp",
+        36, 51, 0) SpyTravelNewCity();
 }
 
 // Linux XP2 RVA 0x2db5990
@@ -35,7 +38,9 @@ int SpyTravelNewCity::GetTimeToComplete(Unit::Instance * pkUnit) const {
 
 // Linux XP2 RVA 0x2db5ff0
 SharedParameters::InstanceRef SpyTravelNewCity::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp",
+        205, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2db62a0

@@ -14,6 +14,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP1 {
 
@@ -24,7 +25,9 @@ void SpyNeutralizeGovernor::Register() {
 
 // Linux XP2 RVA 0x2dbe900
 SpyNeutralizeGovernor * SpyNeutralizeGovernor::Create() {
-    return new SpyNeutralizeGovernor();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyNeutralizeGovernor.cpp",
+        40, 51, 0) SpyNeutralizeGovernor();
 }
 
 // Linux XP2 RVA 0x2dbe970

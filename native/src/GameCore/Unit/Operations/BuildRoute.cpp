@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/BuildRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void BuildRoute::Register() {
 
 // Linux XP2 RVA 0x2d98cc0
 BuildRoute * BuildRoute::Create() {
-    return new BuildRoute();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp",
+        30, 51, 0) BuildRoute();
 }
 
 // Linux XP2 RVA 0x2d98d00
@@ -36,7 +39,9 @@ void BuildRoute::SetAsRequestRouteType(SharedParameters::InstanceRef pkOperation
 
 // Linux XP2 RVA 0x2d991f0
 SharedParameters::InstanceRef BuildRoute::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp",
+        206, 51, 0) ClassParameters());
 }
 
 } // namespace GameCore::Unit::Operations

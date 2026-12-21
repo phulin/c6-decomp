@@ -12,6 +12,7 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP3 {
 
@@ -22,7 +23,9 @@ void SacrificeUnit::Register() {
 
 // Linux XP2 RVA 0x2dab730
 XP3::SacrificeUnit * SacrificeUnit::Create() {
-    return new SacrificeUnit();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.cpp",
+        43, 51, 0) SacrificeUnit();
 }
 
 // Linux XP2 RVA 0x2dab7a0
@@ -32,7 +35,9 @@ SacrificeUnit::SacrificeUnit() {
 
 // Linux XP2 RVA 0x2dac010
 SharedParameters::InstanceRef SacrificeUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_SacrificeUnit.cpp",
+        227, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dac3a0

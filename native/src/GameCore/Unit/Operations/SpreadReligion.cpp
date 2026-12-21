@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/SpreadReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -21,7 +22,9 @@ void SpreadReligion::Register() {
 
 // Linux XP2 RVA 0x2dacd20
 SpreadReligion * SpreadReligion::Create() {
-    return new SpreadReligion();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.cpp",
+        34, 51, 0) SpreadReligion();
 }
 
 // Linux XP2 RVA 0x2dacd60

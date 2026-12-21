@@ -2,6 +2,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void RangeAttack::Register() {
 
 // Linux XP2 RVA 0x2da6c50
 RangeAttack * RangeAttack::Create() {
-    return new RangeAttack();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp",
+        27, 51, 0) RangeAttack();
 }
 
 // Linux XP2 RVA 0x2da6c90
@@ -37,7 +40,9 @@ bool RangeAttack::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) 
 
 // Linux XP2 RVA 0x2da7530
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp",
+        230, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da7800

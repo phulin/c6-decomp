@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/TeleportToCity.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void TeleportToCity::Register() {
 
 // Linux XP2 RVA 0x2db8660
 TeleportToCity * TeleportToCity::Create() {
-    return new TeleportToCity();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportToCity.cpp",
+        35, 51, 0) TeleportToCity();
 }
 
 // Linux XP2 RVA 0x2db86a0
@@ -25,7 +28,9 @@ TeleportToCity::TeleportToCity() {
 
 // Linux XP2 RVA 0x2db8ae0
 SharedParameters::InstanceRef TeleportToCity::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportToCity.cpp",
+        142, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2db8d90

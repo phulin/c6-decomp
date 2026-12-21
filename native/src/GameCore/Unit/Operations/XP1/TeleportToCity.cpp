@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/XP1/TeleportToCity.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP1 {
 
@@ -10,7 +11,9 @@ void TeleportToCity::Register() {
 
 // Linux XP2 RVA 0x2dc1c40
 TeleportToCity * TeleportToCity::Create() {
-    return new TeleportToCity();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_TeleportToCity.cpp",
+        34, 51, 0) TeleportToCity();
 }
 
 // Linux XP2 RVA 0x2dc1cb0

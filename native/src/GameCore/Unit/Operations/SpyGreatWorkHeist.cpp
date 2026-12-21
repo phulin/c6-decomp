@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void SpyGreatWorkHeist::Register() {
 
 // Linux XP2 RVA 0x2db00f0
 SpyGreatWorkHeist * SpyGreatWorkHeist::Create() {
-    return new SpyGreatWorkHeist();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGreatWorkHeist.cpp",
+        40, 51, 0) SpyGreatWorkHeist();
 }
 
 // Linux XP2 RVA 0x2db0160

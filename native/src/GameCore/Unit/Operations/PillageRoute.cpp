@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/PillageRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void PillageRoute::Register() {
 
 // Linux XP2 RVA 0x2da5e60
 PillageRoute * PillageRoute::Create() {
-    return new PillageRoute();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_PillageRoute.cpp",
+        30, 51, 0) PillageRoute();
 }
 
 // Linux XP2 RVA 0x2da5ea0

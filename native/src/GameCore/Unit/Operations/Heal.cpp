@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/Heal.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void Heal::Register() {
 
 // Linux XP2 RVA 0x2d9fbd0
 Heal * Heal::Create() {
-    return new Heal();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Heal.cpp",
+        25, 51, 0) Heal();
 }
 
 // Linux XP2 RVA 0x2d9fc10

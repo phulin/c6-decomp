@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void SpyDisruptRocketry::Register() {
 
 // Linux XP2 RVA 0x2dae610
 SpyDisruptRocketry * SpyDisruptRocketry::Create() {
-    return new SpyDisruptRocketry();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyDisruptRocketry.cpp",
+        35, 51, 0) SpyDisruptRocketry();
 }
 
 // Linux XP2 RVA 0x2dae680

@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -11,7 +12,9 @@ void BuildImprovementAdjacent::Register() {
 
 // Linux XP2 RVA 0x2dc3ae0
 BuildImprovementAdjacent * BuildImprovementAdjacent::Create() {
-    return new BuildImprovementAdjacent();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp",
+        49, 51, 0) BuildImprovementAdjacent();
 }
 
 // Linux XP2 RVA 0x2dc3b20
@@ -37,7 +40,9 @@ bool BuildImprovementAdjacent::MakeRequest(ImprovementTypes eImprovement, const 
 
 // Linux XP2 RVA 0x2dc4c60
 SharedParameters::InstanceRef BuildImprovementAdjacent::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp",
+        556, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dc5280

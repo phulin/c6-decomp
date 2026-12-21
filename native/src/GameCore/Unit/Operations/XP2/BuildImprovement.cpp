@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/XP2/BuildImprovement.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -11,7 +12,9 @@ void BuildImprovement::Register() {
 
 // Linux XP2 RVA 0x2dc2050
 BuildImprovement * BuildImprovement::Create() {
-    return new BuildImprovement();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp",
+        56, 51, 0) BuildImprovement();
 }
 
 // Linux XP2 RVA 0x2dc2090
@@ -49,7 +52,9 @@ bool BuildImprovement::MakeRequest(ImprovementTypes improvement, Request * pkReq
 
 // Linux XP2 RVA 0x2dc38b0
 SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovement.cpp",
+        754, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dc3a30
