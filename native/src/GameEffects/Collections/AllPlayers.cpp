@@ -31,7 +31,7 @@ bool AllPlayers::GetItems(ModifierObjectReferenceList& items) {
     items.reserve(players.size());
     for (const auto* player : players) {
         if (!player->IsAlive()) continue;
-        items.push_back(MakeObject(player));
+        items.emplace_back(MakeObject(player));
     }
     return true;
 }
@@ -41,12 +41,12 @@ bool AllPlayers::OnInitialize(const CollectionParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fa150
-        [this](GameCore::Player::Instance* player) {
-            RemoveItem(MakeObject(player));
+        [this](const GameCore::Player::Instance* player) {
+            SimpleCollection::RemoveItem(MakeObject(player));
         });
     // Linux XP2 RVA 0x23fa270
     auto added = [this](const GameCore::Player::Instance* player) {
-        AddItem(MakeObject(player));
+        SimpleCollection::AddItem(MakeObject(player));
     };
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(added);
     m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(added);
