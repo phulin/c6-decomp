@@ -14,12 +14,35 @@ void* Platform::memset(void* dest, int value, std::size_t bytes) {
     return std::memset(dest, value, bytes);
 }
 
-// Linux Civ6 VA 0x3c4292f
-void* operator new[](std::size_t bytes, int, const char*, int, int, int) noexcept {
-    // Keep the host allocation paired with ordinary delete[].
+namespace {
+// The host rounds up before allocating on its 16-byte aligned heap.
+// Pair each allocation with the corresponding ordinary C++ delete here.
+std::size_t roundedSize(std::size_t bytes) {
     static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16);
     const auto rounded = (bytes + 15) & ~std::size_t(15);
-    return rounded ? ::operator new[](rounded, std::nothrow) : nullptr;
+    if (!rounded) throw std::bad_alloc();
+    return rounded;
+}
+}
+
+// Linux Civ6 VA 0x3c428f2
+void* operator new(std::size_t bytes, int, const char*, int, int, int) {
+    return ::operator new(roundedSize(bytes));
+}
+
+// Linux Civ6 VA 0x3c4292f
+void* operator new[](std::size_t bytes, int, const char*, int, int, int) {
+    return ::operator new[](roundedSize(bytes));
+}
+
+// Linux Civ6 VA 0x3c4297b
+void operator delete(void* data, int, const char*, int, int, int) noexcept {
+    ::operator delete(data);
+}
+
+// Linux Civ6 VA 0x3c42980
+void operator delete[](void* data, int, const char*, int, int, int) noexcept {
+    ::operator delete[](data);
 }
 
 // Linux host substitutes for the external heap calls.

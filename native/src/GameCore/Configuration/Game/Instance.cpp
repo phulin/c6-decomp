@@ -42,7 +42,7 @@
 #include "Localization/String.hpp"
 #include "Data/VariantKey.hpp"
 #include "GameCore/Configuration/Predicates.hpp"
-#include "GameCore/Configuration/Allocation.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Configuration::Game {
 

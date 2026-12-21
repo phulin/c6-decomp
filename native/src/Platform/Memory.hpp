@@ -14,4 +14,8 @@ void FreeAligned(void* data) noexcept;
 
 } // namespace Platform
 
-void* operator new[](std::size_t bytes, int block, const char* file, int line, int pool, int tag) noexcept;
+void* operator new[](std::size_t bytes, int block, const char* file, int line, int pool, int tag);
+void operator delete[](void* data, int block, const char* file, int line, int pool, int tag) noexcept;
+
+void* operator new(std::size_t bytes, int block, const char* file, int line, int pool, int tag);
+void operator delete(void* data, int block, const char* file, int line, int pool, int tag) noexcept;

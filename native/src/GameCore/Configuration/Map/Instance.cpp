@@ -3,7 +3,7 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Utility.hpp"
 #include "Data/VariantKey.hpp"
-#include "GameCore/Configuration/Allocation.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Configuration::Map {
 
