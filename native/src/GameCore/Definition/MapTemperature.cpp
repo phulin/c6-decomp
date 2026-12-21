@@ -23,18 +23,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22021f0
 void MapTemperature::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2202210
 void MapTemperature::SetMapTemperatureType(const char * mapTemperatureType) {
-    m_MapTemperatureType = mapTemperatureType ? mapTemperatureType : "";
-    m_MapTemperatureTypeHash = mapTemperatureType ? GameCore::Utilities::MakeHash(mapTemperatureType) : 0;
+    if (mapTemperatureType) {
+        m_MapTemperatureType = mapTemperatureType;
+        m_MapTemperatureTypeHash = GameCore::Utilities::MakeHash(mapTemperatureType);
+    } else {
+        m_MapTemperatureType.Empty();
+        m_MapTemperatureTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2202250
 void MapTemperature::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cea0
