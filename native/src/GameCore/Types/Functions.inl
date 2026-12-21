@@ -30,16 +30,6 @@ template<class Collection, class T>
     return static_cast<T>(-1);
 }
 
-namespace detail {
-template<class Collection, class T>
-const auto* text_row(const Collection& definitions, T type) {
-    const auto key = static_cast<uint>(type);
-    if (key < definitions.GetCount()) return definitions.At(key);
-    const HashID id(key);
-    return id.IsHash() ? definitions.Find(id.ID) : nullptr;
-}
-} // namespace detail
-
 // Linux XP2 template Types.GetTypeNameT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeNameT(const Collection& definitions, T type) {
@@ -77,8 +67,18 @@ template<class Collection, class T>
 // Linux XP2 template Types.GetTypeDisplayDescriptionT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeDisplayDescriptionT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetDescription() : "";
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetDescription();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetDescription();
+        }
+    }
+    return "";
 }
 
 // Linux XP2 template Types.GetHashT
