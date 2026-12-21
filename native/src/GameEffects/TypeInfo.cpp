@@ -18,30 +18,17 @@
 #include <cstdio>
 #include <cstring>
 
-namespace GameEffects {
-namespace {
+namespace Platform {
+int sprintf(char* destination, const char* format, ...);
+}
 
 // Linux XP2 RVA 0x233cdc0
-void AssignOrClear(std::string& field, const char* text) {
+static void AssignOrClear(std::string& field, const char* text) {
     if (text) field.assign(text);
     else field.clear();
 }
 
-void Append(std::string& field, const char* text) {
-    if (!text) return;
-    if (!field.empty()) field += ',';
-    field += text;
-}
-
-std::string GuidString(const ModifierObjectTypeId& id) {
-    const auto& b = id.data4;
-    char text[39];
-    std::snprintf(text, sizeof text,
-        "{%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X}",
-        id.data1, id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
-    return text;
-}
-} // namespace
+namespace GameEffects {
 
 // Linux XP2 RVA 0x2456880
 // TypeInfoArgument uses its implicit copy constructor.
@@ -190,7 +177,10 @@ bool TypeInfo::HasDescription() const { return !m_Description.empty(); }
 
 // Linux XP2 RVA 0x233d050
 TypeInfo& TypeInfo::Tag(const char* value) {
-    Append(m_Tags, value);
+    if (value) {
+        if (!m_Tags.empty()) m_Tags.append(",");
+        m_Tags.append(value);
+    }
     return *this;
 }
 
@@ -202,7 +192,10 @@ bool TypeInfo::HasTags() const { return !m_Tags.empty(); }
 
 // Linux XP2 RVA 0x233d0c0
 TypeInfo& TypeInfo::GameCapability(const char* value) {
-    Append(m_GameCapabilities, value);
+    if (value) {
+        if (!m_GameCapabilities.empty()) m_GameCapabilities.append(",");
+        m_GameCapabilities.append(value);
+    }
     return *this;
 }
 
@@ -214,12 +207,20 @@ bool TypeInfo::HasGameCapabilities() const { return !m_GameCapabilities.empty();
 
 // Linux XP2 RVA 0x233d130
 TypeInfo& TypeInfo::ContextInterface(const ModifierObjectTypeId& id) {
-    return ContextInterface(GuidString(id).c_str());
+    const auto& b = id.data4;
+    char text[64] = {};
+    Platform::sprintf(text,
+        "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
+        id.data1, id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+    return ContextInterface(text);
 }
 
 // Linux XP2 RVA 0x233d1d0
 TypeInfo& TypeInfo::ContextInterface(const char* value) {
-    Append(m_ContextInterfaces, value);
+    if (value) {
+        if (!m_ContextInterfaces.empty()) m_ContextInterfaces.append(",");
+        m_ContextInterfaces.append(value);
+    }
     return *this;
 }
 
@@ -231,13 +232,21 @@ bool TypeInfo::HasContextInterfaces() const { return !m_ContextInterfaces.empty(
 
 // Linux XP2 RVA 0x233d2e0
 TypeInfo& TypeInfo::SubjectInterface(const char* value) {
-    Append(m_SubjectInterfaces, value);
+    if (value) {
+        if (!m_SubjectInterfaces.empty()) m_SubjectInterfaces.append(",");
+        m_SubjectInterfaces.append(value);
+    }
     return *this;
 }
 
 // Linux XP2 RVA 0x233d240
 TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
-    return SubjectInterface(GuidString(id).c_str());
+    const auto& b = id.data4;
+    char text[64] = {};
+    Platform::sprintf(text,
+        "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
+        id.data1, id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+    return SubjectInterface(text);
 }
 
 // Linux XP2 RVA 0x2327a30
