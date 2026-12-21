@@ -5,6 +5,20 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Resources.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b74740
+const GameCore::Player::Instance & Resources::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b74b50
+GameCore::Player::Instance & Resources::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -61,16 +75,6 @@ void Resources::Uninitialize() {
 // Linux XP2 RVA 0x2b6da40
 void Resources::ChangeFreeResources(GameCore::ResourceTypes resource, int amount) {
     ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amount);
-}
-
-// Linux XP2 RVA 0x2b74740
-const GameCore::Player::Instance & Resources::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b74b50
-GameCore::Player::Instance & Resources::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b74cb0
