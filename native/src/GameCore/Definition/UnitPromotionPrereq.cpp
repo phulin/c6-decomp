@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221dd70
 void UnitPromotionPrereq::SetPrereqUnitPromotion(const char * prereqUnitPromotion) {
-    m_PrereqUnitPromotion = prereqUnitPromotion ? prereqUnitPromotion : "";
+    if (prereqUnitPromotion) {
+        m_PrereqUnitPromotion = prereqUnitPromotion;
+    } else {
+        m_PrereqUnitPromotion.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221dd90
 void UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
-    m_UnitPromotion = unitPromotion ? unitPromotion : "";
+    if (unitPromotion) {
+        m_UnitPromotion = unitPromotion;
+    } else {
+        m_UnitPromotion.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231f170

@@ -41,7 +41,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ffd70
 void Improvement_BonusYieldChange::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ffd90
@@ -58,7 +62,11 @@ void Improvement_BonusYieldChange::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x21ffe50
 void Improvement_BonusYieldChange::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298a70

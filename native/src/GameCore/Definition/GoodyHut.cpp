@@ -55,13 +55,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fa0e0
 void GoodyHut::SetGoodyHutType(const char * goodyHutType) {
-    m_GoodyHutType = goodyHutType ? goodyHutType : "";
-    m_GoodyHutTypeHash = goodyHutType ? GameCore::Utilities::MakeHash(goodyHutType) : 0;
+    if (goodyHutType) {
+        m_GoodyHutType = goodyHutType;
+        m_GoodyHutTypeHash = GameCore::Utilities::MakeHash(goodyHutType);
+    } else {
+        m_GoodyHutType.Empty();
+        m_GoodyHutTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fa120
 void GoodyHut::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2294610

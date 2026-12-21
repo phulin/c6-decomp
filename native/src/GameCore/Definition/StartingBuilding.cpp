@@ -36,7 +36,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218740
 void StartingBuilding::SetBuilding(const char * building) {
-    m_Building = building ? building : "";
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2218760
@@ -47,7 +51,11 @@ void StartingBuilding::SetDistrict(const char * district) {
 
 // Linux XP2 RVA 0x22187c0
 void StartingBuilding::SetEra(const char * era) {
-    m_Era = era ? era : "";
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22187e0

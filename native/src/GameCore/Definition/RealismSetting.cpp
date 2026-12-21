@@ -62,13 +62,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209ef0
 void RealismSetting::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2209f10
 void RealismSetting::SetRealismSettingType(const char * realismSettingType) {
-    m_RealismSettingType = realismSettingType ? realismSettingType : "";
-    m_RealismSettingTypeHash = realismSettingType ? GameCore::Utilities::MakeHash(realismSettingType) : 0;
+    if (realismSettingType) {
+        m_RealismSettingType = realismSettingType;
+        m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(realismSettingType);
+    } else {
+        m_RealismSettingType.Empty();
+        m_RealismSettingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231dc30

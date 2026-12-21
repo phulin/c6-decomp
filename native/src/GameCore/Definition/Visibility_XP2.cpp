@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f0f0
 void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
-    m_VisibilityType = visibilityType ? visibilityType : "";
-    m_VisibilityTypeHash = visibilityType ? GameCore::Utilities::MakeHash(visibilityType) : 0;
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
+    } else {
+        m_VisibilityType.Empty();
+        m_VisibilityTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f320

@@ -49,8 +49,13 @@ const GameCore::Definition::Improvement * Improvement_Tourism::GetImprovementRef
 
 // Linux XP2 RVA 0x2200270
 void Improvement_Tourism::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
-    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22002b0
@@ -67,8 +72,13 @@ void Improvement_Tourism::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x2200370
 void Improvement_Tourism::SetTourismSource(const char * tourismSource) {
-    m_TourismSource = tourismSource ? tourismSource : "";
-    m_TourismSourceHash = tourismSource ? GameCore::Utilities::MakeHash(tourismSource) : 0;
+    if (tourismSource) {
+        m_TourismSource = tourismSource;
+        m_TourismSourceHash = GameCore::Utilities::MakeHash(tourismSource);
+    } else {
+        m_TourismSource.Empty();
+        m_TourismSourceHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2298bd0

@@ -36,12 +36,20 @@ const GameCore::Definition::GreatPersonClass * District_GreatPersonPoint::GetGre
 
 // Linux XP2 RVA 0x21f5930
 void District_GreatPersonPoint::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f5950
 void District_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228fbf0

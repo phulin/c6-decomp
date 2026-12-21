@@ -23,12 +23,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200660
 void Improvement_ValidAdjacentTerrain::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2200680
 void Improvement_ValidAdjacentTerrain::SetTerrainType(const char * terrainType) {
-    m_TerrainType = terrainType ? terrainType : "";
+    if (terrainType) {
+        m_TerrainType = terrainType;
+    } else {
+        m_TerrainType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298d00

@@ -45,8 +45,13 @@ void GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra
 
 // Linux XP2 RVA 0x21fbb80
 void GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
-    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
-    m_GovernorPromotionTypeHash = governorPromotionType ? GameCore::Utilities::MakeHash(governorPromotionType) : 0;
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2295a40

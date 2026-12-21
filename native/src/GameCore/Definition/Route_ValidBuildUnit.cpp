@@ -23,12 +23,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216c00
 void Route_ValidBuildUnit::SetRouteType(const char * routeType) {
-    m_RouteType = routeType ? routeType : "";
+    if (routeType) {
+        m_RouteType = routeType;
+    } else {
+        m_RouteType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2216c20
 void Route_ValidBuildUnit::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e130

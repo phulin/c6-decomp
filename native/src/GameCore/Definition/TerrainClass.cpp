@@ -39,14 +39,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219e90
 void TerrainClass::SetName(const char * name) {
-    m_Name = name ? name : "";
-    m_NameHash = name ? GameCore::Utilities::MakeHash(name) : 0;
+    if (name) {
+        m_Name = name;
+        m_NameHash = GameCore::Utilities::MakeHash(name);
+    } else {
+        m_Name.Empty();
+        m_NameHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2219ed0
 void TerrainClass::SetTerrainClassType(const char * terrainClassType) {
-    m_TerrainClassType = terrainClassType ? terrainClassType : "";
-    m_TerrainClassTypeHash = terrainClassType ? GameCore::Utilities::MakeHash(terrainClassType) : 0;
+    if (terrainClassType) {
+        m_TerrainClassType = terrainClassType;
+        m_TerrainClassTypeHash = GameCore::Utilities::MakeHash(terrainClassType);
+    } else {
+        m_TerrainClassType.Empty();
+        m_TerrainClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ea00

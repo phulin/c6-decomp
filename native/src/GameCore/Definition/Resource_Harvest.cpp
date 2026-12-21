@@ -49,13 +49,22 @@ void Resource_Harvest::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x2215e20
 void Resource_Harvest::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2215e40
 void Resource_Harvest::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231dec0

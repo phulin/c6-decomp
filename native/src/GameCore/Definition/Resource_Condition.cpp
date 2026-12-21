@@ -43,8 +43,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215980
 void Resource_Condition::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ddd0

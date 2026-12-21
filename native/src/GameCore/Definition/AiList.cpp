@@ -45,7 +45,11 @@ void AiList::SetLeaderType(const char * leaderType) {
 
 // Linux XP2 RVA 0x21e8910
 void AiList::SetListType(const char * listType) {
-    m_ListType = listType ? listType : "";
+    if (listType) {
+        m_ListType = listType;
+    } else {
+        m_ListType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8930
@@ -62,7 +66,11 @@ void AiList::SetMinDifficulty(const char * minDifficulty) {
 
 // Linux XP2 RVA 0x21e89f0
 void AiList::SetSystem(const char * system) {
-    m_System = system ? system : "";
+    if (system) {
+        m_System = system;
+    } else {
+        m_System.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2282f60

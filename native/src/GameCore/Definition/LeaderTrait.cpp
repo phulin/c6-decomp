@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22016b0
 void LeaderTrait::SetLeaderType(const char * leaderType) {
-    m_LeaderType = leaderType ? leaderType : "";
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22016d0
 void LeaderTrait::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cd50

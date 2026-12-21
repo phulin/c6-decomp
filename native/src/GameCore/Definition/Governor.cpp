@@ -157,7 +157,7 @@ void Governor::SetTitle(const char * title) {
 
 // Linux XP2 RVA 0x2b0d5d0
 const char * Governor::GetTraitType() const {
-    return m_TraitType ? m_TraitType.Get().c_str() : nullptr;
+    return m_TraitType.IsValid() ? m_TraitType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b0d600

@@ -23,8 +23,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203030
 void MomentDataType::SetMomentDataType(const char * momentDataType) {
-    m_MomentDataType = momentDataType ? momentDataType : "";
-    m_MomentDataTypeHash = momentDataType ? GameCore::Utilities::MakeHash(momentDataType) : 0;
+    if (momentDataType) {
+        m_MomentDataType = momentDataType;
+        m_MomentDataTypeHash = GameCore::Utilities::MakeHash(momentDataType);
+    } else {
+        m_MomentDataType.Empty();
+        m_MomentDataTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231cfa0

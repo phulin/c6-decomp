@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216ec0
 void SavingType::SetSavingType(const char * savingType) {
-    m_SavingType = savingType ? savingType : "";
-    m_SavingTypeHash = savingType ? GameCore::Utilities::MakeHash(savingType) : 0;
+    if (savingType) {
+        m_SavingType = savingType;
+        m_SavingTypeHash = GameCore::Utilities::MakeHash(savingType);
+    } else {
+        m_SavingType.Empty();
+        m_SavingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231e1c0

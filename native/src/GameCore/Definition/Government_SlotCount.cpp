@@ -37,13 +37,22 @@ const GameCore::Definition::GovernmentSlot * Government_SlotCount::GetSlotRefere
 
 // Linux XP2 RVA 0x21fb180
 void Government_SlotCount::SetGovernmentSlotType(const char * governmentSlotType) {
-    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
+    if (governmentSlotType) {
+        m_GovernmentSlotType = governmentSlotType;
+    } else {
+        m_GovernmentSlotType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fb1a0
 void Government_SlotCount::SetGovernmentType(const char * governmentType) {
-    m_GovernmentType = governmentType ? governmentType : "";
-    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2294e60

@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fe680
 void Happiness_XP1::SetHappinessType(const char * happinessType) {
-    m_HappinessType = happinessType ? happinessType : "";
-    m_HappinessTypeHash = happinessType ? GameCore::Utilities::MakeHash(happinessType) : 0;
+    if (happinessType) {
+        m_HappinessType = happinessType;
+        m_HappinessTypeHash = GameCore::Utilities::MakeHash(happinessType);
+    } else {
+        m_HappinessType.Empty();
+        m_HappinessTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c9a0

@@ -34,8 +34,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3c00
 void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
-    m_TriggerType = triggerType ? triggerType : "";
-    m_TriggerTypeHash = triggerType ? GameCore::Utilities::MakeHash(triggerType) : 0;
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231b910

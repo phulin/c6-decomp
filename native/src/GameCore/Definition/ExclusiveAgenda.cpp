@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8620
 void ExclusiveAgenda::SetAgendaOne(const char * agendaOne) {
-    m_AgendaOne = agendaOne ? agendaOne : "";
+    if (agendaOne) {
+        m_AgendaOne = agendaOne;
+    } else {
+        m_AgendaOne.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f8640
 void ExclusiveAgenda::SetAgendaTwo(const char * agendaTwo) {
-    m_AgendaTwo = agendaTwo ? agendaTwo : "";
+    if (agendaTwo) {
+        m_AgendaTwo = agendaTwo;
+    } else {
+        m_AgendaTwo.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2292950

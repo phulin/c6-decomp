@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5690
 void District_CitizenGreatPersonPoint::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f56b0
 void District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228faf0

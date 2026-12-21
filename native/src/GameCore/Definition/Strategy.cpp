@@ -54,8 +54,13 @@ const char * Strategy::GetStrategyType() const {
 
 // Linux XP2 RVA 0x2218bc0
 void Strategy::SetStrategyType(const char * strategyType) {
-    m_StrategyType = strategyType ? strategyType : "";
-    m_StrategyTypeHash = strategyType ? GameCore::Utilities::MakeHash(strategyType) : 0;
+    if (strategyType) {
+        m_StrategyType = strategyType;
+        m_StrategyTypeHash = GameCore::Utilities::MakeHash(strategyType);
+    } else {
+        m_StrategyType.Empty();
+        m_StrategyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2218c00

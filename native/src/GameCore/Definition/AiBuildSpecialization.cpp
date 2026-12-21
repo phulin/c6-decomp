@@ -59,12 +59,20 @@ void AiBuildSpecialization::SetBuildingYield(const char * buildingYield) {
 
 // Linux XP2 RVA 0x21e8570
 void AiBuildSpecialization::SetPrioritizationYield(const char * prioritizationYield) {
-    m_PrioritizationYield = prioritizationYield ? prioritizationYield : "";
+    if (prioritizationYield) {
+        m_PrioritizationYield = prioritizationYield;
+    } else {
+        m_PrioritizationYield.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8590
 void AiBuildSpecialization::SetSpecializationType(const char * specializationType) {
-    m_SpecializationType = specializationType ? specializationType : "";
+    if (specializationType) {
+        m_SpecializationType = specializationType;
+    } else {
+        m_SpecializationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2282e70

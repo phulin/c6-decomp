@@ -38,12 +38,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207660
 void ProposalType::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2207680
 void ProposalType::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22076a0

@@ -27,14 +27,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0130
 void CivilizationTrait::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f0170
 void CivilizationTrait::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
-    m_TraitTypeHash = traitType ? GameCore::Utilities::MakeHash(traitType) : 0;
+    if (traitType) {
+        m_TraitType = traitType;
+        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
+    } else {
+        m_TraitType.Empty();
+        m_TraitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231b430

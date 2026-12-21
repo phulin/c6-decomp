@@ -25,12 +25,20 @@ const GameCore::Definition::Building * MutuallyExclusiveBuilding::GetMutuallyExc
 
 // Linux XP2 RVA 0x2203500
 void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
-    m_Building = building ? building : "";
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203520
 void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding) {
-    m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding ? mutuallyExclusiveBuilding : "";
+    if (mutuallyExclusiveBuilding) {
+        m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding;
+    } else {
+        m_MutuallyExclusiveBuilding.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2299e30

@@ -28,8 +28,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdf80
 void GreatWork_MODE::SetGreatWorkType(const char * greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fdfc0

@@ -30,7 +30,11 @@ void ObsoletePolicy::SetObsoletePolicy(const char * obsoletePolicy) {
 
 // Linux XP2 RVA 0x2204ee0
 void ObsoletePolicy::SetPolicyType(const char * policyType) {
-    m_PolicyType = policyType ? policyType : "";
+    if (policyType) {
+        m_PolicyType = policyType;
+    } else {
+        m_PolicyType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2204f00
@@ -55,13 +59,13 @@ void ObsoletePolicy::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 const GameCore::Definition::Policy * ObsoletePolicy::GetPolicyReference() const { return m_PolicyReference; }
 
 // Linux XP2 RVA 0x2a80fd0
-const char * ObsoletePolicy::GetObsoletePolicy() const { return m_ObsoletePolicy ? m_ObsoletePolicy.Get().c_str() : nullptr; }
+const char * ObsoletePolicy::GetObsoletePolicy() const { return m_ObsoletePolicy.IsValid() ? m_ObsoletePolicy.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a81000
 const GameCore::Definition::Policy * ObsoletePolicy::GetObsoletePolicyReference() const { return m_ObsoletePolicyReference; }
 
 // Linux XP2 RVA 0x2a81010
-const char * ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const { return m_RequiresAvailableGreatPersonClass ? m_RequiresAvailableGreatPersonClass.Get().c_str() : nullptr; }
+const char * ObsoletePolicy::GetRequiresAvailableGreatPersonClass() const { return m_RequiresAvailableGreatPersonClass.IsValid() ? m_RequiresAvailableGreatPersonClass.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a81040
 const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }

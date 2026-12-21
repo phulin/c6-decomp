@@ -34,13 +34,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204520
 void NamedVolcano::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2204540
 void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
-    m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
-    m_NamedVolcanoTypeHash = namedVolcanoType ? GameCore::Utilities::MakeHash(namedVolcanoType) : 0;
+    if (namedVolcanoType) {
+        m_NamedVolcanoType = namedVolcanoType;
+        m_NamedVolcanoTypeHash = GameCore::Utilities::MakeHash(namedVolcanoType);
+    } else {
+        m_NamedVolcanoType.Empty();
+        m_NamedVolcanoTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d2d0

@@ -42,8 +42,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fa560
 void GoodyHutSubType_XP2::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
-    m_SubTypeGoodyHut = subTypeGoodyHut ? subTypeGoodyHut : "";
-    m_SubTypeGoodyHutHash = subTypeGoodyHut ? GameCore::Utilities::MakeHash(subTypeGoodyHut) : 0;
+    if (subTypeGoodyHut) {
+        m_SubTypeGoodyHut = subTypeGoodyHut;
+        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
+    } else {
+        m_SubTypeGoodyHut.Empty();
+        m_SubTypeGoodyHutHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c260

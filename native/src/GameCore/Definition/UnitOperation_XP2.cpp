@@ -47,8 +47,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d820
 void UnitOperation_XP2::SetOperationType(const char * operationType) {
-    m_OperationType = operationType ? operationType : "";
-    m_OperationTypeHash = operationType ? GameCore::Utilities::MakeHash(operationType) : 0;
+    if (operationType) {
+        m_OperationType = operationType;
+        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
+    } else {
+        m_OperationType.Empty();
+        m_OperationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f060

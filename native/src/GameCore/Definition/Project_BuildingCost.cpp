@@ -32,14 +32,24 @@ const GameCore::Definition::Building * Project_BuildingCost::GetConsumedBuilding
 
 // Linux XP2 RVA 0x2206840
 void Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {
-    m_ConsumedBuildingType = consumedBuildingType ? consumedBuildingType : "";
-    m_ConsumedBuildingTypeHash = consumedBuildingType ? GameCore::Utilities::MakeHash(consumedBuildingType) : 0;
+    if (consumedBuildingType) {
+        m_ConsumedBuildingType = consumedBuildingType;
+        m_ConsumedBuildingTypeHash = GameCore::Utilities::MakeHash(consumedBuildingType);
+    } else {
+        m_ConsumedBuildingType.Empty();
+        m_ConsumedBuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2206880
 void Project_BuildingCost::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
-    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229b8a0

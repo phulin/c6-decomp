@@ -27,12 +27,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216500
 void Resource_TradeRouteYield::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2216520
 void Resource_TradeRouteYield::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231df50

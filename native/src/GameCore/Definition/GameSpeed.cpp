@@ -116,7 +116,7 @@ void GameSpeed::SetGameSpeedType(const char * gameSpeedType) {
 
 // Linux XP2 RVA 0x295bd70
 const char * GameSpeed::GetName() const {
-    return m_Name ? m_Name.Get().c_str() : nullptr;
+    return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21f9af0

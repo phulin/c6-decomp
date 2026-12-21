@@ -35,12 +35,20 @@ const GameCore::Definition::Yield * Resource_YieldChange::GetYieldReference() co
 
 // Linux XP2 RVA 0x2216720
 void Resource_YieldChange::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2216740
 void Resource_YieldChange::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231dfb0

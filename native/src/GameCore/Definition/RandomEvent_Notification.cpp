@@ -33,24 +33,42 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22094d0
 void RandomEvent_Notification::SetNotificationType(const char * notificationType) {
-    m_NotificationType = notificationType ? notificationType : "";
-    m_NotificationTypeHash = notificationType ? GameCore::Utilities::MakeHash(notificationType) : 0;
+    if (notificationType) {
+        m_NotificationType = notificationType;
+        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
+    } else {
+        m_NotificationType.Empty();
+        m_NotificationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209510
 void RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209550
 void RandomEvent_Notification::SetSummary(const char * summary) {
-    m_Summary = summary ? summary : "";
+    if (summary) {
+        m_Summary = summary;
+    } else {
+        m_Summary.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2209570
 void RandomEvent_Notification::SetTitle(const char * title) {
-    m_Title = title ? title : "";
+    if (title) {
+        m_Title = title;
+    } else {
+        m_Title.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231db10

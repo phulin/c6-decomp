@@ -27,12 +27,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fbfe0
 void GovernorReplace::SetReplacesGovernorType(const char * replacesGovernorType) {
-    m_ReplacesGovernorType = replacesGovernorType ? replacesGovernorType : "";
+    if (replacesGovernorType) {
+        m_ReplacesGovernorType = replacesGovernorType;
+    } else {
+        m_ReplacesGovernorType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fc000
 void GovernorReplace::SetUniqueGovernorType(const char * uniqueGovernorType) {
-    m_UniqueGovernorType = uniqueGovernorType ? uniqueGovernorType : "";
+    if (uniqueGovernorType) {
+        m_UniqueGovernorType = uniqueGovernorType;
+    } else {
+        m_UniqueGovernorType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2295b00

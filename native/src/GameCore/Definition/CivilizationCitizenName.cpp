@@ -41,12 +41,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21efc90
 void CivilizationCitizenName::SetCitizenName(const char * citizenName) {
-    m_CitizenName = citizenName ? citizenName : "";
+    if (citizenName) {
+        m_CitizenName = citizenName;
+    } else {
+        m_CitizenName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21efcb0
 void CivilizationCitizenName::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b390

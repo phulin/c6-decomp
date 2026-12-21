@@ -27,14 +27,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22097c0
 void RandomEvent_PillagedBuilding::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209800
 void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231db40

@@ -23,8 +23,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eebc0
 void Calendar::SetCalendarType(const char * calendarType) {
-    m_CalendarType = calendarType ? calendarType : "";
-    m_CalendarTypeHash = calendarType ? GameCore::Utilities::MakeHash(calendarType) : 0;
+    if (calendarType) {
+        m_CalendarType = calendarType;
+        m_CalendarTypeHash = GameCore::Utilities::MakeHash(calendarType);
+    } else {
+        m_CalendarType.Empty();
+        m_CalendarTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eec00

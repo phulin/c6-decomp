@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8410
 void AgendaTrait::SetAgendaType(const char * agendaType) {
-    m_AgendaType = agendaType ? agendaType : "";
+    if (agendaType) {
+        m_AgendaType = agendaType;
+    } else {
+        m_AgendaType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8430
 void AgendaTrait::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231aa40

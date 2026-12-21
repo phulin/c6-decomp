@@ -42,7 +42,7 @@ const GameCore::Definition::BoostName * BoostHandler::GetBoostTypeReference() co
 
 // Linux XP2 RVA 0x2113a00
 const char * BoostHandler::GetBehaviorTree() const {
-    return m_BehaviorTree ? m_BehaviorTree.Get().c_str() : nullptr;
+    return m_BehaviorTree.IsValid() ? m_BehaviorTree.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21ec070
@@ -72,7 +72,11 @@ void BoostHandler::SetOperationName(const char * operationName) {
 
 // Linux XP2 RVA 0x21ec210
 void BoostHandler::SetTechBoostType(const char * techBoostType) {
-    m_TechBoostType = techBoostType ? techBoostType : "";
+    if (techBoostType) {
+        m_TechBoostType = techBoostType;
+    } else {
+        m_TechBoostType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ec230

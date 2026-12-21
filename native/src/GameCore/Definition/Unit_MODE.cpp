@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e490
 void Unit_MODE::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ed20

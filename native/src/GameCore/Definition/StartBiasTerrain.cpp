@@ -29,13 +29,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217f80
 void StartBiasTerrain::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2217fc0
 void StartBiasTerrain::SetTerrainType(const char * terrainType) {
-    m_TerrainType = terrainType ? terrainType : "";
+    if (terrainType) {
+        m_TerrainType = terrainType;
+    } else {
+        m_TerrainType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e510

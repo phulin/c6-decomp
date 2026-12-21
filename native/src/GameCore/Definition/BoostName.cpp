@@ -37,8 +37,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ec570
 void BoostName::SetBoostType(const char * boostType) {
-    m_BoostType = boostType ? boostType : "";
-    m_BoostTypeHash = boostType ? GameCore::Utilities::MakeHash(boostType) : 0;
+    if (boostType) {
+        m_BoostType = boostType;
+        m_BoostTypeHash = GameCore::Utilities::MakeHash(boostType);
+    } else {
+        m_BoostType.Empty();
+        m_BoostTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231af60

@@ -34,13 +34,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203e30
 void NamedOcean::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203e50
 void NamedOcean::SetNamedOceanType(const char * namedOceanType) {
-    m_NamedOceanType = namedOceanType ? namedOceanType : "";
-    m_NamedOceanTypeHash = namedOceanType ? GameCore::Utilities::MakeHash(namedOceanType) : 0;
+    if (namedOceanType) {
+        m_NamedOceanType = namedOceanType;
+        m_NamedOceanTypeHash = GameCore::Utilities::MakeHash(namedOceanType);
+    } else {
+        m_NamedOceanType.Empty();
+        m_NamedOceanTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d1e0

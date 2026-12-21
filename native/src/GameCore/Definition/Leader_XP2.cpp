@@ -28,8 +28,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22017b0
 void Leader_XP2::SetLeaderType(const char * leaderType) {
-    m_LeaderType = leaderType ? leaderType : "";
-    m_LeaderTypeHash = leaderType ? GameCore::Utilities::MakeHash(leaderType) : 0;
+    if (leaderType) {
+        m_LeaderType = leaderType;
+        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
+    } else {
+        m_LeaderType.Empty();
+        m_LeaderTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22017f0
@@ -49,7 +54,7 @@ const char * Leader_XP2::GetTypeName() const {
 }
 
 // Linux XP2 RVA 0x2b35350
-const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType ? m_MinorCivBonusType.Get().c_str() : nullptr; }
+const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType.IsValid() ? m_MinorCivBonusType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x223e0b0
 Leader_XP2::Leader_XP2() = default;

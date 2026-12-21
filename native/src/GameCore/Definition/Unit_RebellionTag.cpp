@@ -43,7 +43,11 @@ void Unit_RebellionTag::SetForbiddenTag(const char * forbiddenTag) {
 
 // Linux XP2 RVA 0x221e5f0
 void Unit_RebellionTag::SetTag(const char * tag) {
-    m_Tag = tag ? tag : "";
+    if (tag) {
+        m_Tag = tag;
+    } else {
+        m_Tag.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231ed80
@@ -53,7 +57,7 @@ void Unit_RebellionTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 const char * Unit_RebellionTag::GetTag() const { return m_Tag.c_str(); }
 
 // Linux XP2 RVA 0x2879380
-const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag ? m_ForbiddenTag.Get().c_str() : nullptr; }
+const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag.IsValid() ? m_ForbiddenTag.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2277290
 Unit_RebellionTag::Unit_RebellionTag() = default;

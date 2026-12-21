@@ -34,8 +34,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eaef0
 void BehaviorTree::SetTreeName(const char * treeName) {
-    m_TreeName = treeName ? treeName : "";
-    m_TreeNameHash = treeName ? GameCore::Utilities::MakeHash(treeName) : 0;
+    if (treeName) {
+        m_TreeName = treeName;
+        m_TreeNameHash = GameCore::Utilities::MakeHash(treeName);
+    } else {
+        m_TreeName.Empty();
+        m_TreeNameHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ae60

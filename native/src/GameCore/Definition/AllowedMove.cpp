@@ -47,8 +47,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9190
 void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
-    m_AllowedMoveType = allowedMoveType ? allowedMoveType : "";
-    m_AllowedMoveTypeHash = allowedMoveType ? GameCore::Utilities::MakeHash(allowedMoveType) : 0;
+    if (allowedMoveType) {
+        m_AllowedMoveType = allowedMoveType;
+        m_AllowedMoveTypeHash = GameCore::Utilities::MakeHash(allowedMoveType);
+    } else {
+        m_AllowedMoveType.Empty();
+        m_AllowedMoveTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ac50

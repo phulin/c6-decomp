@@ -45,12 +45,20 @@ const GameCore::Definition::Unit * Improvement_ValidBuildUnit::GetUnitReference(
 
 // Linux XP2 RVA 0x2200780
 void Improvement_ValidBuildUnit::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22007a0
 void Improvement_ValidBuildUnit::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298d80

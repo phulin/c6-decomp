@@ -28,8 +28,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0ef0
 void Continent::SetContinentType(const char * continentType) {
-    m_ContinentType = continentType ? continentType : "";
-    m_ContinentTypeHash = continentType ? GameCore::Utilities::MakeHash(continentType) : 0;
+    if (continentType) {
+        m_ContinentType = continentType;
+        m_ContinentTypeHash = GameCore::Utilities::MakeHash(continentType);
+    } else {
+        m_ContinentType.Empty();
+        m_ContinentTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f0f30
@@ -52,7 +57,7 @@ const char * Continent::GetTypeName() const {
 const char * Continent::GetContinentType() const { return m_ContinentType.c_str(); }
 
 // Linux XP2 RVA 0x295bd20
-const char * Continent::GetDescription() const { return m_Description ? m_Description.Get().c_str() : nullptr; }
+const char * Continent::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x222b430
 Continent::Continent() = default;

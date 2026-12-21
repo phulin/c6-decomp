@@ -49,8 +49,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb070
 void GovernmentTier::SetTierType(const char * tierType) {
-    m_TierType = tierType ? tierType : "";
-    m_TierTypeHash = tierType ? GameCore::Utilities::MakeHash(tierType) : 0;
+    if (tierType) {
+        m_TierType = tierType;
+        m_TierTypeHash = GameCore::Utilities::MakeHash(tierType);
+    } else {
+        m_TierType.Empty();
+        m_TierTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c460

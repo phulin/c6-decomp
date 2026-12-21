@@ -52,8 +52,13 @@ void Trait::SetName(const char * name) {
 
 // Linux XP2 RVA 0x221a200
 void Trait::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
-    m_TraitTypeHash = traitType ? GameCore::Utilities::MakeHash(traitType) : 0;
+    if (traitType) {
+        m_TraitType = traitType;
+        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
+    } else {
+        m_TraitType.Empty();
+        m_TraitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ea60
@@ -72,7 +77,7 @@ const char * Trait::GetTraitType() const {
 }
 
 // Linux XP2 RVA 0x29d3d00
-const char * Trait::GetName() const { return m_Name ? m_Name.Get().c_str() : nullptr; }
+const char * Trait::GetName() const { return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2272960
 Trait::Trait() = default;

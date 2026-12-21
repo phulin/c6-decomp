@@ -34,13 +34,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204080
 void NamedRiver::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22040a0
 void NamedRiver::SetNamedRiverType(const char * namedRiverType) {
-    m_NamedRiverType = namedRiverType ? namedRiverType : "";
-    m_NamedRiverTypeHash = namedRiverType ? GameCore::Utilities::MakeHash(namedRiverType) : 0;
+    if (namedRiverType) {
+        m_NamedRiverType = namedRiverType;
+        m_NamedRiverTypeHash = GameCore::Utilities::MakeHash(namedRiverType);
+    } else {
+        m_NamedRiverType.Empty();
+        m_NamedRiverTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d230

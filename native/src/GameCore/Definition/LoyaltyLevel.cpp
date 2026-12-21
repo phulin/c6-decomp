@@ -79,13 +79,22 @@ void LoyaltyLevel::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x22019b0
 void LoyaltyLevel::SetLoyaltyLevelType(const char * loyaltyLevelType) {
-    m_LoyaltyLevelType = loyaltyLevelType ? loyaltyLevelType : "";
-    m_LoyaltyLevelTypeHash = loyaltyLevelType ? GameCore::Utilities::MakeHash(loyaltyLevelType) : 0;
+    if (loyaltyLevelType) {
+        m_LoyaltyLevelType = loyaltyLevelType;
+        m_LoyaltyLevelTypeHash = GameCore::Utilities::MakeHash(loyaltyLevelType);
+    } else {
+        m_LoyaltyLevelType.Empty();
+        m_LoyaltyLevelTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22019f0
 void LoyaltyLevel::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cd80

@@ -30,12 +30,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22008d0
 void Improvement_ValidFeature::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22008f0
 void Improvement_ValidFeature::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2200910
@@ -75,10 +83,10 @@ const GameCore::Definition::Civic * Improvement_ValidFeature::GetPrereqCivicRefe
 const GameCore::Definition::Technology * Improvement_ValidFeature::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
 // Linux XP2 RVA 0x2a3e540
-const char * Improvement_ValidFeature::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+const char * Improvement_ValidFeature::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a3e570
-const char * Improvement_ValidFeature::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * Improvement_ValidFeature::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x223cae0
 Improvement_ValidFeature::Improvement_ValidFeature() = default;

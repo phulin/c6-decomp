@@ -75,8 +75,13 @@ void UnitAbility::SetName(const char * name) {
 
 // Linux XP2 RVA 0x221c260
 void UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {
-    m_UnitAbilityType = unitAbilityType ? unitAbilityType : "";
-    m_UnitAbilityTypeHash = unitAbilityType ? GameCore::Utilities::MakeHash(unitAbilityType) : 0;
+    if (unitAbilityType) {
+        m_UnitAbilityType = unitAbilityType;
+        m_UnitAbilityTypeHash = GameCore::Utilities::MakeHash(unitAbilityType);
+    } else {
+        m_UnitAbilityType.Empty();
+        m_UnitAbilityTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ee70
@@ -89,7 +94,7 @@ const char * UnitAbility::GetUnitAbilityType() const { return m_UnitAbilityType.
 
 // Linux XP2 RVA 0x295b9e0
 const char * UnitAbility::GetName() const {
-    return m_Name ? m_Name.Get().c_str() : nullptr;
+    return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2275210

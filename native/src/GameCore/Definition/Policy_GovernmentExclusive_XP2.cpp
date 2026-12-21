@@ -31,10 +31,10 @@ void Policy_GovernmentExclusive_XP2::SetPolicyType(const char * policyType) {
 void Policy_GovernmentExclusive_XP2::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x2a80f10
-const char * Policy_GovernmentExclusive_XP2::GetPolicyType() const { return m_PolicyType ? m_PolicyType.Get().c_str() : nullptr; }
+const char * Policy_GovernmentExclusive_XP2::GetPolicyType() const { return m_PolicyType.IsValid() ? m_PolicyType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a80f40
-const char * Policy_GovernmentExclusive_XP2::GetGovernmentType() const { return m_GovernmentType ? m_GovernmentType.Get().c_str() : nullptr; }
+const char * Policy_GovernmentExclusive_XP2::GetGovernmentType() const { return m_GovernmentType.IsValid() ? m_GovernmentType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2241c20
 Policy_GovernmentExclusive_XP2::Policy_GovernmentExclusive_XP2() = default;

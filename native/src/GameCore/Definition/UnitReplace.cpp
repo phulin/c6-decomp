@@ -28,13 +28,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221de70
 void UnitReplace::SetCivUniqueUnitType(const char * civUniqueUnitType) {
-    m_CivUniqueUnitType = civUniqueUnitType ? civUniqueUnitType : "";
-    m_CivUniqueUnitTypeHash = civUniqueUnitType ? GameCore::Utilities::MakeHash(civUniqueUnitType) : 0;
+    if (civUniqueUnitType) {
+        m_CivUniqueUnitType = civUniqueUnitType;
+        m_CivUniqueUnitTypeHash = GameCore::Utilities::MakeHash(civUniqueUnitType);
+    } else {
+        m_CivUniqueUnitType.Empty();
+        m_CivUniqueUnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221deb0
 void UnitReplace::SetReplacesUnitType(const char * replacesUnitType) {
-    m_ReplacesUnitType = replacesUnitType ? replacesUnitType : "";
+    if (replacesUnitType) {
+        m_ReplacesUnitType = replacesUnitType;
+    } else {
+        m_ReplacesUnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231f1a0

@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e81e0
 void AgendaPreferredLeader::SetAgendaType(const char * agendaType) {
-    m_AgendaType = agendaType ? agendaType : "";
+    if (agendaType) {
+        m_AgendaType = agendaType;
+    } else {
+        m_AgendaType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8200
 void AgendaPreferredLeader::SetLeaderType(const char * leaderType) {
-    m_LeaderType = leaderType ? leaderType : "";
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2282d90

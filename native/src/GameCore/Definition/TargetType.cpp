@@ -32,8 +32,13 @@ const char * TargetType::GetTargetType() const {
 
 // Linux XP2 RVA 0x22193e0
 void TargetType::SetTargetType(const char * targetType) {
-    m_TargetType = targetType ? targetType : "";
-    m_TargetTypeHash = targetType ? GameCore::Utilities::MakeHash(targetType) : 0;
+    if (targetType) {
+        m_TargetType = targetType;
+        m_TargetTypeHash = GameCore::Utilities::MakeHash(targetType);
+    } else {
+        m_TargetType.Empty();
+        m_TargetTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231e800

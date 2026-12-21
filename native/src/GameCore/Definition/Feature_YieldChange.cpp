@@ -46,14 +46,24 @@ const GameCore::Definition::Yield * Feature_YieldChange::GetYieldReference() con
 
 // Linux XP2 RVA 0x21f9800
 void Feature_YieldChange::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
-    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f9840
 void Feature_YieldChange::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2293a40

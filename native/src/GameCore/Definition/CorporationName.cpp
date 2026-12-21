@@ -21,12 +21,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1a30
 void CorporationName::SetNameType(const char * nameType) {
-    m_NameType = nameType ? nameType : "";
+    if (nameType) {
+        m_NameType = nameType;
+    } else {
+        m_NameType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f1a50
 void CorporationName::SetTextKey(const char * textKey) {
-    m_TextKey = textKey ? textKey : "";
+    if (textKey) {
+        m_TextKey = textKey;
+    } else {
+        m_TextKey.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b5d0

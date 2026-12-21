@@ -43,14 +43,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219fe0
 void Terrain_YieldChange::SetTerrainType(const char * terrainType) {
-    m_TerrainType = terrainType ? terrainType : "";
-    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
+    if (terrainType) {
+        m_TerrainType = terrainType;
+        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
+    } else {
+        m_TerrainType.Empty();
+        m_TerrainTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221a020
 void Terrain_YieldChange::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231e9d0

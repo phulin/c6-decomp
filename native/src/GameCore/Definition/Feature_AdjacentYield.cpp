@@ -32,12 +32,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9220
 void Feature_AdjacentYield::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f9240
 void Feature_AdjacentYield::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2293970

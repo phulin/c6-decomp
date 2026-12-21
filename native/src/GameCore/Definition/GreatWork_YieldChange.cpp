@@ -35,12 +35,20 @@ const GameCore::Definition::Yield * GreatWork_YieldChange::GetYieldReference() c
 
 // Linux XP2 RVA 0x21fe280
 void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+    } else {
+        m_GreatWorkType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fe2a0
 void GreatWork_YieldChange::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2296a30

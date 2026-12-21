@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207400
 void Project_YieldConversion::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2207420
 void Project_YieldConversion::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229be60

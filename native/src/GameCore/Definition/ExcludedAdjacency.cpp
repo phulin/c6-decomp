@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f82f0
 void ExcludedAdjacency::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f8310
 void ExcludedAdjacency::SetYieldChangeId(const char * yieldChangeId) {
-    m_YieldChangeId = yieldChangeId ? yieldChangeId : "";
+    if (yieldChangeId) {
+        m_YieldChangeId = yieldChangeId;
+    } else {
+        m_YieldChangeId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2292840

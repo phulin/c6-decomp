@@ -50,8 +50,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207d80
 void RandomAgenda::SetAgendaType(const char * agendaType) {
-    m_AgendaType = agendaType ? agendaType : "";
-    m_AgendaTypeHash = agendaType ? GameCore::Utilities::MakeHash(agendaType) : 0;
+    if (agendaType) {
+        m_AgendaType = agendaType;
+        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
+    } else {
+        m_AgendaType.Empty();
+        m_AgendaTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229bee0

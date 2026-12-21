@@ -25,12 +25,20 @@ const GameCore::Definition::Unit * UnitCapture::GetBecomeUnitReference() const {
 
 // Linux XP2 RVA 0x221c7f0
 void UnitCapture::SetBecomesUnitType(const char * becomesUnitType) {
-    m_BecomesUnitType = becomesUnitType ? becomesUnitType : "";
+    if (becomesUnitType) {
+        m_BecomesUnitType = becomesUnitType;
+    } else {
+        m_BecomesUnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221c810
 void UnitCapture::SetCapturedUnitType(const char * capturedUnitType) {
-    m_CapturedUnitType = capturedUnitType ? capturedUnitType : "";
+    if (capturedUnitType) {
+        m_CapturedUnitType = capturedUnitType;
+    } else {
+        m_CapturedUnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231ef80

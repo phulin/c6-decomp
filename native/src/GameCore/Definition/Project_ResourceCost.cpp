@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206dc0
 void Project_ResourceCost::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2206de0
 void Project_ResourceCost::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229b9b0

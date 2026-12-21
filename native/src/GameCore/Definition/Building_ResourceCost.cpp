@@ -43,12 +43,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee100
 void Building_ResourceCost::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ee120
 void Building_ResourceCost::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2287aa0

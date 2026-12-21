@@ -23,12 +23,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200030
 void Improvement_InvalidAdjacentFeature::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2200050
 void Improvement_InvalidAdjacentFeature::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298b50

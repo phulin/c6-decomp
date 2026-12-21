@@ -46,7 +46,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2205c70
 void PrevailingWind::SetDirectionType(const char * directionType) {
-    m_DirectionType = directionType ? directionType : "";
+    if (directionType) {
+        m_DirectionType = directionType;
+    } else {
+        m_DirectionType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231d550

@@ -161,7 +161,7 @@ void Government::SetPrereqCivic(const char * prereqCivic) {
 
 // Linux XP2 RVA 0x2849cb0
 const char * Government::GetTier() const {
-    return m_Tier ? m_Tier.Get().c_str() : nullptr;
+    return m_Tier.IsValid() ? m_Tier.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21fab20

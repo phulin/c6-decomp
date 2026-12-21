@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8cf0
 void AiScoutUse::SetScoutUseType(const char * scoutUseType) {
-    m_ScoutUseType = scoutUseType ? scoutUseType : "";
-    m_ScoutUseTypeHash = scoutUseType ? GameCore::Utilities::MakeHash(scoutUseType) : 0;
+    if (scoutUseType) {
+        m_ScoutUseType = scoutUseType;
+        m_ScoutUseTypeHash = GameCore::Utilities::MakeHash(scoutUseType);
+    } else {
+        m_ScoutUseType.Empty();
+        m_ScoutUseTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ab50

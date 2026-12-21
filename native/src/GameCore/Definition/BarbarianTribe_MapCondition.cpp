@@ -71,8 +71,13 @@ void BarbarianTribe_MapCondition::SetFeatureType(const char * featureType) {
 
 // Linux XP2 RVA 0x21ea810
 void BarbarianTribe_MapCondition::SetMapConditionSetType(const char * mapConditionSetType) {
-    m_MapConditionSetType = mapConditionSetType ? mapConditionSetType : "";
-    m_MapConditionSetTypeHash = mapConditionSetType ? GameCore::Utilities::MakeHash(mapConditionSetType) : 0;
+    if (mapConditionSetType) {
+        m_MapConditionSetType = mapConditionSetType;
+        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
+    } else {
+        m_MapConditionSetType.Empty();
+        m_MapConditionSetTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ea850
@@ -97,17 +102,17 @@ void BarbarianTribe_MapCondition::ResolveProperties(::Database::IDatabaseQuery1 
 
 // Linux XP2 RVA 0x263d050
 const char * BarbarianTribe_MapCondition::GetTerrainType() const {
-    return m_TerrainType ? m_TerrainType.Get().c_str() : nullptr;
+    return m_TerrainType.IsValid() ? m_TerrainType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x263d090
 const char * BarbarianTribe_MapCondition::GetFeatureType() const {
-    return m_FeatureType ? m_FeatureType.Get().c_str() : nullptr;
+    return m_FeatureType.IsValid() ? m_FeatureType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x263d0d0
 const char * BarbarianTribe_MapCondition::GetResourceType() const {
-    return m_ResourceType ? m_ResourceType.Get().c_str() : nullptr;
+    return m_ResourceType.IsValid() ? m_ResourceType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2222990

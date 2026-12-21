@@ -22,18 +22,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221aca0
 void TurnTimer::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221acc0
 void TurnTimer::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221ace0
 void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
-    m_TurnTimerType = turnTimerType ? turnTimerType : "";
-    m_TurnTimerTypeHash = turnTimerType ? GameCore::Utilities::MakeHash(turnTimerType) : 0;
+    if (turnTimerType) {
+        m_TurnTimerType = turnTimerType;
+        m_TurnTimerTypeHash = GameCore::Utilities::MakeHash(turnTimerType);
+    } else {
+        m_TurnTimerType.Empty();
+        m_TurnTimerTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ebe0

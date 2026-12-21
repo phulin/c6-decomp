@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fbcd0
 void GovernorPromotionModifier::SetGovernorPromotionType(const char * governorPromotionType) {
-    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+    } else {
+        m_GovernorPromotionType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fbcf0
 void GovernorPromotionModifier::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2295aa0

@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204660
 void NamedVolcanoCivilization::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2204680
 void NamedVolcanoCivilization::SetNamedVolcanoType(const char * namedVolcanoType) {
-    m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
+    if (namedVolcanoType) {
+        m_NamedVolcanoType = namedVolcanoType;
+    } else {
+        m_NamedVolcanoType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229a650

@@ -35,14 +35,24 @@ void EmergencyBuff::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21f6610
 void EmergencyBuff::SetEmergencyType(const char * emergencyType) {
-    m_EmergencyType = emergencyType ? emergencyType : "";
-    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f6650
 void EmergencyBuff::SetModifierID(const char * modifierID) {
-    m_ModifierID = modifierID ? modifierID : "";
-    m_ModifierIDHash = modifierID ? GameCore::Utilities::MakeHash(modifierID) : 0;
+    if (modifierID) {
+        m_ModifierID = modifierID;
+        m_ModifierIDHash = GameCore::Utilities::MakeHash(modifierID);
+    } else {
+        m_ModifierID.Empty();
+        m_ModifierIDHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2290c30
@@ -53,7 +63,7 @@ void EmergencyBuff::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x272e920
 const char * EmergencyBuff::GetDescription() const {
-    return m_Description ? m_Description.Get().c_str() : nullptr;
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2939100

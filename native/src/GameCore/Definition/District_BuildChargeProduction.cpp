@@ -26,12 +26,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5570
 void District_BuildChargeProduction::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f5590
 void District_BuildChargeProduction::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231ba90

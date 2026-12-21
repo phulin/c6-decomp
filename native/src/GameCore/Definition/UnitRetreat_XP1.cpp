@@ -47,24 +47,34 @@ void UnitRetreat_XP1::SetImprovementType(const char * improvementType) {
 
 // Linux XP2 RVA 0x221e090
 void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
-    m_UnitRetreatType = unitRetreatType ? unitRetreatType : "";
-    m_UnitRetreatTypeHash = unitRetreatType ? GameCore::Utilities::MakeHash(unitRetreatType) : 0;
+    if (unitRetreatType) {
+        m_UnitRetreatType = unitRetreatType;
+        m_UnitRetreatTypeHash = GameCore::Utilities::MakeHash(unitRetreatType);
+    } else {
+        m_UnitRetreatType.Empty();
+        m_UnitRetreatTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221e0d0
 void UnitRetreat_XP1::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f200
 void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
 // Linux XP2 RVA 0x28e1360
-const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType ? m_BuildingType.Get().c_str() : nullptr; }
+const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType.IsValid() ? m_BuildingType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x28e13c0
-const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType ? m_ImprovementType.Get().c_str() : nullptr; }
+const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2276ca0
 UnitRetreat_XP1::UnitRetreat_XP1() = default;

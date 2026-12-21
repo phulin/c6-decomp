@@ -30,14 +30,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fee90
 void HeroClassUnitCommand::SetHeroClassType(const char * heroClassType) {
-    m_HeroClassType = heroClassType ? heroClassType : "";
-    m_HeroClassTypeHash = heroClassType ? GameCore::Utilities::MakeHash(heroClassType) : 0;
+    if (heroClassType) {
+        m_HeroClassType = heroClassType;
+        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
+    } else {
+        m_HeroClassType.Empty();
+        m_HeroClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21feed0
 void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
-    m_UnitCommandType = unitCommandType ? unitCommandType : "";
-    m_UnitCommandTypeHash = unitCommandType ? GameCore::Utilities::MakeHash(unitCommandType) : 0;
+    if (unitCommandType) {
+        m_UnitCommandType = unitCommandType;
+        m_UnitCommandTypeHash = GameCore::Utilities::MakeHash(unitCommandType);
+    } else {
+        m_UnitCommandType.Empty();
+        m_UnitCommandTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2296bd0

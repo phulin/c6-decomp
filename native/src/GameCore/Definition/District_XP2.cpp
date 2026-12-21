@@ -77,8 +77,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5be0
 void District_XP2::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231bb00

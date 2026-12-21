@@ -47,13 +47,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb1b0
 void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
-    m_BeliefClassType = beliefClassType ? beliefClassType : "";
-    m_BeliefClassTypeHash = beliefClassType ? GameCore::Utilities::MakeHash(beliefClassType) : 0;
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eb1f0
 void BeliefClass::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231aed0

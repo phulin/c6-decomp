@@ -42,7 +42,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9fd0
 void GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
-    m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+    } else {
+        m_GameSpeedType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22945b0

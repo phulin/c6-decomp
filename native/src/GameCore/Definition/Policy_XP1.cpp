@@ -67,8 +67,13 @@ void Policy_XP1::SetMinimumGameEra(const char * minimumGameEra) {
 
 // Linux XP2 RVA 0x2205ab0
 void Policy_XP1::SetPolicyType(const char * policyType) {
-    m_PolicyType = policyType ? policyType : "";
-    m_PolicyTypeHash = policyType ? GameCore::Utilities::MakeHash(policyType) : 0;
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229aba0
@@ -88,10 +93,10 @@ const char * Policy_XP1::GetTypeName() const {
 }
 
 // Linux XP2 RVA 0x2a80e80
-const char * Policy_XP1::GetMinimumGameEra() const { return m_MinimumGameEra ? m_MinimumGameEra.Get().c_str() : nullptr; }
+const char * Policy_XP1::GetMinimumGameEra() const { return m_MinimumGameEra.IsValid() ? m_MinimumGameEra.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a80eb0
-const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra ? m_MaximumGameEra.Get().c_str() : nullptr; }
+const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra.IsValid() ? m_MaximumGameEra.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2241c90
 Policy_XP1::Policy_XP1() = default;
