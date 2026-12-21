@@ -26,7 +26,23 @@ Migrate existing implementations to `native/src` and focused checks to
 After building the native archive, run `python3 -B tools/reconstruction/progress.py`
 to generate `target/reconstruction/progress/remaining.tsv`. This is the queue
 for header migration. It separates source coverage from emitted symbols.
-Machine code comparisons come after migration.
+Compare migrated functions against the pinned image as described below.
+
+## Current goal
+
+Match the disassembly of every in-scope function in the native tree using
+Clang 6 at `-O1`. Run waves of ten fresh `gpt-6-luna` agents at xhigh
+reasoning with `fork_turns: "none"`, one agent per .cpp in a persistent
+worktree. Each agent iterates on its file until the whole file matches or
+reports specific remaining blockers by address. Keep the C++ readable and
+faithful to DWARF. Preserve original calls, types and observable behavior.
+Do not use inline assembly, fake state or compiler tricks to force a match.
+
+Use the [matching workflow](tools/reconstruction/matching.md) for incremental
+code generation. Only exact bytes and fully verified relocations count.
+Root coordinates shared declarations, template and EASTL fixes, then
+rechecks affected files and returns newly unblocked work to the queue.
+Keep optimized matching separate from Debug behavior tests.
 
 The simulator's `include`, `src` and `tests` trees share the same module paths. Follow
 native ownership under `GameCore`, `GameEffects`, `Hex` and related directories.
@@ -182,9 +198,9 @@ Root coordinates integration and publication. Use fresh
 `gpt-6.3-astra` agents at medium effort for other scoped work. Start with
 `fork_turns: "none"`.
 
-The five reusable worktrees are
-`/home/phulin/.codex/worktrees/c6-slot-{1..5}/c6-decomp`, on branches
-`codex/slot-{1..5}`. Check status before reuse, preserve concurrent edits and
+The ten reusable worktrees are
+`/home/phulin/.codex/worktrees/c6-slot-{1..10}/c6-decomp`, on scoped
+`codex/` branches. Check status before reuse, preserve concurrent edits and
 retain each slot's build directory. Use explicit paths for staging and
 `git commit --only -m "..." -- <paths>`. After slot checks are green, rebase
 the completed branch onto current local `main`, fast-forward `main`, and push

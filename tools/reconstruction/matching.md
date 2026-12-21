@@ -8,6 +8,8 @@ the reports under `target/reconstruction/match`. Native unit tests continue
 to use the unoptimized build.
 
 ~~~sh
+python3 -B tools/reconstruction/match.py --file native/src/GameCore/City/Commands/RangeAttack.cpp
+python3 -B tools/reconstruction/match.py --all -j 8
 python3 -B tools/reconstruction/match.py 0x2bbaa50 0x2bbab40
 python3 -B tools/reconstruction/match.py --inlines 0x2422550
 python3 -B tools/reconstruction/match.py --profile O1 --profile O2-no-inline 0x2c0bac0
@@ -16,7 +18,15 @@ python3 -B tools/reconstruction/match.py --calibrate -j 4
 python3 -B -m unittest discover -s tools/reconstruction -p test_match.py
 ~~~
 
-Supply one or more hexadecimal RVAs. Registered addresses use the file and
+Use `--file` for every registered address in a source, or `--all` to
+refresh the registered tree in `target/reconstruction/match/registered.json`.
+These modes count missing symbols as failures and keep comparing other bodies.
+They measure the strong symbols in `native/ports.tsv`. Other bodies, including
+unregistered template instances, require separate verification. In a linked
+worktree specify `--image` and `--tree` for the primary checkout's XP2 shared
+object and generated declarations, and set `C6_CLANG6_ROOT` if needed.
+
+To narrow the comparison, supply one or more hexadecimal RVAs. Registered addresses use the file and
 mangled name in `native/ports.tsv`. To compare a new definition, pass a
 complete candidate translation unit with `--source path.cpp` or an x86-64
 relocatable object with `--object path.o`. Unregistered addresses require
