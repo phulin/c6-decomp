@@ -4,6 +4,13 @@
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Rules/Districts/Functions.hpp"
 #include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -48,6 +55,41 @@ void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
         .Description("Require the district to be functioning (not pillaged).")
         .ArgumentType("bool")
         .DefaultValue("true");
+}
+
+// Linux XP2 RVA 0x23b0430
+bool CityHasDistrict::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_DistrictType = static_cast<GameCore::DistrictTypes>(args.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_bExactMatch = args.GetBooleanValue("ExactMatch", false);
+    m_bMustBeFunctioning = args.GetBooleanValue("MustBeFunctioning", true);
+    if (m_DistrictType == GameCore::DistrictTypes::NO_DISTRICT) return false;
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictBuiltHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x240f410
+        [this](const GameCore::District::Instance* district, bool) {
+            const auto& subject = GetSubject();
+            if (!subject) return;
+            const auto* view = subject->QueryInterface<ICityInterface>();
+            if (!view) return;
+            if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
+        });
+    // Linux XP2 RVA 0x240f560
+    const auto changed = [this](const GameCore::District::Instance* district) {
+        const auto& subject = GetSubject();
+        if (!subject) return;
+        const auto* view = subject->QueryInterface<ICityInterface>();
+        if (!view) return;
+        if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
+    };
+    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    if (m_bMustBeFunctioning) {
+        m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
+        m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x23b0720
