@@ -170,6 +170,12 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         archive = "reconstruction/candidates.a" if ports else "reconstruction/libxp2.a"
         targets.append(archive)
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
+    # Host imports needed by native tests stay outside the XP2 archive.
+    support = []
+    for path in sorted((native / "test_support").rglob("*.cpp")):
+        obj = "reconstruction/test_support/" + str(path.relative_to(native / "test_support").with_suffix(".o"))
+        support.append(quote(obj))
+        ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     binaries = []
     for test in sorted(set(tests)):
         file = test.resolve()
@@ -180,7 +186,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         stem = "reconstruction/tests/bin/" + str(file.relative_to(native / "tests").with_suffix(""))
         binary = stem + ".test"
         obj = quote(stem + ".o")
-        inputs = [obj] + ([archive] if objects else []) + [quote(lib) for lib in libs]
+        inputs = [obj] + support + ([archive] if objects else []) + [quote(lib) for lib in libs]
         ninja += f"build {obj}: object {quote(file)} | {quote(wrapper)}\n"
         ninja += f"build {quote(binary)}: link {' '.join(inputs)}\n"
         targets.append(binary)
