@@ -4,6 +4,8 @@
 
 namespace Platform {
 
+int GetMemBlockType();
+void* memset(void* dest, int value, std::size_t bytes);
 void* Malloc(std::size_t bytes, const char* file, int line, int pool, int tag);
 void Free(void* data) noexcept;
 void* MallocAligned(std::size_t bytes, std::size_t alignment, const char* file,
@@ -11,3 +13,5 @@ void* MallocAligned(std::size_t bytes, std::size_t alignment, const char* file,
 void FreeAligned(void* data) noexcept;
 
 } // namespace Platform
+
+void* operator new[](std::size_t bytes, int block, const char* file, int line, int pool, int tag) noexcept;
