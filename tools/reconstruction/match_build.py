@@ -143,6 +143,19 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and processor not in includes
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
             context.extend(["-include", processor])
+        # _GameEffects_XP2_All.cpp includes the final accessors for both
+        # requirement bases. In 0x2386fd0 and 0x23886d0 calling GetSubject
+        # cannot throw after the first shared_ptr copy.
+        if source.resolve().parent == ROOT / "native/src/GameEffects/Requirements":
+            body = source.read_text()
+            header = tree / "include/GameEffects/Requirements" / source.with_suffix(".hpp").name
+            if "GetSubject(" in body and "GetContext(" in body and header.is_file():
+                declaration = header.read_text()
+                for base in ("ConstRequirement", "SimpleRequirement"):
+                    definition = f"GameEffects/Requirements/{base}.cpp"
+                    if (source.stem != base and definition not in includes
+                            and f": public GameEffects::Requirements::{base} " in declaration):
+                        context.extend(["-include", definition])
         # XP2's object queries see the definitions of the interface GUID
         # getters in _GameEffects_XP2_All.cpp. Each definition comes from
         # either a standalone interface file or the event interfaces unit.
