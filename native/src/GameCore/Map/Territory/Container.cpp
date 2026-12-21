@@ -15,15 +15,20 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "Platform/Memory.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::Map::Territory {
 
+const int CurrentVersion = 1;
+
 // Linux XP2 RVA 0x2d1e300
 GameCore::Map::Territory::Container * Container::CreateComponent(GameCore::Map::IInstance * owner) {
-    return new Container(owner);
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/MapGen/Territory_Container.cpp",
+        21, 0x33, 0) Container(owner);
 }
 
 // Linux XP2 RVA 0x2d1e380
@@ -150,12 +155,11 @@ const GameCore::Map::Territory::Instance * Container::FindLargest(bool bCheckWat
     const Instance* largest = nullptr;
     int size = 0;
     for (auto it = m_kTerritories.Begin(); it != m_kTerritories.End(); ++it) {
-        if (((*it).GetPrimaryTerrainClass() == water) != bCheckWater) continue;
-        const int plots = (*it).GetPlotCount();
-        if (plots > size) {
-            size = plots;
-            largest = &*it;
-        }
+        const Instance& territory = *it;
+        if ((territory.GetPrimaryTerrainClass() == water) != bCheckWater) continue;
+        const int plots = territory.GetPlotCount();
+        largest = plots > size ? &territory : largest;
+        size = plots > size ? plots : size;
     }
     return largest;
 }
@@ -221,14 +225,18 @@ void Container::SetAtPlot(const GameCore::PlotCoord & kLocation, GameCore::Map::
 
 // Linux XP2 RVA 0x2d1ea10
 bool Container::Write(Serialization::OStream& out) const {
-    out << 1 << m_kTerritories << m_kPlotTerritories;
+    out << CurrentVersion;
+    out << m_kTerritories;
+    out << m_kPlotTerritories;
     return true;
 }
 
 // Linux XP2 RVA 0x2d1e9d0
 bool Container::Read(Serialization::IStream& in, unsigned) {
     int version;
-    in >> version >> m_kTerritories >> m_kPlotTerritories;
+    in >> version;
+    in >> m_kTerritories;
+    in >> m_kPlotTerritories;
     return true;
 }
 
