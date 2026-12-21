@@ -472,6 +472,15 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        # XP2 value-initializes these two stateless factory families before
+        # calling their constructors. An out-of-class default suppresses that
+        # initial zero store. Keep the default on the first declaration.
+        if (owner, decl) in {
+                ("GameEffects::Factories::RequirementFactory", "RequirementFactory();"),
+                ("GameEffects::Factories::RequirementSetFactory", "RequirementSetFactory();")}:
+            problems.append(dict(name=owner, reason="inferred in-class default constructor",
+                                 witness="0x244cd30, 0x244ff60"))
+            decl = decl.removesuffix(";") + " = default;"
         # All 203 SimpleRequirement and 71 ConstRequirement derived vtables
         # reuse their respective base slots (+0x30, +0x38). XP2 calls these
         # directly. Keep the IRequirement slots virtual for other implementations.
