@@ -32,7 +32,8 @@ bool PlayerHasManyAlliances::OnInitialize(const GameEffects::RequirementParamete
     GameEffects::ArgumentProcessor args(parameters);
     m_minimumOwnerAlliances = std::abs(
         args.GetNumericValue("MinOwnerAlliances", GameEffects::ArgumentNumeric(1)).AsInt());
-    m_checkForFewer = args.GetBooleanValue("CheckForFewer", false);
+    // XP2 0x23be18f references the mixed-case database key at 0x2ea0330.
+    m_checkForFewer = args.GetBooleanValue("ChecKForFewer", false);
     m_OnTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2414780
         [this](GameCore::Player::Instance* player) {
