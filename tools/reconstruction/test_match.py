@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import brief_differences, candidate_aliases, identify, summarize
+from match import brief_differences, callback_diagnostics, candidate_aliases, identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -63,6 +63,20 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(brief_differences("O1", rows),
                          ["O1 0x1 unresolved 9/9 B 1 unresolved  A::f", "O1 0x2 missing  A::g"])
         self.assertFalse(brief_differences("O1", rows[:2]))
+
+    def test_callback_diagnostics_compare_all_candidates_and_only_marked_addresses(self):
+        source = SimpleNamespace(read_text=lambda: "// Linux XP2 RVA 0x2000\n")
+        name = "_ZZ1fvENK4$_31clEi"
+        self.image.functions = {name: [self.sym._replace(name=name),
+                                       self.sym._replace(name=name, value=0x3000)]}
+        self.obj.functions = {}
+        for ordinal in ("0", "1"):
+            candidate = name.replace("4$_31", "3$_" + ordinal)
+            self.obj.functions[candidate] = [self.candidate._replace(name=candidate)]
+        with patch("builtins.print") as output:
+            callback_diagnostics(self.image, self.obj, source, {}, 0, True)
+        self.assertEqual([c.args[0] for c in output.call_args_list],
+                         ["callback 0x2000 vs $_0 exact 6/6 B", "callback 0x2000 vs $_1 exact 6/6 B"])
 
     def test_strict_bytes_and_size(self):
         self.assertEqual(self.check().status, "exact")

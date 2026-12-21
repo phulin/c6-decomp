@@ -65,6 +65,13 @@ A completed calibration returns 0 and writes `calibration.json` by default.
 
 ## Compilation context and local callbacks
 
+Use `--file path.cpp --callbacks --brief` to inspect lambda call operators
+at the source's XP2 address markers. Omit `--brief` for disassembly diffs.
+The report compares every candidate with the same enclosing function and
+argument types, ignoring only the compiler's lambda number. Multiple
+operators can have identical bodies. These diagnostics do not resolve
+ambiguous calls or change scores.
+
 XP2 compiled GameEffects signal subscribers and the definition of
 `Instance::GetSignals` together in `_GameEffects_XP2_All.cpp`. See the
 DWARF units at 0x2329200 and 0x2375050. For individual GameEffects sources

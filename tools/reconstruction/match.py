@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import sys
 from eastl_flags import INCLUDE
 from match_build import PROFILES, ROOT, TREE, compile_sources, sample
 from match_diff import difference, inline_frames
-from match_elf import (PLT32, Image, Object, abi_peer, compare, host_symbols,
+from match_elf import (PLT32, Image, Object, abi_peer, closure_key, compare, host_symbols,
                        linked_aliases, verified_peer)
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -92,6 +93,35 @@ def brief_differences(profile, results):
             size += f" {len(r['unresolved'])} unresolved"
         lines.append(f"{profile} {r['rva']} {r['status']}{size}  {name}")
     return lines
+
+
+def callback_diagnostics(image, obj, source, aliases, limit, compact):
+    """Show marked lambda operators independently of parent relocation scoring."""
+    markers = {int(addr, 16) for addr in re.findall(
+        r"^\s*// Linux XP2 RVA (0x[0-9a-f]+)\b", source.read_text(), re.M)}
+    operators = defaultdict(list)
+    for name, symbols in obj.functions.items():
+        if name.startswith("_ZZ") and (key := closure_key(name)) and "$_clE" in key:
+            operators[key].extend(symbols)
+    for name, symbols in image.functions.items():
+        if not name.startswith("_ZZ") or not (key := closure_key(name)) or "$_clE" not in key:
+            continue
+        for target in symbols:
+            if target.value not in markers:
+                continue
+            label = f"callback {target.value:#x}"
+            candidates = operators.get(key, ())
+            if not candidates:
+                signature = subprocess.check_output(["c++filt", name], text=True).strip()
+                print(f"{label} no matching signature: {signature}")
+            # A signature can occur multiple times. Never pick a pair by
+            # ordinal or feed these diagnostics into the comparison results.
+            for sym in candidates:
+                result = compare(image, target, obj, sym, aliases)
+                ordinal = re.search(r"\$_\d+", sym.name)[0]
+                print(f"{label} vs {ordinal} {result.status} {target.size}/{sym.size} B")
+                if not compact and result.status not in MATCHES:
+                    print(difference(result, target.value, image.labels, limit, image.source_path))
 
 
 def build(args, sources, profiles):
@@ -188,6 +218,8 @@ def run(args):
             aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
         for source, group in groups.items():
             obj = compiled[source]
+            if args.callbacks:
+                callback_diagnostics(image, obj, source, aliases, args.limit, args.brief or args.quiet)
             for row in group:
                 rva = int(row["rva"], 16)
                 try:
@@ -286,10 +318,14 @@ def main():
     parser.add_argument("-j", type=int, default=3)
     parser.add_argument("--limit", type=int, default=48, help="diff lines per method, 0 for unlimited")
     parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
+    parser.add_argument("--callbacks", action="store_true",
+                        help="diagnose lambda bodies marked in --file sources separately from the score")
     parser.add_argument("--brief", action="store_true", help="list only nonmatches with names and sizes")
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
+    if args.callbacks and not args.file:
+        parser.error("--callbacks requires --file")
     if args.brief and (args.inlines or args.calibrate):
         parser.error("--brief cannot be combined with --inlines or --calibrate")
     if args.loops and not args.calibrate:
