@@ -211,7 +211,8 @@ bool Graph::HasRoute(Vertex fromVertex, Vertex toVertex) const {
 // Linux XP2 RVA 0x2bfb850
 bool Graph::HasRoute(Vertex fromVertex, Vertex toVertex, Player::UnitID traderUnit) const {
     const auto* route = GetRoute(fromVertex, toVertex);
-    return route && route->GetTraderUnit() == traderUnit;
+    if (route && route->GetTraderUnit() == traderUnit) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bfba40
@@ -315,7 +316,7 @@ void Graph::WaitForJobs() {
 Edge * Graph::AddEdge(Vertex fromVertex, Vertex toVertex) {
     if (GetEdge(fromVertex, toVertex)) return nullptr;
     auto* edge = m_kEdgeAlloc.Alloc();
-    edge->Initialize(m_iTotalEdgesCreated.edit()++, fromVertex, toVertex);
+    edge->Initialize(++m_iTotalEdgesCreated - 1, fromVertex, toVertex);
     m_kEdgeMap.Set(edge->GetID(), edge);
     auto origin = m_kOriginMap.find(fromVertex);
     if (origin == m_kOriginMap.end()) origin = m_kOriginMap.insert(fromVertex).first;
