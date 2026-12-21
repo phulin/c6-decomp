@@ -16,6 +16,19 @@
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2dcbe30
-SecretSociety::SecretSociety() = default;
+SecretSociety::SecretSociety()
+    : m_eType(static_cast<GameCore::SecretSocietyTypes>(-1)), m_iLevel(0), m_iTurnFounded(-1) {
+    m_kLocationFounded.SetInvalid();
+    m_vMemberPlayers.clear();
+    m_vAwarePlayers.clear();
+}
+
+// Linux XP2 RVA 0x2dcbea0
+SecretSociety::SecretSociety(GameCore::SecretSocietyTypes eSociety)
+    : m_eType(eSociety), m_iLevel(0), m_iTurnFounded(-1) {
+    m_kLocationFounded.SetInvalid();
+    m_vMemberPlayers.clear();
+    m_vAwarePlayers.clear();
+}
 
 } // namespace GameCore::Game
