@@ -1,6 +1,22 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b25010
+const GameCore::Player::Instance & Influence::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b25870
+GameCore::Player::Instance & Influence::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -21,8 +37,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Definition/Government.hpp"
-
-#include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
 
@@ -172,16 +186,6 @@ bool Influence::IsGivingTokensConsidered() const {
 // Linux XP2 RVA 0x2b24290
 void Influence::AddLevyDiscountPercent(int iNewValue) {
     m_aiLevyDiscountPercent.edit().push_back(iNewValue);
-}
-
-// Linux XP2 RVA 0x2b25010
-const GameCore::Player::Instance & Influence::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b25870
-GameCore::Player::Instance & Influence::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b25a60
