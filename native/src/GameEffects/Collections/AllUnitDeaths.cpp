@@ -40,7 +40,7 @@ bool AllUnitDeaths::OnInitialize(const CollectionParameters& parameters) {
             using namespace GameCore::Combat;
             if ((results.GetUnit(MEMBER_ATTACKER) && results.GetUnit(MEMBER_ATTACKER)->IsDelayedDeath()) ||
                 (results.GetUnit(MEMBER_DEFENDER) && results.GetUnit(MEMBER_DEFENDER)->IsDelayedDeath()))
-                AddItem(MakeObject(&results, GameCore::Game::Stats::Get().GetNumUnitsKilled()));
+                SimpleCollection::AddItem(MakeObject(&results, GameCore::Game::Stats::Get().GetNumUnitsKilled()));
         });
     return true;
 }
