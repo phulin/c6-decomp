@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import hashlib
 import mmap
 import re
+import subprocess
 from struct import Struct
 from typing import NamedTuple
 
@@ -61,9 +62,13 @@ class Elf:
         self.functions = defaultdict(list)
         self.bss = defaultdict(list)
         self.constants = defaultdict(list)
+        self.local_files = {}
+        filename = None
         self.vtables = defaultdict(list)
         table = ".dynsym" if kind == 2 else ".symtab"
         for sym in self.symbols(self.named[table]):
+            if sym.info == 4:  # STB_LOCAL, STT_FILE
+                filename = sym.name.rsplit("/", 1)[-1]
             if not sym.size or not 0 < sym.section < count:
                 continue
             if sym.info & 15 == 2:
@@ -74,6 +79,7 @@ class Elf:
                 self.bss[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
                 self.constants[sym.name].append(sym)
+                self.local_files[sym] = filename
 
     def string(self, offset):
         end = self.data.find(b"\0", offset)
@@ -161,6 +167,8 @@ class Image(Elf):
             data.close()
             raise ValueError("wrong XP2 image SHA-256")
         super().__init__(data, 3)
+        self.path = path
+        self.units = {}
         # Resolve through the actual GOT slots, including the short .plt.got stubs.
         dyn = list(self.symbols(self.named[".dynsym"]))
         self.imports = {sym.name for sym in dyn if not sym.section}
@@ -189,6 +197,19 @@ class Image(Elf):
                         name = slots[slot]
                         self.plt[name] = addr
                         self.labels[addr] = name + "@plt"
+
+    def unit_file(self, address):
+        """Use the caller's original compilation unit, independent of its operands."""
+        if address not in self.units:
+            try:
+                listing = subprocess.check_output(
+                    ["llvm-dwarfdump-18", f"--lookup={address:#x}", self.path], text=True)
+            except (OSError, subprocess.CalledProcessError):
+                listing = ""
+            unit = listing.split("DW_TAG_subprogram", 1)[0]
+            match = re.search(r'DW_TAG_compile_unit.*?DW_AT_name\s+\("([^"]+)"\)', unit, re.S)
+            self.units[address] = match[1].rsplit("/", 1)[-1] if match else None
+        return self.units[address]
 
     def literal_matches(self, address, literal):
         sec = self.named[".rodata"]
@@ -261,7 +282,7 @@ def verified_peer(image, obj, name, peer, aliases):
     return result.status in ("exact", "relocated")
 
 
-def local_target(image, obj, rel, aliases, depth):
+def local_target(image, obj, rel, aliases, depth, caller):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
     if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
@@ -281,6 +302,12 @@ def local_target(image, obj, rel, aliases, depth):
     else:
         return None
     candidates, targets = ours.get(sym.name, ()), theirs.get(sym.name, ())
+    owner = None
+    if kind == "constant" and len(targets) > 1:
+        owner = image.unit_file(caller)
+        if not owner:
+            return None
+        targets = [t for t in targets if image.local_files.get(t) == owner]
     if len(candidates) != 1 or candidates[0] != sym or not sym.size:
         return None
     if kind == "function":
@@ -310,6 +337,8 @@ def local_target(image, obj, rel, aliases, depth):
                     not image.literal_matches(target.value, obj.data[sec.offset:sec.offset + sec.size])):
                 return None
     proof = dict(kind=kind, symbol=sym.name, address=hex(target.value))
+    if owner:
+        proof["unit"] = owner
     if kind == "function":
         proof["references"] = nested.evidence
     return target.value, proof
@@ -350,7 +379,7 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
             elif not rel.symbol.info >> 4:
-                resolved = local_target(image, obj, rel, aliases, depth)
+                resolved = local_target(image, obj, rel, aliases, depth, original.value)
                 if resolved:
                     target, evidence[off] = resolved
         if target is None or off + 4 > len(actual):

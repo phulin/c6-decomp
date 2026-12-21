@@ -189,6 +189,19 @@ class MatcherTest(unittest.TestCase):
         self.image.literal_matches = lambda addr, data: (addr, data) == (0x4000, b"1234")
         self.assertEqual(self.resolve(PC32, 0x4000).status, "relocated")
         self.assertEqual(self.resolve(PC32, 0x4001).status, "different")
+        original = self.image.constants[value.name][0]
+        duplicate = original._replace(value=0x5000)
+        self.image.constants[value.name].append(duplicate)
+        self.image.local_files = {original: "A.cpp", duplicate: "B.cpp"}
+        self.image.unit_file = lambda addr: None
+        self.assertEqual(self.resolve(PC32, 0x4000).status, "unresolved")
+        self.image.unit_file = lambda addr: "B.cpp"
+        self.assertEqual(self.check().status, "unresolved")
+        self.image.unit_file = lambda addr: "A.cpp"
+        self.assertEqual(self.check().status, "relocated")
+        self.image.local_files[duplicate] = "A.cpp"
+        self.assertEqual(self.check().status, "unresolved")
+        self.image.constants[value.name].pop()
         self.obj.data = b"1235"
         self.assertEqual(self.check().status, "unresolved")
         self.obj.data = b"1234"
