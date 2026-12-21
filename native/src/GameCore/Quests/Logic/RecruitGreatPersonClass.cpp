@@ -13,17 +13,61 @@
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+
+namespace Localization {
+String Lookup(const char * key);
+}
+
+template <typename T>
+Localization::String & operator<<(Localization::String & text, T value);
 
 namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c96f90
 void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
+// Linux XP2 RVA 0x2c96a50
+void RecruitGreatPersonClass::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(RecruitGreatPersonClass::GetTypeName()));
+    if (quest && quest->GetInstanceName()) {
+        const auto * greatPersonClass = Definitions::GetGreatPersonClassDefinitions().At(
+            kQuestData.m_iPrimaryParameter);
+        if (greatPersonClass) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceName());
+            text << greatPersonClass->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c96b40
+void RecruitGreatPersonClass::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(RecruitGreatPersonClass::GetTypeName()));
+    if (quest && quest->GetInstanceDescription()) {
+        const auto * greatPersonClass = Definitions::GetGreatPersonClassDefinitions().At(
+            kQuestData.m_iPrimaryParameter);
+        if (greatPersonClass) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceDescription());
+            text << greatPersonClass->GetIconString();
+            text << greatPersonClass->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
 
 // Linux XP2 RVA 0x2c97060
 const char * RecruitGreatPersonClass::GetTypeName() const {
@@ -40,6 +84,12 @@ RecruitGreatPersonClass::~RecruitGreatPersonClass() {
 // Linux XP2 RVA 0x2c96f70
 void RecruitGreatPersonClass::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
     Context::Globals::GetPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c96c40
+void RecruitGreatPersonClass::SubscribeToSignals_Impl() {
+    m_OnGreatPersonCreated = Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Subscribe(
+        Message::Slot(this, &RecruitGreatPersonClass::OnGreatPersonCreated));
 }
 
 // Linux XP2 RVA 0x2c96e30
