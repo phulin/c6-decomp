@@ -2,6 +2,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.inl"
 #include <algorithm>
+#include <cstring>
 #include <numeric>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -154,14 +155,20 @@ bool Instance::HasNoFlatCoast() const {
 
 // Linux XP2 RVA 0x2d014a0
 int Instance::GetTotalResources() const {
-    const auto end = m_aiResourceCount.end();
-    return std::accumulate(m_aiResourceCount.begin(), end, 0);
+    const int * end = m_aiResourceCount.end();
+    int total = 0;
+    for (const int * value = m_aiResourceCount.begin(); value != end; ++value)
+        total += *value;
+    return total;
 }
 
 // Linux XP2 RVA 0x2d01590
 int Instance::GetTotalImprovements() const {
-    const auto end = m_aiImprovementCount.end();
-    return std::accumulate(m_aiImprovementCount.begin(), end, 0);
+    const int * end = m_aiImprovementCount.end();
+    int total = 0;
+    for (const int * value = m_aiImprovementCount.begin(); value != end; ++value)
+        total += *value;
+    return total;
 }
 
 // Linux XP2 RVA 0x2d01600
@@ -171,13 +178,16 @@ void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatit
     const bool vertical = !map->IsWrapX() && map->IsWrapY();
     const int top = vertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
     const int bottom = vertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
-    const int topPercent = top * 100 / height;
-    const int bottomPercent = bottom * 100 / height;
+    int topPercent = top * 100;
+    int bottomPercent = bottom * 100;
+    topPercent /= height;
+    bottomPercent /= height;
     const int north = map->GetTopLatitude();
     const int south = map->GetBottomLatitude();
     const int span = north - south;
+    const int topLatitude = std::abs(topPercent * span / 100 + south);
     const int bottomLatitude = std::abs(bottomPercent * span / 100 + south);
-    if (piTopLatitude) *piTopLatitude = std::abs(topPercent * span / 100 + south);
+    if (piTopLatitude) *piTopLatitude = topLatitude;
     if (piBottomLatitude) *piBottomLatitude = bottomLatitude;
 }
 
@@ -185,7 +195,7 @@ void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatit
 int Instance::GetAreaMaxLatitude() const {
     int top, bottom;
     GetTopAndBottomLatitudes(&top, &bottom);
-    return std::max(top, bottom);
+    return top <= bottom ? bottom : top;
 }
 
 // Linux XP2 RVA 0x2d01710
@@ -204,14 +214,11 @@ void Instance::Reset() {
     m_bWater = false;
     m_bMountains = false;
     m_bCanyons = false;
-    m_iPlotCount = m_iCoastalPlotCount = m_iCoastalHillMtnCount = 0;
-    m_iOwnedPlotCount = m_iRiverEdgeCount = m_iUnitCount = m_iCityCount = 0;
-    m_iTotalPopulation = m_iStartingPlotCount = m_iNaturalWonderCount = 0;
-    std::fill_n(m_aiUnitsPerPlayer, 64, 0);
-    std::fill_n(m_aiCitiesPerPlayer, 64, 0);
-    std::fill_n(m_aiPopulationPerPlayer, 64, 0);
-    std::fill_n(m_aiFreeSpecialist, 64, 0);
-    std::for_each(std::begin(m_aaiYieldRateModifier), std::end(m_aaiYieldRateModifier),
+    auto * const resetFields = &m_iPlotCount;
+    auto * const yieldModifiers = m_aaiYieldRateModifier;
+    std::memset(resetFields, 0,
+                sizeof(m_iPlotCount) * 10 + sizeof(m_aiUnitsPerPlayer) * 4);
+    std::for_each(yieldModifiers, yieldModifiers + 64,
                   [](GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<
                       GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>& modifiers) {
                       modifiers.Reset(0);
