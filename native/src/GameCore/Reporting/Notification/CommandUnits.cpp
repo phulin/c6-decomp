@@ -23,7 +23,8 @@ bool CommandUnits::IsDuplicate(const Instance& kCompareTo) const {
 bool CommandUnits::IsExpired() const {
     const auto units = GetUnitCounts();
     const int count = units.m_uiCanMoveCount - units.m_uiAutomatedMoveCount;
-    return count <= 0 || count != m_iCount;
+    if (count > 0 && count == m_iCount) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2aae0
