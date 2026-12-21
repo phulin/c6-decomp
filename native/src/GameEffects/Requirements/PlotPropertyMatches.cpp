@@ -6,6 +6,13 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
+#include "Data/TypedVariant.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +29,25 @@ PlotPropertyMatches::~PlotPropertyMatches() {
 // Linux XP2 RVA 0x238eca0
 const char* PlotPropertyMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_PROPERTY_MATCHES";
+}
+
+// Linux XP2 RVA 0x238efe0
+RequirementState PlotPropertyMatches::Test() {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!view) return RequirementState::NeverMet;
+    const auto* plot = view->GetPlot();
+    if (!plot) return RequirementState::NotMet;
+    const auto* value = plot->GetDynamicProperties().FindVariant(m_propertyKey);
+    return value && static_cast<int>(*value) >= m_propertyMinimum ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x238f050
+void PlotPropertyMatches::OnPlotPropertyChanged(GameCore::PlotCoord location, uint, int) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!view) return;
+    const auto index = view->GetPlotIndex();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
+    if (plot && index == plot->GetIndex()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

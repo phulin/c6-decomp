@@ -13,6 +13,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -78,6 +79,18 @@ bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parame
             OnCityDestroyed(city);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c3220
+RequirementState PlayerSharesHomeContinent::Test() {
+    const auto contextId = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto& context = GameCore::Context::Globals::GetPlayer(contextId);
+    const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
+    if (contextId == subjectId) return RequirementState::NotMet;
+    return context.GetCapitalContinent() == subject.GetCapitalContinent() &&
+                   context.GetCapitalContinent() != GameCore::ContinentTypes::NO_CONTINENT
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

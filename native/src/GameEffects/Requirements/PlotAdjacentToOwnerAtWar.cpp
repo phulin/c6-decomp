@@ -21,6 +21,9 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -49,6 +52,26 @@ void PlotAdjacentToOwnerAtWar::OnUnitMoved(
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c53a0
+RequirementState PlotAdjacentToOwnerAtWar::Test() {
+    const auto& contextObject = GetContext();
+    const auto* owner = contextObject->QueryInterface<IPlayerInterface>();
+    const auto& subjectObject = GetSubject();
+    const auto* other = subjectObject->QueryInterface<IPlayerInterface>();
+    if (!owner || !other || owner->GetPlayerId() == other->GetPlayerId()) return RequirementState::NeverMet;
+    const auto* context = contextObject->QueryInterface<IPlotInterface>();
+    const auto* subject = subjectObject->QueryInterface<IPlotInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto a = context->GetPlotLocation();
+    const auto b = subject->GetPlotLocation();
+    const int distance = map->GetPlotDistance(a, b);
+    if (distance < m_MinDistance || distance > m_MaxDistance)
+        return context->IsFixedLocation() && subject->IsFixedLocation()
+            ? RequirementState::NeverMet : RequirementState::NotMet;
+    return owner->GetPlayer()->IsAtWarWith(other->GetPlayerId()) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

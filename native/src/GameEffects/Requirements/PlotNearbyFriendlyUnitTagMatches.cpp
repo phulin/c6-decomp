@@ -17,6 +17,12 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +38,31 @@ PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
 // Linux XP2 RVA 0x23c7bf0
 const char* PlotNearbyFriendlyUnitTagMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES";
+}
+
+// Linux XP2 RVA 0x23c7f20
+RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
+    if (!m_bHasTag) {
+        const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+        if (!view) return RequirementState::NeverMet;
+        if (const auto* unit = view->GetUnit()) {
+            const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
+            if (const auto* definition = definitions.Find(static_cast<unsigned>(unit->GetType()))) {
+                const auto hash = definition->GetTypeHash();
+                if (!GameCore::Context::Globals::GetTags()->HasTag(hash, m_sUnitTag)) return RequirementState::NeverMet;
+                m_bHasTag = true;
+            }
+        }
+    }
+    const auto* context = GetContext()->QueryInterface<IPlotInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!subject || !context || !map) return RequirementState::NeverMet;
+    const auto a = context->GetPlotLocation();
+    const auto b = subject->GetPlotLocation();
+    if (!a.IsValid() || !b.IsValid()) return RequirementState::NotMet;
+    const int distance = map->GetPlotDistance(a, b);
+    return m_MinDistance <= distance && distance <= m_MaxDistance ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

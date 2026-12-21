@@ -7,6 +7,14 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +50,19 @@ void PlotUnitCityHasAnyDistrict::OnUnitMoved(
     const GameCore::PlotCoord &) {
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c85d0
+RequirementState PlotUnitCityHasAnyDistrict::Test() {
+    const auto* view = GetContext()->QueryInterface<IPlotInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* district = GameCore::City::CManager::GetDistrictAt(view->GetPlotLocation());
+    if (!district || !GameCore::Rules::Districts::Get().IsActive(district)) return RequirementState::NotMet;
+    if (m_bMustBeFunctioning && !GameCore::Rules::Districts::Get().IsFunctioning(district))
+        return RequirementState::NotMet;
+    const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
+    const auto* definition = definitions.Find(static_cast<unsigned>(district->GetType()));
+    return definition && !definition->IsInternalOnly() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -2,6 +2,19 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "Types/Vector.inl"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +41,39 @@ void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info
         .Description("Whether or not to include the center hex.")
         .ArgumentType("bool")
         .DefaultValue("true");
+}
+
+// Linux XP2 RVA 0x238a8f0
+RequirementState PlotAdjacentFriendlyUnitTagMatches::Test() {
+    const auto& context = GetContext();
+    const auto* plot = context->QueryInterface<IPlotInterface>();
+    const auto* player = context->QueryInterface<IPlayerInterface>();
+    if (!plot || !player) return RequirementState::NotMet;
+    const auto center = plot->GetPlotLocation();
+    if (!center.IsValid()) return RequirementState::NotMet;
+    const auto observer = player->GetPlayerId();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return RequirementState::NotMet;
+    const auto& units = map->GetUnits();
+    const int layers = units.GetLayerCount();
+    for (int direction = m_bIncludeCenter ? -1 : 0; direction < 6; ++direction) {
+        const auto* adjacent = direction < 0 ? nullptr :
+            map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(direction));
+        if (direction >= 0 && !adjacent) continue;
+        for (int layer = 0; layer < layers; ++layer) {
+            const auto& ids = adjacent ? units.GetUnitsByIndex(adjacent->GetLocation(), layer)
+                                       : units.GetUnitsByIndex(center, layer);
+            for (auto id = ids.begin(); id != ids.end(); ++id) {
+                if (!id->IsValid()) continue;
+                const auto* unit = GameCore::Unit::CManager::GetUnit(*id);
+                if (!unit || unit->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) continue;
+                if (!m_ValidUnitTypes[static_cast<int>(unit->GetType())]) continue;
+                if (IsFriendlyUnit(observer, GameCore::Context::Globals::GetPlayer(unit->GetOwner())))
+                    return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
