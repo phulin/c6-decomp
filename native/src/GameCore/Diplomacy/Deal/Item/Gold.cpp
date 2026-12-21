@@ -1,11 +1,22 @@
 #include "GameCore/Player/Manager.hpp"
 #include "FixedPointT.inl"
+#include "GameAttribute.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Gold.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DealItem.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+namespace GameCore::Diplomacy::Deal::Item {
+const int CurrentVersion = 1;
+}
 
 // Linux XP2 RVA 0x2c70c50
 bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleDurations() const {
@@ -23,6 +34,124 @@ bool GameCore::Diplomacy::Deal::Item::Gold::HasPossibleValues() const {
 }
 
 namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x2c704d0
+void Gold::DoTurn(uint dealId) {
+    if (!IsExpired() || m_iDuration <= 0) return;
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount
+                            ? from.GetTreasury().GetGoldBalance().AsInt()
+                            : m_iAmount;
+    (void)payment;
+    from.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), false);
+    to.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), false);
+}
+
+// Linux XP2 RVA 0x2c705c0
+void Gold::Enact(uint dealId) {
+    Instance::Enact(dealId);
+    if (m_iDuration == 0) {
+        DoTransfer();
+        return;
+    }
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount
+                            ? from.GetTreasury().GetGoldBalance().AsInt()
+                            : m_iAmount;
+    (void)payment;
+    from.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), true);
+    to.EditTreasury().ChangeGoldDiplomaticDeal(dealId, GetID(), true);
+}
+
+// Linux XP2 RVA 0x2c707d0
+GameCore::Diplomacy::Deal::ValidationResult Gold::IsValid(
+    const GameCore::Diplomacy::Deal::Instance* deal,
+    GameCore::Diplomacy::Deal::ResultsType* results) const {
+    GameCore::Diplomacy::Deal::ValidationResult result =
+        GameCore::Diplomacy::Deal::ValidationResult::VALID;
+    if (Instance::IsValid(deal, results) ==
+        GameCore::Diplomacy::Deal::ValidationResult::VALID) {
+        const int maxAmount = GetMaxAmount();
+        const int duration = GetDuration();
+        if (duration) {
+            if (maxAmount < m_iAmount) {
+                result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                if (results) {
+                    GameCore::Reporting::AddString(
+                        *results, 0x87150719,
+                        Localization::Lookup("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD"));
+                }
+            }
+        } else if (maxAmount < m_iAmount) {
+            result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+            if (results) {
+                GameCore::Reporting::AddString(
+                    *results, 0x87150719,
+                    Localization::Lookup(
+                        "LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY"));
+            }
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2c70900
+void Gold::Read(Serialization::IStream& stream) {
+    Instance::Read(stream);
+    int version;
+    stream >> version;
+    stream >> m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70940
+void Gold::Write(Serialization::OStream& stream) {
+    Instance::Write(stream);
+    stream << CurrentVersion;
+    stream << m_iAmount;
+}
+
+// Linux XP2 RVA 0x2c70980
+Gold* Gold::Create() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.cpp",
+                144, 51, 0)
+        Gold();
+}
+
+// Linux XP2 RVA 0x2c709f0
+void Gold::CreatePossible(
+    const GameCore::Diplomacy::Deal::Instance*, GameCore::PlayerTypes fromPlayer,
+    GameCore::PlayerTypes toPlayer, uint,
+    GameCore::Diplomacy::Deal::ItemArray& items) {
+    if (!Player::Manager::GetInstance().IsAlive(fromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(toPlayer)) return;
+
+    auto& player = Player::Manager::GetInstance().GetPlayer(fromPlayer);
+    Gold* item = Create();
+    item->SetPlayers(fromPlayer, toPlayer);
+    item->m_iAmount = player.GetTreasury().GetGoldBalance().AsInt();
+    items.push_back(std::unique_ptr<Instance>(item));
+
+    const auto* definition =
+        Definitions::GetDealItemDefinitions().Find(0x05eb0df7);
+    if (!definition || !definition->IsAllowDurationTrade()) return;
+
+    const int amount =
+        (player.GetTreasury().GetGoldYield() -
+         player.GetTreasury().CalculateTotalMaintenance(false).Value())
+            .AsInt();
+    if (amount <= 0) return;
+
+    item = Create();
+    item->SetPlayers(fromPlayer, toPlayer);
+    item->m_iDuration = 30;
+    item->m_iAmount = amount;
+    items.push_back(std::unique_ptr<Instance>(item));
+}
 
 // Linux XP2 RVA 0x2c70d50
 int Gold::GetMaxAmount() const {
@@ -47,10 +176,13 @@ void Gold::DoTransfer() {
 
 // Linux XP2 RVA 0x2c70ca0
 bool Gold::IsMutuallyExclusiveWith(const Instance& other) const {
-    return GetType() == other.GetType() && m_uiSubType == other.GetSubType() &&
-           m_eFromPlayer == other.GetFromPlayer() && m_eToPlayer == other.GetToPlayer() &&
-           ((m_iDuration != 0 && other.GetDuration() != 0) ||
-            (m_iDuration == 0 && other.GetDuration() == 0));
+    if (GetType() != other.GetType()) return false;
+    if (m_uiSubType != other.GetSubType()) return false;
+    if (m_eFromPlayer != other.GetFromPlayer()) return false;
+    if (m_eToPlayer != other.GetToPlayer()) return false;
+    if (m_iDuration != 0 && other.GetDuration() != 0) return true;
+    if (m_iDuration == 0 && other.GetDuration() == 0) return true;
+    return false;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item
