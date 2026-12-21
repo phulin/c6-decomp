@@ -53,10 +53,17 @@ void UnitOnCoast::OnUnitMoved(
 // Linux XP2 RVA 0x2398180
 RequirementState UnitOnCoast::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
-    if (!view) return RequirementState::NeverMet;
-    const auto* plot = view->GetPlot();
-    return plot && m_bWater && (plot->IsShallowWater() || plot->IsCoastalLand(-1))
-        ? RequirementState::Met : RequirementState::NotMet;
+    RequirementState state = RequirementState::NeverMet;
+    if (view) {
+        const auto* plot = view->GetPlot();
+        state = RequirementState::NotMet;
+        if (plot && m_bWater) {
+            state = RequirementState::Met;
+            if (!plot->IsShallowWater() && !plot->IsCoastalLand(-1))
+                state = RequirementState::NotMet;
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements
