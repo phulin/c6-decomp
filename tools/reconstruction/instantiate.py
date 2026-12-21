@@ -65,9 +65,12 @@ FAMILIES = {
         "GameCore/Message/Signal.inl", "GameCore/Message/CollectorOr.inl",
         "GameCore/Message/SignalBase/CollectorDefault.inl", "GameCore/Player/Signals.inl",
         "FixedPointT.inl"),
+    "GameCore::Cache::BlockAllocatorEventStreamNodePolicy": (
+        "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
+        "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Cache::KeyedBlockContainer": (
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
-        "GameCore/Cache/KeyedBlockContainer.inl",
+        "GameCore/Cache/KeyedBlockContainer.inl", "GameCore/Cache/EventStreamPolicy.inl",
         "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Game::Gossip::OccurrenceInstance": (
         "GameCore/Game/Gossip/OccurrenceInstance.inl", "String/BasicT.inl", "Types/ptr64.inl"),
@@ -83,7 +86,12 @@ FAMILIES = {
 # operator. Instantiate only operations observed in XP2.
 MEMBERS = {"GameCore::Lua::" + family for family in LUA_INSTANCES} | {
            "GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
+           "GameCore::Cache::BlockAllocatorEventStreamNodePolicy",
            "GameCore::Utilities::Queue", "GameCore::Utilities::WeightedVector"}
+
+
+def ai_event_pool(name):
+    return "::Cache::AiGrandStrategic::" in name or "::Cache::PlayerAi::" in name
 
 
 def member_signatures(records):
@@ -92,6 +100,8 @@ def member_signatures(records):
         if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
             continue
         if owner.startswith("GameCore::Lua::") and "::AI::" in owner:
+            continue
+        if ai_event_pool(owner):
             continue
         allocator = owner.startswith("GameEffects::Memory::Allocator<")
         if allocator and not owner.startswith("GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::"):
@@ -245,6 +255,10 @@ def instances(tree, batch_size=32):
                     definitions.extend("template " + spelling(sig) for sig in methods[raw])
                     continue
                 definitions.append(f"template class {name};")
+                if key == "GameCore::Cache::KeyedBlockContainer":
+                    # XP2 pairs each event pool with the policy that frees its nodes.
+                    if not ai_event_pool(name):
+                        definitions.append(f"template void GameCore::Cache::EventStreamPolicy::FreeNode({name}&, uint);")
                 if key.endswith("::ProtoSignal"):
                     signal = name.replace("SignalBase::ProtoSignal<", "Signal<", 1)
                     definitions.append(f"template class {signal};")

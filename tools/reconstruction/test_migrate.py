@@ -37,6 +37,18 @@ class MigrationTest(unittest.TestCase):
         self.assertEqual(result["functions"], [
             f"void {owner}::{construct['name']}({target} *, const {target} &);"])
 
+    def test_cache_nodes_use_the_observed_payload_constructor(self):
+        node = "GameCore::Cache::BlockAllocatorEventStreamNodePolicy"
+        payload = "GameCore::Cache::District::EventStream::Entry"
+        owner = f"{node}<{payload}>"
+        copy = dict(kind="method", name="BlockAllocatorEventStreamNodePolicy", type="",
+                    const=False, params=[dict(type=f"const {payload} &")], rvas=[0x2726520])
+        record = dict(name=owner, members=[copy, dict(copy, rvas=[], params=[])])
+        ai = dict(record, name=owner.replace("::District::", "::PlayerAi::"))
+        result, = member_signatures([record, ai])
+        self.assertEqual(result["functions"], [
+            f"{owner}::BlockAllocatorEventStreamNodePolicy(const {payload} &);"])
+
     def test_tracked_access_and_direct_store(self):
         field = dict(kind="field", offset=32, type="FAutoVariable<int, A>", name="m_count")
         value = dict(type="int", offset=16)
