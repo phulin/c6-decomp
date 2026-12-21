@@ -1,4 +1,5 @@
 #include "GameCore/Messages/GameUpdate.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,10 +26,16 @@ bool GameCore::Messages::GameUpdate::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* GameUpdate::ms_szIntanceName = "GameUpdate";
+
 // Linux XP2 RVA 0x2d23760
-const char * GameUpdate::GetInstanceName() { return "GameUpdate"; }
+const char * GameUpdate::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d23790
-GameCore::Messages::BaseMessage * GameUpdate::CreateMessage() { return new GameUpdate(); }
+BaseMessage* GameUpdate::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h",
+                27, 51, 0) GameUpdate();
+}
 
 } // namespace GameCore::Messages

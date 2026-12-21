@@ -1,4 +1,5 @@
 #include "GameCore/Messages/CivicsCommand.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -9,10 +10,16 @@ bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* CivicsCommand::ms_szIntanceName = "CivicsCommand";
+
 // Linux XP2 RVA 0x2d21fd0
-const char * CivicsCommand::GetInstanceName() { return "CivicsCommand"; }
+const char * CivicsCommand::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d22110
-GameCore::Messages::BaseMessage * CivicsCommand::CreateMessage() { return new CivicsCommand(); }
+BaseMessage* CivicsCommand::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h",
+                41, 51, 0) CivicsCommand();
+}
 
 } // namespace GameCore::Messages

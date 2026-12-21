@@ -23,8 +23,10 @@ bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* DiplomacyDeal::ms_szIntanceName = "DiplomacyDeal";
+
 // Linux XP2 RVA 0x2d22760
-const char * DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
+const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d227d0
 BaseMessage* DiplomacyDeal::CreateMessage() {

@@ -1,4 +1,5 @@
 #include "GameCore/Messages/UnitCommand.hpp"
+#include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -27,12 +28,16 @@ bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* UnitCommand::ms_szIntanceName = "UnitCommand";
+
 // Linux XP2 RVA 0x2d287d0
-const char * UnitCommand::GetInstanceName() {
-    return "UnitCommand";
-}
+const char * UnitCommand::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d28800
-GameCore::Messages::BaseMessage * UnitCommand::CreateMessage() { return new UnitCommand(); }
+BaseMessage* UnitCommand::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h",
+                29, 51, 0) UnitCommand();
+}
 
 } // namespace GameCore::Messages

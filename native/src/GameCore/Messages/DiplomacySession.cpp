@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacySession.hpp"
+#include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Action/RenewAlliance.hpp"
@@ -47,10 +48,16 @@ bool GameCore::Messages::DiplomacySession::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* DiplomacySession::ms_szIntanceName = "DiplomacySession";
+
 // Linux XP2 RVA 0x2d22c80
-const char * DiplomacySession::GetInstanceName() { return "DiplomacySession"; }
+const char * DiplomacySession::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d22cf0
-GameCore::Messages::BaseMessage * DiplomacySession::CreateMessage() { return new DiplomacySession(); }
+BaseMessage* DiplomacySession::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h",
+                31, 51, 0) DiplomacySession();
+}
 
 } // namespace GameCore::Messages
