@@ -8,6 +8,7 @@
 #include "GameCore/Cache/Player/Manager.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/City/EventStream/Type.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
@@ -26,6 +27,7 @@
 #include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -54,8 +56,27 @@ void Manager::OnCityRemovedFromMap(uint event, const GameCore::Events::EventData
 namespace GameCore::Cache::City::EventStream {
 
 // Local publishers in XP2 (0x27175f0 and 0x2717690).
-void PublishCityCacheCreate(GameCore::Player::ComponentID id);
-void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id);
+static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
+    const auto* city = GameCore::City::CManager::GetCity(id);
+    const auto idInStream = Manager::Add(Command::CREATE, city, false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        0xfa5b1159, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+    GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);
+    GameCore::Cache::CityCitizens::EventStream::Manager::PublishUpdate(0xe808a01e, id);
+    GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(
+        0xe5999d60, PlayerTypes{id.GetPlayer()});
+    GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(
+        0x20f2116e, PlayerTypes{id.GetPlayer()});
+}
+
+static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
+    if (!id.IsValid()) return;
+    const auto* city = GameCore::City::CManager::GetCity(id);
+    const auto idInStream = Manager::Add(Command::UPDATE, city, false);
+    if (idInStream == ~0u) return;
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
+}
 
 // Linux XP2 RVA 0x2717700
 static void PublishPlayerCityCacheUpdate(uint event, PlayerTypes player) {
