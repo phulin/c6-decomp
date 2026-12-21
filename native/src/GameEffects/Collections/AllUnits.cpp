@@ -34,11 +34,11 @@ bool AllUnits::GetItems(ModifierObjectReferenceList& items) {
         count += player->GetUnits().GetCount();
     }
     items.reserve(count);
-    for (const auto* player : players) {
+    for (const auto* player : GameCore::Player::Manager::GetInstance().GetAlive()) {
         const auto& roster = player->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
         }
     }
     return true;
@@ -50,12 +50,12 @@ bool AllUnits::OnInitialize(const CollectionParameters& parameters) {
     m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
         // Linux XP2 RVA 0x23fa8b0
         [this](GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
-            AddItem(MakeObject(unit));
+            SimpleCollection::AddItem(MakeObject(unit));
         });
     m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fa9d0
         [this](GameCore::Unit::Instance* unit) {
-            RemoveItem(MakeObject(unit));
+            SimpleCollection::RemoveItem(MakeObject(unit));
         });
     return true;
 }
