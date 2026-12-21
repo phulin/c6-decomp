@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerIsNeighbor.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -54,6 +55,13 @@ RequirementState PlayerIsNeighbor::Test() {
     const auto id = subject->GetID();
     return context->GetDiplomacy().AreAdjacentEmpires(id)
         ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2386790
+void PlayerIsNeighbor::OnCityChanged(const GameEffects::CityReference& city) {
+    const auto contextID = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subjectID = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    if (contextID == city->GetOwner() || subjectID == city->GetOwner()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
