@@ -47,9 +47,7 @@ ModifierCollectionReference CollectionFactory<CollectionType>::Create(const Coll
     Memory::Allocator<CollectionType> allocator;
     collection = std::allocate_shared<CollectionType>(allocator);
     if (!collection || !collection->Initialize(params)) return {};
-    // The registration argument already owns a reference during the second owner query.
-    auto registration = collection;
-    RegisterExistingCollection(std::move(registration), params.Owner->GetInstanceId());
+    RegisterExistingCollection(collection, params.Owner->GetInstanceId());
     return collection;
 }
 
@@ -58,7 +56,7 @@ template<class CollectionType>
 ModifierCollectionReference CollectionFactory<CollectionType>::GetExistingCollection(int ownerId) const {
     for (const auto& [id, weak] : m_Collections) {
         if (id == ownerId) {
-            if (auto collection = weak.lock()) return collection;
+            if (auto collection = weak.lock()) return std::move(collection);
         }
     }
     return {};
