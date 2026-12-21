@@ -1,5 +1,6 @@
 #include "GameCore/Diplomacy/Statement/Response.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -14,6 +15,23 @@ bool Response::ActionRequiresResponse() const { return false; }
 
 // Linux XP2 RVA 0x291c090
 bool Response::IsValid() const { return true; }
+
+// Linux XP2 RVA 0x291c0b0
+Instance* Response::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.cpp",
+        58, 51, 0) Response(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x291c120
+Response* Response::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    Response* pResponse = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.cpp",
+        66, 51, 0) Response(Types::Type::RESPONSE);
+    pResponse->SetFromPlayer(eFromPlayer);
+    pResponse->SetToPlayer(eToPlayer);
+    return pResponse;
+}
 
 // Linux XP2 RVA 0x291c1c0
 void Response::Register() { Manager::Register(Types::Type::RESPONSE, &Response::Create); }
