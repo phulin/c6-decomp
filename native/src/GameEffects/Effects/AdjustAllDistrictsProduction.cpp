@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/AdjustAllDistrictsProduction.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -35,6 +36,41 @@ bool AdjustAllDistrictsProduction::Initialize(const GameEffects::EffectParameter
     ArgumentProcessor args(parameters);
     m_NotSpecialty = args.GetBooleanValue("NotSpecialty", false);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2344ac0
+bool AdjustAllDistrictsProduction::Apply(GameEffects::CityReference object) {
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        const auto* district = *it;
+        if (district && (!m_NotSpecialty || !district->IsRequiresPopulation())) {
+            auto& buildQueue = object->EditBuildQueue();
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
+            buildQueue.ChangeProductionModifier(districtType, m_Amount);
+        }
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2344b60
+bool AdjustAllDistrictsProduction::Remove(GameEffects::CityReference object) {
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        const auto* district = *it;
+        if (district && (!m_NotSpecialty || district->IsRequiresPopulation())) {
+            auto& buildQueue = object->EditBuildQueue();
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
+            buildQueue.ChangeProductionModifier(
+                districtType, static_cast<int>(0u - static_cast<unsigned>(m_Amount)));
+        }
+        ++it;
+    }
     return true;
 }
 
