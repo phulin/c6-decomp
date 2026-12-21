@@ -191,9 +191,20 @@ class Object(Elf):
         if not sec.name.startswith(".rodata.") or not sec.flags & 16 or self.relocations[sym.section]:
             return None
         pos = sec.offset + sym.value
-        if sec.flags & 32 and sec.stride == 1:
-            end = self.data.find(b"\0", pos, sec.offset + sec.size)
-            return self.data[pos:end + 1] if end >= pos else None
+        if sec.flags & 32 and sec.stride in (1, 2, 4):
+            width = sec.stride
+            if sym.value % width:
+                return None
+            limit = sec.offset + sec.size
+            if width == 1:
+                end = self.data.find(b"\0", pos, limit)
+                return self.data[pos:end + 1] if end >= pos else None
+            # Wide strings may contain zero bytes within any nonzero code unit.
+            terminator = bytes(width)
+            for end in range(pos + width, limit + 1, width):
+                if self.data[end - width:end] == terminator:
+                    return self.data[pos:end]
+            return None
         if not sec.flags & 32 and 0 < sec.stride <= sec.size - sym.value:
             return self.data[pos:pos + sec.stride]
         return None
