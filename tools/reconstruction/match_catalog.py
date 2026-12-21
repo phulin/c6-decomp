@@ -21,6 +21,17 @@ def factory_context(root, text):
     return "\n".join(includes + [text])
 
 
+def definition_context(root, text):
+    # XP2 exports the row getters as weak inline methods. Expose their
+    # implementations when comparing lookup templates, e.g. 0x20df860
+    # can return GetCollectionIndex without an extra unwind branch.
+    import re
+    rows = set(re.findall(r"DefinitionCollectionWithTypeIndex<GameCore::Definition::(\w+)>", text))
+    paths = [f"GameCore/Definition/{row}.cpp" for row in sorted(rows)]
+    includes = [f'#include "{path}"' for path in paths if (root / "native/src" / path).is_file()]
+    return "\n".join(includes + [text])
+
+
 def sources(root, tree):
     from instantiate import instances
     from match_build import update
@@ -32,6 +43,8 @@ def sources(root, tree):
         path = directory / (name + ".cpp")
         if "Factory_" in name:
             text = factory_context(root, text)
+        elif name.startswith("ArgumentProcessor_"):
+            text = definition_context(root, text)
         update(path, text)
         yield path
 
