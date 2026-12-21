@@ -40,10 +40,6 @@ GameCore::Game::Instance * District::EditGame() { return GameCore::Context::Glob
 // Linux XP2 RVA 0x23ea960
 const GameCore::Game::Instance * District::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
-// Linux XP2 RVA 0x23e9f80
-// Linux XP2 RVA 0x23358c0
-District::~District() = default;
-
 } // namespace GameEffects::Objects
 
 // Linux XP2 RVA 0x23ea5b0
