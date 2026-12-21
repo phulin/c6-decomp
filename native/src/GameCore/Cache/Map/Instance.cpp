@@ -85,7 +85,7 @@ int Instance::GetLandResourceCount(GameCore::ResourceTypes eIndex) const {
 
 // Linux XP2 RVA 0x27c3c40
 void Instance::RegisterComponents() {
-    if (m_pkParent) EditParent().EditParent().RegisterComponents(0x9946ba81);
+    EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
 
 // Linux XP2 RVA 0x27c42d0
@@ -416,7 +416,7 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
     m_kPlayerVisibility.Initialize(m_kConstants.m_iGridHeight * m_kConstants.m_iGridWidth,
                                    m_kConstants.m_iGridWidth);
     m_kPlayerVisibility.Initialize(GameCore::Context::Globals::GetPlayerVisibility(), initializeChildren);
-    RegisterComponents();
+    InitializeComponents();
 }
 
 // Linux XP2 RVA 0x27c3760
