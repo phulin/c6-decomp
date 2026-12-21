@@ -56,7 +56,10 @@ inline frames with llvm-symbolizer-18.
 The first reported location for each callee is an example from the original
 DWARF. Debug information can omit frames. Use `--limit 0` for full GNU
 objdump diffs, `--quiet` to suppress them, and `--json path` for detailed
-per-address results. A normal comparison returns 0 when all selected cases
+per-address results. For repeated file builds, `--brief` prints only the
+remaining function names, RVAs, XP2 and candidate byte counts, and the
+number of unresolved relocations. The JSON report still includes all results.
+A normal comparison returns 0 when all selected cases
 match, 1 for a difference or unresolved case, and 2 for a usage or build error.
 A completed calibration returns 0 and writes `calibration.json` by default.
 
