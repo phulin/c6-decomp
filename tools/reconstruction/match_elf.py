@@ -63,12 +63,17 @@ class Elf:
         self.bss = defaultdict(list)
         self.constants = defaultdict(list)
         self.local_files = {}
+        self.initialized = defaultdict(list)
+        self.dso_handles = []
         filename = None
         self.vtables = defaultdict(list)
         table = ".dynsym" if kind == 2 else ".symtab"
         for sym in self.symbols(self.named[table]):
             if sym.info == 4:  # STB_LOCAL, STT_FILE
                 filename = sym.name.rsplit("/", 1)[-1]
+            if (sym.name == "__dso_handle" and sym.info == 1 and 0 < sym.section < count
+                    and self.sections[sym.section].name == ".data"):
+                self.dso_handles.append(sym.value)
             if not sym.size or not 0 < sym.section < count:
                 continue
             if sym.info & 15 == 2:
@@ -78,6 +83,8 @@ class Elf:
             elif sym.info == 1 and sym.name and self.sections[sym.section].kind == 8:
                 self.bss[sym.name].append(sym)
                 self.local_files[sym] = filename
+            elif sym.info == 1 and sym.name and self.sections[sym.section].name in (".data", ".data." + sym.name):
+                self.initialized[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
                 self.constants[sym.name].append(sym)
                 self.local_files[sym] = filename
@@ -151,6 +158,29 @@ class Object(Elf):
             return None
         return target.value
 
+    def data_target(self, image, sym):
+        """Resolve a single named scalar with the same initializer on both sides."""
+        sec = self.sections[sym.section]
+        if (sym.info != 3 or sym.value or sec.kind != 1 or not sec.name.startswith(".data.")
+                or sec.size not in (1, 2, 4, 8) or self.relocations.get(sym.section)):
+            return None
+        name = sec.name[6:]
+        local = self.initialized.get(name, ())
+        original = image.initialized.get(name, ())
+        if len(local) != 1 or len(original) != 1:
+            return None
+        obj, target = local[0], original[0]
+        data = image.sections[target.section]
+        offset = target.value - data.address
+        if (obj.section != sym.section or obj.value or obj.size != sec.size or target.size != obj.size
+                or data.name != ".data" or not 0 <= offset <= data.size - obj.size
+                or any(i in image.data_fixups for i in range(target.value - 7, target.value + obj.size))):
+            return None
+        pos = data.offset + offset
+        if self.data[sec.offset:sec.offset + sec.size] != image.data[pos:pos + obj.size]:
+            return None
+        return target.value
+
     def literal(self, sym):
         """Only self-contained mergeable strings and fixed-size constant pool entries."""
         if not 0 < sym.section < len(self.sections):
@@ -185,8 +215,16 @@ class Image(Elf):
         self.got = {}
         self.plt = {}
         self.labels = {}
+        self.data_fixups = set()
+        data_section = self.named[".data"]
+        self.dso_handle = None
         for table in (".rela.dyn", ".rela.plt"):
-            for address, info, _ in self.entries(self.named[table], RELA):
+            for address, info, addend in self.entries(self.named[table], RELA):
+                if data_section.address <= address < data_section.address + data_section.size:
+                    self.data_fixups.add(address)
+                    # R_X86_64_RELATIVE with the address itself as the addend.
+                    if info == 8 and addend == address and self.dso_handles == [address]:
+                        self.dso_handle = address
                 kind = info & 0xffffffff
                 if kind in (GLOB_DAT, JUMP_SLOT):
                     name = dyn[info >> 32].name
@@ -557,6 +595,12 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                     target = addr
             elif rel.symbol.info == 3 and obj.sections[rel.symbol.section].kind == 8:
                 target = obj.bss_target(image, rel.symbol, original.value)
+            elif (rel.symbol.info == 3 and obj.sections[rel.symbol.section].name.startswith(".data.")
+                  and not obj.sections[rel.symbol.section].name.startswith(".data.rel.")):
+                target = obj.data_target(image, rel.symbol)
+            elif (name == "__dso_handle" and rel.symbol.info == 16 and not rel.symbol.section
+                  and rel.addend == -4):
+                target = image.dso_handle
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
             elif not rel.symbol.info >> 4:

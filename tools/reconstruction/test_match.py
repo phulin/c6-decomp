@@ -108,6 +108,39 @@ class MatcherTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             identify(self.image, self.obj, self.rva, "method")
 
+    def test_initialized_scalar_needs_exact_name_size_bytes_and_no_fixups(self):
+        obj = Object.__new__(Object)
+        section = Symbol("", 3, 1, 0, 0)
+        obj.sections = [None, SimpleNamespace(name=".data.enabled", kind=1, size=1, offset=0)]
+        obj.initialized = {"enabled": [Symbol("enabled", 1, 1, 0, 1)]}
+        obj.data = b"\x01"
+        obj.relocations = {}
+        self.image.sections = [None, SimpleNamespace(name=".data", address=0x4000, size=2, offset=0)]
+        target = Symbol("enabled", 1, 1, 0x4001, 1)
+        self.image.initialized = {"enabled": [target]}
+        self.image.data = b"\x00\x01"
+        self.image.data_fixups = set()
+        self.assertEqual(obj.data_target(self.image, section), target.value)
+        for candidates in ([], [target, target], [target._replace(size=2)], [target._replace(value=0x4000)]):
+            self.image.initialized["enabled"] = candidates
+            self.assertIsNone(obj.data_target(self.image, section))
+        self.image.initialized["enabled"] = [target]
+        self.image.data_fixups.add(0x4000)
+        self.assertIsNone(obj.data_target(self.image, section))
+        self.image.data_fixups.clear()
+        obj.relocations[1] = [Relocation(0, 1, target, 0)]
+        self.assertIsNone(obj.data_target(self.image, section))
+
+    def test_dso_reference_requires_a_verified_handle(self):
+        self.external = Symbol("__dso_handle", 16, 0, 0, 0)
+        self.obj.literal = lambda sym: None
+        self.image.dso_handle = None
+        self.assertEqual(self.resolve(PC32, 0x4000).status, "unresolved")
+        self.image.dso_handle = 0x4000
+        self.assertEqual(self.check().status, "relocated")
+        self.assertEqual(self.resolve(PC32, 0x4001).status, "different")
+        self.assertEqual(self.resolve(PC32, 0x4000, addend=-3).status, "unresolved")
+
     def test_local_bss_section_needs_a_unique_matching_object(self):
         section = Symbol("", 3, 1, 0, 0)
         obj = Object.__new__(Object)
