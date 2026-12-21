@@ -36,4 +36,11 @@ void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo & info) {
 // Linux XP2 RVA 0x235ed80
 bool CityGrantHero::Remove(GameEffects::CityReference object) { return false; }
 
+// Linux XP2 RVA 0x235ed30
+bool CityGrantHero::Apply(GameEffects::CityReference city) {
+    GameCore::Game::HeroesManager::Edit().CreateHero(
+        city->GetOwner(), m_HeroClassType, city->GetLocation(), m_LocationBuildingType);
+    return false;
+}
+
 } // namespace GameEffects::Effects
