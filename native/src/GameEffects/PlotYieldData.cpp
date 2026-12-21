@@ -133,11 +133,33 @@ PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * plot, const G
 // Linux XP2 RVA 0x23f1ca0
 const GameCore::City::Instance * PlotYieldData::GetCity() const { return m_pCity; }
 
+// Linux XP2 RVA 0x2342580
+PlotIndex PlotYieldData::GetPlotIndex() const {
+    return m_pPlot ? m_pPlot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x23531c0
+void PlotYieldData::ChangePlotYield(GameCore::YieldTypes type, int amount) {
+    const auto found = std::find_if(m_PlotYields.begin(), m_PlotYields.end(), [&type](const YieldData& yield) {
+        return std::get<0>(yield) == type;
+    });
+    if (found != m_PlotYields.end()) {
+        std::get<1>(*found) += amount;
+    } else {
+        m_PlotYields.emplace_back(type, amount);
+    }
+}
+
 // Linux XP2 RVA 0x23f1cb0
 int PlotYieldData::GetPlotYield(GameCore::YieldTypes type) const {
     for (const auto& [yield, value] : m_PlotYields)
         if (yield == type) return value;
     return 0;
+}
+
+// Linux XP2 RVA 0x23f1ce0
+std::vector<std::tuple<GameCore::YieldTypes, int>> PlotYieldData::GetPlotYields() const {
+    return m_PlotYields;
 }
 
 } // namespace GameEffects
