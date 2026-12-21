@@ -54,26 +54,39 @@ void MapAnalysis::RemoveGraphCell(int i) {
 
 // Linux XP2 RVA 0x2cf7b00
 void MapAnalysis::PruneOrphans() {
-    for (uint i = 0; i < m_graph.size();)
-        if (!m_graph[i].Order()) RemoveGraphCell(i);
-        else ++i;
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].Order()) {
+            RemoveGraphCell(i);
+            --i;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2cf8740
 void MapAnalysis::CleanGraph() {
-    for (uint i = 0; i < m_graph.size();)
-        if (!m_graph[i].IsRegion() && !m_graph[i].IsChokePoint()) RemoveGraphCell(i);
-        else ++i;
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].IsRegion() && !m_graph[i].IsChokePoint()) {
+            RemoveGraphCell(i);
+            --i;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2cf6e50
 void MapAnalysis::MakeRegions() {
     const uint extra = m_verts.size() % 3;
-    m_regions.reserve(m_verts.size() / 3 + (extra != 0));
+    const uint reserveSize = m_verts.size() / 3 + (extra != 0);
+    m_regions.reserve(reserveSize);
     for (uint i = 0; i < m_verts.size();) {
-        const bool pair = (extra == 1 && i == 0) || (extra && i + 3 > m_verts.size());
-        m_regions.push_back(MergeRegion(m_verts, i, i + 1, pair ? -1 : int(i + 2)));
-        i += pair ? 2 : 3;
+        if (extra == 1 && i == 0) goto pair;
+        if (i + 3 > m_verts.size() && extra) goto pair;
+        m_regions.push_back(MergeRegion(m_verts, i, i + 1, int(i + 2)));
+        i += 3;
+        goto next;
+    pair:
+        m_regions.push_back(MergeRegion(m_verts, i, i + 1, -1));
+        i += 2;
+    next:;
     }
 }
 
@@ -87,13 +100,13 @@ void MapAnalysis::PruneInterior() {
 bool MapAnalysis::PruneLeaves() {
     bool changed = false;
     for (uint i = 0; i < m_graph.size();) {
-        const auto& cell = m_graph[i];
-        if (cell.Order() == 1 && cell.Radius() < m_graph[cell.GetLink(0)].Radius()) {
+        if (m_graph[i].Order() == 1 &&
+            m_graph[i].Radius() < m_graph[m_graph[i].GetLink(0)].Radius()) {
             RemoveGraphCell(i);
             changed = true;
-        } else {
-            ++i;
+            --i;
         }
+        ++i;
     }
     return changed;
 }
@@ -102,40 +115,43 @@ bool MapAnalysis::PruneLeaves() {
 bool MapAnalysis::PruneSmallRegions() {
     bool changed = false;
     for (uint i = 0; i < m_graph.size();) {
-        const auto& cell = m_graph[i];
-        if (cell.Order() == 1 && cell.Radius() < FixedPoint(1.5f)) {
+        if (m_graph[i].Order() == 1 && m_graph[i].Radius() < FixedPoint(1.5f)) {
             RemoveGraphCell(i);
             changed = true;
-        } else {
-            ++i;
+            --i;
         }
+        ++i;
     }
     return changed;
 }
 
 // Linux XP2 RVA 0x2cf8080
 void MapAnalysis::MarkRegions() {
-    for (auto& cell : m_graph) {
-        if (cell.Order() != 2) {
-            cell.MakeRegionNode();
+    auto cell = m_graph.begin();
+    const auto cellEnd = m_graph.end();
+    for (; cell != cellEnd; ++cell) {
+        if (cell->Order() != 2) {
+            cell->MakeRegionNode();
             continue;
         }
-        const auto limit = cell.Radius() * cell.Radius() * FixedPoint(3);
+        const auto limit = cell->Radius() * cell->Radius() * FixedPoint(3);
         if (!(limit > FixedPoint(12.0f))) continue;
         bool covered = false;
-        for (const auto& other : m_graph) {
+        auto other = m_graph.begin();
+        const auto otherEnd = m_graph.end();
+        for (; other != otherEnd; ++other) {
             FloatCoord delta;
-            delta.x = cell.Center().x - other.Center().x;
-            delta.y = cell.Center().y - other.Center().y;
+            delta.x = cell->Center().x - other->Center().x;
+            delta.y = cell->Center().y - other->Center().y;
             const auto distance = (delta.x + delta.y / FixedPoint(2)) *
                                   (delta.x + delta.y / FixedPoint(2)) * FixedPoint(3) +
                                   delta.y * delta.y * FixedPoint(2.25f);
-            if (distance > FixedPoint(0.0f) && distance <= limit && other.Radius() >= cell.Radius()) {
+            if (distance > FixedPoint(0.0f) && distance <= limit && other->Radius() >= cell->Radius()) {
                 covered = true;
                 break;
             }
         }
-        if (!covered) cell.MakeRegionNode();
+        if (!covered) cell->MakeRegionNode();
     }
 }
 
@@ -147,13 +163,16 @@ void MapAnalysis::FindChokePoints() {
         const uint order = m_graph[i].Order();
         for (uint j = 0; j < order; ++j) {
             auto radius = m_graph[i].Radius();
-            int previous = i, minimum = i, next = m_graph[i].GetLink(j);
+            int minimum = i;
+            int previous = i;
+            int next = m_graph[i].GetLink(j);
             while (!m_graph[next].IsRegion()) {
                 if (m_graph[next].Radius() <= radius) {
                     radius = m_graph[next].Radius();
                     minimum = next;
                 }
-                const int outgoing = m_graph[next].GetLink(m_graph[next].GetLink(0) == previous);
+                const bool forward = m_graph[next].GetLink(0) == previous;
+                const int outgoing = m_graph[next].GetLink(forward);
                 previous = next;
                 next = outgoing;
             }
@@ -163,18 +182,26 @@ void MapAnalysis::FindChokePoints() {
             }
             if (next <= i) continue;
             m_graph[minimum].MakeChokePoint(i, next);
-            for (int end : {i, next}) {
-                uint k = 0;
-                while (k < m_graph[end].Order() && m_graph[end].GetLink(k) != minimum) ++k;
-                if (k != m_graph[end].Order() || minimum == end) continue;
-                if (end == i) {
-                    m_graph[minimum].LinkTo(end);
-                    m_graph[end].LinkTo(minimum);
-                } else {
-                    m_graph[end].LinkTo(minimum);
-                    m_graph[minimum].LinkTo(end);
-                }
+            uint k = 0;
+            while (k < m_graph[i].Order()) {
+                if (m_graph[i].GetLink(k) == minimum) goto nextEndpoint;
+                ++k;
             }
+            if (minimum != i) {
+                m_graph[minimum].LinkTo(i);
+                m_graph[i].LinkTo(minimum);
+            }
+        nextEndpoint:
+            k = 0;
+            while (k < m_graph[next].Order()) {
+                if (m_graph[next].GetLink(k) == minimum) goto nextPair;
+                ++k;
+            }
+            if (minimum != next) {
+                m_graph[next].LinkTo(minimum);
+                m_graph[minimum].LinkTo(next);
+            }
+        nextPair:;
         }
     }
 }
