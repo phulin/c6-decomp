@@ -40,9 +40,15 @@ RequirementState PlayerCanEverEarnGreatPersonClass::Test() {
     const auto& context = GetContext();
     const auto* player = context->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = context->QueryInterface<IGameInterface>()->GetGame();
-    if (!player || !game) return RequirementState::NotMet;
-    return GameCore::Game::GreatPeople::Get().CanEverEarnClass(player->GetID(), m_GreatPersonClass, true, nullptr)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player) {
+        if (game) {
+            if (GameCore::Game::GreatPeople::Get().CanEverEarnClass(
+                    player->GetID(), m_GreatPersonClass, true, nullptr)) {
+                return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
