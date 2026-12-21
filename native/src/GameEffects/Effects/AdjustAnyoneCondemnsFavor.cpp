@@ -32,4 +32,30 @@ bool AdjustAnyoneCondemnsFavor::Initialize(const GameEffects::EffectParameters &
     return true;
 }
 
+// Linux XP2 RVA 0x23cda80
+bool AdjustAnyoneCondemnsFavor::Apply(const GameEffects::ModifierObjectReference &, int) {
+    if (m_eReligion != GameCore::ReligionTypes::NO_RELIGION &&
+        m_eReligion != GameCore::ReligionTypes::RELIGION_PANTHEON) {
+        auto * religion = GameCore::Game::Religion::Edit().GetReligion(m_eReligion);
+        if (religion) {
+            religion->ChangeAnyoneCondemnsFavor(m_iAmount);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23cdac0
+bool AdjustAnyoneCondemnsFavor::Remove(const GameEffects::ModifierObjectReference &, int) {
+    if (m_eReligion != GameCore::ReligionTypes::NO_RELIGION &&
+        m_eReligion != GameCore::ReligionTypes::RELIGION_PANTHEON) {
+        auto * religion = GameCore::Game::Religion::Edit().GetReligion(m_eReligion);
+        if (religion) {
+            religion->ChangeAnyoneCondemnsFavor(static_cast<int>(0u - static_cast<unsigned int>(m_iAmount)));
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace GameEffects::Effects
