@@ -92,9 +92,12 @@ bool Agreements::IsAssociatedWith(const Instance& other) const {
         other.GetToPlayer() == GetFromPlayer() && other.GetFromPlayer() == GetToPlayer() &&
         static_cast<const Agreements&>(other).GetAgreementType() == GetAgreementType())
         return true;
-    return GetAgreementType() == AgreementTypes::MAKE_PEACE &&
-           other.GetType() == static_cast<uint>(Types::CITIES) &&
-           static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
+
+    if (GetAgreementType() == AgreementTypes::MAKE_PEACE &&
+        other.GetType() == static_cast<uint>(Types::CITIES)) {
+        if (static_cast<const Cities&>(other).GetCity()->IsOccupied(true)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c6d900
