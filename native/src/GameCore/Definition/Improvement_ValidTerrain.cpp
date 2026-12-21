@@ -34,7 +34,8 @@ const GameCore::Definition::Improvement * Improvement_ValidTerrain::GetImproveme
 
 // Linux XP2 RVA 0x2200c80
 void Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) m_ImprovementType = improvementType;
+    else m_ImprovementType.Empty();
 }
 
 // Linux XP2 RVA 0x2200ca0
@@ -51,7 +52,8 @@ void Improvement_ValidTerrain::SetPrereqTech(const char * prereqTech) {
 
 // Linux XP2 RVA 0x2200d60
 void Improvement_ValidTerrain::SetTerrainType(const char * terrainType) {
-    m_TerrainType = terrainType ? terrainType : "";
+    if (terrainType) m_TerrainType = terrainType;
+    else m_TerrainType.Empty();
 }
 
 // Linux XP2 RVA 0x2298f20
@@ -82,10 +84,10 @@ const GameCore::Definition::Civic * Improvement_ValidTerrain::GetPrereqCivicRefe
 const GameCore::Definition::Technology * Improvement_ValidTerrain::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
 // Linux XP2 RVA 0x2a3e210
-const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+const char * Improvement_ValidTerrain::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2a3e240
-const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x223d100
 Improvement_ValidTerrain::Improvement_ValidTerrain() = default;
