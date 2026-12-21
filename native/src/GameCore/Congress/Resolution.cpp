@@ -33,14 +33,27 @@
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Phase/Processor.hpp"
+#include "Platform/Memory.hpp"
+#include "String/BasicT.inl"
 #include "Types/StaticArray.inl"
 #include "Types/Vector.inl"
+
+#include <algorithm>
+#include <cstring>
 
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c566d0
 void Resolution::Copy(const GameCore::Congress::Resolution & other) {
-    *this = other;
+    eResolution = other.eResolution;
+    const auto* selectedOptions = &other.iSelectedOption;
+    auto* selectedOptionCopy = &iSelectedOption;
+    std::memcpy(selectedOptionCopy, selectedOptions, sizeof(iSelectedOption));
+    const auto* playerVotes = &other.iPlayerVotes;
+    auto* playerVoteCopy = &iPlayerVotes;
+    std::memcpy(playerVoteCopy, playerVotes, sizeof(iPlayerVotes));
+    eWinningPlayer = other.eWinningPlayer;
+    m_target = other.m_target;
 }
 
 } // namespace GameCore::Congress
@@ -57,14 +70,19 @@ template<class T>
 using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 
 // Linux XP2 RVA 0x2c56520
-Resolution::Resolution() : eResolution(ResolutionTypes::NO_RESOLUTION), eWinningPlayer(PlayerTypes::NO_PLAYER) {
+Resolution::Resolution() {
+    eResolution = ResolutionTypes::NO_RESOLUTION;
     for (int& option : iSelectedOption) option = -1;
     for (int& votes : iPlayerVotes) votes = 0;
+    eWinningPlayer = PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x2c565d0
-Resolution::Resolution(ResolutionTypes resolution) : Resolution() {
+Resolution::Resolution(ResolutionTypes resolution) {
     eResolution = resolution;
+    for (int& option : iSelectedOption) option = -1;
+    for (int& votes : iPlayerVotes) votes = 0;
+    eWinningPlayer = PlayerTypes::NO_PLAYER;
     InitializeTarget(resolution == ResolutionTypes::NO_RESOLUTION ? UINT32_MAX
         : Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash());
 }
@@ -75,42 +93,40 @@ void Resolution::InitializeTarget(uint hash) {
         if (eResolution == ResolutionTypes::NO_RESOLUTION) return;
         hash = Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetTargetKindHash();
     }
+    const char* const source = "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.cpp";
     switch (hash) {
-    case 0x971e421c: m_target.reset(new ResolutionPlayerTarget()); break;
-    case 0x2999974a: m_target.reset(new ResolutionReligionTarget()); break;
-    case 0x855d97a5: m_target.reset(new ResolutionResourceTarget()); break;
-    case 0x3fb57bdb: m_target.reset(new ResolutionUnitPromotionTarget()); break;
-    case 0x080d3734: m_target.reset(new ResolutionDistrictTarget()); break;
-    case 0xff7a3d6f: m_target.reset(new ResolutionPolicyTarget()); break;
-    case 0x5f149060: m_target.reset(new ResolutionGovernmentTarget()); break;
-    case 0xef09d10b: m_target.reset(new ResolutionProjectTarget()); break;
-    case 0x9ecbb9d8: m_target.reset(new ResolutionGreatWorkObjectTarget()); break;
-    case 0xa0ac91ec: m_target.reset(new ResolutionGreatPersonClassTarget()); break;
-    case 0x12739664: m_target.reset(new ResolutionMinorCivBonusTarget()); break;
-    case 0xa886d6d0: m_target.reset(new ResolutionGovernorTarget()); break;
-    case 0xb1ee7844: m_target.reset(new ResolutionYieldTarget()); break;
-    case 0xd8a30267: m_target.reset(new ResolutionBuildingTarget()); break;
-    case 0xdf6d7483: m_target.reset(new ResolutionFeatureTarget()); break;
-    case 0x9bccf485: m_target.reset(new ResolutionUnitOperationTarget()); break;
+    case 0x971e421c: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb5, 51, 0) ResolutionPlayerTarget()); break;
+    case 0x2999974a: m_target.reset(new (Platform::GetMemBlockType(), source, 0xb8, 51, 0) ResolutionReligionTarget()); break;
+    case 0x855d97a5: m_target.reset(new (Platform::GetMemBlockType(), source, 0xbb, 51, 0) ResolutionResourceTarget()); break;
+    case 0x3fb57bdb: m_target.reset(new (Platform::GetMemBlockType(), source, 0xbe, 51, 0) ResolutionUnitPromotionTarget()); break;
+    case 0x080d3734: m_target.reset(new (Platform::GetMemBlockType(), source, 0xc1, 51, 0) ResolutionDistrictTarget()); break;
+    case 0xff7a3d6f: m_target.reset(new (Platform::GetMemBlockType(), source, 0xc4, 51, 0) ResolutionPolicyTarget()); break;
+    case 0x5f149060: m_target.reset(new (Platform::GetMemBlockType(), source, 0xc7, 51, 0) ResolutionGovernmentTarget()); break;
+    case 0xef09d10b: m_target.reset(new (Platform::GetMemBlockType(), source, 0xca, 51, 0) ResolutionProjectTarget()); break;
+    case 0x9ecbb9d8: m_target.reset(new (Platform::GetMemBlockType(), source, 0xcd, 51, 0) ResolutionGreatWorkObjectTarget()); break;
+    case 0xa0ac91ec: m_target.reset(new (Platform::GetMemBlockType(), source, 0xd0, 51, 0) ResolutionGreatPersonClassTarget()); break;
+    case 0x12739664: m_target.reset(new (Platform::GetMemBlockType(), source, 0xd3, 51, 0) ResolutionMinorCivBonusTarget()); break;
+    case 0xa886d6d0: m_target.reset(new (Platform::GetMemBlockType(), source, 0xd6, 51, 0) ResolutionGovernorTarget()); break;
+    case 0xb1ee7844: m_target.reset(new (Platform::GetMemBlockType(), source, 0xd9, 51, 0) ResolutionYieldTarget()); break;
+    case 0xd8a30267: m_target.reset(new (Platform::GetMemBlockType(), source, 0xdc, 51, 0) ResolutionBuildingTarget()); break;
+    case 0xdf6d7483: m_target.reset(new (Platform::GetMemBlockType(), source, 0xdf, 51, 0) ResolutionFeatureTarget()); break;
+    case 0x9bccf485: m_target.reset(new (Platform::GetMemBlockType(), source, 0xe2, 51, 0) ResolutionUnitOperationTarget()); break;
     }
 }
-
 // Linux XP2 RVA 0x2c58360
 void Resolution::Reset(bool forBidding) {
-    for (int& votes : iPlayerVotes) votes = forBidding ? -1 : 0;
+    std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), -static_cast<int>(forBidding));
 }
 
 // Linux XP2 RVA 0x2c56cf0
 int Resolution::GetPlayerVotes(PlayerTypes voter) const {
-    const auto index = static_cast<uint>(voter);
-    return index < 64 ? iPlayerVotes[index] : 0;
+    return static_cast<uint>(voter) < 64 ? iPlayerVotes[static_cast<int>(voter)] : 0;
 }
 
 // Linux XP2 RVA 0x2c56d10
 bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
-    const auto index = static_cast<uint>(voter);
-    if (index >= 64) return false;
-    iPlayerVotes[index] = votes < 0 ? 0 : votes;
+    if (static_cast<uint>(voter) >= 64) return false;
+    iPlayerVotes[static_cast<int>(voter)] = votes < 0 ? 0 : votes;
     return true;
 }
 
@@ -123,22 +139,22 @@ int Resolution::GetTotalVotes() const {
 
 // Linux XP2 RVA 0x280cd40
 int Resolution::GetSelectedOption() const {
-    return GetSelectedOption(eWinningPlayer);
+    const auto index = static_cast<int64_t>(eWinningPlayer);
+    return static_cast<uint>(index) < 64 ? iSelectedOption[static_cast<size_t>(index)] : -1;
 }
 
 // Linux XP2 RVA 0x280d040
 int Resolution::GetSelectedOption(PlayerTypes player) const {
-    const auto index = static_cast<uint>(player);
-    return index < 64 ? iSelectedOption[index] : -1;
+    if (static_cast<uint>(player) >= 64) return -1;
+    return iSelectedOption[static_cast<int>(player)];
 }
 
 // Linux XP2 RVA 0x2c583c0
 bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
-    const auto index = static_cast<uint>(player);
-    if (index >= 64 || !m_target) return false;
+    if (static_cast<uint>(player) >= 64 || !m_target) return false;
     ::Types::StaticArray<uint, 64> choices;
     m_target->GetChosenTargetIndices(choices);
-    return m_target->GetFinalTargetIndex() == choices[index];
+    return m_target->GetFinalTargetIndex() == choices[static_cast<int>(player)];
 }
 
 // Linux XP2 RVA 0x2907860
