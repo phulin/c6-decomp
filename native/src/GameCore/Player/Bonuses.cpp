@@ -14,11 +14,16 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 
 #include "GameCore/Player/ComponentID.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a565b0
-GameCore::Player::Bonuses * Bonuses::Create() { return new Bonuses; }
+GameCore::Player::Bonuses * Bonuses::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Bonuses.cpp",
+        72, 51, 0) Bonuses;
+}
 
 // Linux XP2 RVA 0x2a56840
 void Bonuses::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
@@ -58,7 +63,7 @@ GameCore::Player::Bonuses & Bonuses::Edit(GameCore::Player::IInstance & kPlayer)
 
 // Linux XP2 RVA 0x2a567a0
 GameCore::Player::Bonuses & Bonuses::operator=(const GameCore::Player::Bonuses & rhs) {
-    m_iFlatBonuses = rhs.m_iFlatBonuses.get();
+    CopyAssignment(m_iFlatBonuses, rhs.m_iFlatBonuses.get());
     return *this;
 }
 
