@@ -45,19 +45,24 @@ void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(const GameEffects::Player
 // Linux XP2 RVA 0x23c0d20
 RequirementState PlayerIsSuzerainXType::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!subject) return RequirementState::NotMet;
-    const auto* player = subject->GetPlayer();
-    if (!player) return RequirementState::NotMet;
-    int count = 0;
-    for (const auto* minor : GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
-        const auto suzerain = minor->GetInfluence().GetSuzerain();
-        if (suzerain != player->GetID()) continue;
-        const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
-        const auto type = config.GetPlayerConfiguration(static_cast<unsigned>(minor->GetID())).GetLeaderTypeID();
-        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
-        if (leader && leader->GetInheritLeaderReference()->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
-            ++count;
-        if (count >= m_iAmount) return RequirementState::Met;
+    if (subject) {
+        const auto* player = subject->GetPlayer();
+        if (player) {
+            int count = 0;
+            const auto& minors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors();
+            auto minor = minors.begin();
+            const auto end = minors.end();
+            for (; minor != end; ++minor) {
+                if ((*minor)->GetInfluence().GetSuzerain() == player->GetID()) {
+                    const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
+                    const auto type = config.GetPlayerConfiguration(static_cast<unsigned>((*minor)->GetID())).GetLeaderTypeID();
+                    const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
+                    if (leader && leader->GetInheritLeaderReference()->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
+                        ++count;
+                    if (count >= m_iAmount) return RequirementState::Met;
+                }
+            }
+        }
     }
     return RequirementState::NotMet;
 }
