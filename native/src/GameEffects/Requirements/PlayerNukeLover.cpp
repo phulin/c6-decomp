@@ -45,8 +45,12 @@ RequirementState PlayerNukeLover::Test() {
     }
     const unsigned known = context->GetStats().GetOtherPlayerKnownWMDCount(subject->GetID());
     const int total = static_cast<int>(used * m_iUsedNukeValue + known * m_iBuiltNukeValue);
-    const bool met = m_bBelowThreshold ? total < m_iTotalScoreThreshold : total > m_iTotalScoreThreshold;
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if (m_bBelowThreshold) {
+        if (total < m_iTotalScoreThreshold) return RequirementState::Met;
+    } else {
+        if (total > m_iTotalScoreThreshold) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
