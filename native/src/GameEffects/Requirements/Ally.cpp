@@ -54,7 +54,7 @@ RequirementState Ally::Test() {
 bool Ally::OnInitialize(const RequirementParameters& parameters) {
     m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23fd300
-        [this](GameCore::Player::Instance* player) {
+        [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);
         });
     return true;

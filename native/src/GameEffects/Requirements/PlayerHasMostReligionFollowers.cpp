@@ -31,7 +31,7 @@ const char* PlayerHasMostReligionFollowers::GetTypeName() {
 bool PlayerHasMostReligionFollowers::OnInitialize(const RequirementParameters& parameters) {
     m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24036b0
-        [this](unsigned int) {
+        [this](const int&) {
             OnGameTurnStarted();
         });
     return true;

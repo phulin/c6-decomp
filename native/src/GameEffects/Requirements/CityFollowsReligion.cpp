@@ -48,7 +48,7 @@ void CityFollowsReligion::OnCityChangedReligion(
 bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
         // Linux XP2 RVA 0x23fd920
-        [this](GameCore::City::Instance* city, GameCore::ReligionTypes eBefore, GameCore::ReligionTypes eAfter) {
+        [this](GameCore::City::Instance* const& city, GameCore::ReligionTypes const& eBefore, GameCore::ReligionTypes const& eAfter) {
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;

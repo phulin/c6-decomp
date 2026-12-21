@@ -38,11 +38,11 @@ bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& par
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2414be0
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b, GameCore::WarTypes warType, bool) {
             OnWarDeclared(a, b, warType);
         });
     // Linux XP2 RVA 0x2414cc0
-    const auto changed = [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+    const auto changed = [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b) {
         OnPeaceDeclared(a, b);
     };
     m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(changed);
