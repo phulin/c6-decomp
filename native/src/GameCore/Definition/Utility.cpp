@@ -249,42 +249,42 @@ const char * Utility::GreatPersonActionAttachmentTargetTypeToName(const GreatPer
 
 // Linux XP2 RVA 0x21f1750
 bool Utility::IsResourceBonus(const ResourceTypes resource) {
-    static const auto expected = Utilities::MakeHash("RESOURCECLASS_BONUS");
+    static const auto BONUS_RESOURCE = Utilities::MakeHash("RESOURCECLASS_BONUS");
     if (resource == ResourceTypes::NO_RESOURCE) return false;
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == expected;
+    return Utilities::MakeHash(row->GetResourceClassType()) == BONUS_RESOURCE;
 }
 
 // Linux XP2 RVA 0x21f17f0
 bool Utility::IsResourceLuxury(const ResourceTypes resource) {
-    static const auto expected = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+    static const auto LUXURY_RESOURCE = Utilities::MakeHash("RESOURCECLASS_LUXURY");
     if (resource == ResourceTypes::NO_RESOURCE) return false;
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == expected;
+    return Utilities::MakeHash(row->GetResourceClassType()) == LUXURY_RESOURCE;
 }
 
 // Linux XP2 RVA 0x21f1880
 bool Utility::IsResourceStrategic(const ResourceTypes resource) {
-    static const auto expected = Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
+    static const auto STRATEGIC_RESOURCE = Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
     if (resource == ResourceTypes::NO_RESOURCE) return false;
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == expected;
+    return Utilities::MakeHash(row->GetResourceClassType()) == STRATEGIC_RESOURCE;
 }
 
 // Linux XP2 RVA 0x21f1910
 bool Utility::IsResourceArtifact(const ResourceTypes resource) {
-    static const auto expected = Utilities::MakeHash("RESOURCECLASS_ARTIFACT");
+    static const auto ARTIFACT_RESOURCE = Utilities::MakeHash("RESOURCECLASS_ARTIFACT");
     if (resource == ResourceTypes::NO_RESOURCE) return false;
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == expected;
+    return Utilities::MakeHash(row->GetResourceClassType()) == ARTIFACT_RESOURCE;
 }
 
 // Linux XP2 RVA 0x21f19a0
 bool Utility::IsResourceLeyline(const ResourceTypes resource) {
-    static const auto expected = Utilities::MakeHash("RESOURCECLASS_LEY_LINE");
+    static const auto ARTIFACT_LEYLINE = Utilities::MakeHash("RESOURCECLASS_LEY_LINE");
     if (resource == ResourceTypes::NO_RESOURCE) return false;
     const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == expected;
+    return Utilities::MakeHash(row->GetResourceClassType()) == ARTIFACT_LEYLINE;
 }
 
 } // namespace GameCore::Definition

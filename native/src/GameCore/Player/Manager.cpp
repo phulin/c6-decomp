@@ -92,9 +92,7 @@ void GameCore::Player::Manager::CreateComponents() {}
 
 namespace GameCore::Player {
 
-namespace {
-Manager* playerManager;
-}
+static Manager* ms_pkInstance;
 
 // Linux XP2 RVA 0x1fcc1b0
 Instance & Manager::GetPlayer(PlayerTypes ePlayer) {
@@ -191,34 +189,34 @@ Manager::PropertyMap & Manager::EditDefaultProperties() {
 
 // Linux XP2 RVA 0x2b53260
 Manager & Manager::GetInstance() {
-    return *playerManager;
+    return *ms_pkInstance;
 }
 
 // Linux XP2 RVA 0x2b53270
 const Manager & Manager::Get() {
-    return *playerManager;
+    return *ms_pkInstance;
 }
 
 // Linux XP2 RVA 0x2b53280
 Manager & Manager::EditInstance() {
-    return *playerManager;
+    return *ms_pkInstance;
 }
 
 // Linux XP2 RVA 0x2b53290
 Manager & Manager::Edit() {
-    return *playerManager;
+    return *ms_pkInstance;
 }
 
 // Linux XP2 RVA 0x2b532a0
 bool Manager::HasInstance() {
-    return playerManager != nullptr;
+    return ms_pkInstance != nullptr;
 }
 
 // Linux XP2 RVA 0x2b532b0
 void Manager::SetInstance(Manager * pkInstance) {
-    if (playerManager == pkInstance) return;
-    delete playerManager;
-    playerManager = pkInstance;
+    if (ms_pkInstance == pkInstance) return;
+    delete ms_pkInstance;
+    ms_pkInstance = pkInstance;
 }
 
 // Linux XP2 RVA 0x2b52740
