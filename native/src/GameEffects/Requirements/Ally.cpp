@@ -32,21 +32,22 @@ const char* Ally::GetTypeName() {
 
 // Linux XP2 RVA 0x23740f0
 void Ally::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2374060
 RequirementState Ally::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    GameCore::Context::Globals::GetMap();
-    owner->GetID();
-    return player->GetDiplomacy().HasAllied(owner->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        if (player->GetDiplomacy().HasAllied(owner->GetID())) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2373fb0
