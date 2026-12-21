@@ -1,3 +1,8 @@
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
@@ -33,6 +38,40 @@ GameCore::FixedPoint GreatPeoplePoints::GetPointsEarnedThisTurn(GameCore::GreatP
 void GreatPeoplePoints::AddGreatPersonEarnedBoost(GameCore::GreatPersonClassTypes eGPClass, bool bTechBoost, bool bOtherPlayers) {
     const GreatPersonEarnedBoost entry{eGPClass, bTechBoost, bOtherPlayers};
     m_aGreatPersonBoostList.edit().push_back(entry);
+}
+
+// Linux XP2 RVA 0x2b11c10
+bool GreatPeoplePoints::CanEarnPoints() const {
+    if (!(m_pPlayer != nullptr) || !GetPlayer().IsAlive()) return false;
+    const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(
+        static_cast<uint>(GetPlayer().GetLevel()));
+    return level && level->IsCanEarnGreatPeople();
+}
+
+// Linux XP2 RVA 0x2b127d0
+void GreatPeoplePoints::ChangeFreeGreatPersonPoints(int iChange) {
+    m_iFreeGreatPersonPoints = m_iFreeGreatPersonPoints.get() + iChange;
+    Reporting::Event::Type event(0x884c48ceu);
+    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b12840
+void GreatPeoplePoints::ChangePointsRefundPercent(int iChange) {
+    m_iPointsRefundPercent = m_iPointsRefundPercent.get() + iChange;
+    if (m_iPointsRefundPercent.get() > 100) m_iPointsRefundPercent = 100;
+    if (m_iPointsRefundPercent.get() < 0) m_iPointsRefundPercent = 0;
+}
+
+// Linux XP2 RVA 0x2b11a80
+void GreatPeoplePoints::Uninitialize() {
+    m_axPointsTotal.edit().clear();
+    m_axPointsEarnedThisTurn.edit().clear();
+    m_axBonusPointsPerTurn.edit().clear();
+    m_aiBonusPointsPerTurnPercent.edit().clear();
+    m_aiPatronageDiscountPercent.edit().clear();
+    m_axYieldModifierPerEarnedGreatPerson.edit().clear();
+    m_aYieldChangePerEarnedGreatPersonClass.edit().clear();
+    m_syncArchive.SetID(UINT32_MAX);
 }
 
 } // namespace GameCore::Player

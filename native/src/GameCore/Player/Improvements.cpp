@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -45,6 +46,42 @@ uint Improvements::GetImprovementPlotListSize() const {
 // Linux XP2 RVA 0x2b1cff0
 void Improvements::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x2b1cf40
+void Improvements::Initialize(GameCore::Player::Instance * player) {
+    m_pPlayer = player;
+    Reset();
+    m_syncArchive.SetID(ComponentID(GetPlayer().GetID(), 0, ComponentID::PLAYER_IMPROVEMENTS).GetBits());
+}
+
+// Linux XP2 RVA 0x2b1d000
+void Improvements::AddImprovement(int iPlotID) {
+    if (iPlotID < 0) return;
+    const auto& plots = m_aiImprovements.get();
+    for (size_t i = 0; i < plots.size(); ++i) {
+        if (plots[i] == iPlotID) return;
+    }
+    m_aiImprovements.edit().push_back(iPlotID);
+}
+
+// Linux XP2 RVA 0x2b1d090
+void Improvements::RemoveImprovement(int iPlotID) {
+    if (iPlotID < 0) return;
+    auto it = m_aiImprovements.edit().begin();
+    while (it != m_aiImprovements.edit().end()) {
+        if (*it == iPlotID) it = m_aiImprovements.edit().erase(it);
+        else ++it;
+    }
+}
+
+// Linux XP2 RVA 0x2b1d180
+bool Improvements::OwnsImprovementAtPlot(int iPlotID) const {
+    const auto& plots = m_aiImprovements.get();
+    for (size_t i = 0; i < plots.size(); ++i) {
+        if (plots[i] == iPlotID) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Player

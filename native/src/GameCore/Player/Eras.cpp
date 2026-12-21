@@ -1,3 +1,6 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Eras.hpp"
 
@@ -16,6 +19,24 @@ GameCore::EraTypes Eras::GetEra() const {
 // Linux XP2 RVA 0x2aee750
 void Eras::Reset() {
     m_eEra = EraTypes::NO_ERA;
+}
+
+// Linux XP2 RVA 0x2aee980
+bool Eras::HasGoldenAge() const {
+    return Context::Globals::GetGame() && m_pkPlayer != nullptr &&
+           Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x2aeea00
+bool Eras::HasDarkAge() const {
+    return Context::Globals::GetGame() && m_pkPlayer != nullptr &&
+           Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x2aeea80
+void Eras::DoTurnActivate() {
+    SetEra(CalculateEra());
+    m_eGameEra = Game::Eras::Get().GetCurrentEra();
 }
 
 } // namespace GameCore::Player

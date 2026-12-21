@@ -1,3 +1,6 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/GoodyHut.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -32,6 +35,13 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b06380
 void Goody_Hut::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x2b06320
+void Goody_Hut::Reset() {
+    m_applyingGoody = false;
+    m_aiPlayerGoodies.edit().clear();
+    m_aiPlayerGoodies.edit().resize(Definitions::GetGoodyHutDefinitions().GetCount(), 0);
 }
 
 } // namespace GameCore::Player

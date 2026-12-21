@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -345,6 +347,32 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
         assumedImprovement = plot->GetImprovementType();
     }
     return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+
+// Linux XP2 RVA 0x2b71320
+int Resources::CalculateExcessLuxuries() const {
+    int excess = 0;
+    const auto& resources = Definitions::GetResourceDefinitions();
+    for (auto it = resources.begin(); it != resources.end(); ++it) {
+        const auto type = static_cast<ResourceTypes>((*it)->GetCollectionIndex());
+        if (Definition::Utility::IsResourceLuxury(type) &&
+            Map::Resource::Manager::CanAccessResourceForAmenities(GetPlayer(), type) &&
+            GetAvailableResourceAmount(type, true) >= 2)
+            excess += GetAvailableResourceAmount(type, true) - 1;
+    }
+    return excess < 0 ? 0 : excess;
+}
+
+// Linux XP2 RVA 0x2b703c0
+int Resources::GetNumOwnedLuxuries() const {
+    int count = 0;
+    for (const auto* resource : Definitions::GetResourceDefinitions()) {
+        if (resource->GetResourceClassTypeHash() == 0xa9f06a65u &&
+            HasResource(static_cast<ResourceTypes>(resource->GetCollectionIndex()),
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED))
+            ++count;
+    }
+    return count;
 }
 
 } // namespace GameCore::Player

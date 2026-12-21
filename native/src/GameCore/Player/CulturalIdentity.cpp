@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -185,6 +186,13 @@ int CulturalIdentity::GetCapitalPressureRadius() const {
     const int radius = Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_TILE_RADIUS_MAXIUMUM_BASE()
         + m_iExtraCapitalPressureRadius.get();
     return radius < 0 ? 0 : radius;
+}
+
+// Linux XP2 RVA 0x2a6be70
+void CulturalIdentity::Initialize(GameCore::Player::Instance * pkPlayer) {
+    m_pkPlayer = pkPlayer;
+    m_syncArchive.SetID(ComponentID(GetPlayer().GetID(), 0, ComponentID::PLAYER_CULTURALIDENTITY).GetBits());
+    Reset();
 }
 
 } // namespace GameCore::Player

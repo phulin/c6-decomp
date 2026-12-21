@@ -1,3 +1,4 @@
+#include "GameCore/Player/TourismLocation.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -1014,6 +1015,23 @@ bool Culture::GetGreatWorkObjectNoTourism(GreatWorkObjectTypes eGreatWorkObjectT
         if (row.m_eGreatWorkObjectType == eGreatWorkObjectType) return row.m_bNoTourism;
     }
     return false;
+}
+
+namespace Detail {
+
+int TouristsAt(const eastl::vector<TourismLocation>& locations, int iPlotIndex) {
+    for (const auto& location : locations) {
+        if (location.m_iPlotIndex == iPlotIndex)
+            return location.m_aTouristCounts.size() ? location.m_aTouristCounts[0].m_iTouristCount : 0;
+    }
+    return 0;
+}
+
+} // namespace Detail
+
+// Linux XP2 RVA 0x2a79df0
+int Culture::GetTouristsAt(int iPlotIndex) const {
+    return Detail::TouristsAt(m_aTourismLocations.get(), iPlotIndex);
 }
 
 } // namespace GameCore::Player

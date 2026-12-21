@@ -99,4 +99,19 @@ uint Techs::NumTechs() const {
     return Game::Techs::Get().GetNumTechs();
 }
 
+namespace Detail {
+
+int CountTechs(const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& known, int repeats) {
+    int count = 0;
+    for (bool researched : known) count += researched;
+    return count + repeats;
+}
+
+} // namespace Detail
+
+// Linux XP2 RVA 0x2b8d970
+int Techs::GetNumTechsResearched(bool bIncludeRepeatedTechs) const {
+    return Detail::CountTechs(m_abHasTech.get(), bIncludeRepeatedTechs ? m_iNumTechsRepeated.get() : 0);
+}
+
 } // namespace GameCore::Player
