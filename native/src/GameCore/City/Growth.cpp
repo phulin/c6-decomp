@@ -104,14 +104,16 @@ int Growth::GetFeatureAppealModifier(GameCore::FeatureTypes eFeature) const {
 
 // Linux XP2 RVA 0x288c040
 FeatureAppealModifierArray::const_iterator Growth::FindFeatureAppealModifier(GameCore::FeatureTypes eFeature) const {
-    auto it = m_aFeatureAppealModifiers.begin();
+    auto it = m_aFeatureAppealModifiers.end();
+    it = m_aFeatureAppealModifiers.begin();
     while (it != m_aFeatureAppealModifiers.end() && it->m_eFeature != eFeature) ++it;
     return it;
 }
 
 // Linux XP2 RVA 0x288c110
 FeatureAppealModifierArray::iterator Growth::FindUpdateFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
-    auto it = m_aFeatureAppealModifiers.begin();
+    auto it = m_aFeatureAppealModifiers.end();
+    it = m_aFeatureAppealModifiers.begin();
     while (it != m_aFeatureAppealModifiers.end() && it->m_eFeature != eFeature) ++it;
     return it;
 }
@@ -139,8 +141,9 @@ int Growth::GetAmenitiesNeeded() const {
 // Linux XP2 RVA 0x288aff0
 GameCore::HappinessTypes Growth::GetHappiness() const {
     const int amenities = GetAmenities();
-    const int needed = Rules::Economic::Get().GetAmenitiesNeeded(GetCity().GetPopulation());
-    return Rules::Economic::Get().GetHappinessFromSurplusAmenities(amenities - needed);
+    auto & economic = Rules::Economic::Get();
+    const int surplus = amenities - economic.GetAmenitiesNeeded(GetCity().GetPopulation());
+    return Rules::Economic::Get().GetHappinessFromSurplusAmenities(surplus);
 }
 
 } // namespace GameCore::City
