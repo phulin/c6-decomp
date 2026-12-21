@@ -212,7 +212,8 @@ bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTy
 
 // Linux XP2 RVA 0x2d15b30
 bool Builder::SetFeatureType(Map::Plot::Instance * pkPlot, FeatureTypes eNewValue, DirectionTypes eDirection) {
-    return _SetFeatureType(pkPlot, FeatureParam(eNewValue, eDirection), 0);
+    FeatureParam feature(eNewValue, eDirection);
+    return _SetFeatureType(pkPlot, feature, 0);
 }
 
 // Linux XP2 RVA 0x2d15e60
