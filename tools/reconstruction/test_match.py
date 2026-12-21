@@ -5,7 +5,7 @@ import unittest
 
 from match import identify, summarize
 from match_diff import difference
-from match_elf import (GOTPCREL, PC32, PLT32, Elf, Relocation, Symbol, compare)
+from match_elf import (GOTPCREL, PC32, PLT32, Elf, Object, Relocation, Symbol, compare)
 
 
 class MatcherTest(unittest.TestCase):
@@ -69,6 +69,19 @@ class MatcherTest(unittest.TestCase):
         self.obj.functions["method"].append(self.candidate)
         with self.assertRaises(ValueError):
             identify(self.image, self.obj, self.rva, "method")
+
+    def test_local_bss_section_needs_a_unique_matching_object(self):
+        section = Symbol("", 3, 1, 0, 0)
+        obj = Object.__new__(Object)
+        obj.sections = [None, SimpleNamespace(name=".bss.state", kind=8, size=8)]
+        obj.bss = {"state": [Symbol("state", 1, 1, 0, 8)]}
+        self.image.sections = [None, SimpleNamespace(name=".bss")]
+        target = Symbol("state", 1, 1, 0x4000, 8)
+        self.image.bss = {"state": [target]}
+        self.assertEqual(obj.bss_target(self.image, section), target.value)
+        for candidates in ([], [target, target], [target._replace(size=4)]):
+            self.image.bss["state"] = candidates
+            self.assertIsNone(obj.bss_target(self.image, section))
 
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):
