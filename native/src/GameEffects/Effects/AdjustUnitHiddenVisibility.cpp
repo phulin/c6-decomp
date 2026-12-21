@@ -12,6 +12,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -29,6 +30,18 @@ void AdjustUnitHiddenVisibility::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitHiddenVisibility::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bHidden = args.GetBooleanValue("Hidden", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358700
+bool AdjustUnitHiddenVisibility::Apply(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().SetHiddenVisibility(object, m_bHidden);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358730
+bool AdjustUnitHiddenVisibility::Remove(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().SetHiddenVisibility(object, !m_bHidden);
     return true;
 }
 
