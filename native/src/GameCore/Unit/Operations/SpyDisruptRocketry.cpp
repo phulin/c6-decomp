@@ -56,8 +56,7 @@ void SpyDisruptRocketry::Start(Unit::Instance *pkUnit, const Node &kNode, StartD
     auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
     diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
-    const Reporting::Event::Type event(0x3d4006f2u, GetHash());
-    Reporting::Event::Send(event, pkUnit->GetComponentID(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
 
 // Linux XP2 RVA 0x2daea80
