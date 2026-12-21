@@ -112,6 +112,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     standalone = {
         native / "src/GameCore/Map/Territory/Instance.cpp",
         native / "src/GameCore/City/Commands/SetFocus.cpp",
+        native / "src/GameCore/City/Commands/NameCity.cpp",
     }
     expected = {}
     inline = set()
