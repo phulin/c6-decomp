@@ -115,6 +115,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         fcntl.flock(lock, fcntl.LOCK_EX)
         if inline_get or inline_assign:
             inline_overlay(overlay, header, inline_get, inline_assign)
+        # Ninja compacts its dependency log against the active manifest.
+        # Keep inactive cached outputs visible, without building them or
+        # changing their recorded compiler commands during a focused run.
+        selected = set(objects.values())
+        lines.append("default " + " ".join(quote(p.relative_to(BUILD)) for p in sorted(selected)))
+        for cached in sorted(WORK.glob("*/*.o")):
+            if cached not in selected:
+                lines += [f"build {quote(cached.relative_to(BUILD))}: phony", "  deps = gcc"]
         update(WORK / "codegen.ninja", "\n".join(lines) + "\n")
         subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs),
                         "--quiet"], check=True)
