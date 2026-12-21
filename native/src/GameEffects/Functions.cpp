@@ -29,7 +29,10 @@ const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) 
 }
 
 // Linux XP2 RVA 0x233d560
-std::string StringOrEmpty(const char * value) { return value ? value : ""; }
+std::string StringOrEmpty(const char * value) {
+    if (!value) return {};
+    return std::string(value);
+}
 
 // Linux XP2 RVA 0x242e7d0
 GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b) {
