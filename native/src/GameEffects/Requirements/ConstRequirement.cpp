@@ -5,6 +5,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/Memory/Allocator.inl"
 
 #include <sstream>
@@ -51,19 +52,23 @@ const std::string& ConstRequirement::ToString() const {
 
 // Linux XP2 RVA 0x233a640
 bool ConstRequirement::GetProgress(int & current, int & total) const {
-    total = IsMet();
-    current = IsMet();
+    total = ConstRequirement::IsMet();
+    current = ConstRequirement::IsMet();
     return true;
 }
 
 // Linux XP2 RVA 0x233a9f0
 GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::RequirementState state) {
-    switch (state) {
-    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
-    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
-    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
-    default: return GameEffects::RequirementState::NotMet;
-    }
+    static const GameEffects::RequirementState inverses[] = {
+        GameEffects::RequirementState::NotMet,
+        GameEffects::RequirementState::Met,
+        GameEffects::RequirementState::NeverMet,
+        GameEffects::RequirementState::AlwaysMet,
+        GameEffects::RequirementState::NotMet,
+    };
+    if (static_cast<unsigned>(state) > static_cast<unsigned>(GameEffects::RequirementState::MetOnce))
+        return GameEffects::RequirementState::NotMet;
+    return inverses[static_cast<long>(state)];
 }
 
 // Linux XP2 RVA 0x233aa10
@@ -137,7 +142,7 @@ bool ConstRequirement::References(const ModifierObjectReference& object) const {
     if (!object) return false;
     if (m_Context && m_Context->GetInstanceId() == object->GetInstanceId()) return true;
     if (m_Subject && m_Subject->GetInstanceId() == object->GetInstanceId()) return true;
-    for (const auto& inner : GetInnerRequirements()) {
+    for (const auto& inner : ConstRequirement::GetInnerRequirements()) {
         if (inner->References(object)) return true;
     }
     return false;
