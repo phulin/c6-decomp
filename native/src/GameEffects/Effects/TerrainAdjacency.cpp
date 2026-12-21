@@ -61,4 +61,17 @@ bool TerrainAdjacency::Initialize(const GameEffects::EffectParameters & paramete
     return true;
 }
 
+// Linux XP2 RVA 0x23af540
+bool TerrainAdjacency::Apply(GameEffects::CityReference object) {
+    object->AddDynamicAdjacencyBonus(m_District, m_Terrain, GameCore::FeatureTypes(-1), false, -1, false,
+        m_Yield, m_TilesRequired, m_Amount, m_Description);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af5d0
+bool TerrainAdjacency::Remove(GameEffects::CityReference object) {
+    object->RemoveDynamicAdjacencyBonus(m_District, m_Terrain, GameCore::FeatureTypes(-1), false, -1, false, m_Yield);
+    return true;
+}
+
 } // namespace GameEffects::Effects
