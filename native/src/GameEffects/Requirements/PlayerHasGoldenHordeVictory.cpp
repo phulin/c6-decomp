@@ -1,15 +1,23 @@
 #include "GameEffects/Requirements/PlayerHasGoldenHordeVictory.hpp"
+#include "fastdelegate/FastDelegate1.inl"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "Localization/String.hpp"
 #include <algorithm>
 
 namespace GameEffects::Requirements {
@@ -54,6 +62,23 @@ int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(const GameCore::Pl
 // Linux XP2 RVA 0x23822e0
 int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const GameCore::Player::Instance* p) {
     return p->GetStats().GetNumUnpillagedImprovements();
+}
+
+// Linux XP2 RVA 0x23822f0
+void PlayerHasGoldenHordeVictory::AddStatusIcon(const char* statusName,
+    GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString& str,
+    const GameCore::Player::List& aliveMajorPlayers,
+    GetHordeScoreFunction scoringFunction) const {
+    PlayerScoreVec points;
+    CalculatePoints(points, aliveMajorPlayers, scoringFunction);
+    FilterByHighestScore(points);
+    auto state = GameEffects::SubRequirementState::InProgress;
+    if (ContainsPlayer(points, localPlayerID)) {
+        state = points.size() == 1 ? GameEffects::SubRequirementState::Completed
+                                   : GameEffects::SubRequirementState::Tied;
+    }
+    str.PushArgument(GameEffects::SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), statusName);
 }
 
 // Linux XP2 RVA 0x23823c0
@@ -124,6 +149,67 @@ void PlayerHasGoldenHordeVictory::AwardPoints(PlayerScoreVec& points,
             }
             else std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
         });
+}
+
+// Linux XP2 RVA 0x2382700
+GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
+    const auto* context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    GameEffects::RequirementState state = GameEffects::RequirementState::NotMet;
+    if (context) {
+        const auto& subjectObject = GetSubject();
+        auto* subject = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!subject) subject = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (subject) {
+            const GameCore::PlayerTypes playerID = subject->GetPlayerId();
+            const auto* game = context->GetGame();
+            if (game) {
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                if (std::any_of(players.begin(), players.end(),
+                    // Linux XP2 RVA 0x2402410
+                    [&playerID](const GameCore::Player::Instance* player) {
+                        return player->GetID() == playerID;
+                    })) {
+                    PlayerScoreVec points;
+                    CalculatePoints(points, players, GetBarbariansKilledScore);
+                    CalculatePoints(points, players, GetBarbariansCampsClearedScore);
+                    CalculatePoints(points, players, GetUnpillagedImprovementScore);
+                    FilterByHighestScore(points);
+                    if (ContainsPlayer(points, playerID)) {
+                        if (points.size() == 1) {
+                            state = GameEffects::RequirementState::Met;
+                        } else {
+                            PlayerScoreVec scores;
+                            GameCore::Player::List tied;
+                            GameCore::Player::List::base_type& tiedPlayers = tied;
+                            std::for_each(points.begin(), points.end(),
+                                // Linux XP2 RVA 0x2402430
+                                [&tiedPlayers](PlayerScoreVec::value_type& row) {
+                                    tiedPlayers.push_back(std::get<0>(row));
+                                });
+
+                            CalculatePoints(scores, tied, GetPlayerScore);
+                            if (ContainsPlayer(scores, playerID)) {
+                                if (scores.size() == 1) {
+                                    state = GameEffects::RequirementState::Met;
+                                } else {
+                                    const auto first = std::min_element(scores.begin(), scores.end(),
+                                        // Linux XP2 RVA 0x23f8fb0
+                                        [](const PlayerScoreVec::value_type& a,
+                                           const PlayerScoreVec::value_type& b) {
+                                            return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
+                                        });
+                                    if (first != scores.end()
+                                        && std::get<0>(*first)->GetID() == playerID)
+                                        state = GameEffects::RequirementState::Met;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements
