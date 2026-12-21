@@ -117,7 +117,11 @@ int32 IDeal::lGetPlayer2ID(lua_State* L) {
 // Linux XP2 RVA 0x2ca8a50
 int32 IDeal::lValidate(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
-    lua_pushinteger(L, deal ? int(deal->Validate()) : 0);
+    if (deal) {
+        lua_pushinteger(L, int(deal->Validate()));
+    } else {
+        lua_pushinteger(L, 0);
+    }
     return 1;
 }
 
@@ -130,17 +134,33 @@ int32 IDeal::lGetOtherPlayerID(lua_State* L) {
 // Linux XP2 RVA 0x2ca8660
 int32 IDeal::lGetItemCount(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
-    const int top = lua_gettop(L);
     int count = 0;
-    if (top == 1) {
+    using Type = Diplomacy::Deal::Item::Types;
+    switch (lua_gettop(L)) {
+    case 1:
         count = deal->GetItemCount();
-    } else if (top >= 3 && top <= 5) {
+        break;
+    case 3: {
         const auto from = PlayerTypes(lua_tointeger(L, 2));
         const auto to = PlayerTypes(lua_tointeger(L, 3));
-        using Type = Diplomacy::Deal::Item::Types;
-        const auto type = top >= 4 ? Type(lua_tointeger(L, 4)) : Type::ALL;
-        const unsigned value = top == 5 ? lua_tointeger(L, 5) : UINT32_MAX;
+        count = deal->GetItemCount(from, to, Type::ALL, UINT32_MAX);
+        break;
+    }
+    case 4: {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        const auto type = Type(lua_tointeger(L, 4));
+        count = deal->GetItemCount(from, to, type, UINT32_MAX);
+        break;
+    }
+    case 5: {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        const auto type = Type(lua_tointeger(L, 4));
+        const unsigned value = lua_tointeger(L, 5);
         count = deal->GetItemCount(from, to, type, value);
+        break;
+    }
     }
     lua_pushinteger(L, count);
     return 1;
@@ -149,16 +169,32 @@ int32 IDeal::lGetItemCount(lua_State* L) {
 // Linux XP2 RVA 0x2ca8840
 int32 IDeal::lClearItemsByType(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
-    const int top = lua_gettop(L);
-    if (top == 1) {
+    using Type = Diplomacy::Deal::Item::Types;
+    switch (lua_gettop(L)) {
+    case 1:
         deal->ClearItems();
-    } else if (top >= 3 && top <= 5) {
+        break;
+    case 3: {
         const auto from = PlayerTypes(lua_tointeger(L, 2));
         const auto to = PlayerTypes(lua_tointeger(L, 3));
-        using Type = Diplomacy::Deal::Item::Types;
-        const auto type = top >= 4 ? Type(lua_tointeger(L, 4)) : Type::ALL;
-        const unsigned subtype = top == 5 ? lua_tointeger(L, 5) : 0;
+        deal->ClearItemsByType(from, to, Type::ALL, 0);
+        break;
+    }
+    case 4: {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        const auto type = Type(lua_tointeger(L, 4));
+        deal->ClearItemsByType(from, to, type, 0);
+        break;
+    }
+    case 5: {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        const auto type = Type(lua_tointeger(L, 4));
+        const unsigned subtype = lua_tointeger(L, 5);
         deal->ClearItemsByType(from, to, type, subtype);
+        break;
+    }
     }
     return 0;
 }
