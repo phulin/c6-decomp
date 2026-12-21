@@ -290,6 +290,14 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
+        "GameCore::Cache::Map::Player::Visibility::Instance": [("Manager", "0x27f5710")],
+        "GameCore::Map::Plot::CityAttributes": [
+            ("GameCore::Cache::Map::Plot::Instance", "0x27f8670"),
+            ("GameCore::Map::CityPlots", "0x2a41900")],
+        "GameCore::Game::CivicNode": [("Culture", "0x2977270")],
+        "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
+        "String::Buffer::Writer": [("Buffer", "0x2c6a3b0")],
         "GameCore::Emergency::Instance": [("Manager", "0x2930220, 0x29308a0")],
         "GameCore::City::Buildings": [("GameCore::Cache::City::Buildings", "0x270dd70")],
         "GameCore::City::Instance": [("GameCore::Cache::City::Instance", "0x271abb0")],
@@ -303,7 +311,11 @@ def _render(record, records, problems, parents, anonymous):
             ("Manager", "0x2bc1880, 0x2bc1910, 0x2bc3030, 0x2bc3080"),
             ("Builder", "0x2a4fdb0, 0x2a4fe30")],
         "GameCore::Map::Player::Visibility::Instance::Layer": [("Instance", "0x2bbb780, 0x2bc54a0")],
-        "GameCore::Map::Plot::Instance": [("GameCore::Map::Terrain::Builder", "0x2d16d50")],
+        "GameCore::Map::Plot::Instance": [
+            ("GameCore::Map::Terrain::Builder", "0x2d16d50"),
+            ("GameCore::Map::CityPlots", "0x2a41bb0, 0x2a41c30"),
+            ("GameCore::Map::FeaturePlots", "0x2a429b0"),
+            ("GameCore::Cache::Map::Plot::Instance", "0x27f7e90, 0x27f81c0, 0x27f7f40, 0x27f8040")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
         "GameCore::Trade::Vertex": [("Graph", "0x2bfabd0")],
         "GameCore::Trade::Edge": [("Graph", "0x2bfc690")],

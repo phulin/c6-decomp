@@ -16,8 +16,7 @@ enum class VariantValueType : short;
 // Civ6 VA 0x395f070 constructs the base then calls the EASTL map
 // constructor at 0x3961ff0. XP2 Data_Variant.h:1239,1305,1310 and
 // the iterator and assignment DIEs supply the inline declarations.
-// Only a subset of keyed methods is recovered, so the later virtuals
-// below do not have their native slot numbers.
+// Virtual methods after RemoveVariant are still partial.
 class TypedVariantMap : public TypedVariantKeyedContainer {
 public:
     TypedVariantMap();
@@ -35,21 +34,36 @@ public:
     // XP2 declaration 0x27bde50
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;
-    virtual const TypedVariant* FindVariant(unsigned int) const;
-    virtual TypedVariant* FindVariant(unsigned int);
-    // XP2 PLT 0x1e81e60. GetVariant returns a reference even on a miss.
-    virtual const TypedVariant& GetVariant(unsigned int) const;
-    // Imported Civ6 overloads. The result type follows the XP2 setters below.
-    virtual TypedVariant* SetVariant(unsigned int key, bool);
-    virtual TypedVariant* SetVariant(unsigned int key, int);
-    virtual TypedVariant* SetVariant(unsigned int key, unsigned int);
-    TypedVariant* SetVariant(unsigned int key, float);
-    virtual TypedVariant* SetVariant(unsigned int key, const char*);
-    TypedVariant* SetVariant(unsigned int key, const TypedVariant&);
-    TypedVariant* SetVariant(unsigned int key, TypedVariant&&);
-    // Inferred from the calls at 0x28ea37a (+0x118) and 0x28eae80 (+0x148).
-    virtual TypedVariant* SetVariant(unsigned int key, TypedVariantMap*);
-    virtual bool RemoveVariant(unsigned int key);
+    const TypedVariant* FindVariant(unsigned int) const override;
+    TypedVariant* FindVariant(unsigned int) override;
+    const TypedVariant& GetVariant(unsigned int) const override;
+    const TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) const override;
+    TypedVariant* GetVariantAtIndex(unsigned int, unsigned int*) override;
+    TypedVariant* SetVariant(unsigned int, bool) override;
+    TypedVariant* SetVariant(unsigned int, int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, float) override;
+    TypedVariant* SetVariant(unsigned int, long) override;
+    TypedVariant* SetVariant(unsigned int, unsigned long) override;
+    TypedVariant* SetVariant(unsigned int, char const*) override;
+    TypedVariant* SetVariant(unsigned int, char16_t const*) override;
+    TypedVariant* SetVariant(unsigned int, char16_t const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, char const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned char const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, bool const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, int const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned int const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, long const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, unsigned long const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, float const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, VariantValueType, void const*, unsigned int, unsigned int, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantMap*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantVector*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariantVectorMap*) override;
+    TypedVariant* SetVariant(unsigned int, VariantMap*) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariant const&) override;
+    TypedVariant* SetVariant(unsigned int, TypedVariant&&) override;
+    bool RemoveVariant(unsigned int) override;
     // XP2 declaration 0x24233a0
     // XP2 declaration 0x24233d0
     // XP2 declaration 0x28698c0

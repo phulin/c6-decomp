@@ -12,6 +12,7 @@
 #include "Types/guid_t.hpp"
 
 #include <cassert>
+#include <cstdlib>
 
 namespace {
 using namespace GameCore;
@@ -87,6 +88,21 @@ struct Engine : Interfaces::IEngineUtility1 {
     bool HasGameCoreLock() override { return depth != 0; }
     void GetGameCoreLock() override { ++depth; }
     void ReleaseGameCoreLock() override { --depth; }
+    bool TryGameCoreLock() override { std::abort(); }
+    bool IsGameCoreThread() override { std::abort(); }
+    bool IsGameCoreExecuting() override { std::abort(); }
+    bool IsAppThread() override { std::abort(); }
+    void RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) override { std::abort(); }
+    int SendMessage(unsigned int) override { std::abort(); }
+    int SendMessage(Serialization::MemoryOStream&) override { std::abort(); }
+    int SendMessageToLocal(unsigned int) override { std::abort(); }
+    int SendMessageToLocal(Serialization::MemoryOStream&) override { std::abort(); }
+    void RegisterEvent(unsigned int) override { std::abort(); }
+    void RegisterEventParameter(unsigned int, unsigned int, unsigned int) override { std::abort(); }
+    int SendEvent(unsigned int, Serialization::OStream&) override { std::abort(); }
+    int SendEvent(unsigned int, const Data::TypedVariantMap&) override { std::abort(); }
+    int SendCacheUpdate(unsigned int, unsigned int, Events::CacheEventStreamID) override { std::abort(); }
+    int SendCacheUpdate(unsigned int, Events::CacheEventStreamID) override { std::abort(); }
 };
 
 void execution() {
