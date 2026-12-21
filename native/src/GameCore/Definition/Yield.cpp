@@ -63,18 +63,31 @@ const char * Yield::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x221f7d0
 void Yield::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) {
+        m_IconString = iconString;
+    } else {
+        m_IconString.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221f7f0
 void Yield::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221f810
 void Yield::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f490
