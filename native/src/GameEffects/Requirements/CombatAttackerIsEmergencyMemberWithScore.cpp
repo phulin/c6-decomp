@@ -34,18 +34,12 @@ bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const GameEffects::R
     if (emergencyInterface && combatInterface) {
         const auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
         const auto * combat = combatInterface->GetCombat();
-        if (emergency && combat) {
-            GameCore::PlayerTypes attacker;
-            bool hasAttacker = true;
-            if (combat->AttackingUnit) {
-                attacker = combat->AttackingUnit->GetOwner();
-            } else if (combat->AttackingDistrict) {
-                attacker = combat->AttackingDistrict->GetOwner();
-            } else {
-                hasAttacker = false;
-            }
-            if (hasAttacker && emergency->ContainsPlayerID(attacker) && emergency->GetTarget() != attacker) {
-                state = emergency->GetPlayerScore(attacker) == 0
+        if (emergency && combat && (combat->AttackingUnit || combat->AttackingDistrict)) {
+            const auto player = combat->AttackingUnit
+                ? combat->AttackingUnit->GetOwner()
+                : combat->AttackingDistrict->GetOwner();
+            if (emergency->ContainsPlayerID(player) && emergency->GetTarget() != player) {
+                state = emergency->GetPlayerScore(player) == 0
                     ? RequirementState::NeverMet
                     : RequirementState::AlwaysMet;
             }
