@@ -18,15 +18,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace fastdelegate {
-
-template<class MethodType, class ObjectType, class A, class B, class R>
-FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
-    return FastDelegate2<A, B, R>(object, method);
-}
-
-} // namespace fastdelegate
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Quests::Logic {
 
@@ -48,6 +40,18 @@ RecruitGreatPersonClass::~RecruitGreatPersonClass() {
 // Linux XP2 RVA 0x2c96f70
 void RecruitGreatPersonClass::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
     Context::Globals::GetPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c96e30
+void RecruitGreatPersonClass::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    int choice = -1;
+    Utilities::WeightedVector<GreatPersonClassTypes, 1> candidates;
+    FindValidClasses(eActor, candidates);
+    if (candidates.size() > 0) {
+        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random class type for Recruit Great Person Class quest"));
+    }
+    kQuestData.m_iPrimaryParameter = choice;
 }
 
 // Linux XP2 RVA 0x2c96dc0
@@ -121,18 +125,6 @@ void RecruitGreatPersonClass::ReadParameterData(::Serialization::IStream & in, G
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetGreatPersonClassDefinitions());
-}
-
-// Linux XP2 RVA 0x2c96e30
-void RecruitGreatPersonClass::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<GreatPersonClassTypes, 1> candidates;
-    FindValidClasses(eActor, candidates);
-    if (candidates.size() <= 0) {
-        kQuestData.m_iPrimaryParameter = -1;
-        return;
-    }
-    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random class type for Recruit Great Person Class quest"));
 }
 
 } // namespace GameCore::Quests::Logic

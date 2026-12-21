@@ -14,18 +14,9 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
-#include "fastdelegate/FastDelegate2.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace fastdelegate {
-
-template<class MethodType, class ObjectType, class A, class B, class R>
-FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
-    return FastDelegate2<A, B, R>(object, method);
-}
-
-} // namespace fastdelegate
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Quests::Logic {
 
@@ -48,6 +39,18 @@ TriggerTechBoost::~TriggerTechBoost() {
 // Linux XP2 RVA 0x2c99ce0
 void TriggerTechBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
     Context::Globals::EditPlayer(kQuestData.m_eActor).EditInfluence().GiveFreeTokenToPlayer(kQuestData.m_eClient);
+}
+
+// Linux XP2 RVA 0x2c99bb0
+void TriggerTechBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    int choice = -1;
+    Utilities::WeightedVector<TechTypes, 1> candidates;
+    FindValidBoosts(eActor, candidates);
+    if (candidates.size() > 0) {
+        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        choice = int(candidates.RemoveAtRandom(&roll, "Choosing random tech type for Trigger Tech Boost quest"));
+    }
+    kQuestData.m_iPrimaryParameter = choice;
 }
 
 // Linux XP2 RVA 0x2c99b40
@@ -122,18 +125,6 @@ void TriggerTechBoost::ReadParameterData(::Serialization::IStream & in, GameCore
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions());
-}
-
-// Linux XP2 RVA 0x2c99bb0
-void TriggerTechBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<TechTypes, 1> candidates;
-    FindValidBoosts(eActor, candidates);
-    if (candidates.size() <= 0) {
-        kQuestData.m_iPrimaryParameter = -1;
-        return;
-    }
-    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random tech type for Trigger Tech Boost quest"));
 }
 
 } // namespace GameCore::Quests::Logic
