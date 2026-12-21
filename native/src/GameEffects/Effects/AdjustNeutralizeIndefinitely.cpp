@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -17,6 +18,25 @@ void AdjustNeutralizeIndefinitely::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustNeutralizeIndefinitely::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bNeutralizedIndefinitely = args.GetBooleanValue("Neutralize", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a5680
+bool AdjustNeutralizeIndefinitely::Apply(GameEffects::PlayerReference player) {
+    GameCore::Player::Governors & governors = GameCore::Player::Governors::Edit(player->GetID());
+    if (m_bNeutralizedIndefinitely) {
+        governors.NeutralizeGovernor(nullptr, -1);
+        governors.ChangeNeutralizedIndefinitely(1);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a56d0
+bool AdjustNeutralizeIndefinitely::Remove(GameEffects::PlayerReference player) {
+    GameCore::Player::Governors & governors = GameCore::Player::Governors::Edit(player->GetID());
+    if (m_bNeutralizedIndefinitely) {
+        governors.ChangeNeutralizedIndefinitely(-1);
+    }
     return true;
 }
 
