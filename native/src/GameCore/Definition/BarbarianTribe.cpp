@@ -101,17 +101,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9990
 void BarbarianTribe::SetCityAttackOperation(const char * cityAttackOperation) {
-    m_CityAttackOperation = cityAttackOperation ? cityAttackOperation : "";
+    if (cityAttackOperation) m_CityAttackOperation = cityAttackOperation;
+    else m_CityAttackOperation.Empty();
 }
 
 // Linux XP2 RVA 0x21e99b0
 void BarbarianTribe::SetDefenderTag(const char * defenderTag) {
-    m_DefenderTag = defenderTag ? defenderTag : "";
+    if (defenderTag) m_DefenderTag = defenderTag;
+    else m_DefenderTag.Empty();
 }
 
 // Linux XP2 RVA 0x21e99d0
 void BarbarianTribe::SetMeleeTag(const char * meleeTag) {
-    m_MeleeTag = meleeTag ? meleeTag : "";
+    if (meleeTag) m_MeleeTag = meleeTag;
+    else m_MeleeTag.Empty();
 }
 
 // Linux XP2 RVA 0x21e99f0
@@ -122,12 +125,14 @@ void BarbarianTribe::SetName(const char * name) {
 
 // Linux XP2 RVA 0x21e9a50
 void BarbarianTribe::SetRaidingBehaviorTree(const char * raidingBehaviorTree) {
-    m_RaidingBehaviorTree = raidingBehaviorTree ? raidingBehaviorTree : "";
+    if (raidingBehaviorTree) m_RaidingBehaviorTree = raidingBehaviorTree;
+    else m_RaidingBehaviorTree.Empty();
 }
 
 // Linux XP2 RVA 0x21e9a70
 void BarbarianTribe::SetRangedTag(const char * rangedTag) {
-    m_RangedTag = rangedTag ? rangedTag : "";
+    if (rangedTag) m_RangedTag = rangedTag;
+    else m_RangedTag.Empty();
 }
 
 // Linux XP2 RVA 0x21e9a90
@@ -138,17 +143,20 @@ void BarbarianTribe::SetRequiredResource(const char * requiredResource) {
 
 // Linux XP2 RVA 0x21e9b00
 void BarbarianTribe::SetScoutingBehaviorTree(const char * scoutingBehaviorTree) {
-    m_ScoutingBehaviorTree = scoutingBehaviorTree ? scoutingBehaviorTree : "";
+    if (scoutingBehaviorTree) m_ScoutingBehaviorTree = scoutingBehaviorTree;
+    else m_ScoutingBehaviorTree.Empty();
 }
 
 // Linux XP2 RVA 0x21e9b20
 void BarbarianTribe::SetScoutTag(const char * scoutTag) {
-    m_ScoutTag = scoutTag ? scoutTag : "";
+    if (scoutTag) m_ScoutTag = scoutTag;
+    else m_ScoutTag.Empty();
 }
 
 // Linux XP2 RVA 0x21e9b40
 void BarbarianTribe::SetSiegeTag(const char * siegeTag) {
-    m_SiegeTag = siegeTag ? siegeTag : "";
+    if (siegeTag) m_SiegeTag = siegeTag;
+    else m_SiegeTag.Empty();
 }
 
 // Linux XP2 RVA 0x21e9b60
@@ -159,8 +167,13 @@ void BarbarianTribe::SetSupportTag(const char * supportTag) {
 
 // Linux XP2 RVA 0x21e9bd0
 void BarbarianTribe::SetTribeType(const char * tribeType) {
-    m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2283790
@@ -192,7 +205,7 @@ const char * BarbarianTribe::GetDefenderTag() const { return m_DefenderTag.c_str
 const char * BarbarianTribe::GetSiegeTag() const { return m_SiegeTag.c_str(); }
 
 // Linux XP2 RVA 0x263d480
-const char * BarbarianTribe::GetSupportTag() const { return m_SupportTag ? m_SupportTag.Get().c_str() : nullptr; }
+const char * BarbarianTribe::GetSupportTag() const { return m_SupportTag.IsValid() ? m_SupportTag.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2829790
 const char * BarbarianTribe::GetScoutingBehaviorTree() const {
