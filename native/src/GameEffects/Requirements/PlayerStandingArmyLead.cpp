@@ -2,7 +2,10 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -10,10 +13,39 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2388e10
 void PlayerStandingArmyLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2388e20
+bool PlayerStandingArmyLead::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", FixedPointT<8>(5)).AsInt());
+    m_StrengthRatio = args.GetNumericValue(
+        "StrengthRatio", FixedPointT<8>(0)).AsFloat();
+
+    m_OnUnitCreatedHandle = parameters.GameEffects.GetSignals().OnUnitCreated.Subscribe(
+        // Linux XP2 RVA 0x2404fa0
+        [this](const GameCore::Unit::Instance *, const GameCore::City::Instance *) {
+            OnUnitChanged();
+        });
+    m_OnUnitPromotionEarnedHandle = parameters.GameEffects.GetSignals().OnUnitPromotionEarned.Subscribe(
+        // Linux XP2 RVA 0x2405080
+        [this](const GameCore::Unit::Instance *, GameCore::UnitPromotionTypes) {
+            OnUnitChanged();
+        });
+    m_OnUnitDestroyedHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2405160
+        [this](const GameCore::Unit::Instance *) {
+            OnUnitChanged();
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2389290
 void PlayerStandingArmyLead::OnUnitChanged() { Invalidate(); }
