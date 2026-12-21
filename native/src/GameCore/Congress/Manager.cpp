@@ -1,5 +1,7 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Discussion.hpp"
 #include "Platform/Memory.hpp"
@@ -306,11 +308,13 @@ bool Manager::CanCallSpecialSession() const {
 int Manager::GetTurnsUntilNextNormalSession() const {
     const uint interval = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
     const int last = GetLastCongressTurn();
-    if (last == -1) return std::max(0, static_cast<int>(interval - m_iEstablishedTurns.get()));
-    const uint elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - last;
-    const int current = Game::GetInstance().GetCurrentGameTurn();
-    const uint elapsedOrInterval = last == current ? interval : elapsed;
-    return std::max(0, static_cast<int>(interval - elapsedOrInterval));
+    if (last != -1) {
+        const uint elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - last;
+        const int current = Game::GetInstance().GetCurrentGameTurn();
+        const uint elapsedOrInterval = last == current ? interval : elapsed;
+        return std::max(0, static_cast<int>(interval - elapsedOrInterval));
+    }
+    return std::max(0, static_cast<int>(interval) - m_iEstablishedTurns.get());
 }
 
 // Linux XP2 RVA 0x2c4e240
@@ -536,8 +540,9 @@ void Manager::GetDiscussionsToApplyThisTurn(TargetVector<Discussion*>& output) {
 void Manager::RefundVotes(Resolution& resolution) {
     for (auto id : Player::Manager::GetInstance().GetAliveMajorIDs()) {
         if (resolution.GetSelectedOption(id) != resolution.GetSelectedOption()) {
+            auto& player = Player::Congress::Edit(id);
             const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-            Player::Congress::Edit(id).ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
+            player.ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
             continue;
         }
         const bool won = resolution.DidPlayerChooseWinningTarget(id);
