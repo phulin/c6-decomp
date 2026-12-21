@@ -81,7 +81,7 @@ bool ClearBarbarianCamp::IsAnyCampNearClient(PlayerTypes eClient) const {
     const auto capital = GetClientLocation(eClient);
     if (!capital.IsValid()) return false;
     bool found = false;
-    map->IterateNeighbors(capital, GetMaximumCampDistance(), [&](const Map::Plot::Instance* plot) {
+    map->IterateNeighbors(capital, GetMaximumCampDistance(), [&found, camp](const Map::Plot::Instance* plot) {
         if (plot->GetImprovementType() == camp) found = true;
     });
     return found;
