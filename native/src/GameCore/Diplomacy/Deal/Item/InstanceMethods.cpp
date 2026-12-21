@@ -160,7 +160,7 @@ void Instance::SetPlayers(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 bool Instance::IsEnacted() const { return m_iEnactTurn >= 0; }
 
 // Linux XP2 RVA 0x2c72990
-int Instance::GetEndTurn() const { return m_iDuration + m_iEnactTurn; }
+int Instance::GetEndTurn() const { return m_iEnactTurn + m_iDuration; }
 
 // Linux XP2 RVA 0x2c72010
 void Instance::Enact(uint dealId) { m_iEnactTurn = Game::GetInstance().GetCurrentGameTurn(); }
@@ -179,14 +179,15 @@ bool Instance::IsAssociatedWith(const Instance& kItem) const { return kItem.GetP
 
 // Linux XP2 RVA 0x2c72560
 bool Instance::IsEquivalent(const Instance& kItem) const {
-    return GetType() == kItem.GetType() && m_eType == kItem.m_eType && m_uiSubType == kItem.m_uiSubType &&
-           m_iEnactTurn == kItem.m_iEnactTurn && m_iDuration == kItem.m_iDuration &&
-           m_eFromPlayer == kItem.m_eFromPlayer && m_eToPlayer == kItem.m_eToPlayer;
+    if (GetType() == kItem.GetType() && m_eType == kItem.m_eType && m_uiSubType == kItem.m_uiSubType &&
+        m_iEnactTurn == kItem.m_iEnactTurn && m_iDuration == kItem.m_iDuration &&
+        m_eFromPlayer == kItem.m_eFromPlayer && m_eToPlayer == kItem.m_eToPlayer) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c71f40
 Instance& Instance::operator=(const Instance& rhs) {
-    if (this == &rhs) return *this;
+    if (&rhs == this) return *this;
     m_id = rhs.m_id;
     m_uiParentID = rhs.m_uiParentID;
     m_eType = rhs.m_eType;
