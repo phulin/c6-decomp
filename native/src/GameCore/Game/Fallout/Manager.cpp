@@ -19,6 +19,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -32,7 +33,7 @@ void Manager::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
     auto& signals = static_cast<Game::Instance*>(parent)->GetSignals();
     m_kMapInitializedSignal = signals.OnMapInitialized.Subscribe(
-        [this](Map::Instance* map) { OnMapInitialized(map); });
+        Message::Slot(this, &Manager::OnMapInitialized));
 }
 
 // Linux XP2 RVA 0x29a8650
