@@ -1,13 +1,25 @@
 #include "GameEffects/Effects/KillEmergencyTargetSpyInCity.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameEffects/ModifierObjectReferenceList.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -28,6 +40,36 @@ void KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23aea60
 bool KillEmergencyTargetSpyInCity::Initialize(const GameEffects::EffectParameters & parameters) {
     m_Owner = parameters.Owner;
+    return true;
+}
+
+// Linux XP2 RVA 0x23aeac0
+bool KillEmergencyTargetSpyInCity::Apply(GameEffects::CityReference object) {
+    auto & manager = GameCore::Emergency::Manager::Edit();
+    GameEffects::ModifierObjectReferenceList modifiers;
+    auto * emergencyInterface = m_Owner->QueryInterface<GameEffects::IEmergencyInterface>();
+    if (!emergencyInterface)
+        return false;
+
+    auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
+    if (!emergency)
+        return true;
+
+    const auto * map = GameCore::Context::Globals::GetMap();
+    const auto & unitContainer = map->GetUnits();
+    const auto * plot = object->GetPlot();
+    const GameCore::PlotCoord location = plot->GetLocation();
+    const auto & units = unitContainer.GetUnits(location, 2);
+    for (auto unit = units.begin(); unit != units.end(); ++unit) {
+        if (unit->IsValid()) {
+            auto & player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+            auto * spy = player.GetUnits().Find(unit->GetID());
+            if (spy && spy->GetOwner() == emergency->GetTarget()) {
+                auto & espionage = GameCore::Rules::Espionage::Get();
+                espionage.CaptureSpy(spy->GetEspionage().GetOperation(), spy, nullptr);
+            }
+        }
+    }
     return true;
 }
 
