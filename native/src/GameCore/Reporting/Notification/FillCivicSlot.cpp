@@ -26,7 +26,9 @@ bool FillCivicSlot::IsExpired() const {
     bool open = culture.GetNumPolicySlotsOpen() > 0;
     if (Context::Globals::GetParameters()->GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS())
         open = culture.GetNumPolicySlotsOpen() == culture.GetNumPolicySlots();
-    return !culture.CanFillAllPolicySlots() || !open;
+    const bool canFill = culture.CanFillAllPolicySlots();
+    if (canFill && open) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2c9e0
