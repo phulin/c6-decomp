@@ -2,7 +2,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Placement.hpp"
+#include "GameCore/City/Placement.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/City/ReligiousFollowerChangeReason.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -35,9 +35,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
-
-// Linux XP2 RVA 0x263d9b0
-inline GameCore::City::Placement::Parameters::Parameters() = default;
 
 namespace GameCore::Unit::Operations {
 
