@@ -243,14 +243,22 @@ int Influence::GetCopyStrategicsCount(PlayerTypes toPlayer) const {
 
 // Linux XP2 RVA 0x2b230a0
 void Influence::IncrementCopyStrategicsCount(PlayerTypes toPlayer) {
-    if (m_pPlayer != nullptr && unsigned(toPlayer) < 64 && GetPlayer().GetID() != toPlayer)
-        ++m_aiCopyStrategicsCount.edit()[unsigned(toPlayer)];
+    const bool hasPlayer = m_pPlayer != nullptr;
+    const unsigned index = unsigned(toPlayer);
+    if (hasPlayer && index < 64 && GetPlayer().GetID() != toPlayer) {
+        auto& count = m_aiCopyStrategicsCount.edit()[index];
+        count = int(unsigned(count) + 1u);
+    }
 }
 
 // Linux XP2 RVA 0x2b23120
 void Influence::DecrementCopyStrategicsCount(PlayerTypes toPlayer) {
-    if (m_pPlayer != nullptr && unsigned(toPlayer) < 64 && GetPlayer().GetID() != toPlayer)
-        --m_aiCopyStrategicsCount.edit()[unsigned(toPlayer)];
+    const bool hasPlayer = m_pPlayer != nullptr;
+    const unsigned index = unsigned(toPlayer);
+    if (hasPlayer && index < 64 && GetPlayer().GetID() != toPlayer) {
+        auto& count = m_aiCopyStrategicsCount.edit()[index];
+        count = int(unsigned(count) - 1u);
+    }
 }
 
 // Linux XP2 RVA 0x2b242b0
@@ -308,9 +316,12 @@ bool Influence::CanGiveTokensToAnyPlayer() const {
 
 // Linux XP2 RVA 0x2b21000
 bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
-    return GetPlayer().IsAlive() && Manager::GetInstance().IsAlive(toPlayer) && CanGiveInfluence() &&
-           Context::Globals::GetPlayer(toPlayer).GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID()) &&
-           GetPlayer().GetDiplomacy().HasMet(toPlayer);
+    if (!GetPlayer().IsAlive() || !Manager::GetInstance().IsAlive(toPlayer)) return false;
+    if (!CanGiveInfluence()) return false;
+    if (!Context::Globals::GetPlayer(toPlayer).GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID()))
+        return false;
+    if (!GetPlayer().GetDiplomacy().HasMet(toPlayer)) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b21140
@@ -348,9 +359,12 @@ int Influence::GetVirtualTokensReceived(PlayerTypes fromPlayer) const {
     if (index >= 64) return 0;
     const int tokens = m_aiVirtualTokensReceived.get()[index];
     const int modifier = m_aiTokensReceivedModifier.get()[index];
-    if (modifier <= 0) return tokens;
-    const unsigned total = unsigned(tokens) + unsigned(m_aiTokensReceived.get()[index]);
-    return tokens + int(total * unsigned(modifier)) / 100;
+    int bonus = 0;
+    if (modifier > 0) {
+        const unsigned total = unsigned(tokens) + unsigned(m_aiTokensReceived.get()[index]);
+        bonus = int(total * unsigned(modifier)) / 100;
+    }
+    return int(unsigned(tokens) + unsigned(bonus));
 }
 
 // Linux XP2 RVA 0x2b24e60

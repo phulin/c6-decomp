@@ -270,7 +270,16 @@ bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
 // Linux XP2 RVA 0x2ba6fd0
 void Units::AssignBasePromotionsToUnits() {
     if (!m_kUnits.Size()) return;
-    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) AssignBasePromotions(&*it);
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
+        const auto type = it->GetType();
+        for (uint i = 0; i < m_BasePromotions.get().size(); ++i) {
+            const auto entry = m_BasePromotions.edit()[i];
+            if (entry.m_eUnit == type && entry.m_iCount > 0 &&
+                !it->GetExperience().HasPromotion(entry.m_ePromotion)) {
+                it->EditExperience().SetPromotion(entry.m_ePromotion);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2ba71d0
@@ -290,7 +299,7 @@ void Units::AssignBasePromotions(Unit::Instance* pkUnit) {
 uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
     kIDs.clear();
     if (m_kUnits.Size()) {
-        for (auto it = Begin(); it != End(); ++it) kIDs.push_back(it->GetID());
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
     }
     return kIDs.size();
 }
@@ -359,8 +368,10 @@ bool Units::FindFreePass(UnitTypes eUnit) const {
 
 // Linux XP2 RVA 0x2ba5e40
 bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
-    const auto& entries = m_aUnitEmbarkationPass.get();
-    return std::find(entries.begin(), entries.end(), eUnit) != entries.end();
+    for (auto type : m_aUnitEmbarkationPass.get()) {
+        if (type == eUnit) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2ba6270
@@ -440,7 +451,7 @@ Unit::Instance * Units::CreateAt(IDType listID) {
 
 // Linux XP2 RVA 0x2ba5c00
 void Units::RecomputeAllCosts() {
-    for (const auto* unit : Definitions::GetUnitDefinitions()) {
+    for (const auto& unit : Definitions::GetUnitDefinitions()) {
         RecomputeCost(UnitTypes(unit->GetCollectionIndex()));
         RecomputeResourceCost(UnitTypes(unit->GetCollectionIndex()));
     }
@@ -460,7 +471,7 @@ int Units::GetResourceCost(UnitTypes eUnit, MilitaryFormationTypes eMilitaryForm
 // Linux XP2 RVA 0x2ba6160
 int Units::GetNumUnitsFromCity(UnitTypes eUnitType, IDType cityID) const {
     int count = 0;
-    for (auto it = Begin(); it != End(); ++it) {
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
         if (it->GetType() == eUnitType && it->GetArchaeology().GetHomeCityID() == cityID) ++count;
     }
     return count;
