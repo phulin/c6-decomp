@@ -49,8 +49,8 @@ bool MakeTradeRoute::MakeRequest(const PlotCoord & kStartLocation, const PlotCoo
     if (!handler) return false;
     pkRequest->eOperation = handler->GetType();
     pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kStartLocation);
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation1(kGoalLocation);
+    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kGoalLocation);
+    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation1(kStartLocation);
     handler->EditParameters(pkRequest->pkParameters.get())->SetResource(eResource);
     return true;
 }
