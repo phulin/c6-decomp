@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -13,6 +14,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
