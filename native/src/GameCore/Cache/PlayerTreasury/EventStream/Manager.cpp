@@ -1,3 +1,5 @@
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
 #include "Data/TypedVariantMap.hpp"
@@ -71,6 +73,17 @@ void Manager::RegisterEvents() {
     Dispatcher::Register(0x8953f126, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
     Dispatcher::Register(0xc08fc0f9, OnGoodyHutReward, OnPlayerTreasuryCacheUpdate);
     Dispatcher::Register(0x486d648e, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+}
+
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
+
+// Linux XP2 RVA 0x27f1a20
+void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
+    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        hEvent, GameCore::Events::CacheEventStreamID(0xcdf04e2f, id));
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

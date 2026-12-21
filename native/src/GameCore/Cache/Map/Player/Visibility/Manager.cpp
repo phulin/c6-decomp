@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Allocation.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
@@ -106,6 +107,53 @@ void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
     const int index = GetPlayerToIndex()[int(ePlayer)];
     if (index >= 0 && m_aAllocatedPlayerVisibility[index])
         m_aAllocatedPlayerVisibility[index]->Destroy();
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+constexpr char visibilitySource[] =
+    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp";
+
+// Linux XP2 RVA 0x27f5710
+void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager& manager, bool initializeChildren) {
+    m_bIsInitialized = true;
+    m_uiPlayerCount = manager.GetPlayerCount();
+    if (!initializeChildren) return;
+
+    const uint layers = manager.GetLayerCount();
+    m_pkNoVisibility.reset(new (Platform::GetMemBlockType(), visibilitySource, 62, 51, 0) Instance);
+    m_pkNoVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
+    m_pkAllVisibility.reset(new (Platform::GetMemBlockType(), visibilitySource, 65, 51, 0) Instance);
+    m_pkAllVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
+    for (uint i = 0; i < layers; ++i)
+        m_pkAllVisibility->AddLayer(manager.GetLayerIndexID(i));
+    m_pkAllVisibility->Initialize(&manager.GetAllVisibilityInstance(), true);
+    m_iRevealedImprovementTypeLayerIndex = m_pkAllVisibility->GetLayer(0xf7a356cf).GetIndex();
+    m_iRevealedResourceTypeLayerIndex = m_pkAllVisibility->GetLayer(0xd180288f).GetIndex();
+    m_iRevealedRouteTypeLayerIndex = m_pkAllVisibility->GetLayer(0xa8a6f95c).GetIndex();
+    m_aHiddenTypeToLayerIndex[0] = m_pkAllVisibility->GetLayer(m_aHiddenTypeToLayerID[0]).GetIndex();
+    for (uint i = 0; i < m_uiPlayerCount; ++i)
+        InitializePlayer(manager.GetVisibilityByIndex(i).GetPlayerID(), true);
+}
+
+// Linux XP2 RVA 0x27f5950
+void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
+    if (!m_bIsInitialized) return;
+    const auto& live = GameCore::Map::Player::Visibility::Manager::GetInstance();
+    const uint layers = live.GetLayerCount();
+    const int index = GetPlayerToIndex()[int(player)];
+    if (index < 0) return;
+    if (m_aAllocatedPlayerVisibility.size() <= uint(index))
+        m_aAllocatedPlayerVisibility.resize(uint(index) + 1);
+    auto* visibility = new (Platform::GetMemBlockType(), visibilitySource, 107, 51, 0) Instance;
+    m_aAllocatedPlayerVisibility[index].reset(visibility);
+    if (!visibility) return;
+    visibility->Initialize(m_uiPlotCount, m_uiGridWidth);
+    for (uint i = 0; i < layers; ++i)
+        visibility->AddLayer(live.GetLayerIndexID(i));
+    visibility->Initialize(&live.GetVisibilityByIndex(index), initializeChildren);
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

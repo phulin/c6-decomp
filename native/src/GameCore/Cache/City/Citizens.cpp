@@ -1,3 +1,5 @@
+#include <cstring>
+#include "Types/Vector.inl"
 #include "GameCore/Cache/City/Citizens.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
@@ -49,6 +51,26 @@ bool Citizens::IsFavoredYield(GameCore::YieldTypes yield) const {
 bool Citizens::IsDisfavoredYield(GameCore::YieldTypes yield) const {
     const auto index = static_cast<unsigned>(yield);
     return index < m_kValues.m_abDisfavoredYields.size() && m_kValues.m_abDisfavoredYields[index];
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2710420
+void Citizens::Fill(const GameCore::City::Citizens* source, Values& values) {
+    const uint working = source->m_aiWorkingPlot.size();
+    const uint forced = source->m_aiForcedWorkingPlot.size();
+    values.m_aiWorkingPlot.resize(working);
+    values.m_aiForcedWorkingPlot.resize(forced);
+    std::memcpy(values.m_aiWorkingPlot.data(), source->m_aiWorkingPlot.data(), working * sizeof(int));
+    std::memcpy(values.m_aiForcedWorkingPlot.data(), source->m_aiForcedWorkingPlot.data(), forced * sizeof(int));
+
+    const uint yields = source->m_favoredYields.size();
+    values.m_abFavoredYields.resize(yields);
+    values.m_abDisfavoredYields.resize(yields);
+    std::memcpy(values.m_abFavoredYields.data(), source->m_favoredYields.data(), yields);
+    std::memcpy(values.m_abDisfavoredYields.data(), source->m_disfavoredYields.data(), yields);
 }
 
 } // namespace GameCore::Cache::City
