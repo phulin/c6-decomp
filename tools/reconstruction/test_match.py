@@ -589,6 +589,9 @@ class MatcherTest(unittest.TestCase):
     def test_matching_closure_groups_require_all_bodies_and_consistent_numbering(self):
         self.check_matching_closure_group("_ZZN4Game4InitEvEN3$_0C2ERKS_")
 
+    def test_renumbered_lambda_destructors_require_complete_matching_groups(self):
+        self.check_matching_closure_group("_ZZN4Game4InitEvEN3$_0D2Ev")
+
     def test_duplicate_predicates_require_all_bodies_and_consistent_numbering(self):
         self.check_matching_closure_group("_ZZN4Game4InitEvENK3$_0clEi")
 
