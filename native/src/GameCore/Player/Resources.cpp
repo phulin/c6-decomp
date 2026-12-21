@@ -130,10 +130,12 @@ bool Resources::IsResourceExtractableAt(const Map::Plot::Instance * plot) const 
 
 // Linux XP2 RVA 0x2b6cf70
 int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes ownership, bool bSubtractReserved) const {
-    const auto index = static_cast<uint>(resource);
+    const int index = static_cast<int>(resource);
     const auto kind = static_cast<uint>(ownership);
-    if (index >= Definitions::GetResourceDefinitions().GetCount() || kind >= 3) return 0;
-    const int amount = m_aResourceOwnership.get()[index][kind];
+    if (index < 0) return 0;
+    const int count = Definitions::GetResourceDefinitions().GetCount();
+    if (kind >= 3 || count <= index) return 0;
+    const int amount = m_aResourceOwnership.get()[index][static_cast<int>(ownership)];
     if (kind == 0 && bSubtractReserved && GetReservedResourceAmount(resource) > 0) {
         return static_cast<int>(static_cast<uint>(amount) - GetReservedResourceAmount(resource));
     }
@@ -142,16 +144,20 @@ int Resources::GetResourceAmount(ResourceTypes resource, ResourceOwnershipTypes 
 
 // Linux XP2 RVA 0x2b6d030
 int Resources::GetAvailableResourceAmount(ResourceTypes resource, bool bSubtractReserved) const {
-    if (static_cast<uint>(resource) >= Definitions::GetResourceDefinitions().GetCount()) return 0;
-    const uint owned = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, bSubtractReserved);
-    return static_cast<int>(owned + GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, bSubtractReserved));
+    const int index = static_cast<int>(resource);
+    if (index < 0) return 0;
+    if (index >= static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) return 0;
+    int owned = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, bSubtractReserved);
+    owned += GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, bSubtractReserved);
+    return owned;
 }
 
 // Linux XP2 RVA 0x2b6d090
 void Resources::ChangeAccumulatedResourcesPerTurn(ResourceTypes eResource, int iDelta) {
-    if (static_cast<uint>(eResource) < Definitions::GetResourceDefinitions().GetCount()) {
-        m_aAccumulatedResourcePerTurn.edit()[static_cast<int>(eResource)] += FixedPoint(iDelta);
-    }
+    if (eResource == ResourceTypes(-1)) return;
+    const int index = static_cast<int>(eResource);
+    if (index >= static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) return;
+    m_aAccumulatedResourcePerTurn.edit()[index] += FixedPoint(iDelta);
 }
 
 // Linux XP2 RVA 0x2b6d5a0
@@ -256,42 +262,51 @@ void Resources::ChangeFreeResourcesExtracted(ResourceTypes resource, int amount)
 
 // Linux XP2 RVA 0x2b6cff0
 int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
-    const auto index = static_cast<uint>(eResource);
-    return index < m_aiReservedResources.get().size() ? m_aiReservedResources.get()[index] : 0;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiReservedResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] : 0;
 }
 
 // Linux XP2 RVA 0x2b710b0
 void Resources::ChangeReservedResourceAmount(ResourceTypes eResource, int iDelta) {
-    const auto index = static_cast<uint>(eResource);
-    if (index >= m_aiReservedResources.get().size()) return;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return;
+    if (static_cast<uint>(index) >= m_aiReservedResources.get().size()) return;
     auto& value = m_aiReservedResources.edit()[index];
-    value = std::max(0, static_cast<int>(static_cast<uint>(value) + iDelta));
+    value = std::max(0, static_cast<int>(static_cast<uint>(iDelta) + static_cast<uint>(value)));
 }
 
 // Linux XP2 RVA 0x2b71100
 int Resources::IsBannedResource(ResourceTypes eResource) const {
-    const auto index = static_cast<uint>(eResource);
-    return index < m_aiBannedResources.get().size() ? m_aiBannedResources.get()[index] > 0 : 0;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiBannedResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] > 0 : 0;
 }
 
 // Linux XP2 RVA 0x2b71140
 void Resources::ChangeBannedResource(ResourceTypes eResource, int iDelta) {
-    const auto index = static_cast<uint>(eResource);
-    if (index >= m_aiBannedResources.get().size()) return;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return;
+    if (static_cast<uint>(index) >= m_aiBannedResources.get().size()) return;
     auto& value = m_aiBannedResources.edit()[index];
     value = static_cast<int>(static_cast<uint>(value) + iDelta);
 }
 
 // Linux XP2 RVA 0x2b6ffc0
 int Resources::IsNoCapResource(ResourceTypes eResource) const {
-    const auto index = static_cast<uint>(eResource);
-    return index < m_aiNoCapResources.get().size() ? m_aiNoCapResources.get()[index] > 0 : 0;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return 0;
+    const auto& resources = m_aiNoCapResources.get();
+    return static_cast<uint>(index) < resources.size() ? resources[index] > 0 : 0;
 }
 
 // Linux XP2 RVA 0x2b71190
 void Resources::ChangeNoCapResource(ResourceTypes eResource, int iDelta) {
-    const auto index = static_cast<uint>(eResource);
-    if (index >= m_aiNoCapResources.get().size()) return;
+    const int index = static_cast<int>(eResource);
+    if (index < 0) return;
+    if (static_cast<uint>(index) >= m_aiNoCapResources.get().size()) return;
     auto& value = m_aiNoCapResources.edit()[index];
     value = static_cast<int>(static_cast<uint>(value) + iDelta);
 }
@@ -308,7 +323,7 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
     if (improvement) {
         for (const auto* entry : improvement->GetValidResources()) {
             const auto* valid = entry ? entry->GetResourceReference() : nullptr;
-            if (valid && ResourceTypes(valid->GetCollectionIndex()) == resource) return resource;
+            if (valid && resource == ResourceTypes(valid->GetCollectionIndex())) return resource;
         }
     }
     return ResourceTypes(-1);
