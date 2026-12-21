@@ -49,11 +49,13 @@ bool CultureBombed::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x23782c0
 RequirementState CultureBombed::Test() {
-    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    return target->EditPlayer()->GetDiplomacy().GetNumTilesCultureBombed(owner->GetPlayerId()) > 0
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (owner && target) {
+        if (target->EditPlayer()->GetDiplomacy().GetNumTilesCultureBombed(owner->GetPlayerId()) > 0)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
