@@ -17,6 +17,10 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +29,22 @@ const char * UnitDomainMatches::GetTypeName() { return "REQUIREMENT_UNIT_DOMAIN_
 
 // Linux XP2 RVA 0x23968d0
 void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23968e0
+bool UnitDomainMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    const auto domain = arguments.GetStringValue("UnitDomain", "");
+    const auto * view = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    const auto * unit = view ? view->GetUnit() : nullptr;
+    const auto * definition = unit
+        ? GameCore::Definitions::GetUnitDefinitions().At(
+              static_cast<uint32_t>(unit->GetType()))
+        : nullptr;
+    const auto * actualDomain = definition ? definition->GetDomain() : nullptr;
+    SetState(actualDomain && domain == actualDomain
+        ? GameEffects::RequirementState::AlwaysMet
+        : GameEffects::RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
