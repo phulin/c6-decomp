@@ -58,4 +58,16 @@ RequirementState CultureBombed::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2378330
+void CultureBombed::OnCultureBombed(GameCore::PlayerTypes eConqueror, GameCore::PlayerTypes eFormerOwner) {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        auto* player = context->EditPlayer();
+        player->GetDiplomacy();
+        if (subject->GetPlayerId() == eConqueror && player->GetID() == eFormerOwner)
+            Invalidate();
+    }
+}
+
 } // namespace GameEffects::Requirements
