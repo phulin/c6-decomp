@@ -26,12 +26,13 @@ const char * ResolutionDistrictTarget::GetResolutionTypeString() const { return 
 void ResolutionDistrictTarget::FindResolutionOptions() {
     const auto& players = Player::Manager::GetInstance().GetAliveMajorIDs();
     const auto& options = Definitions::GetDistrictDefinitions();
-    for (auto player : players) {
-        const auto index = static_cast<size_t>(player);
-        m_possibleTargets[index].clear();
+    auto player = players.begin();
+    const auto playerEnd = players.end();
+    for (; player != playerEnd; ++player) {
+        m_possibleTargets[static_cast<size_t>(*player)].clear();
         for (const auto& option : options)
-            m_possibleTargets[index].push_back(static_cast<DistrictTypes>(option->GetCollectionIndex()));
-        m_chosenTargets[index] = static_cast<DistrictTypes>(-1);
+            m_possibleTargets[static_cast<size_t>(*player)].push_back(static_cast<DistrictTypes>(option->GetCollectionIndex()));
+        m_chosenTargets[static_cast<size_t>(*player)] = static_cast<DistrictTypes>(-1);
     }
 }
 
@@ -72,8 +73,7 @@ void ResolutionDistrictTarget::SetFinalTarget(uint eCollectionIndex) {
 
 // Linux XP2 RVA 0x2c5a300
 void ResolutionDistrictTarget::SetPlayerChoiceToDefault(PlayerTypes ePlayer) {
-    const auto index = static_cast<size_t>(ePlayer);
-    m_chosenTargets[index] = m_possibleTargets[index][0];
+    m_chosenTargets[static_cast<size_t>(ePlayer)] = m_possibleTargets[static_cast<size_t>(ePlayer)][0];
 }
 
 // Linux XP2 RVA 0x2c5a340
@@ -89,11 +89,10 @@ void ResolutionDistrictTarget::GetPossibleResolutionTargetHashesFor(PlayerTypes 
 // Linux XP2 RVA 0x2c5a3e0
 void ResolutionDistrictTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes player, const ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>>& hashes) {
     const auto& definitions = Definitions::GetDistrictDefinitions();
-    auto& options = m_possibleTargets[static_cast<size_t>(player)];
-    options.clear();
+    m_possibleTargets[static_cast<size_t>(player)].clear();
     for (auto hash : hashes) {
         if (const auto* row = definitions.Find(hash))
-            options.push_back(static_cast<DistrictTypes>(row->GetCollectionIndex()));
+            m_possibleTargets[static_cast<size_t>(player)].push_back(static_cast<DistrictTypes>(row->GetCollectionIndex()));
     }
 }
 
@@ -101,9 +100,8 @@ void ResolutionDistrictTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes
 void ResolutionDistrictTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& definitions = Definitions::GetDistrictDefinitions();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        const auto value = m_chosenTargets[i];
-        const auto* row = static_cast<uint>(value) == UINT32_MAX ? nullptr
-            : definitions.At(static_cast<uint>(value));
+        const auto* row = static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX ? nullptr
+            : definitions.At(static_cast<uint>(m_chosenTargets[i]));
         if (row) output[i] = row->GetName();
         else output[i].Empty();
     }
@@ -125,7 +123,9 @@ uint ResolutionDistrictTarget::GetFinalTargetIndex() const {
 ::Serialization::OStream& ResolutionDistrictTarget::Write(::Serialization::OStream& saveTo) const {
     saveTo << 3;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_district), Definitions::GetDistrictDefinitions());
-    return saveTo << m_possibleTargets << m_chosenTargets;
+    saveTo << m_possibleTargets;
+    saveTo << m_chosenTargets;
+    return saveTo;
 }
 
 // Linux XP2 RVA 0x2c5a620
@@ -134,7 +134,8 @@ uint ResolutionDistrictTarget::GetFinalTargetIndex() const {
     loadFrom >> version;
     m_district = static_cast<DistrictTypes>(Serialization::ReadHashToIndex(loadFrom, Definitions::GetDistrictDefinitions()));
     Serialization::ReadVersioned(loadFrom, m_possibleTargets, version, 2, m_possibleTargets);
-    return Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    return loadFrom;
 }
 
 } // namespace GameCore::Congress
