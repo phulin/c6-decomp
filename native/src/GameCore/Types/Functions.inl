@@ -43,15 +43,35 @@ const auto* text_row(const Collection& definitions, T type) {
 // Linux XP2 template Types.GetTypeNameT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeNameT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetTypeName() : "";
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetTypeName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetTypeName();
+        }
+    }
+    return "";
 }
 
 // Linux XP2 template Types.GetTypeDisplayNameT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeDisplayNameT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetName() : "";
+    const auto key = static_cast<uint>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetName();
+        }
+    }
+    return "";
 }
 
 // Linux XP2 template Types.GetTypeDisplayDescriptionT
