@@ -7,8 +7,17 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Localization/String.hpp"
+
+namespace Localization {
+String Lookup(const char* key);
+}
+
+template<class T>
+Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore::Reporting::Notification {
 
@@ -69,6 +78,27 @@ Instance* PromoteUnit::Create(Notifications::Types eType, PlayerTypes ePlayer, b
 // Linux XP2 RVA 0x2d31890
 bool PromoteUnit::IsExpired() const {
     return m_aPromotableUnits.size() == 0;
+}
+
+// Linux XP2 RVA 0x2d318c0
+void PromoteUnit::AddPromotableUnit(const Player::ComponentID& unitID) {
+    if (unitID != Player::ComponentID(nullptr)) {
+        bool found = false;
+        for (size_t i = 0; i < m_aPromotableUnits.size(); ++i)
+            if (m_aPromotableUnits[i] == unitID) found = true;
+        if (!found) {
+            m_aPromotableUnits.push_back(unitID);
+            if (GetTarget().IsInvalid()) {
+                SetTarget(unitID);
+                Localization::String unitName(Unit::CManager::GetUnit(unitID)->GetName());
+                Localization::String summary = Localization::Lookup(
+                    "LOC_NOTIFICATION_UNIT_PROMOTION_AVAILABLE_SUMMARY");
+                summary << unitName;
+                Localization::String localizedSummary(summary.toUTF8());
+                SetSummary(localizedSummary);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d31aa0
