@@ -1,6 +1,21 @@
-#include "GameCore/ParentPtr.inl"
-#include "GameCore/District/Instance.hpp"
 #include "GameCore/City/Combat.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28720e0
+GameCore::City::Instance & Combat::EditCity() {
+    return *m_pkCity;
+}
+
+// Linux XP2 RVA 0x28720f0
+const GameCore::City::Instance & Combat::GetCity() const {
+    return *m_pkCity;
+}
+
+} // namespace GameCore::City
+
+#include "GameCore/District/Instance.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 
@@ -33,16 +48,6 @@ void Combat::Initialize(GameCore::City::Instance * pkCity) {
     m_iCityCombatBonus = 0;
     m_iCityFriendlyCombatBonus = 0;
     m_iAttackRangeModifier = 0;
-}
-
-// Linux XP2 RVA 0x28720e0
-GameCore::City::Instance & Combat::EditCity() {
-    return *m_pkCity;
-}
-
-// Linux XP2 RVA 0x28720f0
-const GameCore::City::Instance & Combat::GetCity() const {
-    return *m_pkCity;
 }
 
 // Linux XP2 RVA 0x2420290
