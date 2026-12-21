@@ -31,7 +31,7 @@ const char* DenouncedFriend::GetTypeName() {
 
 // Linux XP2 RVA 0x23795a0
 void DenouncedFriend::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 

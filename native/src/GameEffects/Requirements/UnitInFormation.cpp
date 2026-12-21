@@ -44,7 +44,7 @@ const char* UnitInFormation::GetTypeName() {
 
 // Linux XP2 RVA 0x2397530
 void UnitInFormation::OnUnitFormationChanged(const GameCore::Unit::Instance * pUnit) {
-    const auto* subject = SimpleRequirement::GetSubject()->TryQueryInterface<IUnitInterface>();
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 

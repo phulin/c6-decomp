@@ -35,14 +35,14 @@ const char* FriendlyCityOccupied::GetTypeName() {
 
 // Linux XP2 RVA 0x2379fa0
 void FriendlyCityOccupied::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2379f10
 RequirementState FriendlyCityOccupied::Test() {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
     if (!context || !subject) return RequirementState::NotMet;
     const auto* owner = context->GetPlayer();
     const auto* player = subject->GetPlayer();

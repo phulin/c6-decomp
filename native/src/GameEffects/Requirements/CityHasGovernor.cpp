@@ -35,7 +35,7 @@ const char* CityHasGovernor::GetTypeName() {
 void CityHasGovernor::OnGovernorEstablished(
     const GameCore::Governor::Instance *,
     const GameCore::City::Instance * city) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -44,7 +44,7 @@ void CityHasGovernor::OnGovernorEstablished(
 void CityHasGovernor::OnGovernorAssigned(
     const GameCore::Governor::Instance *,
     const GameCore::City::Instance * city) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -53,7 +53,7 @@ void CityHasGovernor::OnGovernorAssigned(
 void CityHasGovernor::OnGovernorRemoved(
     const GameCore::Governor::Instance *,
     const GameCore::City::Instance * city) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }

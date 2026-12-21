@@ -27,7 +27,7 @@ bool PlotRequirement::IsFixedPlot() {
 
 // Linux XP2 RVA 0x238f1d0
 RequirementState PlotRequirement::Test() {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
     const auto* plot = view ? view->GetPlot() : nullptr;
     if (!plot) return RequirementState::NotMet;
     const auto result = TestPlot(plot);

@@ -56,7 +56,7 @@ bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x2375a10
 RequirementState CityHasCounterspy::Test() {
-    const auto& subject = SimpleRequirement::GetSubject();
+    const auto& subject = GetSubject();
     const auto* playerView = subject->QueryInterface<IPlayerInterface>();
     const auto* cityView = subject->QueryInterface<ICityInterface>();
     if (!playerView || !cityView) return RequirementState::NotMet;
@@ -74,7 +74,7 @@ RequirementState CityHasCounterspy::Test() {
 // Linux XP2 RVA 0x2375ba0
 void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
     if (!unit) return;
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
     if (!city || unit->GetOwner() != city->GetOwner()) return;
     if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
@@ -85,7 +85,7 @@ void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
 void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,
                                     const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
     if (!unit) return;
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
     if (!city || unit->GetOwner() != city->GetOwner()) return;
     if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;

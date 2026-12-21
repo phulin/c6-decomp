@@ -38,7 +38,7 @@ CityIsPowered::~CityIsPowered() {
 
 // Linux XP2 RVA 0x23f22a0
 void CityIsPowered::OnCityPowerChanged(const GameCore::City::Instance * city, bool) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
