@@ -12,6 +12,7 @@
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -35,6 +36,39 @@ bool AdjustUnitDomainProduction::Initialize(const GameEffects::EffectParameters 
     ArgumentProcessor args(parameters);
     m_Domain = args.GetStringValue("Domain", "");
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2356c00
+bool AdjustUnitDomainProduction::Apply(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    const auto & units = GameCore::Definitions::GetUnitDefinitions();
+    auto it = units.begin();
+    const auto end = units.end();
+    while (it != end) {
+        const auto unitType = GameCore::UnitTypes((*it)->GetCollectionIndex());
+        const auto * domain = (*it)->GetDomain();
+        if (domain && m_Domain == domain)
+            buildQueue.ChangeProductionModifier(unitType, m_Amount);
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2356d00
+bool AdjustUnitDomainProduction::Remove(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    const auto & units = GameCore::Definitions::GetUnitDefinitions();
+    auto it = units.begin();
+    const auto end = units.end();
+    while (it != end) {
+        const auto unitType = GameCore::UnitTypes((*it)->GetCollectionIndex());
+        const auto * domain = (*it)->GetDomain();
+        if (domain && m_Domain == domain)
+            buildQueue.ChangeProductionModifier(
+                unitType, static_cast<int>(-static_cast<unsigned int>(m_Amount)));
+        ++it;
+    }
     return true;
 }
 
