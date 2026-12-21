@@ -10,8 +10,31 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x237dfb0
+bool PlayerEraAtLeast::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    m_EraChronologyIndex = arguments.GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
+    if (m_EraChronologyIndex != -1) {
+        const auto* definition = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned>(m_EraChronologyIndex));
+        if (definition) m_EraChronologyIndex = definition->GetChronologyIndex();
+    }
+
+    m_OnPlayerChangedEraHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+        // Linux XP2 RVA 0x2400890
+        [this](GameCore::PlayerTypes playerID, GameCore::EraTypes oldEra, GameCore::EraTypes eraType) {
+            OnPlayerChangeEra(playerID, oldEra, eraType);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x237dfa0
 void PlayerEraAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
