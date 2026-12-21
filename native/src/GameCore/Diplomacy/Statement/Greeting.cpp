@@ -1,7 +1,62 @@
 #include "GameCore/Diplomacy/Statement/Greeting.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x291a3e0
+void Greeting::Process(Session::Instance* pkSession) {
+    const auto toPlayer = GetToPlayer();
+    if (toPlayer == Context::Globals::GetLocalPlayer()) {
+        Instance::Process(pkSession);
+        return;
+    }
+
+    const auto fromPlayer = GetFromPlayer();
+    if (fromPlayer != Context::Globals::GetLocalPlayer()) return;
+
+    const auto responseType = GetResponseType();
+    if (responseType == ResponseTypes::Type::INITIAL) {
+        const auto idSession = GetSessionID();
+        Manager::AddStatement(idSession, Instance::MakeResponse(ResponseTypes::Type::NONE));
+        return;
+    }
+
+    if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_DECLARE_FRIENDSHIP")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::DECLARE_FRIEND, nullptr);
+    } else if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_DIPLOMATIC_DELEGATION")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::DIPLOMATIC_DELEGATION, nullptr);
+    } else if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_RESIDENT_EMBASSY")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::RESIDENT_EMBASSY, nullptr);
+    } else if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_OPEN_BORDERS")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::OPEN_BORDERS, nullptr);
+    } else if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_DENOUNCE")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::DENOUNCE, nullptr);
+    } else if (static_cast<uint>(responseType) == Utilities::MakeHash("CHOICE_RENEW_ALLIANCE")) {
+        const auto idSession = GetSessionID();
+        const auto player = GetFromPlayer();
+        Manager::AddStatement(idSession, player, Types::Type::RENEW_ALLIANCE, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x291a5d0
+Instance* Greeting::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Greeting.cpp",
+        127, 51, 0) Greeting(eStatementTypeID);
+}
 
 // Linux XP2 RVA 0x291a590
 Action::Types::Type Greeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
