@@ -4,6 +4,22 @@
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b31ef0
+const GameCore::Map::Player::Visibility::Instance & Instance::GetVisibility() const {
+    return Context::Globals::GetPlayerVisibility(GetID());
+}
+
+// Linux XP2 RVA 0x2b31f00
+GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
+    return Context::Globals::EditPlayerVisibility().EditVisibility(GetID());
+}
+
+} // namespace GameCore::Player
+
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -31,7 +47,6 @@
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -795,8 +810,8 @@ bool Instance::HasFoundAnyNewContinent() const {
 
 // Linux XP2 RVA 0x2b31dd0
 bool Instance::HasFoundContinent(GameCore::ContinentTypes eContinentType) const {
-    const auto index = static_cast<unsigned>(eContinentType);
-    return eContinentType != ContinentTypes::NO_CONTINENT && index < m_abRevealedContinents.get().size() && m_abRevealedContinents.get()[index];
+    const int index = static_cast<int>(eContinentType);
+    return eContinentType != ContinentTypes::NO_CONTINENT && static_cast<unsigned>(index) < m_abRevealedContinents.get().size() && m_abRevealedContinents.get()[index];
 }
 
 // Linux XP2 RVA 0x2b31e10
@@ -808,8 +823,8 @@ void Instance::SetHasFoundContinent(GameCore::ContinentTypes eContinentType, boo
 
 // Linux XP2 RVA 0x2b31e60
 bool Instance::GetRevealedFeature(GameCore::FeatureTypes eFeatureType) const {
-    const auto index = static_cast<unsigned>(eFeatureType);
-    return eFeatureType != FeatureTypes::NO_FEATURE && index < m_abRevealedFeatures.get().size() && m_abRevealedFeatures.get()[index];
+    const int index = static_cast<int>(eFeatureType);
+    return eFeatureType != FeatureTypes::NO_FEATURE && static_cast<unsigned>(index) < m_abRevealedFeatures.get().size() && m_abRevealedFeatures.get()[index];
 }
 
 // Linux XP2 RVA 0x2b31ea0
@@ -817,16 +832,6 @@ void Instance::SetRevealedFeature(GameCore::FeatureTypes eFeatureType, bool bRev
     const auto index = static_cast<unsigned>(eFeatureType);
     if (eFeatureType != FeatureTypes::NO_FEATURE && index < m_abRevealedFeatures.get().size())
         m_abRevealedFeatures.edit()[index] = bRevealed;
-}
-
-// Linux XP2 RVA 0x2b31ef0
-const GameCore::Map::Player::Visibility::Instance & Instance::GetVisibility() const {
-    return Context::Globals::GetPlayerVisibility(GetID());
-}
-
-// Linux XP2 RVA 0x2b31f00
-GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
-    return Context::Globals::EditPlayerVisibility().EditVisibility(GetID());
 }
 
 // Linux XP2 RVA 0x2b32080
@@ -895,29 +900,29 @@ void Instance::SetAvoidedRandomEvents(GameCore::RandomEventTypes eEvent) {
 // Linux XP2 RVA 0x2b32510
 void Instance::ChangeRandomEventNoUnitDamage(int iDelta, GameCore::RandomEventTypes eRandomEvent) {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return;
-    const auto index = static_cast<unsigned>(Types::GetIndex(eRandomEvent));
-    if (index < m_aRandomEventNoUnitDamage.get().size()) m_aRandomEventNoUnitDamage.edit()[index] += iDelta;
+    const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
+    if (static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size()) m_aRandomEventNoUnitDamage.edit()[index] += iDelta;
 }
 
 // Linux XP2 RVA 0x2b32560
 bool Instance::GetRandomEventNoUnitDamage(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return false;
-    const auto index = static_cast<unsigned>(Types::GetIndex(eRandomEvent));
-    return index < m_aRandomEventNoUnitDamage.get().size() && m_aRandomEventNoUnitDamage.get()[index] > 0;
+    const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
+    return static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size() && m_aRandomEventNoUnitDamage.get()[index] > 0;
 }
 
 // Linux XP2 RVA 0x2b325b0
 void Instance::ChangeRandomEventModifiedDamageOpposingPlayer(int iDelta, GameCore::RandomEventTypes eRandomEvent) {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return;
-    const auto index = static_cast<unsigned>(Types::GetIndex(eRandomEvent));
-    if (index < m_aRandomEventModifiedDamageOpposingPlayer.get().size()) m_aRandomEventModifiedDamageOpposingPlayer.edit()[index] += iDelta;
+    const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
+    if (static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size()) m_aRandomEventModifiedDamageOpposingPlayer.edit()[index] += iDelta;
 }
 
 // Linux XP2 RVA 0x2b32600
 int Instance::GetRandomEventModifiedDamageOpposingPlayer(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return 0;
-    const auto index = static_cast<unsigned>(Types::GetIndex(eRandomEvent));
-    return index < m_aRandomEventModifiedDamageOpposingPlayer.get().size() ? m_aRandomEventModifiedDamageOpposingPlayer.get()[index] : 0;
+    const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
+    return static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size() ? m_aRandomEventModifiedDamageOpposingPlayer.get()[index] : 0;
 }
 
 // Linux XP2 RVA 0x2b32640
@@ -946,8 +951,9 @@ void Instance::RemoveDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) {
 
 // Linux XP2 RVA 0x2b32720
 void Instance::AddAdditionalPillaging(GameCore::PlunderTypes ePlunder, GameCore::ImprovementTypes eImprovement, GameCore::DistrictTypes eDistrict, int iAmount) {
-    if (ePlunder == PlunderTypes::NO_PLUNDER || iAmount <= 0) return;
+    if (ePlunder == PlunderTypes::NO_PLUNDER) return;
     if (eImprovement == ImprovementTypes::NO_IMPROVEMENT && eDistrict == DistrictTypes::NO_DISTRICT) return;
+    if (iAmount <= 0) return;
     const AdditionalPillaging extra{ePlunder, eImprovement, eDistrict, iAmount};
     m_aPillageAdditionals.edit().push_back(extra);
 }
@@ -984,8 +990,8 @@ int Instance::GetFavor() const {
 
 // Linux XP2 RVA 0x2b32e50
 void Instance::ChangeCO2GenerationReduction(GameCore::ResourceUsageType eUsageType, int iDiscount) {
-    const auto index = static_cast<unsigned>(eUsageType);
-    if (index < static_cast<unsigned>(ResourceUsageType::NUM_RESOURCE_USAGE_TYPES))
+    const int index = static_cast<int>(eUsageType);
+    if (static_cast<unsigned>(index) < static_cast<unsigned>(ResourceUsageType::NUM_RESOURCE_USAGE_TYPES))
         m_aCO2GenerationReductions.edit()[index] += iDiscount;
 }
 
