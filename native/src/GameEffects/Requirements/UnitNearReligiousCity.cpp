@@ -23,6 +23,15 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Religion.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -56,6 +65,30 @@ void UnitNearReligiousCity::OnUnitMoved(
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2397d60
+RequirementState UnitNearReligiousCity::Test() {
+    const auto& subject = GetSubject();
+    if (!subject->QueryInterface<IPlotInterface>()) return RequirementState::NeverMet;
+    const auto* view = subject->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
+    if (!plot) return RequirementState::NotMet;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+    auto religion = player.GetReligion().GetReligionTypeCreated();
+    if (religion == GameCore::ReligionTypes::NO_RELIGION &&
+        player.GetReligion().GainsFounderBeliefOfMajorityReligion())
+        religion = player.GetReligion().GetReligionInMajorityOfCities();
+    const auto* city = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+    if (religion == GameCore::ReligionTypes::NO_RELIGION || !city) return RequirementState::NotMet;
+    const bool friendly = m_bFriendlyCity;
+    const auto majority = city->GetReligion().GetMajorityReligion();
+    const auto owner = city->GetOwner();
+    const bool sameOwner = owner == unit->GetOwner();
+    return sameOwner == friendly && majority == religion ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

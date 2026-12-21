@@ -26,6 +26,13 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameEffects/ModifierObjectReferenceList.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 
 namespace GameEffects::Requirements {
 
@@ -62,6 +69,25 @@ bool UnitInEmergencyTargetTerritory::OnInitialize(const RequirementParameters& p
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23ca000
+RequirementState UnitInEmergencyTargetTerritory::Test() {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    ModifierObjectReferenceList objects;
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    if (!context) return RequirementState::NeverMet;
+    const auto* emergency = manager.EditEmergency(context->GetEmergency());
+    if (!emergency) return RequirementState::NeverMet;
+    const auto* view = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
+    if (!plot) return RequirementState::NotMet;
+    const auto owner = unit->GetOwner();
+    if (owner == plot->GetOwner()) return RequirementState::NotMet;
+    const auto territory = plot->GetOwner();
+    return territory == emergency->GetTarget() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

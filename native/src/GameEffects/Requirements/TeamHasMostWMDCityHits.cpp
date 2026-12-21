@@ -8,6 +8,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +35,34 @@ void TeamHasMostWMDCityHits::OnWMDDirectCityHitsChanged(const GameCore::Player::
 TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits() {
     m_OnGameTurnIncrementedEventHandle.Unsubscribe();
     m_OnWMDDirectCityHitsChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2395820
+RequirementState TeamHasMostWMDCityHits::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto& subject = GetSubject();
+    const auto* team = subject->QueryInterface<ITeamInterface>();
+    if (!team) team = subject->QueryInterface<ITeamInterface>();
+    if (!team || !context->GetGame()) return RequirementState::NotMet;
+
+    int count = 0;
+    TeamListPtrVec tied;
+    if (!CheckWMDHitCount(count, tied)) return RequirementState::NotMet;
+    if (tied.size() == 0) return RequirementState::Met;
+    const auto* members = team->GetTeamPlayers();
+    const int score = static_cast<int>(CountTeamScore(members));
+    for (auto it = tied.begin(); it != tied.end();) {
+        const int other = static_cast<int>(CountTeamScore(*it));
+        if (other > score) return RequirementState::NotMet;
+        if (other < score) it = tied.erase(it);
+        else ++it;
+    }
+    if (tied.size() == 0) return RequirementState::Met;
+    const auto lowest = FindLowestPlayerID(members);
+    for (auto it = tied.begin(); it != tied.end(); ++it)
+        if (FindLowestPlayerID(*it) < lowest) return RequirementState::NotMet;
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

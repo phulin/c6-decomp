@@ -26,6 +26,8 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -64,6 +66,20 @@ bool UnitAdjacentToOwnerTerritory::OnInitialize(const RequirementParameters& par
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2396050
+RequirementState UnitAdjacentToOwnerTerritory::Test() {
+    const auto& context = GetContext();
+    if (!context->QueryInterface<IPlotInterface>()) return RequirementState::NeverMet;
+    const auto* view = context->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
+    if (!plot) return RequirementState::NotMet;
+    const auto owner = unit->GetOwner();
+    if (owner == plot->GetOwner()) return RequirementState::NotMet;
+    return plot->IsAdjacentPlayer(unit->GetOwner(), false) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

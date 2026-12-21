@@ -9,6 +9,9 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +37,19 @@ bool TouristsExceedStaycationers::OnInitialize(const RequirementParameters& para
             OnPlayerTurnStarted(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2395ce0
+RequirementState TouristsExceedStaycationers::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    if (!subject->GetPlayer()->IsMajor()) return RequirementState::Met;
+    const auto id = context->GetPlayer()->GetID();
+    if (id == subject->GetPlayer()->GetID()) return RequirementState::Met;
+    const int tourists = context->GetPlayer()->GetCulture().GetTouristsTo();
+    return tourists > subject->GetPlayer()->GetCulture().GetStaycationers()
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

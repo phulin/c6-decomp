@@ -8,6 +8,12 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/Requirements/Victory/Functions.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +47,21 @@ bool TeamHasMostTerritory::OnInitialize(const RequirementParameters& parameters)
 // Linux XP2 RVA 0x2394d40
 int TeamHasMostTerritory::GetTerritorySize(const GameCore::Player::Instance* p) {
     return p->GetStats().GetNumOwnedTiles();
+}
+
+// Linux XP2 RVA 0x2394e80
+RequirementState TeamHasMostTerritory::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto team = subject->GetTeam();
+    const auto* game = context->GetGame();
+    if (!game) return RequirementState::NotMet;
+    Victory::TeamScoreVec points;
+    Victory::CalculatePoints(points, game->GetPlayerManager().GetTeamPlayersMap(), GetTerritorySize);
+    if (!Victory::ContainsTeam(points, team)) return RequirementState::NotMet;
+    return points.size() == 1 || Victory::ScoreTieBreaker(points, team)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -26,6 +26,8 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -62,6 +64,19 @@ bool UnitOnHomeContinent::OnInitialize(const RequirementParameters& parameters) 
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23983d0
+RequirementState UnitOnHomeContinent::Test() {
+    const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!subject) return RequirementState::NeverMet;
+    const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = subject->GetPlot();
+    if (!plot) return RequirementState::NotMet;
+    const auto home = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetCapitalContinent();
+    return home == plot->GetContinentType() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
