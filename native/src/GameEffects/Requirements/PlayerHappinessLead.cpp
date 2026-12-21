@@ -3,7 +3,10 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -19,6 +22,8 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.inl"
 
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23bb420
@@ -26,6 +31,39 @@ const char * PlayerHappinessLead::GetTypeName() { return "REQUIREMENT_PLAYER_HAP
 
 // Linux XP2 RVA 0x23bb430
 void PlayerHappinessLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bb440
+bool PlayerHappinessLead::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(2)).AsInt());
+    m_HappinessRatio = args.GetNumericValue(
+        "HappinessRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x24133b0
+    auto changed = [this](GameCore::City::Instance* city, GameCore::BuildingTypes, int, bool) {
+        if (city) OnCityChanged(city);
+    };
+    m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(changed);
+    m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(changed);
+    // Linux XP2 RVA 0x2413490
+    m_OnBuildingPillagedHandle = signals.OnBuildingPillageChanged.Subscribe(
+        [this](const GameCore::City::Instance* city, GameCore::BuildingTypes, bool) {
+            if (city) OnCityChanged(city);
+        });
+    // Linux XP2 RVA 0x2413570
+    m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        [this](GameCore::District::Instance* district, bool) {
+            if (district) OnCityChanged(district->GetCity());
+        });
+    // Linux XP2 RVA 0x2413660
+    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(
+        [this](GameCore::District::Instance* district) {
+            if (district) OnCityChanged(district->GetCity());
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23bb7f0
 // Linux XP2 RVA 0x23bb8e0
@@ -57,6 +95,14 @@ RequirementState PlayerHappinessLead::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bbb20
+void PlayerHappinessLead::OnCityChanged(const GameCore::City::Instance* city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == city->GetOwner() || subject->GetID() == city->GetOwner())
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
