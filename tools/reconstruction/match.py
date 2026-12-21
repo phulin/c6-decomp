@@ -194,7 +194,7 @@ def run(args):
                         for frame in frames[rva]:
                             print("  XP2 inline {rva} {file}:{line} {function}".format(**frame))
                     if c.status not in MATCHES and not args.quiet:
-                        print(difference(c, rva, image.labels, args.limit))
+                        print(difference(c, rva, image.labels, args.limit, image.source_path))
         stats = summarize(results)
         splits = {split: summarize([r for r in results if r["split"] == split])
                   for split in sorted({r["split"] for r in results})}
