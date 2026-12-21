@@ -40,9 +40,14 @@ RequirementState PlayerBuiltWonder::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetNumWonders();
     const auto b = subject->GetStats().GetNumWonders();
-    if (a <= 0 && b <= 0) return RequirementState::NotMet;
-    const bool met = m_WonderRatio > 0 ? b >= a * m_WonderRatio : a >= -(b * m_WonderRatio);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if (a > 0 || b > 0) {
+        if (m_WonderRatio > 0) {
+            if (b >= a * m_WonderRatio) return RequirementState::Met;
+        } else {
+            if (a >= -(b * m_WonderRatio)) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
