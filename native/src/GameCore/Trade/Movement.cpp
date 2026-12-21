@@ -104,9 +104,10 @@ bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlay
 
 // Linux XP2 RVA 0x2c0f8c0
 int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
-    if (pkFinder->GetDestX() != iToX) return 0;
-    if (pkFinder->GetDestY() != iToY) return 0;
-    return 1;
+    if (pkFinder->GetDestX() == iToX) {
+        if (pkFinder->GetDestY() == iToY) return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c0f900
