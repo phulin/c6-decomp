@@ -1,5 +1,8 @@
 #include "Types/Vector.inl"
 #include "GameEffects/Requirements/PlotResourceTypeMatches.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -17,6 +20,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
@@ -31,6 +35,31 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x238f8b0
+bool PlotResourceTypeMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    std::array<unsigned int, 32> resourceIndices;
+    const auto resourceIndicesEnd = arguments.GetDefinitionIndices(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), resourceIndices);
+
+    m_Resources.clear();
+    m_Resources.reserve(32);
+    for (auto index = resourceIndices.begin(); index != resourceIndicesEnd; ++index)
+        m_Resources.push_back(GameCore::ResourceTypes(*index));
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    std::weak_ptr<PlotResourceTypeMatches> weak =
+        std::static_pointer_cast<PlotResourceTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x2407620
+    auto onResourceChanged = [weak](const GameCore::Map::Plot::Instance * plot,
+                                    GameCore::ResourceTypes) {
+        if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(onResourceChanged);
+    return true;
+}
+
 // Linux XP2 RVA 0x238f810
 void PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
@@ -43,6 +72,18 @@ PlotResourceTypeMatches::~PlotResourceTypeMatches() {
 // Linux XP2 RVA 0x238f800
 const char* PlotResourceTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238fb30
+GameEffects::RequirementState PlotResourceTypeMatches::TestPlot(
+    const GameCore::Map::Plot::Instance * plot) {
+    auto resource = m_Resources.begin();
+    const auto resourceEnd = m_Resources.end();
+    while (resource != resourceEnd) {
+        if (plot && plot->GetResourceType() == *resource) return GameEffects::RequirementState::Met;
+        ++resource;
+    }
+    return GameEffects::RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x238fba0
