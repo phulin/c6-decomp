@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
 #include "GameCore/City/Buildings.hpp"
@@ -139,6 +140,26 @@ GameCore::BeliefTypes Religion::GetActivePantheon() const {
 void Religion::RemoveOtherReligions(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::PlayerTypes eResponsiblePlayer) {
     GetMajorityReligion();
     RemoveOtherReligionsFromList(eReligion, iRemovalPercent, m_ReligionStatus);
+}
+
+// Linux XP2 RVA 0x28c4770
+void Religion::RemoveOtherReligionsFromList(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::City::ReligionInCityList & cityReligions) {
+    GameCore::City::ReligionInCityList oldReligions(cityReligions);
+    cityReligions.clear();
+
+    const int iOtherReligionPercent = 100 - iRemovalPercent;
+    for (auto it = oldReligions.begin(); it != oldReligions.end(); ++it) {
+        int iPercent = iOtherReligionPercent;
+        if (it->m_eReligion == eReligion)
+            iPercent = 100;
+        if (it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION)
+            iPercent = 100;
+
+        if (iPercent > 0) {
+            it->m_xPressure = it->m_xPressure * GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100);
+            cityReligions.push_back(*it);
+        }
+    }
 }
 
 } // namespace GameCore::City
