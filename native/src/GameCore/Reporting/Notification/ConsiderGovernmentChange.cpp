@@ -22,9 +22,10 @@ bool ConsiderGovernmentChange::IsExpired() const {
     const auto& culture = player.GetCulture();
     const bool starting = Player::Initializer::GetStartingGovernmentNotification(
         *Context::Globals::GetConfiguration(), player);
-    if (!player.GetCities().GetCount() || !culture.CivicCompletedThisTurn()) return true;
-    const bool unlocked = culture.CivicUnlocksGovernment(culture.GetCivicCompletedThisTurn());
-    return !(starting || unlocked) || culture.GovernmentChangeConsidered();
+    if (player.GetCities().GetCount() && culture.CivicCompletedThisTurn() &&
+        (starting | culture.CivicUnlocksGovernment(culture.GetCivicCompletedThisTurn())) &&
+        !culture.GovernmentChangeConsidered()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2b5f0
