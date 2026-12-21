@@ -30,10 +30,13 @@ const char* PlayerHasScienceVP::GetTypeName() {
 // Linux XP2 RVA 0x23f3680
 RequirementState PlayerHasScienceVP::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* player = view->GetPlayer();
-    return player->GetStats().GetScienceVictoryPoints() >= player->GetStats().GetScienceVictoryPointsTotalNeeded()
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        const auto* player = view->GetPlayer();
+        if (player->GetStats().GetScienceVictoryPoints() >= player->GetStats().GetScienceVictoryPointsTotalNeeded()) {
+            return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f3700
