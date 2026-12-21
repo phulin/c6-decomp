@@ -243,6 +243,7 @@ void RockBand::GetActivationPlots(Movement::PlotList & plotList, int range) cons
     plotList.clear();
     const auto & map = Map::GetInstance();
     const auto & visibility = Context::Globals::GetPlayerVisibility(m_pUnit->GetOwner());
+    // Linux XP2 RVA 0x2c45410
     const auto visit = [this, &visibility, &plotList](const Map::Plot::Instance * plot) {
         if (plot == nullptr) return;
         if (!visibility.IsRevealed(plot->GetLocation())) return;
