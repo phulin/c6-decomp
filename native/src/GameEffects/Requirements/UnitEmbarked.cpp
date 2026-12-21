@@ -58,8 +58,8 @@ RequirementState UnitEmbarked::Test() {
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
     if (!view) return RequirementState::NeverMet;
     const auto* unit = view->GetUnit();
-    return unit && unit->IsEmbarked()
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (unit && unit->IsEmbarked()) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c9e20
