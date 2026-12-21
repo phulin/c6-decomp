@@ -11,6 +11,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +38,27 @@ bool PlayerMajorityReligionIsOwner::OnInitialize(const RequirementParameters& pa
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2387530
+RequirementState PlayerMajorityReligionIsOwner::Test() {
+    const auto* context = GetContext()->QueryInterface<ITeamInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto* team = context->GetTeamPlayers();
+    if (!team) return RequirementState::NotMet;
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!subject) return RequirementState::NotMet;
+    const auto* player = subject->GetPlayer();
+    if (!player) return RequirementState::NotMet;
+    const auto type = player->GetReligion().GetReligionInMajorityOfCities();
+    if (type == GameCore::ReligionTypes::NO_RELIGION) return RequirementState::NotMet;
+    const auto* religion = GameCore::Game::Religion::Get().GetReligion(type);
+    if (!religion || religion->m_eFounder == GameCore::PlayerTypes::NO_PLAYER)
+        return RequirementState::NotMet;
+    for (const auto* member : *team) {
+        if (religion->m_eFounder == member->GetID()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

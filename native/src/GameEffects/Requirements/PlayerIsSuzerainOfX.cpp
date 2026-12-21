@@ -2,6 +2,19 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +35,25 @@ const char* PlayerIsSuzerainOfX::GetTypeName() {
 // Linux XP2 RVA 0x2386fa0
 void PlayerIsSuzerainOfX::OnPlayerGaveInfluenceToken(const GameEffects::PlayerReference &, const GameEffects::PlayerReference &) {
     Invalidate();
+}
+
+// Linux XP2 RVA 0x2386e70
+RequirementState PlayerIsSuzerainOfX::Test() {
+    const auto* subject = GetSubject()->TryQueryInterface<IPlayerInterface>();
+    if (!subject) subject = GetContext()->TryQueryInterface<IPlayerInterface>();
+    if (!subject) return RequirementState::NotMet;
+    const auto* player = subject->GetPlayer();
+    if (!player) return RequirementState::NotMet;
+    for (const auto* minor : GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
+        const auto suzerain = minor->GetInfluence().GetSuzerain();
+        if (suzerain != player->GetID()) continue;
+        const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
+        const auto type = config.GetPlayerConfiguration(static_cast<unsigned>(minor->GetID())).GetLeaderTypeID();
+        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
+        if (leader && leader->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

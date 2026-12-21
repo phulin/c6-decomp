@@ -9,6 +9,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,17 @@ void PlayerHasResourceImproved::OnPlayerResourcesChanged(
     GameCore::ResourceTypes b) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context == a && m_ResourceType == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f3240
+RequirementState PlayerHasResourceImproved::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (!player) return RequirementState::NotMet;
+    for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+        if (city->GetResources().CountLocalResourceTypes(m_ResourceType, true) > 0)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

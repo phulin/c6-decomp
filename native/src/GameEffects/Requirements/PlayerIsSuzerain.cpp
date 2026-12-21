@@ -10,6 +10,9 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -26,6 +29,23 @@ PlayerIsSuzerain::~PlayerIsSuzerain() {
     m_OnAllianceEndedHandle.Unsubscribe();
     m_OnAllianceStartedHandle.Unsubscribe();
     m_OnAllianceLeveledHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c0960
+RequirementState PlayerIsSuzerain::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto* minor = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    if (!minor || !player || !player->IsMajor()) return RequirementState::NeverMet;
+    if (minor->GetInfluence().GetSuzerain() == GameCore::PlayerTypes::NO_PLAYER)
+        return RequirementState::NotMet;
+    const auto suzerain = minor->GetInfluence().GetSuzerain();
+    if (suzerain == player->GetID()) return RequirementState::Met;
+    const auto& relations = GameCore::Game::DiplomaticRelations::Get();
+    const auto shared = minor->GetInfluence().GetSuzerain();
+    return relations.SharesSuzerain(shared, player->GetID()) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

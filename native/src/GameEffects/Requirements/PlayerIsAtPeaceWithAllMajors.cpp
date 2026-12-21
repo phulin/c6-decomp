@@ -12,6 +12,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -44,6 +48,15 @@ bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& par
     m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(changed);
     m_OnPlayerMetHandle = signals.OnPlayersMet.Subscribe(changed);
     return true;
+}
+
+// Linux XP2 RVA 0x23beed0
+RequirementState PlayerIsAtPeaceWithAllMajors::Test() {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (id != player->GetID() && player->IsAtWarWith(id)) return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

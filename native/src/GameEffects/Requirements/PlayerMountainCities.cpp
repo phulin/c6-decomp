@@ -11,6 +11,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
 
@@ -54,6 +57,23 @@ void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
+}
+
+// Linux XP2 RVA 0x23c1310
+RequirementState PlayerMountainCities::Test() {
+    const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(owner);
+    const auto& player = GameCore::Context::Globals::GetPlayer(subject);
+    const int total = static_cast<int>(player.GetCities().GetCount());
+    if (total <= 0 || total < m_iMinimumCities) return RequirementState::NotMet;
+    int count = 0;
+    for (const auto& city : player.GetCities()) {
+        if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
+    }
+    const int percent = count * 100 / total;
+    const bool met = m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage;
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

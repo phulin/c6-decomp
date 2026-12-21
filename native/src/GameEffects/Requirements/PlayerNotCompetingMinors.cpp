@@ -14,6 +14,9 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -51,6 +54,22 @@ bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& paramet
             OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c1850
+RequirementState PlayerNotCompetingMinors::Test() {
+    const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(owner);
+    const auto subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(subject);
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(id);
+        if (player.IsMajor() || player.IsBarbarian()) continue;
+        if (player.GetInfluence().GetTokensReceived(owner) != 0 &&
+            player.GetInfluence().GetTokensReceived(subject) > 0)
+            return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements
