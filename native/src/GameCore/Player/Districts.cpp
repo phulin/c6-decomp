@@ -25,6 +25,8 @@ Districts::~Districts() { Uninitialize(); }
 
 // Linux XP2 RVA 0x2ae1800
 void Districts::AddDistrictCreateYield(GameCore::YieldTypes yield, GameCore::DistrictTypes district, int amount, bool per_appeal, bool require_improvement, GameCore::ImprovementTypes improvement) {
+    m_aCreationYields.get().begin();
+    m_aCreationYields.get().end();
     DistrictCreateYield row;
     row.m_eYield = yield;
     row.m_eDistrict = district;
@@ -202,6 +204,8 @@ bool Districts::GetDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes e
 // Linux XP2 RVA 0x2ae1cd0
 void Districts::AddDistrictCreateUnit(GameCore::DistrictTypes eDistrict, GameCore::UnitTypes eUnit) {
     const auto& units = Definitions::GetUnitDefinitions();
+    m_aCreationUnits.get().begin();
+    m_aCreationUnits.get().end();
     DistrictCreateUnit row;
     row.m_eDistrict = eDistrict;
     row.m_eUnitTypeHash = units.At(static_cast<uint>(eUnit))->GetUnitTypeHash();
@@ -242,8 +246,8 @@ int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes distric
     yield = YieldTypes::NO_YIELD;
     const auto& entries = m_aCreationYields.get();
     for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (it->m_eDistrict != district ||
-            (it->m_bMustReplaceImprovement && it->m_eImprovement != improvement)) continue;
+        if (district != it->m_eDistrict ||
+            (it->m_bMustReplaceImprovement && improvement != it->m_eImprovement)) continue;
         const int scale = it->m_bYieldBasedOnAppeal ? plot->GetAppeal() : 1;
         if (scale <= 0) continue;
         const int amount = static_cast<int>(static_cast<unsigned>(scale) * it->m_iAmount);
