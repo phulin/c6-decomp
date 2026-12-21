@@ -110,10 +110,10 @@ void Instance::ToVariants(ParameterMap& kMap, const GameCore::Diplomacy::Session
     kMap.SetVariant(0xec12c74au, static_cast<uint>(m_xAiStateInformation.iStatementReasonHash));
     kMap.SetVariant(0xaa26a82au, m_xAiStateInformation.iModifierHash);
     if (pkSession) {
-        const auto* previous = pkSession->GetResponseStatement(m_eToPlayer);
-        kMap.SetVariant(0x27035944u, !previous || previous->GetType() != m_eType);
+        const auto* previous = pkSession->GetResponseStatement(GetToPlayer());
+        kMap.SetVariant(0x27035944u, !previous || previous->GetType() != GetType());
         kMap.SetVariant(0x9ec5f4e8u,
-                        pkSession->GetStatementCount(m_eToPlayer, GameCore::Diplomacy::ANY_DIRECTION));
+                        pkSession->GetStatementCount(GetToPlayer(), GameCore::Diplomacy::ANY_DIRECTION));
     }
 }
 
