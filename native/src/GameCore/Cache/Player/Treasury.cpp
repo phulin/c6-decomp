@@ -15,7 +15,9 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27f0b30
 Treasury::Treasury(GameCore::Cache::Player::Instance * pkPlayer)
-    : m_pkPlayer(pkPlayer), m_GoldYield(true, {}, {}), m_TotalMaintenance(true, {}, {}) {}
+    : m_pkPlayer(pkPlayer),
+      m_GoldYield(true, GameCore::FixedPoint(0), GameCore::FixedPoint(0)),
+      m_TotalMaintenance(true, GameCore::FixedPoint(0), GameCore::FixedPoint(0)) {}
 
 // Linux XP2 RVA 0x27f0e80
 void Treasury::Update(const GameCore::Cache::PlayerTreasury::EventStream::Entry & kEventData, bool) {
