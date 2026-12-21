@@ -7,6 +7,9 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -31,6 +34,16 @@ bool GrantYieldPerExcessLuxuries::Initialize(const GameEffects::EffectParameters
     m_Yield = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236eff0
+bool GrantYieldPerExcessLuxuries::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player =
+        GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    const int amount = m_Amount * player.GetResources().CalculateExcessLuxuries();
+    const int adjustedAmount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(amount);
+    player.GrantYield(m_Yield, FixedPointT<8u>(adjustedAmount));
     return true;
 }
 
