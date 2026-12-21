@@ -74,8 +74,6 @@ FAMILIES = {
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
         "GameCore/Cache/KeyedBlockContainer.inl", "GameCore/Cache/EventStreamPolicy.inl",
         "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
-    "GameCore::Game::Gossip::OccurrenceInstance": (
-        "GameCore/Game/Gossip/OccurrenceInstance.inl", "String/BasicT.inl", "Types/ptr64.inl"),
     "GameCore::Definition::DefinitionCollection": (
         "GameCore/Definition/DefinitionCollection.inl",),
     "GameCore::Definition::DefinitionCollectionWithTypeIndex": (
@@ -229,6 +227,26 @@ def stream_helpers(tree, homes, batch_size=32):
         yield f"StreamHelpers_{start // batch_size}", "\n".join(lines) + "\n"
 
 
+def occurrence_factories(families):
+    """Instantiate the factory entry points together as in Game_Gossip_OccurrenceHandlers.
+
+    Instantiating the entire class first would emit the constructors before
+    their first users and change the exception cleanup for operator new.
+    """
+    factories = []
+    queries = []
+    for name, owner in sorted(families.items()):
+        if owner != "GameCore::Game::Gossip::OccurrenceInstance":
+            continue
+        if not re.fullmatch(r"[\w:,<> ]+", name):
+            raise ValueError(f"invalid occurrence instance {name}")
+        name = name.replace(", GameCore::GOSSIP_", ", GameCore::GossipTypes::GOSSIP_")
+        factories.append(f"template {name}* {name}::Create(GameCore::PlayerTypes);")
+        factories.append(f"template GameCore::Game::Gossip::Occurrence* {name}::CreateBase();")
+        queries.append(f"template GameCore::GossipTypes {name}::GetInstanceType();")
+    return "\n".join(factories + queries) + "\n"
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
@@ -263,8 +281,6 @@ def instances(tree, batch_size=32):
                     raise ValueError(f"invalid instance name {name}")
                 raw = name
                 name = spelling(raw)
-                if key.endswith("::OccurrenceInstance"):
-                    name = name.replace(", GameCore::GOSSIP_", ", GameCore::GossipTypes::GOSSIP_")
                 # Lua wrapper enum types appear only in the member pointer signature.
                 types = name
                 if key == "GameCore::Lua::MethodWrapper":

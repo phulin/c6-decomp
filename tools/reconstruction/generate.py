@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 from free_functions import add_functions, stream_friends
-from instantiate import member_signatures
+from instantiate import member_signatures, occurrence_factories
 from render import render, enum_decl, infer_access
 from templates import canonicalize
 from strings import refine
@@ -461,6 +461,7 @@ class Tree:
         jsonlines(out / "declarations.jsonl", index)
         jsonlines(out / "issues.jsonl", self.problems)
         jsonlines(out / "instances.jsonl", (dict(name=k, owner=v) for k, v in sorted(self.families.items())))
+        write(dest / "GameCore/Game/Gossip/OccurrenceFactories.inl", occurrence_factories(self.families))
         include_all(dest / "XP2.hpp", (r["header"] for r in index))
         return index
 
