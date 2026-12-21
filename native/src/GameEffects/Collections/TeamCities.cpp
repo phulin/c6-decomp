@@ -39,7 +39,7 @@ bool TeamCities::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
     if (!owner) return true;
     const auto team = owner->GetTeam();
-    unsigned count = 0;
+    std::size_t count = 0;
     for (const auto* player : players) {
         if (!player->IsAlive() || player->GetTeam() != team) continue;
         count += player->GetCities().GetCount();
@@ -50,7 +50,7 @@ bool TeamCities::GetItems(ModifierObjectReferenceList& items) {
         const auto& roster = player->GetCities();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& city = *it;
-            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+            if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
         }
     }
     return true;
