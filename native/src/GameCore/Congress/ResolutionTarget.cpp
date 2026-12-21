@@ -10,12 +10,6 @@ using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 template<class T>
 void ResolutionTarget::SubmitTarget(PlayerTypes, const T&) {}
 
-template<class T>
-const TargetVector<T>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, T) {
-    static const TargetVector<T> kEmptyVector;
-    return kEmptyVector;
-}
-
 // Linux XP2 RVA 0x2c61480
 void ResolutionTarget::SubmitTarget(PlayerTypes player, const PlayerTypes& target) {
     SubmitTarget<PlayerTypes>(player, target);
@@ -223,6 +217,17 @@ template void ResolutionTarget::SubmitTarget<UnitOperationTypes>(PlayerTypes, co
 
 // Linux XP2 RVA 0x2c626e0
 template void ResolutionTarget::SubmitTarget<PlayerTypes>(PlayerTypes, const PlayerTypes&);
+
+} // namespace GameCore::Congress
+
+#include "Types/Vector.inl"
+namespace GameCore::Congress {
+
+template<class T>
+const TargetVector<T>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, T) {
+    static const TargetVector<T> kEmptyVector;
+    return kEmptyVector;
+}
 
 // Linux XP2 RVA 0x2c61f60
 template const TargetVector<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ReligionTypes>(PlayerTypes, ReligionTypes);
