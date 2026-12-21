@@ -2,11 +2,14 @@
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 #include "String/BasicT.inl"
 
 namespace GameCore::Rules {
+
+const uint CurrentVersion = 1;
 
 static Manager* ms_pkInstance = nullptr;
 
@@ -56,14 +59,16 @@ IInstance* Manager::GetRules(uint id) {
 
 // Linux XP2 RVA 0x2bec460
 void Manager::Read(::Serialization::IStream& stream) {
-    uint version, id;
+    uint version;
     stream >> version;
     if (version == 1) {
         uint count;
         stream >> count;
+        uint id;
         stream >> id;
         if (id == Placement::Get().GetID()) Placement::Get().Read(stream);
     } else {
+        uint id;
         do {
             stream >> id;
             if (auto* rule = GetRules(id)) rule->Read(stream);
@@ -73,7 +78,7 @@ void Manager::Read(::Serialization::IStream& stream) {
 
 // Linux XP2 RVA 0x2bec510
 void Manager::Write(::Serialization::OStream& stream) {
-    stream << 1u;
+    stream << CurrentVersion;
     stream << 1u;
     Placement::Get().Write(stream);
 }
@@ -82,24 +87,30 @@ void Manager::Write(::Serialization::OStream& stream) {
 void Manager::Register(const char* name, CreateRuleFunc creator) {
     if (!name) return;
     const uint id = Utilities::MakeHash(name);
-    for (auto& entry : m_kRegistry) {
-        if (entry.m_uiID == id) {
-            entry.m_uiID = id;
-            entry.m_szID = name;
-            entry.m_kCreator = creator;
+    auto entry = m_kRegistry.begin();
+    while (entry != m_kRegistry.end()) {
+        if (entry->m_uiID == id) {
+            entry->m_uiID = id;
+            entry->m_szID = name;
+            entry->m_kCreator = creator;
             return;
         }
+        ++entry;
     }
-    Entry entry;
-    entry.m_uiID = id;
-    entry.m_szID = name;
-    entry.m_kCreator = creator;
-    m_kRegistry.push_back(std::move(entry));
+    Entry entryForNewRule;
+    entryForNewRule.m_uiID = id;
+    entryForNewRule.m_szID = name;
+    entryForNewRule.m_kCreator = creator;
+    m_kRegistry.push_back(std::move(entryForNewRule));
 }
 
 // Linux XP2 RVA 0x2bec650
 void Manager::Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Manager;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Rules_Manager.cpp",
+            0xcf, 51, 0) Manager;
+    }
 }
 
 // Linux XP2 RVA 0x2bec6a0
