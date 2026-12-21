@@ -2,8 +2,11 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -37,6 +40,53 @@ GreatPersonTypeMatches::~GreatPersonTypeMatches() {
 // Linux XP2 RVA 0x23b5790
 const char* GreatPersonTypeMatches::GetTypeName() {
     return "REQUIREMENT_GREAT_PERSON_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23b57b0
+bool GreatPersonTypeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eGreatPersonType = GameCore::GreatPersonClassTypes(arguments.GetDefinitionIndex(
+        "GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX));
+
+    if (GetSubject()->TryQueryInterface<IUnitInterface>()) {
+        m_OnGreatPersonCreatedEventHandle = parameters.GameEffects.GetSignals().OnGreatPersonCreated.Subscribe(
+            [this](GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes individual,
+                   GameCore::YieldTypes, int) {
+                OnGreatPersonCreated(unit, individual);
+            });
+    }
+    return m_eGreatPersonType != GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS;
+}
+
+// Linux XP2 RVA 0x23b5960
+GameEffects::RequirementState GreatPersonTypeMatches::Test() {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit) {
+            if (unit->IsGreatPerson()) {
+                const auto& greatPerson = unit->GetGreatPerson();
+                const auto greatPersonType = m_eGreatPersonType;
+                if (greatPersonType == greatPerson.GetClass())
+                    state = GameEffects::RequirementState::AlwaysMet;
+            } else {
+                const auto* greatPersonClass = GameCore::Definitions::GetGreatPersonClassDefinitions().At(
+                    static_cast<unsigned int>(m_eGreatPersonType));
+                if (greatPersonClass) {
+                    const auto* unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
+                        greatPersonClass->GetUnitTypeHash());
+                    if (unitDefinition) {
+                        const auto unitType = unit->GetType();
+                        const auto unitDefinitionIndex = unitDefinition->GetCollectionIndex();
+                        if (static_cast<unsigned int>(unitType) == unitDefinitionIndex)
+                            state = GameEffects::RequirementState::NotMet;
+                    }
+                }
+            }
+        }
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x23b5a40
