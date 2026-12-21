@@ -37,4 +37,24 @@ bool AdjustDistrictYieldBasedOnAppeal::Initialize(const GameEffects::EffectParam
     return true;
 }
 
+// Linux XP2 RVA 0x23a4e70
+bool AdjustDistrictYieldBasedOnAppeal::Apply(GameCore::City::Instance * city) {
+    if (m_District == GameCore::DistrictTypes(-1) || m_iRequiredAppeal < 0)
+        return true;
+
+    city->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), false,
+        m_iRequiredAppeal, false, m_Yield, m_iTilesRequired, m_iYieldChange, m_Description);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4f20
+bool AdjustDistrictYieldBasedOnAppeal::Remove(GameCore::City::Instance * city) {
+    if (m_District == GameCore::DistrictTypes(-1) || m_iRequiredAppeal < 0)
+        return true;
+
+    city->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), false,
+        m_iRequiredAppeal, false, m_Yield);
+    return true;
+}
+
 } // namespace GameEffects::Effects
