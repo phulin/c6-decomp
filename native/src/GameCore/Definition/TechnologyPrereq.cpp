@@ -22,13 +22,21 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22198e0
 void TechnologyPrereq::SetPrereqTech(const char * value) {
-        m_PrereqTech = value ? value : "";
+    if (value) {
+        m_PrereqTech = value;
+    } else {
+        m_PrereqTech.Empty();
     }
+}
 
 // Linux XP2 RVA 0x2219900
 void TechnologyPrereq::SetTechnology(const char * value) {
-        m_Technology = value ? value : "";
+    if (value) {
+        m_Technology = value;
+    } else {
+        m_Technology.Empty();
     }
+}
 
 // Linux XP2 RVA 0x231e920
 void TechnologyPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
