@@ -256,8 +256,7 @@ int IInstance::GetPlotDistance(int iX1, int iY1, int iX2, int iY2) const {
     const int width = GetGridWidth();
     const int left = Hexspace::Distance(dx - width, dy);
     const int right = Hexspace::Distance(dx + width, dy);
-    const int wrapped = left <= right ? left : right;
-    return direct <= wrapped ? direct : wrapped;
+    return std::min(std::min(right, left), direct);
 }
 
 // Linux XP2 RVA 0x2003680
@@ -281,7 +280,7 @@ GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSourceX, int iSource
     const int yDifference = iDestY - iSourceY;
     D direction;
     if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference < 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
+    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
     else if (dx > 0) direction = D::DIRECTION_EAST;
     else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
     return direction;
@@ -296,7 +295,7 @@ GameCore::DirectionTypes IInstance::GetDirectionToPlot(const GameCore::PlotCoord
     const int yDifference = kDest.y - kSource.y;
     D direction;
     if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference < 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
+    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
     else if (dx > 0) direction = D::DIRECTION_EAST;
     else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
     return direction;
