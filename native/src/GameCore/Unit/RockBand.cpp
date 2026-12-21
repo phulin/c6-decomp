@@ -1,4 +1,7 @@
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/IndexList.inl"
+#include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -24,7 +27,7 @@
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c44fe0
-RockBand::RockBand() { Reset(); }
+RockBand::RockBand() : m_pUnit(nullptr) { Reset(); }
 
 // Linux XP2 RVA 0x203efd0
 int RockBand::GetModifiedTourismBombValueDistrict(DistrictTypes eDistrict) const {
