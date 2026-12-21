@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
@@ -35,6 +37,14 @@ bool AdjustPlayerBanUnitProductionYield::Apply(GameEffects::PlayerReference obje
 // Linux XP2 RVA 0x23d2cd0
 bool AdjustPlayerBanUnitProductionYield::Remove(GameEffects::PlayerReference object) {
     object->EditUnits().SetBannedProductionYield(GameCore::YieldTypes::NO_YIELD);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d2c40
+bool AdjustPlayerBanUnitProductionYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eProductionYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 

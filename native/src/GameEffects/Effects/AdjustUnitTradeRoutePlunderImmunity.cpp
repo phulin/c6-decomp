@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Trade.hpp"
 #include "GameEffects/Effects/AdjustUnitTradeRoutePlunderImmunity.hpp"
@@ -36,6 +38,14 @@ bool AdjustUnitTradeRoutePlunderImmunity::Apply(GameEffects::UnitReference objec
 // Linux XP2 RVA 0x235be00
 bool AdjustUnitTradeRoutePlunderImmunity::Remove(GameEffects::UnitReference object) {
     object->EditTrade().DecrementPlunderImmunity(m_DomainType);
+    return true;
+}
+
+// Linux XP2 RVA 0x235bd30
+bool AdjustUnitTradeRoutePlunderImmunity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto name = args.GetStringValue("DomainType", "");
+    m_DomainType = GameCore::Definition::Utility::NameToDomainType(GameCore::Utilities::MakeHash(name.c_str()));
     return true;
 }
 

@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -22,6 +23,13 @@ bool AdjustCultureBombConvertsCity::Apply(GameEffects::PlayerReference object) {
 // Linux XP2 RVA 0x2349e60
 bool AdjustCultureBombConvertsCity::Remove(GameEffects::PlayerReference object) {
     object->EditCulture().SetCultureBombConvertsCity(!m_bConvertsCity);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349dd0
+bool AdjustCultureBombConvertsCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bConvertsCity = args.GetBooleanValue("ConvertsCity", true);
     return true;
 }
 

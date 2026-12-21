@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameEffects/Effects/AdjustDisablePatronage.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -28,6 +30,15 @@ bool AdjustDisablePatronage::Apply(GameEffects::PlayerReference object) {
 // Linux XP2 RVA 0x23a48f0
 bool AdjustDisablePatronage::Remove(GameEffects::PlayerReference object) {
     object->EditGreatPeoplePoints().SetNoPatronageWith(m_Yield, !m_bDisable);
+    return true;
+}
+
+// Linux XP2 RVA 0x23a4830
+bool AdjustDisablePatronage::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disable", false);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 

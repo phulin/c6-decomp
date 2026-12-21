@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
@@ -23,6 +25,14 @@ bool AdjustPlayerValidUnitBuild::Apply(GameEffects::PlayerReference object) {
 // Linux XP2 RVA 0x23523b0
 bool AdjustPlayerValidUnitBuild::Remove(GameEffects::PlayerReference object) {
     object->EditUnits().RemoveFreePass(m_Unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x2352320
+bool AdjustPlayerValidUnitBuild::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Unit = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
     return true;
 }
 

@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -23,6 +25,13 @@ bool AdjustPlayerImmediateTradingPost::Apply(GameEffects::PlayerReference object
 // Linux XP2 RVA 0x23a7990
 bool AdjustPlayerImmediateTradingPost::Remove(GameEffects::PlayerReference object) {
     object->EditTrade().ChangeImmediateTradingPost(static_cast<int>(0u - m_iImmediateTradingPost));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a78f0
+bool AdjustPlayerImmediateTradingPost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iImmediateTradingPost = args.GetNumericValue("ImmediateTradingPost", 0).AsInt();
     return true;
 }
 
