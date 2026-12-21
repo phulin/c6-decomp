@@ -95,6 +95,7 @@
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
@@ -106,10 +107,14 @@ void GameCore::Rules::Economic::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Economic {
 
 // Linux XP2 RVA 0x2be2de0
-bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xe2d56ff4) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2be2e00
-bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == 0xe2d56ff4; }
 
 // Linux XP2 RVA 0x2be52f0
 int Instance::GetFavorForEmergency() {
@@ -147,7 +152,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2be2d80
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Economic.cpp",
+            58, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -218,10 +227,8 @@ FixedPoint Instance::GetHappinessNonFoodYieldModifier(const City::Instance& city
     if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return zero;
     const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
     if (!row || !row->GetNonFoodYieldModifier().IsValid()) return zero;
-    FixedPoint result(0);
-    const FixedPoint base(row->GetNonFoodYieldModifier().Get());
-    result = base + city.GetCityHappinessYieldModifier(type, yield);
-    return result;
+    return FixedPoint(row->GetNonFoodYieldModifier().Get())
+        + city.GetCityHappinessYieldModifier(type, yield);
 }
 
 // Linux XP2 RVA 0x2be3680
@@ -250,7 +257,8 @@ int Instance::GetDiplomaticActionCost(uint actionHash) {
 // Linux XP2 RVA 0x2be5250
 int Instance::GetFavorCostOfVotes(int votes) {
     const uint count = votes < 0 ? 0u - static_cast<uint>(votes) : static_cast<uint>(votes);
-    return static_cast<int>(AdjustForGameSpeed(5) * count * (count - 1));
+    const uint previousCount = count - 1;
+    return static_cast<int>(static_cast<uint>(AdjustForGameSpeed(5)) * count * previousCount);
 }
 
 // Linux XP2 RVA 0x2be5280
