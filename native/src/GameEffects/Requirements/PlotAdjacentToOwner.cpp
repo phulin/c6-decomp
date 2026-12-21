@@ -41,12 +41,21 @@ RequirementState PlotAdjacentToOwner::Test() {
     if (!context || !subject) return RequirementState::NeverMet;
     const auto a = context->GetPlotLocation();
     const auto b = subject->GetPlotLocation();
-    const bool valid = a.IsValid() && b.IsValid();
-    const int distance = valid ? GameCore::Context::Globals::GetMap()->GetPlotDistance(a, b) : 0;
-    const bool fixed = context->IsFixedLocation() && subject->IsFixedLocation();
-    const bool match = valid && m_MinDistance <= distance && distance <= m_MaxDistance;
-    if (fixed) return match ? RequirementState::AlwaysMet : RequirementState::NeverMet;
-    return match ? RequirementState::Met : RequirementState::NotMet;
+    if (!a.IsValid() || !b.IsValid()) {
+        return context->IsFixedLocation() && subject->IsFixedLocation()
+            ? RequirementState::NeverMet : RequirementState::NotMet;
+    }
+    const int distance = GameCore::Context::Globals::GetMap()->GetPlotDistance(a, b);
+    if (context->IsFixedLocation() && subject->IsFixedLocation()) {
+        if (distance >= m_MinDistance) {
+            if (distance <= m_MaxDistance) return RequirementState::AlwaysMet;
+        }
+        return RequirementState::NeverMet;
+    }
+    if (distance >= m_MinDistance) {
+        if (distance <= m_MaxDistance) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
