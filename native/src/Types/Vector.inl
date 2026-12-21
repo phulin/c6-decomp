@@ -305,4 +305,8 @@ const T& Vector<T, A>::back() const { return m_kBlock.pBlock[m_nCurrSize - 1]; }
 template<class T, class A>
 T* Vector<T, A>::get_iterator(unsigned index) const { return m_kBlock.pBlock + index; }
 
+// Linux XP2 RVA 0x206fc80
+template<class T, class A>
+const T* Vector<T, A>::get_iterator_const(unsigned index) const { return m_kBlock.pBlock + index; }
+
 } // namespace Types
