@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -34,6 +35,30 @@ bool AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Initialize(const Gam
         args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
     m_YieldType = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23517d0
+bool AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Apply(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination)
+        object->EditTrade().ChangeDestinationYieldPerImprovementAtDestination(
+            m_YieldType, m_ImprovementType, GameCore::FixedPoint(m_Amount));
+    if (b_AffectsOrigin)
+        object->EditTrade().ChangeOriginYieldPerImprovementAtDestination(
+            m_YieldType, m_ImprovementType, GameCore::FixedPoint(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x2351870
+bool AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Remove(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination)
+        object->EditTrade().ChangeDestinationYieldPerImprovementAtDestination(
+            m_YieldType, m_ImprovementType,
+            GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
+    if (b_AffectsOrigin)
+        object->EditTrade().ChangeOriginYieldPerImprovementAtDestination(
+            m_YieldType, m_ImprovementType,
+            GameCore::FixedPoint(static_cast<int>(0u - m_Amount)));
     return true;
 }
 
