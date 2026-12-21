@@ -301,7 +301,9 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Player::Instance": [("Processor", "0x2b5ae01, 0x2b5ae0d")],
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
         "String::Buffer::Writer": [("Buffer", "0x2c6a3b0")],
-        "GameCore::Emergency::Instance": [("Manager", "0x2930220, 0x29308a0")],
+        "GameCore::Emergency::Instance": [
+            ("Manager", "0x2930220, 0x29308a0"),
+            ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
         "GameCore::City::Buildings": [("GameCore::Cache::City::Buildings", "0x270dd70")],
         "GameCore::City::Instance": [("GameCore::Cache::City::Instance", "0x271abb0")],
         "GameCore::Map::Instance": [("GameCore::Cache::Map::Instance", "0x27c3480, 0x27c34a0")],
