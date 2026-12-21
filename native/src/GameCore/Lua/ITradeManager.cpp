@@ -8,7 +8,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "lua_State.hpp"
-#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/TradeArguments.inl"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "FixedPointT.inl"
 
@@ -82,19 +82,6 @@ int32 ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State* L) {
     const auto yield = YieldTypes(lua_tointeger(L, 4));
     lua_pushnumber(L, trade->CalculateYieldFromIncomingRoutes(city, yield).AsFloat());
     return 1;
-}
-
-// Linux XP2 RVA 0x2ce0e40
-static bool GetOriginAndDestination(lua_State* L, int first, Player::CityID& origin, Player::CityID& destination) {
-    // Even routes without a resource need a slot after the four city fields.
-    if (lua_gettop(L) >= first + 4) {
-        const auto owner = PlayerTypes(lua_tointeger(L, first));
-        origin.ComponentID::Set(owner, lua_tointeger(L, first + 1));
-        const auto other = PlayerTypes(lua_tointeger(L, first + 2));
-        destination.ComponentID::Set(other, lua_tointeger(L, first + 3));
-        return true;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x2ce0ec0

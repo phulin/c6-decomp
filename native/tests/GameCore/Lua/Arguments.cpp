@@ -1,4 +1,4 @@
-#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/TradeArguments.inl"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/IPlayerTechs.hpp"
 #include "GameCore/Lua/IGameReligion.hpp"
@@ -7,10 +7,6 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <stdexcept>
-
-namespace GameCore::Lua {
-bool GetOriginAndDestination(lua_State*, int, Player::CityID&, Player::CityID&);
-}
 
 namespace {
 void check(bool ok, const char* reason) {
