@@ -30,7 +30,7 @@ namespace GameCore::Map::Terrain {
 const int Manager_CurrentVersion = 6;
 
 // Linux XP2 RVA 0x2df1410
-bool IsNamedTerritoryInList(
+static bool IsNamedTerritoryInList(
     const eastl::vector<NamedTerritory, eastl::allocator>& list, int type) {
     const auto* current = list.begin();
     const auto* end = list.end();
