@@ -328,6 +328,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Cache::Map::Player::Visibility::Instance", "0x27f4b68")],
         "GameCore::Map::Plot::Instance": [
             ("GameCore::Map::Terrain::Builder", "0x2d16d50"),
+            ("GameCore::Map::Landmass::Builder", "0x2cee7e8, 0x2cee925, 0x2ceea4f"),
             ("GameCore::Map::CityPlots", "0x2a41bb0, 0x2a41c30"),
             ("GameCore::Map::FeaturePlots", "0x2a429b0"),
             ("GameCore::Map::UnitContainer", "0x2a4eb4d, 0x2a4eb78"),
