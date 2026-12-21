@@ -113,6 +113,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # CityCommand::Init assigns a ComponentID (0x1fcd6d0). The XP2
+        # constructor at 0x2d21070 sees the nonthrowing assignment and
+        # tail-calls Init after constructing its request member.
+        if (source.resolve() == ROOT / "native/src/GameCore/Messages/CityCommand.cpp"
+                and "GameCore/Player/ComponentID.cpp" not in includes):
+            context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.
