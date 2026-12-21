@@ -52,23 +52,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x220a070
 void Religion::SetColor(const char * color) {
-    m_Color = color ? color : "";
+    if (color) m_Color = color;
+    else m_Color.Empty();
 }
 
 // Linux XP2 RVA 0x220a090
 void Religion::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
 }
 
 // Linux XP2 RVA 0x220a0b0
 void Religion::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x220a0d0
 void Religion::SetReligionType(const char * religionType) {
-    m_ReligionType = religionType ? religionType : "";
-    m_ReligionTypeHash = religionType ? GameCore::Utilities::MakeHash(religionType) : 0;
+    if (religionType) {
+        m_ReligionType = religionType;
+        m_ReligionTypeHash = GameCore::Utilities::MakeHash(religionType);
+    } else {
+        m_ReligionType.Empty();
+        m_ReligionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231dc90
