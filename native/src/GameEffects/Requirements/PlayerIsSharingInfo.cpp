@@ -39,18 +39,21 @@ const char* PlayerIsSharingInfo::GetTypeName() {
 RequirementState PlayerIsSharingInfo::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    const auto* context = owner->GetPlayer();
-    const auto* subject = target->GetPlayer();
-    if (!context || !subject) return RequirementState::NotMet;
-    int count = context->GetDiplomacy().HasDeclaredFriendship(subject->GetID());
-    count += context->GetDiplomacy().HasOpenBordersFrom(subject->GetID());
-    count += context->GetDiplomacy().HasDelegationAt(subject->GetID());
-    count += context->GetDiplomacy().HasEmbassyAt(subject->GetID());
-    count += subject->GetDiplomacy().HasDelegationAt(context->GetID());
-    count += subject->GetDiplomacy().HasEmbassyAt(context->GetID());
-    return (m_bSharingInfoWell ? count > 2 : count <= 1)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner && target) {
+        const auto* context = owner->GetPlayer();
+        const auto* subject = target->GetPlayer();
+        if (context && subject) {
+            int count = context->GetDiplomacy().HasDeclaredFriendship(subject->GetID());
+            if (context->GetDiplomacy().HasOpenBordersFrom(subject->GetID())) ++count;
+            count += context->GetDiplomacy().HasDelegationAt(subject->GetID());
+            count += context->GetDiplomacy().HasEmbassyAt(subject->GetID());
+            count += subject->GetDiplomacy().HasDelegationAt(context->GetID());
+            count += subject->GetDiplomacy().HasEmbassyAt(context->GetID());
+            if (m_bSharingInfoWell && count > 2) return RequirementState::Met;
+            if (!m_bSharingInfoWell && count <= 1) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
