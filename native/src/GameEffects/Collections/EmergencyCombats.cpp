@@ -59,15 +59,18 @@ bool EmergencyCombats::ObjectRelevant(const ModifierObjectReference& object) con
     auto* proposal = object->QueryInterface<IProposedCombatInterface>();
     if (!proposal) return false;
     const auto* combat = proposal->GetCombat();
-    return (combat->AttackingUnit && emergency->ContainsPlayerID(combat->AttackingUnit->GetOwner())) ||
-           (combat->AttackingDistrict && emergency->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) ||
-           (combat->DefendingUnit && emergency->ContainsPlayerID(combat->DefendingUnit->GetOwner())) ||
-           (combat->DefendingDistrict && emergency->ContainsPlayerID(combat->DefendingDistrict->GetOwner()));
+    if (combat->AttackingUnit && emergency->ContainsPlayerID(combat->AttackingUnit->GetOwner())) goto relevant;
+    if (combat->AttackingDistrict && emergency->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) goto relevant;
+    if (combat->DefendingUnit && emergency->ContainsPlayerID(combat->DefendingUnit->GetOwner())) goto relevant;
+    if (combat->DefendingDistrict && emergency->ContainsPlayerID(combat->DefendingDistrict->GetOwner())) goto relevant;
+    return false;
+relevant:
+    return true;
 }
 
 // Linux XP2 RVA 0x239c540
 void EmergencyCombats::OnCombatProposed(const ModifierObjectReference& object) {
-    if (ObjectRelevant(object)) AddItem(object);
+    if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
 }
 
 } // namespace GameEffects::Collections
