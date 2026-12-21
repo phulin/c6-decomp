@@ -1,14 +1,20 @@
 #include "GameEffects/Effects/DiplomacySettledCities.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/PromiseTypes.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
@@ -17,6 +23,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include <cstdlib>
 
 // Linux XP2 RVA 0x2367c10
 bool GameEffects::Effects::DiplomacySettledCities::SupportsRemove() const {
@@ -24,6 +31,50 @@ bool GameEffects::Effects::DiplomacySettledCities::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2367940
+bool DiplomacySettledCities::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_Penalty = args.GetNumericValue("Penalty", 3).AsInt();
+    m_IncludeCapital = args.GetBooleanValue("IncludeCapital", false);
+    m_Range = std::abs(args.GetNumericValue("Range", 8).AsInt());
+    return true;
+}
+
+// Linux XP2 RVA 0x2367a50
+bool DiplomacySettledCities::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
+        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, sinceTurn, nullptr);
+    return count > 0;
+}
+
+// Linux XP2 RVA 0x2367aa0
+bool DiplomacySettledCities::CanSendStatement(GameCore::PlayerTypes otherPlayer, int modifierId) {
+    const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int gameStartTurn = GameCore::Context::Globals::GetGame()->GetGameStartTurn();
+    const uint messageSentTurn = GetOwner()->GetDiplomacy().GetBlackboard().Get<uint>(
+        modifierId, MESSAGE_SENT_TURN, static_cast<int>(otherPlayer));
+    if (!GetOwner()->IsHuman() && GetOwner()->GetDiplomacy().HasMet(otherPlayer) &&
+        (!messageSentTurn || currentTurn - static_cast<int>(messageSentTurn) > GetMessageThrottleTurns()) &&
+        currentTurn != gameStartTurn && HasNewIncursions(otherPlayer, messageSentTurn))
+        return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2367b80
+bool DiplomacySettledCities::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const GameCore::PlayerTypes otherPlayer = object->GetID();
+    const int count = GameCore::Context::Globals::GetPlayer(owner).GetDiplomacy().GetIncursionsSince(
+        otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, 0, nullptr);
+    int modifierValue = 0;
+    if (count > 0)
+        modifierValue = -count * m_Penalty;
+    SetModifierValue(modifierValue);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x2367920
 const char * DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SETTLED_CITIES"; }
