@@ -424,15 +424,13 @@ bool Graph::Validate() const {
         Edge* found = nullptr;
         m_kEdgeMap.Find(edge->GetID(), &found);
         if (found != edge) return false;
-        const auto& from = edge->m_kFromVertex.get();
-        const auto& to = edge->m_kToVertex.get();
-        auto origin = m_kOriginMap.find(from);
+        auto origin = m_kOriginMap.find(edge->m_kFromVertex.get());
         if (!(origin != m_kOriginMap.end())) return false;
-        origin->second.Find(to, &found);
+        origin->second.Find(edge->m_kToVertex.get(), &found);
         if (found != edge) return false;
-        auto destination = m_kDestinationMap.find(to);
+        auto destination = m_kDestinationMap.find(edge->m_kToVertex.get());
         if (!(destination != m_kDestinationMap.end())) return false;
-        destination->second.Find(from, &found);
+        destination->second.Find(edge->m_kFromVertex.get(), &found);
         if (found != edge) return false;
     }
     unsigned origins = 0;
