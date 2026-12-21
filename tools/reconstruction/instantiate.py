@@ -39,7 +39,10 @@ def factories(tree, batch_size=32):
             yield f"{key}_{start // batch_size}", "\n".join(includes + [""] + definitions) + "\n"
 
 
+LUA_INSTANCES = ("ScopedInstance", "ScopedVirtualInstance", "StaticInstance", "StaticVirtualInstance")
+
 FAMILIES = {
+    **{"GameCore::Lua::" + family: (f"GameCore/Lua/{family}.inl",) for family in LUA_INSTANCES},
     "GameCore::Lua::MethodWrapper": (
         "GameCore/Lua/ScopedVirtualInstance.inl", "GameCore/Lua/StaticInstance.inl",
         "GameCore/Lua/StaticVirtualInstance.inl"),
@@ -78,7 +81,8 @@ FAMILIES = {
 # These containers have type-dependent operations. A quest unique_ptr
 # cannot use the copy initializer. Some queue elements have no equality
 # operator. Instantiate only operations observed in XP2.
-MEMBERS = {"GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
+MEMBERS = {"GameCore::Lua::" + family for family in LUA_INSTANCES} | {
+           "GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
            "GameCore::Utilities::Queue", "GameCore::Utilities::WeightedVector"}
 
 
@@ -87,7 +91,7 @@ def member_signatures(records):
         owner = item["name"]
         if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
             continue
-        if owner.startswith("GameCore::Lua::MethodWrapper<") and "::AI::" in owner:
+        if owner.startswith("GameCore::Lua::") and "::AI::" in owner:
             continue
         allocator = owner.startswith("GameEffects::Memory::Allocator<")
         if allocator and not owner.startswith("GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::"):

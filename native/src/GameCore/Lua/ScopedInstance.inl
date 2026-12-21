@@ -5,29 +5,39 @@
 
 namespace GameCore::Lua {
 
-namespace detail {
+// Linux XP2 template ScopedInstance.GetStartingArgIndex
 template<class Derived, class InstanceType>
-InstanceType* getScopedInstance(lua_State* L, int index, bool errorOnFail) {
+const int ScopedInstance<Derived, InstanceType>::GetStartingArgIndex() {
+    return PARAM_START_INDEX;
+}
+
+// Linux XP2 template ScopedInstance.GetInstance
+template<class Derived, class InstanceType>
+InstanceType* ScopedInstance<Derived, InstanceType>::GetInstance(lua_State* L, int idx, bool bErrorOnFail) {
     const int top = lua_gettop(L);
     InstanceType* result = nullptr;
-    if (CheckScopedInstanceType(L, index, Derived::GetTypeName())) {
-        if (lua_type(L, index) == table) {
-            lua_getfield(L, index, "__instance");
-            if (lua_type(L, -1) == lightUserdata)
+    bool missing = true;
+    if (CheckScopedInstanceType(L, idx, Derived::GetTypeName())) {
+        if (lua_type(L, idx) == detail::table) {
+            lua_getfield(L, idx, "__instance");
+            if (lua_type(L, -1) == detail::lightUserdata) {
                 result = static_cast<InstanceType*>(lua_touserdata(L, -1));
+                missing = result == nullptr;
+            }
         }
         lua_settop(L, top);
     }
-    if (!result && errorOnFail) {
-        if (index == 1)
+    if (missing && bErrorOnFail) {
+        if (idx == 1)
             luaL_error(L, "Not a valid instance.  Either the instance is NULL or you used '.' instead of ':'.");
         Derived::HandleMissingInstance(L);
     }
     return result;
 }
 
-template<class Derived, class InstanceType, class PushMethods>
-void pushScopedInstance(lua_State* L, InstanceType* object, PushMethods pushMethods) {
+// Linux XP2 template ScopedInstance.Push
+template<class Derived, class InstanceType>
+void ScopedInstance<Derived, InstanceType>::Push(lua_State* L, InstanceType* object) {
     if (!object) {
         lua_pushnil(L);
         return;
@@ -50,7 +60,7 @@ void pushScopedInstance(lua_State* L, InstanceType* object, PushMethods pushMeth
         lua_rawset(L, -3);
         lua_pushvalue(L, -1);
         lua_setglobal(L, Derived::GetTypeName());
-        pushMethods();
+        Derived::PushMethods(L, lua_gettop(L));
     }
 
     const int type = lua_gettop(L);
@@ -77,27 +87,6 @@ void pushScopedInstance(lua_State* L, InstanceType* object, PushMethods pushMeth
     }
     lua_remove(L, instances);
     lua_remove(L, type);
-}
-} // namespace detail
-
-// Linux XP2 template ScopedInstance.GetStartingArgIndex
-template<class Derived, class InstanceType>
-const int ScopedInstance<Derived, InstanceType>::GetStartingArgIndex() {
-    return PARAM_START_INDEX;
-}
-
-// Linux XP2 template ScopedInstance.GetInstance
-template<class Derived, class InstanceType>
-InstanceType* ScopedInstance<Derived, InstanceType>::GetInstance(lua_State* L, int idx, bool bErrorOnFail) {
-    return detail::getScopedInstance<Derived, InstanceType>(L, idx, bErrorOnFail);
-}
-
-// Linux XP2 template ScopedInstance.Push
-template<class Derived, class InstanceType>
-void ScopedInstance<Derived, InstanceType>::Push(lua_State* L, InstanceType* object) {
-    detail::pushScopedInstance<Derived>(L, object, [L] {
-        Derived::PushMethods(L, lua_gettop(L));
-    });
 }
 
 // Linux XP2 template ScopedInstance.DefaultHandleMissingInstance
