@@ -40,11 +40,11 @@ bool UnitNearestOwnerCity::GetItems(ModifierObjectReferenceList& items) {
         const auto* unit = unitInterface->GetUnit();
         if (unit && unit->GetPlot()) {
             const auto* city = player->GetCities().FindClosest(unit->GetPlot(), true, player->GetID());
-            if (city) items.push_back(MakeObject(city));
+            if (city) items.emplace_back(MakeObject(city));
         }
     } else {
         auto* city = owner->TryQueryInterface<ICityInterface>();
-        if (playerInterface && city && city->GetCity()) items.push_back(MakeObject(city->GetCity()));
+        if (playerInterface && city && city->GetCity()) items.emplace_back(MakeObject(city->GetCity()));
     }
     return true;
 }
@@ -70,7 +70,7 @@ bool UnitNearestOwnerCity::OnInitialize(const CollectionParameters& parameters) 
 void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(GameCore::City::Instance* city) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     const auto id = owner ? owner->GetPlayerId() : GameCore::PlayerTypes::NO_PLAYER;
-    if (id == city->GetOwner()) Invalidate();
+    if (city->GetOwner() == id) Invalidate();
 }
 
 } // namespace GameEffects::Collections
