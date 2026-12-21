@@ -5,8 +5,11 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -28,6 +31,19 @@ const char * PlayerHasBuilding::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_B
 
 // Linux XP2 RVA 0x23bc5a0
 void PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bc5b0
+bool PlayerHasBuilding::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x2413cf0
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool original) {
+            if (city && original) OnBuildingCompleted(city, building, original);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23bc6c0
 // Linux XP2 RVA 0x23bc720
