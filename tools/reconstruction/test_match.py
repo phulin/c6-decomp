@@ -35,6 +35,30 @@ class MatcherTest(unittest.TestCase):
     def check(self):
         return compare(self.image, self.sym, self.obj, self.candidate)
 
+    def test_switch_values_require_the_entire_read_only_table(self):
+        self.external = Symbol("", 3, 3, 0, 0)
+        self.obj.literal = lambda s: None
+        table = SimpleNamespace(kind=1, name=".rodata..Lswitch.table.method", offset=2, size=8, flags=2)
+        self.obj.sections = [None, None, None, table]
+        self.obj.locals = {}
+        values = struct.pack("<ii", 2, 5)
+        self.obj.data = b"xx" + values
+        self.image.literal_matches = lambda addr, data: (addr, data) == (0x3000, values)
+        result = self.resolve(PC32, 0x3000)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["size"], 8)
+        self.assertEqual(self.resolve(PC32, 0x3004).status, "unresolved")
+        self.obj.data = b"xx" + struct.pack("<ii", 2, 6)
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.obj.data = b"xx" + values
+        for field, invalid in (("flags", 3), ("size", 4), ("name", ".rodata..Lswitch.table.other")):
+            original = getattr(table, field)
+            setattr(table, field, invalid)
+            self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+            setattr(table, field, original)
+        self.obj.relocations[3] = [Relocation(0, PC32, self.external, 0)]
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+
     def test_jump_table_verifies_every_case_against_its_function(self):
         self.external = Symbol("", 3, 3, 0, 0)
         self.obj.literal = lambda s: None
