@@ -39,19 +39,21 @@ RequirementReference RequirementFactory<Requirement>::Create(const RequirementPa
 // Linux XP2 template RequirementFactory.ExtendArguments
 template<class Requirement>
 bool RequirementFactory<Requirement>::ExtendArguments(RequirementDefinitionReference& definition) const {
+    bool changed = false;
     TypeInfo info;
     Requirement::GetTypeInfo(info);
     auto& arguments = definition->EditArguments();
-    bool changed = false;
     for (const auto& argument : info.GetArguments()) {
-        if (!argument.HasDefaultValue()) continue;
-        // Linux XP2 template RequirementFactory.MatchesName
-        const auto matches = [&argument](const ArgumentDefinition& existing) {
-            return existing.Name == argument.GetName();
-        };
-        if (std::none_of(arguments.begin(), arguments.end(), matches)) {
-            arguments.emplace_back(argument.GetName(), argument.GetDefaultValue());
-            changed = true;
+        if (argument.HasDefaultValue()) {
+            // Linux XP2 template RequirementFactory.MatchesName
+            const auto it = std::find_if(arguments.begin(), arguments.end(),
+                [&argument](const ArgumentDefinition& existing) {
+                    return existing.Name == argument.GetName();
+                });
+            if (it == arguments.end()) {
+                arguments.emplace_back(argument.GetName(), argument.GetDefaultValue());
+                changed = true;
+            }
         }
     }
     return changed;

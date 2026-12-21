@@ -9,6 +9,10 @@ def factory_context(root, text):
     # them lets Clang eliminate calls to empty GetTypeInfo implementations
     # and fold checks on Initialize when the result is constant.
     includes = []
+    # ExtendArguments (0x2450b40) reads TypeInfoArgument values before
+    # emplacing a default. XP2 can see that the getters preserve the vector.
+    if '#include "GameEffects/Factories/RequirementFactory.inl"' in text:
+        includes.append('#include "GameEffects/TypeInfo.cpp"')
     for line in text.splitlines():
         if line.startswith('#include "GameEffects/') and line.endswith('.hpp"'):
             path = line.split('"')[1].removesuffix(".hpp") + ".cpp"
