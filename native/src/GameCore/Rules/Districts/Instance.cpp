@@ -83,6 +83,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -93,10 +94,14 @@ void GameCore::Rules::Districts::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Districts {
 
 // Linux XP2 RVA 0x2be2c20
-bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xd3def9cc) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2be2c40
-bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == 0xd3def9cc; }
 
 // Linux XP2 RVA 0x2be2d70
 uint Instance::GetID() const { return 0xd3def9cc; }
@@ -119,7 +124,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2be2b90
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Districts.cpp",
+            25, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -144,12 +153,20 @@ namespace GameCore::Rules::Districts {
 
 // Linux XP2 RVA 0x2be2cf0
 bool Instance::IsActive(const District::Instance* district) {
-    return district && district->IsComplete() && !district->IsMarkedForDelete();
+    if (district) {
+        if (district->IsComplete()) {
+            if (!district->IsMarkedForDelete()) return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2be2d20
 bool Instance::IsFunctioning(const District::Instance* district) {
-    return IsActive(district) && district && !district->IsPillaged();
+    if (IsActive(district) && district) {
+        if (!district->IsPillaged()) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Rules::Districts
