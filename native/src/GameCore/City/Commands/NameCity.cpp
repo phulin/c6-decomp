@@ -9,11 +9,16 @@
 #include "GameCore/District/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281c320
-GameCore::City::Commands::NameCity * NameCity::Create() { return new NameCity(); }
+GameCore::City::Commands::NameCity * NameCity::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.cpp",
+        21, 51, 0) NameCity();
+}
 
 // Linux XP2 RVA 0x281c2f0
 void NameCity::Register() {
@@ -32,7 +37,9 @@ bool NameCity::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
 
 // Linux XP2 RVA 0x281c690
 SharedParameters::InstanceRef NameCity::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.cpp",
+        128, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x281c820
