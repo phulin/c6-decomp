@@ -14,7 +14,9 @@ const ::Data::TypedVariant & GameCore::Reporting::Value::GetValue() const { retu
 namespace GameCore::Reporting {
 
 // Linux XP2 RVA 0x2d4c920
-Value::~Value() = default;
+Value::~Value() {
+    ::Data::TypedVariantManager::GetDefault()->DestroyVariant(m_kVariant);
+}
 
 // Linux XP2 RVA 0x2d4c970
 Value::Value(uint key, bool bValue) : m_uiKey(key) {
