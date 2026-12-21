@@ -144,16 +144,16 @@ BarbarianNameTypes Manager::GetTribeType(int tribe) const {
 
 // Linux XP2 RVA 0x282ef30
 PlotCoord Manager::GetCampForTribe(PlayerTypes player, int tribeIndex) {
-    if (m_player->GetID() == player && tribeIndex >= 0 && tribeIndex < int(m_tribes.get().size()) &&
-        m_tribes.get()[tribeIndex].IsAlive()) return m_tribes.get()[tribeIndex].m_campLocation;
-    return PlotCoord();
+    if (m_player->GetID() != player) return PlotCoord();
+    if (tribeIndex < 0 || tribeIndex >= int(m_tribes.get().size())) return PlotCoord();
+    if (!m_tribes.get()[tribeIndex].IsAlive()) return PlotCoord();
+    return m_tribes.get()[tribeIndex].m_campLocation;
 }
 
 // Linux XP2 RVA 0x282ec50
 bool Manager::IsDefender(UnitTypes unitType) const {
-    for (auto type : m_defenderTypes.get())
-        if (type == unitType) return true;
-    return false;
+    return std::find(m_defenderTypes.get().begin(), m_defenderTypes.get().end(), unitType) !=
+           m_defenderTypes.get().end();
 }
 
 // Linux XP2 RVA 0x282eec0
@@ -353,7 +353,8 @@ int Manager::GetPreviousCampDistanceFromPlot(int iPlotIndex) const {
         const int index = camp.GetPlotIndex();
         if (index < 0) continue;
         const int distance = map->GetPlotDistance(iPlotIndex, index);
-        if (!found || distance < closest) closest = distance;
+        if (found && distance >= closest) continue;
+        closest = distance;
         found = true;
     }
     return closest;
