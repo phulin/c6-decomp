@@ -15,6 +15,8 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
 
+#include <cstddef>
+
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x23a02c0
@@ -41,7 +43,7 @@ bool TeamDistricts::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
     if (!owner) return true;
     const auto team = owner->GetTeam();
-    unsigned count = 0;
+    std::size_t count = 0;
     for (const auto* player : players) {
         if (!player->IsAlive() || player->GetTeam() != team) continue;
         count += player->GetDistricts().GetCount();
