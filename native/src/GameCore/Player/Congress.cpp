@@ -42,11 +42,16 @@
 #include "GameCore/Player/ResolutionEffectRefund.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a65ae0
-GameCore::Player::Congress * Congress::Create() { return new Congress; }
+GameCore::Player::Congress * Congress::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Congress.cpp",
+        122, 51, 0) Congress();
+}
 
 // Linux XP2 RVA 0x2a664f0
 void Congress::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
@@ -223,7 +228,7 @@ GameCore::Player::Congress & Congress::Edit(GameCore::Player::IInstance & kPlaye
 
 // Linux XP2 RVA 0x2c4f0d0
 void Congress::StoreDiplomaticFavorEnteringCongress() {
-    m_iPlayerFavorEnteringCongress = m_iPlayerFavor.get();
+    CopyAssignment(m_iPlayerFavorEnteringCongress, m_iPlayerFavor.get());
 }
 
 } // namespace GameCore::Player
