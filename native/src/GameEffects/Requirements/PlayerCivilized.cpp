@@ -1,10 +1,14 @@
 #include "GameEffects/Requirements/PlayerCivilized.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -24,6 +28,26 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237c700
 void PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237c710
+bool PlayerCivilized::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iClearedBanditCampValue = args.GetNumericValue(
+        "ClearedCampValue", GameEffects::ArgumentNumeric(1)).AsInt();
+    m_iIgnoredBanditCampValue = args.GetNumericValue(
+        "IgnoredCampValue", GameEffects::ArgumentNumeric(1)).AsInt();
+    m_iCampToCityDistanceThreshold = args.GetNumericValue(
+        "CampToCityDistance", GameEffects::ArgumentNumeric(10)).AsInt();
+    m_iTotalScoreThreshold = args.GetNumericValue(
+        "TotalScoreThreshold", GameEffects::ArgumentNumeric(0)).AsInt();
+    m_bBelowThreshold = args.GetBooleanValue("BelowThreshold", false);
+    m_OnTurnStartedHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2400270
+        [this](GameCore::Player::Instance* player) {
+            OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x237c980
 // Linux XP2 RVA 0x237c9e0
