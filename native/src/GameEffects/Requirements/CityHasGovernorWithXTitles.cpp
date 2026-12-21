@@ -59,12 +59,16 @@ RequirementState CityHasGovernorWithXTitles::Test() {
     auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
     auto* city = view ? view->EditCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
-    if (!governor || (!governor->IsEstablished() && m_Established)) return RequirementState::NotMet;
-    return governor->GetNumTitles() >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (!city) goto not_met;
+    {
+        const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+        const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
+        if (!governor) goto not_met;
+        if (!governor->IsEstablished() && m_Established) goto not_met;
+        if (governor->GetNumTitles() >= m_Amount) return RequirementState::Met;
+    }
+not_met:
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
