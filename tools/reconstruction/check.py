@@ -119,6 +119,11 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     inline = set()
     table = native / "ports.tsv"
     if not headers_only and table.exists():
+        # Value's last batched getter moved to Value.inl and is emitted by
+        # notification callers. Keep its constructors in the original batch.
+        value = native / "src/GameCore/Reporting/Value.cpp"
+        if value.is_file():
+            paths.add(value)
         with table.open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
                 path = (native / row["output"]).resolve()
