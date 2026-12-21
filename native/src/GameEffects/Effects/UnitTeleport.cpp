@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/UnitTeleport.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -20,8 +21,9 @@ bool UnitTeleport::Initialize(const GameEffects::EffectParameters & parameters) 
     GameEffects::ArgumentProcessor args(parameters);
     m_iMinRange = args.GetNumericValue("MinRange", 0).AsInt();
     m_iMaxRange = args.GetNumericValue("MaxRange", 9999).AsInt();
-    m_iMinRange = std::max(m_iMinRange, 0);
-    m_iMaxRange = std::max(m_iMaxRange, m_iMinRange);
+    if (m_iMinRange < 0) m_iMinRange = 0;
+    if (m_iMaxRange < 0) m_iMaxRange = 0;
+    if (m_iMaxRange < m_iMinRange) m_iMaxRange = m_iMinRange;
     return true;
 }
 
