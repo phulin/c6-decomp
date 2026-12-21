@@ -57,12 +57,17 @@ RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
     const auto* context = GetContext()->QueryInterface<IPlotInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
     const auto* map = GameCore::Context::Globals::GetMap();
-    if (!subject || !context || !map) return RequirementState::NeverMet;
-    const auto a = context->GetPlotLocation();
-    const auto b = subject->GetPlotLocation();
-    if (!a.IsValid() || !b.IsValid()) return RequirementState::NotMet;
-    const int distance = map->GetPlotDistance(a, b);
-    return m_MinDistance <= distance && distance <= m_MaxDistance ? RequirementState::Met : RequirementState::NotMet;
+    if (subject && context && map) {
+        const auto a = context->GetPlotLocation();
+        const auto b = subject->GetPlotLocation();
+        if (!a.IsValid() || !b.IsValid()) return RequirementState::NotMet;
+        const int distance = map->GetPlotDistance(a, b);
+        if (distance >= m_MinDistance && distance <= m_MaxDistance) {
+            return RequirementState::Met;
+        }
+        return RequirementState::NotMet;
+    }
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
