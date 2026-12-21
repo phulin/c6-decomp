@@ -53,7 +53,9 @@ For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
 the native archive. The comparison includes concrete GameEffects methods
 in their factory units to reproduce the visibility of definitions in
-`_GameEffects_XP2_All.cpp`. These units are for code generation only.
+`_GameEffects_XP2_All.cpp`. The definition repository also sees the collection builder definitions
+from `_Definitions_XP2_All.cpp`, including the SQL getters that Clang
+reduces to string literals. These units are for code generation only.
 The `copies` table records each candidate source and
 linkage. Every copy must match for an address to count. Different results
 among copies are reported as `mixed` unless all are exact or relocated.

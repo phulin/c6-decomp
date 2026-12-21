@@ -116,6 +116,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
+        # _Definitions_XP2_All.cpp defines the SQL getters and their consumers
+        # together (e.g. 0x21e7ca0 and 0x224a0a0). Expose their actual bodies
+        # so the collection builder can see constant query strings.
+        if source.resolve() == ROOT / "native/src/GameCore/Definition/Repository.cpp":
+            for stem in re.findall(r'^#include "(GameCore/Definition/\w+CollectionBuilder)\.hpp"',
+                                   source.read_text(), re.MULTILINE):
+                path = stem + ".cpp"
+                if path not in includes and (ROOT / "native/src" / path).is_file():
+                    context.extend(["-include", path])
         # The factories and these definitions share _GameEffects_XP2_All.cpp.
         # Seeing the getters and constructors changes exception cleanup and
         # whether the vector end pointer can be reused after the getter calls.
