@@ -15,6 +15,11 @@
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -43,6 +48,40 @@ void PlotUnitCityHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
+// Linux XP2 RVA 0x23c81c0
+bool PlotUnitCityHasAnyDistrict::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
+
+    const auto& subject = GetSubject();
+    if (!subject->QueryInterface<IPlotInterface>()) return false;
+
+    if (subject->TryQueryInterface<IUnitInterface>()) {
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x2418bb0
+            [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(unit, from, to);
+            });
+        m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+            // Linux XP2 RVA 0x2418c90
+            [this](const GameCore::District::Instance* district, bool) {
+                OnDistrictUpdated(district);
+            });
+        // Linux XP2 RVA 0x2418d70
+        auto changed = [this](const GameCore::District::Instance* district) {
+            OnDistrictUpdated(district);
+        };
+        m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        if (m_bMustBeFunctioning) {
+            signals.OnDistrictPillaged.Subscribe(changed);
+            signals.OnDistrictRepaired.Subscribe(changed);
+        }
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x23c8680
 void PlotUnitCityHasAnyDistrict::OnUnitMoved(
     GameCore::Unit::Instance * pUnit,
@@ -50,6 +89,14 @@ void PlotUnitCityHasAnyDistrict::OnUnitMoved(
     const GameCore::PlotCoord &) {
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c86f0
+void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Instance* district) {
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!district) return;
+    if (!view) return;
+    if (view->GetPlotLocation() == district->GetLocation()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c85d0
