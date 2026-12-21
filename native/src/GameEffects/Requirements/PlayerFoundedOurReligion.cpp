@@ -62,4 +62,28 @@ RequirementState PlayerFoundedOurReligion::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x237f100
+void PlayerFoundedOurReligion::OnCityChangesReligion(
+    GameCore::City::Instance* pkCity,
+    GameCore::ReligionTypes eFromReligion,
+    GameCore::ReligionTypes eToReligion) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context) {
+        if (subject) {
+            const auto* owner = context->GetPlayer();
+            const auto* player = subject->GetPlayer();
+            if (owner) {
+                if (player) {
+                    if (pkCity && pkCity->GetOwner() == owner->GetID()) {
+                        const auto religion = player->GetReligion().GetReligionTypeCreated();
+                        if (religion == eFromReligion || religion == eToReligion)
+                            Invalidate();
+                    }
+                }
+            }
+        }
+    }
+}
+
 } // namespace GameEffects::Requirements
