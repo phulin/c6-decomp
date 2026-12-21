@@ -65,36 +65,36 @@ void Manager::PrepareEmergencyForCongress(PlayerTypes eTarget, EmergencyTypes eE
 // Linux XP2 RVA 0x292ea20
 const Instance * Manager::GetEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType) const {
     for (auto& entry : m_Emergencies)
-        if (entry.GetTarget() == eTarget && (int(eEmergencyType) == -1 || entry.GetType() == eEmergencyType) &&
-            !entry.IsExpired()) return &entry;
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            !entry.bExpired) return &entry;
     for (auto& entry : m_tempEmergencies)
-        if (entry.GetTarget() == eTarget && entry.GetType() == eEmergencyType) return &entry;
+        if (entry.eTarget == eTarget && entry.eEmergencyType == eEmergencyType) return &entry;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x292e830
 Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType) {
     for (auto& entry : m_Emergencies)
-        if (entry.GetTarget() == eTarget && (int(eEmergencyType) == -1 || entry.GetType() == eEmergencyType) &&
-            !entry.IsExpired()) return &entry;
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            !entry.bExpired) return &entry;
     for (auto& entry : m_tempEmergencies)
-        if (entry.GetTarget() == eTarget && entry.GetType() == eEmergencyType) return &entry;
+        if (entry.eTarget == eTarget && entry.eEmergencyType == eEmergencyType) return &entry;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x292eb20
 const Instance * Manager::GetEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) const {
     for (auto& entry : m_Emergencies)
-        if (entry.GetTarget() == eTarget && (int(eEmergencyType) == -1 || entry.GetType() == eEmergencyType) &&
-            entry.GetStartingTurn() == iStartingTurn) return &entry;
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            entry.iStartingTurn == iStartingTurn) return &entry;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x292e950
 Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
     for (auto& entry : m_Emergencies)
-        if (entry.GetTarget() == eTarget && (int(eEmergencyType) == -1 || entry.GetType() == eEmergencyType) &&
-            entry.GetStartingTurn() == iStartingTurn) return &entry;
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            entry.iStartingTurn == iStartingTurn) return &entry;
     return nullptr;
 }
 
@@ -102,31 +102,36 @@ Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergency
 void Manager::GetPlayersEmergencies(::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > & arrayToFill, PlayerTypes eMember) const {
     arrayToFill.clear();
     for (auto& entry : m_Emergencies)
-        if (!entry.IsExpired() && entry.ContainsPlayerID(eMember)) arrayToFill.push_back(&entry);
+        if (!entry.bExpired && entry.ContainsPlayerID(eMember)) arrayToFill.push_back(&entry);
 }
 
 // Linux XP2 RVA 0x292eee0
 void Manager::EditPlayersEmergencies(::Types::Vector<Instance *, ::Types::LinearAlloc::Default<1, 0> > & arrayToFill, PlayerTypes eMember) {
     arrayToFill.clear();
     for (auto& entry : m_Emergencies)
-        if (!entry.IsExpired() && entry.ContainsPlayerID(eMember)) arrayToFill.push_back(&entry);
+        if (!entry.bExpired && entry.ContainsPlayerID(eMember)) arrayToFill.push_back(&entry);
 }
 
 // Linux XP2 RVA 0x292ecf0
 ::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > Manager::GetPlayersEmergencies(PlayerTypes eMember, EmergencyTypes eEmergency) const {
     EmergencyItemConstReferences result;
-    for (const auto& entry : m_Emergencies)
-        if (!entry.IsExpired() && (int(eEmergency) == -1 || entry.GetType() == eEmergency) &&
-            entry.ContainsPlayerID(eMember)) result.push_back(&entry);
+    for (const auto& entry : m_Emergencies) {
+        if (entry.bExpired) continue;
+        if (int(eEmergency) != -1 && entry.GetType() != eEmergency) continue;
+        if (entry.ContainsPlayerID(eMember)) result.push_back(&entry);
+    }
     return result;
 }
 
 // Linux XP2 RVA 0x292edf0
 ::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > Manager::GetPlayersCompletedEmergencies(PlayerTypes eMember, EmergencyTypes eEmergency) const {
     EmergencyItemConstReferences result;
-    for (const auto& entry : m_Emergencies)
-        if (entry.GetType() == eEmergency && entry.ContainsPlayerID(eMember) && entry.IsComplete())
-            result.push_back(&entry);
+    for (const auto& entry : m_Emergencies) {
+        if (entry.GetType() != eEmergency) continue;
+        if (!entry.ContainsPlayerID(eMember)) continue;
+        if (!entry.bComplete) continue;
+        result.push_back(&entry);
+    }
     return result;
 }
 
@@ -134,9 +139,9 @@ void Manager::EditPlayersEmergencies(::Types::Vector<Instance *, ::Types::Linear
 void Manager::GetCurrentEmergencies(Manager::EmergencyItemConstReferences & arrayToFill) const {
     arrayToFill.clear();
     for (const auto& entry : m_Emergencies) {
-        if (entry.IsComplete() && (entry.GetEndingTurn() != GetParent()->GetCurrentGameTurn() - 1 ||
-                                   entry.GetEndingTurn() == entry.GetStartingTurn())) continue;
-        if (entry.GetEndingTurn() != -1) arrayToFill.push_back(&entry);
+        if (entry.bComplete && (entry.iEndingTurn != GetParent()->GetCurrentGameTurn() - 1 ||
+                                entry.iEndingTurn == entry.iStartingTurn)) continue;
+        if (entry.iEndingTurn != -1) arrayToFill.push_back(&entry);
     }
 }
 
@@ -144,9 +149,9 @@ void Manager::GetCurrentEmergencies(Manager::EmergencyItemConstReferences & arra
 void Manager::GetPendingEmergencies(Manager::EmergencyItemConstReferences & arrayToFill) const {
     arrayToFill.clear();
     for (const auto& entry : m_Emergencies) {
-        if (entry.IsComplete() && (entry.GetEndingTurn() != GetParent()->GetCurrentGameTurn() - 1 ||
-                                   entry.GetEndingTurn() == entry.GetStartingTurn())) continue;
-        if (entry.GetEndingTurn() == -1) arrayToFill.push_back(&entry);
+        if (entry.bComplete && (entry.iEndingTurn != GetParent()->GetCurrentGameTurn() - 1 ||
+                                entry.iEndingTurn == entry.iStartingTurn)) continue;
+        if (entry.iEndingTurn == -1) arrayToFill.push_back(&entry);
     }
 }
 
@@ -171,47 +176,56 @@ void Manager::ApplyNotDeclaredFriends(GameCore::Emergency::Instance * pInstance)
     }
 }
 
-namespace {
-template<class Action>
-void ForEachEmergencyPair(Instance* instance, Action action) {
-    if (!instance) return;
-    for (auto a = instance->GetMemberPlayers(); a != instance->GetMemberPlayersEnd(); ++a) {
-        for (auto b = instance->GetMemberPlayersEnd(); b != instance->GetMemberPlayers(); --b) {
-            if (b == instance->GetMemberPlayersEnd()) continue;
-            if (a == b) break;
-            action(*a, *b);
-            action(*b, *a);
-        }
-    }
-}
-} // namespace
-
 // Linux XP2 RVA 0x29300e0
 void Manager::ApplyOpenBorders(GameCore::Emergency::Instance * pInstance) {
-    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
-        Context::Globals::EditPlayer(a).EditDiplomacy().SetHasOpenBordersFrom(b, true);
-    });
+    if (!pInstance) return;
+    for (auto a = pInstance->GetMemberPlayers(); a != pInstance->GetMemberPlayersEnd(); ++a) {
+        for (auto b = pInstance->GetMemberPlayersEnd(); b != pInstance->GetMemberPlayers(); --b) {
+            if (b == pInstance->GetMemberPlayersEnd()) continue;
+            if (a == b) break;
+            Context::Globals::EditPlayer(*a).EditDiplomacy().SetHasOpenBordersFrom(*b, true);
+            Context::Globals::EditPlayer(*b).EditDiplomacy().SetHasOpenBordersFrom(*a, true);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2930760
 void Manager::RemoveOpenBorders(GameCore::Emergency::Instance * pInstance) {
-    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
-        Context::Globals::EditPlayer(a).EditDiplomacy().SetHasOpenBordersFrom(b, false);
-    });
+    if (!pInstance) return;
+    for (auto a = pInstance->GetMemberPlayers(); a != pInstance->GetMemberPlayersEnd(); ++a) {
+        for (auto b = pInstance->GetMemberPlayersEnd(); b != pInstance->GetMemberPlayers(); --b) {
+            if (b == pInstance->GetMemberPlayersEnd()) continue;
+            if (a == b) break;
+            Context::Globals::EditPlayer(*a).EditDiplomacy().SetHasOpenBordersFrom(*b, false);
+            Context::Globals::EditPlayer(*b).EditDiplomacy().SetHasOpenBordersFrom(*a, false);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2930190
 void Manager::ApplySharedVis(GameCore::Emergency::Instance * pInstance) {
-    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
-        Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
-    });
+    if (!pInstance) return;
+    for (auto a = pInstance->GetMemberPlayers(); a != pInstance->GetMemberPlayersEnd(); ++a) {
+        for (auto b = pInstance->GetMemberPlayersEnd(); b != pInstance->GetMemberPlayers(); --b) {
+            if (b == pInstance->GetMemberPlayersEnd()) continue;
+            if (a == b) break;
+            Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(*a, *b);
+            Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(*b, *a);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2930810
 void Manager::RemoveSharedVis(GameCore::Emergency::Instance * pInstance) {
-    ForEachEmergencyPair(pInstance, [](PlayerTypes a, PlayerTypes b) {
-        Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(a, b);
-    });
+    if (!pInstance) return;
+    for (auto a = pInstance->GetMemberPlayers(); a != pInstance->GetMemberPlayersEnd(); ++a) {
+        for (auto b = pInstance->GetMemberPlayersEnd(); b != pInstance->GetMemberPlayers(); --b) {
+            if (b == pInstance->GetMemberPlayersEnd()) continue;
+            if (a == b) break;
+            Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(*a, *b);
+            Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(*b, *a);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2930220
