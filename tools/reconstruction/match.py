@@ -81,41 +81,57 @@ def build(args, sources, profiles):
                            inline_get=args.inline_get, inline_assign=args.inline_assign, includes=args.include)
 
 
+def needed_variants(image, obj, names, linked):
+    # Local helpers are verified recursively. Include their references
+    # so that a file run has the same alias proofs as a full-tree run.
+    sections = {sym.section for name in names for sym in obj.functions.get(name, ())}
+    sections.update(sec for sec, members in obj.locals.items() if any(s.info == 2 for s in members))
+    for section in sections:
+        for rel in obj.relocations.get(section, ()):
+            name = rel.symbol.name
+            if rel.kind != PLT32 or name in image.plt or name in linked:
+                continue
+            peer = abi_peer(name)
+            if peer in image.plt and name not in image.functions and name not in image.imports:
+                yield peer, name
+
+
 def candidate_aliases(args, image, groups, objects, profile, linked):
-    """Compile just the registered definitions needed to prove missing ABI variants."""
+    """Follow registered definitions and prove their ABI variants from the leaves up."""
     needed = {}
     for source, group in groups.items():
-        obj = objects[source]
-        # Local helpers are verified recursively. Include their references
-        # so that a file run has the same alias proofs as a full-tree run.
-        sections = {sym.section for row in group for sym in obj.functions.get(row["linkage"], ())}
-        sections.update(sec for sec, members in obj.locals.items() if any(s.info == 2 for s in members))
-        for section in sections:
-            for rel in obj.relocations.get(section, ()):
-                name = rel.symbol.name
-                if rel.kind != PLT32 or name in image.plt or name in linked:
-                    continue
-                peer = abi_peer(name)
-                if peer in image.plt and name not in image.functions and name not in image.imports:
-                    needed[peer] = name
+        names = (row["linkage"] for row in group)
+        needed.update(needed_variants(image, objects[source], names, linked))
     if not needed:
         return {}
     definitions = defaultdict(list)
     with (ROOT / "native/ports.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
-            if row["linkage"] in needed:
-                definitions[row["linkage"]].append(ROOT / "native" / row["output"])
-    sources = {paths[0] for paths in definitions.values() if len(paths) == 1} - objects.keys()
-    extra = {}
-    if sources:
-        extra = {src: Object(path) for (_, src), path in build(args, sources, [profile]).items()}
+            definitions[row["linkage"]].append(ROOT / "native" / row["output"])
+
+    compiled = objects.copy()
+    pending = {}
+    while needed:
+        batch = {peer: definitions[peer][0] for peer in needed if len(definitions[peer]) == 1}
+        sources = set(batch.values()) - compiled.keys()
+        if sources:
+            compiled.update({src: Object(path) for (_, src), path in build(args, sources, [profile]).items()})
+        pending.update({peer: (needed[peer], compiled[src]) for peer, src in batch.items()})
+        needed = {dep: name for peer, src in batch.items()
+                  for dep, name in needed_variants(image, compiled[src], [peer], linked)
+                  if dep not in pending}
+
+    # A cycle without an independent proof cannot validate itself.
+    aliases = linked.copy()
     verified = {}
-    for peer, paths in definitions.items():
-        if len(paths) == 1:
-            name = needed[peer]
-            obj = objects.get(paths[0]) or extra[paths[0]]
-            if verified_peer(image, obj, name, peer, linked):
-                verified[name] = (peer, "candidate")
+    while pending:
+        proven = {peer: name for peer, (name, obj) in pending.items()
+                  if verified_peer(image, obj, name, peer, aliases)}
+        if not proven:
+            break
+        for peer, name in proven.items():
+            aliases[name] = verified[name] = (peer, "candidate")
+            del pending[peer]
     return verified
 
 
