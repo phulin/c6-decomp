@@ -23,9 +23,4 @@ ConvertBarbarians::ConvertBarbarians() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2d9b900
-Types::TypeHash ConvertBarbarians::GetOperationHash() {
-    return Types::TypeHash::CONVERT_BARBARIANS;
-}
-
 } // namespace GameCore::Unit::Operations

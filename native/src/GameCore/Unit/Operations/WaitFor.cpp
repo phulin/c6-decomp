@@ -28,11 +28,6 @@ SharedParameters::InstanceRef WaitFor::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dba3f0
-Types::TypeHash WaitFor::GetOperationHash() {
-    return Types::TypeHash::WAIT_FOR;
-}
-
 // Linux XP2 RVA 0x2dba4c0
 bool WaitFor::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     return true;

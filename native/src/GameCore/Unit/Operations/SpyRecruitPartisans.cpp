@@ -20,11 +20,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x20b3e10
-Types::TypeHash SpyRecruitPartisans::GetOperationHash() {
-    return Types::TypeHash::SPY_RECRUIT_PARTISANS;
-}
-
 // Linux XP2 RVA 0x2db1c40
 void SpyRecruitPartisans::Register() {
     Manager::Edit().Register(Create());

@@ -29,9 +29,4 @@ Request HarvestResource::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2d9fb60
-Types::TypeHash HarvestResource::GetOperationHash() {
-    return Types::TypeHash::HARVEST_RESOURCE;
-}
-
 } // namespace GameCore::Unit::Operations

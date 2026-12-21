@@ -39,11 +39,6 @@ SharedParameters::InstanceRef Repair::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2daa6e0
-Types::TypeHash Repair::GetOperationHash() {
-    return Types::TypeHash::REPAIR;
-}
-
 // Linux XP2 RVA 0x2daa7e0
 Repair::ClassParameters * Repair::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

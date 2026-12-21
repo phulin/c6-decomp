@@ -29,9 +29,4 @@ Request ClearContamination::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2d99f20
-Types::TypeHash ClearContamination::GetOperationHash() {
-    return Types::TypeHash::CLEAR_CONTAMINATION;
-}
-
 } // namespace GameCore::Unit::Operations

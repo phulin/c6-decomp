@@ -57,11 +57,6 @@ SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da1040
-Types::TypeHash MakeTradeRoute::GetOperationHash() {
-    return Types::TypeHash::MAKE_TRADE_ROUTE;
-}
-
 // Linux XP2 RVA 0x2da1090
 ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
     return eResource;

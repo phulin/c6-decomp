@@ -23,9 +23,4 @@ MakeTradeRoute::MakeTradeRoute() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc6c70
-Types::TypeHash MakeTradeRoute::GetOperationHash() {
-    return Types::TypeHash::MAKE_TRADE_ROUTE;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

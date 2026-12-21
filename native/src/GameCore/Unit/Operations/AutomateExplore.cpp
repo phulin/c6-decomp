@@ -33,11 +33,6 @@ SharedParameters::InstanceRef AutomateExplore::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d96440
-Types::TypeHash AutomateExplore::GetOperationHash() {
-    return Types::TypeHash::AUTOMATE_EXPLORE;
-}
-
 // Linux XP2 RVA 0x2d96470
 AutomateExplore::ClassParameters * AutomateExplore::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

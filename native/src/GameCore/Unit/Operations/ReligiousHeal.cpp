@@ -29,9 +29,4 @@ Request ReligiousHeal::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2da8a80
-Types::TypeHash ReligiousHeal::GetOperationHash() {
-    return Types::TypeHash::RELIGIOUS_HEAL;
-}
-
 } // namespace GameCore::Unit::Operations

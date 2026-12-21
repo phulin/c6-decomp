@@ -23,9 +23,4 @@ RemoveFeature::RemoveFeature() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc78b0
-Types::TypeHash RemoveFeature::GetOperationHash() {
-    return Types::TypeHash::REMOVE_FEATURE;
-}
-
 } // namespace GameCore::Unit::Operations::XP2

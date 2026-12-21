@@ -23,11 +23,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db9e00
-GameCore::Unit::Operations::Types::TypeHash WMDStrike::GetOperationHash() {
-    return Types::TypeHash::WMD_STRIKE;
-}
-
 // Linux XP2 RVA 0x2db93b0
 void WMDStrike::Register() {
     Manager::Edit().Register(Create());

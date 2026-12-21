@@ -20,11 +20,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x20b3dc0
-Types::TypeHash SpyStealTechBoost::GetOperationHash() {
-    return Types::TypeHash::SPY_STEAL_TECH_BOOST;
-}
-
 // Linux XP2 RVA 0x2db45b0
 void SpyStealTechBoost::Register() {
     Manager::Edit().Register(Create());

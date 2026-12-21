@@ -40,11 +40,6 @@ bool CoastalRaid::MakeRequest(PlotCoord location, Request * pkRequest) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d9af30
-Types::TypeHash CoastalRaid::GetOperationHash() {
-    return Types::TypeHash::COASTAL_RAID;
-}
-
 // Linux XP2 RVA 0x2d9b060
 CoastalRaid::ClassParameters * CoastalRaid::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

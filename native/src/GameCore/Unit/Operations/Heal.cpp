@@ -23,9 +23,4 @@ Heal::Heal() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2d9ff70
-Types::TypeHash Heal::GetOperationHash() {
-    return Types::TypeHash::HEAL;
-}
-
 } // namespace GameCore::Unit::Operations

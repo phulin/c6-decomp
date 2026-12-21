@@ -16,11 +16,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2d96f80
-GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHash() {
-    return Types::TypeHash::INVALID;
-}
-
 // Linux XP2 RVA 0x2d968a0
 void BuildDistrict::Register() {
     Manager::Edit().Register(Create());

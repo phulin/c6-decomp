@@ -34,9 +34,4 @@ bool FoundCity::MakeRequest(const Player::UnitID kWho, Request * pkRequest) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d9e790
-Types::TypeHash FoundCity::GetOperationHash() {
-    return Types::TypeHash::FOUND_CITY;
-}
-
 } // namespace GameCore::Unit::Operations

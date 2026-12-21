@@ -58,11 +58,6 @@ bool SpyCounterspy::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
-// Linux XP2 RVA 0x2dae570
-Types::TypeHash SpyCounterspy::GetOperationHash() {
-    return Types::TypeHash::SPY_COUNTERSPY;
-}
-
 // Linux XP2 RVA 0x2dae5c0
 SpyCounterspy::ClassParameters * SpyCounterspy::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

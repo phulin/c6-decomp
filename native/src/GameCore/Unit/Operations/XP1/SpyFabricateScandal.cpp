@@ -17,11 +17,6 @@
 
 namespace GameCore::Unit::Operations::XP1 {
 
-// Linux XP2 RVA 0x20b3d90
-Types::TypeHash SpyFabricateScandal::GetOperationHash() {
-    return Types::TypeHash::SPY_FABRICATE_SCANDAL;
-}
-
 // Linux XP2 RVA 0x2dbae70
 void SpyFabricateScandal::Register() {
     Manager::Edit().Register(Create());

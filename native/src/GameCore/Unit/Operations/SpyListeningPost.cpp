@@ -87,9 +87,4 @@ bool SpyListeningPost::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
-// Linux XP2 RVA 0x2db1c10
-Types::TypeHash SpyListeningPost::GetOperationHash() {
-    return Types::TypeHash::SPY_LISTENING_POST;
-}
-
 } // namespace GameCore::Unit::Operations

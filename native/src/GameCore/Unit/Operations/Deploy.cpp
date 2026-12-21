@@ -40,11 +40,6 @@ bool Deploy::MakeRequest(PlotCoord location, Request * pkRequest) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d9c420
-Types::TypeHash Deploy::GetOperationHash() {
-    return Types::TypeHash::DEPLOY;
-}
-
 // Linux XP2 RVA 0x2d9c460
 Deploy::ClassParameters * Deploy::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

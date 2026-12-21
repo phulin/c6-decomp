@@ -20,11 +20,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x20b3df0
-Types::TypeHash SpySiphonFunds::GetOperationHash() {
-    return Types::TypeHash::SPY_SIPHON_FUNDS;
-}
-
 // Linux XP2 RVA 0x2db35c0
 void SpySiphonFunds::Register() {
     Manager::Edit().Register(Create());

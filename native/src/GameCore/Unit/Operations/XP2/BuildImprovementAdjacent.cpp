@@ -40,11 +40,6 @@ SharedParameters::InstanceRef BuildImprovementAdjacent::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dc5180
-Types::TypeHash BuildImprovementAdjacent::GetOperationHash() {
-    return Types::TypeHash::BUILD_IMPROVEMENT_ADJACENT;
-}
-
 // Linux XP2 RVA 0x2dc5280
 BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

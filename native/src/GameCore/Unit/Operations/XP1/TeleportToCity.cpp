@@ -23,9 +23,4 @@ TeleportToCity::TeleportToCity() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dc1ff0
-Types::TypeHash TeleportToCity::GetOperationHash() {
-    return Types::TypeHash::TELEPORT_TO_CITY;
-}
-
 } // namespace GameCore::Unit::Operations::XP1

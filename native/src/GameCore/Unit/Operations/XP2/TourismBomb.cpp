@@ -28,11 +28,6 @@ SharedParameters::InstanceRef TourismBomb::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dca8d0
-Types::TypeHash TourismBomb::GetOperationHash() {
-    return Types::TypeHash::TOURISM_BOMB;
-}
-
 // Linux XP2 RVA 0x2dca9c0
 TourismBomb::ClassParameters * TourismBomb::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

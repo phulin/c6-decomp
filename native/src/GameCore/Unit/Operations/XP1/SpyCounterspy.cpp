@@ -23,9 +23,4 @@ SpyCounterspy::SpyCounterspy() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2dbaa20
-Types::TypeHash SpyCounterspy::GetOperationHash() {
-    return Types::TypeHash::SPY_COUNTERSPY;
-}
-
 } // namespace GameCore::Unit::Operations::XP1

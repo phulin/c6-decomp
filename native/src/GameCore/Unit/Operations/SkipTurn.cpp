@@ -66,9 +66,4 @@ Request SkipTurn::MakeRequest() {
     return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2daca50
-Types::TypeHash SkipTurn::GetOperationHash() {
-    return Types::TypeHash::SKIP_TURN;
-}
-
 } // namespace GameCore::Unit::Operations

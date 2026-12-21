@@ -47,11 +47,6 @@ SharedParameters::InstanceRef RouteTo::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dab6b0
-Types::TypeHash RouteTo::GetOperationHash() {
-    return Types::TypeHash::ROUTE_TO;
-}
-
 // Linux XP2 RVA 0x2dab6e0
 RouteTo::ClassParameters * RouteTo::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

@@ -23,9 +23,4 @@ EvangelizeBelief::EvangelizeBelief() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
-// Linux XP2 RVA 0x2d9d090
-Types::TypeHash EvangelizeBelief::GetOperationHash() {
-    return Types::TypeHash::EVANGELIZE_BELIEF;
-}
-
 } // namespace GameCore::Unit::Operations
