@@ -76,6 +76,12 @@ corresponding ELF file symbol. Ambiguous references remain unresolved.
 Successful filename lookups are cached under `target/reconstruction/match/units`
 by verified image digest and caller address.
 
+A local initialized scalar must match a unique named object in `.data`
+with the same size and initializer bytes and no overlapping relocations.
+For static destructor registration the matcher resolves `__dso_handle`
+only when the unique local object in XP2 has a self-referential
+`R_X86_64_RELATIVE` relocation.
+
 A captureless lambda's `__invoke` can use a short jump in XP2 and a
 relocatable near jump in the split object. To resolve a pointer to that
 thunk, the matcher verifies both jump destinations and compares the
