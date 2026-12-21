@@ -58,9 +58,11 @@ bool UnitIsLevied::OnInitialize(const RequirementParameters& parameters) {
 // Linux XP2 RVA 0x23f44d0
 RequirementState UnitIsLevied::Test() {
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    const auto* unit = view ? view->GetUnit() : nullptr;
-    return unit && unit->IsLevied()
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit && unit->IsLevied()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
