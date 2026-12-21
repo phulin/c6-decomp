@@ -76,27 +76,27 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2421780
 void Diplomacy::SetNoOccupationPenalties(bool value) {
-    m_bNoOccupationPenalties.edit() = value;
+    m_bNoOccupationPenalties = value;
 }
 
 // Linux XP2 RVA 0x2429200
-void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultiplier.edit() = rate; }
+void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultiplier = rate; }
 
 // Linux XP2 RVA 0x281a2f0
 void Diplomacy::ChangeNumCitiesLiberated(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesLiberated.edit().at(unsigned(other));
+    auto& count = m_iCitiesLiberated.edit()[static_cast<long>(other)];
     count = int(unsigned(count) + unsigned(delta));
 }
 
 // Linux XP2 RVA 0x281a3d0
 void Diplomacy::ChangeNumCitiesRazed(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesRazed.edit().at(unsigned(other));
+    auto& count = m_iCitiesRazed.edit()[static_cast<long>(other)];
     count = int(unsigned(count) + unsigned(delta));
 }
 
 // Linux XP2 RVA 0x2aac210
 void Diplomacy::SetOccupyingOriginalCity(GameCore::PlayerTypes other, bool value) {
-    if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[unsigned(other)] = value;
+    if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[static_cast<long>(other)] = value;
 }
 
 // Linux XP2 RVA 0x2aaec30
@@ -430,7 +430,7 @@ bool Diplomacy::HasDenounced(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aa7410
 bool Diplomacy::IsOccupyingOriginalCity(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_bOccupiesOriginalCity.get()[index] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_bOccupiesOriginalCity.get()[static_cast<long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aa7920
@@ -451,13 +451,13 @@ void Diplomacy::ResetDenouncement(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2aac1a0
 int Diplomacy::GetLastTurnOfferedDeal(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iOfferedDeal.get()[index] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iOfferedDeal.get()[static_cast<long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aac1f0
 int Diplomacy::GetWarWearinessFrom(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iWarWeariness.get()[index] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iWarWeariness.get()[static_cast<long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aae9b0
@@ -603,12 +603,12 @@ int Diplomacy::GetMetTurn(PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aaa0b0
 EraTypes Diplomacy::GetMetEra(PlayerTypes ePlayer) const {
     if (!Manager::GetInstance().IsValid(ePlayer) || GetPlayer().GetID() == ePlayer) return EraTypes(-1);
-    return EraTypes(m_iEraPlayerMet.get()[unsigned(ePlayer)]);
+    return EraTypes(m_iEraPlayerMet.get()[static_cast<long>(ePlayer)]);
 }
 
 // Linux XP2 RVA 0x2aa8730
 bool Diplomacy::HasOpenBordersFrom(PlayerTypes ePlayer) const {
-    return m_iOpenBordersFromCount.get()[unsigned(ePlayer)] != 0 || HasAllied(ePlayer) || HasPermanentAlliance(ePlayer);
+    return m_iOpenBordersFromCount.get()[static_cast<long>(ePlayer)] != 0 || HasAllied(ePlayer) || HasPermanentAlliance(ePlayer);
 }
 
 // Linux XP2 RVA 0x2aa7240
@@ -631,7 +631,7 @@ void Diplomacy::SetHasAllied(PlayerTypes ePlayer, AllianceTypes eNewValue) {
 
 // Linux XP2 RVA 0x2aac1c0
 void Diplomacy::SetLastTurnOfferedDeal(PlayerTypes ePlayer, int iTurn) {
-    if (unsigned(ePlayer) < 64) m_iOfferedDeal.edit()[unsigned(ePlayer)] = iTurn;
+    if (unsigned(ePlayer) < 64) m_iOfferedDeal.edit()[static_cast<long>(ePlayer)] = iTurn;
 }
 
 // Linux XP2 RVA 0x2aa1af0
@@ -653,7 +653,7 @@ void Diplomacy::OnPlayerTurnStart(const Instance * player) {
 
 // Linux XP2 RVA 0x2aa2070
 void Diplomacy::OnNukeUsed(const Instance * aggressor, const PlotCoord & target, const WMDTypes eWMD) {
-    if (IsAtWarWith(aggressor->GetID())) ++m_iNukesUsedAgainstYou.edit()[unsigned(aggressor->GetID())];
+    if (IsAtWarWith(aggressor->GetID())) ++m_iNukesUsedAgainstYou.edit()[static_cast<long>(aggressor->GetID())];
 }
 
 // Linux XP2 RVA 0x2aab2d0
@@ -670,7 +670,7 @@ void Diplomacy::ChangeAlliancePointsWithPlayer(PlayerTypes otherPlayer, int xCha
 
 // Linux XP2 RVA 0x2ab1010
 bool Diplomacy::IsBlockedEntry(UnitTypes eUnit) const {
-    return m_abUnitsBlockedEntry.get()[unsigned(eUnit)];
+    return m_abUnitsBlockedEntry.get()[static_cast<long>(eUnit)];
 }
 
 // Linux XP2 RVA 0x242b0a0
@@ -715,14 +715,16 @@ void Diplomacy::AddDiplomaticYieldModifier(DiplomaticYieldSources eSource, int i
 int Diplomacy::GetYieldPerEmbassy(YieldTypes eYield) const {
     if (int(eYield) == -1) return 0;
     const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
-    return m_aYieldPerEmbassy.get()[yield->GetCollectionIndex()];
+    const int index = yield->GetCollectionIndex();
+    return m_aYieldPerEmbassy.get()[index];
 }
 
 // Linux XP2 RVA 0x2aaf9f0
 int Diplomacy::GetYieldPerDelegation(YieldTypes eYield) const {
     if (int(eYield) == -1) return 0;
     const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
-    return m_aYieldPerDelegation.get()[yield->GetCollectionIndex()];
+    const int index = yield->GetCollectionIndex();
+    return m_aYieldPerDelegation.get()[index];
 }
 
 // Linux XP2 RVA 0x2aa4c10
@@ -774,8 +776,11 @@ int Diplomacy::GetNumMinorsMet() const {
 // Linux XP2 RVA 0x2aa8840
 PlayerTypes Diplomacy::GetPlayerWithAllianceType(AllianceTypes eAlliance) const {
     const auto self = m_pPlayer->GetID();
-    for (auto id : Manager::GetInstance().GetAliveMajorIDs())
-        if (id != self && Game::DiplomaticRelations::Get().GetAllianceType(self, id) == eAlliance) return id;
+    const auto& ids = Manager::GetInstance().GetAliveMajorIDs();
+    const auto begin = ids.begin();
+    const auto end = ids.end();
+    for (auto it = begin; it != end; ++it)
+        if (*it != self && Game::DiplomaticRelations::Get().GetAllianceType(self, *it) == eAlliance) return *it;
     return PlayerTypes::NO_PLAYER;
 }
 
@@ -783,8 +788,11 @@ PlayerTypes Diplomacy::GetPlayerWithAllianceType(AllianceTypes eAlliance) const 
 int Diplomacy::GetNumAlliances() const {
     const auto self = m_pPlayer->GetID();
     int count = 0;
-    for (auto id : Manager::GetInstance().GetAliveMajorIDs())
-        if (id != self && int(Game::DiplomaticRelations::Get().GetAllianceType(self, id)) != -1) ++count;
+    const auto& ids = Manager::GetInstance().GetAliveMajorIDs();
+    const auto begin = ids.begin();
+    const auto end = ids.end();
+    for (auto it = begin; it != end; ++it)
+        if (*it != self && int(Game::DiplomaticRelations::Get().GetAllianceType(self, *it)) != -1) ++count;
     return count;
 }
 
@@ -822,7 +830,7 @@ void Diplomacy::SetHasMet(PlayerTypes ePlayer) {
 void Diplomacy::ChangeYieldPerEmbassy(int iAmount, YieldTypes eYield) {
     if (int(eYield) == -1) return;
     const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerEmbassy.edit()[index] += iAmount;
+    m_aYieldPerEmbassy.edit()[index] = iAmount;
 }
 
 // Linux XP2 RVA 0x2aafbd0
@@ -832,8 +840,11 @@ int Diplomacy::CalculateYieldPerEmbassy(YieldTypes eYield) const {
     const int rate = GetYieldPerEmbassy(YieldTypes(index));
     if (rate <= 0) return 0;
     int count = 0;
-    for (const auto* player : Manager::GetInstance().GetAliveMajors())
-        if (player->GetID() != GetPlayer().GetID() && player->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
             ++count;
     return count * rate;
 }
@@ -843,8 +854,11 @@ int Diplomacy::CalculateFavorPerEmbassy() const {
     const int rate = GetFavorPerEmbassy();
     if (rate <= 0) return 0;
     int count = 0;
-    for (const auto* player : Manager::GetInstance().GetAliveMajors())
-        if (player->GetID() != GetPlayer().GetID() && player->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
             ++count;
     return count * rate;
 }
@@ -853,7 +867,7 @@ int Diplomacy::CalculateFavorPerEmbassy() const {
 void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
     if (int(eYield) == -1) return;
     const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerDelegation.edit()[index] += iAmount;
+    m_aYieldPerDelegation.edit()[index] = iAmount;
 }
 
 // Linux XP2 RVA 0x2aafa40
@@ -863,8 +877,11 @@ int Diplomacy::CalculateYieldPerDelegation(YieldTypes eYield) const {
     const int rate = GetYieldPerDelegation(YieldTypes(index));
     if (rate <= 0) return 0;
     int count = 0;
-    for (const auto* player : Manager::GetInstance().GetAliveMajors())
-        if (player->GetID() != GetPlayer().GetID() && player->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
             ++count;
     return count * rate;
 }
@@ -874,8 +891,11 @@ int Diplomacy::CalculateFavorPerDelegation() const {
     const int rate = GetFavorPerDelegation();
     if (rate <= 0) return 0;
     int count = 0;
-    for (const auto* player : Manager::GetInstance().GetAliveMajors())
-        if (player->GetID() != GetPlayer().GetID() && player->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
+    const auto& players = Manager::GetInstance().GetAliveMajors();
+    const auto begin = players.begin();
+    const auto end = players.end();
+    for (auto it = begin; it != end; ++it)
+        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
             ++count;
     return count * rate;
 }
@@ -904,14 +924,18 @@ void Diplomacy::Uninitialize() {
 
 // Linux XP2 RVA 0x2aa2e80
 void Diplomacy::DoWarWearinessDecay() {
-    for (auto* other : Manager::GetInstance().GetAliveMajors()) {
-        if (!HasMet(other->GetID()) || GetWarWearinessFrom(other->GetID()) <= 0) continue;
-        const bool war = IsAtWarWith(other->GetID());
-        const auto id = other->GetID();
+    const auto& others = Manager::GetInstance().GetAliveMajors();
+    const auto begin = others.begin();
+    const auto end = others.end();
+    for (auto it = begin; it != end; ++it) {
+        if (!HasMet((*it)->GetID()) || GetWarWearinessFrom((*it)->GetID()) <= 0) continue;
+        const bool war = IsAtWarWith((*it)->GetID());
+        const auto id = (*it)->GetID();
         const auto* parameters = Context::Globals::GetParameters();
-        const int decay = war ? parameters->WAR_WEARINESS_DECAY_TURN_AT_WAR()
-                              : parameters->WAR_WEARINESS_DECAY_TURN_AT_PEACE();
-        ChangeWarWearinessFrom(id, static_cast<int>(0u - decay), war ? "At War Decay" : "At Peace Decay");
+        if (war)
+            ChangeWarWearinessFrom(id, static_cast<int>(0u - parameters->WAR_WEARINESS_DECAY_TURN_AT_WAR()), "At War Decay");
+        else
+            ChangeWarWearinessFrom(id, static_cast<int>(0u - parameters->WAR_WEARINESS_DECAY_TURN_AT_PEACE()), "At Peace Decay");
     }
 }
 
@@ -926,7 +950,7 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
         if (!other->EditDiplomacy().ExpelFromTerritory(GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &plot))
             continue;
 
-        Localization::String message, summary;
+        Localization::String summary, message;
         summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
         summary << GetPlayer().GetName();
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
