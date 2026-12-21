@@ -1,5 +1,14 @@
 #include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -30,5 +39,99 @@ bool ProposeAction::ActionRequiresResponse() const { return GetResponseType() ==
 
 // Linux XP2 RVA 0x291bc50
 bool ProposeAction::IsValid() const { return !m_pkProposedAction || m_pkProposedAction->IsValid(); }
+
+// Linux XP2 RVA 0x291b9d0
+void ProposeAction::Process(Session::Instance* pkSession) {
+    if (GetResponseType() == ResponseTypes::Type::INITIAL) {
+        auto& toPlayer = Player::Manager::GetInstance().GetPlayer(GetToPlayer());
+        if (!toPlayer.IsAI()) return Instance::Process(pkSession);
+
+        const auto result = toPlayer.GetDiplomaticAI().ProcessAction(*m_pkProposedAction, GetFromPlayer());
+        if (result == Deal::ProposalAction::ACCEPTED) {
+            Manager::SendAction(m_pkProposedAction, 1);
+            m_pkProposedAction = nullptr;
+            Manager::AddStatement(GetSessionID(), MakeResponse(
+                ResponseTypes::Type::POSITIVE, static_cast<SubTypes::Type>(0x988a4fb4)));
+        } else {
+            Manager::AddStatement(GetSessionID(), MakeResponse(
+                ResponseTypes::Type::NEGATIVE, static_cast<SubTypes::Type>(0x6dce22fe)));
+        }
+        return;
+    }
+
+    const PlayerTypes fromPlayer = GetFromPlayer();
+    const PlayerTypes initiator = GetInitiator();
+    const bool fromIsHuman = Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).IsHuman();
+    if (fromPlayer == initiator) {
+        if (fromIsHuman) Manager::CloseSession(GetSessionID());
+        else return Instance::Process(pkSession);
+        return;
+    }
+    if (!fromIsHuman) return Instance::Process(pkSession);
+
+    if (GetResponseType() == ResponseTypes::Type::POSITIVE) {
+        const PlayerTypes from = GetFromPlayer();
+        const PlayerTypes localPlayer = Context::Globals::GetLocalPlayer();
+        if (from == localPlayer) {
+            Manager::SendActionFrom(GetFromPlayer(), m_pkProposedAction, 1);
+            m_pkProposedAction = nullptr;
+        }
+
+        const InitiatorTypes::Type initiatorType = GetInitiatorType();
+        const auto sessionID = GetSessionID();
+        if (initiatorType == InitiatorTypes::Type::AI) {
+            Manager::AddStatement(sessionID, MakeResponse(ResponseTypes::Type::POSITIVE,
+                                                          static_cast<SubTypes::Type>(0xc20ef7ff)));
+        } else {
+            Manager::CloseSession(sessionID);
+        }
+    } else if (GetResponseType() == ResponseTypes::Type::NEGATIVE ||
+               GetResponseType() == static_cast<ResponseTypes::Type>(0x8fb405fdu)) {
+        const InitiatorTypes::Type initiatorType = GetInitiatorType();
+        const auto sessionID = GetSessionID();
+        if (initiatorType == InitiatorTypes::Type::AI) {
+            Manager::AddStatement(sessionID, MakeResponse(
+                GetResponseType(), static_cast<SubTypes::Type>(0x374a9ab5)));
+            Manager::SendActionFrom(GetFromPlayer(), m_pkProposedAction, 1);
+            m_pkProposedAction = nullptr;
+        } else {
+            Manager::CloseSession(sessionID);
+        }
+    } else {
+        Instance::Process(pkSession);
+    }
+}
+
+// Linux XP2 RVA 0x291bc70
+void ProposeAction::ToVariants(ParameterMap& kMap, const Session::Instance* pkSession) const {
+    Instance::ToVariants(kMap, pkSession);
+    if (m_pkProposedAction) {
+        auto* actionMap = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.cpp",
+            160, 51, 0) Data::TypedVariantMap;
+        m_pkProposedAction->ToVariants(*actionMap);
+        kMap.SetVariant(0x88916b23u, actionMap);
+    }
+    if (m_pkCounterAction) {
+        auto* actionMap = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_ProposeAction.cpp",
+            167, 51, 0) Data::TypedVariantMap;
+        m_pkCounterAction->ToVariants(*actionMap);
+        kMap.SetVariant(0x88916b23u, actionMap);
+    }
+}
+
+// Linux XP2 RVA 0x291bd90
+void ProposeAction::FromVariants(const ParameterMap& kMap) {
+    Instance::FromVariants(kMap);
+    if (const auto* action = kMap.FindVariant(0x88916b23u)) {
+        if (const auto* actionMap = static_cast<const Data::TypedVariantMap*>(*action))
+            m_pkProposedAction = Manager::CreateAction(*actionMap);
+    }
+    if (const auto* counter = kMap.FindVariant(0x5540a810u)) {
+        if (const auto* actionMap = static_cast<const Data::TypedVariantMap*>(*counter))
+            m_pkCounterAction = Manager::CreateAction(*actionMap);
+    }
+}
 
 } // namespace GameCore::Diplomacy::Statement
