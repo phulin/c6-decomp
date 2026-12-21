@@ -92,18 +92,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e730
 void Unit_RockbandResult_XP2::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221e750
 void Unit_RockbandResult_XP2::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221e770
 void Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
-    m_ResultType = resultType ? resultType : "";
-    m_ResultTypeHash = resultType ? GameCore::Utilities::MakeHash(resultType) : 0;
+    if (resultType) {
+        m_ResultType = resultType;
+        m_ResultTypeHash = GameCore::Utilities::MakeHash(resultType);
+    } else {
+        m_ResultType.Empty();
+        m_ResultTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231edb0
