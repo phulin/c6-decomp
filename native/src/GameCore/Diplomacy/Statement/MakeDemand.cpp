@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/MakeDemand.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
 

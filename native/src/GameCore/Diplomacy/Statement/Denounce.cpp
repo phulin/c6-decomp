@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/Denounce.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Action/SetDenounced.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"

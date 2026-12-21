@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"

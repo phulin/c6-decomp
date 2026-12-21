@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/Defeat.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"

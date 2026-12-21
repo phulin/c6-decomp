@@ -1,6 +1,6 @@
 #include "GameCore/Diplomacy/Session/Instance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Messages/DiplomacySession.hpp"

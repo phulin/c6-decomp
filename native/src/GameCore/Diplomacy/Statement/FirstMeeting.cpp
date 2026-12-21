@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 
 namespace GameCore::Diplomacy::Statement {
