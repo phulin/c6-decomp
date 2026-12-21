@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "FAutoVariableAccess.inl"
@@ -23,14 +24,16 @@ void Eras::Reset() {
 
 // Linux XP2 RVA 0x2aee980
 bool Eras::HasGoldenAge() const {
-    return Context::Globals::GetGame() && m_pkPlayer != nullptr &&
-           Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
+    if (!Context::Globals::GetGame()) return false;
+    if (!(m_pkPlayer != nullptr)) return false;
+    return Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
 }
 
 // Linux XP2 RVA 0x2aeea00
 bool Eras::HasDarkAge() const {
-    return Context::Globals::GetGame() && m_pkPlayer != nullptr &&
-           Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
+    if (!Context::Globals::GetGame()) return false;
+    if (!(m_pkPlayer != nullptr)) return false;
+    return Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
 }
 
 // Linux XP2 RVA 0x2aeea80
