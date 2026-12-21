@@ -19,6 +19,8 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.inl"
 
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c34a0
@@ -45,11 +47,16 @@ RequirementState PlayerTourismLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
     const auto a = context->GetStats().GetTourism().AsFloat();
     const auto b = subject->GetStats().GetTourism().AsFloat();
-    if (a <= 0 && b <= 0) return RequirementState::NotMet;
-    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
-    if ((delta < 0 ? -delta : delta) < m_MinimumDelta) return RequirementState::NotMet;
-    const bool met = m_Ratio > 0 ? b >= a * m_Ratio : a >= -(b * m_Ratio);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if (a > 0 || b > 0) {
+        if (std::abs(static_cast<long long>(a) - static_cast<long long>(b)) >= m_MinimumDelta) {
+            if (m_Ratio > 0) {
+                if (b >= a * m_Ratio) return RequirementState::Met;
+            } else {
+                if (a >= -(b * m_Ratio)) return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
