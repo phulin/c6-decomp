@@ -24,7 +24,9 @@ bool ChooseCityProduction::IsDuplicate(const Instance& kCompareTo) const {
 // Linux XP2 RVA 0x2d29800
 bool ChooseCityProduction::IsExpired() const {
     const auto* city = GetPlayer().GetCities().Find(m_kTarget.GetID());
-    return !city || city->IsDelayedDeath() || !city->GetBuildQueue().IsEmpty();
+    if (city && !city->IsDelayedDeath() && city->GetBuildQueue().IsEmpty())
+        return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d29870
