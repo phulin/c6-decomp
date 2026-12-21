@@ -32,4 +32,23 @@ void PlayerEnvironment::OnTurnStarted(const GameEffects::PlayerReference player)
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x237de30
+RequirementState PlayerEnvironment::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto observer = context->GetID();
+    if (observer == subject->GetID()) return RequirementState::NotMet;
+    unsigned total = 0;
+    total -= static_cast<unsigned>(context->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(subject->GetID()))
+        * m_iPlotFeatureRemovedValue;
+    total += static_cast<unsigned>(context->GetStats().GetMetOtherPlayerParkConstructedCount(subject->GetID()))
+        * m_iNationalParkConstructedValue;
+    total += static_cast<unsigned>(context->GetStats().GetMetOtherPlayerPlacedForestCount(subject->GetID()))
+        * m_iForestPlacedValue;
+    const int score = static_cast<int>(total);
+    return (m_bBelowThreshold ? score < m_iOveralExploitationScoreThreshold
+                              : score > m_iOveralExploitationScoreThreshold)
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

@@ -10,6 +10,11 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +28,22 @@ void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b6ec0
 PlayerAllianceLevelWithPlayer::~PlayerAllianceLevelWithPlayer() {
     m_OnAllianceLevelIncreasedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b7030
+RequirementState PlayerAllianceLevelWithPlayer::Test() {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* emergency = manager.EditEmergency(context->GetEmergency());
+    const auto* player = subject->GetPlayer();
+    for (auto it = emergency->GetData(GameCore::Emergency::Instance::PLAYER_TYPES);
+         it != emergency->GetDataEnd(); ++it) {
+        if (player->GetDiplomacy().GetAllianceLevelWithPlayer(static_cast<GameCore::PlayerTypes>(*it)) >= m_Amount)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

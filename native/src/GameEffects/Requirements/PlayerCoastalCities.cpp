@@ -10,6 +10,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
 
@@ -53,6 +57,22 @@ void PlayerCoastalCities::OnCityConquered(GameCore::PlayerTypes, const GameCore:
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
+}
+
+// Linux XP2 RVA 0x23b88e0
+RequirementState PlayerCoastalCities::Test() {
+    const auto observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(observer);
+    const auto& subject = GameCore::Context::Globals::GetPlayer(player);
+    const int total = static_cast<int>(subject.GetCities().GetCount());
+    if (total <= 0 || total < m_iMinimumCities) return RequirementState::NotMet;
+    unsigned coastal = 0;
+    for (const auto& city : subject.GetCities())
+        if (city.GetPlot()->IsCoastalLand(-1)) ++coastal;
+    const int percent = static_cast<int>(coastal * 100u) / total;
+    return (m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -12,6 +12,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Influence.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +37,24 @@ void PlayerCompetingMinors::OnPlayerGaveInfluenceToken(
     int) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b8df0
+RequirementState PlayerCompetingMinors::Test() {
+    const auto observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(observer);
+    const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    GameCore::Context::Globals::GetPlayer(player);
+    for (auto other : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+        if (other == observer) continue;
+        const auto& minor = GameCore::Context::Globals::GetPlayer(other);
+        const int tokens = minor.GetInfluence().GetTokensReceived(observer);
+        if (!tokens) continue;
+        const int competing = minor.GetInfluence().GetTokensReceived(player);
+        const int product = static_cast<int>(static_cast<unsigned>(tokens) * m_PercentCompeting);
+        if (competing > product / 100) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

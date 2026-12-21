@@ -15,6 +15,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +33,16 @@ PlayerCanEverEarnGreatPersonClass::~PlayerCanEverEarnGreatPersonClass() {
 // Linux XP2 RVA 0x23b8220
 const char* PlayerCanEverEarnGreatPersonClass::GetTypeName() {
     return "REQUIREMENT_PLAYER_CAN_EVER_EARN_GREAT_PERSON_CLASS";
+}
+
+// Linux XP2 RVA 0x23b83d0
+RequirementState PlayerCanEverEarnGreatPersonClass::Test() {
+    const auto& context = GetContext();
+    const auto* player = context->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* game = context->QueryInterface<IGameInterface>()->GetGame();
+    if (!player || !game) return RequirementState::NotMet;
+    return GameCore::Game::GreatPeople::Get().CanEverEarnClass(player->GetID(), m_GreatPersonClass, true, nullptr)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
