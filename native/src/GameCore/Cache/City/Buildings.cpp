@@ -36,9 +36,13 @@ GameCore::Cache::City::Instance * Buildings::GetCity() const {
 
 // Linux XP2 RVA 0x270ded0
 int Buildings::GetNumBuildingsAtLocation(int plot) const {
+    auto it = m_kValues.m_aiBuildingLoc.begin();
+    auto end = m_kValues.m_aiBuildingLoc.end();
     int count = 0;
-    for (unsigned i = 0; i < m_kValues.m_aiBuildingLoc.size(); ++i)
-        if (m_kValues.m_aiBuildingLoc[i] == plot) ++count;
+    while (it != end) {
+        if (*it == plot) ++count;
+        ++it;
+    }
     return count;
 }
 
@@ -55,9 +59,9 @@ void Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Bu
 void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore::Cache::City::Buildings::Values & kValues) {
     const uint count = pkCityBuildings->m_aiBuildingLoc.size();
     kValues.m_aiBuildingLoc.resize(count);
-    if (count) std::memcpy(kValues.m_aiBuildingLoc.data(), pkCityBuildings->m_aiBuildingLoc.data(), count * sizeof(short));
+    std::memcpy(kValues.m_aiBuildingLoc.data(), pkCityBuildings->m_aiBuildingLoc.data(), count * sizeof(short));
     kValues.m_abPillaged.resize(count);
-    if (count) std::memcpy(kValues.m_abPillaged.data(), pkCityBuildings->m_abPillaged.data(), count);
+    std::memcpy(kValues.m_abPillaged.data(), pkCityBuildings->m_abPillaged.data(), count);
 }
 
 } // namespace GameCore::Cache::City
