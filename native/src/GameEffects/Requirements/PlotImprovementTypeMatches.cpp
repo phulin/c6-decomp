@@ -28,11 +28,20 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/PlotYieldData.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -52,6 +61,56 @@ PlotImprovementTypeMatches::~PlotImprovementTypeMatches() {
 // Linux XP2 RVA 0x238ddc0
 const char* PlotImprovementTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238dde0
+bool PlotImprovementTypeMatches::OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    const auto& subject = GetSubject();
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    if (!plot) return false;
+
+    const auto* unit = subject->TryQueryInterface<IUnitInterface>();
+    const auto* player = subject->TryQueryInterface<IPlayerInterface>();
+
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eImprovementType = static_cast<GameCore::ImprovementTypes>(arguments.GetDefinitionIndex(
+        "ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_bFixedPlot = plot->IsFixedLocation();
+    m_ePlayer = player ? player->GetPlayerId() : static_cast<GameCore::PlayerTypes>(-1);
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
+        // Linux XP2 RVA 0x2406bd0
+        [this](const GameCore::Map::Plot::Instance* changedPlot,
+               const GameCore::ImprovementInitializationParameters& improvement) {
+            OnImprovementConstructedOrDestroyed(changedPlot, improvement.m_eType);
+        });
+    m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2406cb0
+        [this](const GameCore::Map::Plot::Instance* changedPlot, GameCore::PlayerTypes,
+               GameCore::ImprovementTypes improvement, bool) {
+            OnImprovementConstructedOrDestroyed(changedPlot, improvement);
+        });
+    const auto changed =
+        // Linux XP2 RVA 0x2406d90
+        [this](GameCore::Map::Plot::Instance* changedPlot,
+               GameCore::ImprovementTypes improvement) {
+            OnImprovementConstructedOrDestroyed(changedPlot, improvement);
+        };
+    m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(changed);
+    m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(changed);
+
+    if (unit) {
+        m_UnitMovedEventHandle = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+            unit->GetUnitComponentId(),
+            // Linux XP2 RVA 0x2406e70
+            [this](GameCore::Unit::Instance*, const GameCore::PlotCoord&,
+                   const GameCore::PlotCoord&) {
+                Invalidate();
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x238e3b0
