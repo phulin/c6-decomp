@@ -10,6 +10,9 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/TechnologyPrereq.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -20,6 +23,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "TechTypesHash.hpp"
+#include "TechTypesSet.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +33,59 @@ const char * PlayerHasTechnology::GetTypeName() { return "REQUIREMENT_PLAYER_HAS
 
 // Linux XP2 RVA 0x2385380
 void PlayerHasTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385390
+bool PlayerHasTechnology::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return false;
+    if (!view->GetPlayer()) return false;
+    m_PlayerId = view->GetPlayer()->GetID();
+
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Technology = GameCore::TechTypes(args.GetDefinitionIndex(
+        "TechnologyType", GameCore::Definitions::GetTechnologyDefinitions(), UINT32_MAX));
+
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER &&
+        m_Technology != GameCore::TechTypes::NO_TECH) {
+        m_OnTechnologyResearchedEventHandle = parameters.GameEffects.GetSignals().OnTechnologyResearched.Subscribe(
+            // Linux XP2 RVA 0x2403bf0
+            [this](GameCore::Player::Instance* player, GameCore::TechTypes tech) {
+                OnTechnologyResearched(player, tech);
+            });
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2385500
+bool PlayerHasTechnology::GetProgress(int & current, int & total) const {
+    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER ||
+        m_Technology == GameCore::TechTypes::NO_TECH) return false;
+
+    total = 0;
+    current = 0;
+    auto& player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
+    const auto& techs = player.GetTechs();
+    TechTypesSet visited;
+    std::function<void(GameCore::TechTypes)> visitTech =
+        // Linux XP2 RVA 0x2403cf0
+        [&visited, &total, &techs, &current, &visitTech](GameCore::TechTypes tech) {
+            visited.insert(tech);
+            total += techs.GetResearchCost(tech);
+            current += techs.GetResearchProgress(tech).AsInt();
+
+            const auto* definition = GameCore::Definitions::GetTechnologyDefinitions().At(
+                static_cast<uint32_t>(tech));
+            if (!definition) return;
+
+            for (const auto* prerequisite : definition->GetPrereqTechCollection()) {
+                const auto prerequisiteTech = GameCore::TechTypes(
+                    prerequisite->GetPrereqTechReference()->GetCollectionIndex());
+                if (visited.find(prerequisiteTech) == visited.end()) visitTech(prerequisiteTech);
+            }
+        };
+    visitTech(m_Technology);
+    return true;
+}
 
 // Linux XP2 RVA 0x2385850
 // Linux XP2 RVA 0x23858b0
