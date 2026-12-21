@@ -31,7 +31,7 @@ PlayerHasResourceImproved::~PlayerHasResourceImproved() {
 void PlayerHasResourceImproved::OnPlayerResourcesChanged(
     const GameEffects::PlayerReference & a,
     GameCore::ResourceTypes b) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context == a && m_ResourceType == b) Invalidate();
 }
 

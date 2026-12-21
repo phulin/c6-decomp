@@ -35,9 +35,9 @@ const char* Delegation::GetTypeName() {
 void Delegation::OnDelegationEstablished(
     const GameEffects::PlayerReference & sender,
     const GameEffects::PlayerReference & sendee) {
-    const auto* context = SimpleRequirement::GetContext()
+    const auto* context = GetContext()
         ->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = SimpleRequirement::GetSubject()
+    const auto* subject = GetSubject()
         ->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
@@ -46,9 +46,9 @@ void Delegation::OnDelegationEstablished(
 
 // Linux XP2 RVA 0x2378c20
 RequirementState Delegation::Test() {
-    const auto* context = SimpleRequirement::GetContext()
+    const auto* context = GetContext()
         ->QueryInterface<IPlayerInterface>();
-    const auto* subject = SimpleRequirement::GetSubject()
+    const auto* subject = GetSubject()
         ->QueryInterface<IPlayerInterface>();
     if (context && subject) {
         const auto* owner = context->GetPlayer();

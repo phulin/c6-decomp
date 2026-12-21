@@ -40,7 +40,7 @@ void PlayerHasBuilding::OnBuildingCompleted(
     const GameCore::City::Instance * city,
     GameCore::BuildingTypes,
     bool) {
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 

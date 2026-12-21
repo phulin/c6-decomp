@@ -34,7 +34,7 @@ PlayerPillageLead::~PlayerPillageLead() {
 
 // Linux XP2 RVA 0x23c2ad0
 void PlayerPillageLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

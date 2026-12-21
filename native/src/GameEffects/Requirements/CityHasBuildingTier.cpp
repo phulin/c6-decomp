@@ -40,7 +40,7 @@ CityHasBuildingTier::~CityHasBuildingTier() {
 void CityHasBuildingTier::OnBuildingConstructed(
     const GameCore::City::Instance * city,
     const GameCore::BuildingTypes) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -49,7 +49,7 @@ void CityHasBuildingTier::OnBuildingConstructed(
 void CityHasBuildingTier::OnBuildingDestroyed(
     const GameCore::City::Instance * city,
     const GameCore::BuildingTypes) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }

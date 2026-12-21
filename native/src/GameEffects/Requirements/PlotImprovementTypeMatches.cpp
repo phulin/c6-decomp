@@ -58,7 +58,7 @@ const char* PlotImprovementTypeMatches::GetTypeName() {
 void PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
     const GameCore::Map::Plot::Instance * plot,
     GameCore::ImprovementTypes) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 

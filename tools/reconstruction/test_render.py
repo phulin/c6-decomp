@@ -23,6 +23,13 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_final_requirement_accessors_preserve_interface_dispatch(self):
+        getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
+                   for name, rva in (("GetContext", 0x233ad90), ("GetSubject", 0x2339b70))]
+        base = self.draw(record("GameEffects::Requirements::SimpleRequirement", *getters))
+        self.assertEqual(base.count("() const final;"), 2)
+        self.assertNotIn("final;", self.draw(record("GameEffects::IRequirement", *getters)))
+
     def test_access_virtual_order_and_artificials(self):
         root = record("A::B",
                       member("field", "_vptr$B", "int (** _vptr$B)();", artificial=True),

@@ -35,7 +35,7 @@ PlayerYieldLead::~PlayerYieldLead() {
 
 // Linux XP2 RVA 0x2389e10
 void PlayerYieldLead::OnTurnStart(const GameCore::Player::Instance * player) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

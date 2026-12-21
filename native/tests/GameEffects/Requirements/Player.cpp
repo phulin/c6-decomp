@@ -8,6 +8,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "FixedPointT.inl"
+#include "String/BasicT.inl"
 
 #include <cassert>
 #include <utility>

@@ -39,7 +39,7 @@ void CityFollowsReligion::OnCityChangedReligion(
     const GameEffects::CityReference & city,
     const GameCore::ReligionTypes &,
     const GameCore::ReligionTypes &) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
@@ -56,11 +56,11 @@ bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) 
 
 // Linux XP2 RVA 0x2374ec0
 RequirementState CityFollowsReligion::Test() {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
     if (!city) return RequirementState::NotMet;
     const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto& context = SimpleRequirement::GetContext();
+    const auto& context = GetContext();
     if (const auto* religion = context->TryQueryInterface<IReligionInterface>()) {
         const auto type = std::get<1>(religion->GetReligion());
         RequirementState result = RequirementState::Met;

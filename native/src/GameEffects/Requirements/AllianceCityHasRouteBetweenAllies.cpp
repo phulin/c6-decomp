@@ -56,11 +56,11 @@ bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters
 // Linux XP2 RVA 0x23afbd0
 RequirementState AllianceCityHasRouteBetweenAllies::Test() {
     GameCore::Context::Globals::GetGame();
-    const auto* alliance = SimpleRequirement::GetContext()->QueryInterface<IAllianceInterface>();
+    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
     auto state = RequirementState::NotMet;
     if (alliance) {
         const auto [first, second, type] = alliance->GetAlliance();
-        const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+        const auto* view = GetSubject()->QueryInterface<ICityInterface>();
         const auto* city = view ? view->GetCity() : nullptr;
         if (city) {
             const auto ally = city->GetOwner() == first ? second : first;

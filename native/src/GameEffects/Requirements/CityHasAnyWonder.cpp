@@ -36,7 +36,7 @@ const char* CityHasAnyWonder::GetTypeName() {
 void CityHasAnyWonder::OnBuildingConstructed(
     const GameCore::City::Instance * city,
     const GameCore::BuildingTypes) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -45,7 +45,7 @@ void CityHasAnyWonder::OnBuildingConstructed(
 void CityHasAnyWonder::OnBuildingDestroyed(
     const GameCore::City::Instance * city,
     const GameCore::BuildingTypes) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -67,7 +67,7 @@ bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x2375220
 RequirementState CityHasAnyWonder::Test() {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
     if (!city) return RequirementState::NotMet;
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();

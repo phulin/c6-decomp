@@ -39,7 +39,7 @@ CityHasFullLoyalty::~CityHasFullLoyalty() {
 
 // Linux XP2 RVA 0x23b0c50
 void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const GameCore::City::Instance * city) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }

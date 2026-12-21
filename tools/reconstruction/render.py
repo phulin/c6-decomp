@@ -460,6 +460,15 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        # All 203 derived requirement vtables point to these same slots
+        # (+0x30, +0x38). XP2 calls them directly through derived receivers.
+        # Keep the IRequirement slots virtual for other implementations.
+        if (owner == "GameEffects::Requirements::SimpleRequirement"
+                and addresses & {0x233ad90, 0x2339b70}
+                and decl.endswith((" GetContext() const;", " GetSubject() const;"))):
+            problems.append(dict(name=owner, reason="inferred final requirement accessor",
+                                 witness="0x23b7d80, 0x23beed0"))
+            decl = decl.removesuffix(";") + " final;"
         # The area boundary initializer stores four edge sentinels. The final
         # tail call in Area::Instance has no cleanup for either live vector.
         if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:

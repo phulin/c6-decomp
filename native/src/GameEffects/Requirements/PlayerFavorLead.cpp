@@ -35,7 +35,7 @@ PlayerFavorLead::~PlayerFavorLead() {
 
 // Linux XP2 RVA 0x23f2e00
 void PlayerFavorLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

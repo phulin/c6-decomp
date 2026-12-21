@@ -37,8 +37,8 @@ PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent() {
 
 // Linux XP2 RVA 0x23c2300
 void PlayerOnNonHomeContinent::OnCityBuilt(const GameEffects::CityReference & city) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
@@ -46,8 +46,8 @@ void PlayerOnNonHomeContinent::OnCityBuilt(const GameEffects::CityReference & ci
 
 // Linux XP2 RVA 0x23c2440
 void PlayerOnNonHomeContinent::OnCityDestroyed(const GameEffects::CityReference & city) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
@@ -55,8 +55,8 @@ void PlayerOnNonHomeContinent::OnCityDestroyed(const GameEffects::CityReference 
 
 // Linux XP2 RVA 0x23c23a0
 void PlayerOnNonHomeContinent::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();

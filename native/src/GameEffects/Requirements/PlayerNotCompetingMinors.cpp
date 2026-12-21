@@ -37,7 +37,7 @@ void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference &,
     int) {
-    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a) Invalidate();
 }
 

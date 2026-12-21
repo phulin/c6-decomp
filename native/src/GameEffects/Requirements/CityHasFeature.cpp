@@ -43,7 +43,7 @@ CityHasFeature::~CityHasFeature() {
 
 // Linux XP2 RVA 0x2376410
 void CityHasFeature::OnCityChanged(const CityReference& city) {
-    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (!view || !city) return;
     const auto* subject = view->GetCity();
     if (subject && subject->GetID() == city->GetID()) Invalidate();
