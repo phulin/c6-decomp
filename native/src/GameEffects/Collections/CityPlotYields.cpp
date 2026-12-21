@@ -29,7 +29,7 @@ bool CityPlotYields::GetItems(ModifierObjectReferenceList& items) {
     const auto& collection = m_PlotYields->GetCollection();
     items.reserve(collection.size());
     for (const auto& object : collection)
-        if (ObjectRelevant(object)) items.push_back(object);
+        if (ObjectRelevant(object)) items.emplace_back(object);
     return true;
 }
 
@@ -43,8 +43,8 @@ bool CityPlotYields::OnInitialize(const CollectionParameters& parameters) {
     m_PlotYields = &parameters.GameEffects.GetPlotYields();
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
         // Linux XP2 RVA 0x23faaf0
-        [this](ModifierObjectReference& object) {
-            if (ObjectRelevant(object)) AddItem(object);
+        [this](const ModifierObjectReference& object) {
+            if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
         });
     return true;
 }
@@ -52,7 +52,7 @@ bool CityPlotYields::OnInitialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x233f8f0
 bool CityPlotYields::ObjectRelevant(const ModifierObjectReference& object) const {
     auto* subject = object->QueryInterface<ICityInterface>();
-    return subject && subject->GetCityComponentId() == m_CityId;
+    return subject && m_CityId == subject->GetCityComponentId();
 }
 
 } // namespace GameEffects::Collections
