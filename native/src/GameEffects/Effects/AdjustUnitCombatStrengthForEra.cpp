@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -26,7 +27,11 @@ bool AdjustUnitCombatStrengthForEra::Initialize(const GameEffects::EffectParamet
     m_iInformationEraAmount = args.GetNumericValue("InformationEraAmount", 0).AsInt();
     m_iFutureEraAmount = args.GetNumericValue("FutureEraAmount", 0).AsInt();
     const auto type = args.GetStringValue("Type", "");
-    m_eType = static_cast<StrengthTypes>(type == "RANGED" ? 2 : type == "BOMBARD" ? 3 : type == "ANTIAIR" ? 4 : 1);
+    if (type == "MELEE") m_eType = StrengthTypes::MELEE;
+    else if (type == "RANGED") m_eType = StrengthTypes::RANGED;
+    else if (type == "BOMBARD") m_eType = StrengthTypes::BOMBARD;
+    else if (type == "ANTIAIR") m_eType = StrengthTypes::ANTIAIR;
+    else m_eType = StrengthTypes::MELEE;
     return true;
 }
 
