@@ -41,8 +41,8 @@ PlayerHasGoldenAge::~PlayerHasGoldenAge() {
 bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
     m_OnPlayerGoldenAgeChanged = parameters.GameEffects.GetSignals().OnPlayerGoldenAgeChanged.Subscribe(
         // Linux XP2 RVA 0x2414240
-        [this](GameCore::PlayerTypes player, bool) {
-            OnPlayerGoldenAgeChanged(player, false);
+        [this](GameCore::PlayerTypes player, bool active) {
+            OnPlayerGoldenAgeChanged(player, active);
         });
     return true;
 }
@@ -51,15 +51,20 @@ bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
 RequirementState PlayerHasGoldenAge::Test() {
     const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = GetContext()->QueryInterface<IGameInterface>();
-    if (player) {
-        if (game) {
-            if (game->GetGame()) {
-                if (GameCore::Game::Eras::Get().HasGoldenAge(player->GetID()))
-                    return RequirementState::Met;
-            }
-        }
+    if (player && game) {
+        if (game->GetGame() && GameCore::Game::Eras::Get().HasGoldenAge(player->GetID()))
+            return RequirementState::Met;
+        return RequirementState::NotMet;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bd710
+void PlayerHasGoldenAge::OnPlayerGoldenAgeChanged(GameCore::PlayerTypes player, bool) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == player) || (subject && subject->GetID() == player))
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
