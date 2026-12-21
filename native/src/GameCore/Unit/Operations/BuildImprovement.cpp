@@ -11,6 +11,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -26,7 +27,9 @@ void BuildImprovement::Register() {
 
 // Linux XP2 RVA 0x2d97110
 BuildImprovement * BuildImprovement::Create() {
-    return new BuildImprovement();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp",
+        53, 51, 0) BuildImprovement();
 }
 
 // Linux XP2 RVA 0x2d97150
@@ -64,7 +67,9 @@ bool BuildImprovement::MakeRequest(ImprovementTypes improvement, Request * pkReq
 
 // Linux XP2 RVA 0x2d98690
 SharedParameters::InstanceRef BuildImprovement::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.cpp",
+        686, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d98940
