@@ -1,5 +1,13 @@
 #include "GameEffects/Requirements/PlotImprovementTagMatches.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -21,6 +29,52 @@ PlotImprovementTagMatches::~PlotImprovementTagMatches() {
 // Linux XP2 RVA 0x238d9e0
 const char* PlotImprovementTagMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES";
+}
+
+// Linux XP2 RVA 0x238da00
+bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Tag = arguments.GetStringValue("Tag", "");
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x2406a10
+    auto improvementConstructed = [this](
+        const GameCore::Map::Plot::Instance * plot,
+        const GameCore::ImprovementInitializationParameters & parameters) {
+        OnImprovementConstructedOrDestroyed(plot, parameters.m_eType);
+    };
+    m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(improvementConstructed);
+
+    // Linux XP2 RVA 0x2406af0
+    auto improvementDestroyed = [this](
+        const GameCore::Map::Plot::Instance * plot,
+        GameCore::PlayerTypes,
+        GameCore::ImprovementTypes improvement,
+        bool) {
+        OnImprovementConstructedOrDestroyed(plot, improvement);
+    };
+    m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(improvementDestroyed);
+    return true;
+}
+
+// Linux XP2 RVA 0x238dce0
+GameEffects::RequirementState PlotImprovementTagMatches::TestPlot(
+    const GameCore::Map::Plot::Instance * plot) {
+    const auto improvementType = plot->GetImprovementType();
+    if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT)
+        return GameEffects::RequirementState::NotMet;
+    if (plot->IsImprovementPillaged()) return GameEffects::RequirementState::NotMet;
+
+    const auto * improvement = GameCore::Definitions::GetImprovementDefinitions().At(
+        static_cast<unsigned int>(improvementType));
+    if (!improvement) return GameEffects::RequirementState::NotMet;
+
+    const auto improvementHash = improvement->GetTypeHash();
+    const auto * tags = GameCore::Context::Globals::GetTags();
+    return tags->HasTag(improvementHash, m_Tag)
+        ? GameEffects::RequirementState::Met
+        : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238dd60
