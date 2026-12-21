@@ -30,9 +30,6 @@ void Resource_SeaStrategic::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x226ccd0
 Resource_SeaStrategic::Resource_SeaStrategic() = default;
 
-// Linux XP2 RVA 0x227fec0
-Resource_SeaStrategic::~Resource_SeaStrategic() = default;
-
 // Linux XP2 RVA 0x226cd40
 void Resource_SeaStrategic::SetHuge(const GameCore::Optional<int> & huge) {
     m_Huge = huge;

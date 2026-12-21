@@ -44,68 +44,17 @@
 
 namespace GameCore::Game::History {
 
-// Linux XP2 RVA 0x29ed570
-ArtifactExtracted::~ArtifactExtracted() = default;
-
-// Linux XP2 RVA 0x29ed590
-BeliefAddedToReligionMomentDispatcher::~BeliefAddedToReligionMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed5b0
 BuildingConstructedMomentDispatcher::~BuildingConstructedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed5d0
-CityBuiltMomentDispatcher::~CityBuiltMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed5f0
-CityChangesReligionMomentDispatcher::~CityChangesReligionMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed610
-CityPopulationChangedMomentDispatcher::~CityPopulationChangedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed630
-CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource() = default;
-
-// Linux XP2 RVA 0x29ed650
-CityTransferredMomentDispatcher::~CityTransferredMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed670
-CivicCompletedMomentDispatcher::~CivicCompletedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed690
-CoastalFloodMitigated::~CoastalFloodMitigated() = default;
 
 // Linux XP2 RVA 0x29ed6b0
 CombatOccurredMomentDispatcher::~CombatOccurredMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed6d0
-DiplomaticVPChanged::~DiplomaticVPChanged() = default;
-
-// Linux XP2 RVA 0x29ed6f0
-DisloyalCityKeptMomentDispatcher::~DisloyalCityKeptMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed710
 DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed730
-EmergencyEndedMomentDispatcher::~EmergencyEndedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed750
-GameEraChangedMomentDispatcher::~GameEraChangedMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed770
 GovernmentEnactedMomentDispatcher::~GovernmentEnactedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed7d0
-GovernorAppointedMomentDispatcher::~GovernorAppointedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed7b0
-GovernorPromotedMomentDispatcher::~GovernorPromotedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed4d0
-HeroCreated::~HeroCreated() = default;
-
-// Linux XP2 RVA 0x29ed530
-HeroExpired::~HeroExpired() = default;
 
 // Linux XP2 RVA 0x29ed790
 // Linux XP2 RVA 0x29eda10

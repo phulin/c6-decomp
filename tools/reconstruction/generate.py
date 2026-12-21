@@ -42,6 +42,21 @@ def inline_definitions(native):
     return result
 
 
+def apply_inline(text, body):
+    """An in-class default destructor is inline at the point of declaration.
+
+    The first non-inline virtual method owns the vtable under the Itanium ABI.
+    Defaulting out of class can therefore change which object emits it.
+    """
+    match = re.fullmatch(r"// Linux XP2 RVA (0x[0-9a-f]+)\n(virtual ~\w+\(\)) = default;\n", body)
+    if not match:
+        return text + "\n" + body
+    declaration = f"// XP2 declaration {match[1]}\n    {match[2]};"
+    if text.count(declaration) != 1:
+        raise ValueError(f"missing or ambiguous destructor declaration for {match[1]}")
+    return text.replace(declaration, declaration[:-1] + " = default;")
+
+
 def rows(directory, stem):
     with (directory / (stem + ".jsonl")).open() as stream:
         return [json.loads(line) for line in stream]
@@ -402,7 +417,7 @@ class Tree:
                 prelude += [""] + [f'#include "{header(t)}"' for t in strong]
             text = "\n".join(prelude) + "\n\n" + self.bodies[name] + "\n"
             if header(name) in inline:
-                text += "\n" + inline.pop(header(name))
+                text = apply_inline(text, inline.pop(header(name)))
             write(dest / header(name), text)
             index.append(dict(name=name, header=header(name), kind=o["kind"], source=o.get("file"),
                               internal=o.get("internal", False), incomplete=o.get("incomplete", False),

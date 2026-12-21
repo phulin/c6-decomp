@@ -29,9 +29,6 @@
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d84630
-HeroBaseHandler::~HeroBaseHandler() = default;
-
 // Linux XP2 RVA 0x2d84150
 HeroBaseHandler::HeroBaseHandler()
     : m_bRequiresFullMovement(false), m_bRequiresAnyMovement(true), m_bEndsTurn(true),

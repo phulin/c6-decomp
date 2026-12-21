@@ -24,9 +24,6 @@
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a4d90
-BribeClan::~BribeClan() = default;
-
 // Linux XP2 RVA 0x26a4720
 BribeClan::BribeClan() {
     m_eOperationType = Types::TypeHash::BRIBE_CLAN;

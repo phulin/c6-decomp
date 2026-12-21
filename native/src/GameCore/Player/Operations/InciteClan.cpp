@@ -14,9 +14,6 @@
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a6230
-InciteClan::~InciteClan() = default;
-
 // Linux XP2 RVA 0x26a5960
 InciteClan::InciteClan() {
     m_eOperationType = Types::TypeHash::INCITE_CLAN;
