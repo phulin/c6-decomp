@@ -65,9 +65,12 @@ RequirementState PlayerAlwaysAllowedCommemorationQuest::Test() {
     const auto& object = GetContext();
     const auto* player = object->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = object->QueryInterface<IGameInterface>();
-    if (!player || !game || !game->GetGame()) return RequirementState::NotMet;
-    return GameCore::Game::Eras::Get().IsPlayerAlwaysAllowedCommemorationQuest(player->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (!player || !game) return RequirementState::NotMet;
+    if (game->GetGame()
+        && GameCore::Game::Eras::Get().IsPlayerAlwaysAllowedCommemorationQuest(player->GetID())) {
+        return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
