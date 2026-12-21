@@ -10,6 +10,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
@@ -20,6 +21,8 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -40,6 +43,25 @@ GameEffects::RequirementState GameEraAtLeast::Test() {
 // Linux XP2 RVA 0x237a2a0
 GameEraAtLeast::~GameEraAtLeast() {
     m_OnPlayerChangeEraEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237a100
+bool GameEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eraDefIndex = static_cast<GameCore::EraTypes>(arguments.GetDefinitionIndex(
+        "MinGameEra", GameCore::Definitions::GetEraDefinitions(), 0xffffffff));
+    if (m_eraDefIndex == static_cast<GameCore::EraTypes>(-1)) return false;
+
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+        static_cast<unsigned>(m_eraDefIndex));
+    if (era) m_minGameEraChronIndex = era->GetChronologyIndex();
+
+    m_OnPlayerChangeEraEventHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+        // Linux XP2 RVA 0x23ffad0
+        [this](GameCore::PlayerTypes player, GameCore::EraTypes oldEra, GameCore::EraTypes era) {
+            OnPlayerChangeEra(player, oldEra, era);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x2379ff0
