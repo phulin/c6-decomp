@@ -331,15 +331,17 @@ Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
 // Linux XP2 RVA 0x2bbb510
 Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
     auto& layers = EditGroupLayerArray(eGroup);
-    for (auto& layer : layers) {
+    for (auto it = layers.begin(); it != layers.end(); ++it) {
+        auto& layer = *it;
         if (layer.m_id != uiLayerID) continue;
         if (!layer.IsInitialized()) layer.Initialize(m_uiPlotCount.get(), m_uiGridWidth.get());
         return layer;
     }
-    for (auto group : {EXPLICIT, COMBINED}) {
-        auto& array = EditGroupLayerArray(group);
+    for (uint group = 0; group < 2; ++group) {
+        auto& array = EditGroupLayerArray(static_cast<VisibilityGroup>(group));
         array.push_back(Layer(uiLayerID, array.size()));
-        if (group == eGroup) array.back().Initialize(m_uiPlotCount.get(), m_uiGridWidth.get());
+        if (group == static_cast<uint>(eGroup))
+            array.back().Initialize(m_uiPlotCount.get(), m_uiGridWidth.get());
     }
     InitializeVisibilityLayer();
     return layers.back();
@@ -347,34 +349,56 @@ Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
 
 // Linux XP2 RVA 0x2bbb630
 Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) {
-    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
-    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
-    for (auto it = layers.edit().begin(); it != layers.edit().end(); ++it)
+    if (eGroup != EXPLICIT) {
+        if (eGroup != COMBINED) return nullptr;
+        for (auto it = m_aCombinedLayers.edit().begin(); it != m_aCombinedLayers.edit().end(); ++it)
+            if (it->m_id == uiLayerID) return it;
+        return nullptr;
+    }
+    for (auto it = m_aExplicitLayers.edit().begin(); it != m_aExplicitLayers.edit().end(); ++it)
         if (it->m_id == uiLayerID) return it;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2bbb800
 const Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) const {
-    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
-    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
-    for (auto it = layers.get().begin(); it != layers.get().end(); ++it)
+    if (eGroup != EXPLICIT) {
+        if (eGroup != COMBINED) return nullptr;
+        const auto& layers = m_aCombinedLayers.get();
+        for (auto it = layers.begin(); it != layers.end(); ++it)
+            if (it->m_id == uiLayerID) return it;
+        return nullptr;
+    }
+    const auto& layers = m_aExplicitLayers.get();
+    for (auto it = layers.begin(); it != layers.end(); ++it)
         if (it->m_id == uiLayerID) return it;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2bc5980
 Instance::Layer * Instance::EditLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) {
-    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
-    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
-    return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+    if (eGroup == EXPLICIT) {
+        auto& layers = m_aExplicitLayers;
+        return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+    }
+    if (eGroup == COMBINED) {
+        auto& layers = m_aCombinedLayers;
+        return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x27f50c0
 const Instance::Layer * Instance::GetLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) const {
-    if (eGroup != EXPLICIT && eGroup != COMBINED) return nullptr;
-    auto& layers = eGroup == EXPLICIT ? m_aExplicitLayers : m_aCombinedLayers;
-    return uiLayerIndex < layers.get().size() ? &layers.get()[uiLayerIndex] : nullptr;
+    if (eGroup == EXPLICIT) {
+        const auto& layers = m_aExplicitLayers.get();
+        return uiLayerIndex < layers.size() ? &layers[uiLayerIndex] : nullptr;
+    }
+    if (eGroup == COMBINED) {
+        const auto& layers = m_aCombinedLayers.get();
+        return uiLayerIndex < layers.size() ? &layers[uiLayerIndex] : nullptr;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2bbb7d0
@@ -463,7 +487,8 @@ bool Instance::AddOutgoingVisibility(PlayerTypes ePlayer) {
             return false;
         }
     }
-    m_aOutgoingVisibility.edit().push_back(PlayerTypeCount{ePlayer, 1});
+    const PlayerTypeCount entry{ePlayer, 1};
+    m_aOutgoingVisibility.edit().push_back(entry);
     return true;
 }
 
@@ -500,7 +525,8 @@ bool Instance::AddOutgoingVisibilityBlocker(PlayerTypes ePlayer) {
             return false;
         }
     }
-    m_aOutgoingVisibilityBlockers.edit().push_back(PlayerTypeCount{ePlayer, 1});
+    const PlayerTypeCount entry{ePlayer, 1};
+    m_aOutgoingVisibilityBlockers.edit().push_back(entry);
     return true;
 }
 
