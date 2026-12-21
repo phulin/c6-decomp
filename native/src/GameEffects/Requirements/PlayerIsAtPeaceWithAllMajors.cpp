@@ -33,6 +33,23 @@ PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors() {
     m_OnPlayerMetHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x23bef60
+void PlayerIsAtPeaceWithAllMajors::OnWarDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b,
+    GameCore::WarTypes) {
+    const auto* subject = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
+// Linux XP2 RVA 0x23befb0
+void PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared(
+    const GameEffects::PlayerReference & a,
+    const GameEffects::PlayerReference & b) {
+    const auto* subject = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == a || subject == b) Invalidate();
+}
+
 // Linux XP2 RVA 0x23bec60
 bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
