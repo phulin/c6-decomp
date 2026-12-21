@@ -52,4 +52,10 @@ RequirementState PlayerIsCloseToVictory::Test() {
         ? RequirementState::Met : RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23860d0
+void PlayerIsCloseToVictory::OnTurnStart(const GameEffects::PlayerReference player) {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context && context->GetPlayerId() == player->GetID()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
