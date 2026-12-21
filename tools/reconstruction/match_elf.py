@@ -443,23 +443,23 @@ def closure_callback(image, obj, peer, func, aliases, depth):
     return None
 
 
-def closure_table(image, obj, sym, targets, aliases, depth):
+def closure_table_matches(image, obj, sym, targets, aliases, depth):
     """Identify libc++ 6 __func by the actual call operator in both tables."""
     if depth >= 8 or not sym.name.startswith("_ZTVNSt3__110__function6__funcI") or sym.size != 88:
-        return None
+        return []
     # Two ABI prefix words, two destructor entries, both clone overloads,
     # destroy, destroy_deallocate, operator(), target and target_type.
     slots = [r for r in obj.relocations[sym.section] if r.offset == sym.value + 64]
     if len(slots) != 1 or slots[0].kind != 1 or slots[0].addend:
-        return None
+        return []
     func = slots[0].symbol
     if func.info == 3 and not func.value:
         local = obj.locals.get(func.section, ())
         if len(local) != 1 or local[0].value:
-            return None
+            return []
         func = local[0]
     if func.info != 2 or not func.name.startswith("_Z" + sym.name[4:-1] + "clE"):
-        return None
+        return []
     matches = []
     for target in targets:
         if target.info != sym.info or target.size != sym.size:
@@ -478,10 +478,56 @@ def closure_table(image, obj, sym, targets, aliases, depth):
                 matches.append((target, dict(kind="vtable", symbol=sym.name, peer=target.name,
                                              address=hex(target.value), call=hex(address),
                                              callback=callback)))
-    if len(matches) != 1:
+    return matches
+
+
+def closure_table(image, obj, sym, targets, aliases, depth):
+    """Verify identical callbacks as a group when separate compilation renumbers them."""
+    matches = closure_table_matches(image, obj, sym, targets, aliases, depth)
+    if not matches:
         return None
-    target, proof = matches[0]
+    if len(matches) == 1:
+        target, proof = matches[0]
+        return target.value, proof
+
+    pairs = closure_pairs(obj.vtables, sym, targets)
+    if not pairs:
+        return None
+    chosen = None
+    for table, peer in pairs:
+        group = closure_table_matches(image, obj, table, [peer], aliases, depth)
+        if len(group) != 1:
+            return None
+        if table == sym:
+            chosen = group[0]
+    target, proof = chosen
+    proof["closure_group_size"] = len(pairs)
     return target.value, proof
+
+
+def closure_pairs(symbols, sym, targets):
+    """Require a complete group, identical scope and signature, and one ordinal shift.
+
+    Callers independently verify each pair, including all relocations, before
+    using this correspondence. Never select a peer by caller displacement.
+    """
+    key = closure_key(sym.name)
+    if not key or any(closure_key(t.name) != key for t in targets):
+        return None
+    siblings = [v for name, entries in symbols.items() if closure_key(name) == key for v in entries]
+    if len(siblings) != len(targets) or sym not in siblings:
+        return None
+
+    def ordinal(symbol):
+        return int(re.search(r"\$_(\d+)", symbol.name)[1])
+
+    local = sorted(siblings, key=ordinal)
+    peers = sorted(targets, key=ordinal)
+    if (len(set(map(ordinal, local))) != len(local)
+            or len({p.value for p in peers}) != len(peers)
+            or len({ordinal(b) - ordinal(a) for a, b in zip(local, peers)}) != 1):
+        return None
+    return list(zip(local, peers))
 
 
 def invoke_target(image, obj, thunk, target, aliases, depth):
@@ -566,11 +612,25 @@ def local_target(image, obj, rel, aliases, depth, caller):
             nested = compare(image, target, obj, sym, aliases, depth + 1)
             if nested.status in ("exact", "relocated"):
                 matches.append((target, nested))
-                if len(matches) > 1:
-                    return None
         if not matches:
             return None
-        target, nested = matches[0]
+        if len(matches) > 1:
+            # Different lambda types can have byte-identical copy constructors.
+            if not sym.name.startswith("_ZZ") or "C2E" not in sym.name:
+                return None
+            pairs = closure_pairs(obj.functions, sym, targets)
+            if not pairs:
+                return None
+            for local, peer in pairs:
+                if local.info != 2 or peer.info != 2 or not local.size or local.size != peer.size:
+                    return None
+                check = compare(image, peer, obj, local, aliases, depth + 1)
+                if check.status not in ("exact", "relocated"):
+                    return None
+                if local == sym:
+                    target, nested = peer, check
+        else:
+            target, nested = matches[0]
     else:
         if len(targets) != 1 or targets[0].info != sym.info or targets[0].size != sym.size:
             return None
