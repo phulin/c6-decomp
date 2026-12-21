@@ -10,23 +10,28 @@ template<class Collection, class T>
     const auto key = static_cast<std::uint32_t>(type);
     if (key < definitions.GetCount()) {
         const auto* row = definitions.At(key);
-        return row ? row->GetTypeHash() : UINT32_MAX;
+        if (row) return row->GetTypeHash();
+    } else {
+        HashID id(key);
+        if (id.IsHash()) return id.ID;
     }
-    const HashID id(key);
-    return id.IsHash() ? id.ID : UINT32_MAX;
+    return UINT32_MAX;
 }
 
 // Linux XP2 template Exports.GetTypeIndexT
 template<class Collection, class T>
 [[nodiscard]] unsigned int GetTypeIndexT(const Collection& definitions, T type) {
     const auto key = static_cast<unsigned int>(type);
-    if (key < definitions.GetCount()) return key;
-    const HashID id(key);
-    if (id.IsHash()) {
-        // This export returns the first position in the primary sequence.
-        for (unsigned int i = 0; i < definitions.size(); ++i) {
-            const auto* row = definitions.At(i);
-            if (row && row->GetTypeHash() == id.ID) return i;
+    if (key < definitions.GetCount()) {
+        return key;
+    } else {
+        HashID id(key);
+        if (id.IsHash()) {
+            // This export returns the first position in the primary sequence.
+            for (unsigned int i = 0; i < definitions.size(); ++i) {
+                const auto* row = definitions.At(i);
+                if (row && row->GetTypeHash() == id.ID) return i;
+            }
         }
     }
     return UINT32_MAX;
