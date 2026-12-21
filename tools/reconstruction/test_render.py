@@ -23,6 +23,13 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_signal_link_teardown(self):
+        methods = [member("method", name, f"void {name}();") for name in ("Dec_Ref", "Unlink")]
+        link = self.draw(record("GameCore::Message::SignalBase::ProtoSignal::SignalLink", *methods))
+        self.assertIn("void Dec_Ref() noexcept;", link)
+        self.assertIn("void Unlink() noexcept;", link)
+        self.assertNotIn("noexcept", self.draw(record("Other::SignalLink", *methods)))
+
     def test_rock_band_implicit_constructor_initializes_reflection_state(self):
         name = "GameCore::UnitRockBand::Reflection::Variants1"
         fields = [("int", "m_iRockBandLevel", "1"), ("int", "m_iAlbumSales", "0"),

@@ -24,7 +24,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Inc_Ref() {
 
 // Linux XP2 template ProtoSignal.SignalLink.Dec_Ref
 template<class Collector, class R, class... Args>
-void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() {
+void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() noexcept {
     if (--RefCount) return;
     Unlink();
     delete this;
@@ -32,7 +32,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() {
 
 // Linux XP2 template ProtoSignal.SignalLink.Unlink
 template<class Collector, class R, class... Args>
-void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() {
+void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() noexcept {
     Function = nullptr;
     if (Next) Next->Prev = Prev;
     if (Prev) Prev->Next = Next;
@@ -68,9 +68,7 @@ ProtoSignal<R(Args...), Collector>::ProtoSignal(const CallbackFunction method)
     : m_callbackRing(nullptr), m_count(0) {
     if (method) {
         EnsureRing();
-        std::unique_ptr<SignalLink> guard(m_callbackRing);
         m_callbackRing->Function = method;
-        guard.release();
     }
 }
 
@@ -78,11 +76,9 @@ ProtoSignal<R(Args...), Collector>::ProtoSignal(const CallbackFunction method)
 template<class Collector, class R, class... Args>
 ProtoSignal<R(Args...), Collector>::~ProtoSignal() {
     if (!m_callbackRing) return;
-    while (m_callbackRing->Next != m_callbackRing) {
-        auto* link = m_callbackRing->Next;
-        link->Unlink();
-        delete link;
-    }
+    // XP2 0x241b350 detaches outstanding subscriptions without deleting them.
+    while (m_callbackRing->Next != m_callbackRing)
+        m_callbackRing->Next->Unlink();
     m_callbackRing->Dec_Ref();
     m_callbackRing->Dec_Ref();
 }
@@ -123,10 +119,6 @@ auto ProtoSignal<R(Args...), Collector>::Dispatch(Args... args) -> CollectorResu
     if (m_callbackRing) {
         auto* current = m_callbackRing;
         current->Inc_Ref();
-        struct Pin {
-            SignalLink*& link;
-            ~Pin() { link->Dec_Ref(); }
-        } pin{current};
         do {
             if (current->Function && !this->Invoke(collector, current->Function, args...)) break;
             // A callback may have removed its successor or appended a new tail.
@@ -135,6 +127,7 @@ auto ProtoSignal<R(Args...), Collector>::Dispatch(Args... args) -> CollectorResu
             current->Dec_Ref();
             current = next;
         } while (current != m_callbackRing);
+        current->Dec_Ref();
     }
     return collector.Result();
 }
