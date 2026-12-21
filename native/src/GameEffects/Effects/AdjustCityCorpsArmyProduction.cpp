@@ -11,6 +11,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -35,6 +36,36 @@ bool AdjustCityCorpsArmyProduction::Initialize(const GameEffects::EffectParamete
     ArgumentProcessor args(parameters);
     m_amount = args.GetNumericValue("Amount", 0).AsInt();
     m_UnitDomain = args.GetStringValue("UnitDomain", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x2346500
+bool AdjustCityCorpsArmyProduction::Apply(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+    auto unit = unitDefinitions.begin();
+    const auto unitEnd = unitDefinitions.end();
+    for (; unit != unitEnd; ++unit) {
+        const auto unitType = static_cast<GameCore::UnitTypes>((*unit)->GetCollectionIndex());
+        const char * domain = (*unit)->GetDomain();
+        if (domain && m_UnitDomain == domain)
+            buildQueue.ChangeCorpsArmiesProductionDiscount(unitType, m_amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2346600
+bool AdjustCityCorpsArmyProduction::Remove(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+    auto unit = unitDefinitions.begin();
+    const auto unitEnd = unitDefinitions.end();
+    for (; unit != unitEnd; ++unit) {
+        const auto unitType = static_cast<GameCore::UnitTypes>((*unit)->GetCollectionIndex());
+        const char * domain = (*unit)->GetDomain();
+        if (domain && m_UnitDomain == domain)
+            buildQueue.ChangeCorpsArmiesProductionDiscount(unitType, -m_amount);
+    }
     return true;
 }
 
