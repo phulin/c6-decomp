@@ -41,8 +41,8 @@ bool PlayerTrainedUnits::OnInitialize(const CollectionParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnUnitInitializedEventHandle = signals.OnUnitInitialized.Subscribe(
         // Linux XP2 RVA 0x240e6c0
-        [this, id](GameCore::Unit::Instance* unit, const GameCore::City::Instance* city) {
-            if (city && city->GetOwner() == id) AddItem(MakeObject(unit));
+        [id, this](const GameCore::Unit::Instance* unit, const GameCore::City::Instance* city) {
+            if (city && id == city->GetOwner()) SimpleCollection::AddItem(MakeObject(unit));
         });
     return true;
 }
