@@ -184,7 +184,8 @@ void EmergencyScoreSource::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21f6f00
 void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
-    m_EmergencyType = emergencyType ? emergencyType : "";
+    if (emergencyType) m_EmergencyType = emergencyType;
+    else m_EmergencyType.Empty();
     m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
 }
 
@@ -235,11 +236,11 @@ const char * EmergencyScoreSource::GetTypeName() const {
 
 // Linux XP2 RVA 0x272e9f0
 const char * EmergencyScoreSource::GetDescription() const {
-    return m_Description ? m_Description.Get().c_str() : nullptr;
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x29388c0
-const char * EmergencyScoreSource::GetFromProject() const { return m_FromProject ? m_FromProject.Get().c_str() : nullptr; }
+const char * EmergencyScoreSource::GetFromProject() const { return m_FromProject.IsValid() ? m_FromProject.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2938910
 bool EmergencyScoreSource::IsKilledEnemyUnit() const { return m_KilledEnemyUnit; }
@@ -248,13 +249,13 @@ bool EmergencyScoreSource::IsKilledEnemyUnit() const { return m_KilledEnemyUnit;
 bool EmergencyScoreSource::IsAttackedEnemyCity() const { return m_AttackedEnemyCity; }
 
 // Linux XP2 RVA 0x2938960
-const char * EmergencyScoreSource::GetFromGreatPerson() const { return m_FromGreatPerson ? m_FromGreatPerson.Get().c_str() : nullptr; }
+const char * EmergencyScoreSource::GetFromGreatPerson() const { return m_FromGreatPerson.IsValid() ? m_FromGreatPerson.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29389d0
-const char * EmergencyScoreSource::GetFromBuilding() const { return m_FromBuilding ? m_FromBuilding.Get().c_str() : nullptr; }
+const char * EmergencyScoreSource::GetFromBuilding() const { return m_FromBuilding.IsValid() ? m_FromBuilding.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2938a00
-const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict ? m_FromDistrict.Get().c_str() : nullptr; }
+const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict.IsValid() ? m_FromDistrict.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2231cf0
 EmergencyScoreSource::EmergencyScoreSource() = default;
