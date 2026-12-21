@@ -13,9 +13,14 @@ const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Route.hpp"
 
@@ -39,6 +44,25 @@ void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
 
 // Linux XP2 RVA 0x28c7c20
 Trade::~Trade() = default;
+
+// Linux XP2 RVA 0x28c77e0
+void Trade::InitializeLists() {
+    const auto count = Definitions::GetYieldDefinitions().GetCount();
+    m_axFlatYieldBonusToOthersForDomestic.resize(count, FixedPoint(0));
+    m_axFlatYieldBonusToOthers.resize(count, FixedPoint(0));
+    m_axFlatYieldBonusFromOthers.resize(count, FixedPoint(0));
+    m_axFlatYieldBonusForDomestic.resize(count, FixedPoint(0));
+    m_axFlatYieldBonusForInternational.resize(count, FixedPoint(0));
+    m_axYieldPerLocalBonusResourceForDomestic.resize(count, FixedPoint(0));
+    m_axYieldPerLocalBonusResourceForInternational.resize(count, FixedPoint(0));
+    m_axYieldPerDestinationLuxuryResourceForInternational.resize(count, FixedPoint(0));
+    m_axYieldPerDestinationStrategicResourceForDomestic.resize(count, FixedPoint(0));
+    m_axYieldPerDestinationStrategicResourceForInternational.resize(count, FixedPoint(0));
+    m_axYieldFromForeignRoutesPassingThrough.resize(count, FixedPoint(0));
+    m_axYieldPerLocalLuxuryResourceForInternational.resize(count, FixedPoint(0));
+    m_axYieldPerLocalStrategicResourceForInternational.resize(count, FixedPoint(0));
+    m_axYieldPerMajorTradePartner.resize(count, FixedPoint(0));
+}
 
 // Linux XP2 RVA 0x28c7e80
 GameCore::FixedPoint Trade::GetFlatYieldBonusToOthersForDomestic(GameCore::YieldTypes eYield) const {
@@ -207,6 +231,45 @@ GameCore::FixedPoint Trade::GetYieldPerMajorTradePartner(GameCore::YieldTypes eY
 void Trade::ChangeYieldPerMajorTradePartner(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
     if (static_cast<uint>(eYield) < m_axYieldPerMajorTradePartner.size())
         m_axYieldPerMajorTradePartner[int(eYield)] += xDelta;
+}
+
+// Linux XP2 RVA 0x28c85d0
+bool Trade::HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const {
+    bool active = false;
+    if (static_cast<int>(ePlayer) >= 0) {
+        if (static_cast<int>(ePlayer) < static_cast<int>(m_vbConstructedTradingPosts.size())) {
+            if (m_pCity != nullptr) {
+                if (!Context::Globals::GetPlayer(GetCity().GetOwner()).IsAtWarWith(ePlayer))
+                    active = m_vbConstructedTradingPosts[static_cast<unsigned long>(static_cast<int>(ePlayer))];
+            } else {
+                active = m_vbConstructedTradingPosts[static_cast<unsigned long>(static_cast<int>(ePlayer))];
+            }
+        }
+    }
+    return active;
+}
+
+// Linux XP2 RVA 0x28c8680
+bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
+    const auto playerIndex = static_cast<int>(ePlayer);
+    if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
+        return false;
+    if (HasActiveTradingPost(ePlayer))
+        return false;
+    return m_vbConstructedTradingPosts[static_cast<unsigned long>(playerIndex)];
+}
+
+// Linux XP2 RVA 0x28c86d0
+void Trade::SetHasConstructedTradingPost(GameCore::PlayerTypes ePlayer, bool bValue) {
+    const auto playerIndex = static_cast<int>(ePlayer);
+    if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
+        return;
+    const auto index = static_cast<unsigned long>(playerIndex);
+    if (m_vbConstructedTradingPosts[index] == bValue)
+        return;
+    m_vbConstructedTradingPosts[index] = bValue;
+    if (auto * pGame = Context::Globals::GetGame())
+        pGame->GetSignals().OnTradingPostChanged.Dispatch(GetCity(), ePlayer, bValue);
 }
 
 // Linux XP2 RVA 0x28c87f0
