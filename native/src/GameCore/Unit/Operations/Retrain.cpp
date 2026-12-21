@@ -6,6 +6,9 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -42,6 +45,14 @@ Retrain::Retrain() {
 // Linux XP2 RVA 0x2dab2c0
 bool Retrain::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     return false;
+}
+
+// Linux XP2 RVA 0x2dab2d0
+void Retrain::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+    pkUnit->FinishMoves();
+    kCallerData.bDelete = true;
+    kCallerData.bAction = true;
 }
 
 } // namespace GameCore::Unit::Operations
