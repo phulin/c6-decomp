@@ -1,4 +1,5 @@
 #include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
 #include "GameEffects/Objects/Game.hpp"
@@ -8,6 +9,30 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23eb610
+Game::Game(GameEffects::GameSubType subType, int32_t subValue)
+    : m_SubType(subType), m_SubValue(subValue) {}
+
+// Linux XP2 RVA 0x23eb6a0
+GameEffects::ModifierObjectReference Game::GetPrimaryObject() {
+    return GameEffects::MakeGameObject(GameEffects::GameSubType::Base, 0);
+}
+
+// Linux XP2 RVA 0x23eb6c0
+std::string Game::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_GAME";
+}
+
+// Linux XP2 RVA 0x23eb700
+std::string Game::GetName() const {
+    return "Game";
+}
+
+// Linux XP2 RVA 0x23eb940
+int32_t Game::GetGameSubValue() const {
+    return m_SubValue;
+}
 
 // Linux XP2 RVA 0x23eb950
 GameCore::Game::Instance * Game::EditGame() { return GameCore::Context::Globals::EditGame(); }
