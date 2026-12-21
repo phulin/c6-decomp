@@ -3,6 +3,7 @@
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -13,7 +14,9 @@ void Airlift::Register() {
 
 // Linux XP2 RVA 0x2d7d310
 Airlift* Airlift::Create() {
-    return new Airlift();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Airlift.cpp",
+        38, 51, 0) Airlift();
 }
 
 // Linux XP2 RVA 0x2d7d370
@@ -23,7 +26,9 @@ Airlift::Airlift() {
 
 // Linux XP2 RVA 0x2d7dea0
 SharedParameters::InstanceRef Airlift::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Airlift.cpp",
+        333, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d7d350
