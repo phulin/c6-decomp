@@ -198,7 +198,7 @@ def run(args):
         addresses = catalog(ROOT)
         for source in sources(ROOT, args.tree):
             groups.setdefault(source, [])
-    profiles = args.profile or (list(PROFILES) if args.calibrate else ["O1"])
+    profiles = args.profile or (list(PROFILES) if args.calibrate else ["O1-noalias"])
     if args.object:
         profiles = ["object"]
         objects = {("object", args.object): args.object}
@@ -321,7 +321,7 @@ def main():
     parser.add_argument("--catalog", action="store_true",
                         help="with --all, also compare unregistered catalog addresses across native objects")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
-    parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1)")
+    parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1-noalias)")
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--source", type=Path, help="compile this candidate .cpp instead of the registered file")
     candidates.add_argument("--object", type=Path, help="compare an existing x86-64 ELF object, no compilation")
