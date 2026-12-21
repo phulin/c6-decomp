@@ -36,8 +36,8 @@ void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b4680
 bool CombatAttackerIsPlayer::OnInitialize(const RequirementParameters&) {
-    auto* owner = ConstRequirement::GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = ConstRequirement::GetSubject()->QueryInterface<IProposedCombatInterface>();
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
     RequirementState state = RequirementState::NeverMet;
     if (owner && subject) {
         const auto* player = owner->EditPlayer();
