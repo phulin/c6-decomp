@@ -35,8 +35,11 @@ void PlayerHasResourceOwned::OnPlayerResourcesChanged(
 // Linux XP2 RVA 0x23be5b0
 RequirementState PlayerHasResourceOwned::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && player->GetResources().HasResource(m_ResourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player) {
+        if (player->GetResources().HasResource(m_ResourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
