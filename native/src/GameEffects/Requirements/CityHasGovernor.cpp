@@ -5,6 +5,10 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -29,6 +33,30 @@ CityHasGovernor::~CityHasGovernor() {
 // Linux XP2 RVA 0x23b1130
 const char* CityHasGovernor::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_GOVERNOR";
+}
+
+// Linux XP2 RVA 0x23b1150
+bool CityHasGovernor::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Established = args.GetBooleanValue("Established", true);
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
+        // Linux XP2 RVA 0x240f930
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorEstablished(governor, city);
+        });
+    m_OnGovernorAssigned = signals.OnGovernorAssignedToCity.Subscribe(
+        // Linux XP2 RVA 0x240fa10
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorAssigned(governor, city);
+        });
+    m_OnGovernorRemoved = signals.OnGovernorRemovedFromCity.Subscribe(
+        // Linux XP2 RVA 0x240faf0
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorRemoved(governor, city);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23b14c0
