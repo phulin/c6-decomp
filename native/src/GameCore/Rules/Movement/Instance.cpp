@@ -14,6 +14,7 @@
 #include "GameCore/Rules/Placement/ExpelOptions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -25,7 +26,9 @@ namespace GameCore::Rules::Movement {
 
 // Linux XP2 RVA 0x2bece70
 bool Instance::IsKindOf(uint type) const {
-    return type == 0 || type == 0xcd11f644;
+    if (type == 0xcd11f644) return true;
+    if (type) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2bece90
@@ -54,7 +57,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2becde0
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Movement.cpp",
+            48, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
