@@ -484,6 +484,14 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred Lua instance error flag default",
                                  witness="0x2ca2f60, 0x2ca2fb0"))
             decl = decl.replace("bool bErrorOnFail", "bool bErrorOnFail = true")
+        # These providers store references only. Their owner emits no calls
+        # to destroy them, even when construction of another member fails.
+        if (owner in {"GameEffects::DatabaseUtility", "GameEffects::MetaDataProvider",
+                      "GameEffects::TextProvider"} and not addresses
+                and decl == "~" + owner.split("::")[-1] + "();"):
+            problems.append(dict(name=owner, reason="inferred trivial reference-holder destructor",
+                                 witness="0x23282d0, 0x23284e0"))
+            decl = decl.removesuffix(";") + " = default;"
         # XP2 value-initializes these two stateless factory families before
         # calling their constructors. An out-of-class default suppresses that
         # initial zero store. Keep the default on the first declaration.
