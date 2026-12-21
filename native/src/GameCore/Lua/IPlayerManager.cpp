@@ -293,7 +293,7 @@ int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State* L) {
 int32 IPlayerManager::lSetDefaultProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
     const int top = lua_gettop(L);
-    if (top == 2 || top == 3) {
+    if ((top & ~1) == 2) {
         uint key;
         Utility::SetProperty(L, 2, manager.EditDefaultProperties(), &key);
     }
