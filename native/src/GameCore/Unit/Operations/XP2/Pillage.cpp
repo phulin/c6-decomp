@@ -92,38 +92,40 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
             static_cast<unsigned>(district->GetType()));
         if (definition->IsInternalOnly() || !district->IsComplete()) return false;
         const bool eligible = !district->IsPillaged();
-        if (bIsExclusionTest) return eligible;
         if (!eligible) return false;
+        if (bIsExclusionTest) return true;
     }
 
     if (pkResults) {
         const auto plunderType = GameCore::Combat::Manager::GetPlunderType(
             pkUnit, pkPlot->GetLocation());
-        for (int i = 0; i < 5; ++i) {
-            int baseAmount = 0;
-            if (i == static_cast<int>(plunderType))
-                baseAmount = GameCore::Combat::Manager::GetPlunderAmount(
-                    pkUnit, pkPlot->GetLocation(),
-                    plunderType != GameCore::PlunderTypes::PLUNDER_HEAL);
-            const int additionalAmount = GameCore::Combat::Manager::GetAdditionalPlunderAmounts(
-                pkUnit, pkPlot->GetLocation(), i != 4,
-                static_cast<GameCore::PlunderTypes>(i));
-            const int amount = baseAmount + additionalAmount;
+        for (int i = 0; i < static_cast<int>(PlunderTypes::NUM_PLUNDER_TYPES); ++i) {
+            const auto type = static_cast<PlunderTypes>(i);
+            int amount = 0;
+            if (type == plunderType) {
+                if (plunderType == PlunderTypes::PLUNDER_HEAL)
+                    amount = GameCore::Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
+                else
+                    amount = GameCore::Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), true);
+            }
+            if (type == PlunderTypes::PLUNDER_HEAL)
+                amount += GameCore::Combat::Manager::GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(), false, type);
+            else
+                amount += GameCore::Combat::Manager::GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(), true, type);
             if (amount > 0) {
                 auto text = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
                 text << amount;
-                GameCore::YieldTypes yield;
-                switch (i) {
-                case 0: yield = GameCore::YIELD_SCIENCE; break;
-                case 1: yield = GameCore::YIELD_GOLD; break;
-                case 3: yield = GameCore::YIELD_FAITH; break;
-                case 4:
+                auto yield = YieldTypes::NO_YIELD;
+                switch (type) {
+                case PlunderTypes::PLUNDER_CULTURE: yield = YIELD_CULTURE; break;
+                case PlunderTypes::PLUNDER_SCIENCE: yield = YIELD_SCIENCE; break;
+                case PlunderTypes::PLUNDER_GOLD: yield = YIELD_GOLD; break;
+                case PlunderTypes::PLUNDER_FAITH: yield = YIELD_FAITH; break;
+                case PlunderTypes::PLUNDER_HEAL:
                     text << "[ICON_Damaged]";
                     text << "LOC_TECH_FILTER_HEALTH";
-                    goto report_plunder;
-                default:
-                    yield = GameCore::YIELD_CULTURE;
                     break;
+                default: break;
                 }
                 if (yield != GameCore::YieldTypes::NO_YIELD) {
                     const auto * definition = GameCore::Definitions::GetYieldDefinitions().Find(
@@ -133,7 +135,6 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
                         static_cast<unsigned>(yield));
                     text << nameDefinition->GetName();
                 }
-report_plunder:
                 GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
             }
         }
@@ -143,9 +144,7 @@ report_plunder:
     const auto * parameters = GameCore::Context::Globals::GetParameters();
     const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
                                                : parameters->PILLAGE_MOVEMENT_COST();
-    const GameCore::FixedPoint movesRemaining = pkUnit->GetMovesRemaining();
-    const GameCore::FixedPoint maxMoves(pkUnit->GetMaxMoves());
-    if (!(movesRemaining < maxMoves)) return true;
+    if (!(pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves())) return true;
 
     const GameCore::FixedPoint currentMoves = pkUnit->GetMovesRemaining();
     const GameCore::FixedPoint pillageCost(movementCost);
