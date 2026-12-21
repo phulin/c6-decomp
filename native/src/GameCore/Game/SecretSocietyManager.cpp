@@ -6,6 +6,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -21,10 +22,18 @@
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2dcc690
+void SecretSocietyManager::InitializeLogging() {
+    ::String::Basic header("Turn, SecretSociety, Event");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x92bed9bcu, L"Game_SecretSocietyManager.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x92bed9bcu, true);
+}
+
 // Linux XP2 RVA 0x2dcc260
 void SecretSocietyManager::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
-    Reset();
+    SecretSocietyManager::Reset();
     SubscribeToSignals();
     InitializeLogging();
 }
@@ -45,7 +54,7 @@ uint SecretSocietyManager::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x2dcc720
 void SecretSocietyManager::Uninitialize() {
-    Reset();
+    SecretSocietyManager::Reset();
     UnsubscribeFromSignals();
 }
 
