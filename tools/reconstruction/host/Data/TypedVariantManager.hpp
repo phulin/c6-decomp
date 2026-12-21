@@ -15,7 +15,8 @@ enum class VariantValueType : short;
 class TypedVariantManager : public VariantManager {
 public:
     TypedVariantManager();
-    ~TypedVariantManager() override;
+    // XP2 0x28e4460 and 0x28e46d0 destroy only the base subobject.
+    ~TypedVariantManager() override = default;
     static TypedVariantManager* GetDefault();
     // Civ6 0x395ec00 forwards to TypedVariant::DestroySelf(this).
     void DestroyVariant(TypedVariant&);
