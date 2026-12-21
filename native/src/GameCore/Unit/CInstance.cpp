@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 

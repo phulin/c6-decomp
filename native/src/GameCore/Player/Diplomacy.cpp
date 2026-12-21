@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"
 #include "GameCore/Player/DiploActionPrereqOverride.hpp"

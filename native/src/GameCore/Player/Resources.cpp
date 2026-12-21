@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Power.hpp"

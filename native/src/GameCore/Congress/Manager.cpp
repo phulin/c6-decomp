@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Discussion.hpp"
 #include "GameCore/Types/Functions.hpp"

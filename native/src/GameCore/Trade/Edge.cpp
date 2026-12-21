@@ -2,6 +2,7 @@
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Trade/Edge.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/Boost/Manager.hpp"

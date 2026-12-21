@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Trade/Graph.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"

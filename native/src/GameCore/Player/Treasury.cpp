@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/ValueManager.hpp"

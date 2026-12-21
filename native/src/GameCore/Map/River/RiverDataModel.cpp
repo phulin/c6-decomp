@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Map/River/RiverDataModel.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/ValueManager.hpp"

@@ -2,6 +2,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Techs.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameAttribute.hpp"

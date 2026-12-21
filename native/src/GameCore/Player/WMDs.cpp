@@ -4,6 +4,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
