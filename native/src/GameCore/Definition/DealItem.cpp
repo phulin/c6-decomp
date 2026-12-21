@@ -32,18 +32,31 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1b50
 void DealItem::SetDealItemType(const char * dealItemType) {
-    m_DealItemType = dealItemType ? dealItemType : "";
-    m_DealItemTypeHash = dealItemType ? GameCore::Utilities::MakeHash(dealItemType) : 0;
+    if (dealItemType) {
+        m_DealItemType = dealItemType;
+        m_DealItemTypeHash = GameCore::Utilities::MakeHash(dealItemType);
+    } else {
+        m_DealItemType.Empty();
+        m_DealItemTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f1b90
 void DealItem::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f1bb0
 void DealItem::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b600
