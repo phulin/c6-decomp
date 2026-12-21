@@ -15,6 +15,8 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IEmergencyInterface.hpp"
 #include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +25,19 @@ const char * PlayerAllianceLevelWithPlayer::GetTypeName() { return "REQUIREMENT_
 
 // Linux XP2 RVA 0x23b6ef0
 void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b6f00
+bool PlayerAllianceLevelWithPlayer::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Level", 0).AsInt();
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnAllianceLevelIncreasedHandle = signals.OnAllianceLeveled.Subscribe(
+        // Linux XP2 RVA 0x24116d0
+        [this](GameCore::Player::Instance & player, GameCore::Player::Instance & otherPlayer, int newLevel) {
+            OnAllianceLevelIncreased(player.GetID(), otherPlayer.GetID(), newLevel);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b6e60
 // Linux XP2 RVA 0x23b6ec0
@@ -44,6 +59,15 @@ RequirementState PlayerAllianceLevelWithPlayer::Test() {
             return RequirementState::Met;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b7100
+void PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased(
+    GameCore::PlayerTypes player, GameCore::PlayerTypes otherplayer, int) {
+    const auto * context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto * subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (subject->GetPlayerId() == otherplayer && context->GetPlayerId() == player)
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
