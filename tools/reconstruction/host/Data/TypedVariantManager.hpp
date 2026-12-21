@@ -33,6 +33,9 @@ public:
     TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
     // Civ6 0x395e680. XP2 0x23ae35b uses the returned variant directly.
     TypedVariant& CreateVariantMap(TypedVariant&);
+    // Civ6 0x395e720 and 0x395e7c0 likewise return the destination.
+    TypedVariant& CreateVariantVector(TypedVariant&);
+    TypedVariant& CreateVariantVectorMap(TypedVariant&);
 };
 
 static_assert(sizeof(TypedVariantManager) == 0x80);
