@@ -35,6 +35,29 @@ class MatcherTest(unittest.TestCase):
     def check(self):
         return compare(self.image, self.sym, self.obj, self.candidate)
 
+    def test_switch_string_table_checks_each_pointer_and_string(self):
+        self.external = Symbol("", 3, 3, 0, 0)
+        strings = Symbol("", 3, 4, 0, 0)
+        table = SimpleNamespace(name=".data.rel.ro..Lswitch.table.method", size=16, kind=1)
+        data = SimpleNamespace(name=".rodata.str1.1", offset=0, size=4, kind=1, stride=1, flags=50)
+        self.obj.sections = [None, None, None, table, data]
+        self.obj.data = b"a\0b\0"
+        self.obj.literal = lambda sym: Object.literal(self.obj, sym)
+        entries = [Relocation(0, 1, strings, 0), Relocation(8, 1, strings, 2)]
+        self.obj.relocations.update({3: entries, 4: []})
+        self.image.literal_matches = lambda addr, value: {0x4000: b"a\0", 0x4010: b"b\0"}.get(addr) == value
+        self.image.string_pointers = {0x3000: 0x4000, 0x3008: 0x4010}
+        result = self.resolve(PC32, 0x3000)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["entries"], 2)
+        for wrong in (entries[:1], entries[:1] * 2, [entries[0], entries[1]._replace(kind=PC32)],
+                      [entries[0], entries[1]._replace(addend=0)], [entries[0], entries[1]._replace(addend=4)]):
+            self.obj.relocations[3] = wrong
+            self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.obj.relocations[3] = entries
+        del self.image.string_pointers[0x3008]
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+
     def test_switch_values_require_the_entire_read_only_table(self):
         self.external = Symbol("", 3, 3, 0, 0)
         self.obj.literal = lambda s: None
