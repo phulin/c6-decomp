@@ -1,5 +1,6 @@
 #include "GameCore/Rules/Buildings/Functions.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -10,7 +11,11 @@ void GameCore::Rules::Buildings::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Buildings {
 
 // Linux XP2 RVA 0x2bd3f50
-bool Instance::IsKindOf(uint type) const { return type == 0 || type == 0x216c57b7; }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0) return true;
+    if (type != 0x216c57b7) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2bd3f70
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x216c57b7; }
@@ -29,7 +34,10 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bd3ec0
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance)
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Buildings.cpp",
+                            25, 51, 0) Instance;
     return ms_pkInstance;
 }
 
