@@ -5,6 +5,11 @@
 #include <memory>
 #include <utility>
 
+// XP2 inlines the dirty-set update into both edit and prefix increment.
+inline __attribute__((always_inline)) void FAutoArchive::touch(FAutoVariableBase& variable) {
+    dirty.insert(&variable);
+}
+
 template<class T, class Owner>
 __attribute__((always_inline)) const T& FAutoVariable<T, Owner>::get() const { return m_value; }
 
@@ -24,6 +29,19 @@ FAutoVariable<T, Owner>::operator const T*() const { return &m_value; }
 
 template<class T, class Owner>
 const T* FAutoVariable<T, Owner>::operator->() const { return &m_value; }
+
+// Linux XP2 RVA 0x2bfd320
+template<class T, class Owner>
+bool FAutoVariable<T, Owner>::operator!=(const T& rhs) const {
+    return m_value != rhs;
+}
+
+// Inlined in Edge::AddNewRoute at 0x2bf93bb and RemoveCurrentRoute at 0x2bf9427.
+template<class T, class Owner>
+__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
+    if (m_owner) m_owner->touch(*this);
+    return ++m_value;
+}
 
 // Linux XP2 RVA 0x1fd2a50
 template<class T, class Variable>
