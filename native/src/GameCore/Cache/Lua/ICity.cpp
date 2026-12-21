@@ -2,6 +2,7 @@
 #include "GameCore/Cache/City/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
@@ -14,7 +15,11 @@ void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(
 
 // Linux XP2 RVA 0x2770fd0
 void ICity::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICity>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.cpp",
+            40, 51, 0) ICity());
+    }
 }
 
 // Linux XP2 RVA 0x2771050
