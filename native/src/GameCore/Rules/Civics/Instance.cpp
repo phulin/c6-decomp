@@ -1,5 +1,6 @@
 #include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Civics/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -29,7 +30,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bd8500
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Civics.cpp",
+            25, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
