@@ -57,12 +57,14 @@ RequirementState PlotUnitCityHasAnyDistrict::Test() {
     const auto* view = GetContext()->QueryInterface<IPlotInterface>();
     if (!view) return RequirementState::NotMet;
     const auto* district = GameCore::City::CManager::GetDistrictAt(view->GetPlotLocation());
-    if (!district || !GameCore::Rules::Districts::Get().IsActive(district)) return RequirementState::NotMet;
+    if (!district) return RequirementState::NotMet;
+    if (!GameCore::Rules::Districts::Get().IsActive(district)) return RequirementState::NotMet;
     if (m_bMustBeFunctioning && !GameCore::Rules::Districts::Get().IsFunctioning(district))
         return RequirementState::NotMet;
     const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
     const auto* definition = definitions.Find(static_cast<unsigned>(district->GetType()));
-    return definition && !definition->IsInternalOnly() ? RequirementState::Met : RequirementState::NotMet;
+    if (definition) return static_cast<RequirementState>(definition->IsInternalOnly());
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
