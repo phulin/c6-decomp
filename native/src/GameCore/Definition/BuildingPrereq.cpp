@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed800
 void BuildingPrereq::SetBuilding(const char * building) {
-    m_Building = building ? building : "";
+    if (building) {
+        m_Building = building;
+    } else {
+        m_Building.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ed820
 void BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
-    m_PrereqBuilding = prereqBuilding ? prereqBuilding : "";
+    if (prereqBuilding) {
+        m_PrereqBuilding = prereqBuilding;
+    } else {
+        m_PrereqBuilding.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22874c0
