@@ -37,12 +37,15 @@ void PlayerEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes playerID, GameCor
 // Linux XP2 RVA 0x237e170
 RequirementState PlayerEraAtLeast::Test() {
     const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    if (!player) return RequirementState::NotMet;
-    const auto eEra = player->GetEra();
-    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-    return era && era->GetChronologyIndex() >= m_EraChronologyIndex
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        if (const auto* player = view->GetPlayer()) {
+            const auto eEra = player->GetEra();
+            const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+            if (era && era->GetChronologyIndex() >= m_EraChronologyIndex)
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
