@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitPostCombatYield.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -47,8 +48,8 @@ void AdjustUnitPostCombatYield::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23d8400
 bool AdjustUnitPostCombatYield::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_Owner = parameters.Owner;
     ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
     m_eYield = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_iPercentDefeatedStrength = args.GetNumericValue("PercentDefeatedStrength", 0).AsInt();
