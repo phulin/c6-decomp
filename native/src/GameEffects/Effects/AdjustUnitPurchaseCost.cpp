@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameEffects/Effects/AdjustUnitPurchaseCost.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/City/Gold.hpp"

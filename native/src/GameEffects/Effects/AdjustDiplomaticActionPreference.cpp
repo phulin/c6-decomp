@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Definitions/Functions.hpp"

@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidImprovement.hpp"
 #include "GameCore/City/BuildQueue.hpp"

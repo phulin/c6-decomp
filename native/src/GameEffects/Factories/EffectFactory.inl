@@ -2,6 +2,7 @@
 
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/Factories/Factory.inl"
+#include "Types/Vector.inl"
 
 namespace GameEffects::Factories {
 

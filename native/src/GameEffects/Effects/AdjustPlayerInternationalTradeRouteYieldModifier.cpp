@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerInternationalTradeRouteYieldModifier.hpp"
