@@ -13,6 +13,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Combat {
 
@@ -379,5 +380,48 @@ void Results::SetExperience(CombatMemberTypes memberType, int iExperience) {
 
 // Linux XP2 RVA 0x28e0780
 void Results::SetEra(CombatMemberTypes memberType, EraTypes kEra) { m_kCombatMembers[memberType].SetEra(kEra); }
+
+// Linux XP2 RVA 0x28e3350
+void Results::Write(::Data::TypedVariantMap& kTo) {
+    using Data::VariantValueType;
+    kTo.SetVariant(0x95f2cf6e, m_kTargetLocation, VariantValueType::dvt_Coord2DInt32, 0x01000000);
+    kTo.SetVariant(0xfb690aab, m_kAltSourceLocation, VariantValueType::dvt_Coord2DInt32, 0x01000000);
+    kTo.SetVariant(0x82a7e998, static_cast<int>(m_eCombatType));
+    kTo.SetVariant(0x3399a202, m_bAttackerAdvances);
+    kTo.SetVariant(0x23adddf8, m_bDefenderRetaliates);
+    kTo.SetVariant(0x38e3f060, m_bDefenderCaptured);
+    kTo.SetVariant(0xef680bed, m_bLocationPillaged);
+    kTo.SetVariant(0x19cc5583, m_bVisualize);
+    kTo.SetVariant(0xffa71056, m_bAttackedAdvancedVis);
+    kTo.SetVariant(0xf142173d, static_cast<int>(m_eDefenseType));
+    kTo.SetVariant(0xa7c79e07, static_cast<int>(m_eWMDType));
+    kTo.SetVariant(0x1bf8bff0, m_iWMDStrikeRange);
+    kTo.SetVariant(0x2a10b898, static_cast<int>(m_eWMDStatus));
+
+    auto* attacker = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 323, 51, 0)
+        Data::TypedVariantMap;
+    m_kCombatMembers[MEMBER_ATTACKER].Write(*attacker);
+    kTo.SetVariant(0x55592f25, attacker);
+
+    auto* defender = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 327, 51, 0)
+        Data::TypedVariantMap;
+    m_kCombatMembers[MEMBER_DEFENDER].Write(*defender);
+    kTo.SetVariant(0x9eb82c8b, defender);
+
+    auto* interceptor = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 331, 51, 0)
+        Data::TypedVariantMap;
+    m_kCombatMembers[MEMBER_INTERCEPTOR].Write(*interceptor);
+    kTo.SetVariant(0x2eea931f, interceptor);
+
+    auto* antiAir = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Combat_Results.cpp", 335, 51, 0)
+        Data::TypedVariantMap;
+    m_kCombatMembers[MEMBER_ANTI_AIR].Write(*antiAir);
+    kTo.SetVariant(0x1d6a8599, antiAir);
+    kTo.SetVariant(0x19d2b3f6, 0);
+}
 
 } // namespace GameCore::Combat
