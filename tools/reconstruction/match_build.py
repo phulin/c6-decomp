@@ -131,6 +131,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 for path in ("GameCore/Context/Globals.cpp", "GameCore/Game/Instance.cpp"):
                     if path not in includes:
                         context.extend(["-include", path])
+        # Both definitions are in _GameEffects_XP2_All.cpp. The count query
+        # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
+        # the call remains but the unused receiver lookup is eliminated.
+        if (source.resolve().parent == ROOT / "native/src/GameEffects/Effects"
+                and "GetModifierAffectedByCount(" in source.read_text()):
+            for path in ("GameEffects/ModifierSystem.cpp", "GameEffects/Instance.cpp"):
+                if path not in includes and path not in context:
+                    context.extend(["-include", path])
         # _Definitions_XP2_All.cpp defines the SQL getters and their consumers
         # together (e.g. 0x21e7ca0 and 0x224a0a0). Expose their actual bodies
         # so the collection builder can see constant query strings.
