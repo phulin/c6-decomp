@@ -5,13 +5,17 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "TrackedValue.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Math.inl"
@@ -34,29 +38,45 @@ void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::ITeamInterface>();
 }
 
+// Linux XP2 RVA 0x23f3f80
+bool TeamDiplomaticVictory::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    m_Team = GameCore::TeamTypes::NO_TEAM;
+    const auto& subjectReference = GetSubject();
+    if (subjectReference) {
+        const auto* subject = subjectReference->QueryInterface<GameEffects::ITeamInterface>();
+        if (subject) m_Team = subject->GetTeam();
+    }
+    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
+
+    m_OnDiplomaticVPEarnedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x241aa60
+        [this](GameCore::Player::Instance* player) {
+            OnDiplomaticVPEarned(player->GetID());
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x23f3e80
 bool TeamDiplomaticVictory::GetProgress(int& current, int& total) const {
-    bool hasTeamPlayers;
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) {
-        hasTeamPlayers = false;
-    } else {
-        const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
-        if (!members) {
-            hasTeamPlayers = false;
-        } else {
-            current = 0;
-            total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-            hasTeamPlayers = true;
-            int playerPoints;
-            for (const auto* player : *members) {
-                if (player && player->IsAlive()) {
-                    playerPoints = player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
-                    current = Platform::Max(current, playerPoints);
-                }
-            }
+    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
+    const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
+    if (!members) return false;
+
+    current = 0;
+    total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+    for (auto player = members->begin(), end = members->end(); player != end; ++player) {
+        if (*player && (*player)->IsAlive()) {
+            const int playerPoints = (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+            current = Platform::Max(current, playerPoints);
         }
     }
-    return hasTeamPlayers;
+    return true;
+}
+
+// Linux XP2 RVA 0x23f41e0
+void TeamDiplomaticVictory::OnDiplomaticVPEarned(GameCore::PlayerTypes ePlayer) {
+    const auto* player = GameCore::Player::Manager::GetInstance().GetValidPlayer(ePlayer);
+    if (player && player->GetTeam() == m_Team) Invalidate();
 }
 
 // Linux XP2 RVA 0x23f40f0
