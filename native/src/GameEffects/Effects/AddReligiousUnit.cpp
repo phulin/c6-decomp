@@ -44,6 +44,15 @@ bool AddReligiousUnit::Initialize(const GameEffects::EffectParameters & paramete
     return true;
 }
 
+// Linux XP2 RVA 0x2344680
+bool AddReligiousUnit::Apply(GameEffects::BeliefReference belief) {
+    const GameCore::ReligionTypes type = std::get<1>(std::get<1>(belief));
+    auto & religion = GameCore::Game::Religion::Edit();
+    if (!religion.GetReligion(type)) return false;
+    religion.AddUnit(type, m_Unit);
+    return true;
+}
+
 // Linux XP2 RVA 0x23446d0
 bool AddReligiousUnit::Remove(GameEffects::BeliefReference object) { return false; }
 
