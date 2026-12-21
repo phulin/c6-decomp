@@ -4,33 +4,33 @@
 namespace GameCore::Cache::City::EventStream {
 
 // Linux XP2 RVA 0x2717f10
-Entry::Common::Common() = default;
+Entry::Common::Common() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f20
-Entry::Growth::Growth() = default;
+Entry::Growth::Growth() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f30
-Entry::Culture::Culture() = default;
+Entry::Culture::Culture() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f40
-Entry::Gold::Gold() = default;
+Entry::Gold::Gold() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f50
-Entry::Religion::Religion() = default;
+Entry::Religion::Religion() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f60
-Entry::Districts::Districts() = default;
+Entry::Districts::Districts() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f70
-Entry::Trade::Trade() = default;
+Entry::Trade::Trade() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f80
-Entry::CulturalIdentity::CulturalIdentity() = default;
+Entry::CulturalIdentity::CulturalIdentity() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717f90
-Entry::Power::Power() = default;
+Entry::Power::Power() : m_eCommand{} {}
 
 // Linux XP2 RVA 0x2717fa0
-Entry::CityAi::CityAi() = default;
+Entry::CityAi::CityAi() : m_eCommand{} {}
 
 } // namespace GameCore::Cache::City::EventStream
