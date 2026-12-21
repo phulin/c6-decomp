@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerInJointEmergency.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -6,6 +7,8 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -17,6 +20,24 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23f3730
+bool PlayerInJointEmergency::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    m_localEmergencyInstance = nullptr;
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_bHostileOnly = arguments.GetBooleanValue("HostileOnly", false);
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    const auto onEmergencyStartOrEnd =
+        // Linux XP2 RVA 0x241a8a0
+        [this](GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency,
+               int extra) {
+            OnEmergencyStartOrEnd(target, emergency, extra);
+        };
+    m_OnEmergencyStartHandle = signals.OnEmergencyStarted.Subscribe(onEmergencyStartOrEnd);
+    m_OnEmergencyEndHandle = signals.OnEmergencyEnded.Subscribe(onEmergencyStartOrEnd);
+    return true;
+}
 
 // Linux XP2 RVA 0x23f3710
 const char * PlayerInJointEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_IN_JOINT_EMERGENCY"; }
@@ -56,6 +77,18 @@ RequirementState PlayerInJointEmergency::Test() {
     }
     m_localEmergencyInstance = nullptr;
     return result;
+}
+
+// Linux XP2 RVA 0x23f3a90
+void PlayerInJointEmergency::OnEmergencyStartOrEnd(
+    GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int) {
+    const auto * owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto * player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (owner->GetID() != target && player->GetID() != target &&
+        owner->GetID() != player->GetID()) {
+        m_localEmergencyInstance = GameCore::Emergency::Manager::Get().GetEmergency(target, emergency);
+        Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
