@@ -32,35 +32,55 @@ template<class Collection, class T>
     return UINT32_MAX;
 }
 
-namespace detail {
-template<class Collection, class T>
-const auto* text_row(const Collection& definitions, T type) {
-    const auto key = static_cast<std::uint32_t>(type);
-    if (key < definitions.GetCount()) return definitions.At(key);
-    const HashID id(key);
-    return id.IsHash() ? definitions.Find(id.ID) : nullptr;
-}
-} // namespace detail
-
 // Linux XP2 template Exports.GetTypeNameT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeNameT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetTypeName() : "";
+    const auto key = static_cast<std::uint32_t>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetTypeName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetTypeName();
+        }
+    }
+    return "";
 }
 
 // Linux XP2 template Exports.GetTypeDisplayNameT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeDisplayNameT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetName() : "";
+    const auto key = static_cast<std::uint32_t>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetName();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetName();
+        }
+    }
+    return "";
 }
 
 // Linux XP2 template Exports.GetTypeDisplayDescriptionT
 template<class Collection, class T>
 [[nodiscard]] const char* GetTypeDisplayDescriptionT(const Collection& definitions, T type) {
-    const auto* row = detail::text_row(definitions, type);
-    return row ? row->GetDescription() : "";
+    const auto key = static_cast<std::uint32_t>(type);
+    if (key < definitions.GetCount()) {
+        const auto* row = definitions.At(key);
+        if (row) return row->GetDescription();
+    } else {
+        const HashID id(key);
+        if (id.IsHash()) {
+            const auto* row = definitions.Find(id.ID);
+            if (row) return row->GetDescription();
+        }
+    }
+    return "";
 }
 
 } // namespace GameCore::Exports
