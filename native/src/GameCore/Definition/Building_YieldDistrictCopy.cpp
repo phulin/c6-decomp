@@ -23,17 +23,29 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee8f0
 void Building_YieldDistrictCopy::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ee910
 void Building_YieldDistrictCopy::SetNewYieldType(const char * newYieldType) {
-    m_NewYieldType = newYieldType ? newYieldType : "";
+    if (newYieldType) {
+        m_NewYieldType = newYieldType;
+    } else {
+        m_NewYieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ee930
 void Building_YieldDistrictCopy::SetOldYieldType(const char * oldYieldType) {
-    m_OldYieldType = oldYieldType ? oldYieldType : "";
+    if (oldYieldType) {
+        m_OldYieldType = oldYieldType;
+    } else {
+        m_OldYieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2287cc0
