@@ -32,6 +32,8 @@
 #include "GameCore/Definition/Route.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Unit/Trade.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "String/BasicT.inl"
 
 // Linux XP2 RVA 0x2c066b0
 bool GameCore::Trade::Manager::IsInstantRoadPlacement(GameCore::PlayerTypes) const { return false; }
@@ -57,6 +59,14 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
 // Linux XP2 RVA 0x2c054f0
 // Linux XP2 RVA 0x2c05570
 Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2c055e0
+void Manager::InitializeLogging() const {
+    ::String::Basic header("Turn, Event, Origin City, Destination City, Attached Resource, Origin Yields");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x8fb4f0c7u, L"Game_TradeManager.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x8fb4f0c7u, true);
+}
 
 // Linux XP2 RVA 0x2c05590
 void Manager::Initialize(Game::IInstance * pkParent) {
@@ -122,7 +132,7 @@ Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID desti
 
 // Linux XP2 RVA 0x2c06540
 void Manager::DestroyTempRoute(Route & toDestroy) {
-    int index = 0;
+    uint index = 0;
     for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
         if (route->GetID() == toDestroy.GetID()) {
             m_tempRoutes[index] = m_tempRoutes.back();
