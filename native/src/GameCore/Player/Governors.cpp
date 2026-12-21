@@ -233,7 +233,7 @@ bool Governors::HaveIdleGovernors() const {
     }
     if (idle && cities > assigned) return true;
     if (envoy == GovernorTypes::NO_GOVERNOR) return false;
-    for (auto* minor : Manager::GetInstance().GetAliveMinors()) {
+    for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
         if (!minor->GetInfluence().CanReceiveInfluence() ||
             !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
         for (const auto& city : minor->GetCities())
