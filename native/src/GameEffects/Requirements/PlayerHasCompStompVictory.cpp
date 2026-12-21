@@ -82,8 +82,7 @@ void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName,
                                    : GameEffects::SubRequirementState::Tied;
     }
     str.PushArgument(GameEffects::SubRequirementStateIcon(state));
-    const auto argumentIndex = str.GetArgumentCount();
-    str.NameArgument(argumentIndex, statusName);
+    str.NameArgument(str.GetArgumentCount(), statusName);
 }
 
 // Linux XP2 RVA 0x23808a0
@@ -124,12 +123,11 @@ GameEffects::RequirementState PlayerHasCompStompVictory::ScoreTieBreaker(
     PlayerScoreVec& tiedPlayers, GameCore::PlayerTypes ownerPlayerID) {
     PlayerScoreVec scores;
     GameCore::Player::List tied;
+    GameCore::Player::List::base_type& players = tied;
     std::for_each(tiedPlayers.begin(), tiedPlayers.end(),
         // Linux XP2 RVA 0x24019e0
-        [&tied](PlayerScoreVec::value_type& row) {
-            using Base = eastl::vector<GameCore::Player::Instance*,
-                eastl::fixed_vector_allocator<8, 64, 8, 0, true, eastl::allocator>>;
-            static_cast<Base&>(tied).push_back(std::get<0>(row));
+        [&players](PlayerScoreVec::value_type& row) {
+            players.push_back(std::get<0>(row));
         });
 
     CalculatePoints(scores, tied, GetCivScore);
