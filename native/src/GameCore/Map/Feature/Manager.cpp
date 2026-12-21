@@ -169,11 +169,15 @@ int Manager::GetPercentVolcanoesActive() const {
         ++total;
     }
     const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
-    for (auto it = naturalWonderVolcanoes.begin(); it != naturalWonderVolcanoes.end(); ++it) {
-        active += it->IsActive();
+    auto naturalWonder = naturalWonderVolcanoes.begin();
+    if (naturalWonder == naturalWonderVolcanoes.end())
+        return total ? active * 100 / total : 100;
+    do {
+        active += naturalWonder->IsActive();
         ++total;
-    }
-    return total ? active * 100 / total : 100;
+        ++naturalWonder;
+    } while (naturalWonder != naturalWonderVolcanoes.end());
+    return active * 100 / total;
 }
 
 // Linux XP2 RVA 0x2dd6490
