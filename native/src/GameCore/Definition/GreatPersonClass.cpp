@@ -2,17 +2,12 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x20a1080
-uint32 GameCore::Definition::GreatPersonClass::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x20e2d20
 uint32 GameCore::Definition::GreatPersonClass::GetTypeHash() const {
