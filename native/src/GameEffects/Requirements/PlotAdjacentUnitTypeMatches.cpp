@@ -24,6 +24,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "Types/Vector.inl"
 #include "GameEffects/IUnitInterface.hpp"
@@ -74,6 +75,15 @@ RequirementState PlotAdjacentUnitTypeMatches::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x238cb70
+void PlotAdjacentUnitTypeMatches::OnUnitMoved(
+    GameCore::Unit::Instance* pUnit,
+    const GameCore::PlotCoord&,
+    const GameCore::PlotCoord&) {
+    const auto* context = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
