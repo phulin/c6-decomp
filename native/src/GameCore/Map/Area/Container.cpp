@@ -1,4 +1,5 @@
 #include "RecycledIDContainer.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -107,6 +108,22 @@ int Container::GetLandCount() const {
     return count;
 }
 
+// Linux XP2 RVA 0x2cec660
+int Container::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
+    int count = 0;
+    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
+        count += it->GetImprovementCount(eImprovement);
+    return count;
+}
+
+// Linux XP2 RVA 0x2cec700
+int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
+    int count = 0;
+    for (auto area : m_kAreas)
+        if (area.GetPlotCount() >= iPlotCount && (!bMustBeLand || !area.IsWater())) ++count;
+    return count;
+}
+
 // Linux XP2 RVA 0x2cec8b0
 const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) const {
     const Instance* largest = nullptr;
@@ -119,6 +136,24 @@ const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) co
         size = plots >= size ? plots : size;
     }
     return largest;
+}
+
+// Linux XP2 RVA 0x2cec970
+int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
+    if (static_cast<int>(m_kAreas.Size()) < n) return -1;
+
+    eastl::vector<int> sizes;
+    sizes.reserve(m_kAreas.Size());
+    for (auto& area : m_kAreas) {
+        if (bMustBeLand && area.IsWater()) continue;
+        sizes.push_back(area.GetPlotCount());
+    }
+    if (static_cast<int>(sizes.size()) < n) return -1;
+
+    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+        // Linux XP2 RVA 0x2cecfe0
+        [](int a, int b) { return a > b; });
+    return sizes[n - 1];
 }
 
 } // namespace GameCore::Map::Area
