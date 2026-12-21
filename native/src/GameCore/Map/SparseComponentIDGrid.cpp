@@ -6,6 +6,8 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
+#include <cstring>
 
 namespace GameCore::Map {
 static const int SparseComponentIDGrid_CurrentVersion = 1;
@@ -35,11 +37,18 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4ddc0
 void SparseComponentIDGrid::Clear() {
-    const unsigned count = m_uiHeight * m_uiWidth;
-    auto** entry = m_paEntries;
-    for (unsigned i = 0; i < count; ++i, ++entry) {
-        if (*entry) m_pkAllocator->Free(*entry);
-        *entry = nullptr;
+    int i = static_cast<int>(m_uiHeight * m_uiWidth);
+    if (i != 0) {
+        auto** entry = m_paEntries;
+        i = -i;
+        do {
+            auto* cell = *entry;
+            if (cell) {
+                m_pkAllocator->Free(cell);
+                *entry = nullptr;
+            }
+            ++entry;
+        } while (++i != 0);
     }
     m_uiNumAllocated = 0;
 }
@@ -65,8 +74,7 @@ void SparseComponentIDGrid::Destroy() {
 // Linux XP2 RVA 0x2a4e010
 const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
     if (index >= m_uiMaxIndex) return nullptr;
-    if (m_paEntries[index] == nullptr) return nullptr;
-    return m_paEntries[index];
+    return m_paEntries[index] ? m_paEntries[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a4e030
@@ -146,6 +154,24 @@ namespace GameCore::Map {
 SparseComponentIDGrid::SparseComponentIDGrid()
     : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
       m_paEntries(nullptr), m_pkAllocator(nullptr) {}
+
+// Linux XP2 RVA 0x2a4df10
+SparseComponentIDGrid::SparseComponentIDGrid(
+    uint uiWidth, uint uiHeight, ComponentIDFixedVectorAllocator* pkAllocator) {
+    m_uiWidth = uiWidth;
+    m_uiHeight = uiHeight;
+    m_uiMaxIndex = uiHeight * uiWidth;
+    m_uiNumAllocated = 0;
+    if (m_uiMaxIndex) {
+        m_paEntries = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Map_UnitContainer.cpp",
+            95, 51, 0) ComponentIDFixedVector*[m_uiMaxIndex];
+        std::memset(m_paEntries, 0, m_uiMaxIndex * sizeof(*m_paEntries));
+    } else {
+        m_paEntries = nullptr;
+    }
+    m_pkAllocator = pkAllocator;
+}
 
 } // namespace GameCore::Map
 
