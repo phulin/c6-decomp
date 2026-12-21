@@ -7,21 +7,73 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Quests/Logic/TriggerCivicBoost.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+
+namespace Localization {
+String Lookup(const char * key);
+}
+
+template <typename T>
+Localization::String & operator<<(Localization::String & text, T value);
 
 namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c993a0
 void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
+
+// Linux XP2 RVA 0x2c98de0
+void TriggerCivicBoost::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TriggerCivicBoost::GetTypeName()));
+    if (quest && quest->GetInstanceName()) {
+        const auto * civic = Definitions::GetCivicDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (civic) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceName());
+            text << civic->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c98ed0
+void TriggerCivicBoost::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TriggerCivicBoost::GetTypeName()));
+    if (quest && quest->GetInstanceDescription()) {
+        const auto * civic = Definitions::GetCivicDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (civic) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceDescription());
+            text << civic->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c98fc0
+void TriggerCivicBoost::SubscribeToSignals_Impl() {
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    m_OnCivicCulturevated = signals.OnCivicCulturevated.Subscribe(
+        Message::Slot(this, &TriggerCivicBoost::OnCivicCulturevated));
+    m_OnCivicBoosted = signals.OnCivicBoostTriggered.Subscribe(
+        Message::Slot(this, &TriggerCivicBoost::OnCivicBoosted));
+}
 
 
 // Linux XP2 RVA 0x2c98cc0
