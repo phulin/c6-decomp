@@ -56,6 +56,7 @@
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Platform/Math.inl"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
@@ -68,23 +69,27 @@ int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
 
 namespace GameCore::Unit {
 
+namespace {
+constexpr unsigned int kInvalidUnitFormationID = ~0u;
+}
+
 // Linux XP2 RVA 0x213ccb0
 bool Instance::IsGreatPerson() const {
-    return GetGreatPerson().IsGreatPerson();
+    return m_kGreatPerson.get().IsGreatPerson();
 }
 
 // Linux XP2 RVA 0x265af30
 bool Instance::IsHero() const {
-    return GetHero().IsHero();
+    return m_kHero.get().IsHero();
 }
 
 // Linux XP2 RVA 0x2c27640
 void Instance::ChangeTerritoryHealing(GameCore::TerritoryTypes territory, int delta) {
     switch (territory) {
-    case TerritoryTypes::ALL_TERRITORIES: return EditHealthModifiers().ChangeUniversalHealing(delta);
-    case TerritoryTypes::FRIENDLY_TERRITORY: return EditHealthModifiers().ChangeFriendlyTerritoryHeal(delta);
-    case TerritoryTypes::NEUTRAL_TERRITORY: return EditHealthModifiers().ChangeNeutralTerritoryHeal(delta);
-    case TerritoryTypes::ENEMY_TERRITORY: return EditHealthModifiers().ChangeEnemyTerritoryHeal(delta);
+    case TerritoryTypes::ALL_TERRITORIES: return m_kHealthModifiers.edit().ChangeUniversalHealing(delta);
+    case TerritoryTypes::FRIENDLY_TERRITORY: return m_kHealthModifiers.edit().ChangeFriendlyTerritoryHeal(delta);
+    case TerritoryTypes::NEUTRAL_TERRITORY: return m_kHealthModifiers.edit().ChangeNeutralTerritoryHeal(delta);
+    case TerritoryTypes::ENEMY_TERRITORY: return m_kHealthModifiers.edit().ChangeEnemyTerritoryHeal(delta);
     default: return;
     }
 }
@@ -419,7 +424,7 @@ void Instance::SetEmbarked(bool bValue) {
 // Linux XP2 RVA 0x2c28c90
 void Instance::ChangeDisasterCharges(int iChange) {
     const int previous = m_iDisasterCharges.get();
-    m_iDisasterCharges = std::max(0, previous + iChange);
+    m_iDisasterCharges = Platform::Max<int>(0, previous + iChange);
     if (iChange) {
         Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iDisasterCharges.get(), previous);
     }
@@ -482,7 +487,7 @@ void Instance::PostAutoArchiveCreate() {
     m_syncArchive.SetID(GetComponentID().GetBits());
     const auto& formations = Context::Globals::GetPlayer(m_eOwner.get()).GetFormations();
     if (auto* formation = formations.Find(m_formationID.get())) SetFormation(formation);
-    else m_formationID = ~0u;
+    else m_formationID = kInvalidUnitFormationID;
 }
 
 // Linux XP2 RVA 0x2c28d20
@@ -501,18 +506,24 @@ bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
     const int size = static_cast<int>(m_aiAbilitiesPossessed.get().size());
     const auto ability = Types::GetIndex(eAbility);
     const int index = static_cast<int>(ability);
-    if (index >= size || !iDelta || index == -1) return false;
+    if (index >= size) return false;
+    if (!iDelta) return false;
+    if (index == -1) return false;
     const int previous = m_aiAbilitiesPossessed.get()[index];
     const bool earned = iDelta > 0 && previous == 0;
     if (earned && !CanHaveAbility(ability)) return false;
     const int count = std::max(0, previous + iDelta);
-    const bool revoked = previous > 0 && count == 0;
+    const bool revoked = previous > 0 && previous + iDelta <= 0;
     m_aiAbilitiesPossessed.edit()[index] = count;
-    if (revoked || earned) {
+    if (revoked) {
         if (auto* game = Context::Globals::GetGame()) {
-            if (revoked) game->GetSignals().OnUnitAbilityRevoked.Dispatch(this, ability);
-            else game->GetSignals().OnUnitAbilityEarned.Dispatch(this, ability);
-            Reporting::Event::Send(Reporting::Event::Type(revoked ? 0x7274f04bu : 0xa96df790u), GetComponentID(), index);
+            game->GetSignals().OnUnitAbilityRevoked.Dispatch(this, ability);
+            Reporting::Event::Send(Reporting::Event::Type(0x7274f04bu), GetComponentID(), index);
+        }
+    } else if (earned) {
+        if (auto* game = Context::Globals::GetGame()) {
+            game->GetSignals().OnUnitAbilityEarned.Dispatch(this, ability);
+            Reporting::Event::Send(Reporting::Event::Type(0xa96df790u), GetComponentID(), index);
         }
     }
     return true;
@@ -536,7 +547,10 @@ void Instance::RemoveBypassWallsPromotionClass(UnitPromotionClassTypes ePromotio
     auto& classes = m_aiBypassWallsPromotionClass.edit();
     if (classes.Empty()) return;
     unsigned char* count = nullptr;
-    if (classes.Find(hash, &count) && --*count == 0) classes.Erase(hash);
+    if (classes.Find(hash, &count)) {
+        --*count;
+        if (*count == 0) classes.Erase(hash);
+    }
 }
 
 // Linux XP2 RVA 0x2c24160
@@ -557,7 +571,10 @@ void Instance::RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes ePro
     auto& classes = m_aiEnableWallAttackPromotionClass.edit();
     if (classes.Empty()) return;
     unsigned char* count = nullptr;
-    if (classes.Find(hash, &count) && --*count == 0) classes.Erase(hash);
+    if (classes.Find(hash, &count)) {
+        --*count;
+        if (*count == 0) classes.Erase(hash);
+    }
 }
 
 } // namespace GameCore::Unit
