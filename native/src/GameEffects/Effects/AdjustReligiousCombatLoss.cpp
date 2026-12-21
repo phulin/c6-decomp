@@ -34,4 +34,28 @@ bool AdjustReligiousCombatLoss::Initialize(const GameEffects::EffectParameters &
     return true;
 }
 
+// Linux XP2 RVA 0x2353a20
+bool AdjustReligiousCombatLoss::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player)
+        .EditReligion()
+        .ChangeCombatLoss(-m_iReductionPercent);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353a60
+bool AdjustReligiousCombatLoss::Remove(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player)
+        .EditReligion()
+        .ChangeCombatLoss(m_iReductionPercent);
+    return true;
+}
+
 } // namespace GameEffects::Effects
