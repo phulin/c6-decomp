@@ -5,6 +5,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -16,6 +17,8 @@
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Game/ReligionData.hpp"
 
 namespace GameEffects::Requirements {
@@ -25,6 +28,18 @@ const char * PlayerReligionNotReceived::GetTypeName() { return "REQUIREMENT_PLAY
 
 // Linux XP2 RVA 0x23887f0
 void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2388800
+bool PlayerReligionNotReceived::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_foundingDelay = args.GetNumericValue("FoundingDelay", ArgumentNumeric(0)).AsInt();
+    m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+        // Linux XP2 RVA 0x2404de0
+        [this](GameCore::City::Instance* const& city, const GameCore::ReligionTypes& eBefore, const GameCore::ReligionTypes& eAfter) {
+            OnCityChangedReligion(city, eBefore, eAfter);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2388930
 // Linux XP2 RVA 0x2388990
@@ -48,6 +63,15 @@ RequirementState PlayerReligionNotReceived::Test() {
         if (city.GetReligion().GetMajorityReligion() == type) return RequirementState::NotMet;
     }
     return RequirementState::Met;
+}
+
+// Linux XP2 RVA 0x2388b00
+void PlayerReligionNotReceived::OnCityChangedReligion(
+    const GameEffects::CityReference& city,
+    const GameCore::ReligionTypes&,
+    const GameCore::ReligionTypes&) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context && context->GetPlayerId() == city->GetOwner()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
