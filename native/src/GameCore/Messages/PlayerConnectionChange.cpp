@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerConnectionChange.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -27,6 +28,13 @@ bool GameCore::Messages::PlayerConnectionChange::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* PlayerConnectionChange::ms_szIntanceName = "PlayerConnectionChange";
+
+// Linux XP2 RVA 0x2d264f0
+PlayerConnectionChange::PlayerConnectionChange()
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(GameCore::PlayerTypes::NO_PLAYER),
+      m_bConnecting(false),
+      m_bkicked(false) {}
 
 // Linux XP2 RVA 0x2d26b90
 const char * PlayerConnectionChange::GetInstanceName() { return ms_szIntanceName; }
