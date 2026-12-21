@@ -37,7 +37,7 @@ ArgumentProcessor::~ArgumentProcessor() = default;
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) const {
     for (const auto& arg : *m_Arguments)
-        if (name == ArgumentName(arg.Name.c_str())) return &arg;
+        if (name.compare(arg.Name.c_str()) == 0) return &arg;
     return nullptr;
 }
 
@@ -64,10 +64,14 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, bool& out_value) const {
 // Linux XP2 RVA 0x23263f0
 bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
     if (from.empty()) return false;
-    switch (from.front()) {
-        case '0': case 'F': case 'f': to = false; return true;
-        case '1': case 'T': case 't': to = true; return true;
-        default: return false;
+    const auto first = static_cast<unsigned char>(from.front());
+    switch (first) {
+        case '0': case 'F': to = false; return true;
+        case '1': case 'T': to = true; return true;
+        default:
+            if (first == 'f') { to = false; return true; }
+            if (first == 't') { to = true; return true; }
+            return false;
     }
 }
 
@@ -85,11 +89,13 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentNumeric& out_valu
 bool ArgumentProcessor::Parse(const ArgumentString& from, ArgumentNumeric& to) {
     using LexicalConversion::LexicalType;
     const auto type = LexicalConversion::GetLexicalType(from);
-    if (type != LexicalType::Integer && type != LexicalType::Real) return false;
-    float value = 0;
-    LexicalConversion::Convert(from, value);
-    to = value;
-    return true;
+    if (type == LexicalType::Integer || type == LexicalType::Real) {
+        float value = 0;
+        LexicalConversion::Convert(from, value);
+        to = value;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2326530
@@ -148,21 +154,23 @@ ArgumentString ArgumentProcessor::GetStringValue(ArgumentName name, const char* 
 
 // Linux XP2 RVA 0x2326ea0
 void ArgumentProcessor::Trim(std::string& text) const {
-    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) text.pop_back();
-    const auto start = std::find_if_not(text.begin(), text.end(),
-        [](unsigned char c) { return std::isspace(c); });
-    text.erase(text.begin(), start);
+    std::size_t last = text.size();
+    while (last != 0 && std::isspace(static_cast<unsigned char>(text[last - 1]))) --last;
+    text.erase(last);
+    std::size_t first = 0;
+    while (first != text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
+    text.erase(0, first);
 }
 
 // Linux XP2 RVA 0x23268a0
 void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
-    auto start = text.find_first_not_of(',');
+    auto start = text.find_first_not_of(",");
     while (start != std::string::npos) {
-        const auto end = text.find(',', start);
+        const auto end = text.find_first_of(",", start);
         auto token = text.substr(start, end - start);
         Trim(token);
         out.push_back(std::move(token));
-        start = text.find_first_not_of(',', end);
+        start = text.find_first_not_of(",", end);
     }
 }
 
@@ -186,35 +194,35 @@ auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& va
 // Linux XP2 RVA 0x2326b90
 auto ArgumentProcessor::GetNumericValues(ArgumentName name, ArgumentNumericList& values) const
     -> ArgumentNumericList::iterator {
-    auto out = values.begin();
+    std::size_t count = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
         for (const auto& token : tokens) {
-            if (out == values.end()) break;
+            if (count == values.size()) break;
             ArgumentNumeric base;
             if (Parse(token, base))
-                *out++ = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+                values[count++] = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
         }
     }
-    return out;
+    return values.begin() + count;
 }
 
 // Linux XP2 RVA 0x2326cd0
 auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& values) const
     -> ArgumentStringList::iterator {
-    auto out = values.begin();
+    std::size_t count = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
         for (const auto& token : tokens) {
-            if (out == values.end()) break;
-            *out++ = token;
+            if (count == values.size()) break;
+            values[count++] = token;
         }
     }
-    return out;
+    return values.begin() + count;
 }
 
 } // namespace GameEffects
