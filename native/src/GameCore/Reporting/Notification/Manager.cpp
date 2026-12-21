@@ -12,6 +12,7 @@
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d2ef30
 void GameCore::Reporting::Notification::Manager::Reset() {
@@ -51,7 +52,9 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
 
 // Linux XP2 RVA 0x2d2ed00
 Manager* Manager::CreateComponent() {
-    return new Manager();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
+        46, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2d2edb0
@@ -62,8 +65,10 @@ Manager::~Manager() = default;
 void Manager::Initialize(Game::IInstance* pkParent) {
     m_pkParent = pkParent;
     m_apPlayerNotifications.clear();
+    using PlayerNotificationsBase = decltype(m_apPlayerNotifications)::base_type;
     for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS); ++i)
-        m_apPlayerNotifications.push_back(PlayerNotificationsPtr(CreatePlayerNotification()));
+        static_cast<PlayerNotificationsBase&>(m_apPlayerNotifications).push_back(
+            PlayerNotificationsPtr(CreatePlayerNotification()));
     for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS); ++i)
         m_apPlayerNotifications[i]->Initialize(PlayerTypes(i));
     RegisterNotifications();
@@ -190,16 +195,19 @@ Instance* Manager::FindType(Notifications::Types eType, PlayerTypes ePlayer) {
 Instance* Manager::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
     if (!IsInitialized() || Game::GetInstance().IsUninitializing()) return nullptr;
-    const auto& creators = ms_kNotificationCreatorMap;
+    auto& creators = ms_kNotificationCreatorMap;
     const auto it = creators.find(uint(eType));
-    if (it != creators.end() && it->second)
-        if (auto* entry = it->second(eType, ePlayer, bIsAuto, pkParameters)) return entry;
+    if (it != creators.end() && (*it).second)
+        if (auto* entry = (*it).second(eType, ePlayer, bIsAuto, pkParameters)) return entry;
     return Instance::Create(eType, ePlayer, bIsAuto, pkParameters);
 }
 
 // Linux XP2 RVA 0x2d2f7d0
 bool Manager::Register(Notifications::Types eType, NotificationCreatorFunc* pFunc) {
-    ms_kNotificationCreatorMap.insert({uint(eType), pFunc});
+    NotificationCreatorFunc* const creator = pFunc;
+    const uint type = uint(eType);
+    eastl::pair<const uint, NotificationCreatorFunc*> value(type, creator);
+    ms_kNotificationCreatorMap.insert(value);
     return true;
 }
 
@@ -219,7 +227,9 @@ PlayerNotifications& Manager::EditPlayerNotifications(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2d2ef80
 PlayerNotifications* Manager::CreatePlayerNotification() {
-    return new PlayerNotifications();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
+        115, 51, 0) PlayerNotifications();
 }
 
 // Linux XP2 RVA 0x2d2f4a0
@@ -230,9 +240,13 @@ void Manager::DismissExpired(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2d2f4b0
 void Manager::SendAutoNotify(PlayerTypes ePlayer) {
     if (!AcceptsNotifications(ePlayer)) return;
-    for (const auto* row : Definitions::GetNotificationDefinitions()) {
-        if (!row->IsAutoNotify()) continue;
-        auto* entry = Create(Notifications::Types(row->GetTypeHash()), ePlayer, true, nullptr);
+    const auto& notifications = Definitions::GetNotificationDefinitions();
+    auto it = notifications.begin();
+    const auto end = notifications.end();
+    for (; it != end; ++it) {
+        if (!(*it)->IsAutoNotify()) continue;
+        const auto typeHash = (*it)->GetTypeHash();
+        auto* entry = Create(Notifications::Types(typeHash), ePlayer, true, nullptr);
         if (!entry) continue;
         auto& list = EditPlayerNotifications(ePlayer);
         if (list.IsRedundant(*entry)) {
