@@ -1,4 +1,6 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameEffects/Functions.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -33,6 +35,63 @@ bool GameEffects::Objects::Unit::IsFixedLocation() const {
 }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23f0b90
+Unit::Unit(const GameCore::Unit::Instance* unit, GameEffects::UnitSubType subType, int32_t subValue) {
+    m_Unit = unit ? unit->GetComponentID() : GameCore::Player::UnitID{};
+    m_SubType = unit ? subType : GameEffects::UnitSubType::Base;
+    m_SubValue = unit ? subValue : 0;
+}
+
+// Linux XP2 RVA 0x23f0d00
+GameEffects::ModifierObjectReference Unit::GetPrimaryObject() {
+    return GameEffects::MakeObject(Unit::GetUnit());
+}
+
+// Linux XP2 RVA 0x23f0d30
+std::string Unit::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_UNIT";
+}
+
+// Linux XP2 RVA 0x23f0d70
+std::string Unit::GetName() const {
+    const auto* unit = Unit::GetUnit();
+    return unit ? unit->GetName() : "Unknown Unit";
+}
+
+// Linux XP2 RVA 0x23f12d0
+int32_t Unit::GetUnitSubValue() const {
+    return m_SubValue;
+}
+
+// Linux XP2 RVA 0x23f13d0
+const GameCore::PlayerTypes Unit::GetPlayerId() const {
+    return m_Unit.GetOwner();
+}
+
+// Linux XP2 RVA 0x23f13f0
+const GameEffects::PlotReference Unit::GetPlot() const {
+    const auto* unit = Unit::GetUnit();
+    return unit ? const_cast<GameCore::Map::Plot::Instance*>(unit->GetPlot()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23f1420
+const GameEffects::PlotIndex Unit::GetPlotIndex() const {
+    const auto* plot = Unit::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x23f1450
+const GameCore::PlotCoord Unit::GetPlotLocation() const {
+    const auto* plot = Unit::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x23f14c0
+const GameCore::TeamTypes Unit::GetTeam() const {
+    const auto* player = Unit::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
 
 // Linux XP2 RVA 0x23f1530
 GameCore::Game::Instance * Unit::EditGame() { return GameCore::Context::Globals::EditGame(); }

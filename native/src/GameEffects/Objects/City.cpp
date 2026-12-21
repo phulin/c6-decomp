@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameEffects/Functions.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -32,6 +33,63 @@ bool GameEffects::Objects::City::IsFixedLocation() const {
 }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e8d70
+City::City(const GameCore::City::Instance* city, GameEffects::CitySubType subType, int32_t subValue) {
+    m_City = city ? city->GetComponentID() : GameCore::Player::CityID{};
+    m_SubType = city ? subType : GameEffects::CitySubType::Base;
+    m_SubValue = city ? subValue : 0;
+}
+
+// Linux XP2 RVA 0x23e8ee0
+GameEffects::ModifierObjectReference City::GetPrimaryObject() {
+    return GameEffects::MakeObject(City::GetCity());
+}
+
+// Linux XP2 RVA 0x23e8f50
+std::string City::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_CITY";
+}
+
+// Linux XP2 RVA 0x23e8f90
+std::string City::GetName() const {
+    const auto* city = City::GetCity();
+    return city ? city->GetName() : "Unknown City";
+}
+
+// Linux XP2 RVA 0x23e9480
+int32_t City::GetCitySubValue() const {
+    return m_SubValue;
+}
+
+// Linux XP2 RVA 0x23e95c0
+const GameCore::PlayerTypes City::GetPlayerId() const {
+    return m_City.GetOwner();
+}
+
+// Linux XP2 RVA 0x23e95e0
+const GameEffects::PlotReference City::GetPlot() const {
+    const auto* city = City::GetCity();
+    return city ? const_cast<GameCore::Map::Plot::Instance*>(city->GetPlot()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23e9610
+const GameEffects::PlotIndex City::GetPlotIndex() const {
+    const auto* plot = City::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x23e9640
+const GameCore::PlotCoord City::GetPlotLocation() const {
+    const auto* plot = City::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x23e96b0
+const GameCore::TeamTypes City::GetTeam() const {
+    const auto* player = City::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
 
 // Linux XP2 RVA 0x23e9720
 GameCore::Game::Instance * City::EditGame() { return GameCore::Context::Globals::EditGame(); }

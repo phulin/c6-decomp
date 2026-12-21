@@ -218,9 +218,17 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             # Governor assigns a GovernorID without an exception cleanup
             # at 0x23ebac0. As in CityCommand, expose ComponentID::operator=.
             # CityID::operator= (0x20b3ce0) needs the opaque base call.
+            # In the XP2 exception tables for City (0x23e8d70), Unit
+            # (0x23f0b90) and District (0x23e9e40), ComponentID construction
+            # and assignment have no cleanup. GetComponentID still does.
+            # Only the CityID fallback also has cleanup in those three.
             component = "GameCore/Player/ComponentID.cpp"
-            if source.name == "Governor.cpp" and component not in includes:
+            if source.stem in {"Governor", "City", "Unit", "District"} and component not in includes:
                 context.extend(["-include", component])
+            if source.stem in {"Unit", "District"}:
+                identifier = f"GameCore/Player/{source.stem}ID.cpp"
+                if identifier not in includes:
+                    context.extend(["-include", identifier])
             # The unity source also contains PlotYieldData's constructor
             # (0x23f1c80). At 0x23edd30 Clang can therefore tail-call it
             # without emitting a cleanup for the ModifierObject base.

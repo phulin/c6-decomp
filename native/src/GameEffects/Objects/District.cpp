@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/DistrictID.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -34,6 +35,63 @@ bool GameEffects::Objects::District::IsFixedLocation() const {
 }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e9e40
+District::District(const GameCore::District::Instance* district, GameEffects::DistrictSubType subType, int32_t subValue) {
+    m_District = district ? district->GetComponentID() : GameCore::Player::DistrictID{};
+    m_SubType = district ? subType : GameEffects::DistrictSubType::Base;
+    m_SubValue = district ? subValue : 0;
+}
+
+// Linux XP2 RVA 0x23e9fc0
+GameEffects::ModifierObjectReference District::GetPrimaryObject() {
+    return GameEffects::MakeObject(District::GetDistrict());
+}
+
+// Linux XP2 RVA 0x23ea030
+std::string District::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_DISTRICT";
+}
+
+// Linux XP2 RVA 0x23ea070
+std::string District::GetName() const {
+    const auto* district = District::GetDistrict();
+    return district ? district->GetName() : "Unknown District";
+}
+
+// Linux XP2 RVA 0x23ea5d0
+int32_t District::GetDistrictSubValue() const {
+    return m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ea7e0
+const GameCore::PlayerTypes District::GetPlayerId() const {
+    return m_District.GetOwner();
+}
+
+// Linux XP2 RVA 0x23ea800
+const GameEffects::PlotReference District::GetPlot() const {
+    const auto* district = District::GetDistrict();
+    return district ? const_cast<GameCore::Map::Plot::Instance*>(district->GetPlot()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea830
+const GameEffects::PlotIndex District::GetPlotIndex() const {
+    const auto* plot = District::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x23ea860
+const GameCore::PlotCoord District::GetPlotLocation() const {
+    const auto* plot = District::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x23ea8d0
+const GameCore::TeamTypes District::GetTeam() const {
+    const auto* player = District::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
 
 // Linux XP2 RVA 0x23ea940
 GameCore::Game::Instance * District::EditGame() { return GameCore::Context::Globals::EditGame(); }
