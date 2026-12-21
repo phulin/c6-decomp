@@ -7,14 +7,17 @@
 #include "GameCore/Definition/MinorCivBonus.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Types/Vector.inl"
 
 namespace GameEffects::Effects {
 
@@ -30,6 +33,22 @@ bool PlayerSendOutGoldToEmergenciesOfType::Initialize(const GameEffects::EffectP
     m_xAmount = args.GetNumericValue("Amount", 0);
     m_eEmergency = GameCore::EmergencyTypes(args.GetDefinitionHash(
         "EmergencyType", GameCore::Definitions::GetEmergencyAllianceDefinitions(), UINT64_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd780
+bool PlayerSendOutGoldToEmergenciesOfType::Apply(GameEffects::PlayerReference object) {
+    ::Types::Vector<const GameCore::Emergency::Instance *, ::Types::LinearAlloc::Default<1, 0> > emergencies;
+    GameCore::Emergency::Manager::Get().GetCurrentEmergencies(emergencies);
+
+    for (const auto* current : emergencies) {
+        if (current->GetTarget() == GameCore::PlayerTypes::NO_PLAYER ||
+            !current->ContainsPlayerID(object->GetID()) || current->GetTarget() == object->GetID()) continue;
+        if (static_cast<int>(current->GetType()) != GameCore::Definitions::GetEmergencyAllianceDefinitions().FindIndex(
+                static_cast<unsigned int>(m_eEmergency))) continue;
+        auto& target = GameCore::Player::Manager::GetInstance().GetPlayer(current->GetTarget());
+        target.EditTreasury().ChangeGoldBalance(m_xAmount);
+    }
     return true;
 }
 
