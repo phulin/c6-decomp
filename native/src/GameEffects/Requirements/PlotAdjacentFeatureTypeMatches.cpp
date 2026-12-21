@@ -4,8 +4,10 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -16,6 +18,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
@@ -41,6 +44,36 @@ PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
 // Linux XP2 RVA 0x238a270
 const char* PlotAdjacentFeatureTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238a290
+bool PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    m_CanBeAdded = true;
+    m_eFeatureType = static_cast<GameCore::FeatureTypes>(-1);
+
+    GameEffects::ArgumentProcessor arguments(parameters);
+    const auto& featureDefinitions = GameCore::Definitions::GetFeatureDefinitions();
+    m_eFeatureType = static_cast<GameCore::FeatureTypes>(arguments.GetDefinitionIndex(
+        "FeatureType", featureDefinitions, -1));
+    if (m_eFeatureType != static_cast<GameCore::FeatureTypes>(-1)) {
+        const auto* feature = featureDefinitions.At(static_cast<uint32_t>(m_eFeatureType));
+        if (feature) m_CanBeAdded = !feature->IsNaturalWonder();
+    }
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x2405780
+    const auto onFeatureChanged = [this](const GameCore::Map::Plot::Instance*, GameCore::FeatureTypes feature) {
+        OnFeaturePlacedOrRemoved(feature);
+    };
+    m_FeaturePlacedEventHandle = signals.OnFeaturePlaced.Subscribe(onFeatureChanged);
+    m_FeatureRemovedEventHandle = signals.OnFeatureRemoved.Subscribe(onFeatureChanged);
+    return true;
+}
+
+// Linux XP2 RVA 0x238a510
+void PlotAdjacentFeatureTypeMatches::OnFeaturePlacedOrRemoved(GameCore::FeatureTypes feature) {
+    if (m_eFeatureType == feature) SetState(true);
 }
 
 // Linux XP2 RVA 0x238a4e0
