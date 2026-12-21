@@ -43,7 +43,11 @@ bool OpponentIsDistrict::OnInitialize(const RequirementParameters&) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
         const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        met = (attacking ? combat->DefendingDistrict : combat->AttackingDistrict) != nullptr;
+        const auto* opponentDistrict = combat->AttackingDistrict;
+        if (attacking) {
+            opponentDistrict = combat->DefendingDistrict;
+        }
+        met = opponentDistrict != nullptr;
     }
     SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
