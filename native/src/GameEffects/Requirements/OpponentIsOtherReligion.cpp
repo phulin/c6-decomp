@@ -19,6 +19,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +44,37 @@ bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(GameCore::Pl
     if (b == GameCore::ReligionTypes::NO_RELIGION)
         b = second.GetReligion().GetReligionInMajorityOfCities();
     return a != GameCore::ReligionTypes::NO_RELIGION && b != GameCore::ReligionTypes::NO_RELIGION && a != b;
+}
+
+// Linux XP2 RVA 0x237b540
+bool OpponentIsOtherReligion::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    const auto * subject = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
+    auto state = GameEffects::RequirementState::NotMet;
+    if (owner && subject) {
+        const auto * player = owner->GetPlayer();
+        const auto * combat = subject->GetCombat();
+        if (combat->PlayerIsAttacking(player->GetID())) {
+            if (combat->DefendingDistrict &&
+                ArePlayersFollowingDifferentReligions(player->GetID(), combat->DefendingDistrict->GetOwner())) {
+                state = GameEffects::RequirementState::Met;
+            } else if (combat->DefendingUnit &&
+                       ArePlayersFollowingDifferentReligions(player->GetID(), combat->DefendingUnit->GetOwner())) {
+                state = GameEffects::RequirementState::Met;
+            }
+        } else {
+            if (combat->AttackingDistrict &&
+                ArePlayersFollowingDifferentReligions(player->GetID(), combat->AttackingDistrict->GetOwner())) {
+                state = GameEffects::RequirementState::Met;
+            } else if (combat->AttackingUnit &&
+                       ArePlayersFollowingDifferentReligions(player->GetID(), combat->AttackingUnit->GetOwner())) {
+                state = GameEffects::RequirementState::Met;
+            }
+        }
+    }
+    SetState(state);
+    return true;
 }
 
 } // namespace GameEffects::Requirements
