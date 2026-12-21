@@ -7,12 +7,15 @@ from pathlib import Path
 import subprocess
 import sys
 
+from eastl_flags import INCLUDE
 from match_build import PROFILES, ROOT, TREE, compile_sources, sample
 from match_diff import difference, inline_frames
-from match_elf import Image, Object, compare
+from match_elf import (PLT32, Image, Object, abi_peer, compare, host_symbols,
+                       linked_aliases, verified_peer)
 
 sys.path.insert(0, str(ROOT / "tools"))
 from inventory import IMAGE, MODULE
+from host_audit import EXECUTABLE_SHA256
 
 MATCHES = {"exact", "relocated"}
 
@@ -73,6 +76,48 @@ def summarize(results):
                 **{key: counts[key] for key in ("exact", "relocated", "unresolved", "different", "missing")})
 
 
+def build(args, sources, profiles):
+    return compile_sources(sources, profiles, args.tree, args.j, eastl=args.eastl_include,
+                           inline_get=args.inline_get, inline_assign=args.inline_assign, includes=args.include)
+
+
+def candidate_aliases(args, image, groups, objects, profile, linked):
+    """Compile just the registered definitions needed to prove missing ABI variants."""
+    needed = {}
+    for source, group in groups.items():
+        obj = objects[source]
+        for row in group:
+            for symbol in obj.functions.get(row["linkage"], ()):
+                for rel in obj.relocations[symbol.section]:
+                    if not symbol.value <= rel.offset < symbol.value + symbol.size:
+                        continue
+                    name = rel.symbol.name
+                    if rel.kind != PLT32 or name in image.plt or name in linked:
+                        continue
+                    peer = abi_peer(name)
+                    if peer in image.plt and name not in image.functions and name not in image.imports:
+                        needed[peer] = name
+    if not needed:
+        return {}
+    definitions = defaultdict(list)
+    with (ROOT / "native/ports.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["linkage"] in needed:
+                definitions[row["linkage"]].append(ROOT / "native" / row["output"])
+    sources = {paths[0] for paths in definitions.values() if len(paths) == 1} - objects.keys()
+    extra = {}
+    if sources:
+        extra = {src: Object(path) for (_, src), path in build(args, sources, [profile]).items()}
+    verified = {}
+    for peer, paths in definitions.items():
+        if len(paths) == 1:
+            name = needed[peer]
+            obj = objects.get(paths[0]) or extra[paths[0]]
+            if verified_peer(image, obj, name, peer, linked):
+                verified[name] = (peer, "candidate")
+    return verified
+
+
 def run(args):
     rows = select(args)
     groups = defaultdict(list)
@@ -84,21 +129,30 @@ def run(args):
         profiles = ["object"]
         objects = {("object", args.object): args.object}
     else:
-        objects = compile_sources(groups, profiles, args.tree, args.j)
+        objects = build(args, groups, profiles)
     image = Image(args.image, MODULE)
-    report = dict(image_sha256=MODULE, profiles={})
+    host_path = args.host or args.image.with_name("Civ6")
+    host = host_symbols(host_path, EXECUTABLE_SHA256) if args.host or host_path.is_file() else None
+    linked = linked_aliases(image, host)
+    report = dict(image_sha256=MODULE, host_sha256=EXECUTABLE_SHA256 if host else None, profiles={})
+    if not args.object:
+        report.update(eastl_include=str(args.eastl_include.resolve()), inline_get=args.inline_get,
+                      inline_assign=args.inline_assign, includes=args.include)
     if args.calibrate:
         report["checkout"] = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if args.calibrate:
         print(f"{'profile':<17} {'calibration':>12} {'validation':>12} {'total':>11} "
               f"{'exact':>7} {'reloc':>7} {'unresolved':>11} {'different':>10}")
     frames = {}
     matched = True
     for profile in profiles:
         results = []
+        compiled = {source: Object(objects[profile, source]) for source in groups}
+        aliases = linked.copy()
+        if not args.object and not args.source:
+            aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
         for source, group in groups.items():
-            obj = Object(objects[profile, source])
+            obj = compiled[source]
             for row in group:
                 rva = int(row["rva"], 16)
                 try:
@@ -111,16 +165,27 @@ def run(args):
                     print(error, file=sys.stderr)
                     matched = False
                     continue
-                c = compare(image, xp2, obj, sym)
+                c = compare(image, xp2, obj, sym, aliases)
                 result = dict(rva=row["rva"], linkage=xp2.name, split=row["split"],
                               source=str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
                               original_size=len(c.original), candidate_size=len(c.candidate),
                               status=c.status, relocations=c.relocations, unresolved=c.unresolved)
+                if c.evidence:
+                    result["evidence"] = c.evidence
+                if c.unverified_variants:
+                    result["unverified_variants"] = c.unverified_variants
                 results.append(result)
                 matched &= c.status in MATCHES
                 if not args.calibrate and not args.all:
                     print(f"{profile} {rva:#x} {c.status}  XP2 {len(c.original)} B, "
                           f"candidate {len(c.candidate)} B, {c.relocations} relocations")
+                    if not args.quiet:
+                        for offset, pair in c.unverified_variants.items():
+                            print(f"  +{offset:#x} unverified {pair['symbol']} vs {pair['peer']}")
+                        for offset, proof in c.evidence.items():
+                            label = proof.get("source", "local") + " " + proof["kind"]
+                            print(f"  +{offset:#x} {label} {proof['symbol']} -> "
+                                  f"{proof.get('peer', proof.get('address'))}")
                     if args.inlines:
                         if rva not in frames:
                             frames[rva] = inline_frames(args.image, c.original, rva)
@@ -171,8 +236,15 @@ def main():
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--source", type=Path, help="compile this candidate .cpp instead of the registered file")
     candidates.add_argument("--object", type=Path, help="compare an existing x86-64 ELF object, no compilation")
+    parser.add_argument("--eastl-include", type=Path, default=INCLUDE, help="alternate EASTL include root")
+    parser.add_argument("--inline-get", action="store_true", help="force inline FAutoVariable::get in codegen only")
+    parser.add_argument("--inline-assign", action="store_true",
+                        help="force inline FAutoVariable::operator=(const T&) in codegen only")
+    parser.add_argument("--include", action="append", default=[], metavar="HEADER",
+                        help="expose a template definition to code generation, e.g. FixedPointT.inl (repeatable)")
     parser.add_argument("--tree", type=Path, default=TREE, help="generated declaration tree")
     parser.add_argument("--image", type=Path, default=IMAGE, help="pinned libGameCore_XP2.so")
+    parser.add_argument("--host", type=Path, help="pinned Civ6 executable (default beside the XP2 image)")
     parser.add_argument("-j", type=int, default=3)
     parser.add_argument("--limit", type=int, default=48, help="diff lines per method, 0 for unlimited")
     parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
@@ -188,8 +260,9 @@ def main():
             parser.error("file selection requires registered sources, no RVAs, and --inlines needs --file")
     elif not args.calibrate and not args.rvas:
         parser.error("supply an XP2 RVA, --file, --all or --calibrate")
-    if args.object and args.profile:
-        parser.error("--profile requires code generation")
+    if args.object and (args.profile or args.inline_get or args.inline_assign or args.include
+                        or args.eastl_include != INCLUDE):
+        parser.error("compiler options require code generation")
     if args.j < 1 or args.limit < 0:
         parser.error("jobs must be positive and diff limit nonnegative")
     if args.profile:

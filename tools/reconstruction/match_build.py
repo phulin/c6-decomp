@@ -1,12 +1,13 @@
 """Incremental object code generation for XP2 comparisons, separate from test builds."""
 import fcntl
+import json
 from hashlib import sha256
 from pathlib import Path
 import shlex
 import subprocess
 
 from check import ROOT, quote, update
-from eastl_flags import eastl_flags
+from eastl_flags import INCLUDE, eastl_flags
 
 BUILD = ROOT / "target/cpp"
 WORK = BUILD / "match"
@@ -51,29 +52,69 @@ def sample(loops=False):
             [("calibration", first), ("validation", second)] for name in names}
 
 
-def compile_sources(sources, profiles, tree, jobs):
+def inline_overlay(overlay, header, inline_get, inline_assign):
+    """Expose selected FAutoVariable definitions before any instantiations."""
+    original = ROOT / "native/src/FAutoVariableAccess.inl"
+    content = original.read_text()
+    for enabled, signature in (
+        (inline_get, "const T& FAutoVariable<T, Owner>::get() const"),
+        (inline_assign, "FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(const T& rhs)"),
+    ):
+        if enabled:
+            if content.count(signature) != 1:
+                raise ValueError(f"expected one definition of {signature}")
+            annotated = "__attribute__((always_inline)) " + signature
+            if annotated not in content:
+                content = content.replace(signature, annotated)
+    update(header, content)
+    update(overlay, json.dumps({"version": 0, "roots": [
+        {"type": "file", "name": str(original), "external-contents": str(header)}]}))
+
+
+def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=False,
+                    inline_assign=False, includes=()):
     """Ninja tracks the full include graph. Serialize changes to the per-checkout log."""
     if not (BUILD / "build.ninja").is_file():
         raise SystemExit("Configure target/cpp first (see AGENTS.md)")
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
-    options = [str(wrapper), *eastl_flags(BUILD), "-I" + str(ROOT / "native/src"),
+    WORK.mkdir(exist_ok=True)
+    options = [str(wrapper), *eastl_flags(BUILD, eastl), "-I" + str(ROOT / "native/src"),
                "-I" + str(tree.resolve() / "include"), "-fPIC", "-ffunction-sections",
                "-fdata-sections", "-fno-color-diagnostics", "-x", "c++"]
+    dependencies = [wrapper]
+    if inline_get or inline_assign:
+        tag = "inline" + ("-get" if inline_get else "") + ("-assign" if inline_assign else "")
+        overlay, header = WORK / (tag + ".json"), WORK / (tag + ".inl")
+        dependencies.extend((overlay, header))
+        options.extend(["-ivfsoverlay", str(overlay), "-include", "FAutoVariableAccess.inl"])
+    for include in includes:
+        options.extend(["-include", include])
+    implicit = " ".join(map(quote, dependencies))
     lines = ["builddir = match", "compiler = " + shlex.join(options).replace("$", "$$"),
              "rule codegen",
              "  command = $compiler $flags -MD -MF $out.d -MT $out -c $in -o $out",
              "  depfile = $out.d", "  deps = gcc", "  description = Codegen $flags $in"]
     objects = {}
     for source in sorted(set(sources)):
-        key = sha256(str(source.resolve()).encode()).hexdigest()[:16]
+        inputs = (str(source.resolve()), str(eastl.resolve()), inline_get, str(tree.resolve()))
+        if inline_assign:
+            inputs += ("assign",)
+        if includes:
+            inputs += (tuple(includes),)
+        # Preserve the existing per-file objects for default builds. Ninja
+        # tracks changes to the compiler command and include paths.
+        key_input = (str(source.resolve()) if eastl == INCLUDE and not (inline_get or inline_assign or includes)
+                     else json.dumps(inputs))
+        key = sha256(key_input.encode()).hexdigest()[:16]
         for profile in profiles:
             obj = Path("match") / profile / (key + ".o")
-            lines += [f"build {obj}: codegen {quote(source.resolve())} | {quote(wrapper)}",
+            lines += [f"build {obj}: codegen {quote(source.resolve())} | {implicit}",
                       "  flags = " + shlex.join(PROFILES[profile])]
             objects[profile, source] = BUILD / obj
-    WORK.mkdir(exist_ok=True)
     with (WORK / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if inline_get or inline_assign:
+            inline_overlay(overlay, header, inline_get, inline_assign)
         update(WORK / "codegen.ninja", "\n".join(lines) + "\n")
         subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs),
                         "--quiet"], check=True)

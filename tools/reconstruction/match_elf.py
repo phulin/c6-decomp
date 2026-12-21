@@ -3,6 +3,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import hashlib
 import mmap
+import re
 from struct import Struct
 from typing import NamedTuple
 
@@ -59,11 +60,16 @@ class Elf:
         self.named = {s.name: s for s in self.sections}
         self.functions = defaultdict(list)
         self.bss = defaultdict(list)
-        for sym in self.symbols(self.named[".symtab"]):
-            if sym.info & 15 == 2 and sym.size and 0 < sym.section < count:
+        self.vtables = defaultdict(list)
+        table = ".dynsym" if kind == 2 else ".symtab"
+        for sym in self.symbols(self.named[table]):
+            if not sym.size or not 0 < sym.section < count:
+                continue
+            if sym.info & 15 == 2:
                 self.functions[sym.name].append(sym)
-            elif (sym.info == 1 and sym.name and sym.size and 0 < sym.section < count
-                  and self.sections[sym.section].kind == 8):  # local STT_OBJECT, SHT_NOBITS
+            elif sym.info & 15 == 1 and sym.name.startswith("_ZTV"):
+                self.vtables[sym.name].append(sym)
+            elif sym.info == 1 and sym.name and self.sections[sym.section].kind == 8:
                 self.bss[sym.name].append(sym)
 
     def string(self, offset):
@@ -96,6 +102,10 @@ class Object(Elf):
         super().__init__(path.read_bytes(), 1)
         self.relocations = defaultdict(list)
         symbols = list(self.symbols(self.named[".symtab"]))
+        self.locals = defaultdict(list)
+        for sym in symbols:
+            if sym.info in (1, 2) and sym.size and sym.name and 0 < sym.section < len(self.sections):
+                self.locals[sym.section].append(sym)
         for sec in self.sections:
             if sec.kind == 9:
                 raise ValueError("REL without explicit addends is unsupported")
@@ -150,6 +160,7 @@ class Image(Elf):
         super().__init__(data, 3)
         # Resolve through the actual GOT slots, including the short .plt.got stubs.
         dyn = list(self.symbols(self.named[".dynsym"]))
+        self.imports = {sym.name for sym in dyn if not sym.section}
         slots = {}
         self.got = {}
         self.plt = {}
@@ -192,13 +203,99 @@ class Comparison:
     candidate: bytes
     relocations: int
     unresolved: dict
+    evidence: dict
+    unverified_variants: dict
 
 
-def compare(image, original, obj, candidate):
+def abi_peer(name):
+    """Only propose a peer. A name substitution alone never validates an alias."""
+    if name.startswith("_ZN") and len(re.findall(r"[CD][12]E", name)) == 1:
+        return re.sub(r"([CD])([12])E", lambda m: m[1] + ("2" if m[2] == "1" else "1") + "E", name)
+
+
+def shared_span(functions, name, peer):
+    left, right = functions.get(name, ()), functions.get(peer, ())
+    if len(left) != 1 or len(right) != 1:
+        return False
+    a, b = left[0], right[0]
+    return (a.section > 0 and a.size > 0 and a.info >> 4 != 0 and b.info >> 4 != 0 and
+            (a.section, a.value, a.size) == (b.section, b.value, b.size))
+
+
+def linked_aliases(image, host_functions=None):
+    """Only allow the PLT spelling present in XP2, with proof from one binary."""
+    aliases = {}
+    for peer in image.plt:
+        name = abi_peer(peer)
+        if not name or name in image.plt:
+            continue
+        if shared_span(image.functions, name, peer):
+            aliases[name] = (peer, "XP2")
+        elif (host_functions and peer in image.imports and not image.functions.get(name)
+              and not image.functions.get(peer) and shared_span(host_functions, name, peer)):
+            aliases[name] = (peer, "host")
+    return aliases
+
+
+def host_symbols(path, digest):
+    """Only use the dynamic exports of the pinned, stripped Civ6 executable."""
+    with path.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("wrong Civ6 host SHA-256")
+        return Elf(data, 2).functions
+
+
+def verified_peer(image, obj, name, peer, aliases):
+    """The defining object must alias both names and reproduce the XP2 callee."""
+    if (abi_peer(name) != peer or name in image.functions or name in image.imports
+            or name in image.plt or peer not in image.plt
+            or not shared_span(obj.functions, name, peer)):
+        return False
+    targets = image.functions.get(peer, ())
+    if len(targets) != 1 or not targets[0].info >> 4:
+        return False
+    result = compare(image, targets[0], obj, obj.functions[peer][0], aliases)
+    return result.status in ("exact", "relocated")
+
+
+def local_target(image, obj, rel, aliases, depth):
+    """Resolve one local function or vtable, never a section name by itself."""
+    sym = rel.symbol
+    if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
+        members = obj.locals.get(sym.section, ())
+        if len(members) != 1 or members[0].value != 0:
+            return None
+        sym = members[0]
+    if sym.info == 2 and rel.addend == -4 and depth < 8:
+        kind = "function"
+        ours, theirs = obj.functions, image.functions
+    elif sym.info == 1 and sym.name.startswith("_ZTV") and 0 <= rel.addend + 4 < sym.size:
+        kind = "vtable"
+        ours, theirs = obj.vtables, image.vtables
+    else:
+        return None
+    candidates, targets = ours.get(sym.name, ()), theirs.get(sym.name, ())
+    if len(candidates) != 1 or candidates[0] != sym or len(targets) != 1:
+        return None
+    target = targets[0]
+    if target.info != sym.info or not sym.size or sym.size != target.size:
+        return None
+    proof = dict(kind=kind, symbol=sym.name, address=hex(target.value))
+    if kind == "function":
+        nested = compare(image, target, obj, sym, aliases, depth + 1)
+        if nested.status not in ("exact", "relocated"):
+            return None
+        proof["references"] = nested.evidence
+    return target.value, proof
+
+
+def compare(image, original, obj, candidate, aliases=None, depth=0):
     """Relocate candidate bytes at the original RVA. Never wildcard unknown fixups."""
     expected = image.code(original)
     actual = bytearray(obj.code(candidate))
     unknown = {}
+    evidence = {}
+    variants = {}
     count = 0
     for rel in obj.relocations[candidate.section]:
         off = rel.offset - candidate.value
@@ -210,6 +307,11 @@ def compare(image, original, obj, candidate):
         target = None
         if rel.kind == PLT32:
             target = image.plt.get(name)
+            if target is None and aliases and name in aliases:
+                peer, source = aliases[name]
+                if source != "candidate" or not rel.symbol.section or shared_span(obj.functions, name, peer):
+                    target = image.plt[peer]
+                    evidence[off] = dict(kind="alias", symbol=name, peer=peer, source=source)
         elif rel.kind in (GOTPCREL, 41, 42):  # Also GOTPCRELX and REX_GOTPCRELX
             target = image.got.get(name)
         elif rel.kind == PC32:
@@ -217,11 +319,22 @@ def compare(image, original, obj, candidate):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
                 if image.literal_matches(addr, literal):
                     target = addr
-            elif rel.symbol.info == 3:
+            elif rel.symbol.info == 3 and obj.sections[rel.symbol.section].kind == 8:
                 target = obj.bss_target(image, rel.symbol)
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
+            elif not rel.symbol.info >> 4:
+                resolved = local_target(image, obj, rel, aliases, depth)
+                if resolved:
+                    target, evidence[off] = resolved
         if target is None or off + 4 > len(actual):
+            # Demangling hides C1/C2 and D1/D2. Report a suspected peer only
+            # when XP2 actually calls its stub at this offset.
+            if rel.kind == PLT32 and off + 4 <= len(expected):
+                peer = abi_peer(name)
+                dest = place - rel.addend + DISP.unpack_from(expected, off)[0]
+                if peer and image.plt.get(peer) == dest:
+                    variants[off] = dict(symbol=name, peer=peer)
             label = name
             if not label and rel.symbol.section < len(obj.sections):
                 label = obj.sections[rel.symbol.section].name
@@ -236,4 +349,4 @@ def compare(image, original, obj, candidate):
         if all(a == b or any(i - j in unknown for j in range(4))
                for i, (a, b) in enumerate(zip(expected, actual))):
             status = "unresolved"
-    return Comparison(status, expected, bytes(actual), count, unknown)
+    return Comparison(status, expected, bytes(actual), count, unknown, evidence, variants)

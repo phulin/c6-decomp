@@ -10,15 +10,16 @@ INCLUDE = CACHE / f"EASTL-{VERSION}/include"
 SHA256 = "ef837d508c84322db6a329d9bbd9c41481c6e38cf35ea058a8e5a17a82d59dd7"
 
 
-def eastl_flags(build):
-    if not (INCLUDE / "EASTL/internal/config.h").is_file():
+def eastl_flags(build, include=INCLUDE):
+    include = include.absolute()
+    if not (include / "EASTL/internal/config.h").is_file():
         raise SystemExit("Run python3 -B tools/reconstruction/eastl_flags.py first")
     # Reuse the configured EABase and build definitions. Keep production
     # EASTL out of the search path to avoid silently mixing two versions.
     flags = (build / "eastl-probe-flags.txt").read_text().splitlines()
     for i, option in enumerate(flags):
         if option == "-isystem" and (Path(flags[i + 1]) / "EASTL/internal/config.h").is_file():
-            flags[i + 1] = str(INCLUDE)
+            flags[i + 1] = str(include)
             break
     else:
         raise SystemExit("Missing EASTL include directory in eastl-probe-flags.txt")
