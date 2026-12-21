@@ -38,10 +38,14 @@ PlayerHasTechnology::~PlayerHasTechnology() {
 // Linux XP2 RVA 0x23858d0
 RequirementState PlayerHasTechnology::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    return player && m_Technology != GameCore::TechTypes::NO_TECH &&
-           player->GetTechs().HasTech(m_Technology)
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        if (const auto* player = view->GetPlayer()) {
+            if (m_Technology != GameCore::TechTypes::NO_TECH &&
+                player->GetTechs().HasTech(m_Technology))
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2385930
