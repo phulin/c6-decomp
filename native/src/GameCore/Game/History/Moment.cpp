@@ -23,6 +23,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Localization/String.hpp"
+#include "EASTL/algorithm.h"
 
 // Linux XP2 RVA 0x29dfd80
 void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverCommemorated) {
@@ -32,7 +33,12 @@ void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverComme
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29dfa60
-Moment::Moment() = default;
+Moment::Moment()
+    : m_eTypeHash(static_cast<GameCore::MomentTypes>(-1)),
+      m_eActingPlayerID(static_cast<GameCore::PlayerTypes>(-1)),
+      m_kActionPlot(), m_iTurn(-1), m_eGameEra(EraTypes::NO_ERA), m_iID(-1),
+      m_iEraScore(0),
+      m_bHasEverBeenCommemorated(false) {}
 
 // Linux XP2 RVA 0x29dfb00
 Moment::Moment(MomentTypes eTypeHash, PlayerTypes eActingPlayerID, PlotCoord kActionPlot)
@@ -89,8 +95,11 @@ void Moment::SetEraScore(int iEraScore) {
 
 // Linux XP2 RVA 0x29dfd90
 int Moment::GetExtraData(GameCore::MomentDataTypes eDataType) const {
-    for (const auto& item : m_vExtraData)
-        if (item.first == eDataType) return item.second;
+    const auto it = eastl::find_if(m_vExtraData.begin(), m_vExtraData.end(),
+        [eDataType](const eastl::pair<GameCore::MomentDataTypes, int>& item) {
+            return item.first == eDataType;
+        });
+    if (it && it != m_vExtraData.end()) return it->second;
     return -1;
 }
 
