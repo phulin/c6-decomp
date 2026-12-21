@@ -13,6 +13,7 @@
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -596,6 +597,13 @@ template<class T>
 Localization::String& operator<<(Localization::String&, T);
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2996140
+void Eras::InitializeLogging() {
+    ::String::Basic header("Turn,Era,Player,DarkAge,GoldenAge, Commemoration(s),TotalScore,Pride Moments,Tech Boosts,Civic Boosts,Conversions,Districts,Corps Kills,Army Kills,Unit Kills,Trade Routes,Discoveries,Sea Kills,Science Bldgs,Culture Bldgs,Air Bldgs,Industry Bldgs,Spy MIssions,Artifacts,Grt People");
+    Context::Globals::GetLogging()->SetLogFileName(0x40c815e3u, L"DynamicEmpires.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x40c815e3u, true);
+}
 
 // Linux XP2 RVA 0x2995540
 void Eras::Initialize(Game::IInstance* parent) {
