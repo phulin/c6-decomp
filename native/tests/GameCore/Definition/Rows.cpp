@@ -8,6 +8,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
+#include "String/BasicT.inl"
 
 #include <cassert>
 #include <cstring>
