@@ -24047,6 +24047,7 @@ rva	output	evidence	linkage
 0x2b4edb0	src/Serialization/GameCore/Player.cpp	stream	_ZN13SerializationrsERNS_7IStreamERN8GameCore6Player19AdditionalPillagingE
 0x2b502f0	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance11GetGoodyHutEv
 0x2b50300	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance9GetQuestsEv
+0x2b51640	src/GameCore/Player/Manager.cpp	native	_ZN8GameCore6Player7ManagerD2Ev
 0x2b51830	src/GameCore/Player/Manager.cpp	accessor	_ZNK8GameCore6Player7Manager13IsInitializedEv
 0x2b51f30	src/GameCore/Player/Manager.cpp	native	_ZN8GameCore6Player7Manager15EditTeamPlayersENS_9TeamTypesE
 0x2b52740	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager7IsAliveENS_11PlayerTypesE
