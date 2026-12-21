@@ -1,4 +1,5 @@
 #include "GameCore/City/Resources.hpp"
+#include "GameCore/IndexList.inl"
 #include "GameCore/ParentPtr.inl"
 
 // Linux XP2 RVA 0x28c6da0

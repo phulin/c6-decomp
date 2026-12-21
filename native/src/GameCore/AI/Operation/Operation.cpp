@@ -1,4 +1,5 @@
 #include "GameCore/AI/DistrictDefenses.hpp"
+#include "GameCore/IndexList.inl"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.inl"

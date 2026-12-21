@@ -69,11 +69,11 @@ FAMILIES = {
         "FixedPointT.inl"),
     "GameCore::Cache::BlockAllocatorEventStreamNodePolicy": (
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
-        "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
+        "GameCore/IndexList.inl", "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Cache::KeyedBlockContainer": (
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
         "GameCore/Cache/KeyedBlockContainer.inl", "GameCore/Cache/EventStreamPolicy.inl",
-        "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
+        "GameCore/IndexList.inl", "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Definition::DefinitionCollection": (
         "GameCore/Definition/DefinitionCollection.inl",),
     "GameCore::Definition::DefinitionCollectionWithTypeIndex": (

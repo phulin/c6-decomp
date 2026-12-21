@@ -1,4 +1,5 @@
 #include "RecycledIDContainer.inl"
+#include "GameCore/IndexList.inl"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
