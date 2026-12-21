@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Effects/AdjustPlayerStrengthModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
