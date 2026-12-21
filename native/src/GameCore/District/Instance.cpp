@@ -22,6 +22,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -160,12 +161,14 @@ GameCore::FixedPoint Instance::GetGreatPersonPointChange(GameCore::GreatPersonCl
 
 // Linux XP2 RVA 0x2428860
 void Instance::ChangeGreatPersonPointMultiplier(GameCore::FixedPoint xChange) {
-    m_iGreatPersonPointMultiplier = static_cast<int>(unsigned(m_iGreatPersonPointMultiplier.get()) + xChange.AsInt());
+    const int delta = xChange.AsInt();
+    m_iGreatPersonPointMultiplier = static_cast<int>(unsigned(m_iGreatPersonPointMultiplier.get()) + delta);
 }
 
 // Linux XP2 RVA 0x24288a0
 void Instance::ChangeGreatPersonPointAdjuster(GameCore::FixedPoint xChange) {
-    m_iGreatPersonPointAdder = static_cast<int>(unsigned(m_iGreatPersonPointAdder.get()) + xChange.AsInt());
+    const int delta = xChange.AsInt();
+    m_iGreatPersonPointAdder = static_cast<int>(unsigned(m_iGreatPersonPointAdder.get()) + delta);
 }
 
 // Linux XP2 RVA 0x2420e50
@@ -292,7 +295,8 @@ bool Instance::IsSpecialty() const {
 
 // Linux XP2 RVA 0x291f1a0
 void Instance::AddAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    m_aAppealYieldChanges.edit().push_back({eYield, iRequiredAppeal, iYieldChange});
+    const AppealYieldChange row{eYield, iRequiredAppeal, iYieldChange};
+    m_aAppealYieldChanges.edit().push_back(row);
 }
 
 // Linux XP2 RVA 0x291f5a0
@@ -307,7 +311,12 @@ GameCore::Definition::DistrictReference Instance::GetDefinition() const {
 
 // Linux XP2 RVA 0x291f660
 bool Instance::IsDefensible() const {
-    return IsCityCenter() || (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0 && IsComplete() && !IsPillaged());
+    bool defensible = true;
+    if (!IsCityCenter()) {
+        if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0 || !IsComplete() || IsPillaged())
+            defensible = false;
+    }
+    return defensible;
 }
 
 // Linux XP2 RVA 0x291f920
@@ -317,7 +326,12 @@ bool Instance::HasMaxDamage() const {
 
 // Linux XP2 RVA 0x29204f0
 bool Instance::HasGarrisonedUnit() const {
-    return GetGarrisonedUnit() != nullptr;
+    if (!IsComplete()) return false;
+    if (GetDefinition()->IsInternalOnly()) return false;
+    const auto* unit = GameCore::Combat::Manager::GetBestDefender(GetLocation(), PlayerTypes::NO_PLAYER,
+        PlayerTypes::NO_PLAYER, nullptr, 0);
+    if (unit && unit->IsCombat()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2920ab0
@@ -337,7 +351,8 @@ void Instance::SetLastTurnDamaged(int iTurn) {
 
 // Linux XP2 RVA 0x2ae3f10
 void Instance::SetLocation(int iX, int iY) {
-    m_kLocation = PlotCoord(iX, iY);
+    m_kLocation.edit().x = iX;
+    m_kLocation.edit().y = iY;
 }
 
 // Linux XP2 RVA 0x2ae3f40
@@ -414,9 +429,9 @@ int Instance::GetBaseYield(GameCore::YieldTypes eYield) const {
     unsigned total = GetYieldChange(eYield);
     for (const auto& row : m_aYieldAdjacencyMirrors.get()) {
         if (row.m_eYieldToGrant != eYield) continue;
-        const auto source = row.m_eYieldToMirror;
         const auto& yields = Context::Globals::GetMap()->GetImprovementYields();
         const auto type = GetType();
+        const auto source = row.m_eYieldToMirror;
         unsigned value = yields.GetYieldFrom(type, source, GetPlot(), nullptr);
         value += GetBaseYieldChange(source);
         value += GetAppealYield(source);
@@ -437,38 +452,45 @@ int Instance::GetAppealYield(GameCore::YieldTypes eYield) const {
 
 // Linux XP2 RVA 0x291efb0
 void Instance::AddYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirror, GameCore::YieldTypes eYieldToGrant) {
-    auto& rows = m_aYieldAdjacencyMirrors.edit();
-    for (auto it = rows.begin(); it != rows.end(); ++it) {
-        if (it->m_eYieldToMirror == eYieldToMirror && it->m_eYieldToGrant == eYieldToGrant) {
-            it->m_iMirrorCount = static_cast<int>(unsigned(it->m_iMirrorCount) + 1);
-            return;
-        }
+    auto it = eastl::find_if(m_aYieldAdjacencyMirrors.edit().begin(), m_aYieldAdjacencyMirrors.edit().end(),
+        [eYieldToMirror, eYieldToGrant](const AdjacencyBonusMirror& row) {
+            return row.m_eYieldToMirror == eYieldToMirror && row.m_eYieldToGrant == eYieldToGrant;
+        });
+    if (it != m_aYieldAdjacencyMirrors.edit().end()) {
+        it->m_iMirrorCount = static_cast<int>(unsigned(it->m_iMirrorCount) + 1);
+        return;
     }
-    rows.push_back({eYieldToMirror, eYieldToGrant, 1});
+    AdjacencyBonusMirror row;
+    row.m_eYieldToGrant = eYieldToGrant;
+    row.m_eYieldToMirror = eYieldToMirror;
+    row.m_iMirrorCount = 1;
+    m_aYieldAdjacencyMirrors.edit().push_back(row);
 }
 
 // Linux XP2 RVA 0x291f0b0
 void Instance::RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirror, GameCore::YieldTypes eYieldToGrant) {
-    auto& rows = m_aYieldAdjacencyMirrors.edit();
-    for (auto it = rows.begin(); it != rows.end(); ++it) {
-        if (it->m_eYieldToMirror == eYieldToMirror && it->m_eYieldToGrant == eYieldToGrant) {
-            const auto count = it->m_iMirrorCount;
-            it->m_iMirrorCount = static_cast<int>(unsigned(count) - 1);
-            if (count <= 1) rows.erase(it);
-            return;
-        }
+    auto it = eastl::find_if(m_aYieldAdjacencyMirrors.edit().begin(), m_aYieldAdjacencyMirrors.edit().end(),
+        [eYieldToMirror, eYieldToGrant](const AdjacencyBonusMirror& row) {
+            return row.m_eYieldToMirror == eYieldToMirror && row.m_eYieldToGrant == eYieldToGrant;
+        });
+    if (it == m_aYieldAdjacencyMirrors.edit().end()) return;
+    const int count = it->m_iMirrorCount;
+    it->m_iMirrorCount = static_cast<int>(unsigned(count) - 1);
+    if (count <= 1) {
+        m_aYieldAdjacencyMirrors.edit().erase(it);
     }
 }
 
 // Linux XP2 RVA 0x291f1d0
 void Instance::RemoveAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    auto& rows = m_aAppealYieldChanges.edit();
-    for (auto it = rows.begin(); it != rows.end(); ++it) {
-        if (it->m_eYield == eYield && it->m_iRequiredAppeal == iRequiredAppeal && it->m_iYieldChange == iYieldChange) {
-            rows.erase(it);
-            break;
-        }
-    }
+    auto it = eastl::find_if(m_aAppealYieldChanges.edit().begin(), m_aAppealYieldChanges.edit().end(),
+        [eYield, iRequiredAppeal, iYieldChange](const AppealYieldChange& row) {
+            return row.m_eYield == eYield && row.m_iRequiredAppeal == iRequiredAppeal &&
+                row.m_iYieldChange == iYieldChange;
+        });
+    if (it != m_aAppealYieldChanges.edit().end())
+        if (it != m_aAppealYieldChanges.edit().end())
+            m_aAppealYieldChanges.edit().erase(it);
 }
 
 // Linux XP2 RVA 0x291f4e0
@@ -501,8 +523,10 @@ GameCore::DomainTypes Instance::GetMilitaryDomain() const {
 int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
     const auto* def = GetDefinition();
     if (!def) return 0;
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON)
-        return def->GetHitPoints().IsValid() ? def->GetHitPoints().Get() : 0;
+    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) {
+        if (!def->GetHitPoints().IsValid()) return 0;
+        return def->GetHitPoints().Get();
+    }
     if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_OUTER &&
         GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0)
         return GetCity()->GetCombat().GetOuterDefenseHitPoints();
@@ -511,8 +535,8 @@ int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
 
 // Linux XP2 RVA 0x291f760
 int Instance::GetDamage(GameCore::DefenseTypes eDefenseType) const {
-    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) return m_iGarrisonDamage.get();
     if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_OUTER) return m_iOuterDefensesDamage.get();
+    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) return m_iGarrisonDamage.get();
     return 0;
 }
 
@@ -521,9 +545,14 @@ void Instance::SetDamage(GameCore::DefenseTypes eDefenseType, int iNewValue) {
     const int value = Utilities::Range(iNewValue, 0, GetMaxDamage(eDefenseType));
     if (eDefenseType != DefenseTypes::DISTRICT_DEFENSE_GARRISON &&
         eDefenseType != DefenseTypes::DISTRICT_DEFENSE_OUTER) return;
-    auto& damage = eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON ? m_iGarrisonDamage : m_iOuterDefensesDamage;
-    const int old = damage.get();
-    damage = value;
+    int old;
+    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON) {
+        old = m_iGarrisonDamage.get();
+        m_iGarrisonDamage = value;
+    } else {
+        old = m_iOuterDefensesDamage.get();
+        m_iOuterDefensesDamage = value;
+    }
     if (old != value)
         Reporting::Event::Send(Reporting::Event::Type(0xf74afc79, uint(eDefenseType)), GetComponentID(), value, old);
 }
@@ -548,9 +577,11 @@ GameCore::FixedPoint Instance::GetDefenseStrength(bool bIgnoreDefensiveUnit) con
 
 // Linux XP2 RVA 0x2920150
 GameCore::FixedPoint Instance::GetAttackStrength(bool bIgnoreDamage) const {
-    if (!HasWalls() && !bIgnoreDamage) return FixedPoint(0);
-    FixedPoint strength(Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxRangedStrengthTrained());
-    strength += FixedPoint(GetCity()->GetCombat().GetRangedStrikeStrengthModifier());
+    const bool canAttack = HasWalls() || bIgnoreDamage;
+    FixedPoint strength = canAttack
+        ? FixedPoint(Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxRangedStrengthTrained())
+        : FixedPoint(0);
+    if (canAttack) strength += FixedPoint(GetCity()->GetCombat().GetRangedStrikeStrengthModifier());
     return strength;
 }
 
