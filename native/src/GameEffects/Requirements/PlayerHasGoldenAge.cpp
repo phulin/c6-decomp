@@ -51,9 +51,15 @@ bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
 RequirementState PlayerHasGoldenAge::Test() {
     const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = GetContext()->QueryInterface<IGameInterface>();
-    if (!player || !game || !game->GetGame()) return RequirementState::NotMet;
-    return GameCore::Game::Eras::Get().HasGoldenAge(player->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player) {
+        if (game) {
+            if (game->GetGame()) {
+                if (GameCore::Game::Eras::Get().HasGoldenAge(player->GetID()))
+                    return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
