@@ -11,8 +11,11 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -28,5 +31,17 @@ const char * CombatVersusTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x23b4c80
 void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b4c90
+bool CombatVersusTypeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    const auto versusType = GameCore::Utilities::MakeHash(
+        args.GetStringValue("CombatVersusType", "").c_str());
+    const auto* subject = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
+    SetState(subject && static_cast<unsigned>(subject->GetCombat()->GetVersusType()) == versusType
+        ? GameEffects::RequirementState::AlwaysMet
+        : GameEffects::RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
