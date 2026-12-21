@@ -87,12 +87,13 @@ void Instance::Initialize(int iID, bool bWater) {
 void Instance::ChangePlotCount(int iChange) {
     if (!iChange) return;
     IsLake();
-    m_iNumPlots = int(unsigned(m_iNumPlots) + unsigned(iChange));
+    m_iNumPlots += iChange;
     if (m_iNumPlots > 0) {
         m_kCentroid.x = m_kCentroidDelta.x / m_iNumPlots;
         m_kCentroid.y = m_kCentroidDelta.y / m_iNumPlots;
     } else {
-        m_kCentroid.x = m_kCentroid.y = -1;
+        m_kCentroid.x = -1;
+        m_kCentroid.y = -1;
     }
 }
 
