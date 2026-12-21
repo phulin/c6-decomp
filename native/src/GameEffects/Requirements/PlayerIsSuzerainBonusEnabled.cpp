@@ -49,4 +49,16 @@ RequirementState PlayerIsSuzerainBonusEnabled::Test() {
         ? RequirementState::Met : RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23f3de0
+void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(
+    const GameEffects::PlayerReference& affectedMinorPlayer, bool) {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    if (view && affectedMinorPlayer) {
+        const auto affectedMinorPlayerId = affectedMinorPlayer->GetID();
+        if (affectedMinorPlayerId == view->GetPlayerId()) {
+            Invalidate();
+        }
+    }
+}
+
 } // namespace GameEffects::Requirements
