@@ -19,9 +19,9 @@ const char* PlotNearCapital::GetTypeName() {
 
 // Linux XP2 RVA 0x238e890
 void PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo& info) {
-    info.Description("Determine if distance between plot and capital is within a certain hex range.");
-    info.SubjectInterface<GameEffects::IPlotInterface>();
-    info.SubjectInterface<GameEffects::IPlayerInterface>();
+    info.Description("Determine if distance between plot and capital is within a certain hex range.")
+        .SubjectInterface<GameEffects::IPlotInterface>()
+        .SubjectInterface<GameEffects::IPlayerInterface>();
     info.Argument("MinDistance")
         .ArgumentType("int")
         .DefaultValue("0")
