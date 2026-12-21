@@ -70,7 +70,7 @@ IModifierObjectInterface* PotentialTradeRoute::QueryInterface(const ModifierObje
         return static_cast<IGameInterface*>(this);
     if (type == IPlayerInterface::GetInterfaceTypeId())
         return static_cast<IPlayerInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(PotentialTradeRoute::ToString(), type);
     return nullptr;
 }
 
