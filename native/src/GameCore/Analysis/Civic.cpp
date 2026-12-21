@@ -40,14 +40,14 @@ void Civic::BuildCivicGraph() {
         if (!current) continue;
         const auto currentID = current->nodeID;
         for (auto id : culture) {
-            for (auto required : culture.GetCivicPrerequisites(id)) {
-                if (required != currentID) continue;
+            for (const auto& required : culture.GetCivicPrerequisites(id)) {
+                if (currentID != required) continue;
                 auto node = eastl::find_if(m_vCivicGraph.begin(), m_vCivicGraph.end(),
                                            // Linux XP2 RVA 0x21dfdd0
                                            [id](const GraphSearchNode& candidate) {
                     return candidate.nodeID == id;
                 });
-                if (node == m_vCivicGraph.end()) continue;
+                if (!node || node == m_vCivicGraph.end()) continue;
                 const auto distance = static_cast<int>(static_cast<unsigned>(current->distanceCost) +
                                                        static_cast<unsigned>(culture.GetCivicCost(id, true)));
                 if (distance <= node->distanceCost) {
