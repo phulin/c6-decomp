@@ -76,4 +76,23 @@ RequirementState AllianceCityHasRouteBetweenAllies::Test() {
     return state;
 }
 
+// Linux XP2 RVA 0x23afcd0
+void AllianceCityHasRouteBetweenAllies::OnRouteChanged(GameCore::Player::CityID citya,
+                                                        GameCore::PlayerTypes receivingPlayer) {
+    GameCore::Context::Globals::GetGame();
+    const auto* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
+    if (!cityInterface) return;
+
+    const auto* city = cityInterface->GetCity();
+    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
+    if (!city || !alliance) return;
+
+    const auto [first, second, type] = alliance->GetAlliance();
+    const auto owner = cityInterface->GetCity()->GetOwner();
+    if (citya == city->GetComponentID() &&
+        receivingPlayer == (owner == first ? second : first)) {
+        Invalidate();
+    }
+}
+
 } // namespace GameEffects::Requirements
