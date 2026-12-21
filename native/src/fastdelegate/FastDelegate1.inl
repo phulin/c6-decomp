@@ -16,4 +16,16 @@ void FastDelegate1<A, R>::clear() {
     m_Closure.clear();
 }
 
+// Linux XP2 RVA 0x2706fe0
+template<class A, class R>
+FastDelegate1<A, R>::FastDelegate1(DesiredRetType (*function)(A)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x27245a0
+template<class A, class R>
+FastDelegate1<A, R>::FastDelegate1(const FastDelegate1& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
 } // namespace fastdelegate
