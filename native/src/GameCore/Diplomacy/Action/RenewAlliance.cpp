@@ -1,8 +1,113 @@
 #include "Data/TypedVariantMap.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Action/RenewAlliance.hpp"
+#include "GameCore/Diplomacy/Deal/ProposalAction.hpp"
+#include "GameCore/Diplomacy/Statement/RenewAlliance.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definitions/GetAllianceDefinitions.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Action {
+
+// Linux XP2 RVA 0x290e4e0
+void RenewAlliance::Process() {
+    GameCore::Player::Instance& from =
+        GameCore::Context::Globals::GetPlayer(GetFromPlayer());
+    GameCore::Player::Instance& to =
+        GameCore::Context::Globals::GetPlayer(GetToPlayer());
+
+    if (from.GetID() == to.GetID() || !m_bState)
+        return;
+
+    GameCore::Diplomacy::Deal::ProposalAction result;
+    if (to.IsHuman() && ShowUI()) {
+        GameCore::Diplomacy::Manager::RequestSession(
+            GameCore::Diplomacy::Statement::RenewAlliance::Create(
+                from.GetID(), to.GetID()));
+        return;
+    }
+
+    if (!to.IsHuman()) {
+        result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
+        if (result != GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED)
+            goto process_result;
+    }
+
+    from.EditDiplomacy().RenewAlliance(to.GetID());
+    result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+
+process_result:
+    if (!from.IsHuman())
+        from.GetDiplomaticAI().ProcessActionResult(*this, to.GetID(), result);
+}
+
+// Linux XP2 RVA 0x290e610
+bool RenewAlliance::IsValid() const {
+    const GameCore::Player::Instance* from =
+        GameCore::Player::Manager::Get().GetValidPlayer(GetFromPlayer());
+    const GameCore::Player::Instance* to =
+        GameCore::Player::Manager::Get().GetValidPlayer(GetToPlayer());
+    if (!from || !to)
+        return false;
+    if (from->GetID() == to->GetID())
+        return false;
+    if (!m_bState)
+        return true;
+
+    const GameCore::AllianceTypes allianceType =
+        GameCore::Game::DiplomaticRelations::Get().GetAllianceType(
+            from->GetID(), to->GetID());
+    if (allianceType == static_cast<GameCore::AllianceTypes>(-1))
+        return false;
+
+    const GameCore::Definition::Alliance* alliance =
+        GameCore::Definitions::GetAllianceDefinitions().At(
+            static_cast<uint32>(allianceType));
+    if (!alliance)
+        return false;
+
+    const auto& actions = alliance->GetActionCollection();
+    auto action = actions.begin();
+    const auto end = actions.end();
+    while (action != end) {
+        const GameCore::Definition::DiplomaticAction* definition = *action;
+        if (definition) {
+            const auto actionIndex = definition->GetCollectionIndex();
+            const auto& diplomacy = from->GetDiplomacy();
+            return diplomacy.IsDiplomaticActionValid(
+                static_cast<GameCore::AI::DiplomaticActions>(actionIndex),
+                to->GetID(), false, false, false, nullptr, true);
+        }
+        ++action;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x290e770
+Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.cpp",
+        128, 51, 0) RenewAlliance(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x290e7e0
+RenewAlliance* RenewAlliance::Create(PlayerTypes eFromPlayer,
+                                     PlayerTypes eToPlayer, bool bState) {
+    auto* action = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_RenewAlliance.cpp",
+        136, 51, 0) RenewAlliance(Types::Type::RENEW_ALLIANCE);
+    action->SetFromPlayer(eFromPlayer);
+    action->SetToPlayer(eToPlayer);
+    action->m_bState = bState;
+    return action;
+}
 
 // Linux XP2 RVA 0x290e450
 RenewAlliance::RenewAlliance(Types::Type eType)
