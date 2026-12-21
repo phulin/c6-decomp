@@ -3,6 +3,7 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -29,6 +30,25 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2397fc0
 void UnitOnCoast::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2397fd0
+bool UnitOnCoast::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor argumentProcessor(parameters);
+    m_bWater = argumentProcessor.GetBooleanValue("Water", false);
+
+    const auto & subject = GetSubject();
+    if (!subject->QueryInterface<IPlotInterface>() ||
+        !subject->TryQueryInterface<IUnitInterface>()) return true;
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x240a030
+        [this](GameCore::Unit::Instance * pUnit,
+               const GameCore::PlotCoord & from,
+               const GameCore::PlotCoord & to) {
+            OnUnitMoved(pUnit, from, to);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2398100
 // Linux XP2 RVA 0x2398160
