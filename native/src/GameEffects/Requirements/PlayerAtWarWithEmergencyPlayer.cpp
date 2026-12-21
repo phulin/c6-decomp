@@ -5,8 +5,12 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
@@ -23,6 +27,18 @@ const char * PlayerAtWarWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT
 
 // Linux XP2 RVA 0x23b7950
 void PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b7960
+bool PlayerAtWarWithEmergencyPlayer::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor argumentProcessor(parameters);
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2411b50
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b78c0
 // Linux XP2 RVA 0x23b7920
