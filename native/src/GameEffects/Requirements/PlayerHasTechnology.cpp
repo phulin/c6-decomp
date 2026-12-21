@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/PlayerHasTechnology.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/Requirements/ResearchHashes.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
