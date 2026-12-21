@@ -2,6 +2,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 
 // Linux XP2 RVA 0x2d22180
 bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
@@ -11,6 +12,9 @@ bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* CivicsCommand::ms_szIntanceName = "CivicsCommand";
+
+// Linux XP2 RVA 0x2d21990
+CivicsCommand::CivicsCommand() : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d21fd0
 const char * CivicsCommand::GetInstanceName() { return ms_szIntanceName; }
