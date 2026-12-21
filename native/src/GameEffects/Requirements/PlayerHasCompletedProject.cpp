@@ -29,6 +29,28 @@ const char * PlayerHasCompletedProject::GetTypeName() { return "REQUIREMENT_PLAY
 // Linux XP2 RVA 0x2380ed0
 void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x2380ee0
+bool PlayerHasCompletedProject::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Project = GameCore::ProjectTypes(args.GetDefinitionIndex(
+        "ProjectType", GameCore::Definitions::GetProjectDefinitions(), UINT32_MAX));
+    m_MinimumCompletions = args.GetNumericValue("MinimumCompletions", FixedPointT<8>(1));
+
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return false;
+    m_PlayerId = view->GetPlayer()->GetID();
+
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER &&
+        m_Project != GameCore::ProjectTypes::NO_PROJECT) {
+        m_OnProjectAdvancedEventHandle = parameters.GameEffects.GetSignals().OnProjectAdvancedInCity.Subscribe(
+            // Linux XP2 RVA 0x2401ac0
+            [this](GameCore::City::Instance* city, GameCore::ProjectTypes project) {
+                if (city) OnProjectAdvanced(city->GetOwner(), project);
+            });
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2381090
 // Linux XP2 RVA 0x23810f0
 PlayerHasCompletedProject::~PlayerHasCompletedProject() {
