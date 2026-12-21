@@ -21,6 +21,11 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +34,30 @@ const char * CityHasBuilding::GetTypeName() { return "REQUIREMENT_CITY_HAS_BUILD
 
 // Linux XP2 RVA 0x23753e0
 void CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23753f0
+bool CityHasBuilding::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_BuildingType = GameCore::BuildingTypes(
+        arguments.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+
+    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x23fdbc0
+        [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingChanged(city, building);
+        });
+    m_OnBuildingDestroyedHandle = parameters.GameEffects.GetSignals().OnBuildingDestroyed.Subscribe(
+        // Linux XP2 RVA 0x23fdca0
+        [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingChanged(city, building);
+        });
+    m_OnBuildingPillagedHandle = parameters.GameEffects.GetSignals().OnBuildingPillageChanged.Subscribe(
+        // Linux XP2 RVA 0x23fdd80
+        [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, bool) {
+            OnBuildingChanged(city, building);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2375620
 // Linux XP2 RVA 0x23756d0
