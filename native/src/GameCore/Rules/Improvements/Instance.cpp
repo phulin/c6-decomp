@@ -1,4 +1,5 @@
 #include "GameCore/Definitions/Functions.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
@@ -95,10 +96,14 @@ void GameCore::Rules::Improvements::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Improvements {
 
 // Linux XP2 RVA 0x2bea8c0
-bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xd23c514a) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2bea8e0
-bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == 0xd23c514a; }
 
 // Linux XP2 RVA 0x2bec1b0
 uint Instance::GetID() const { return 0xd23c514a; }
@@ -124,7 +129,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bea830
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Improvement.cpp",
+            55, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
