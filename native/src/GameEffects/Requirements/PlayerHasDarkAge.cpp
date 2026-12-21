@@ -41,8 +41,8 @@ PlayerHasDarkAge::~PlayerHasDarkAge() {
 bool PlayerHasDarkAge::OnInitialize(const RequirementParameters& parameters) {
     m_OnPlayerDarkAgeChanged = parameters.GameEffects.GetSignals().OnPlayerDarkAgeChanged.Subscribe(
         // Linux XP2 RVA 0x2413ec0
-        [this](GameCore::PlayerTypes player, bool) {
-            OnPlayerDarkAgeChanged(player, false);
+        [this](GameCore::PlayerTypes player, bool active) {
+            OnPlayerDarkAgeChanged(player, active);
         });
     return true;
 }
@@ -51,15 +51,20 @@ bool PlayerHasDarkAge::OnInitialize(const RequirementParameters& parameters) {
 RequirementState PlayerHasDarkAge::Test() {
     const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* game = GetContext()->QueryInterface<IGameInterface>();
-    if (player) {
-        if (game) {
-            if (game->GetGame()) {
-                if (GameCore::Game::Eras::Get().HasDarkAge(player->GetID()))
-                    return RequirementState::Met;
-            }
-        }
+    if (player && game) {
+        if (game->GetGame() && GameCore::Game::Eras::Get().HasDarkAge(player->GetID()))
+            return RequirementState::Met;
+        return RequirementState::NotMet;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bccc0
+void PlayerHasDarkAge::OnPlayerDarkAgeChanged(GameCore::PlayerTypes player, bool) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((context && context->GetID() == player) || (subject && subject->GetID() == player))
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements

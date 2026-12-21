@@ -57,8 +57,8 @@ RequirementState CityIsPowered::Test() {
 bool CityIsPowered::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityPowerChanged = parameters.GameEffects.GetSignals().OnCityPowerChanged.Subscribe(
         // Linux XP2 RVA 0x241a360
-        [this](const GameCore::City::Instance* city, bool) {
-            OnCityPowerChanged(city, false);
+        [this](const GameCore::City::Instance* city, bool powered) {
+            OnCityPowerChanged(city, powered);
         });
     return true;
 }
