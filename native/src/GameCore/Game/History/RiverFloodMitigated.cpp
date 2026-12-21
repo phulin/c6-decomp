@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/RiverFloodMitigated.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -13,6 +14,24 @@ bool RiverFloodMitigated::Initialize() {
                Message::Slot(this, &RiverFloodMitigated::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e6e70
+void RiverFloodMitigated::OnSignal(PlayerTypes eMitigatingPlayer,
+                                   NamedRiverTypes eFloodingRiver,
+                                   RandomEventTypes) {
+    if (eMitigatingPlayer == PlayerTypes::NO_PLAYER ||
+        eFloodingRiver == NamedRiverTypes::NO_NAMED_RIVER) {
+        return;
+    }
+
+    const MomentTypes eMoment = MomentTypes::MOMENT_MITIGATED_RIVER_FLOOD;
+    if (HasMoment(eMoment, eMitigatingPlayer)) return;
+
+    Moment moment(eMoment, eMitigatingPlayer, PlotCoord());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_NAMED_RIVER,
+                        static_cast<int>(eFloodingRiver));
+    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History
