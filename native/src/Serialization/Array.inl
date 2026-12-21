@@ -3,6 +3,7 @@
 // Overload resolution instantiates the promise pair parameter types.
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
+#include "Serialization/ContainerStreams.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/Hash.inl"
 

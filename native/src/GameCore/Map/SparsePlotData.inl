@@ -2,25 +2,15 @@
 
 #include "GameCore/Map/SparsePlotData.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/IndexList.hpp"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "Serialization/ContainerStreams.hpp"
 #include "Types/Vector.inl"
 
 namespace Serialization {
 
-template<class T, class A>
-OStream& operator<<(OStream&, const Types::Vector<T, A>&);
-template<class T, class A>
-IStream& operator>>(IStream&, Types::Vector<T, A>&);
 template<class T>
 OStream& operator<<(OStream&, const eastl::vector<T>&);
 template<class T>
 IStream& operator>>(IStream&, eastl::vector<T>&);
-template<class T, class C, const C& (*F)()>
-OStream& operator<<(OStream&, const GameCore::IndexList<T, C, F, void>&);
-template<class T, class C, const C& (*F)()>
-IStream& operator>>(IStream&, GameCore::IndexList<T, C, F, void>&);
 
 } // namespace Serialization
 
