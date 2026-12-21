@@ -4,11 +4,80 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+
+#include <algorithm>
+#include <cstdint>
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2387690
 void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23876a0
+bool PlayerMeetsScoreThreshold::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_iScoreLowestDifficulty = arguments.GetNumericValue("ScoreLowestDifficulty", 100).AsInt();
+    m_iIncrementPerDifficulty = arguments.GetNumericValue("IncrementPerDifficulty", 100).AsInt();
+    m_iExtraIncrementHighestDifficulty = arguments.GetNumericValue("ExtraIncrementHighestDifficulty", 100).AsInt();
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2404960
+        [this](GameCore::Player::Instance * const &) {
+            OnGameTurnIncremented();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23878f0
+GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
+    GameEffects::RequirementState result = GameEffects::RequirementState::NotMet;
+    auto * gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (gameInterface) {
+        auto * playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface)
+            playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            const int subjectId = static_cast<int>(playerInterface->GetPlayerId());
+            const auto * game = gameInterface->GetGame();
+            if (game) {
+                const auto & aliveMajors = game->GetPlayerManager().GetAliveMajors();
+                if (std::any_of(aliveMajors.begin(), aliveMajors.end(),
+                    // Linux XP2 RVA 0x2404970
+                    [&subjectId](const GameCore::Player::Instance * player) {
+                        return static_cast<int>(player->GetID()) == subjectId;
+                    })) {
+                    const int requiredScore = GetRequiredScoreThisDifficulty(
+                        playerInterface->GetPlayer()->GetHandicap());
+                    result = playerInterface->GetPlayer()->GetScore() < requiredScore
+                        ? GameEffects::RequirementState::NotMet
+                        : GameEffects::RequirementState::Met;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2387a20
+int PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty(GameCore::HandicapTypes eHandicap) {
+    const auto & difficultyDefinitions = GameCore::Definitions::GetDifficultyDefinitions();
+    std::uint32_t score = static_cast<std::uint32_t>(m_iIncrementPerDifficulty) *
+        static_cast<std::uint32_t>(eHandicap) + static_cast<std::uint32_t>(m_iScoreLowestDifficulty);
+    const int highestDifficulty = static_cast<int>(difficultyDefinitions.GetCount()) - 1;
+    if (highestDifficulty == static_cast<int>(eHandicap))
+        score += static_cast<std::uint32_t>(m_iExtraIncrementHighestDifficulty);
+    return static_cast<int>(score);
+}
 
 // Linux XP2 RVA 0x2387a60
 void PlayerMeetsScoreThreshold::OnGameTurnIncremented() {
