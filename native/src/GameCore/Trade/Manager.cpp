@@ -28,6 +28,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Trade/PathTransportationFeatures.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Definition/Route.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Unit/Trade.hpp"

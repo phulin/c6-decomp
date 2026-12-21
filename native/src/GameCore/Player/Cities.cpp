@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"

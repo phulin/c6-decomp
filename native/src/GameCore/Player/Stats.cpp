@@ -3,6 +3,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

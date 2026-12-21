@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Functions.hpp"

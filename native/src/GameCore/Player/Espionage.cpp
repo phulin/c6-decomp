@@ -1,4 +1,6 @@
+#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
 #include "GameCore/AI/ValueManager.hpp"

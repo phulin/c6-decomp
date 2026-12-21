@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 
 // Linux XP2 RVA 0x2b32fc0
 template<class T, class Owner>
@@ -12,13 +13,6 @@ template<class T, class Owner>
 FAutoVariable<T, Owner>::FAutoVariable(
     const AutoVariableString& name, FAutoArchive& owner, T&& value, bool track)
     : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(std::move(value)) {}
-
-// Linux XP2 RVA 0x2b33be0
-// Linux XP2 RVA 0x2b3e120
-template<class T, class Owner>
-FAutoVariable<T, Owner>::~FAutoVariable() {
-    if (m_owner) m_owner->remove(*this);
-}
 
 // Linux XP2 RVA 0x2b3f2e0
 template<class T, class Owner>

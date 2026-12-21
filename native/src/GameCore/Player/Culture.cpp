@@ -3,6 +3,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/TourismLocation.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"

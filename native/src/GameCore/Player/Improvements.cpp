@@ -1,6 +1,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"
