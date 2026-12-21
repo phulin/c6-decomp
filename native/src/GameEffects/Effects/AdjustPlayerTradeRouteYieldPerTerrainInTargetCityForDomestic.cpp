@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -34,6 +35,24 @@ bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Initialize(co
         args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
     m_YieldType = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5ab0
+bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Apply(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination)
+        object->EditTrade().ChangeDestinationYieldPerTerrainForDomestic(m_YieldType, m_TerrainType, FixedPointT<8>(m_Amount));
+    if (b_AffectsOrigin)
+        object->EditTrade().ChangeOriginYieldPerTerrainForDomestic(m_YieldType, m_TerrainType, FixedPointT<8>(m_Amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d5b50
+bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Remove(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination)
+        object->EditTrade().ChangeDestinationYieldPerTerrainForDomestic(m_YieldType, m_TerrainType, FixedPointT<8>(-m_Amount));
+    if (b_AffectsOrigin)
+        object->EditTrade().ChangeOriginYieldPerTerrainForDomestic(m_YieldType, m_TerrainType, FixedPointT<8>(-m_Amount));
     return true;
 }
 
