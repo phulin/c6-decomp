@@ -617,28 +617,28 @@ int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
 void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetProgress(UnitTypes(i));
+        *pkBuffer++ = GetProgress(UnitTypes(i));
 }
 
 // Linux XP2 RVA 0x285d370
 void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitProductionCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+        *pkBuffer++ = GetUnitProductionCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
 }
 
 // Linux XP2 RVA 0x285d3d0
 void BuildQueue::GetUnitsCorpsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitCorpsProductionCost(UnitTypes(i));
+        *pkBuffer++ = GetUnitCorpsProductionCost(UnitTypes(i));
 }
 
 // Linux XP2 RVA 0x285d430
 void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitArmyProductionCost(UnitTypes(i));
+        *pkBuffer++ = GetUnitArmyProductionCost(UnitTypes(i));
 }
 
 // Linux XP2 RVA 0x285d490
@@ -646,7 +646,7 @@ void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
 }
 
 // Linux XP2 RVA 0x285d510
@@ -654,7 +654,7 @@ void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) co
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
 }
 
 // Linux XP2 RVA 0x285d5a0
@@ -662,7 +662,7 @@ void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) con
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        pkBuffer[i] = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
 }
 
 // Linux XP2 RVA 0x2855db0
@@ -691,14 +691,14 @@ int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
 void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axBuildingProgress.size(); ++i)
-        pkBuffer[i] = GetProgress(BuildingTypes(i));
+        *pkBuffer++ = GetProgress(BuildingTypes(i));
 }
 
 // Linux XP2 RVA 0x285d6a0
 void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axBuildingProgress.size(); ++i)
-        pkBuffer[i] = GetBuildingProductionCost(BuildingTypes(i), FeatureTypes(-1), ResourceTypes(-1));
+        *pkBuffer++ = GetBuildingProductionCost(BuildingTypes(i), FeatureTypes(-1), ResourceTypes(-1));
 }
 
 // Linux XP2 RVA 0x2858670
@@ -727,14 +727,14 @@ int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
 void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axDistrictProgress.size(); ++i)
-        pkBuffer[i] = GetProgress(DistrictTypes(i));
+        *pkBuffer++ = GetProgress(DistrictTypes(i));
 }
 
 // Linux XP2 RVA 0x285d770
 void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axDistrictProgress.size(); ++i)
-        pkBuffer[i] = GetDistrictProductionCost(DistrictTypes(i), FeatureTypes(-1), ResourceTypes(-1));
+        *pkBuffer++ = GetDistrictProductionCost(DistrictTypes(i), FeatureTypes(-1), ResourceTypes(-1));
 }
 
 // Linux XP2 RVA 0x28586c0
@@ -763,14 +763,14 @@ int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
 void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axProjectProgress.size(); ++i)
-        pkBuffer[i] = GetProgress(ProjectTypes(i));
+        *pkBuffer++ = GetProgress(ProjectTypes(i));
 }
 
 // Linux XP2 RVA 0x285d840
 void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     for (uint i = 0; i < uiBufferSize && i < m_axProjectProgress.size(); ++i)
-        pkBuffer[i] = GetProjectProductionCost(ProjectTypes(i));
+        *pkBuffer++ = GetProjectProductionCost(ProjectTypes(i));
 }
 
 // Linux XP2 RVA 0x285a6b0
