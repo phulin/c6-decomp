@@ -9,11 +9,16 @@
 #include "GameCore/District/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x2819b20
-GameCore::City::Commands::Destroy * Destroy::Create() { return new Destroy(); }
+GameCore::City::Commands::Destroy * Destroy::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Destroy.cpp",
+        25, 51, 0) Destroy();
+}
 
 // Linux XP2 RVA 0x281a4a0
 Destroy::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -35,7 +40,9 @@ bool Destroy::CanStart(const GameCore::City::Instance* pkCity, const GameCore::D
 
 // Linux XP2 RVA 0x281a160
 SharedParameters::InstanceRef Destroy::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Destroy.cpp",
+        200, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x281a570
