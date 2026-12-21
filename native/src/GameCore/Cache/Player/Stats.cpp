@@ -38,7 +38,7 @@ int Stats::GetMilitaryStrengthWithoutTreasury() const {
 
 // Linux XP2 RVA 0x27ea6a0
 int Stats::GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const {
-    const auto index = static_cast<unsigned int>(eProject);
+    const auto index = static_cast<int>(eProject);
     const auto& projects = m_Variants.m_viNumProjectsAdvanced;
     return index < projects.size() ? projects[index] : 0;
 }
