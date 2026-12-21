@@ -43,6 +43,10 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+namespace Platform {
+int strcmp(const char *, const char *);
+}
+
 // Linux XP2 RVA 0x2371bd0
 bool GameEffects::Effects::TriggerGameMechanic::SupportsRemove() const {
     return false;
@@ -65,6 +69,19 @@ bool TriggerGameMechanic::Initialize(const GameEffects::EffectParameters & param
     ArgumentProcessor args(parameters);
     m_MechanicName = args.GetStringValue("MechanicName", "").c_str();
     return true;
+}
+
+// Linux XP2 RVA 0x2371b50
+bool TriggerGameMechanic::Apply(GameEffects::GameReference) {
+    if (Platform::strcmp(m_MechanicName.c_str(), "GenerateLandAntiquities") == 0) {
+        GameCore::Game::Archaeology::Edit().GenerateLandSites();
+        return true;
+    }
+    if (Platform::strcmp(m_MechanicName.c_str(), "GenerateSeaAntiquities") == 0) {
+        GameCore::Game::Archaeology::Edit().GenerateNavalSites();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2371bc0
