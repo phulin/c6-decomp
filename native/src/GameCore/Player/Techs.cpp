@@ -3,6 +3,20 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Techs.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b8e280
+const GameCore::Player::Instance & Techs::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b8e6a0
+GameCore::Player::Instance & Techs::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Techs.hpp"
 #include "GameAttribute.hpp"
@@ -69,16 +83,6 @@ void Techs::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);
 }
 
-// Linux XP2 RVA 0x2b8e280
-const GameCore::Player::Instance & Techs::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b8e6a0
-GameCore::Player::Instance & Techs::EditPlayer() {
-    return *m_pPlayer;
-}
-
 // Linux XP2 RVA 0x2b8e860
 int Techs::GetModifiedBoost() const {
     return m_iModifiedBoost.get();
@@ -106,19 +110,13 @@ uint Techs::NumTechs() const {
     return Game::Techs::Get().GetNumTechs();
 }
 
-namespace Detail {
-
-int CountTechs(const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& known, int repeats) {
-    int count = 0;
-    for (bool researched : known) count += researched;
-    return count + repeats;
-}
-
-} // namespace Detail
-
 // Linux XP2 RVA 0x2b8d970
 int Techs::GetNumTechsResearched(bool bIncludeRepeatedTechs) const {
-    return Detail::CountTechs(m_abHasTech.get(), bIncludeRepeatedTechs ? m_iNumTechsRepeated.get() : 0);
+    std::ptrdiff_t count = 0;
+    for (bool researched : m_abHasTech.get()) count += researched;
+    int researched = static_cast<int>(count);
+    if (bIncludeRepeatedTechs) researched += m_iNumTechsRepeated.get();
+    return researched;
 }
 
 // Linux XP2 RVA 0x2b8b9b0
