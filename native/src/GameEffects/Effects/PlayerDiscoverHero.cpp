@@ -4,10 +4,14 @@
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/HeroDiscoverySourceData.hpp"
+#include "GameCore/Player/Heroes.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "String/BasicT.inl"
 
 // Linux XP2 RVA 0x23707e0
 bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {
@@ -37,6 +41,28 @@ bool PlayerDiscoverHero::Initialize(const EffectParameters& parameters) {
     m_eHeroClassType = GameCore::HeroClassTypes(
         args.GetDefinitionIndex("HeroClassType", GameCore::Definitions::GetHeroClassDefinitions(), -1));
     m_bRandomHero = args.GetBooleanValue("RandomHero", true);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370680
+bool PlayerDiscoverHero::Apply(GameEffects::PlayerReference object) {
+    GameCore::HeroClassTypes heroClass = m_eHeroClassType;
+    GameCore::Player::HeroDiscoverySourceData source;
+    source.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_PROJECT;
+
+    if (m_eHeroClassType != GameCore::HeroClassTypes(-1) && !m_bRandomHero) {
+        object->EditHeroes().SetHeroDiscovered(m_eHeroClassType, true, source);
+    } else {
+        heroClass = object->EditHeroes().GetNextHeroClassDiscovery();
+        if (heroClass != GameCore::HeroClassTypes(-1)) {
+            object->EditHeroes().SetHeroDiscovered(heroClass, true, source);
+        } else {
+            heroClass = GameCore::HeroClassTypes(-1);
+        }
+    }
+
+    GameCore::Game::HeroesManager::Get().LogEvent(heroClass, object->GetID(),
+        ::String::Basic("Discovered by: Heroic Tales Project (EFFECT_PLAYER_DISCOVER_HERO)"));
     return true;
 }
 
