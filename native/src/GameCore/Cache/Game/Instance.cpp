@@ -7,7 +7,9 @@
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/YieldMonitor/Functions.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 
 namespace GameCore::Cache::Game {
@@ -80,6 +82,38 @@ const GameCore::Cache::Context::Instance & Instance::GetParent() const {
 // Linux XP2 RVA 0x27630a0
 GameCore::Cache::Context::Instance & Instance::EditParent() {
     return *m_pkParent;
+}
+
+// Linux XP2 RVA 0x27633d0
+void Instance::Uninitialize() {
+    GameCore::YieldMonitor::EditInstance().Uninitialize();
+    m_kPlayerManager.Uninitialize();
+    m_kTradeManager.Uninitialize();
+    m_kGreatPeople.Uninitialize();
+    m_kQuestsManager.Uninitialize();
+    m_kReligion.Uninitialize();
+    m_kHistoryManager.Uninitialize();
+    m_kEras.Uninitialize();
+    m_pkMap->Uninitialize();
+    m_kObjectPairing.Uninitialize();
+    m_kGossipManager.Uninitialize();
+    m_kFalloutManager.Uninitialize();
+    m_kNationalParks.Uninitialize();
+    m_pkVictoryManager->Uninitialize();
+    m_kGameDiplomacy.Uninitialize();
+    m_kEmergencyManager.Uninitialize();
+    m_kTechs.Uninitialize();
+    m_kCulture.Uninitialize();
+    m_kHeroesManager.Uninitialize();
+    m_kEconomicManager.Uninitialize();
+    m_kBarbarianManager.Uninitialize();
+    m_kProperties.Clear(nullptr);
+
+    for (uint uiIndex = 0; uiIndex < GetComponentCount(); ++uiIndex) {
+        EditComponentByIndex(uiIndex)->Uninitialize();
+    }
+
+    GameCore::Cache::Dispatcher::Uninitialize();
 }
 
 // Linux XP2 RVA 0x27657b0
