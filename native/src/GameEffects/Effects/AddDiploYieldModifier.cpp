@@ -1,9 +1,11 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AddDiploYieldModifier.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -19,6 +21,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+#include <cstring>
+
 // Linux XP2 RVA 0x23a1490
 bool GameEffects::Effects::AddDiploYieldModifier::SupportsRemove() const {
     return true;
@@ -31,6 +35,36 @@ const char * AddDiploYieldModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 
 // Linux XP2 RVA 0x23a1140
 void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a1150
+bool AddDiploYieldModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    const auto source = args.GetStringValue("DiplomaticYieldSource", "LIBERATION");
+    if (std::strcmp(source.c_str(), "LIBERATION") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::LIBERATION;
+    } else if (std::strcmp(source.c_str(), "WAR_DECLARATION_RECEIVED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::WAR_DECLARATION_RECEIVED;
+    } else if (std::strcmp(source.c_str(), "WAR_DECLARATION_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::WAR_DECLARATION_INITIATED;
+    } else if (std::strcmp(source.c_str(), "SURPRISE_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::SURPRISE_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "TERRITORIAL_EXPANSION_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "LIBERATION_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::LIBERATION_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "CITY_CAPTURED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::CITY_CAPTURED;
+    } else if (std::strcmp(source.c_str(), "PROTECTORATE_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED;
+    }
+
+    m_eYield = static_cast<GameCore::YieldTypes>(args.GetDefinitionIndex(
+        "YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_iTurnsActive = args.GetNumericValue("TurnsActive", 0).AsInt();
+    m_iYieldModifier = args.GetNumericValue("Amount", 0).AsInt();
+    m_bStackWithOtherDiploYieldModifiers = args.GetBooleanValue("StackWithOtherDiploYieldModifiers", false);
+    return true;
+}
 
 // Linux XP2 RVA 0x23a1430
 bool AddDiploYieldModifier::Apply(GameEffects::PlayerReference object) {
