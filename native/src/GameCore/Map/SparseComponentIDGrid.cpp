@@ -7,6 +7,10 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace GameCore::Map {
+static const int SparseComponentIDGrid_CurrentVersion = 1;
+}
+
 // Linux XP2 RVA 0x2a4ef50
 uint GameCore::Map::SparseComponentIDGrid::GetGridSize() const {
     return m_uiMaxIndex;
@@ -31,11 +35,11 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4ddc0
 void SparseComponentIDGrid::Clear() {
-    if (m_paEntries) {
-        for (unsigned i = 0; i < m_uiWidth * m_uiHeight; ++i) {
-            if (m_paEntries[i]) m_pkAllocator->Free(m_paEntries[i]);
-            m_paEntries[i] = nullptr;
-        }
+    const unsigned count = m_uiHeight * m_uiWidth;
+    auto** entry = m_paEntries;
+    for (unsigned i = 0; i < count; ++i, ++entry) {
+        if (*entry) m_pkAllocator->Free(*entry);
+        *entry = nullptr;
     }
     m_uiNumAllocated = 0;
 }
@@ -47,15 +51,22 @@ SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
 void SparseComponentIDGrid::Destroy() {
     if (!m_paEntries) return;
     Clear();
-    for (unsigned i = 0; i < m_uiMaxIndex; ++i)
-        if (m_paEntries[i]) m_pkAllocator->Free(m_paEntries[i]);
+    auto** entry = m_paEntries;
+    unsigned i = m_uiMaxIndex;
+    while (i) {
+        --i;
+        if (*entry) m_pkAllocator->Free(*entry);
+        ++entry;
+    }
     delete[] m_paEntries;
     m_paEntries = nullptr;
 }
 
 // Linux XP2 RVA 0x2a4e010
 const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
-    return index < m_uiMaxIndex && m_paEntries ? m_paEntries[index] : nullptr;
+    if (index >= m_uiMaxIndex) return nullptr;
+    if (m_paEntries[index] == nullptr) return nullptr;
+    return m_paEntries[index];
 }
 
 // Linux XP2 RVA 0x2a4e030
@@ -65,10 +76,11 @@ const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(int x, 
 
 // Linux XP2 RVA 0x2a4e040
 bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, uint index) {
-    if (index >= m_uiMaxIndex || !m_paEntries) return false;
-    auto*& cell = m_paEntries[index];
+    if (index >= m_uiMaxIndex) return false;
+    auto* cell = m_paEntries[index];
     if (!cell) {
         cell = m_pkAllocator->Alloc();
+        m_paEntries[index] = cell;
         ++m_uiNumAllocated;
     }
     if (!cell->Find(id)) cell->push_back(id);
@@ -83,22 +95,25 @@ bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x,
 // Linux XP2 RVA 0x2a4e0c0
 GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int x, int y) {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex || !m_paEntries) return nullptr;
-    auto*& cell = m_paEntries[index];
+    if (index >= m_uiMaxIndex) return nullptr;
+    auto* cell = m_paEntries[index];
     // The raw-cell overload leaves m_uiNumAllocated unchanged.
-    if (!cell) cell = m_pkAllocator->Alloc();
+    if (!cell) {
+        cell = m_pkAllocator->Alloc();
+        m_paEntries[index] = cell;
+    }
     return cell;
 }
 
 // Linux XP2 RVA 0x2a4e100
 bool SparseComponentIDGrid::Remove(const GameCore::Player::ComponentID & id, int x, int y) {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex || !m_paEntries) return false;
-    auto*& cell = m_paEntries[index];
+    if (index >= m_uiMaxIndex) return false;
+    auto* cell = m_paEntries[index];
     if (!cell || !cell->Remove(id)) return false;
-    if (cell->empty()) {
+    if (cell->size() == 0) {
         m_pkAllocator->Free(cell);
-        cell = nullptr;
+        m_paEntries[index] = nullptr;
         --m_uiNumAllocated;
     }
     return true;
@@ -106,18 +121,20 @@ bool SparseComponentIDGrid::Remove(const GameCore::Player::ComponentID & id, int
 
 // Linux XP2 RVA 0x2a4e170
 bool SparseComponentIDGrid::Contains(const GameCore::Player::ComponentID & id, int x, int y) const {
-    const auto* cell = Get(x, y);
+    const unsigned index = y * m_uiWidth + x;
+    if (index >= m_uiMaxIndex) return false;
+    const auto* cell = m_paEntries[index];
     return cell && cell->Find(id);
 }
 
 // Linux XP2 RVA 0x2a4e1a0
 void SparseComponentIDGrid::Clear(int x, int y) {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex || !m_paEntries) return;
-    auto*& cell = m_paEntries[index];
+    if (index >= m_uiMaxIndex) return;
+    auto* cell = m_paEntries[index];
     if (cell) {
         m_pkAllocator->Free(cell);
-        cell = nullptr;
+        m_paEntries[index] = nullptr;
     }
 }
 
@@ -126,7 +143,9 @@ void SparseComponentIDGrid::Clear(int x, int y) {
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4df00
-SparseComponentIDGrid::SparseComponentIDGrid() = default;
+SparseComponentIDGrid::SparseComponentIDGrid()
+    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
+      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
 
 } // namespace GameCore::Map
 
@@ -134,24 +153,33 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4db70
 void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
-    stream << 1 << m_uiNumAllocated << m_uiMaxIndex;
+    stream << SparseComponentIDGrid_CurrentVersion;
+    stream << m_uiNumAllocated;
+    stream << m_uiMaxIndex;
     const uint count = m_uiWidth * m_uiHeight;
-    auto** entry = m_paEntries;
-    for (uint i = 0; i < count; ++i, ++entry) {
-        auto* cell = *entry;
-        if (!cell) continue;
-        stream << i << static_cast<uint>(cell->size());
-        for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
+    uint i = 0;
+    if (count) {
+        auto** entry = m_paEntries;
+        for (; i < count; ++entry, ++i) {
+            auto* cell = *entry;
+            if (!cell) continue;
+            stream << i;
+            stream << static_cast<uint>(cell->size());
+            for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
+        }
     }
 }
 
 // Linux XP2 RVA 0x2a4de10
 void SparseComponentIDGrid::Read(Serialization::IStream& stream) {
     int version;
-    stream >> version >> m_uiNumAllocated >> m_uiMaxIndex;
+    stream >> version;
+    stream >> m_uiNumAllocated;
+    stream >> m_uiMaxIndex;
     for (uint i = 0; i < m_uiNumAllocated; ++i) {
         uint index, size;
-        stream >> index >> size;
+        stream >> index;
+        stream >> size;
         auto* cell = m_paEntries[index];
         if (!cell) {
             cell = m_pkAllocator->Alloc();
