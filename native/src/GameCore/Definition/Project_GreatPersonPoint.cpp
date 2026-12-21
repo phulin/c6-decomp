@@ -52,18 +52,31 @@ const GameCore::Definition::GreatPersonClass * Project_GreatPersonPoint::GetGrea
 
 // Linux XP2 RVA 0x22069a0
 void Project_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22069c0
 void Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
-    m_PointProgressionModel = pointProgressionModel ? pointProgressionModel : "";
-    m_PointProgressionModelHash = pointProgressionModel ? GameCore::Utilities::MakeHash(pointProgressionModel) : 0;
+    if (pointProgressionModel) {
+        m_PointProgressionModel = pointProgressionModel;
+        m_PointProgressionModelHash = GameCore::Utilities::MakeHash(pointProgressionModel);
+    } else {
+        m_PointProgressionModel.Empty();
+        m_PointProgressionModelHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2206a00
 void Project_GreatPersonPoint::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229b920
