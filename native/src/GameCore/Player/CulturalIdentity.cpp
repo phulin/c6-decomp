@@ -3,6 +3,16 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a6c640
+const GameCore::Player::Instance & CulturalIdentity::GetPlayer() const {
+    return *m_pkPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "AutoVariableString.hpp"
@@ -37,15 +47,6 @@ void CulturalIdentity::Reset() {
 void CulturalIdentity::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
 }
-
-// Linux XP2 RVA 0x2a6c640
-const GameCore::Player::Instance & CulturalIdentity::GetPlayer() const {
-    return *m_pkPlayer;
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2428cb0
 void CulturalIdentity::ChangeMartialLawModifier(int iDelta) {
