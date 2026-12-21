@@ -46,7 +46,7 @@ bool PlayerBuiltCities::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x239e670
 void PlayerBuiltCities::OnCityCreated(GameCore::City::Instance* builtCity, bool bCopiedCity) {
-    if (builtCity->GetOwner() == m_OwningPlayer && !bCopiedCity) AddItem(MakeObject(builtCity));
+    if (builtCity->GetOwner() == m_OwningPlayer && !bCopiedCity) SimpleCollection::AddItem(MakeObject(builtCity));
 }
 
 } // namespace GameEffects::Collections
