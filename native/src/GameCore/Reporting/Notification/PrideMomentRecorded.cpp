@@ -9,8 +9,14 @@ static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d31640
 bool PrideMomentRecorded::IsDuplicate(const Instance& kCompareTo) const {
-    return Instance::IsDuplicate(kCompareTo) &&
-        int(m_kParameters.GetVariant(0x68081e66)) == int(kCompareTo.GetParameters().GetVariant(0x68081e66));
+    if (Instance::IsDuplicate(kCompareTo)) {
+        const int iParameter = int(m_kParameters.GetVariant(0x68081e66));
+        const int iCompareParameter = int(kCompareTo.GetParameters().GetVariant(0x68081e66));
+        if (iParameter == iCompareParameter) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d316b0
