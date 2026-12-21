@@ -164,10 +164,11 @@ void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Stat
     for (auto* entry : Manager::Get().GetPlayerNotifications(player).GetList()) {
         if (entry->GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) continue;
         const auto candidate = static_cast<DiplomacySession*>(entry)->CreateStatement();
-        if (candidate && candidate->GetFromPlayer() == statement->GetFromPlayer() &&
-            candidate->GetToPlayer() == statement->GetToPlayer() &&
-            candidate->GetType() == statement->GetType() &&
-            candidate->GetSubType() == statement->GetSubType()) {
+        const auto* candidateStatement = candidate.get();
+        if (candidateStatement && candidateStatement->GetFromPlayer() == statement->GetFromPlayer() &&
+            candidateStatement->GetToPlayer() == statement->GetToPlayer() &&
+            candidateStatement->GetType() == statement->GetType() &&
+            candidateStatement->GetSubType() == statement->GetSubType()) {
             const auto id = entry->GetID();
             matches.push_back(id);
         }
@@ -177,35 +178,37 @@ void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Stat
 
 // Linux XP2 RVA 0x2d2bbc0
 bool DiplomacySession::IsExpired() const {
-    if (m_bIsExpired) return true;
-    const auto type = GetStatementType();
-    const auto& players = Player::Manager::GetInstance();
-    if (!players.IsAlive(GetFromPlayer()) && !players.IsAlive(GetToPlayer())) return true;
-    if (!players.IsAlive(GetFromPlayer()) && uint(type) != 0x7ad627c) return true;
-    if (players.GetPlayer(GetToPlayer()).GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
-        const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
-        if (m_iAddedOnTurn < turn) return true;
-        if (m_iAddedOnTurn == turn && !Diplomacy::Manager::IsStatementTypeInGroup(
-                type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
-    }
-    const auto* value = m_kParameters.FindVariant(0xbaef29be);
-    if (value) {
-        const auto statementType = Diplomacy::Statement::Types::Type(uint(*value));
-        if (statementType == Diplomacy::Statement::Types::Type(0x84e9dc8a)) {
-            auto* statement = Diplomacy::Manager::Create(statementType);
-            if (statement) {
-                statement->FromVariants(m_kParameters);
-                const auto& data = static_cast<Diplomacy::Statement::MakeDeal*>(statement)->GetDealData();
-                if (data.GetSize()) {
-                    Diplomacy::Deal::ValidationResult result;
-                    {
-                        Diplomacy::Deal::Instance deal;
-                        deal.FromVariants(data);
-                        GetLock();
-                        result = deal.IsValid(nullptr);
-                        ReleaseLock();
+    if (!m_bIsExpired) {
+        const auto type = GetStatementType();
+        const auto& players = Player::Manager::GetInstance();
+        if (!players.IsAlive(GetFromPlayer()) && !players.IsAlive(GetToPlayer())) return true;
+        if (!players.IsAlive(GetFromPlayer()) && uint(type) != 0x7ad627c) return true;
+        if (players.GetPlayer(GetToPlayer()).GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
+            const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
+            if (m_iAddedOnTurn < turn) return true;
+            if (m_iAddedOnTurn == turn && !Diplomacy::Manager::IsStatementTypeInGroup(
+                    type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
+        }
+        const auto* value = m_kParameters.FindVariant(0xbaef29be);
+        if (value) {
+            const auto statementType = Diplomacy::Statement::Types::Type(uint(*value));
+            if (statementType == Diplomacy::Statement::Types::Type(0x84e9dc8a)) {
+                auto* statement = Diplomacy::Manager::Create(statementType);
+                if (statement) {
+                    statement->FromVariants(m_kParameters);
+                    const auto& data = static_cast<Diplomacy::Statement::MakeDeal*>(statement)->GetDealData();
+                    if (data.GetSize()) {
+                        Diplomacy::Deal::ValidationResult result;
+                        {
+                            Diplomacy::Deal::Instance deal;
+                            deal.FromVariants(data);
+                            GetLock();
+                            result = deal.IsValid(nullptr);
+                            ReleaseLock();
+                        }
+                        if (result == Diplomacy::Deal::ValidationResult::VALID) return m_bIsExpired;
+                        return true;
                     }
-                    if (result != Diplomacy::Deal::ValidationResult::VALID) return true;
                 }
             }
         }
