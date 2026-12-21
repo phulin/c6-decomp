@@ -25,6 +25,7 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -101,7 +102,9 @@ const ::Data::TypedVariantMap & Instance::GetProperties() const {
 // Linux XP2 RVA 0x27e2300
 Instance::Instance(GameCore::PlayerTypes id)
     : m_pkValues(nullptr) {
-    m_pkValues = new GameCore::Cache::Player::InstanceValues(this);
+    m_pkValues = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp",
+        113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
     m_kVariant.m_bIsAlive = false;
     m_kVariant.m_bIsHuman = false;
     m_kConstant.m_bWasEverAlive = false;
