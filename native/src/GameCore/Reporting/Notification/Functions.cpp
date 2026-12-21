@@ -2,7 +2,7 @@
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
-#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Reporting/Value.inl"
 
 namespace GameCore::Reporting::Notification {
 
