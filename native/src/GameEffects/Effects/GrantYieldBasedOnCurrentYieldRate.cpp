@@ -10,6 +10,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -41,6 +42,13 @@ bool GrantYieldBasedOnCurrentYieldRate::Initialize(const GameEffects::EffectPara
         "YieldToBaseOn", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_Multiplier = args.GetNumericValue("Multiplier", ArgumentNumeric(0));
     return true;
+}
+
+// Linux XP2 RVA 0x236ee80
+bool GrantYieldBasedOnCurrentYieldRate::Apply(GameEffects::PlayerReference object) {
+    const GameCore::FixedPoint scaledYield = object->GetYieldRate(m_YieldToBaseOn) * m_Multiplier;
+    object->GrantYield(m_YieldToGrant, GameCore::FixedPoint(scaledYield.AsInt()));
+    return false;
 }
 
 } // namespace GameEffects::Effects
