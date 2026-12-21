@@ -70,6 +70,10 @@ A completed calibration returns 0 and writes `calibration.json` by default.
 
 ## Compilation context and local callbacks
 
+Before registration, use `--source path.cpp 0xRVA --callbacks` with the
+address of the enclosing function. This also compares each marked lambda
+without changing the score or requiring a manifest entry.
+
 Use `--file path.cpp --callbacks --brief` to inspect lambda call operators
 at the source's XP2 address markers. Omit `--brief` for disassembly diffs.
 The report compares every candidate with the same enclosing function and
