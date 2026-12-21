@@ -18,6 +18,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
@@ -27,6 +29,20 @@ const char * PlayerIncomeLead::GetTypeName() { return "REQUIREMENT_PLAYER_INCOME
 
 // Linux XP2 RVA 0x2385980
 void PlayerIncomeLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385990
+bool PlayerIncomeLead::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
+    m_YieldRatio = args.GetNumericValue("YieldRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+    m_OnTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x24040a0
+        [this](GameCore::Player::Instance * player) {
+            if (player) OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2385b20
 // Linux XP2 RVA 0x2385b80
