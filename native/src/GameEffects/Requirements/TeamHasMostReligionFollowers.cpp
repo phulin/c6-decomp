@@ -1,5 +1,7 @@
 #include "GameEffects/Requirements/TeamHasMostReligionFollowers.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -7,11 +9,23 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Requirements/Victory/Functions.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2394670
 void TeamHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2394750
+bool TeamHasMostReligionFollowers::CheckFollowerCount(
+    int& subjectCount, Victory::TeamListPtrVec& tiedTeams) const {
+    return Victory::CheckTeamPointsSumLead(
+        GetContext(), GetSubject(), subjectCount, tiedTeams,
+        // Linux XP2 RVA 0x2409260
+        [](const GameCore::Player::Instance* player) {
+            return static_cast<unsigned>(player->GetStats().GetNumFollowers(true, false));
+        });
+}
 
 // Linux XP2 RVA 0x2394b90
 void TeamHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
