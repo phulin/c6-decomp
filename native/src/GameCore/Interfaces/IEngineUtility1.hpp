@@ -29,6 +29,8 @@ class IHallofFame1;
 // at +0x120. Message, event, path list and manager result types are inferred.
 class IEngineUtility1 : public ICvUnknown {
 public:
+    // XP2 declaration 0x290bbc0
+    static ::Types::GUID GetInterfaceId();
     virtual IScriptSystem1* GetScriptSystem() = 0;
     virtual ILoggingManager1* GetLoggingManager() = 0;
     virtual IAchievements1* GetAchievements() = 0;
