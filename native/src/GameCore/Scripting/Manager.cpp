@@ -62,7 +62,7 @@ bool Manager::LoadGameplayScripts() {
 }
 
 // Linux XP2 RVA 0x2d4d260
-bool Manager::LoadState(const Types::IOPath* path, bool allowRedirection,
+bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
                         bool /*errorOnFail*/) {
     if (!path || !*path) return false;
     UnloadState(path);
@@ -90,7 +90,7 @@ bool Manager::LoadState(const Types::IOPath* path, bool allowRedirection,
 }
 
 // Linux XP2 RVA 0x2d4d450
-void Manager::UnloadState(const Types::IOPath* path) {
+void Manager::UnloadState(const ::Types::IOPath* path) {
     if (!path || !*path) return;
 
     auto* scripts = Context::Globals::GetScriptSystem();
