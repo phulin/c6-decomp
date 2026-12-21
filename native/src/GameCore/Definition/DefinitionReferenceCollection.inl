@@ -34,7 +34,7 @@ DefinitionReferenceCollection<T>& DefinitionReferenceCollection<T>::operator=(De
 // Linux XP2 template DefinitionReferenceCollection.push_back
 template<class T>
 void DefinitionReferenceCollection<T>::push_back(const T* value) {
-    m_Items.push_back(value);
+    m_Items.emplace_back(std::move(value));
 }
 
 template<class T>
