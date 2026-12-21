@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Player/Units.hpp"
+#include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/Game/EventStream/GamePauseEntry.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Unit/EventStream/Entry.hpp"

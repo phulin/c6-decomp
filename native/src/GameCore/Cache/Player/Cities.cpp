@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Context/Functions.hpp"
+#include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"

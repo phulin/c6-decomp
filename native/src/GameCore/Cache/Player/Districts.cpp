@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Player/Districts.hpp"
+#include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
