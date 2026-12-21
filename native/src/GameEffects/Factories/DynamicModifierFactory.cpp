@@ -54,24 +54,25 @@ GameEffects::ModifierReference DynamicModifierFactory::Create(
 
 // Linux XP2 RVA 0x23280c0
 bool DynamicModifierFactory::ExtendArguments(GameEffects::ModifierDefinitionReference& definition) const {
-    if (!m_EffectFactory) return false;
-
-    GameEffects::TypeInfo typeInfo;
-    m_EffectFactory->GetTypeInfo(typeInfo);
-
-    auto& arguments = definition->EditArguments();
     bool changed = false;
-    for (const auto& typeArgument : typeInfo.GetArguments()) {
-        if (!typeArgument.HasDefaultValue()) continue;
+    if (m_EffectFactory) {
+        GameEffects::TypeInfo typeInfo;
+        m_EffectFactory->GetTypeInfo(typeInfo);
 
-        const auto existing = std::find_if(arguments.begin(), arguments.end(),
-            [&typeArgument](const GameEffects::ArgumentDefinition& argument) {
-                return argument.Name == typeArgument.GetName();
-            });
-        if (existing != arguments.end()) continue;
+        auto& arguments = definition->EditArguments();
+        for (const auto& typeArgument : typeInfo.GetArguments()) {
+            if (!typeArgument.HasDefaultValue()) continue;
 
-        arguments.emplace_back(typeArgument.GetName(), typeArgument.GetDefaultValue());
-        changed = true;
+            const auto existing = std::find_if(arguments.begin(), arguments.end(),
+                // Linux XP2 RVA 0x23f9180
+                [&typeArgument](const GameEffects::ArgumentDefinition& argument) {
+                    return argument.Name == typeArgument.GetName();
+                });
+            if (existing != arguments.end()) continue;
+
+            arguments.emplace_back(typeArgument.GetName(), typeArgument.GetDefaultValue());
+            changed = true;
+        }
     }
     return changed;
 }
@@ -92,8 +93,5 @@ GameEffects::CollectionTypeId DynamicModifierFactory::GetCollectionTypeId() cons
 GameEffects::EffectTypeId DynamicModifierFactory::GetEffectTypeId() const {
     return m_EffectFactory ? m_EffectFactory->GetTypeId() : GameEffects::EffectTypeId{};
 }
-
-// Linux XP2 RVA 0x2430a70
-DynamicModifierFactory::~DynamicModifierFactory() = default;
 
 } // namespace GameEffects::Factories
