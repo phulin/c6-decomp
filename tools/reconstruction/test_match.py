@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import identify, summarize
+from match import candidate_aliases, identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -223,6 +223,41 @@ class MatcherTest(unittest.TestCase):
         self.image.imports.add(peer)
         host[name][0] = host[name][0]._replace(value=0x2010)
         self.assertFalse(linked_aliases(self.image, host))
+
+    def test_candidate_alias_proofs_follow_members_and_reject_cycles(self):
+        a, b = "_ZN1AC2Ev", "_ZN1BC2Ev"
+        first, second = abi_peer(a), abi_peer(b)
+        self.image.imports = set()
+        self.image.plt = {a: 0x1000, b: 0x1800}
+        self.image.functions = {key: [self.sym._replace(name=key)] for key in (a, b)}
+        def call(target):
+            return b"\xe8" + struct.pack("<i", self.image.plt[target] - self.rva - 5) + b"\xc3"
+        self.image.code = lambda s: call(b) if s.name == a else self.original
+
+        def unit(key, target):
+            obj = SimpleNamespace(functions={}, locals={}, relocations={2: []}, code=lambda s: self.code)
+            for name in (key, abi_peer(key)):
+                obj.functions[name] = [self.candidate._replace(name=name)]
+            if target:
+                obj.code = lambda s: b"\xe8" + bytes(4) + b"\xc3"
+                obj.relocations[2].append(Relocation(0x11, PLT32, self.external._replace(name=target), -4))
+            return obj
+
+        with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
+            root = Path(tmp) / "native"
+            root.mkdir()
+            (root / "ports.tsv").write_text(f"linkage\toutput\n{a}\ta.cpp\n{b}\tb.cpp\n")
+            objects = {"caller": unit("caller", first), root / "a.cpp": unit(a, second),
+                       root / "b.cpp": unit(b, None)}
+            def prove():
+                return candidate_aliases(None, self.image, {"caller": [{"linkage": "caller"}]},
+                                         objects, "O1", {})
+            self.assertEqual(prove(), {first: (a, "candidate"), second: (b, "candidate")})
+            self.code = b"\x90" * 6
+            self.assertEqual(prove(), {})
+            objects[root / "b.cpp"] = unit(b, first)
+            self.original = call(a)
+            self.assertEqual(prove(), {})
 
     def test_candidate_alias_checks_span_and_body(self):
         name, peer = "_ZN1AC1Ei", "_ZN1AC2Ei"

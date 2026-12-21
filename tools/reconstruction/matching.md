@@ -147,6 +147,8 @@ each relocation offset in the JSON results.
   definitions using the same profile. These never enter the sample count.
   A candidate alias requires the complete and base variants to share a
   single object span and the callee bytes to match XP2 after relocation.
+  Nested constructor and destructor calls require the same proof at every
+  step. A circular dependency alone proves nothing.
   The matcher skips these auxiliary builds for `--object` and `--source`.
   Deleting destructors are excluded. The report lists unproven variant
   pairs under `unverified_variants` when the original call points to the
