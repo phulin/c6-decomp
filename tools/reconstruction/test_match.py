@@ -169,6 +169,32 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[helper.name].append(helper._replace(value=0x3010))
         self.assertEqual(self.check().status, "unresolved")
 
+        # Only one of two same-named helpers has the right body. Picking
+        # whichever helper the caller points at would be a false positive.
+        self.image.code = lambda s: (self.original if s == self.sym else
+                                     b"\xc3" if s.value == 0x3000 else b"\x90")
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
+        self.assertEqual(self.resolve(PC32, 0x3010).status, "different")
+
+    def test_named_constant_requires_all_bytes_and_no_fixups(self):
+        self.external = Symbol("", 3, 3, 0, 0)
+        value = Symbol("counts", 1, 3, 0, 4)
+        self.obj.locals = {3: [value]}
+        self.obj.constants = {value.name: [value]}
+        self.obj.sections = [SimpleNamespace(name=".rodata.counts", kind=1, size=4, offset=0)] * 4
+        self.obj.literal = lambda s: None
+        self.obj.data = b"1234"
+        self.image.constants = {value.name: [value._replace(value=0x4000)]}
+        self.image.sections = [SimpleNamespace(name=".rodata")] * 4
+        self.image.literal_matches = lambda addr, data: (addr, data) == (0x4000, b"1234")
+        self.assertEqual(self.resolve(PC32, 0x4000).status, "relocated")
+        self.assertEqual(self.resolve(PC32, 0x4001).status, "different")
+        self.obj.data = b"1235"
+        self.assertEqual(self.check().status, "unresolved")
+        self.obj.data = b"1234"
+        self.obj.relocations[3] = self.obj.relocations[2]
+        self.assertEqual(self.check().status, "unresolved")
+
     def test_local_vtable_requires_named_symbol_and_in_range_address_point(self):
         table = Symbol("_ZTV1A", 1, 3, 0, 48)
         self.external = Symbol("", 3, 3, 0, 0)

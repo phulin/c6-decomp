@@ -86,17 +86,18 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
     needed = {}
     for source, group in groups.items():
         obj = objects[source]
-        for row in group:
-            for symbol in obj.functions.get(row["linkage"], ()):
-                for rel in obj.relocations[symbol.section]:
-                    if not symbol.value <= rel.offset < symbol.value + symbol.size:
-                        continue
-                    name = rel.symbol.name
-                    if rel.kind != PLT32 or name in image.plt or name in linked:
-                        continue
-                    peer = abi_peer(name)
-                    if peer in image.plt and name not in image.functions and name not in image.imports:
-                        needed[peer] = name
+        # Local helpers are verified recursively. Include their references
+        # so that a file run has the same alias proofs as a full-tree run.
+        sections = {sym.section for row in group for sym in obj.functions.get(row["linkage"], ())}
+        sections.update(sec for sec, members in obj.locals.items() if any(s.info == 2 for s in members))
+        for section in sections:
+            for rel in obj.relocations.get(section, ()):
+                name = rel.symbol.name
+                if rel.kind != PLT32 or name in image.plt or name in linked:
+                    continue
+                peer = abi_peer(name)
+                if peer in image.plt and name not in image.functions and name not in image.imports:
+                    needed[peer] = name
     if not needed:
         return {}
     definitions = defaultdict(list)

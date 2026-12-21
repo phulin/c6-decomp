@@ -84,17 +84,16 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-} // namespace GameCore::Rules::Espionage
+static constexpr int iThreeDieSixProb[] = {
+    0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1
+};
 
 // Linux XP2 RVA 0x2be98f0
-int GameCore::Rules::Espionage::Instance::GetNumRollsForResult(int low, int high) {
-    static constexpr int counts[] = {0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1};
+int Instance::GetNumRollsForResult(int low, int high) {
     int sum = 0;
-    for (int roll = low; roll <= high; ++roll) sum += counts[roll];
+    for (int roll = low; roll <= high; ++roll) sum += iThreeDieSixProb[roll];
     return sum;
 }
-
-namespace GameCore::Rules::Espionage {
 
 // Linux XP2 RVA 0x2be6470
 Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, const Unit::Instance* spy,

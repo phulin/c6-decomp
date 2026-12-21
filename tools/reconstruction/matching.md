@@ -71,7 +71,8 @@ python3 -B tools/reconstruction/match.py --calibrate --profile O1 --profile O2-r
   --json target/reconstruction/match/verified-vector.json
 ~~~
 
-The two inline switches affect only code generation. The first targets
+The two inline switches include the accessors before the source for code generation.
+Both attributes are now present in the native definitions. The first targets
 FAutoVariable::get() and the second targets its const-reference assignment
 operator. Move assignment stays unchanged. Repeat `--include HEADER` to expose
 template definitions in the given order. Ninja caches these configurations
@@ -94,9 +95,11 @@ each relocation offset in the JSON results.
   Deleting destructors are excluded. The report lists unproven variant
   pairs under `unverified_variants` when the original call points to the
   other variant.
-* Local PC-relative calls require a unique local symbol in each file and
-  a matching helper body. The matcher follows nested references up to eight
-  levels. Local vtable references require the same symbol name, binding,
+* Local PC-relative calls require one candidate symbol and exactly one
+  matching XP2 helper body with the same name. The matcher follows nested
+  references up to eight levels. Named constants require a unique name,
+  identical size and bytes, and a whole read-only section without fixups
+  in the candidate. Local vtable references require the same symbol name, binding,
   size and an in-range address point. This checks the referenced address,
   without comparing every slot in the table.
 

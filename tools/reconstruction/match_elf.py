@@ -60,6 +60,7 @@ class Elf:
         self.named = {s.name: s for s in self.sections}
         self.functions = defaultdict(list)
         self.bss = defaultdict(list)
+        self.constants = defaultdict(list)
         self.vtables = defaultdict(list)
         table = ".dynsym" if kind == 2 else ".symtab"
         for sym in self.symbols(self.named[table]):
@@ -71,6 +72,8 @@ class Elf:
                 self.vtables[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].kind == 8:
                 self.bss[sym.name].append(sym)
+            elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
+                self.constants[sym.name].append(sym)
 
     def string(self, offset):
         end = self.data.find(b"\0", offset)
@@ -259,7 +262,7 @@ def verified_peer(image, obj, name, peer, aliases):
 
 
 def local_target(image, obj, rel, aliases, depth):
-    """Resolve one local function or vtable, never a section name by itself."""
+    """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
     if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
         members = obj.locals.get(sym.section, ())
@@ -272,19 +275,42 @@ def local_target(image, obj, rel, aliases, depth):
     elif sym.info == 1 and sym.name.startswith("_ZTV") and 0 <= rel.addend + 4 < sym.size:
         kind = "vtable"
         ours, theirs = obj.vtables, image.vtables
+    elif sym.info == 1 and rel.addend == -4 and sym.name:
+        kind = "constant"
+        ours, theirs = obj.constants, image.constants
     else:
         return None
     candidates, targets = ours.get(sym.name, ()), theirs.get(sym.name, ())
-    if len(candidates) != 1 or candidates[0] != sym or len(targets) != 1:
+    if len(candidates) != 1 or candidates[0] != sym or not sym.size:
         return None
-    target = targets[0]
-    if target.info != sym.info or not sym.size or sym.size != target.size:
-        return None
+    if kind == "function":
+        # File-local helpers can share a name across compilation units. Only
+        # use the helper body to disambiguate, never the caller displacement.
+        matches = []
+        for target in targets:
+            if target.info != sym.info or target.size != sym.size:
+                continue
+            nested = compare(image, target, obj, sym, aliases, depth + 1)
+            if nested.status in ("exact", "relocated"):
+                matches.append((target, nested))
+                if len(matches) > 1:
+                    return None
+        if not matches:
+            return None
+        target, nested = matches[0]
+    else:
+        if len(targets) != 1 or targets[0].info != sym.info or targets[0].size != sym.size:
+            return None
+        target = targets[0]
+        if kind == "constant":
+            sec = obj.sections[sym.section]
+            if (sec.kind != 1 or sec.name != ".rodata." + sym.name or sym.value or
+                    sec.size != sym.size or obj.relocations.get(sym.section) or
+                    image.sections[target.section].name != ".rodata" or
+                    not image.literal_matches(target.value, obj.data[sec.offset:sec.offset + sec.size])):
+                return None
     proof = dict(kind=kind, symbol=sym.name, address=hex(target.value))
     if kind == "function":
-        nested = compare(image, target, obj, sym, aliases, depth + 1)
-        if nested.status not in ("exact", "relocated"):
-            return None
         proof["references"] = nested.evidence
     return target.value, proof
 
