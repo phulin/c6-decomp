@@ -54,13 +54,14 @@ bool AllianceCombats::ObjectRelevant(const ModifierObjectReference& object) cons
     auto* proposal = object->QueryInterface<IProposedCombatInterface>();
     if (!proposal) return false;
     const auto* combat = proposal->GetCombat();
-    return (m_PlayerA != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerA)) ||
-           (m_PlayerB != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerB));
+    if (m_PlayerA != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerA)) return true;
+    if (m_PlayerB != GameCore::PlayerTypes::NO_PLAYER && combat->HasPlayer(m_PlayerB)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x23999b0
 void AllianceCombats::OnCombatProposed(const ModifierObjectReference& object) {
-    if (ObjectRelevant(object)) AddItem(object);
+    if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
 }
 
 } // namespace GameEffects::Collections
