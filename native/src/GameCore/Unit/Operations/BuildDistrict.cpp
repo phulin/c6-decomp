@@ -34,6 +34,11 @@ UnitOperationTypes BuildDistrict::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
+// Linux XP2 RVA 0x2d96a50
+BuildDistrict::BuildDistrict() {
+    m_uiOperationTypeHash = Types::TypeHash::INVALID;
+}
+
 // Linux XP2 RVA 0x2d96ed0
 DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
     return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;

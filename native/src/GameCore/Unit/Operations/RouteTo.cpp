@@ -32,6 +32,11 @@ UnitOperationTypes RouteTo::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
+// Linux XP2 RVA 0x2dab400
+RouteTo::RouteTo() {
+    m_uiOperationTypeHash = Types::TypeHash::ROUTE_TO;
+}
+
 // Linux XP2 RVA 0x2dab420
 bool RouteTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     return false;
