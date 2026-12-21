@@ -27,6 +27,9 @@ Repair::Repair() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
+// Linux XP2 RVA 0x2daa710
+Repair::ClassParameters::ClassParameters() : eImprovementType(ImprovementTypes::NO_IMPROVEMENT) {}
+
 // Linux XP2 RVA 0x2daa590
 bool Repair::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
     const auto *handler = static_cast<const Repair *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
