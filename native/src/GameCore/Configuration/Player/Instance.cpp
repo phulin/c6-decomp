@@ -632,9 +632,9 @@ bool Instance::SetCivilizationDefaults() {
         SetColor(PlayerColorTypes::NO_PLAYER_COLOR);
     } else {
         if (civilizationType == CivilizationTypes::NO_CIVILIZATION) {
-            SetLeaderTypeName("UNDEFINED");
-        } else {
             SetLeaderTypeName("RANDOM");
+        } else {
+            SetLeaderTypeName("UNDEFINED");
         }
         SetAgendaTypeName(nullptr);
     }
