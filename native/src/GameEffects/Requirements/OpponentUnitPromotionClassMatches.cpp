@@ -5,13 +5,19 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -28,5 +34,34 @@ const char * OpponentUnitPromotionClassMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x237bb90
 void OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237bba0
+bool OpponentUnitPromotionClassMatches::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    const auto promotionClass = arguments.GetStringValue("UnitPromotionClass", "");
+    const auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    const auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
+    auto state = GameEffects::RequirementState::NeverMet;
+    if (playerInterface && combatInterface) {
+        const auto * player = playerInterface->GetPlayer();
+        const auto * combat = combatInterface->GetCombat();
+        const auto * unit = combat->PlayerIsAttacking(player->GetID())
+            ? combat->DefendingUnit
+            : combat->AttackingUnit;
+        if (unit) {
+            const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
+                static_cast<uint32_t>(unit->GetType()));
+            if (definition) {
+                const auto * actual = definition->GetPromotionClass();
+                if (actual && promotionClass == actual) {
+                    state = GameEffects::RequirementState::AlwaysMet;
+                }
+            }
+        }
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
