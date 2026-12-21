@@ -5,8 +5,17 @@
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -34,6 +43,94 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_UNIT")
         .DefaultValue("UNIT_SETTLER");
+}
+
+// Linux XP2 RVA 0x237d3e0
+bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    const auto & subject = GetSubject();
+    const auto * playerInterface = subject ? subject->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+    if (playerInterface) m_PlayerId = playerInterface->GetPlayerId();
+    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER) return false;
+
+    m_bIgnoreUnits = arguments.GetBooleanValue("IgnoreUnits", false);
+    m_bIgnoreCities = arguments.GetBooleanValue("IgnoreCities", false);
+    m_SettlerType = GameCore::UnitTypes::NO_UNIT;
+
+    auto unitType = arguments.GetStringValue("UnitType", "");
+    if (unitType.empty()) unitType = "UNIT_SETTLER";
+    if (unitType != "NO_UNIT") {
+        const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+        const auto definition = std::find_if(definitions.begin(), definitions.end(),
+            // Linux XP2 RVA 0x2400440
+            [&unitType](const GameCore::Definition::Unit * const & unit) {
+                return unitType == unit->GetUnitType();
+            });
+        if (definition != definitions.end()) {
+            m_SettlerType = static_cast<GameCore::UnitTypes>((*definition)->GetCollectionIndex());
+        }
+    }
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    if (!m_bIgnoreCities) {
+        m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
+            // Linux XP2 RVA 0x2400580
+            [this](GameCore::City::Instance * city) { OnCityDestroyed(city); });
+    }
+    if (!m_bIgnoreUnits) {
+        m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
+            // Linux XP2 RVA 0x2400660
+            [this](GameCore::Unit::Instance * unit) { OnUnitDestroyed(unit); });
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x237d810
+GameEffects::RequirementState PlayerDefaultDefeat::Test() {
+    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER) return GameEffects::RequirementState::NeverMet;
+
+    auto state = GameEffects::RequirementState::NotMet;
+    const auto subject = GetSubject();
+    const auto * playerInterface = subject
+        ? subject->QueryInterface<GameEffects::IPlayerInterface>()
+        : nullptr;
+    const auto * player = playerInterface ? playerInterface->GetPlayer() : nullptr;
+    if (player) {
+        bool hasCities = false;
+        if (!m_bIgnoreCities) {
+            const auto & cities = player->GetCities();
+            if (cities.GetPeakCities() != 0) {
+                hasCities = true;
+                const auto hasLivingCity = std::any_of(cities.begin(), cities.end(),
+                    // Linux XP2 RVA 0x2400670
+                    [](const GameCore::City::Instance & city) { return !city.IsDelayedDeath(); });
+                if (!hasLivingCity) state = GameEffects::RequirementState::AlwaysMet;
+            }
+        }
+
+        if (!hasCities && !m_bIgnoreUnits) {
+            const auto & units = player->GetUnits();
+            if (units.GetPeakUnits() != 0) {
+                if (m_SettlerType != GameCore::UnitTypes::NO_UNIT) {
+                    const auto hasLivingSettler = std::any_of(units.begin(), units.end(),
+                        // Linux XP2 RVA 0x2400680
+                        [this](const GameCore::Unit::Instance & unit) {
+                            return !unit.IsDead() && !unit.IsDelayedDeath() && unit.GetType() == m_SettlerType;
+                        });
+                    if (!hasLivingSettler) state = GameEffects::RequirementState::AlwaysMet;
+                } else {
+                    const auto hasLivingUnit = std::any_of(units.begin(), units.end(),
+                        // Linux XP2 RVA 0x24006c0
+                        [](const GameCore::Unit::Instance & unit) {
+                            return !unit.IsDead() && !unit.IsDelayedDeath();
+                        });
+                    if (!hasLivingUnit) state = GameEffects::RequirementState::AlwaysMet;
+                }
+            }
+        }
+    }
+
+    return state;
 }
 
 // Linux XP2 RVA 0x237d770
