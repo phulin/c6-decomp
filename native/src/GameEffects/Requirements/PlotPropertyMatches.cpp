@@ -9,10 +9,18 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/TypedVariant.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +37,32 @@ PlotPropertyMatches::~PlotPropertyMatches() {
 // Linux XP2 RVA 0x238eca0
 const char* PlotPropertyMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_PROPERTY_MATCHES";
+}
+
+// Linux XP2 RVA 0x238ecc0
+bool PlotPropertyMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const auto& subject = GetSubject();
+    if (!subject->QueryInterface<IPlotInterface>()) return false;
+    const auto* unit = subject->TryQueryInterface<IUnitInterface>();
+
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_propertyKey = GameCore::Utilities::MakeHash(arguments.GetStringValue("PropertyName", "").c_str());
+    m_propertyMinimum = arguments.GetNumericValue("PropertyMinimum", FixedPointT<8>(0)).AsInt();
+
+    m_PlotPropertyChangedEventHandle = parameters.GameEffects.GetSignals().OnPlotPropertyChanged.Subscribe(
+        // Linux XP2 RVA 0x2407140
+        [this](GameCore::PlotCoord location, uint key, int changeType) {
+            OnPlotPropertyChanged(location, key, changeType);
+        });
+    if (unit) {
+        m_UnitMovedEventHandle = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+            unit->GetUnitComponentId(),
+            // Linux XP2 RVA 0x2407240
+            [this](GameCore::Unit::Instance*, const GameCore::PlotCoord&, const GameCore::PlotCoord&) {
+                Invalidate();
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x238efe0
