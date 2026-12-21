@@ -9,6 +9,7 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -31,10 +32,19 @@
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28870b0
-EventManager::~EventManager() { Uninitialize(); }
+EventManager::~EventManager() = default;
 
 // Linux XP2 RVA 0x28870a0
 EventManager::EventManager() = default;
+
+// Linux XP2 RVA 0x28870c0
+void EventManager::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+    m_resourcesTradedHandle = Context::Globals::GetGame()->GetSignals().OnResourceTraded.Subscribe(
+        [this](GameCore::ResourceTypes resource, GameCore::Player::CityID fromCity, GameCore::Player::CityID toCity) {
+            OnResourceTraded(resource, fromCity, toCity);
+        });
+}
 
 // Linux XP2 RVA 0x2887170
 void EventManager::Uninitialize() {
