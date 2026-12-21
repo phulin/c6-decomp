@@ -3,10 +3,11 @@
 
 namespace Serialization {
 
+static const int CurrentGrievenceScoreModifierListVersion = 1;
+
 // Linux XP2 RVA 0x2a36ab0
 OStream& operator<<(OStream& stream, const GameCore::Governor::GrievenceScoreModifier& value) {
-    const int version = 1;
-    stream << version;
+    stream << CurrentGrievenceScoreModifierListVersion;
     stream << value.m_iScore;
     stream << value.m_iTurns;
     return stream;

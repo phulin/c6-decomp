@@ -1,0 +1,38 @@
+#include "GameCore/Game/Fallout/Instance.hpp"
+#include "GameCore/Game/Fallout/NuclearReactors.hpp"
+#include "Serialization/Array.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 4;
+
+// Linux XP2 RVA 0x29a7ff0
+OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::Instance& value) {
+    stream << CurrentVersion;
+    stream << value.iTurnsRemaining;
+    stream << value.bPreventWork;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a8070
+OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::NuclearReactors& value) {
+    stream << CurrentVersion;
+    stream << value.iPlotIndex;
+    stream << value.eBuildingOwner;
+    stream << value.iBuildingAge;
+    stream << value.iLastAccidentTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a80d0
+IStream& operator>>(IStream& stream, GameCore::Game::Fallout::NuclearReactors& value) {
+    int version;
+    stream >> version;
+    stream >> value.iPlotIndex;
+    stream >> value.eBuildingOwner;
+    stream >> value.iBuildingAge;
+    stream >> value.iLastAccidentTurn;
+    return stream;
+}
+
+} // namespace Serialization

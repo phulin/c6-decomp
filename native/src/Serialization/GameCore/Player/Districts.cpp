@@ -1,0 +1,111 @@
+#include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
+#include "GameCore/Player/DistrictCreateUnit.hpp"
+#include "GameCore/Player/DistrictCreateYield.hpp"
+#include "GameCore/Player/DistrictUnlockCivic.hpp"
+#include "GameCore/Player/DistrictUnlockTech.hpp"
+#include "Serialization/Array.inl"
+
+namespace Serialization {
+
+static const int DistrictCreateYield_CurrentVersion = 1;
+static const int DistrictCreateUnit_CurrentVersion = 1;
+static const int DistrictAndBuildingsCreateUnitWithAbilityByClass_CurrentVersion = 1;
+static const int DistrictUnlockTech_CurrentVersion = 1;
+static const int DistrictUnlockCivic_CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2adfc90
+OStream& operator<<(OStream& stream, const GameCore::Player::DistrictCreateYield& value) {
+    stream << DistrictCreateYield_CurrentVersion;
+    stream << value.m_eDistrict;
+    stream << value.m_eYield;
+    stream << value.m_iAmount;
+    stream << value.m_bYieldBasedOnAppeal;
+    stream << value.m_bMustReplaceImprovement;
+    stream << value.m_eImprovement;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfd00
+IStream& operator>>(IStream& stream, GameCore::Player::DistrictCreateYield& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDistrict;
+    stream >> value.m_eYield;
+    stream >> value.m_iAmount;
+    stream >> value.m_bYieldBasedOnAppeal;
+    stream >> value.m_bMustReplaceImprovement;
+    stream >> value.m_eImprovement;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfd70
+OStream& operator<<(OStream& stream, const GameCore::Player::DistrictCreateUnit& value) {
+    stream << DistrictCreateUnit_CurrentVersion;
+    stream << value.m_eDistrict;
+    stream << value.m_eUnitTypeHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfdb0
+IStream& operator>>(IStream& stream, GameCore::Player::DistrictCreateUnit& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDistrict;
+    stream >> value.m_eUnitTypeHash;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfdf0
+OStream& operator<<(OStream& stream, const GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& value) {
+    stream << DistrictAndBuildingsCreateUnitWithAbilityByClass_CurrentVersion;
+    stream << value.m_eAbility;
+    stream << value.m_eDistrict;
+    stream << value.m_ePromotionClass;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfe40
+IStream& operator>>(IStream& stream, GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eAbility;
+    stream >> value.m_eDistrict;
+    stream >> value.m_ePromotionClass;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfe90
+OStream& operator<<(OStream& stream, const GameCore::Player::DistrictUnlockTech& value) {
+    stream << DistrictUnlockTech_CurrentVersion;
+    stream << value.m_eDistrict;
+    stream << value.m_eTechnology;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adfed0
+IStream& operator>>(IStream& stream, GameCore::Player::DistrictUnlockTech& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDistrict;
+    stream >> value.m_eTechnology;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adff10
+OStream& operator<<(OStream& stream, const GameCore::Player::DistrictUnlockCivic& value) {
+    stream << DistrictUnlockCivic_CurrentVersion;
+    stream << value.m_eDistrict;
+    stream << value.m_eCivic;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2adff50
+IStream& operator>>(IStream& stream, GameCore::Player::DistrictUnlockCivic& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eDistrict;
+    stream >> value.m_eCivic;
+    return stream;
+}
+
+} // namespace Serialization
