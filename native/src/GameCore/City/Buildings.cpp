@@ -108,8 +108,11 @@ Buildings::~Buildings() {
 bool Buildings::HasAnyWonders() const {
     const auto& definitions = Definitions::GetBuildingDefinitions();
     definitions.GetCount();
-    for (const auto* def : definitions)
-        if (m_aiBuildingLoc[def->GetCollectionIndex()] >= 0 && def->IsIsWonder()) return true;
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        if (m_aiBuildingLoc[(*it)->GetCollectionIndex()] >= 0 && (*it)->IsIsWonder()) return true;
+    }
     return false;
 }
 
@@ -122,9 +125,9 @@ void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, const Gam
 
 // Linux XP2 RVA 0x2864470
 void Buildings::RemoveGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
-    const auto previous = m_aGreatWorkBuildings;
+    auto previous = m_aGreatWorkBuildings;
     m_aGreatWorkBuildings.clear();
-    for (const auto& row : previous)
+    for (auto row : previous)
         if (row.m_eBuilding != eBuilding) m_aGreatWorkBuildings.push_back(row);
 }
 
@@ -132,7 +135,7 @@ void Buildings::RemoveGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
 uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings::BuildingTypeArray & kOut) const {
     kOut.clear();
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    for (uint i = 0; i < definitions.GetCount(); ++i)
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i)
         if (GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) kOut.push_back(BuildingTypes(i));
     return kOut.size();
 }
@@ -141,7 +144,7 @@ uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings
 uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings::PlotBuildingTypeFixedArray & kOut) const {
     kOut.clear();
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    for (uint i = 0; i < definitions.GetCount(); ++i)
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i)
         if (GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) kOut.push_back(BuildingTypes(i));
     return kOut.size();
 }
@@ -150,8 +153,8 @@ uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings
 uint Buildings::GetNumBuildings() const {
     uint count = 0;
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    const uint size = definitions.GetCount();
-    for (uint i = 0; i < size; ++i)
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
         if (!definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(definitions.At(i)->GetCollectionIndex()))) ++count;
     return count;
 }
@@ -160,27 +163,27 @@ uint Buildings::GetNumBuildings() const {
 uint Buildings::GetNumWonders() const {
     uint count = 0;
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    const uint size = definitions.GetCount();
-    for (uint i = 0; i < size; ++i)
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
         if (definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(definitions.At(i)->GetCollectionIndex()))) ++count;
     return count;
 }
 
 // Linux XP2 RVA 0x28646f0
 uint Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
-    uint count = 0;
+    int count = 0;
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    const uint size = definitions.GetCount();
-    for (uint i = 0; i < size; ++i)
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
         if (HasBuilding(BuildingTypes(i)) && GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) ++count;
-    return count;
+    return static_cast<uint>(count);
 }
 
 // Linux XP2 RVA 0x28647f0
 GameCore::BuildingTypes Buildings::GetWonderAtLocation(int iPlotIndex) const {
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    const uint size = definitions.GetCount();
-    for (uint i = 0; i < size; ++i)
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
         if (definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(i)) &&
             GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) return BuildingTypes(i);
     return BuildingTypes::NO_BUILDING;
@@ -201,32 +204,41 @@ void Buildings::CopyBuildings(GameCore::City::Buildings && rhs) {
 
 // Linux XP2 RVA 0x28653f0
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
-    const auto end = m_aYieldModifiers.end();
-    for (auto it = m_aYieldModifiers.begin(); it != m_aYieldModifiers.end(); ++it) {
+    m_aYieldModifiers.end();
+    auto it = m_aYieldModifiers.begin();
+    for (; it != m_aYieldModifiers.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x2865510
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
-    const auto end = m_aYieldModifiers.end();
-    for (auto it = m_aYieldModifiers.begin(); it != m_aYieldModifiers.end(); ++it) {
+    m_aYieldModifiers.end();
+    auto it = m_aYieldModifiers.begin();
+    for (; it != m_aYieldModifiers.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x2865350
 void Buildings::ChangeYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateModifier(eBuilding, eYield);
-    if (it != m_aYieldModifiers.end()) {
-        const int value = static_cast<int>(unsigned(it->m_iModifier) + iChange);
-        if (!value) RemoveYieldModifier(eBuilding, eYield);
-        else it->m_iModifier = value;
-    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-        m_aYieldModifiers.push_back({eBuilding, eYield, iChange});
+    if (it == m_aYieldModifiers.end()) {
+        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+            const BuildingYieldModifier row{eBuilding, eYield, iChange};
+            m_aYieldModifiers.push_back(row);
+        }
+        return;
     }
+    unsigned value = unsigned(iChange);
+    value += unsigned(it->m_iModifier);
+    if (!value) {
+        RemoveYieldModifier(eBuilding, eYield);
+        return;
+    }
+    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865450
@@ -235,43 +247,58 @@ void Buildings::RemoveYieldModifier(GameCore::BuildingTypes eBuilding, GameCore:
     if (it == m_aYieldModifiers.end()) return;
     if (m_aYieldModifiers.size() == 1) m_aYieldModifiers.clear();
     else {
-        *it = m_aYieldModifiers.back();
+        const auto last = m_aYieldModifiers.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
         m_aYieldModifiers.pop_back();
     }
 }
 
 // Linux XP2 RVA 0x2865680
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
-    const auto end = m_aYieldChanges.end();
-    for (auto it = m_aYieldChanges.begin(); it != m_aYieldChanges.end(); ++it) {
+    m_aYieldChanges.end();
+    auto it = m_aYieldChanges.begin();
+    for (; it != m_aYieldChanges.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
         const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
         if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x2865970
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
-    const auto end = m_aYieldChanges.end();
-    for (auto it = m_aYieldChanges.begin(); it != m_aYieldChanges.end(); ++it) {
+    m_aYieldChanges.end();
+    auto it = m_aYieldChanges.begin();
+    for (; it != m_aYieldChanges.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
         const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
         if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x28655e0
 void Buildings::ChangeYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChange(eBuilding, eYield);
-    if (it != m_aYieldChanges.end()) {
-        const int value = static_cast<int>(unsigned(it->m_iModifier) + iChange);
-        if (!value) RemoveYieldChange(eBuilding, eYield);
-        else it->m_iModifier = value;
-    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-        m_aYieldChanges.push_back({eBuilding, eYield, iChange});
+    if (it == m_aYieldChanges.end()) {
+        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+            const BuildingYieldModifier row{eBuilding, eYield, iChange};
+            m_aYieldChanges.push_back(row);
+        }
+        return;
     }
+    unsigned value = unsigned(iChange);
+    value += unsigned(it->m_iModifier);
+    if (!value) {
+        RemoveYieldChange(eBuilding, eYield);
+        return;
+    }
+    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865710
@@ -280,43 +307,58 @@ void Buildings::RemoveYieldChange(GameCore::BuildingTypes eBuilding, GameCore::Y
     if (it == m_aYieldChanges.end()) return;
     if (m_aYieldChanges.size() == 1) m_aYieldChanges.clear();
     else {
-        *it = m_aYieldChanges.back();
+        const auto last = m_aYieldChanges.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
         m_aYieldChanges.pop_back();
     }
 }
 
 // Linux XP2 RVA 0x2865c10
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
-    const auto end = m_aYieldChangesCityStates.end();
-    for (auto it = m_aYieldChangesCityStates.begin(); it != m_aYieldChangesCityStates.end(); ++it) {
+    m_aYieldChangesCityStates.end();
+    auto it = m_aYieldChangesCityStates.begin();
+    for (; it != m_aYieldChangesCityStates.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
         const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
         if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x2865d50
 ::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
-    const auto end = m_aYieldChangesCityStates.end();
-    for (auto it = m_aYieldChangesCityStates.begin(); it != m_aYieldChangesCityStates.end(); ++it) {
+    m_aYieldChangesCityStates.end();
+    auto it = m_aYieldChangesCityStates.begin();
+    for (; it != m_aYieldChangesCityStates.end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
         const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
         if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
     }
-    return end;
+    return it;
 }
 
 // Linux XP2 RVA 0x2865b70
 void Buildings::ChangeYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChangeCityStates(eBuilding, eYield);
-    if (it != m_aYieldChangesCityStates.end()) {
-        const int value = static_cast<int>(unsigned(it->m_iModifier) + iChange);
-        if (!value) RemoveYieldChangeCityStates(eBuilding, eYield);
-        else it->m_iModifier = value;
-    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-        m_aYieldChangesCityStates.push_back({eBuilding, eYield, iChange});
+    if (it == m_aYieldChangesCityStates.end()) {
+        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+            const BuildingYieldModifier row{eBuilding, eYield, iChange};
+            m_aYieldChangesCityStates.push_back(row);
+        }
+        return;
     }
+    unsigned value = unsigned(iChange);
+    value += unsigned(it->m_iModifier);
+    if (!value) {
+        RemoveYieldChangeCityStates(eBuilding, eYield);
+        return;
+    }
+    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865ca0
@@ -325,7 +367,13 @@ void Buildings::RemoveYieldChangeCityStates(GameCore::BuildingTypes eBuilding, G
     if (it == m_aYieldChangesCityStates.end()) return;
     if (m_aYieldChangesCityStates.size() == 1) m_aYieldChangesCityStates.clear();
     else {
-        *it = m_aYieldChangesCityStates.back();
+        const auto last = m_aYieldChangesCityStates.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
         m_aYieldChangesCityStates.pop_back();
     }
 }
@@ -349,21 +397,27 @@ void Buildings::ChangeWonderYieldChange(GameCore::YieldTypes eYield, int iChange
         row.m_iModifier = static_cast<int>(unsigned(row.m_iModifier) + iChange);
         return;
     }
-    m_aWonderYieldChanges.push_back({eYield, iChange});
+    const WonderYieldModifier row{eYield, iChange};
+    m_aWonderYieldChanges.push_back(row);
 }
 
 // Linux XP2 RVA 0x2865a00
 void Buildings::ChangeYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCore::YieldTypes eYield, int iChange) {
     if (iChange >= 0) {
-        if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD)
-            m_aYieldChangeFromFeatures.push_back({eFeature, eYield, iChange});
+        if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD) {
+            const YieldChangeFromFeatures row{eFeature, eYield, iChange};
+            m_aYieldChangeFromFeatures.push_back(row);
+        }
         return;
     }
-    // XP2 discards this temporary without replacing the original list.
+    // XP2 discards this temporary without replacing the original list. It omits
+    // the first matching row with the negated amount, then copies the rest.
     YieldChangeFromFeaturesArray prefix;
+    bool removed = false;
     for (const auto& row : m_aYieldChangeFromFeatures) {
-        if (row.m_eFeature == eFeature && row.m_eYield == eYield && row.m_iAmount == iChange) break;
-        prefix.push_back(row);
+        if (!removed && row.m_eFeature == eFeature && row.m_eYield == eYield &&
+            row.m_iAmount == static_cast<int>(0u - unsigned(iChange))) removed = true;
+        else prefix.push_back(row);
     }
 }
 
@@ -380,7 +434,10 @@ void Buildings::ChangeExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, Gam
     auto it = m_aExtraGreatWorks.begin();
     const auto end = m_aExtraGreatWorks.end();
     while (it != end && (it->m_eBuilding != eBuilding || it->m_eSlot != eSlot)) ++it;
-    if (it == end) m_aExtraGreatWorks.push_back({eBuilding, eSlot, iAmount});
+    if (it == end) {
+        const ExtraGreatWorkSlots row{eBuilding, eSlot, iAmount};
+        m_aExtraGreatWorks.push_back(row);
+    }
     else it->m_iAmount = static_cast<int>(unsigned(it->m_iAmount) + iAmount);
     if (iAmount && HasBuilding(eBuilding)) {
         RemoveGreatWorkSlots(eBuilding);
@@ -400,7 +457,7 @@ GameCore::GreatWorkListIndex Buildings::GetGreatWorkInSlot(GameCore::BuildingTyp
     if (iSlot < 0) return GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
     for (const auto& row : m_aGreatWorkBuildings)
         if (row.m_eBuilding == eBuilding)
-            return uint(iSlot) < row.m_kSlots.size() ? row.m_kSlots[iSlot].m_eGreatWorkIndex : GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+            return iSlot < static_cast<int>(row.m_kSlots.size()) ? row.m_kSlots[iSlot].m_eGreatWorkIndex : GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
     return GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
 }
 
@@ -409,7 +466,7 @@ GameCore::GreatWorkSlotTypes Buildings::GetGreatWorkSlotType(GameCore::BuildingT
     if (iSlot < 0) return GreatWorkSlotTypes::NO_GREATWORKSLOT;
     for (const auto& row : m_aGreatWorkBuildings)
         if (row.m_eBuilding == eBuilding)
-            return uint(iSlot) < row.m_kSlots.size() ? row.m_kSlots[iSlot].m_eSlotType : GreatWorkSlotTypes::NO_GREATWORKSLOT;
+            return iSlot < static_cast<int>(row.m_kSlots.size()) ? row.m_kSlots[iSlot].m_eSlotType : GreatWorkSlotTypes::NO_GREATWORKSLOT;
     return GreatWorkSlotTypes::NO_GREATWORKSLOT;
 }
 
@@ -417,7 +474,7 @@ GameCore::GreatWorkSlotTypes Buildings::GetGreatWorkSlotType(GameCore::BuildingT
 int Buildings::GetFreeSlot(GameCore::BuildingTypes eBuilding) const {
     for (const auto& row : m_aGreatWorkBuildings) {
         if (row.m_eBuilding != eBuilding) continue;
-        for (uint i = 0; i < row.m_kSlots.size(); ++i)
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
             if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return i;
     }
     return -1;
@@ -427,9 +484,9 @@ int Buildings::GetFreeSlot(GameCore::BuildingTypes eBuilding) const {
 int Buildings::GetFreeSlotOfType(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes slotType) const {
     for (const auto& row : m_aGreatWorkBuildings) {
         if (row.m_eBuilding != eBuilding) continue;
-        for (uint i = 0; i < row.m_kSlots.size(); ++i)
-            if (row.m_kSlots[i].m_eSlotType == slotType &&
-                row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return i;
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM &&
+                row.m_kSlots[i].m_eSlotType == slotType) return i;
     }
     return -1;
 }
@@ -446,17 +503,22 @@ int Buildings::GetNumFreeSlots(GameCore::GreatWorkSlotTypes slotType) const {
 
 // Linux XP2 RVA 0x28661e0
 void Buildings::AddGreatWorkToSlot(GameCore::GreatWorkListIndex iIndex, GameCore::BuildingTypes eBuilding, int iSlot) {
-    for (auto& row : m_aGreatWorkBuildings) {
-        if (row.m_eBuilding != eBuilding) continue;
+    auto building = m_aGreatWorkBuildings.begin();
+    const auto end = m_aGreatWorkBuildings.end();
+    for (; building != end; ++building) {
+        if (building->m_eBuilding != eBuilding) continue;
+        auto& row = *building;
         if (iSlot < 0) {
-            for (uint i = 0; i < row.m_kSlots.size(); ++i) {
+            for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
                 if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
                     iSlot = i;
                     break;
                 }
             }
         }
-        if (iSlot < 0 || uint(iSlot) >= row.m_kSlots.size()) return;
+        if (iSlot < 0) return;
+        if (iSlot >= static_cast<int>(row.m_kSlots.size())) return;
+        if (iSlot >= static_cast<int>(row.m_kSlots.size())) continue;
         row.m_kSlots[iSlot].m_eGreatWorkIndex = iIndex;
         CheckForThemedBuilding(eBuilding);
         return;
@@ -466,7 +528,7 @@ void Buildings::AddGreatWorkToSlot(GameCore::GreatWorkListIndex iIndex, GameCore
 // Linux XP2 RVA 0x2866a50
 int Buildings::RemoveGreatWork(GameCore::GreatWorkListIndex iIndex) {
     for (auto& row : m_aGreatWorkBuildings) {
-        for (uint i = 0; i < row.m_kSlots.size(); ++i) {
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
             if (row.m_kSlots[i].m_eGreatWorkIndex != iIndex) continue;
             row.m_kSlots[i].m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
             return i;
@@ -477,9 +539,10 @@ int Buildings::RemoveGreatWork(GameCore::GreatWorkListIndex iIndex) {
 
 // Linux XP2 RVA 0x2866b00
 bool Buildings::IsInCity(GameCore::GreatWorkListIndex iIndex) const {
-    for (const auto& row : m_aGreatWorkBuildings)
-        for (const auto& slot : row.m_kSlots)
-            if (slot.m_eGreatWorkIndex == iIndex) return true;
+    for (const auto& row : m_aGreatWorkBuildings) {
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == iIndex) return true;
+    }
     return false;
 }
 
@@ -516,7 +579,7 @@ int Buildings::GetTourismFromGreatWorks(bool bReligious) const {
 int Buildings::GetTourismFromWonders() const {
     unsigned total = 0;
     const auto& definitions = Definitions::GetBuildingDefinitions();
-    for (uint i = 0; i < definitions.GetCount(); ++i) {
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i) {
         const auto* def = definitions.At(i);
         if (HasBuilding(BuildingTypes(i)) && !IsPillaged(BuildingTypes(i)) && def->IsIsWonder())
             total += GetTourismFromOneWonder(BuildingTypes(i));
@@ -539,10 +602,10 @@ bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Local
 void Buildings::SetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String NameLocString) {
     if (eBuilding == BuildingTypes::NO_BUILDING) return;
     auto& names = m_aBuildingNameOverrides;
-    for (auto it = names.rbegin(); it != names.rend(); ++it) {
-        if (it->m_eBuilding != eBuilding) continue;
+    for (auto it = names.rbegin(); it != names.rend(); it++) {
+        if ((*it).m_eBuilding != eBuilding) continue;
         if (NameLocString.IsEmpty()) names.erase(it);
-        else it->m_sNameLocString = NameLocString;
+        else (*it).m_sNameLocString = NameLocString;
         return;
     }
     BuildingName row;
@@ -562,7 +625,7 @@ void Buildings::RemoveAllBuildings() {
     const auto begin = m_aiBuildingLoc.begin();
     const auto end = m_aiBuildingLoc.end();
     int index = 0;
-    for (auto it = begin; it != end; ++it) RemoveBuilding(BuildingTypes(index++));
+    for (auto it = begin; it != end; ++it, ++index) RemoveBuilding(BuildingTypes(index));
 }
 
 } // namespace GameCore::City
