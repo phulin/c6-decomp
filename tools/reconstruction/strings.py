@@ -31,6 +31,12 @@ def _base(instances):
     storage = "Types::ptr64<const CharType>"
     members = [
         dict(kind="typedef", name="CharType", type=char, access="public", decl=f"using CharType = {char};"),
+        # Host UTF8 EmptyString (0x53d2910) points at Terminator (0x468f908).
+        # XP2 NameUnit::CanStart loads that exported pointer at 0x2d938c1.
+        dict(kind="static", name="EmptyString", type="const CharType * const", access="public",
+             decl="static const CharType * const EmptyString;"),
+        dict(kind="static", name="Terminator", type="const CharType", access="protected",
+             decl="static const CharType Terminator;"),
         dict(kind="field", name="m_sz", type=storage, access="protected", offset=0, decl=storage + " m_sz;"),
     ]
     # ASCII host exports at 0x3c77874, 0x3c77880, 0x3c77884,
