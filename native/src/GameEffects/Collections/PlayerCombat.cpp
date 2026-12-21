@@ -42,7 +42,7 @@ bool PlayerCombat::OnInitialize(const CollectionParameters& parameters) {
     if (id == GameCore::PlayerTypes::NO_PLAYER) return false;
     m_PlayerId = id;
     m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
-    m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(m_PlayerId,
+    m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(id,
         // Linux XP2 RVA 0x23fb8d0
         [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
     return true;
@@ -58,7 +58,7 @@ bool PlayerCombat::ObjectRelevant(const ModifierObjectReference& object) const {
 
 // Linux XP2 RVA 0x2341740
 void PlayerCombat::OnCombatProposed(const ModifierObjectReference& object) {
-    AddItem(object);
+    SimpleCollection::AddItem(object);
 }
 
 } // namespace GameEffects::Collections
