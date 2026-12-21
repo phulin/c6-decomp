@@ -10,6 +10,8 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +27,15 @@ CityRazed::~CityRazed() {
 // Linux XP2 RVA 0x23b42c0
 const char* CityRazed::GetTypeName() {
     return "REQUIREMENT_CITY_RAZED";
+}
+
+// Linux XP2 RVA 0x23b4460
+RequirementState CityRazed::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    return target->EditPlayer()->GetDiplomacy().GetNumCitiesRazed(owner->GetPlayerId()) > 0
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

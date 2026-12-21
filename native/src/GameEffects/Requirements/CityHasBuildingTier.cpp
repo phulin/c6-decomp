@@ -18,6 +18,8 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Buildings.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -50,6 +52,16 @@ void CityHasBuildingTier::OnBuildingDestroyed(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f1f90
+RequirementState CityHasBuildingTier::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    return city->GetBuildings().HasGovernmentTierBuilding(m_BuildingTier)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

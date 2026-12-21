@@ -12,6 +12,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,15 @@ bool PlayerIsNeighbor::OnInitialize(const RequirementParameters& parameters) {
             OnCityChanged(a);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2386720
+RequirementState PlayerIsNeighbor::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto id = subject->GetID();
+    return context->GetDiplomacy().AreAdjacentEmpires(id)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

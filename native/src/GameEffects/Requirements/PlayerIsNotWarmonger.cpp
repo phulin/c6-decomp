@@ -9,6 +9,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -24,6 +27,18 @@ PlayerIsNotWarmonger::~PlayerIsNotWarmonger() {
 // Linux XP2 RVA 0x2386820
 const char* PlayerIsNotWarmonger::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_NOT_WARMONGER";
+}
+
+// Linux XP2 RVA 0x2386a90
+RequirementState PlayerIsNotWarmonger::Test() {
+    const auto& observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetDiplomacy();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    for (const auto* major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (observer.HasMet(major->GetID()) &&
+            major->GetDiplomacy().GetWarmongerModifierWith(subject->GetID()) != 0)
+            return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

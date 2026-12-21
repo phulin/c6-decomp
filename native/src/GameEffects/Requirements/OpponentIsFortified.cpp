@@ -18,6 +18,11 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,5 +33,21 @@ const char * OpponentIsFortified::GetTypeName() {
 
 // Linux XP2 RVA 0x237b430
 void OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237b440
+bool OpponentIsFortified::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    bool met = false;
+    if (owner && subject) {
+        const auto* player = owner->GetPlayer();
+        const auto* combat = subject->GetCombat();
+        const bool attacking = combat->PlayerIsAttacking(player->GetID());
+        met = attacking && combat->DefendingUnit && combat->DefendingUnit->GetFortifyTurns() > 0;
+    }
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

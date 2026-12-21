@@ -13,6 +13,9 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/PlotCoord.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,15 @@ bool CultureBombed::OnInitialize(const RequirementParameters& parameters) {
             OnCultureBombed(eConqueror, eFormerOwner);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23782c0
+RequirementState CultureBombed::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    return target->EditPlayer()->GetDiplomacy().GetNumTilesCultureBombed(owner->GetPlayerId()) > 0
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

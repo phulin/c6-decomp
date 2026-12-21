@@ -31,6 +31,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IGameInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -54,6 +58,16 @@ bool PlayerAlwaysAllowedCommemorationQuest::OnInitialize(const RequirementParame
             OnCommemorationBegun(eCommemoration, ePlayer);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23b72c0
+RequirementState PlayerAlwaysAllowedCommemorationQuest::Test() {
+    const auto& object = GetContext();
+    const auto* player = object->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* game = object->QueryInterface<IGameInterface>();
+    if (!player || !game || !game->GetGame()) return RequirementState::NotMet;
+    return GameCore::Game::Eras::Get().IsPlayerAlwaysAllowedCommemorationQuest(player->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

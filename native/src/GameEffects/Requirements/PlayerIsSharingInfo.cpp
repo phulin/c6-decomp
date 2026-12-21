@@ -9,6 +9,8 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +33,24 @@ PlayerIsSharingInfo::~PlayerIsSharingInfo() {
 // Linux XP2 RVA 0x23bfe10
 const char* PlayerIsSharingInfo::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_SHARING_INFO";
+}
+
+// Linux XP2 RVA 0x23c03d0
+RequirementState PlayerIsSharingInfo::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    const auto* context = owner->GetPlayer();
+    const auto* subject = target->GetPlayer();
+    if (!context || !subject) return RequirementState::NotMet;
+    int count = context->GetDiplomacy().HasDeclaredFriendship(subject->GetID());
+    count += context->GetDiplomacy().HasOpenBordersFrom(subject->GetID());
+    count += context->GetDiplomacy().HasDelegationAt(subject->GetID());
+    count += context->GetDiplomacy().HasEmbassyAt(subject->GetID());
+    count += subject->GetDiplomacy().HasDelegationAt(context->GetID());
+    count += subject->GetDiplomacy().HasEmbassyAt(context->GetID());
+    return (m_bSharingInfoWell ? count > 2 : count <= 1)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

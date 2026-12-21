@@ -12,6 +12,8 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -40,6 +42,18 @@ bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters)
             OnCityConverted(pkConvertingPlayer, pkConvertedPlayer);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bf880
+RequirementState PlayerIsSameReligion::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    const auto* context = owner->GetPlayer();
+    const auto* subject = target->GetPlayer();
+    const auto id = context->GetID();
+    return ArePlayersFollowingSameReligion(id, subject->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

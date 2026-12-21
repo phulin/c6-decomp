@@ -9,6 +9,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -38,5 +42,14 @@ bool PlayerIsCloseToVictory::OnInitialize(const RequirementParameters& parameter
 
 // Linux XP2 RVA 0x252d500
 PlayerIsCloseToVictory::PlayerIsCloseToVictory() = default;
+
+// Linux XP2 RVA 0x2386060
+RequirementState PlayerIsCloseToVictory::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    return owner->GetPlayer()->GetDiplomaticAI().IsMajorThreat(target->GetPlayerId())
+        ? RequirementState::Met : RequirementState::NotMet;
+}
 
 } // namespace GameEffects::Requirements

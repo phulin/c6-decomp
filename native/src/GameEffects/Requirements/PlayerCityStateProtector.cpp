@@ -33,4 +33,15 @@ void PlayerCityStateProtector::OnTurnStarted(const GameEffects::PlayerReference 
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x237c5e0
+RequirementState PlayerCityStateProtector::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
+    const int count = context->GetStats().GetMetCityStateWarCounts(subject->GetID());
+    if (!m_bNoLowerBound && count < m_iLowerBound) return RequirementState::NotMet;
+    if (!m_bNoUpperBound && count > m_iUpperBound) return RequirementState::NotMet;
+    return RequirementState::Met;
+}
+
 } // namespace GameEffects::Requirements

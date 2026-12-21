@@ -13,6 +13,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +42,17 @@ bool PlayerHasPantheon::OnInitialize(const RequirementParameters& parameters) {
             OnCityChangedPantheon(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2384df0
+RequirementState PlayerHasPantheon::Test() {
+    const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!belief || !view) return RequirementState::NotMet;
+    const auto type = std::get<0>(belief->GetBelief());
+    const auto* subject = view->GetPlayer();
+    return subject && subject->GetReligion().GetPantheon() == type
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

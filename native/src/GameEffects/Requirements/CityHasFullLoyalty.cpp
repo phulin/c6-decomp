@@ -18,6 +18,10 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -38,6 +42,18 @@ void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const GameCore::City::Instanc
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b0bc0
+RequirementState CityHasFullLoyalty::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    if (!GameCore::Context::Globals::GetParameters()) return RequirementState::NotMet;
+    const auto loyalty = city->GetCulturalIdentity().GetLoyalty();
+    const auto maximum = GameCore::Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
+    return loyalty >= GameCore::FixedPoint(maximum)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -38,4 +38,17 @@ void PlayerExplorationLead::OnPlayerTurnStart(const GameEffects::PlayerReference
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x237e980
+RequirementState PlayerExplorationLead::Test() {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    const auto a = context->EditVisibility().GetNumRevealedHexes();
+    const auto b = subject->EditVisibility().GetNumRevealedHexes();
+    if (a <= 0 && b <= 0) return RequirementState::NotMet;
+    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
+    if ((delta < 0 ? -delta : delta) < m_MinimumDelta) return RequirementState::NotMet;
+    const bool met = m_ExplorationRatio > 0 ? b >= a * m_ExplorationRatio : a >= -(b * m_ExplorationRatio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

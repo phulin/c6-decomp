@@ -17,6 +17,8 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +38,21 @@ PlayerIncomeLead::~PlayerIncomeLead() {
 void PlayerIncomeLead::OnTurnStarted(const GameCore::Player::Instance * player) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2385ba0
+RequirementState PlayerIncomeLead::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto a = context->GetTreasury().GetLastIncome();
+    const auto b = subject->GetTreasury().GetLastIncome();
+    if (b > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
+        m_YieldRatio > 0 && (a < GameCore::FixedPoint(0) || b >= a * GameCore::FixedPoint(m_YieldRatio)))
+        return RequirementState::Met;
+    if (a > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
+        m_YieldRatio < 0 && (b < GameCore::FixedPoint(0) || a >= b * GameCore::FixedPoint(-m_YieldRatio)))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

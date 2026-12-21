@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -30,6 +32,17 @@ PlayerBuiltWonder::~PlayerBuiltWonder() {
 // Linux XP2 RVA 0x237c050
 const char* PlayerBuiltWonder::GetTypeName() {
     return "REQUIREMENT_PLAYER_BUILT_WONDER";
+}
+
+// Linux XP2 RVA 0x237c220
+RequirementState PlayerBuiltWonder::Test() {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto a = context->GetStats().GetNumWonders();
+    const auto b = subject->GetStats().GetNumWonders();
+    if (a <= 0 && b <= 0) return RequirementState::NotMet;
+    const bool met = m_WonderRatio > 0 ? b >= a * m_WonderRatio : a >= -(b * m_WonderRatio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

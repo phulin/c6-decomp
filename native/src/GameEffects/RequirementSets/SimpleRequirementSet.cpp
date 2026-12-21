@@ -5,6 +5,9 @@
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::RequirementSets {
 
@@ -13,6 +16,41 @@ bool SimpleRequirementSet::GetProgress(int &, int &) const { return false; }
 
 // Linux XP2 RVA 0x23374f0
 void SimpleRequirementSet::OnStateInvalid() { SetState(Test(), true); }
+
+// Linux XP2 RVA 0x2337000
+void SimpleRequirementSet::SetState(RequirementState state, bool bDispatchIfChanged) {
+    const auto old = std::exchange(m_State, state);
+    if (old != m_State && bDispatchIfChanged) {
+        const auto keep_alive = shared_from_this();
+        m_OnStateChanged.Dispatch(this, old, m_State);
+    }
+}
+
+// Linux XP2 RVA 0x2337510
+void SimpleRequirementSet::RequirementChangedState(RequirementState inner_state) {
+    const auto old = m_State;
+    const auto tested = Test();
+    if (inner_state == RequirementState::MetOnce && tested != RequirementState::NotMet && tested != RequirementState::NeverMet) {
+        const auto keep_alive = shared_from_this();
+        SetState(RequirementState::MetOnce, false);
+        m_OnStateChanged.Dispatch(this, old, m_State);
+        ResetTrigger();
+    } else {
+        SetState(tested, true);
+    }
+}
+
+// Linux XP2 RVA 0x2336530
+void SimpleRequirementSet::RemoveAllRequirements() {
+    auto members = std::move(m_Requirements);
+    auto handles = std::move(m_RequirementHandles);
+    if (!handles.empty()) {
+        for (std::size_t i = 0; i < members.size(); ++i)
+            members[i]->GetOnStateChanged().Unsubscribe(handles[i]);
+    }
+    handles.clear();
+    members.clear();
+}
 
 } // namespace GameEffects::RequirementSets
 

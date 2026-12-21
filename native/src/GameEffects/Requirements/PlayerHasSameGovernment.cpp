@@ -19,6 +19,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,18 @@ bool PlayerHasSameGovernment::OnInitialize(const RequirementParameters& paramete
             OnGovernmentChanged(player, government);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2385270
+RequirementState PlayerHasSameGovernment::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    const auto* context = owner->GetPlayer();
+    const auto* subject = target->GetPlayer();
+    const auto government = context->GetCulture().GetCurrentGovernment();
+    return government == subject->GetCulture().GetCurrentGovernment()
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

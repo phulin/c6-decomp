@@ -5,6 +5,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +37,26 @@ bool PlayerIsDifferentSecretSociety::OnInitialize(const RequirementParameters& p
     m_OnPlayerJoinedSecretSocietyHandle = signals.OnPlayerJoinedSecretSociety.Subscribe(changed);
     m_OnPlayerLeftSecretSocietyHandle = signals.OnPlayerLeftSecretSociety.Subscribe(changed);
     return true;
+}
+
+// Linux XP2 RVA 0x23bf530
+RequirementState PlayerIsDifferentSecretSociety::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    const auto& manager = GameCore::Game::SecretSocietyManager::Get();
+    const auto first = owner->GetPlayerId();
+    const auto second = target->GetPlayerId();
+    return manager.IsKnownMemberOfDifferentSociety(first, second)
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bf5b0
+void PlayerIsDifferentSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements

@@ -19,6 +19,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,15 @@ bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
             OnPlayerGoldenAgeChanged(player, false);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bd690
+RequirementState PlayerHasGoldenAge::Test() {
+    const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* game = GetContext()->QueryInterface<IGameInterface>();
+    if (!player || !game || !game->GetGame()) return RequirementState::NotMet;
+    return GameCore::Game::Eras::Get().HasGoldenAge(player->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

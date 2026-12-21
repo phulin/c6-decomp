@@ -19,6 +19,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +45,15 @@ bool PlayerHasDarkAge::OnInitialize(const RequirementParameters& parameters) {
             OnPlayerDarkAgeChanged(player, false);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bcc40
+RequirementState PlayerHasDarkAge::Test() {
+    const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* game = GetContext()->QueryInterface<IGameInterface>();
+    if (!player || !game || !game->GetGame()) return RequirementState::NotMet;
+    return GameCore::Game::Eras::Get().HasDarkAge(player->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +28,15 @@ const char * UnitIsBarbarian::GetTypeName() { return "REQUIREMENT_UNIT_IS_BARBAR
 
 // Linux XP2 RVA 0x2397910
 void UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2397920
+bool UnitIsBarbarian::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    const bool met = unit && unit->IsBarbarian();
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
