@@ -41,6 +41,16 @@ class RenderTest(unittest.TestCase):
             self.assertIn(name + "() = default;", header)
             self.assertNotIn("= default;", self.draw(record("Other::" + name, ctor)))
 
+    def test_provider_destructors_preserve_addressed_definitions(self):
+        for name in ("TextProvider", "MetaDataProvider", "DatabaseUtility"):
+            owner = "GameEffects::" + name
+            destructor = member("method", "~" + name, f"~{name}();")
+            self.assertIn(f"~{name}() = default;", self.draw(record(owner, destructor)))
+            addressed = dict(destructor, rva=0x1234)
+            self.assertIn(f"// XP2 declaration 0x1234\n    ~{name}();",
+                          self.draw(record(owner, addressed)))
+            self.assertNotIn("= default;", self.draw(record("Other::" + name, destructor)))
+
     def test_final_requirement_accessors_preserve_interface_dispatch(self):
         getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
                    for name, rva in (("GetContext", 0x233ad90), ("GetSubject", 0x2339b70))]
