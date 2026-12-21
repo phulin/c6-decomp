@@ -20,7 +20,7 @@ void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23aff20
 void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes player, GameCore::SecretSocietyTypes) {
     auto* context = const_cast<IModifierObject*>(GetContext().get());
-    auto* alliance = context ? context->QueryInterface<IAllianceInterface>() : nullptr;
+    auto* alliance = context->QueryInterface<IAllianceInterface>();
     if (!alliance) return;
     const auto [first, second, type] = alliance->GetAlliance();
     if (player == first || player == second) Invalidate();
