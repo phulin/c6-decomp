@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityAllYieldsChange.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -25,6 +26,34 @@ void AdjustCityAllYieldsChange::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustCityAllYieldsChange::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2640
+bool AdjustCityAllYieldsChange::Apply(GameEffects::CityReference object) {
+    const auto & yields = GameCore::Definitions::GetYieldDefinitions();
+    auto yield = yields.begin();
+    const auto end = yields.end();
+    for (; yield != end; ++yield) {
+        const auto index = (*yield)->GetCollectionIndex();
+        if (index != UINT32_MAX) {
+            object->ChangeYieldChange(GameCore::YieldTypes(index), m_Amount);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a26c0
+bool AdjustCityAllYieldsChange::Remove(GameEffects::CityReference object) {
+    const auto & yields = GameCore::Definitions::GetYieldDefinitions();
+    auto yield = yields.begin();
+    const auto end = yields.end();
+    for (; yield != end; ++yield) {
+        const auto index = (*yield)->GetCollectionIndex();
+        if (index != UINT32_MAX) {
+            object->ChangeYieldChange(GameCore::YieldTypes(index), static_cast<int>(0u - m_Amount));
+        }
+    }
     return true;
 }
 
