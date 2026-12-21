@@ -94,9 +94,6 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
     return false;
 }
 
-// Linux XP2 RVA 0x29ed7f0
-ImprovementConstructedMomentDispatcher::~ImprovementConstructedMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed810
 InquisitionLaunchedMomentDispatcher::~InquisitionLaunchedMomentDispatcher() = default;
 
@@ -118,9 +115,6 @@ ResourceMonopolyGained::~ResourceMonopolyGained() = default;
 // Linux XP2 RVA 0x29ed8b0
 RiverFloodMitigated::~RiverFloodMitigated() = default;
 
-// Linux XP2 RVA 0x29ed8d0
-RouteChangedDispatched::~RouteChangedDispatched() = default;
-
 // Linux XP2 RVA 0x29ed8f0
 TechCompletedMomentDispatcher::~TechCompletedMomentDispatcher() = default;
 
@@ -135,9 +129,6 @@ UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher() = default;
 
 // Linux XP2 RVA 0x29ed990
 UnitCreatedMomentDispatcher::~UnitCreatedMomentDispatcher() = default;
-
-// Linux XP2 RVA 0x29ed930
-UnitPromotedMomentDispatcher::~UnitPromotedMomentDispatcher() = default;
 
 // Linux XP2 RVA 0x29ed9b0
 UnitTourismBombMomentDispatcher::~UnitTourismBombMomentDispatcher() = default;
