@@ -1,12 +1,5 @@
 #include "GameEffects/SimpleModifierDefinition.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
-#include "MSVC2012.hpp"
-
-namespace std::MSVC2012 {
-template<>
-struct hash<std::basic_string<char>> : std::hash<std::basic_string<char>> {};
-}
-
 #include "MSVC2012.inl"
 
 #include <algorithm>
