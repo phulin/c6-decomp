@@ -1,4 +1,5 @@
 #include "GameCore/Messages/UnitOperation.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -16,6 +17,9 @@ bool GameCore::Messages::UnitOperation::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* UnitOperation::ms_szIntanceName = "UnitOperation";
+
+// Linux XP2 RVA 0x2d28970
+UnitOperation::UnitOperation() : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d28cc0
 const char * UnitOperation::GetInstanceName() { return ms_szIntanceName; }
