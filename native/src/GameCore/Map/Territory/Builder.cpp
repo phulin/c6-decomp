@@ -9,6 +9,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d1a900
 void GameCore::Map::Territory::Builder::Reset() {
@@ -18,12 +19,14 @@ namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d1a3b0
 GameCore::Map::Territory::Builder * Builder::CreateComponent(GameCore::Map::IInstance * owner) {
-    return new Builder(owner);
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.cpp",
+        29, 0x33, 0) Builder(owner);
 }
 
 // Linux XP2 RVA 0x2d1a430
 Builder::Builder(GameCore::Map::IInstance * owner)
-    : IInstance(owner) {}
+    : IInstance(owner), m_pkTerritoryFinder(nullptr) {}
 
 // Linux XP2 RVA 0x2d1a910
 void Builder::Recalculate() {
