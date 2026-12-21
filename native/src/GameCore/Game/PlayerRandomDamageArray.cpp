@@ -4,8 +4,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Types/Vector.inl"
-
-#include <cstring>
+#include "Types/StaticArrayIterators.inl"
 
 namespace GameCore::Game {
 
@@ -55,21 +54,11 @@ const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & PlayerRandomD
     return m_DistrictsPillaged;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2a12d70
 PlayerRandomDamageArray::PlayerRandomDamageArray() {
-    auto row = vValues.begin();
-    auto lastRow = vValues.end();
-    while (row != lastRow) {
-        auto* first = row->begin();
-        auto* last = row->end();
-        if (first != last)
-            std::memset(first, 0, static_cast<std::size_t>((last - first) * sizeof(*first)));
-        ++row;
-    }
+    for (auto& row : vValues)
+        for (auto& value : row)
+            value = 0;
 }
 
 } // namespace GameCore::Game

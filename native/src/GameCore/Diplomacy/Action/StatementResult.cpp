@@ -40,8 +40,9 @@ void StatementResult::ToVariants(::Data::TypedVariantMap& kMap) const {
     Instance::ToVariants(kMap);
 
     ::Data::TypedVariant statementParameters;
-    if (auto* parameters = static_cast<::Data::TypedVariantVectorMap*>(
-            kMap.GetManager()->CreateVariantVectorMap(statementParameters)))
+    auto* parameters = static_cast<::Data::TypedVariantVectorMap*>(
+        kMap.GetManager()->CreateVariantVectorMap(statementParameters));
+    if (parameters)
         *parameters = m_kStatement;
     kMap.SetVariant(0x99a197eeu, static_cast<::Data::TypedVariant&&>(statementParameters));
 }
