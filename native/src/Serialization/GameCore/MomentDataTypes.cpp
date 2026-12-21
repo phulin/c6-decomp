@@ -1,0 +1,21 @@
+#include "GameCore/MomentDataTypes.hpp"
+#include "Serialization/Array.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bf6de0
+OStream& operator<<(OStream& stream, const GameCore::MomentDataTypes& value) {
+    const unsigned int raw = static_cast<unsigned int>(value);
+    stream << raw;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bf6e10
+IStream& operator>>(IStream& stream, GameCore::MomentDataTypes& value) {
+    unsigned int raw;
+    stream >> raw;
+    value = static_cast<GameCore::MomentDataTypes>(raw);
+    return stream;
+}
+
+} // namespace Serialization
