@@ -10,6 +10,9 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -29,6 +32,36 @@ bool AdjustAlliancePlayerStrengthModifier::Initialize(const GameEffects::EffectP
     m_Owner = parameters.Owner;
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1b40
+bool AdjustAlliancePlayerStrengthModifier::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * alliance = m_Owner->QueryInterface<GameEffects::IAllianceInterface>();
+    auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (alliance && proposedCombat) {
+        const auto players = alliance->GetAlliance();
+        auto * combat = proposedCombat->EditCombat();
+        if (combat->HasPlayer(std::get<0>(players)))
+            combat->AdjustPlayerStrengthModifier(std::get<0>(players), m_Amount);
+        else
+            combat->AdjustPlayerStrengthModifier(std::get<1>(players), m_Amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1bc0
+bool AdjustAlliancePlayerStrengthModifier::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    auto * alliance = m_Owner->QueryInterface<GameEffects::IAllianceInterface>();
+    auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (alliance && proposedCombat) {
+        const auto players = alliance->GetAlliance();
+        auto * combat = proposedCombat->EditCombat();
+        if (combat->HasPlayer(std::get<0>(players)))
+            combat->AdjustPlayerStrengthModifier(std::get<0>(players), 0 - m_Amount);
+        else
+            combat->AdjustPlayerStrengthModifier(std::get<1>(players), 0 - m_Amount);
+    }
     return true;
 }
 
