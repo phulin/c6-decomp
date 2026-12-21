@@ -28,11 +28,16 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281a7c0
-GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() { return new ManageCitizen(); }
+GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_ManageCitizen.cpp",
+        25, 51, 0) ManageCitizen();
+}
 
 // Linux XP2 RVA 0x281ac10
 ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -55,7 +60,9 @@ bool ManageCitizen::CanStart(const GameCore::City::Instance* pkCity, const GameC
 
 // Linux XP2 RVA 0x281aab0
 SharedParameters::InstanceRef ManageCitizen::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_ManageCitizen.cpp",
+        138, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x281ad00
@@ -99,7 +106,8 @@ void ManageCitizen::Start(GameCore::City::Instance* city, District::Instance* di
     city->EditCitizens().ForceWorkerToPlot(map->GetPlot(location));
     const Reporting::Event::Type event(0xc2f385c0u, 0x15d11e18u);
     const auto id = city->GetComponentID();
-    Reporting::Event::Send(event, id, city->GetLocation());
+    const auto& cityLocation = city->GetLocation();
+    Reporting::Event::Send(event, id, cityLocation);
     BaseHandler::Start(city, district, request);
 }
 
