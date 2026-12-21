@@ -417,6 +417,18 @@ def _render(record, records, problems, parents, anonymous):
                         emit(original, original["decl"])
         elif kind == "method":
             continue
+        elif kind == "field" and owner == "GameCore::UnitRockBand::Reflection::Variants1":
+            # DWARF marks the default constructor artificial. Its two stores
+            # initialize level and sales together, then the two flags.
+            defaults = {"m_iRockBandLevel": "1", "m_iAlbumSales": "0",
+                        "m_bMaxLevel": "false", "m_bMaxPromotions": "false"}
+            value = defaults.get(member["name"])
+            decl = member["decl"]
+            if value is not None:
+                problems.append(dict(name=owner, reason="inferred initializer for " + member["name"],
+                                     witness="0x2808180"))
+                decl = decl.removesuffix(";") + " = " + value + ";"
+            emit(member, decl)
         elif (kind == "field" and member["name"] == "m_String"
               and owner in ("GameEffects::Requirements::SimpleRequirement",
                             "GameEffects::Requirements::ConstRequirement")):
