@@ -47,13 +47,16 @@ RequirementState PlayerHappinessLead::Test() {
                    GameCore::FixedPoint(context->GetStats().GetNumCities());
     const auto b = GameCore::FixedPoint(subject->GetStats().GetOverallHappiness()) /
                    GameCore::FixedPoint(subject->GetStats().GetNumCities());
-    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0))) return RequirementState::NotMet;
-    const int delta = (a - b).AsInt();
-    if (std::abs(delta) < m_MinimumDelta) return RequirementState::NotMet;
-    const bool met = m_HappinessRatio > 0
-        ? b >= a * GameCore::FixedPoint(m_HappinessRatio)
-        : a >= b * GameCore::FixedPoint(-m_HappinessRatio);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if ((a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0)) &&
+        std::abs((a - b).AsInt()) >= m_MinimumDelta) {
+        if (m_HappinessRatio > 0) {
+            if (b >= a * GameCore::FixedPoint(m_HappinessRatio))
+                return RequirementState::Met;
+        } else if (a >= b * GameCore::FixedPoint(-m_HappinessRatio)) {
+            return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
