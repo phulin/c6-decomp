@@ -65,21 +65,21 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ee320
 GameCore::Player::Instance * PlotYields::EditPlayer() {
-    const auto owner = GetPlayerId();
+    const auto owner = PlotYields::GetPlayerId();
     if (owner == GameCore::PlayerTypes(-1)) return nullptr;
     return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(owner);
 }
 
 // Linux XP2 RVA 0x23ee3b0
 const GameCore::Player::Instance * PlotYields::GetPlayer() const {
-    const auto owner = GetPlayerId();
+    const auto owner = PlotYields::GetPlayerId();
     if (owner == GameCore::PlayerTypes(-1)) return nullptr;
     return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(owner);
 }
 
 // Linux XP2 RVA 0x23ee480
 GameCore::City::Instance * PlotYields::EditCity() {
-    const auto city = GetCityComponentId();
+    const auto city = PlotYields::GetCityComponentId();
     if (!city.IsValid()) return nullptr;
     const auto& player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
     return player.GetCities().Find(city.GetID());
@@ -93,7 +93,7 @@ GameCore::Player::ComponentID PlotYields::GetCityComponentId() const {
 
 // Linux XP2 RVA 0x23ee550
 const GameCore::City::Instance * PlotYields::GetCity() const {
-    const auto city = GetCityComponentId();
+    const auto city = PlotYields::GetCityComponentId();
     if (!city.IsValid()) return nullptr;
     const auto& player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
     return player.GetCities().Find(city.GetID());
@@ -101,7 +101,7 @@ const GameCore::City::Instance * PlotYields::GetCity() const {
 
 // Linux XP2 RVA 0x23ee610
 const GameCore::Player::List * PlotYields::GetTeamPlayers() const {
-    const auto team = GetTeam();
+    const auto team = PlotYields::GetTeam();
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
 }
 
@@ -112,17 +112,27 @@ GameEffects::ModifierObjectTypeId PlotYields::GetTypeId() const {
 
 // Linux XP2 RVA 0x23edec0
 IModifierObjectInterface* PlotYields::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IPlotYieldsInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId plotYieldsId =
+        {0x0f636a11, 0xf075, 0x48f6, {0x8b, 0x64, 0x54, 0xce, 0x81, 0x10, 0x91, 0x9c}};
+    if (type == plotYieldsId)
         return static_cast<IPlotYieldsInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId playerId =
+        {0x3bca4c49, 0xf422, 0x44ae, {0x8a, 0x10, 0x85, 0x7b, 0x3e, 0xce, 0xfd, 0x3a}};
+    if (type == playerId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId plotId =
+        {0xb653a88b, 0x121d, 0x43af, {0x89, 0x17, 0x2e, 0xad, 0xa2, 0xd3, 0x9f, 0x84}};
+    if (type == plotId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId cityId =
+        {0xde7bb784, 0x1e7f, 0x4245, {0x95, 0xd5, 0x51, 0x72, 0x02, 0xf0, 0xcb, 0x64}};
+    if (type == cityId)
         return static_cast<ICityInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId gameId =
+        {0x8c5f89f4, 0x5cf8, 0x4ded, {0xa5, 0xc4, 0xdc, 0xbc, 0x1c, 0x2f, 0x51, 0x4b}};
+    if (type == gameId)
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(PlotYields::ToString(), type);
     return nullptr;
 }
 
