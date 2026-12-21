@@ -1,5 +1,6 @@
 #include "GameCore/Rules/Religions/Functions.hpp"
 #include "GameCore/Rules/Religions/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -29,7 +30,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bf2130
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Religions.cpp",
+            25, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
