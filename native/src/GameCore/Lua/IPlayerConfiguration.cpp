@@ -133,7 +133,13 @@ int32 IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
 // Linux XP2 RVA 0x2cd69e0
 int IPlayerConfiguration::pRegister(lua_State* L) {
     const auto* config = Context::Globals::GetConfiguration();
-    detail::pushGlobalTable(L, "PlayerConfigurations");
+    lua_getglobal(L, "PlayerConfigurations");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "PlayerConfigurations");
+    }
     for (int id = 0; id < 64; ++id) {
         Push(L, const_cast<GameCore::Configuration::Player::Instance*>(&config->GetPlayerConfiguration(id)));
         lua_rawseti(L, -2, id);
