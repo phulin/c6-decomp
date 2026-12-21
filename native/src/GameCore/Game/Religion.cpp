@@ -47,8 +47,11 @@ void Religion::Uninitialize() {
 
 // Linux XP2 RVA 0x2a16e70
 bool Religion::HasBeenFounded(ReligionTypes type) const {
-    for (const auto& religion : m_kReligions.get())
-        if (religion.m_eReligion == type) return true;
+    auto religion = m_kReligions.get().begin();
+    while (religion != m_kReligions.get().end()) {
+        if (religion->m_eReligion == type) return true;
+        ++religion;
+    }
     return false;
 }
 
@@ -125,16 +128,23 @@ void Religion::DoTurn() {
     const int previous = m_nextPantheonFounder.get();
     m_nextPantheonFounder = -1;
     FixedPoint best(0);
-    for (const auto* player : Player::Manager::GetInstance().GetAliveMajors()) {
-        const auto& religion = player->GetReligion();
-        if (religion.HasCreatedPantheon() || static_cast<int>(player->GetID()) == previous) continue;
+    const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+    auto player = players.begin();
+    const auto end = players.end();
+    while (player != end) {
+        const auto& religion = (*player)->GetReligion();
+        if (religion.HasCreatedPantheon() || static_cast<int>((*player)->GetID()) == previous) {
+            ++player;
+            continue;
+        }
         const auto faith = religion.GetFaithBalance();
-        if (m_nextPantheonFounder.get() == -1 || faith > best) {
-            m_nextPantheonFounder = static_cast<int>(player->GetID());
+        if (m_nextPantheonFounder == -1 || faith > best) {
+            m_nextPantheonFounder = static_cast<int>((*player)->GetID());
             best = faith;
         }
+        ++player;
     }
-    if (m_nextPantheonFounder.get() == -1 && previous != -1 &&
+    if (m_nextPantheonFounder == -1 && previous != -1 &&
         !Context::Globals::GetPlayer(static_cast<PlayerTypes>(previous)).GetReligion().HasCreatedPantheon())
         m_nextPantheonFounder = previous;
 }
@@ -143,12 +153,15 @@ void Religion::DoTurn() {
 int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
     const auto& definitions = Definitions::GetBeliefDefinitions();
     int count = 0;
-    for (const auto& row : m_kReligions.get()) {
-        if (row.m_eReligion != type) continue;
-        for (auto index : row.m_Beliefs) {
-            const auto* belief = definitions.At(static_cast<unsigned>(index));
-            if (belief && belief->GetBeliefClassTypeHash() == hash) ++count;
+    auto row = m_kReligions.get().begin();
+    while (row != m_kReligions.get().end()) {
+        if (row->m_eReligion == type) {
+            for (auto index : row->m_Beliefs) {
+                const auto* belief = definitions.At(static_cast<unsigned>(index));
+                if (belief && belief->GetBeliefClassTypeHash() == hash) ++count;
+            }
         }
+        ++row;
     }
     return count;
 }
