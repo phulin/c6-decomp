@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AttachModifierToPlayerType.hpp"
@@ -44,8 +45,8 @@ void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x23d94d0
 bool AttachModifierToPlayerType::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_pGameEffects = &parameters.GameEffects;
     ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
     m_PlayerID = GameCore::PlayerTypes(args.GetNumericValue("PlayerType", -1).AsInt());
     m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
