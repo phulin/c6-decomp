@@ -375,6 +375,11 @@ void Instance::Uninitialize() {
     m_uiAllocatedGidSize = 0;
 }
 
+// Linux XP2 RVA 0x27c3470
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Constants1 * pkData) {
+    *pkData = pkMap->m_kConstants;
+}
+
 // Linux XP2 RVA 0x27c3480
 void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool) {
     pkData->m_iLandPlots = pkMap->m_iLandPlots.get();
@@ -423,6 +428,40 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
                                    m_kConstants.m_iGridWidth);
     m_kPlayerVisibility.Initialize(GameCore::Context::Globals::GetPlayerVisibility(), initializeChildren);
     InitializeComponents();
+}
+
+// Linux XP2 RVA 0x27c3580
+void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck) {
+    Fill(pkMap, &m_kCounts, false);
+    Fill(pkMap, &m_kResources, false);
+    if (bUpdateChildObjects) {
+        for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
+            m_aPlots[i].Update(pkMap->GetPlot(i), true);
+
+        const auto& units = pkMap->GetUnits();
+        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
+            for (int y = 0; y < m_kConstants.m_iGridHeight; ++y)
+                for (int x = 0; x < m_kConstants.m_iGridWidth; ++x)
+                    m_kUnits.Update(x, y, units.GetUnitsByIndex(x, y, layer), layer, bSyncCheck);
+        }
+
+        m_kPlayerVisibility.Update(GameCore::Context::Globals::GetPlayerVisibility(), bUpdateChildObjects);
+        for (uint i = 0; i < GetComponentCount(); ++i)
+            static_cast<GameCore::Cache::Map::Component::IInstance *>(EditComponentByIndex(i))->UpdateCache(true, false);
+    }
+}
+
+// Linux XP2 RVA 0x27c3980
+void Instance::InitPlots() {
+    if (!m_aPlots) {
+        const int count = GetPlotCount();
+        if (!count) return;
+        constexpr const char* source =
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+        m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
+            Plot::Instance[count];
+    }
 }
 
 // Linux XP2 RVA 0x27c3760
