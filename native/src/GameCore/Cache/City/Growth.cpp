@@ -5,11 +5,80 @@
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/GetYieldDefinitions.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+
+namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
 namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2719b00
+void Growth::Fill(const GameCore::City::Growth * pkCityGrowth,
+                  GameCore::Cache::City::Growth::Values & kValues) {
+    kValues.m_kVariants.m_iTurnsUntilGrowth = pkCityGrowth->GetTurnsUntilGrowth();
+    kValues.m_kVariants.m_iTurnsUntilStarvation = pkCityGrowth->GetTurnsUntilStarvation();
+    kValues.m_kVariants.m_xFoodSurplus = pkCityGrowth->GetFoodSurplus();
+    kValues.m_kVariants.m_xHousingGrowthModifier = pkCityGrowth->GetHousingGrowthModifier();
+    kValues.m_kVariants.m_xHappinessGrowthModifier = pkCityGrowth->GetHappinessGrowthModifier();
+    kValues.m_kVariants.m_xOtherGrowthModifier = pkCityGrowth->GetOtherGrowthModifier();
+    kValues.m_kVariants.m_xOccupationGrowthModifier = pkCityGrowth->GetOccupationGrowthModifier();
+    kValues.m_kVariants.m_xLoyaltyGrowthModifier = pkCityGrowth->GetLoyaltyGrowthModifier();
+    kValues.m_kVariants.m_xOverallGrowthModifier = pkCityGrowth->GetOverallGrowthModifier();
+    kValues.m_kVariants.m_iHousing = pkCityGrowth->GetHousing();
+    kValues.m_kVariants.m_iHousingFromWater = pkCityGrowth->GetHousingFromWater();
+    kValues.m_kVariants.m_iHousingFromBuildings = pkCityGrowth->GetHousingFromBuildings();
+    kValues.m_kVariants.m_iHousingFromImprovements = pkCityGrowth->GetHousingFromImprovements();
+    kValues.m_kVariants.m_iHousingFromDistricts = pkCityGrowth->GetHousingFromDistricts();
+    kValues.m_kVariants.m_iHousingFromCivics = pkCityGrowth->GetHousingFromCivics();
+    kValues.m_kVariants.m_iHousingFromGreatPeople = pkCityGrowth->GetHousingFromGreatPeople();
+    kValues.m_kVariants.m_iHousingFromStartingEra = pkCityGrowth->GetHousingFromStartingEra();
+    kValues.m_kVariants.m_iHousingFromGreatWorks = pkCityGrowth->GetHousingFromGreatWorks();
+    kValues.m_kVariants.m_iAmenitiesNeeded =
+        GameCore::Rules::Economic::Get().GetAmenitiesNeeded(pkCityGrowth->GetCity().GetPopulation());
+    kValues.m_kVariants.m_iAmenities = pkCityGrowth->GetAmenities();
+    kValues.m_kVariants.m_iAmenitiesFromLuxuries = pkCityGrowth->GetAmenitiesFromLuxuries();
+    kValues.m_kVariants.m_iAmenitiesFromEntertainment =
+        pkCityGrowth->GetAmenitiesFromEntertainment() + pkCityGrowth->GetAmenitiesFromEntertainmentModified();
+    kValues.m_kVariants.m_iAmenitiesFromCivics = pkCityGrowth->GetAmenitiesFromCivics();
+    kValues.m_kVariants.m_iAmenitiesFromGreatPeople = pkCityGrowth->GetAmenitiesFromGreatPeople();
+    kValues.m_kVariants.m_iAmenitiesFromCityStates = pkCityGrowth->GetAmenitiesFromCityStates();
+    kValues.m_kVariants.m_iAmenitiesFromReligion = pkCityGrowth->GetAmenitiesFromReligion();
+    kValues.m_kVariants.m_iAmenitiesFromStartingEra = pkCityGrowth->GetAmenitiesFromStartingEra();
+    kValues.m_kVariants.m_iAmenitiesFromImprovements = pkCityGrowth->GetAmenitiesFromImprovements();
+    kValues.m_kVariants.m_iAmenitiesFromNationalParks = pkCityGrowth->GetAmenitiesFromNationalParks();
+    kValues.m_kVariants.m_iAmenitiesLostFromWarWeariness = pkCityGrowth->GetAmenitiesLostFromWarWeariness();
+    kValues.m_kVariants.m_iAmenitiesLostFromBankruptcy =
+        GameCore::Context::Globals::GetPlayer(pkCityGrowth->GetCity().GetOwner())
+            .GetTreasury().GetBankruptcyAmenities();
+    kValues.m_kVariants.m_iAmenitiesFromGovernors = pkCityGrowth->GetAmenitiesFromGovernors();
+    kValues.m_kVariants.m_iAmenitiesFromDistricts = pkCityGrowth->GetAmenitiesFromDistricts();
+    kValues.m_kVariants.m_iAmenitiesFromNaturalWonders = pkCityGrowth->GetAmenitiesFromNaturalWonders();
+    kValues.m_kVariants.m_iAmenitiesFromTraits = pkCityGrowth->GetAmenitiesFromTraits();
+    kValues.m_kVariants.m_eHappiness = pkCityGrowth->GetHappiness();
+
+    const auto & kYields = GameCore::Definitions::GetYieldDefinitions();
+    auto kYield = kYields.begin();
+    const auto kYieldEnd = kYields.end();
+    for (; kYield != kYieldEnd; ++kYield) {
+        const auto iYield = (*kYield)->GetCollectionIndex();
+        if (iYield != UINT32_MAX && iYield != static_cast<uint32_t>(GameCore::YIELD_FOOD)) {
+            kValues.m_kVariants.m_xHappinessNonFoodYieldModifier =
+                GameCore::Rules::Economic::Get().GetHappinessNonFoodYieldModifier(
+                    pkCityGrowth->GetCity(), pkCityGrowth->GetHappiness(),
+                    static_cast<GameCore::YieldTypes>(iYield));
+        }
+    }
+
+    kValues.m_kVariants.m_xFood = pkCityGrowth->GetFood();
+    kValues.m_kVariants.m_iGrowthThreshold =
+        GameCore::Rules::Economic::Get().GetGrowthThreshold(pkCityGrowth->GetCity().GetPopulation());
+}
 
 // Linux XP2 RVA 0x2719ae0
 Growth::Growth(GameCore::Cache::City::Instance * pkParent)
